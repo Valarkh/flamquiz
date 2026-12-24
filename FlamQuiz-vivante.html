@@ -1958,7 +1958,7 @@ const IMG_MAIN_V='illustrations/signe-v.webp';
 function majMains(){const card=document.querySelector('.qcard');
   if(!card){if(elMains){elMains.remove();elMains=null}return}
   if(!elMains){elMains=document.createElement('div');elMains.id='maques';
-    elMains.innerHTML='<div class="main-g"><img src="'+IMG_MAIN_G+'" alt=""></div><div class="main-d"><img class="face-n" src="'+IMG_MAIN_D+'" alt=""><img class="face-v" src="'+IMG_MAIN_V+'" alt=""></div>';
+    elMains.innerHTML='<div class="main-g"><img src="'+IMG_MAIN_D+'" alt=""></div><div class="main-d"><img class="face-n" src="'+IMG_MAIN_G+'" alt=""><img class="face-v" src="'+IMG_MAIN_V+'" alt=""></div>';
     document.body.appendChild(elMains)}
   const r=card.getBoundingClientRect();if(!r.width)return;
   elMains.style.left=(r.left+scrollX)+'px';elMains.style.top=(r.top+scrollY-15)+'px';elMains.style.width=r.width+'px';elMains.style.height='70px'}
