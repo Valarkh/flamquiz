@@ -475,6 +475,17 @@ body::before {
 
 /* Avion en papier */
 .paper-plane{position:fixed;top:0;left:0;width:68px;pointer-events:none;z-index:-2;will-change:transform;opacity:0}
+.music-notes{position:fixed;inset:0;pointer-events:none;z-index:-2;overflow:hidden}
+.music-note{position:absolute;bottom:-12%;color:#9fbcf0;text-shadow:0 0 10px #4cc9ff55;opacity:0;animation:noteFloat linear infinite;will-change:transform,opacity}
+@keyframes noteFloat{
+  0%{transform:translateY(0) translateX(0) rotate(-10deg);opacity:0}
+  8%{opacity:.65}
+  25%{transform:translateY(-28vh) translateX(2vw) rotate(8deg)}
+  50%{transform:translateY(-55vh) translateX(-2vw) rotate(-6deg)}
+  75%{transform:translateY(-82vh) translateX(2vw) rotate(6deg);opacity:.45}
+  100%{transform:translateY(-115vh) translateX(0) rotate(-8deg);opacity:0}
+}
+@media (prefers-reduced-motion: reduce){.music-note{animation:none!important}}
 @media (prefers-reduced-motion: reduce){.paper-plane{opacity:1!important;transform:translate(18vw,10vh) rotate(-8deg)!important}}
 </style></head><body><main id="app"></main>
 <script>
@@ -2097,6 +2108,30 @@ function initPaperPlane(){
   document.body.append(plane);
 }
 
+function initMusicNotes(){
+  if(document.querySelector('.music-notes'))return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wrap=document.createElement('div');
+  wrap.className='music-notes';wrap.setAttribute('aria-hidden','true');
+  const glyphs=['♪','♫','♩','♬'];
+  for(let i=0;i<9;i++){
+    const n=document.createElement('span');
+    n.className='music-note';n.textContent=glyphs[i%glyphs.length];
+    n.style.left=(4+Math.random()*92)+'vw';
+    n.style.fontSize=(1+Math.random()*0.9).toFixed(2)+'rem';
+    if(reduced){
+      n.style.animation='none';n.style.opacity='0.28';
+      n.style.bottom=(8+Math.random()*72)+'%';
+    }else{
+      n.style.animationDuration=(13+Math.random()*11).toFixed(1)+'s';
+      n.style.animationDelay=(-Math.random()*24).toFixed(1)+'s';
+    }
+    wrap.append(n);
+  }
+  const plane=document.querySelector('.paper-plane');
+  if(plane)plane.before(wrap);else document.body.append(wrap);
+}
+
 // Initialiser au chargement
 initBackgroundParticles();
 attachEmberToFlame();
@@ -2191,6 +2226,7 @@ initPaperPlane();
   }
   requestAnimationFrame(frame);
 })();
+initMusicNotes();
 
 (async()=>{
   clear('Flam’Quiz');el('p','Chargement…');
