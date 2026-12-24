@@ -2249,7 +2249,7 @@ function initFireflies(){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wrap=document.createElement('div');
   wrap.className='fireflies';wrap.setAttribute('aria-hidden','true');
-  const bugs=[];
+  const bugs=[],cols=innerWidth<600?2:3,rows=6/cols;
   for(let i=0;i<6;i++){
     const b=document.createElement('div');
     b.className='firefly';
@@ -2264,10 +2264,14 @@ function initFireflies(){
       +'<circle cx="30" cy="21" r="6" fill="#3a2418"/>'
       +'</svg>';
     b.querySelector('.ff-glow').style.animationDelay=(-i*0.4).toFixed(2)+'s';
-    const bx=8+Math.random()*84,by=10+Math.random()*70;
+    const col=i%cols,row=Math.floor(i/cols);
+    const bx=(col+0.5)*(100/cols)+(Math.random()-0.5)*(100/cols)*0.25;
+    const by=12+(row+0.5)*(76/rows)+(Math.random()-0.5)*(76/rows)*0.25;
+    const rot0=Math.random()*360-180;
+    b.style.width=(1.4+Math.random()).toFixed(2)+'rem';
     b.style.left=bx+'vw';b.style.top=by+'vh';
     wrap.append(b);
-    bugs.push({el:b,bx,by,ax:3+Math.random()*4,ay:2+Math.random()*3,
+    bugs.push({el:b,bx,by,rot0,ax:3+Math.random()*4,ay:2+Math.random()*3,
       f1:0.05+Math.random()*0.05,f2:0.04+Math.random()*0.04,
       f3:0.045+Math.random()*0.045,f4:0.06+Math.random()*0.04,
       p1:Math.random()*6.28,p2:Math.random()*6.28,p3:Math.random()*6.28,p4:Math.random()*6.28,
@@ -2275,7 +2279,10 @@ function initFireflies(){
   }
   const plane=document.querySelector('.paper-plane');
   if(plane)plane.before(wrap);else document.body.append(wrap);
-  if(reduced)return;
+  if(reduced){
+    bugs.forEach(b=>b.el.style.transform='rotate('+b.rot0.toFixed(1)+'deg)');
+    return;
+  }
   let start=null;
   function frame(now){
     if(start===null)start=now;
@@ -2283,7 +2290,7 @@ function initFireflies(){
     bugs.forEach(b=>{
       const x=b.bx+Math.sin(t*b.f1+b.p1)*b.ax+Math.sin(t*b.f2+b.p2)*b.ax*0.5;
       const y=b.by+Math.cos(t*b.f3+b.p3)*b.ay+Math.sin(t*b.f4+b.p4)*b.ay*0.5;
-      const rot=Math.sin(t*b.fr+b.pr)*12;
+      const rot=b.rot0+Math.sin(t*b.fr+b.pr)*12;
       b.el.style.transform='translate('+(x-b.bx).toFixed(2)+'vw,'+(y-b.by).toFixed(2)+'vh) rotate('+rot.toFixed(1)+'deg)';
     });
     requestAnimationFrame(frame);
