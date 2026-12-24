@@ -1684,6 +1684,15 @@ function home(msg){
   if(msg)el('p',msg);
   const f=flame(),scene=box('scene');
   const sc=flammeScene(f.done?'Bravo pour aujourd’hui !':'Prêt à progresser aujourd’hui ?'),serieEl=el('strong',String(f.n),{className:'serie',title:'Série'});scene.append(sc,serieEl);serieAnim(sc,serieEl,f.n);
+  // Séparer le fond decoratif de la scene (ciel, etoiles, sapins) en un layer
+  // derriere l'avion (z-index -1) : l'avion passe devant le ciel mais derriere
+  // la mascotte et la bulle, qui restent dans le SVG principal (flux normal).
+  const bg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  bg.setAttribute('viewBox','0 0 756 491');bg.setAttribute('aria-hidden','true');
+  bg.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
+  const bd=sc.querySelector(':scope > defs');if(bd)bg.append(bd);
+  [':scope > rect[width="756"]',':scope > g[stroke="#7aa3e8"]',':scope > g[fill="#9fbcf0"]',':scope > g[fill="#ffcf5a"]',':scope > g[fill="#06223d"]'].forEach(sel=>sc.querySelectorAll(sel).forEach(n=>bg.append(n)));
+  scene.insertBefore(bg,sc);
   const label=el('label','',{className:'creerq'}),input=document.createElement('input');
   faceCard(label,'create','Créer un quiz','Photographie ta leçon');input.type='file';input.accept='image/*';input.multiple=true;label.append(input);
   const status=el('p',''),level=el('select');['CM1','CM2','6e','5e','4e','3e','Seconde'].forEach(n=>{const on=n===(stars.level||'6e');level.add(new Option('Classe : '+n,n,on,on))});
