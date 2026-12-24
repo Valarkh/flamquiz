@@ -2089,6 +2089,11 @@ function initPaperPlane(){
   document.body.append(plane);
 }
 
+// Initialiser au chargement
+initBackgroundParticles();
+attachEmberToFlame();
+initPaperPlane();
+
 // Moteur d'animation avion en papier : lancement -> looping -> ondulations amorties -> descente
 (function(){
   const plane=document.querySelector('.paper-plane');
@@ -2135,11 +2140,6 @@ function initPaperPlane(){
   }
   requestAnimationFrame(frame);
 })();
-
-// Initialiser au chargement
-initBackgroundParticles();
-attachEmberToFlame();
-initPaperPlane();
 
 (async()=>{
   clear('Flam’Quiz');el('p','Chargement…');
