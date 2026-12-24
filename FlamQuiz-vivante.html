@@ -2094,15 +2094,21 @@ initBackgroundParticles();
 attachEmberToFlame();
 initPaperPlane();
 
-// Moteur d'animation avion en papier : lancement -> looping -> ondulations amorties -> descente
-// Trajectorie C1 continue (position + tangente horizontales a chaque raccord),
-// rotation limitee a +/-35° hors looping et lustee, scale selon la hauteur (profondeur).
+// Moteur d'animation avion en papier : lancement -> looping -> ondulations -> descente,
+// avec trainee luminoste qui s'efface et pause entre les vols.
 (function(){
   const plane=document.querySelector('.paper-plane');
   if(!plane)return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   plane.style.animation='none';
-  const DUR=16000,LA=0.08,LB=0.30;
+  const trail=document.createElement('canvas');
+  trail.setAttribute('aria-hidden','true');
+  trail.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';
+  document.body.append(trail);
+  const ctx=trail.getContext('2d');
+  function resize(){trail.width=innerWidth;trail.height=innerHeight}
+  addEventListener('resize',resize);resize();
+  const DVOL=14000,DCYCLE=32000,LA=0.08,LB=0.30;
   function pos(t){
     const w=innerWidth,h=innerHeight,r=Math.min(w,h)*0.10;
     const cx0=w*0.18,cy=h*0.30,drift=w*0.12;
@@ -2126,19 +2132,26 @@ initPaperPlane();
     const sx=cx0+drift+w*0.60,sy=cy+r;
     return{x:sx+p*w*0.20,y:sy+p*p*h*0.55};
   }
-  let start=null,rotSmooth=0;
+  let start=null,rotSmooth=0,prev=null;
   function frame(now){
     if(start===null){start=now;rotSmooth=0}
-    const t=((now-start)%DUR)/DUR;
+    const elapsed=(now-start)%DCYCLE;
+    ctx.globalCompositeOperation='destination-out';
+    ctx.fillStyle='rgba(0,0,0,0.07)';
+    ctx.fillRect(0,0,trail.width,trail.height);
+    ctx.globalCompositeOperation='source-over';
+    if(elapsed>DVOL){
+      plane.style.opacity=0;prev=null;
+      requestAnimationFrame(frame);return;
+    }
+    const t=elapsed/DVOL;
     const p=pos(t);
     let dx,dy;
     if(t<0.995){const a=pos(t+0.002);dx=a.x-p.x;dy=a.y-p.y}
     else{const a=pos(t-0.002);dx=p.x-a.x;dy=p.y-a.y}
     if(dx===0&&dy===0){dx=1;dy=0}
     let rt=Math.atan2(dy,dx)*180/Math.PI;
-    if(t<LA||t>=LB){
-      if(rt>35)rt=35;else if(rt<-35)rt=-35;
-    }
+    if(t<LA||t>=LB){if(rt>35)rt=35;else if(rt<-35)rt=-35}
     if(t<0.03||t>0.96){rotSmooth=rt}
     else{
       let diff=rt-rotSmooth;
@@ -2150,6 +2163,12 @@ initPaperPlane();
     let op=1;
     if(t<0.03)op=t/0.03;
     else if(t>0.96)op=(1-t)/0.04;
+    if(prev&&op>0.5){
+      ctx.strokeStyle='rgba(207,224,245,0.55)';
+      ctx.lineWidth=3*sc;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+    }
+    prev={x:p.x,y:p.y};
     plane.style.transform='translate('+p.x+'px,'+p.y+'px) rotate('+rotSmooth+'deg) scale('+sc+')';
     plane.style.opacity=op;
     requestAnimationFrame(frame);
