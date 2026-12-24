@@ -1961,7 +1961,7 @@ function majMains(){const card=document.querySelector('.qcard');
     elMains.innerHTML='<div class="main-g"><img src="'+IMG_MAIN_D+'" alt=""></div><div class="main-d"><img class="face-n" src="'+IMG_MAIN_G+'" alt=""><img class="face-v" src="'+IMG_MAIN_V+'" alt=""></div>';
     document.body.appendChild(elMains)}
   const r=card.getBoundingClientRect();if(!r.width)return;
-  elMains.style.left=(r.left+scrollX)+'px';elMains.style.top=(r.top+scrollY-15)+'px';elMains.style.width=r.width+'px';elMains.style.height='70px'}
+  elMains.style.left=(r.left+scrollX)+'px';elMains.style.top=(r.top+scrollY-55)+'px';elMains.style.width=r.width+'px';elMains.style.height='70px'}
 addEventListener('resize',majMains);
 new MutationObserver(()=>{if(elMains&&!document.querySelector('.qcard')){elMains.remove();elMains=null}}).observe(app,{childList:true});
 function play(quiz){
