@@ -237,7 +237,8 @@ progress{height:.85rem;border-radius:99px;background:rgba(255,255,255,.12)}progr
 @keyframes entree{from{opacity:0;transform:translateY(var(--dist))}}
 @keyframes fondu{from{opacity:0}}
 main>:not(.bar):not(.confetti):not(.bgprog):not(.fondfin){animation:entree var(--d-normal) var(--sortie) both}
-main>:nth-child(2){animation-delay:30ms}main>:nth-child(3){animation-delay:60ms}main>:nth-child(4){animation-delay:90ms}main>:nth-child(5){animation-delay:120ms}main>:nth-child(n+6){animation-delay:150ms}
+main>:nth-child(2){animation-delay:30ms}main>:nth-child(3){animation-delay:60ms}main>:nth-child(4){animation-delay:90ms}main>:nth-child(5){animation-delay:120ms}main>:nth-child(6){animation-delay:150ms}main>:nth-child(7){animation-delay:180ms}main>:nth-child(8){animation-delay:210ms}main>:nth-child(9){animation-delay:240ms}main>:nth-child(10){animation-delay:270ms}main>:nth-child(n+11){animation-delay:300ms}
+@keyframes appele{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}main.revues .go{animation:appele 2.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){main.revues .go{animation:none}}
 main.quiz>:not(.bar):not(.confetti):not(.bgprog):not(.fondfin){animation:fondu var(--d-rapide) linear both;animation-delay:0s}
 button,a,.chip2,.matcard{transition:transform var(--d-rapide) var(--sortie),filter var(--d-rapide) var(--std),opacity var(--d-rapide) var(--std);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:not(:disabled):active{transition-duration:50ms}
@@ -1573,7 +1574,7 @@ function matieres(){
 }
 function reviews(tab){
   tab=typeof tab==='string'?tab:'recents';
-  clear('Mes révisions',0,'Révisions');
+  clear('Mes révisions',0,'Révisions');app.classList.add('revues');
   const done=stars.rev&&stars.revLast===dayNum(),f=flame();
   el('h2','Défi du jour',{className:'ph2'});
   if(done)el('p','✅ Révision du jour faite, bravo !',{className:'pcomp'});
