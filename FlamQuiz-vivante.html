@@ -2095,46 +2095,62 @@ attachEmberToFlame();
 initPaperPlane();
 
 // Moteur d'animation avion en papier : lancement -> looping -> ondulations amorties -> descente
+// Trajectorie C1 continue (position + tangente horizontales a chaque raccord),
+// rotation limitee a +/-35° hors looping et lustee, scale selon la hauteur (profondeur).
 (function(){
   const plane=document.querySelector('.paper-plane');
   if(!plane)return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   plane.style.animation='none';
-  const DUR=16000;
+  const DUR=16000,LA=0.08,LB=0.30;
   function pos(t){
     const w=innerWidth,h=innerHeight,r=Math.min(w,h)*0.10;
     const cx0=w*0.18,cy=h*0.30,drift=w*0.12;
-    if(t<0.08){
-      const p=t/0.08,e=p*p;
-      return{x:-60+e*(cx0+60),y:h*0.55+e*(cy+r-h*0.55)};
+    if(t<LA){
+      const p=t/LA,e=1-(1-p)*(1-p);
+      return{x:-60+p*(cx0+60),y:h*0.55+e*(cy+r-h*0.55)};
     }
-    if(t<0.30){
-      const p=(t-0.08)/0.22,th=-Math.PI/2+p*Math.PI*2;
+    if(t<LB){
+      const p=(t-LA)/(LB-LA),th=-Math.PI/2+p*Math.PI*2;
       const cx=cx0+drift*p;
       return{x:cx+r*Math.cos(th),y:cy-r*Math.sin(th)};
     }
     if(t<0.85){
-      const p=(t-0.30)/0.55;
+      const p=(t-LB)/(0.85-LB);
       const sx=cx0+drift,sy=cy+r;
-      const amp=h*0.10*Math.exp(-2.5*p),om=p*Math.PI*5;
+      const amp=Math.min(w*0.12,h*0.08)*Math.sin(Math.PI*p)*Math.exp(-1.5*p);
+      const om=p*Math.PI*4;
       return{x:sx+p*w*0.60,y:sy+amp*Math.sin(om)};
     }
     const p=(t-0.85)/0.15;
     const sx=cx0+drift+w*0.60,sy=cy+r;
-    return{x:sx+p*w*0.20,y:sy+p*h*0.55};
+    return{x:sx+p*w*0.20,y:sy+p*p*h*0.55};
   }
-  let start=null;
+  let start=null,rotSmooth=0;
   function frame(now){
-    if(start===null)start=now;
+    if(start===null){start=now;rotSmooth=0}
     const t=((now-start)%DUR)/DUR;
-    const p=pos(t),a=pos(Math.min(t+0.002,0.9999));
-    let dx=a.x-p.x,dy=a.y-p.y;
+    const p=pos(t);
+    let dx,dy;
+    if(t<0.995){const a=pos(t+0.002);dx=a.x-p.x;dy=a.y-p.y}
+    else{const a=pos(t-0.002);dx=p.x-a.x;dy=p.y-a.y}
     if(dx===0&&dy===0){dx=1;dy=0}
-    const rot=Math.atan2(dy,dx)*180/Math.PI;
+    let rt=Math.atan2(dy,dx)*180/Math.PI;
+    if(t<LA||t>=LB){
+      if(rt>35)rt=35;else if(rt<-35)rt=-35;
+    }
+    if(t<0.03||t>0.96){rotSmooth=rt}
+    else{
+      let diff=rt-rotSmooth;
+      while(diff>180)diff-=360;
+      while(diff<-180)diff+=360;
+      rotSmooth+=diff*0.15;
+    }
+    const sc=Math.max(0.55,Math.min(1.25,0.55+0.65*(p.y/innerHeight)));
     let op=1;
     if(t<0.03)op=t/0.03;
     else if(t>0.96)op=(1-t)/0.04;
-    plane.style.transform='translate('+p.x+'px,'+p.y+'px) rotate('+rot+'deg)';
+    plane.style.transform='translate('+p.x+'px,'+p.y+'px) rotate('+rotSmooth+'deg) scale('+sc+')';
     plane.style.opacity=op;
     requestAnimationFrame(frame);
   }
