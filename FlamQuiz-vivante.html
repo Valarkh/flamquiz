@@ -1618,6 +1618,34 @@ function faceCard(parent,key,title,sub){
   const i=document.createElement('img'),t=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small');
   i.src=IMG[key];i.alt='';b.textContent=title;sm.textContent=sub;t.append(b,sm);parent.append(i,t);
 }
+let elAccessoires=null,majAccessoires=null;
+function accessoiresAccueil(scene,label,tiles){
+  if(elAccessoires)elAccessoires.remove();
+  const wrap=document.createElement('div');
+  wrap.id='accessoires-accueil';wrap.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:6';
+  const specs=[
+    [scene,'illustrations/fusee.webp',.70,-.05,.22],
+    [label,'illustrations/feuille-ecriture.webp',.88,-.12,.15],
+    [tiles.children[0],'illustrations/post-it.webp',-.05,.78,.25],
+    [tiles.children[0],'illustrations/crayon.webp',.02,-.14,.25],
+    [tiles.children[1],'illustrations/chapeau-etude.webp',.73,-.14,.32]
+  ];
+  const items=specs.map(([target,src,x,y,w])=>{
+    const im=document.createElement('img');
+    im.src=src;im.alt='';im.setAttribute('aria-hidden','true');
+    im.style.cssText='position:absolute;height:auto;pointer-events:none;border-radius:0;max-width:none;mask-image:none;-webkit-mask-image:none';
+    wrap.append(im);return{target,im,x,y,w}
+  });
+  const position=()=>items.forEach(({target,im,x,y,w})=>{
+    const r=target.getBoundingClientRect();
+    im.style.width=(r.width*w)+'px';
+    im.style.left=(r.left+scrollX+r.width*x)+'px';
+    im.style.top=(r.top+scrollY+r.height*y)+'px'
+  });
+  document.body.append(wrap);elAccessoires=wrap;majAccessoires=position;position()
+}
+addEventListener('resize',()=>{if(majAccessoires)majAccessoires()});
+new MutationObserver(()=>{if(elAccessoires&&!document.querySelector('.accueil')){elAccessoires.remove();elAccessoires=null;majAccessoires=null}}).observe(app,{childList:true});
 
 const FLAMME_SCENE=`<svg class="fl" viewBox="0 0 756 491" role="group" aria-label="Flamme, la mascotte, vous accueille sous un ciel étoilé" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="ciel2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1e41"/><stop offset=".24" stop-color="#0c2850"/><stop offset=".41" stop-color="#0f3863"/><stop offset=".6" stop-color="#092c52"/><stop offset="1" stop-color="#082844"/></linearGradient>
@@ -1795,6 +1823,7 @@ function home(msg){
   if(last&&last!==todo)info('🔁','Dernière révision',last.title+' · '+(last.best!=null?last.best+'/'+last.questions.length:'à finir')+' · Rejouer',()=>play(last));
   el('h2','Mes matières');subjects();
   navbar('Accueil');
+  accessoiresAccueil(scene,label,tiles);
   if(loaded&&stars.tipDay!==dayNum())showTip();
 }
 
