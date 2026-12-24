@@ -474,7 +474,7 @@ body::before {
 
 
 /* Avion en papier */
-.paper-plane{position:fixed;top:0;left:0;width:54px;pointer-events:none;z-index:3;will-change:transform;opacity:0}
+.paper-plane{position:fixed;top:0;left:0;width:68px;pointer-events:none;z-index:3;will-change:transform;opacity:0}
 @media (prefers-reduced-motion: reduce){.paper-plane{opacity:1!important;transform:translate(18vw,10vh) rotate(-8deg)!important}}
 </style></head><body><main id="app"></main>
 <script>
@@ -2085,7 +2085,7 @@ function attachEmberToFlame() {
 
 function initPaperPlane(){
   const plane=document.createElement('div');plane.className='paper-plane';plane.setAttribute('aria-hidden','true');
-  plane.innerHTML='<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block"><path d="M96 50 L14 22 L34 50 Z" fill="#a9bad0"/><path d="M96 50 L34 50 L6 88 Z" fill="#ffffff"/><path d="M96 50 L34 50" stroke="#8fa5bf" stroke-width="1.6" stroke-linecap="round"/><path d="M34 50 L14 22 M34 50 L6 88" stroke="#c3d2e4" stroke-width="1" opacity="0.7"/></svg>';
+  plane.innerHTML='<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block"><path d="M96 44 L8 16 L28 46 Z" fill="#9fb3cc"/><path d="M96 44 L28 46 L4 90 Z" fill="#ffffff"/><path d="M96 44 L28 46" stroke="#7f96b3" stroke-width="1.6" stroke-linecap="round"/><path d="M28 46 L8 16 M28 46 L4 90" stroke="#c3d2e4" stroke-width="1" opacity="0.6"/></svg>';
   document.body.append(plane);
 }
 
@@ -2132,7 +2132,14 @@ initPaperPlane();
     const sx=cx0+drift+w*0.60,sy=cy+r;
     return{x:sx+p*w*0.20,y:sy+p*p*h*0.55};
   }
-  let start=null,rotSmooth=0,prev=null;
+  let start=null,rotSmooth=0,prevTail=null;
+  const SIZE=68;
+  function tailPos(p,rot,sc){
+    const lx=28/100*SIZE,ly=46/100*SIZE;
+    const dx=(lx-SIZE/2)*sc,dy=(ly-SIZE/2)*sc;
+    const a=rot*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a);
+    return{x:p.x+SIZE/2+dx*cos-dy*sin,y:p.y+SIZE/2+dx*sin+dy*cos};
+  }
   function frame(now){
     if(start===null){start=now;rotSmooth=0}
     const elapsed=(now-start)%DCYCLE;
@@ -2141,7 +2148,7 @@ initPaperPlane();
     ctx.fillRect(0,0,trail.width,trail.height);
     ctx.globalCompositeOperation='source-over';
     if(elapsed>DVOL){
-      plane.style.opacity=0;prev=null;
+      plane.style.opacity=0;prevTail=null;
       requestAnimationFrame(frame);return;
     }
     const t=elapsed/DVOL;
@@ -2163,12 +2170,13 @@ initPaperPlane();
     let op=1;
     if(t<0.03)op=t/0.03;
     else if(t>0.96)op=(1-t)/0.04;
-    if(prev&&op>0.5){
+    const tail=tailPos(p,rotSmooth,sc);
+    if(prevTail&&op>0.5){
       ctx.strokeStyle='rgba(207,224,245,0.55)';
       ctx.lineWidth=3*sc;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(prevTail.x,prevTail.y);ctx.lineTo(tail.x,tail.y);ctx.stroke();
     }
-    prev={x:p.x,y:p.y};
+    prevTail=tail;
     plane.style.transform='translate('+p.x+'px,'+p.y+'px) rotate('+rotSmooth+'deg) scale('+sc+')';
     plane.style.opacity=op;
     requestAnimationFrame(frame);
