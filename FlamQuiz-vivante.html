@@ -1668,7 +1668,7 @@ function flammeTete(){
   if(!flTpl){flTpl=document.createElement('template');flTpl.innerHTML=FLAMME_SCENE}
   const n=flTpl.content.firstElementChild.querySelector('svg').cloneNode(true);
   ['x','y','width','height','overflow'].forEach(a=>n.removeAttribute(a));
-  n.setAttribute('viewBox','40 30 890 1010');n.setAttribute('class','fl peekq');n.setAttribute('role','img');n.setAttribute('aria-label','Flamme');
+  n.setAttribute('viewBox','40 30 890 1010');n.setAttribute('class','fl peekq ondule');n.setAttribute('role','img');n.setAttribute('aria-label','Flamme');
   requestAnimationFrame(()=>flammeVivante(n,true));return n;
 }
 function flammeVivante(svg,quiz){
@@ -1698,12 +1698,18 @@ function flammeVivante(svg,quiz){
   const cible=()=>svg.querySelector(':scope > svg')||svg;let occupe=0;
   function saut(px){if(!RM.matches)cible().animate([{transform:'translateY(0)'},{transform:'translateY(-'+px+'px)',offset:.4},{transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.2,.7,.3,1)'})}
   function touche(){const t=performance.now();if(t<occupe||!vivant())return;occupe=t+900;const e=['joie','surpris','sourire'][Math.floor(Math.random()*3)];clearTimeout(retour);set(e);saut(quiz?12:14);retour=setTimeout(()=>{if(vivant())set('ouvert')},1500)}
+  function etincelles(){if(RM.matches)return;const r=svg.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    for(let i=0;i<10;i++){const s=document.createElement('div'),a=Math.random()*Math.PI*2,dist=30+Math.random()*60,size=6+Math.random()*8;
+      s.style.cssText='position:fixed;left:'+(cx+Math.cos(a)*dist)+'px;top:'+(cy+Math.sin(a)*dist)+'px;width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+(Math.random()<.5?'#ffeb3b':'#fff9c4')+';box-shadow:0 0 8px 2px #ffeb3b88;pointer-events:none;z-index:5';
+      document.body.appendChild(s);
+      const dx=Math.cos(a)*45,dy=Math.sin(a)*45-35;
+      s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(0)',opacity:0}],{duration:700+Math.random()*400,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove()}}
   function agiterFlammes(ms=1000){if(RM.matches)return;const segs=[...svg.querySelectorAll('[id^=L-seg]')];if(!segs.length)return;const t0=performance.now();
     (function pas(now){if(!vivant())return;const k=Math.min(1,(now-t0)/ms),env=Math.sin(k*Math.PI);
       segs.forEach((g,i)=>{g.style.transform='rotate('+(Math.sin(now/95+i*1.7)*12*env).toFixed(2)+'deg)'});
       if(k<1)requestAnimationFrame(pas);else segs.forEach(g=>g.style.transform='')})(t0)}
   function reaction(ok){clearTimeout(retour);
-    if(ok){set('joie');agiterFlammes(1100);if(!RM.matches)svg.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-18px) scale(1.05)',offset:.4},{transform:'translateY(0) scale(1)'}],{duration:500,easing:'cubic-bezier(.2,.7,.3,1)'});
+    if(ok){set('joie');agiterFlammes(1100);etincelles();if(!RM.matches)svg.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-18px) scale(1.05)',offset:.4},{transform:'translateY(0) scale(1)'}],{duration:500,easing:'cubic-bezier(.2,.7,.3,1)'});
       retour=setTimeout(()=>{if(vivant())set('ouvert')},1700)}
     else{set('triste');retour=setTimeout(()=>{if(vivant())set('sourire')},1800)}}
   dessiner();svg._fl={set,reagir,salue,blink,gaze,reaction,touche};
