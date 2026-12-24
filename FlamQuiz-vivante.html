@@ -1966,6 +1966,7 @@ function majMains(){const card=document.querySelector('.qcard');
   const r=card.getBoundingClientRect(),h=74;if(!r.width)return;
   elMains.style.left=(r.left+scrollX)+'px';elMains.style.top=(r.top+scrollY-h*0.58)+'px';elMains.style.width=r.width+'px';elMains.style.height=h+'px'}
 addEventListener('resize',majMains);
+new MutationObserver(()=>{if(elMains&&!document.querySelector('.qcard')){elMains.remove();elMains=null}}).observe(app,{childList:true});
 function play(quiz){
   let i=0,score=0,fini=false;
   (function ask(){
