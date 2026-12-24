@@ -1,0 +1,307 @@
+# DECISIONS.md — Registre des décisions Flam’Quiz
+
+> **Statut :** version de travail reconstituée à partir des décisions conservées dans les échanges et des audits disponibles.  
+> **Dernière consolidation :** 25 décembre 2026.  
+> **Décisionnaire final :** propriétaire du projet.
+
+Ce document centralise les décisions produit, pédagogiques, techniques, économiques et organisationnelles. Il constitue la référence commune des intervenants. Une décision validée n'est pas une preuve d'implémentation ; une fonctionnalité présente dans le code n'est pas nécessairement terminée, fiable ou validée.
+
+## 1. Statuts
+
+- **VALIDÉE** : décision approuvée par le propriétaire, sans présumer de son implémentation.
+- **À TESTER** : principe retenu, fonctionnement réel à vérifier.
+- **EN ATTENTE** : décision qui reste à prendre.
+- **PROPOSÉE** : suggestion non approuvée.
+- **REFUSÉE** : solution explicitement écartée.
+- **INCONNUE** : information non établie.
+- **ABANDONNÉE** : ancienne piste qui n'est plus retenue.
+
+## 2. Vision générale
+
+- **VALIDÉE** — Flam’Quiz doit permettre aux enfants de réviser de manière autonome, ludique et adaptée à leur âge.
+- **VALIDÉE** — L'expérience doit ressembler à une application éducative et ludique aboutie, pas à une succession de pages web.
+- **VALIDÉE** — L'enfant doit pouvoir utiliser les fonctions pédagogiques sans maîtriser de réglages techniques.
+- **VALIDÉE** — Les adultes disposent d'un espace distinct pour les paramètres familiaux, la gestion des profils et les informations importantes.
+- **VALIDÉE** — Sécurité, confidentialité, qualité pédagogique et fiabilité ne doivent pas être sacrifiées pour réduire les coûts.
+
+## 3. Profils enfants et comptes adultes
+
+### 3.1 Profils enfants
+- **VALIDÉE** — Plusieurs profils enfants doivent pouvoir coexister sur un même appareil.
+- **VALIDÉE** — Les données de chaque profil doivent être strictement isolées : quiz, résultats, progression, étoiles, récompenses, historique et préférences.
+- **VALIDÉE** — Profil minimal : prénom ou pseudonyme, avatar et classe.
+- **VALIDÉE** — Ne pas demander le nom complet, la date de naissance exacte, l'adresse, le téléphone, l'e-mail personnel ou l'établissement scolaire.
+- **VALIDÉE** — L'enfant conserve son autonomie pour les usages pédagogiques et ne peut pas modifier arbitrairement les paramètres administratifs ou les données gérées par l'application.
+
+### 3.2 Identification multi-appareils
+- **VALIDÉE** — Prévoir une identification par pseudonyme et code personnel secret généré à la création du profil.
+- **VALIDÉE** — Le code doit être robuste, simple à saisir par un enfant, non affiché publiquement et renouvelable.
+- **VALIDÉE** — Prévoir une récupération sécurisée en cas de perte du code, sans collecte excessive.
+- **VALIDÉE** — Avant rattachement à un compte adulte, le profil doit pouvoir fonctionner localement.
+- **VALIDÉE** — La synchronisation complète entre appareils intervient après rattachement au compte adulte.
+- **À TESTER** — Robustesse du mécanisme, résistance aux tentatives d'accès et procédure de récupération.
+
+### 3.3 Comptes adultes
+- **VALIDÉE** — Prévoir un compte adulte avec adresse électronique et mot de passe pour les fonctions familiales, de synchronisation et de gestion.
+- **VALIDÉE** — Le compte adulte n'est pas obligatoire pour les usages pédagogiques de base.
+- **VALIDÉE** — Trois générations de quiz IA sont offertes avant le rattachement à un compte adulte.
+- **VALIDÉE** — Une erreur technique de génération ne consomme pas une tentative gratuite.
+- **VALIDÉE** — L'espace adulte gère abonnement, profils familiaux, paramètres et informations de confidentialité.
+- **VALIDÉE** — L'adulte ne modifie pas les réponses, résultats ou progressions pédagogiques de l'enfant.
+- **VALIDÉE** — La suppression du compte adulte exige une confirmation explicite, avertit des conséquences et propose un export préalable lorsque possible.
+- **VALIDÉE** — La suppression traite les profils associés et prévoit la purge des sauvegardes selon un calendrier défini.
+- **VALIDÉE** — La déconnexion ne supprime pas les données.
+
+## 4. Pédagogie et contenus
+
+### 4.1 Catalogue scolaire
+- **VALIDÉE** — Structurer le catalogue par pays, programme, niveau, classe, matière et chapitre.
+- **VALIDÉE** — Couvrir progressivement le programme français, de l'école primaire au lycée.
+- **VALIDÉE** — Les leçons officielles sont contrôlées et validées humainement avant leur mise à disposition.
+- **VALIDÉE** — L'IA peut aider à produire des contenus, mais ne publie jamais automatiquement une nouvelle leçon officielle.
+- **VALIDÉE** — Versionner les leçons afin de préserver l'historique des résultats ; une mise à jour ne modifie pas rétroactivement les résultats obtenus sur une ancienne version.
+- **VALIDÉE** — Les langues de l'interface sont indépendantes des programmes scolaires. Traduire les menus ne rend pas automatiquement disponible le programme d'un autre pays.
+
+### 4.2 Quiz et exercices générés par IA
+- **VALIDÉE** — L'IA peut produire des quiz et exercices à partir de leçons approuvées ou de supports fournis par la famille.
+- **VALIDÉE** — Les contenus générés subissent des contrôles pédagogiques et de sécurité automatisés avant présentation à l'enfant.
+- **VALIDÉE** — Les contrôles automatisés ne remplacent pas la validation humaine des leçons officielles.
+- **VALIDÉE** — Une anomalie corrigeable peut entraîner un nombre limité de nouvelles tentatives de génération.
+- **VALIDÉE** — Si le contenu reste incorrect ou douteux, il est refusé avec un message adapté à l'âge.
+- **VALIDÉE** — Prévoir plusieurs formats : QCM, réflexion, mémorisation, défis et exercices.
+- **VALIDÉE** — Les réponses sont accompagnées d'explications et d'astuces pédagogiques.
+- **À TESTER** — Qualité réelle des réponses produites par le service IA en conditions réelles.
+
+### 4.3 Progression
+- **VALIDÉE** — Prévoir difficulté adaptative et répétition espacée ; les notions fragiles doivent revenir dans les révisions.
+- **VALIDÉE** — L'enfant peut identifier les matières maîtrisées et celles à revoir.
+- **VALIDÉE** — Le tableau de progression reste visuel, compréhensible et sans statistiques complexes imposées.
+- **VALIDÉE** — Les résultats servent à adapter les révisions, pas à classer publiquement les enfants.
+- **VALIDÉE** — Les quiz déjà réalisés restent accessibles en cas d'indisponibilité du service IA.
+
+## 5. Contributions des familles
+- **VALIDÉE** — Les contenus personnels des familles restent privés par défaut et ne sont jamais intégrés automatiquement au catalogue commun.
+- **VALIDÉE** — Une famille peut proposer volontairement un contenu à la communauté.
+- **VALIDÉE** — Une autorisation explicite, préalable et distincte est nécessaire avant toute publication.
+- **VALIDÉE** — Le contributeur conserve ses droits et peut retirer son autorisation.
+- **VALIDÉE** — Toute publication fait l'objet d'un contrôle humain et d'une traçabilité.
+- **VALIDÉE** — Les contributions collectives nécessitent l'accord explicite de tous les contributeurs concernés.
+- **VALIDÉE** — Statuts minimaux : candidat, vérifié, autorisé, suspendu et révoqué.
+- **VALIDÉE** — Aucun contributeur ne publie seul dans le catalogue officiel.
+- **VALIDÉE** — Les contenus dont l'origine, les droits ou les autorisations sont incertains ne sont pas exploités.
+- **VALIDÉE** — La traçabilité conserve auteurs, dates, autorisations, contrôles, corrections et décision finale.
+
+## 6. Gamification et mascotte Flamme
+- **VALIDÉE** — Récompenser l'effort, la progression et la persévérance, pas uniquement les bonnes réponses.
+- **VALIDÉE** — Pas de classement public, de pénalité liée à une absence ou de pression à se connecter chaque jour.
+- **VALIDÉE** — Objectifs raisonnables et personnalisables.
+- **VALIDÉE** — Les éléments cosmétiques de Flamme sont débloqués par l'apprentissage ; pas d'achat intégré poussant l'enfant à acheter des cosmétiques.
+- **VALIDÉE** — Flamme réagit avec bienveillance et de manière adaptée à l'âge.
+- **VALIDÉE** — Animations naturelles, fluides et expressives, mais maîtrisées et non distrayantes.
+- **VALIDÉE** — Messages écrits courts et adaptés à l'âge ; pas de voix pour le moment.
+- **VALIDÉE** — Identité et comportement cohérents dans toute l'application.
+- **VALIDÉE** — Ne pas refondre le rig de la mascotte avant exploitation de l'analyse graphique de Claude.
+- **À TESTER** — Rendu réel des animations, performances mobiles, accessibilité et réduction des animations.
+
+## 7. Accessibilité et langues
+- **VALIDÉE** — Concevoir l'accessibilité dès le départ : lisibilité, contraste, instructions simples, boutons suffisamment grands et navigation compréhensible.
+- **VALIDÉE** — Ne pas transmettre une information uniquement par la couleur.
+- **VALIDÉE** — Prévoir alternatives textuelles, lecteurs d'écran, réduction des animations et tailles d'affichage adaptables.
+- **VALIDÉE** — Prévoir une architecture multilingue dès la conception ; lancement initial en français.
+- **VALIDÉE** — Chaque pays dispose de son propre catalogue scolaire contrôlé.
+
+## 8. Modèle économique et publicité
+- **VALIDÉE** — Modèle envisagé : version gratuite avec publicités discrètes et non personnalisées, et abonnement Premium familial sans publicité.
+- **VALIDÉE** — Aucune publicité dans les quiz, questions, réponses, résultats, exercices ou récompenses.
+- **VALIDÉE** — Emplacements limités aux menus et à l'accueil ; publicités clairement identifiées et adaptées à un public familial.
+- **VALIDÉE** — Aucune sollicitation commerciale directe de l'enfant pour pousser un parent à acheter.
+- **VALIDÉE** — Les données pédagogiques ne sont jamais transmises aux annonceurs.
+- **VALIDÉE** — Les protections pédagogiques et des données sont identiques en gratuit et Premium.
+- **VALIDÉE** — Achats et abonnements réservés aux adultes.
+- **VALIDÉE** — Les quotas concernent uniquement les nouvelles générations IA. Quiz existants, révisions, résultats, exercices et leçons restent accessibles sans quota de génération.
+- **VALIDÉE** — Quotas par profil et synchronisés côté serveur ; trois générations gratuites avant rattachement à un compte adulte.
+- **VALIDÉE** — Une panne ou erreur technique ne consomme pas le quota.
+- **EN ATTENTE** — Prix, quotas Premium et modalités définitives.
+- **EN ATTENTE** — Choix du réseau publicitaire et du prestataire de paiement.
+- **VALIDÉE** — Architecture publicitaire indépendante et remplaçable.
+
+## 9. Données personnelles et confidentialité
+- **VALIDÉE** — Collecter uniquement les données nécessaires.
+- **VALIDÉE** — Les photos fournies pour générer un quiz sont utilisées uniquement à cette fin ; pas de publicité ni d'entraînement IA.
+- **VALIDÉE** — Limiter strictement la durée de conservation des photos et la documenter.
+- **À TESTER** — Vérifier techniquement et contractuellement la conservation et la suppression réelles chez chaque prestataire.
+- **VALIDÉE** — L'IA ne reçoit que les photos, la classe, la matière, le chapitre et les instructions nécessaires.
+- **VALIDÉE** — Ne jamais transmettre à l'IA pseudonyme, code secret, historique, résultats ou données de profil.
+- **VALIDÉE** — Statistiques produit anonymisées ou suffisamment agrégées ; pas de suivi individuel des enfants à des fins commerciales ou publicitaires. Une donnée pseudonymisée reste une donnée personnelle au sens du RGPD.
+- **VALIDÉE** — Rubrique de transparence destinée aux parents : données collectées, finalités, stockage, durées, services externes, suppression, publicités et statistiques.
+- **VALIDÉE** — Prévoir un export des profils, quiz, leçons, résultats, progression, récompenses et historique utile.
+- **VALIDÉE** — Pas de vente de données, pas d'entraînement IA sur les contenus personnels, pas d'exploitation commerciale des quiz personnels.
+- **VALIDÉE** — Préférer un hébergement dans l'Union européenne. Un prestataire hors UE exige une vérification des garanties, transferts et conditions applicables.
+- **VALIDÉE** — Les notifications de demande d'avis sont facultatives, désactivables et positives ; aucune notification commerciale aux enfants.
+- **VALIDÉE** — Documenter les procédures de suppression des comptes et profils, y compris la purge des sauvegardes selon un calendrier.
+- **EN ATTENTE** — Durées exactes de conservation par catégorie, à fixer après inventaire technique et juridique.
+
+## 10. Sécurité et exploitation
+- **VALIDÉE** — Chiffrement des échanges et protection des données sensibles au repos.
+- **VALIDÉE** — Limitation des tentatives et protection contre les abus.
+- **VALIDÉE** — Codes secrets jamais stockés en clair.
+- **VALIDÉE** — Isolation des profils côté serveur, pas seulement dans l'interface.
+- **VALIDÉE** — Sauvegardes automatiques, copie indépendante chiffrée et tests de restauration.
+- **VALIDÉE** — Journaux administratifs pour les actions sensibles ; journaux techniques sans photos, codes secrets ni données personnelles inutiles.
+- **VALIDÉE** — Gestion des incidents et notification au propriétaire.
+- **VALIDÉE** — Le propriétaire est administrateur principal et garde le contrôle des services, comptes et accès.
+- **VALIDÉE** — MFA obligatoire pour l'administration ; comptes nominatifs, permissions limitées, révocables et journalisées.
+- **VALIDÉE** — Aucun secret dans le code ou les conversations.
+- **VALIDÉE** — Portabilité des données et possibilité de changer de prestataire sans dépendance excessive.
+- **VALIDÉE** — Surveillance des indisponibilités, synchronisations, erreurs, générations IA et ressources, sans suivi individuel des enfants.
+
+### 10.1 Environnements
+- **VALIDÉE** — Prévoir trois environnements distincts : développement, test/préproduction et production.
+- **VALIDÉE** — Données fictives en développement et en test ; pas d'expérimentation sur les données de production.
+- **INCONNUE** — La séparation effective de ces environnements dans l'infrastructure actuelle n'est pas démontrée.
+
+### 10.2 Continuité et sauvegardes
+- **VALIDÉE** — Les quiz existants restent utilisables lors d'une panne du service IA.
+- **VALIDÉE** — Prévoir fonctionnement local et synchronisation ultérieure, sans doublons, écrasements ou pertes de progression.
+- **VALIDÉE** — Mises à jour progressives, compatibilité des données et retour arrière.
+- **VALIDÉE** — Les suppressions sont répercutées dans les sauvegardes selon une politique de purge documentée.
+
+### 10.3 Objectifs initiaux RPO/RTO
+Ces valeurs sont des objectifs à tester, pas des garanties déjà démontrées.
+
+| Catégorie | RPO cible |
+|---|---:|
+| Progression et résultats | 15 minutes |
+| Quiz et leçons personnels | 1 heure |
+| Comptes et paramètres | 1 heure |
+
+| Situation | RTO cible |
+|---|---:|
+| Incident courant | 4 heures |
+| Incident majeur | 24 heures |
+
+- **VALIDÉE** — Conserver ces objectifs initiaux comme références de conception ; vérifier leur faisabilité par des tests de sauvegarde et de restauration.
+
+### 10.4 Vulnérabilités critiques
+- **VALIDÉE** — Une fonction présentant une vulnérabilité critique peut être temporairement désactivée ou isolée pour contenir le risque.
+- **VALIDÉE** — Le propriétaire est averti immédiatement et l'action est tracée.
+- **VALIDÉE** — La correction durable doit être testée.
+- **VALIDÉE** — Aucune modification durable de la production ni aucun déploiement sans autorisation explicite du propriétaire.
+
+## 11. Gouvernance et collaboration
+- **VALIDÉE** — Le propriétaire est le décisionnaire final.
+- **VALIDÉE** — Mistral est l'intervenant principal pour le développement, la maintenance, les corrections et les tests.
+- **VALIDÉE** — Claude intervient ponctuellement, notamment sur les travaux graphiques, la mascotte et les animations.
+- **VALIDÉE** — GPT assure coordination, analyse, cohérence documentaire et arbitrage de propositions.
+- **VALIDÉE** — Les IA se tiennent informées des interventions des autres pour éviter les conflits.
+- **VALIDÉE** — Chaque mission précise périmètre, fichiers autorisés, interdictions, tests attendus et compte rendu.
+- **VALIDÉE** — Une demande d'audit est en lecture seule.
+- **VALIDÉE** — Aucune IA ne modifie code, fichiers ou documentation dans GitHub, ne crée de commit, ne pousse, ne fusionne ni ne déploie sans demande explicite du propriétaire.
+- **VALIDÉE** — Approbation du contenu d'un document et autorisation de le publier/remplacer sur GitHub sont deux validations distinctes.
+- **VALIDÉE** — La fusion d'une PR ne vaut pas validation fonctionnelle par le propriétaire.
+- **VALIDÉE** — Toute intervention sur un fichier est coordonnée ; les modifications concurrentes sont évitées.
+- **VALIDÉE** — Le travail est documenté et transmis aux autres intervenants.
+
+## 12. Tests, validation et lancement
+- **VALIDÉE** — Tester les parcours essentiels avant chaque mise en production.
+- **VALIDÉE** — Prévoir des tests automatisés de génération, validation structurelle, sauvegarde, synchronisation, hors ligne, isolation des profils, quotas et compatibilité.
+- **VALIDÉE** — Exécuter les tests en préproduction avec des données fictives.
+- **VALIDÉE** — Mises à jour progressives, contrôlées et réversibles.
+- **VALIDÉE** — Toute mise en production nécessite un rapport de changements, risques et régressions, les tests requis et l'accord du propriétaire.
+- **VALIDÉE** — Organiser des tests familiaux réels avant l'ouverture publique.
+- **VALIDÉE** — Recueillir des retours sur ergonomie, pédagogie, explications, accessibilité et bugs, sans collecte excessive.
+- **VALIDÉE** — Signalement simple pour les enfants, sans messagerie avec des inconnus ; suivi administratif des signalements.
+- **VALIDÉE** — Lancement public conditionné aux audits techniques, pédagogiques, juridiques, sécurité et conformité, puis à l'accord final du propriétaire.
+
+## 13. Conformité et propriété intellectuelle
+- **VALIDÉE** — Vérifier les obligations applicables au RGPD, à la CNIL, au DSA, aux plateformes de distribution et à la publicité destinée aux enfants.
+- **VALIDÉE** — Réaliser les analyses nécessaires, dont une éventuelle AIPD/DPIA si le traitement le justifie.
+- **VALIDÉE** — Vérifier contrats, sous-traitants, transferts de données et durées de conservation.
+- **VALIDÉE** — Tenir un registre des droits et licences des éléments utilisés.
+- **VALIDÉE** — Vérifier les droits sur les contenus externes, créations de l'équipe, contributions et productions assistées par IA.
+- **VALIDÉE** — Ne pas exploiter de contenu dont les droits commerciaux sont incertains.
+- **VALIDÉE** — Conserver preuves de création et autorisations nécessaires.
+- **VALIDÉE** — Vérifier l'antériorité de la marque Flam’Quiz, le nom de domaine, les droits du logo et les conditions d'un dépôt INPI.
+
+## 14. Stratégie technique et coûts
+- **VALIDÉE** — Privilégier une PWA dans un premier temps.
+- **VALIDÉE** — Ne développer des applications natives Android/iOS que si un besoin réel est démontré.
+- **VALIDÉE** — Viser les navigateurs modernes et les appareils modestes.
+- **VALIDÉE** — Documenter les interfaces avec les services externes et les rendre remplaçables.
+- **VALIDÉE** — Centraliser la gestion des coûts IA, comparer modèles et prestataires selon les tâches, surveiller les dépenses et prévoir des limites.
+- **VALIDÉE** — Privilégier les solutions gratuites ou peu coûteuses tant qu'elles respectent les exigences de sécurité, fiabilité et réversibilité.
+- **VALIDÉE** — Ne payer que lorsqu'un besoin réel est démontré ou qu'une limite gratuite devient bloquante.
+
+## 15. État technique connu — décembre 2026
+
+Ces éléments sont des constats d'audit, pas des décisions produit.
+
+### 15.1 Application
+- Application principalement construite en HTML, CSS et JavaScript, sous forme de SPA.
+- Fichier principal observé : `FlamQuiz-vivante.html` ; `index.html` redirige vers celui-ci.
+- Interface à cinq onglets.
+- Un profil codé en dur (`p1`) a été observé ; le multi-profil n'est pas démontré.
+- Classes visibles dans le profil : 6e et Seconde. Le catalogue et les parcours restent incomplets.
+
+### 15.2 Génération de quiz
+- Le code accepte de 1 à 3 photos.
+- Les images sont redimensionnées à 1600 px maximum sur le plus grand côté, proportions conservées, puis converties en JPEG qualité 0,85.
+- La génération attend exactement huit questions avec choix, index de réponse correcte, explication et astuce.
+- Les contrôles observés vérifient principalement la structure, pas la qualité pédagogique.
+- **INCONNUE** — Une réponse réelle du service IA en conditions de production n'a pas été démontrée par les tests disponibles.
+
+### 15.3 Runtime et services externes
+- Le code utilise `window.claude.use('sample'|'db'|'user')` et `sample.json(prompt, options)`.
+- **INCONNUE** — Le runtime exact, son fournisseur, le modèle utilisé, les endpoints, l'authentification et son mécanisme d'injection ne sont pas établis.
+- Le nom `window.claude` ne prouve pas à lui seul que le fournisseur est Anthropic ou que le modèle utilisé est Claude.
+- **INCONNUE** — La rétention réelle des photos par les prestataires n'est pas établie.
+
+### 15.4 Persistance et hors ligne
+- Le code utilise `col.doc(q.id).set(q)` et `onSnapshot`.
+- Des erreurs de persistance semblent pouvoir être silencieuses.
+- Les variables de progression incluent notamment `stars`, `saved`, `combo` et `enAttente`.
+- Le service worker intercepte les navigations (`event.request.mode === 'navigate'`) et met en cache le HTML principal.
+- Les illustrations ne sont pas toutes précachées.
+- Le fonctionnement hors ligne est limité et n'a pas été validé sur appareil physique.
+- **INCONNUE** — Restauration complète, export, synchronisation fiable et sauvegardes indépendantes non démontrés.
+- Aucun incident de perte de données n'est affirmé : les audits ont relevé des risques, pas une perte avérée.
+
+### 15.5 Infrastructure
+- Le dépôt `Valarkh/flamquiz` comporte notamment `FlamQuiz-vivante.html`, `index.html`, `sw.js`, `_headers` et `illustrations/`.
+- Le site `flamquiz.valarkh.workers.dev` répond, mais le type exact de service et son rôle dans le runtime restent à déterminer.
+- GitHub Pages et Netlify ont également été observés ; leurs rôles respectifs dans les environnements de développement, test et production ne sont pas établis.
+- Aucun environnement de préproduction clairement identifié n'a été démontré lors des audits.
+
+## 16. Historique graphique connu
+
+| PR | Commit | Évolution |
+|---|---|---|
+| #55 | `2f5b410` | Extraction de 69 images au format WebP |
+| #56 | `fd33e6c` | Inversion des conteneurs gauche et droite |
+| #57 | `70235af` | Remontée des mains de 40 px |
+| #58 | `8b65f0f` | Espacement et variation des lucioles |
+| #59 | `46b3e75` | Ajout d'accessoires au premier plan, sans animation |
+| #60 | `ef2e7c0` | Repositionnement des accessoires après chargement et redimensionnement |
+
+État de validation :
+- **VALIDÉE** — Alignement des mains de la PR #57 approuvé par le propriétaire.
+- **VALIDÉE** — Sens des mains après la PR #56 accepté.
+- **VALIDÉE** — Présence des accessoires de la PR #59 acceptée.
+- **À TESTER** — Position finale des accessoires après la PR #60 : validation visuelle non établie.
+- **REFUSÉE** — Petites étincelles décoratives sur l'accueil qui produisaient un petit point noir.
+- Les 69 images correspondent à l'extraction de la PR #55, pas à l'inventaire final observé d'environ 74 fichiers WebP.
+
+## 17. Points à éclaircir en priorité
+1. Identifier le runtime `window.claude`, son fournisseur, le modèle, les endpoints et l'authentification.
+2. Identifier le service réellement utilisé en production et les rôles de Cloudflare, Netlify et GitHub Pages.
+3. Vérifier la séparation effective des environnements développement, test et production.
+4. Vérifier la conservation et la suppression des photos transmises à l'IA.
+5. Vérifier l'isolation réelle des données par profil côté serveur.
+6. Vérifier persistance, synchronisation, sauvegardes et restauration.
+7. Tester le mode hors ligne sur des appareils réels.
+8. Valider visuellement les modifications graphiques, notamment la PR #60.
+9. Vérifier réduction des animations et performances mobiles.
+10. Établir une suite de tests automatisés et des parcours de tests familiaux.
+
+## 18. Mise à jour du registre
+Toute évolution d'une décision précise la décision précédente, la nouvelle décision, le motif, la date, les conséquences sur les autres documents et les fonctionnalités ou fichiers concernés. Aucune décision ne doit être modifiée implicitement par une IA, un commit ou une évolution du code. Le propriétaire conserve le dernier mot.
