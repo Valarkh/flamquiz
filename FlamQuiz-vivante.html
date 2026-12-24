@@ -2100,4 +2100,10 @@ attachEmberToFlame();
     }
   }catch(e){home('Les anciens quiz n’ont pas pu être chargés.')}
 })();
-</script></body></html>
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body></html>
