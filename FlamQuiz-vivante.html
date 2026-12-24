@@ -474,13 +474,15 @@ body::before {
 
 
 /* Avion en papier */
-.paper-plane{position:fixed;top:20%;left:0;width:54px;pointer-events:none;z-index:3;animation:planeFly 20s linear infinite}
+.paper-plane{position:fixed;top:20%;left:0;width:54px;pointer-events:none;z-index:3;animation:planeFly 18s linear infinite}
 @keyframes planeFly{
-  0%{transform:translate(-90px,30px) rotate(-14deg);opacity:0}
-  5%{opacity:1}
-  45%{transform:translate(106vw,-10px) rotate(-10deg);opacity:1}
-  46%{opacity:0}
-  100%{transform:translate(-90px,30px) rotate(-14deg);opacity:0}
+  0%{transform:translate(-90px,50px) rotate(-20deg);opacity:0;animation-timing-function:cubic-bezier(.15,.85,.25,1)}
+  6%{opacity:1}
+  22%{transform:translate(22vw,-25px) rotate(10deg);animation-timing-function:ease-in-out}
+  45%{transform:translate(52vw,18px) rotate(-9deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  70%{transform:translate(80vw,-22px) rotate(8deg);animation-timing-function:ease-in-out}
+  92%{opacity:1}
+  100%{transform:translate(108vw,4px) rotate(-14deg);opacity:0}
 }
 @media (prefers-reduced-motion: reduce){.paper-plane{animation:none!important;opacity:1;transform:translate(18vw,10px) rotate(-8deg)}}
 </style></head><body><main id="app"></main>
