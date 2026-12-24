@@ -134,12 +134,17 @@ body:has(.quiz){background:linear-gradient(#001841,#004a62) fixed}
 .qcard{position:relative;background:none;padding:0;border-radius:0}.qcard canvas{display:block;width:100%;height:auto}
 .qcard .hit{position:absolute;left:4%;width:92%;margin:0;padding:0;background:transparent!important;border:0!important;border-radius:999px;min-height:0;font-size:0}
 #maques{position:absolute;pointer-events:none;z-index:4}
-#maques .main-g,#maques .main-d{position:absolute;top:0;width:54px;height:62px}
-#maques .main-g{left:3%}#maques .main-d{right:3%}
-#maques svg{width:100%;height:100%;overflow:visible;display:block}
-#maques .main-d.salut{animation:salutMain .55s ease-in-out 2}
-@keyframes salutMain{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(-26deg) translateY(-12px)}70%{transform:rotate(10deg) translateY(-3px)}}
-@media(prefers-reduced-motion:reduce){#maques .main-d.salut{animation:none}}
+#maques .main-g,#maques .main-d{position:absolute;top:0;width:64px;height:74px}
+#maques .main-g{left:11%}#maques .main-d{right:11%}
+#maques .main-g svg{width:100%;height:100%;display:block;overflow:visible}
+#maques .main-d svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block;overflow:visible}
+#maques .main-d .face-p{opacity:0}
+#maques .main-d .face-n,#maques .main-d .face-p{transition:opacity .25s}
+#maques .main-d{transition:transform .35s cubic-bezier(.2,.7,.3,1)}
+#maques .main-d.salut{transform:translateY(-26px)}
+#maques .main-d.salut .face-n{opacity:0}
+#maques .main-d.salut .face-p{opacity:1}
+@media(prefers-reduced-motion:reduce){#maques .main-d.salut{transform:none}#maques .main-d .face-n,#maques .main-d .face-p{transition:none}}
 
 .scene canvas.heroart{position:static;display:block;width:100%;height:auto}canvas.peek{height:auto}
 .flag{display:block;margin:1.2rem auto 0;width:auto;padding:.8rem 1.6rem;font-size:1.05rem;font-weight:900;color:#fff;background:#f08a00!important;border:0;border-bottom:4px solid #b86200;border-radius:99px}
@@ -1948,12 +1953,18 @@ function fondFin(){
   return c;
 }
 let elMains=null;
-function mainsSvg(cle,flip){return '<div class="main-'+cle+'"><svg viewBox="0 0 60 70"'+(flip?' style="transform:scaleX(-1)"':'')+'><defs><linearGradient id="gMain'+cle+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9500"/><stop offset="1" stop-color="#FF5200"/></linearGradient></defs><g fill="url(#gMain'+cle+')"><ellipse cx="30" cy="48" rx="19" ry="17"/><rect x="14" y="12" width="9" height="30" rx="4.5"/><rect x="25" y="6" width="9" height="36" rx="4.5"/><rect x="36" y="10" width="9" height="32" rx="4.5"/><ellipse cx="10" cy="42" rx="7" ry="10" transform="rotate(-24 10 42)"/></g></svg></div>'}
+function degMain(cle){return '<defs><linearGradient id="gMain'+cle+'" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="74"><stop offset="0" stop-color="#FF9A1F"/><stop offset=".55" stop-color="#FF7A00"/><stop offset="1" stop-color="#F25C05"/></linearGradient></defs>'}
+function mainNormSVG(cle,flip){const corps='M12,36 C12,14 22,8 34,8 C46,8 56,14 56,36 L56,52 A4.5,6 0 0 1 47,52 L47,40 Q47,36 45,36 L45,60 A4.5,6 0 0 1 36,60 L36,40 Q36,36 34,36 L34,56 A4.5,6 0 0 1 25,56 L25,40 Q25,36 23,36 L23,52 A4.5,6 0 0 1 14,52 L14,36 Z',pouce='M16,22 C6,20 2,32 8,40 C12,45 18,42 18,34 Z';
+  return '<svg viewBox="0 0 70 80"'+(flip?' style="transform:scaleX(-1)"':'')+'>'+degMain(cle)+'<path fill="url(#gMain'+cle+')" d="'+corps+'"/><path fill="url(#gMain'+cle+')" d="'+pouce+'"/></svg>'}
+function mainPouceSVG(cle,flip){const poing='M18,44 C18,32 26,26 36,26 C48,26 54,34 54,46 C54,60 48,70 36,70 C24,70 18,60 18,44 Z',pouce='M28,32 C26,20 26,10 30,6 C34,2 40,4 40,12 L40,30 Z';
+  return '<svg class="face-p" viewBox="0 0 70 80"'+(flip?' style="transform:scaleX(-1)"':'')+'>'+degMain(cle+'p')+'<path fill="url(#gMain'+cle+'p)" d="'+poing+'"/><path fill="url(#gMain'+cle+'p)" d="'+pouce+'"/></svg>'}
 function majMains(){const card=document.querySelector('.qcard');
   if(!card){if(elMains){elMains.remove();elMains=null}return}
-  if(!elMains){elMains=document.createElement('div');elMains.id='maques';elMains.innerHTML=mainsSvg('g',false)+mainsSvg('d',true);document.body.appendChild(elMains)}
-  const r=card.getBoundingClientRect(),h=62;if(!r.width)return;
-  elMains.style.left=(r.left+scrollX)+'px';elMains.style.top=(r.top+scrollY-h*0.42)+'px';elMains.style.width=r.width+'px';elMains.style.height=h+'px'}
+  if(!elMains){elMains=document.createElement('div');elMains.id='maques';
+    elMains.innerHTML='<div class="main-g">'+mainNormSVG('g',false)+'</div><div class="main-d"><div class="face-n" style="position:absolute;top:0;left:0;width:100%;height:100%">'+mainNormSVG('d',true)+'</div>'+mainPouceSVG('d',true)+'</div>';
+    document.body.appendChild(elMains)}
+  const r=card.getBoundingClientRect(),h=74;if(!r.width)return;
+  elMains.style.left=(r.left+scrollX)+'px';elMains.style.top=(r.top+scrollY-h*0.58)+'px';elMains.style.width=r.width+'px';elMains.style.height=h+'px'}
 addEventListener('resize',majMains);
 function play(quiz){
   let i=0,score=0,fini=false;
