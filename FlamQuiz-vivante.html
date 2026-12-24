@@ -502,23 +502,15 @@ body::before {
   .butterfly svg{animation:none!important;filter:drop-shadow(0 0 9px var(--glow,#4cc9ff));opacity:0.75}
 }
 .fireflies{position:fixed;inset:0;pointer-events:none;z-index:-2;overflow:hidden}
-.firefly{position:absolute;width:1.9rem;opacity:0.95;will-change:transform}
-.firefly .wingL{transform-box:view-box;transform-origin:17px 14px}
-.firefly .wingR{transform-box:view-box;transform-origin:23px 14px}
-.firefly .light{filter:drop-shadow(0 0 5px #fff17655)}
-.firefly .halo{transform-box:fill-box;transform-origin:center;animation:fireflyGlow 2.4s ease-in-out infinite alternate}
+.firefly{position:absolute;width:2.4rem;opacity:0.95;will-change:transform}
+.firefly .ff-light{filter:drop-shadow(0 0 6px #fff17660)}
+.firefly .ff-halo{animation:fireflyGlow 2.4s ease-in-out infinite alternate}
 @keyframes fireflyGlow{
-  0%{opacity:0.2;transform:scale(0.6)}
-  100%{opacity:0.85;transform:scale(1.4)}
+  0%{opacity:0.2}
+  100%{opacity:0.9}
 }
-@media (prefers-reduced-motion: no-preference){
-  .firefly .wingL{animation:flapL .16s ease-in-out infinite alternate}
-  .firefly .wingR{animation:flapR .16s ease-in-out infinite alternate}
-}
-@keyframes flapL{from{transform:rotate(0deg)}to{transform:rotate(-16deg)}}
-@keyframes flapR{from{transform:rotate(0deg)}to{transform:rotate(16deg)}}
 @media (prefers-reduced-motion: reduce){
-  .firefly .halo{animation:none!important;opacity:0.55;transform:scale(1)}
+  .firefly .ff-halo{animation:none!important;opacity:0.5}
 }
 @media (prefers-reduced-motion: reduce){.paper-plane{opacity:1!important;transform:translate(18vw,10vh) rotate(-8deg)!important}}
 </style></head><body><main id="app"></main>
@@ -2216,16 +2208,14 @@ function initFireflies(){
   for(let i=0;i<6;i++){
     const b=document.createElement('div');
     b.className='firefly';
-    b.innerHTML='<svg viewBox="0 0 40 48" style="width:100%;height:auto;display:block">'
-      +'<g class="wingL"><ellipse cx="10" cy="9" rx="8" ry="3.2" transform="rotate(36 10 9)" fill="#b3b3b3" opacity="0.65"/></g>'
-      +'<g class="wingR"><ellipse cx="30" cy="9" rx="8" ry="3.2" transform="rotate(-36 30 9)" fill="#b3b3b3" opacity="0.65"/></g>'
-      +'<path d="M19 9 L15 2 M21 9 L25 2" stroke="#4a3323" stroke-width="1.2" stroke-linecap="round" fill="none"/>'
-      +'<ellipse cx="20" cy="20" rx="3" ry="10" fill="#4a3323"/>'
-      +'<circle cx="20" cy="10" r="2.8" fill="#4a3323"/>'
-      +'<g class="light"><circle class="halo" cx="20" cy="34" r="6" fill="#fff176"/>'
-      +'<circle cx="20" cy="34" r="3.2" fill="#fffde7"/></g>'
-      +'</svg>';
-    b.querySelector('.halo').style.animationDelay=(-i*0.4).toFixed(2)+'s';
+    b.innerHTML='<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block">'
+      +'<g class="ff-light">'
+      +'<g class="ff-wings" fill="#80857A" opacity="0.75"><path d="M9 30 L14 35 L24 40 L16 34 L13 29 L15 26 L19 30 L39 28 L45 34 L50 34 L51 32 L57 32 L67 25 L60 18 L54 19 L49 16 L34 17 L28 15 L21 16 L13 20 L9 24 Z"/></g>'
+      +'<g class="ff-body" fill="#906D53"><path d="M28 43 L27 49 L31 44 L36 45 L63 67 L62 69 L64 69 L64 51 L66 50 L67 43 L63 43 L58 47 L54 42 L54 39 L56 39 L55 34 L51 33 L50 35 L46 35 L44 38 L30 41 Z"/></g>'
+      +'<g class="ff-halo" fill="#FFF176" opacity="0.65"><path d="M27 49 L31 44 L36 45 L63 67 L62 69 L64 69 L64 63 L63 67 L55 59 L56 58 L55 59 L53 57 L54 55 L51 53 L49 54 L48 51 L46 52 L35 44 L31 44 Z"/></g>'
+      +'<g class="ff-core" fill="#FAE67B"><path d="M27 50 L24 58 L24 72 L29 79 L34 81 L29 77 L34 77 L39 72 L41 75 L39 81 L46 80 L61 70 L62 67 L36 46 L31 45 Z"/></g>'
+      +'</g></svg>';
+    b.querySelector('.ff-halo').style.animationDelay=(-i*0.4).toFixed(2)+'s';
     const bx=8+Math.random()*84,by=10+Math.random()*70;
     b.style.left=bx+'vw';b.style.top=by+'vh';
     wrap.append(b);
