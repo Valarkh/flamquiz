@@ -2085,7 +2085,7 @@ function attachEmberToFlame() {
 
 function initPaperPlane(){
   const plane=document.createElement('div');plane.className='paper-plane';plane.setAttribute('aria-hidden','true');
-  plane.innerHTML='<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block"><path d="M96 44 L8 16 L28 46 Z" fill="#9fb3cc"/><path d="M96 44 L28 46 L4 90 Z" fill="#ffffff"/><path d="M96 44 L28 46" stroke="#7f96b3" stroke-width="1.6" stroke-linecap="round"/><path d="M28 46 L8 16 M28 46 L4 90" stroke="#c3d2e4" stroke-width="1" opacity="0.6"/></svg>';
+  plane.innerHTML='<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block"><defs><linearGradient id="planeWingNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9e4f0"/></linearGradient><linearGradient id="planeWingFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea6c2"/><stop offset="1" stop-color="#bccbdc"/></linearGradient></defs><path d="M96 46 L8 14 L26 48 Z" fill="url(#planeWingFar)"/><path d="M96 46 L26 48 L4 92 Z" fill="url(#planeWingNear)"/><path d="M96 46 L30 43 L26 48 L30 53 Z" fill="#eef3f9"/><path d="M96 46 L26 48" stroke="#7f96b3" stroke-width="1.4" stroke-linecap="round"/><path d="M26 48 L8 14 M26 48 L4 92" stroke="#c3d2e4" stroke-width="1" opacity="0.6"/></svg>';
   document.body.append(plane);
 }
 
@@ -2135,7 +2135,7 @@ initPaperPlane();
   let start=null,rotSmooth=0,prevTail=null;
   const SIZE=68;
   function tailPos(p,rot,sc){
-    const lx=28/100*SIZE,ly=46/100*SIZE;
+    const lx=26/100*SIZE,ly=48/100*SIZE;
     const dx=(lx-SIZE/2)*sc,dy=(ly-SIZE/2)*sc;
     const a=rot*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a);
     return{x:p.x+SIZE/2+dx*cos-dy*sin,y:p.y+SIZE/2+dx*sin+dy*cos};
