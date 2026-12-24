@@ -2085,7 +2085,7 @@ function attachEmberToFlame() {
 
 function initPaperPlane(){
   const plane=document.createElement('div');plane.className='paper-plane';plane.setAttribute('aria-hidden','true');
-  plane.innerHTML='<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block"><defs><linearGradient id="planeWingNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9e4f0"/></linearGradient><linearGradient id="planeWingFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea6c2"/><stop offset="1" stop-color="#bccbdc"/></linearGradient></defs><path d="M96 46 L8 14 L26 48 Z" fill="url(#planeWingFar)"/><path d="M96 46 L26 48 L4 92 Z" fill="url(#planeWingNear)"/><path d="M96 46 L30 43 L26 48 L30 53 Z" fill="#eef3f9"/><path d="M96 46 L26 48" stroke="#7f96b3" stroke-width="1.4" stroke-linecap="round"/><path d="M26 48 L8 14 M26 48 L4 92" stroke="#c3d2e4" stroke-width="1" opacity="0.6"/></svg>';
+  plane.innerHTML='<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block"><defs><linearGradient id="planeWingNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9e4f0"/></linearGradient><linearGradient id="planeWingFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea6c2"/><stop offset="1" stop-color="#bccbdc"/></linearGradient></defs><path d="M96 46 L8 14 L26 48 Z" fill="url(#planeWingFar)"/><path d="M96 46 L26 48 L4 92 Z" fill="url(#planeWingNear)"/><path d="M96 46 L30 40 L30 56 Z" fill="#e2ebf5"/><path d="M58 47 L32 44 L26 48 Z" fill="#b9c9dc"/><path d="M58 47 L26 48 L32 52 Z" fill="#b9c9dc"/><path d="M96 46 L26 48" stroke="#7f96b3" stroke-width="1.2" stroke-linecap="round"/><path d="M26 48 L8 14 M26 48 L4 92" stroke="#c3d2e4" stroke-width="1" opacity="0.6"/></svg>';
   document.body.append(plane);
 }
 
@@ -2166,7 +2166,7 @@ initPaperPlane();
       while(diff<-180)diff+=360;
       rotSmooth+=diff*0.15;
     }
-    const sc=Math.max(0.55,Math.min(1.25,0.55+0.65*(p.y/innerHeight)));
+    const sc=Math.max(0.35,Math.min(1.5,0.35+1.1*(p.y/innerHeight)));
     let op=1;
     if(t<0.03)op=t/0.03;
     else if(t>0.96)op=(1-t)/0.04;
