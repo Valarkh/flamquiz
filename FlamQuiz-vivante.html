@@ -503,7 +503,7 @@ body::before {
 }
 .fireflies{position:fixed;inset:0;pointer-events:none;z-index:-2;overflow:hidden}
 .firefly{position:absolute;width:2.4rem;opacity:0.95;will-change:transform}
-.firefly .ff-glow{animation:fireflyGlow 2.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px #ffeb3b77)}
+.firefly .ff-glow{animation:fireflyGlow 2.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 4px #fff9c4aa) drop-shadow(0 0 12px #ffeb3b99)}
 @keyframes fireflyGlow{
   0%{opacity:0.55}
   100%{opacity:1}
@@ -2215,11 +2215,12 @@ function initFireflies(){
     b.className='firefly';
     b.innerHTML='<svg viewBox="0 0 60 80" style="width:100%;height:auto;display:block">'
       +'<g class="wingL" style="transform-box:view-box;transform-origin:28px 30px">'
-      +'<g transform="rotate(30 16 22)"><ellipse cx="16" cy="22" rx="14" ry="5" fill="#9a9a9a" fill-opacity="0.5" stroke="#ffffff" stroke-width="1"/></g></g>'
+      +'<g transform="rotate(30 16 22)"><ellipse cx="16" cy="22" rx="16" ry="6.5" fill="#9a9a9a" fill-opacity="0.5" stroke="#ffffff" stroke-width="1"/></g></g>'
       +'<g class="wingR" style="transform-box:view-box;transform-origin:32px 30px">'
-      +'<g transform="rotate(-30 44 22)"><ellipse cx="44" cy="22" rx="14" ry="5" fill="#9a9a9a" fill-opacity="0.5" stroke="#ffffff" stroke-width="1"/></g></g>'
+      +'<g transform="rotate(-30 44 22)"><ellipse cx="44" cy="22" rx="16" ry="6.5" fill="#9a9a9a" fill-opacity="0.5" stroke="#ffffff" stroke-width="1"/></g></g>'
       +'<path d="M16 40 A14 20 0 0 1 44 40 Z" fill="#4a3323"/>'
       +'<path class="ff-glow" d="M16 40 A14 20 0 0 0 44 40 Z" fill="#ffeb3b"/>'
+      +'<path d="M28 16 L25 9 M32 16 L35 9" stroke="#3a2418" stroke-width="1.2" stroke-linecap="round" fill="none"/>'
       +'<circle cx="30" cy="21" r="6" fill="#3a2418"/>'
       +'</svg>';
     b.querySelector('.ff-glow').style.animationDelay=(-i*0.4).toFixed(2)+'s';
