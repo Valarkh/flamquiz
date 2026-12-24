@@ -1620,7 +1620,7 @@ function faceCard(parent,key,title,sub){
 }
 let elAccessoires=null,majAccessoires=null;
 function accessoiresAccueil(scene,label,tiles){
-  if(elAccessoires)elAccessoires.remove();
+  if(elAccessoires){elAccessoires._ro?.disconnect();elAccessoires.remove()}
   const wrap=document.createElement('div');
   wrap.id='accessoires-accueil';wrap.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:6';
   const specs=[
@@ -1642,10 +1642,14 @@ function accessoiresAccueil(scene,label,tiles){
     im.style.left=(r.left+scrollX+r.width*x)+'px';
     im.style.top=(r.top+scrollY+r.height*y)+'px'
   });
-  document.body.append(wrap);elAccessoires=wrap;majAccessoires=position;position()
+  const ro=window.ResizeObserver?new ResizeObserver(position):null;
+  if(ro){ro.observe(app);ro.observe(document.body);items.forEach(({target})=>ro.observe(target))}
+  document.body.append(wrap);elAccessoires=wrap;majAccessoires=position;wrap._ro=ro;position();
+  requestAnimationFrame(position);setTimeout(position,300);
+  if(document.fonts)document.fonts.ready.then(position)
 }
 addEventListener('resize',()=>{if(majAccessoires)majAccessoires()});
-new MutationObserver(()=>{if(elAccessoires&&!document.querySelector('.accueil')){elAccessoires.remove();elAccessoires=null;majAccessoires=null}}).observe(app,{childList:true});
+new MutationObserver(()=>{if(elAccessoires&&!document.querySelector('.accueil')){elAccessoires._ro?.disconnect();elAccessoires.remove();elAccessoires=null;majAccessoires=null}}).observe(app,{childList:true,attributes:true,attributeFilter:['class']});
 
 const FLAMME_SCENE=`<svg class="fl" viewBox="0 0 756 491" role="group" aria-label="Flamme, la mascotte, vous accueille sous un ciel étoilé" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="ciel2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1e41"/><stop offset=".24" stop-color="#0c2850"/><stop offset=".41" stop-color="#0f3863"/><stop offset=".6" stop-color="#092c52"/><stop offset="1" stop-color="#082844"/></linearGradient>
