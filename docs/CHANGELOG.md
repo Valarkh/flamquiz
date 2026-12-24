@@ -21,6 +21,8 @@ Documents ajoutés :
 
 Ces documents sont des versions reconstituées à partir des décisions conservées et des audits disponibles. Ils doivent être relus et validés par le propriétaire. Leur publication ne signifie pas que les objectifs décrits sont déjà implémentés.
 
+La phase 0 de la feuille de route est indiquée « en cours » : la publication du référentiel est réalisée, mais la relecture et la validation finale par le propriétaire restent à faire.
+
 ## Décembre 2026 — Évolutions graphiques connues
 
 | PR | Commit | Résumé de l'évolution | État de validation connu |
