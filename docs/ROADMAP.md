@@ -19,6 +19,8 @@ Cette feuille de route organise le travail par étapes cohérentes. Elle ne cons
 
 **Objectif :** donner à tous les intervenants une source commune et réduire les pertes de contexte.
 
+**État au 25 décembre 2026 : en cours.** Le dossier `docs/` et les sept documents de référence ont été créés et publiés sur `main`. Les versions actuellement publiées sont reconstituées à partir des décisions et audits conservés ; elles restent à relire et à valider par le propriétaire. La publication ne vaut donc pas validation définitive du contenu.
+
 Travaux :
 - Consolider les documents de référence dans `docs/`.
 - Vérifier leur cohérence entre eux.
