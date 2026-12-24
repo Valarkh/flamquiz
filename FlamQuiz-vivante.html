@@ -91,7 +91,7 @@ main.accueil{padding-top:.6rem}.accueil .top :is(img,canvas){width:2.5rem}.accue
 .accueil .creerq{margin:.1rem 0 .6rem}.accueil h2{margin:.6rem 0 .4rem}.accueil .matieres :is(img,canvas){max-width:4.4rem}
 
 body{background:linear-gradient(#000c32 0,#01193b 55%,#011635) fixed,#011635}
-.scene{position:relative;z-index:-2;margin:0 -1.1rem -.3rem}.scene :is(img,canvas){display:block;width:100%;-webkit-mask-image:linear-gradient(transparent,#000 9%);mask-image:linear-gradient(transparent,#000 9%)}
+.scene{position:relative;margin:0 -1.1rem -.3rem;animation:none!important}.scene :is(img,canvas){display:block;width:100%;-webkit-mask-image:linear-gradient(transparent,#000 9%);mask-image:linear-gradient(transparent,#000 9%)}
 .scene canvas{position:absolute;left:49.1%;top:1.1%;width:48.3%;height:auto}.serie{position:absolute;left:1.1rem;top:.2rem;background:#14244fcc;border-radius:99px;padding:.15rem .7rem;color:#ffd13b}
 .accueil .creerq{position:relative;z-index:1}.accueil .creerq :is(img,canvas){border-radius:99px}.accueil h2{text-align:center}
 .qtop{display:flex;justify-content:space-between;align-items:center}.qtop strong{background:#1b2c57;color:#ffd13b;border-radius:99px;padding:.35rem 1rem;font-size:1.15rem}
@@ -339,7 +339,7 @@ main.accueil>.go{scroll-margin-bottom:5rem}.ph-alerte{scroll-margin-bottom:5rem}
 }
 @media(prefers-reduced-motion:reduce){.fl *{transition:none!important}
 }
-.scene>svg.fl{display:block;width:100%;height:auto}
+.scene>svg.fl{display:block;width:100%;height:auto;position:relative;z-index:-1}
 @keyframes qin{from{opacity:0;transform:translateX(18px)}}
 main.quiz>.qcard.suite:not(.bar):not(.confetti):not(.bgprog):not(.fondfin){animation:qin var(--d-normal) var(--sortie) both}
 .fl svg:focus, .fl svg:focus-visible{outline:none!important}
@@ -474,7 +474,7 @@ body::before {
 
 
 /* Avion en papier */
-.paper-plane{position:fixed;top:0;left:0;width:68px;pointer-events:none;z-index:-1;will-change:transform;opacity:0}
+.paper-plane{position:fixed;top:0;left:0;width:68px;pointer-events:none;z-index:-2;will-change:transform;opacity:0}
 @media (prefers-reduced-motion: reduce){.paper-plane{opacity:1!important;transform:translate(18vw,10vh) rotate(-8deg)!important}}
 </style></head><body><main id="app"></main>
 <script>
@@ -1684,6 +1684,14 @@ function home(msg){
   if(msg)el('p',msg);
   const f=flame(),scene=box('scene');
   const sc=flammeScene(f.done?'Bravo pour aujourd’hui !':'Prêt à progresser aujourd’hui ?'),serieEl=el('strong',String(f.n),{className:'serie',title:'Série'});scene.append(sc,serieEl);serieAnim(sc,serieEl,f.n);
+  // Fond de scene (ciel, etoiles, sapins) separe en un layer z-index -2 :
+  // l'avion (-2, DOM apres) passe DEVANT ce ciel mais DERRIERE la mascotte (-1).
+  const bg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  bg.setAttribute('viewBox','0 0 756 491');bg.setAttribute('aria-hidden','true');
+  bg.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none';
+  const bd=sc.querySelector(':scope > defs');if(bd)bg.append(bd);
+  [':scope > rect[width="756"]',':scope > g[stroke="#7aa3e8"]',':scope > g[fill="#9fbcf0"]',':scope > g[fill="#ffcf5a"]',':scope > g[fill="#06223d"]'].forEach(sel=>sc.querySelectorAll(sel).forEach(n=>bg.append(n)));
+  scene.insertBefore(bg,sc);
   const label=el('label','',{className:'creerq'}),input=document.createElement('input');
   faceCard(label,'create','Créer un quiz','Photographie ta leçon');input.type='file';input.accept='image/*';input.multiple=true;label.append(input);
   const status=el('p',''),level=el('select');['CM1','CM2','6e','5e','4e','3e','Seconde'].forEach(n=>{const on=n===(stars.level||'6e');level.add(new Option('Classe : '+n,n,on,on))});
@@ -2103,7 +2111,7 @@ initPaperPlane();
   plane.style.animation='none';
   const trail=document.createElement('canvas');
   trail.setAttribute('aria-hidden','true');
-  trail.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1';
+  trail.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2';
   plane.before(trail);
   const ctx=trail.getContext('2d');
   function resize(){trail.width=innerWidth;trail.height=innerHeight}
