@@ -1,0 +1,21 @@
+name = "flamquiz-local-v3-test"
+main = "v3/worker.js"
+compatibility_date = "2025-01-01"
+send_metrics = false
+
+[vars]
+FLAMQUIZ_ENV = "test-v3"
+FLAMQUIZ_LOCAL_ONLY = "true"
+FLAMQUIZ_ALLOW_TEST_LOGIN = "true"
+FLAMQUIZ_LEGACY_PROFILE = "profile-alice"
+FLAMQUIZ_LEGACY_IDS = "true"
+FLAMQUIZ_V2 = "true"
+FLAMQUIZ_V3 = "true"
+FLAMQUIZ_TEST_PAUSE = "true"
+FLAMQUIZ_RECOVERY_STALE_MS = "30000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flamquiz-local-v3-test"
+database_id = "66666666-6666-6666-8666-666666666666"
+migrations_dir = "v3/migrations"

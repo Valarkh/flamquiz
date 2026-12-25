@@ -10,17 +10,21 @@
     "dev:production-sim": "wrangler dev src/index.js --local --config wrangler.production-sim.toml --ip 127.0.0.1 --port 8789",
     "dev:v1": "wrangler dev --local --config wrangler.v1.toml --ip 127.0.0.1 --port 8790",
     "dev:v2": "wrangler dev --local --config wrangler.v2.toml --ip 127.0.0.1 --port 8791",
+    "dev:v3": "wrangler dev --local --config wrangler.v3.toml --ip 127.0.0.1 --port 8792",
     "db:migrate": "wrangler d1 migrations apply flamquiz-local-v0-dev --local --config wrangler.development.toml --force",
     "db:seed": "wrangler d1 execute flamquiz-local-v0-dev --local --config wrangler.development.toml --file fixtures/seed.sql --yes",
     "db:migrate:v1": "wrangler d1 migrations apply flamquiz-local-v1-test --local --config wrangler.v1.toml --force",
     "db:seed:v1": "wrangler d1 execute flamquiz-local-v1-test --local --config wrangler.v1.toml --file v1/seed.sql --yes",
     "db:migrate:v2": "wrangler d1 migrations apply flamquiz-local-v2-test --local --config wrangler.v2.toml --force",
     "db:seed:v2": "wrangler d1 execute flamquiz-local-v2-test --local --config wrangler.v2.toml --file v2/seed.sql --yes",
+    "db:migrate:v3": "wrangler d1 migrations apply flamquiz-local-v3-test --local --config wrangler.v3.toml --force",
+    "db:seed:v3": "wrangler d1 execute flamquiz-local-v3-test --local --config wrangler.v3.toml --file v3/seed.sql --yes",
     "test:unit": "node --test tests/unit.test.js",
     "test:integration": "node --test tests/integration.test.js",
     "test:v1": "node --test --test-concurrency=1 tests/v1-adapters.test.js tests/v1-browser.test.js tests/v1-concurrency.test.js tests/v1-browser-restart.test.js",
     "test:v2": "node --test --test-concurrency=1 tests/v2-resilience.test.js tests/v2-recovery.test.js tests/v2-browser.test.js tests/v2-transfer.test.js",
-    "test": "npm run test:unit && npm run test:integration && npm run test:v1 && npm run test:v2"
+    "test:v3": "node --test --test-concurrency=1 tests/v3-structured.test.js tests/v3-storage.test.js tests/v3-browser.test.js",
+    "test": "npm run test:unit && npm run test:integration && npm run test:v1 && npm run test:v2 && npm run test:v3"
   },
   "devDependencies": {
     "playwright": "1.66.1",

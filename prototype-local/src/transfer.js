@@ -39,6 +39,36 @@ export async function exportData(db) {
   const operationRows = operationTable
     ? await all(db, 'SELECT * FROM document_operations ORDER BY profile_id, operation_key')
     : [];
+  const v3StateTable = await first(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'v3_state'");
+  const v3ResultTable = await first(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'v3_results'");
+  const v3RewardTable = await first(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'v3_rewards'");
+  const v3StateRows = v3StateTable ? await all(db, 'SELECT * FROM v3_state ORDER BY profile_id') : [];
+  const v3ResultRows = v3ResultTable ? await all(db, 'SELECT * FROM v3_results ORDER BY profile_id, position') : [];
+  const v3RewardRows = v3RewardTable ? await all(db, 'SELECT * FROM v3_rewards ORDER BY profile_id, position') : [];
+  const v3Export = v3StateTable ? {
+    v3State: v3StateRows.map((row) => ({
+      profileId: row.profile_id,
+      version: row.version,
+      initializationId: row.initialization_id,
+      progress: parseJson(row.progress_payload),
+      hasLog: Boolean(row.has_log),
+      hasBadges: Boolean(row.has_badges),
+      legacyPayload: row.legacy_payload === null ? null : parseJson(row.legacy_payload),
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    })),
+    v3Results: v3ResultRows.map((row) => ({
+      profileId: row.profile_id,
+      position: row.position,
+      payload: parseJson(row.payload),
+      quizId: row.quiz_id
+    })),
+    v3Rewards: v3RewardRows.map((row) => ({
+      profileId: row.profile_id,
+      position: row.position,
+      payload: parseJson(row.payload)
+    }))
+  } : {};
 
   return {
     format: FORMAT,
@@ -108,6 +138,7 @@ export async function exportData(db) {
       response: parseJson(row.response),
       createdAt: row.created_at
     })),
+    ...v3Export,
     events: eventRows.map((row) => ({
       id: row.id,
       profileId: row.profile_id,
@@ -140,6 +171,17 @@ export async function restoreData(db, data) {
   if (operationRows.length > 0 && !operationTable) {
     throw new PrototypeError('invalid_export_operations', 422);
   }
+  const v3StateTable = await first(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'v3_state'");
+  const v3ResultTable = await first(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'v3_results'");
+  const v3RewardTable = await first(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'v3_rewards'");
+  const v3StateRows = data.v3State === undefined ? [] : requiredArray(data.v3State, 'v3State');
+  const v3ResultRows = data.v3Results === undefined ? [] : requiredArray(data.v3Results, 'v3Results');
+  const v3RewardRows = data.v3Rewards === undefined ? [] : requiredArray(data.v3Rewards, 'v3Rewards');
+  if ((v3StateRows.length > 0 && !v3StateTable) ||
+    (v3ResultRows.length > 0 && !v3ResultTable) ||
+    (v3RewardRows.length > 0 && !v3RewardTable)) {
+    throw new PrototypeError('invalid_export_v3', 422);
+  }
   const profileRows = await all(db, 'SELECT id FROM profiles');
   const profiles = new Set(profileRows.map((row) => row.id));
   for (const profile of arrays.profiles) {
@@ -153,6 +195,20 @@ export async function restoreData(db, data) {
         throw new PrototypeError(`invalid_export_${collection}`, 422);
       }
       checkProfile(entry.profileId, profiles);
+    }
+  }
+  for (const [collection, rows] of [['v3State', v3StateRows], ['v3Results', v3ResultRows], ['v3Rewards', v3RewardRows]]) {
+    for (const entry of rows) {
+      if (!isRecord(entry)) {
+        throw new PrototypeError(`invalid_export_${collection}`, 422);
+      }
+      checkProfile(entry.profileId, profiles);
+    }
+  }
+  const v3StateProfiles = new Set(v3StateRows.map((entry) => entry.profileId));
+  for (const entry of [...v3ResultRows, ...v3RewardRows]) {
+    if (!v3StateProfiles.has(entry.profileId)) {
+      throw new PrototypeError('invalid_export_v3_state', 422);
     }
   }
 
@@ -170,7 +226,11 @@ export async function restoreData(db, data) {
   const operationCount = operationTable
     ? await first(db, 'SELECT COUNT(*) AS count FROM document_operations')
     : { count: 0 };
-  if (Number(empty?.total ?? 0) + Number(operationCount?.count ?? 0) !== 0) {
+  const v3StateCount = v3StateTable ? await first(db, 'SELECT COUNT(*) AS count FROM v3_state') : { count: 0 };
+  const v3ResultCount = v3ResultTable ? await first(db, 'SELECT COUNT(*) AS count FROM v3_results') : { count: 0 };
+  const v3RewardCount = v3RewardTable ? await first(db, 'SELECT COUNT(*) AS count FROM v3_rewards') : { count: 0 };
+  const v3Total = Number(v3StateCount?.count ?? 0) + Number(v3ResultCount?.count ?? 0) + Number(v3RewardCount?.count ?? 0);
+  if (Number(empty?.total ?? 0) + Number(operationCount?.count ?? 0) + v3Total !== 0) {
     throw new PrototypeError('restore_not_empty', 409);
   }
 
@@ -318,6 +378,59 @@ export async function restoreData(db, data) {
         JSON.stringify(entry.response),
         entry.createdAt ?? now
       )
+    );
+  }
+  for (const entry of v3StateRows) {
+    if (
+      typeof entry.initializationId !== 'string' ||
+      !Number.isInteger(entry.version) ||
+      !isRecord(entry.progress) ||
+      typeof entry.hasLog !== 'boolean' ||
+      typeof entry.hasBadges !== 'boolean' ||
+      (entry.legacyPayload !== null && entry.legacyPayload !== undefined && !isRecord(entry.legacyPayload))
+    ) {
+      throw new PrototypeError('invalid_export_v3_state', 422);
+    }
+    statements.push(
+      db.prepare(
+        `INSERT INTO v3_state
+         (profile_id, version, initialization_id, progress_payload, has_log, has_badges, legacy_payload, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(
+        entry.profileId,
+        entry.version,
+        entry.initializationId,
+        JSON.stringify(entry.progress),
+        entry.hasLog ? 1 : 0,
+        entry.hasBadges ? 1 : 0,
+        entry.legacyPayload === null || entry.legacyPayload === undefined ? null : JSON.stringify(entry.legacyPayload),
+        entry.createdAt ?? now,
+        entry.updatedAt ?? now
+      )
+    );
+  }
+  for (const entry of v3ResultRows) {
+    if (
+      !Number.isInteger(entry.position) || entry.position < 0 ||
+      entry.payload === undefined ||
+      (entry.quizId !== null && entry.quizId !== undefined && typeof entry.quizId !== 'string')
+    ) {
+      throw new PrototypeError('invalid_export_v3_result', 422);
+    }
+    statements.push(
+      db.prepare(
+        'INSERT INTO v3_results (profile_id, position, payload, quiz_id) VALUES (?, ?, ?, ?)'
+      ).bind(entry.profileId, entry.position, JSON.stringify(entry.payload), entry.quizId ?? null)
+    );
+  }
+  for (const entry of v3RewardRows) {
+    if (!Number.isInteger(entry.position) || entry.position < 0 || entry.payload === undefined) {
+      throw new PrototypeError('invalid_export_v3_reward', 422);
+    }
+    statements.push(
+      db.prepare(
+        'INSERT INTO v3_rewards (profile_id, position, payload) VALUES (?, ?, ?)'
+      ).bind(entry.profileId, entry.position, JSON.stringify(entry.payload))
     );
   }
   for (const entry of arrays.events) {
