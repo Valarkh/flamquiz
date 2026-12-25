@@ -48,7 +48,7 @@ Travaux :
 
 1. Identifier le runtime `window.claude`, son fournisseur réel, le modèle, les endpoints, l'authentification et le mécanisme d'injection.
 2. Identifier les services réellement utilisés : hébergement, base de données, stockage, IA, authentification, statistiques et éventuels prestataires.
-3. Déterminer le rôle réel de Cloudflare, Netlify et GitHub Pages et identifier la production actuelle.
+3. Identifier la configuration Cloudflare réellement utilisée (Pages, Workers ou autre configuration) et les éventuelles intégrations GitHub encore actives ; documenter que Netlify n'est plus la solution d'hébergement retenue et distinguer toute ancienne intégration Netlify historique de l'infrastructure actuelle.
 4. Mettre en place ou confirmer les environnements distincts développement, test/préproduction et production — cible `VALIDÉE`, existence effective `INCONNUE`.
 5. Établir le modèle de données cible : comptes adultes, profils enfants, quiz, résultats, progression, catalogue et quotas.
 6. Concevoir l'isolation des profils côté serveur avant l'ouverture du multi-profil.
@@ -56,6 +56,10 @@ Travaux :
 8. Définir la persistance fiable, la sauvegarde indépendante, l'export, la restauration et la purge.
 9. Définir une couche d'accès IA centralisée, contrôlable et remplaçable.
 10. Mettre en place des tests automatisés de base, journalisation technique et alertes administratives.
+
+**Situation Netlify / Cloudflare :** conformément à la décision du propriétaire, Netlify n'est plus utilisé comme solution d'hébergement du projet et Cloudflare est la solution retenue. Le type exact du service Cloudflare reste à identifier. Les observations Netlify antérieures sont historiques et ne décrivent pas l'infrastructure actuelle. Une ancienne intégration Netlify semble encore associée au dépôt GitHub, sans que son origine ni son fonctionnement exact soient connus ; les éventuelles intégrations GitHub encore actives restent à identifier, sans modifier aucune configuration externe.
+
+**Aperçu Netlify de la PR #61 — signalé lors de la revue indépendante :** le contrôle GitHub `netlify/flamquiz/deploy-preview` a été signalé comme réussi, avec une URL d'aperçu de PR. Un aperçu automatique Netlify est associé à la PR, distinctement d'un déploiement en production. **Aucun déploiement en production n'a été effectué dans le cadre de cette PR**, mais un déploiement de prévisualisation a bien été signalé. Le mécanisme qui a déclenché cet aperçu reste incertain et ne doit pas être attribué à une personne sans preuve.
 
 Critères de sortie :
 

@@ -124,25 +124,34 @@ Aucun mécanisme complet de synchronisation différée, de résolution des confl
 
 ## 4. Infrastructure : constats et inconnues
 
+**Décision du propriétaire :** Netlify n'est plus utilisé comme solution d'hébergement du projet. Cloudflare est la solution retenue. Le type exact du service Cloudflare — Pages, Workers ou autre configuration — reste à identifier précisément.
+
 **Observations antérieures, à dater et sourcer si possible ; leur date exacte n'est pas établie dans les sources disponibles :**
 
 - une URL du domaine `flamquiz.valarkh.workers.dev` a été observée derrière Cloudflare ;
 - une redirection de l'URL avec extension `.html` vers l'URL sans extension a été observée en `307` ;
 - une version du HTML servie correspondait au blob du dépôt examiné à l'époque de la vérification ;
 - GitHub Pages servait également un HTML correspondant au dépôt à l'époque de la vérification ;
-- Netlify servait un HTML différent, avec un script Netlify HUD.
+- Netlify servait un HTML différent, avec un script Netlify HUD. Il s'agit d'une observation historique, et non de la description de l'hébergement actuel.
 
-Ces observations ne sont pas une vérification actuelle de la production et ne permettent pas de conclure avec certitude :
+Ces observations historiques ne sont pas une vérification actuelle de la production et ne permettent pas de conclure avec certitude :
 
-- quel service exact est utilisé — Cloudflare Pages, Workers ou configuration personnalisée ;
+- quel service exact est utilisé côté Cloudflare — Pages, Workers ou configuration personnalisée ;
 - quel rôle réel joue chaque environnement dans la production ;
-- quel rôle exact jouent Netlify et GitHub Pages ;
+- quelles intégrations GitHub sont encore actives et quel rôle exact elles ont ;
+- quel rôle exact joue l'ancienne intégration Netlify associée au dépôt ;
 - où se trouve le runtime qui injecte `window.claude` ;
 - si des environnements distincts développement, test/préproduction et production existent.
+
+Une ancienne intégration Netlify semble encore associée au dépôt GitHub. Son origine et son fonctionnement exact sont inconnus ; cette association ne prouve pas que Netlify est encore utilisé pour l'hébergement.
+
+Il reste à identifier la configuration Cloudflare réellement utilisée et les éventuelles intégrations GitHub encore actives. Cette clarification documentaire ne supprime, ne désactive et ne modifie aucune intégration, aucun compte, aucun secret et aucune configuration externe.
 
 Aucun environnement de préproduction clairement identifié n'a été démontré lors des audits.
 
 La cible validée prévoit trois environnements distincts : développement, test/préproduction et production. Leur existence effective reste `INCONNUE`.
+
+**Aperçu Netlify de la PR #61 — signalé lors de la revue indépendante :** le contrôle GitHub `netlify/flamquiz/deploy-preview` a été signalé comme réussi, avec une URL d'aperçu de PR. Un aperçu automatique Netlify est associé à la PR, distinctement d'un déploiement en production. **Aucun déploiement en production n'a été effectué dans le cadre de cette PR**, mais un déploiement de prévisualisation a bien été signalé. Le mécanisme qui a déclenché cet aperçu reste incertain et ne doit pas être attribué à une personne sans preuve.
 
 ## 5. Graphismes et mascotte
 
