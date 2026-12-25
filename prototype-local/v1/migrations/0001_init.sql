@@ -1,0 +1,96 @@
+CREATE TABLE profiles (
+  id TEXT PRIMARY KEY,
+  login TEXT NOT NULL UNIQUE,
+  pin_hash TEXT NOT NULL,
+  display_name TEXT NOT NULL,
+  is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1)),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE sessions (
+  token TEXT PRIMARY KEY,
+  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX sessions_profile_idx ON sessions(profile_id);
+
+CREATE TABLE quizzes (
+  id TEXT NOT NULL,
+  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  payload TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY(profile_id, id)
+);
+
+CREATE INDEX quizzes_profile_idx ON quizzes(profile_id);
+CREATE INDEX quizzes_id_idx ON quizzes(id);
+
+CREATE TABLE results (
+  id TEXT PRIMARY KEY,
+  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  quiz_id TEXT,
+  payload TEXT NOT NULL,
+  idempotency_key TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE(profile_id, idempotency_key)
+);
+
+CREATE INDEX results_profile_idx ON results(profile_id);
+
+CREATE TABLE progress (
+  profile_id TEXT PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+  payload TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE rewards (
+  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  reward_key TEXT NOT NULL,
+  payload TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY(profile_id, reward_key)
+);
+
+CREATE TABLE quotas (
+  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  period TEXT NOT NULL,
+  quota_limit INTEGER NOT NULL CHECK (quota_limit >= 0),
+  used INTEGER NOT NULL DEFAULT 0 CHECK (used >= 0),
+  reserved INTEGER NOT NULL DEFAULT 0 CHECK (reserved >= 0),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY(profile_id, period)
+);
+
+CREATE TABLE quota_reservations (
+  id TEXT PRIMARY KEY,
+  profile_id TEXT NOT NULL,
+  period TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('reserved', 'consumed', 'released')),
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX quota_reservations_profile_idx ON quota_reservations(profile_id);
+
+CREATE TABLE generation_requests (
+  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  idempotency_key TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('reserved', 'completed', 'failed')),
+  quiz_id TEXT,
+  response TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY(profile_id, idempotency_key)
+);
+
+CREATE TABLE events (
+  id TEXT PRIMARY KEY,
+  profile_id TEXT,
+  type TEXT NOT NULL,
+  payload TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX events_profile_idx ON events(profile_id);

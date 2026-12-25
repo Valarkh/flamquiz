@@ -8,13 +8,18 @@
     "dev": "wrangler dev --local --config wrangler.development.toml --ip 127.0.0.1 --port 8787",
     "dev:test": "wrangler dev --local --config wrangler.test.toml --ip 127.0.0.1 --port 8788",
     "dev:production-sim": "wrangler dev src/index.js --local --config wrangler.production-sim.toml --ip 127.0.0.1 --port 8789",
+    "dev:v1": "wrangler dev --local --config wrangler.v1.toml --ip 127.0.0.1 --port 8790",
     "db:migrate": "wrangler d1 migrations apply flamquiz-local-v0-dev --local --config wrangler.development.toml --force",
     "db:seed": "wrangler d1 execute flamquiz-local-v0-dev --local --config wrangler.development.toml --file fixtures/seed.sql --yes",
+    "db:migrate:v1": "wrangler d1 migrations apply flamquiz-local-v1-test --local --config wrangler.v1.toml --force",
+    "db:seed:v1": "wrangler d1 execute flamquiz-local-v1-test --local --config wrangler.v1.toml --file v1/seed.sql --yes",
     "test:unit": "node --test tests/unit.test.js",
     "test:integration": "node --test tests/integration.test.js",
-    "test": "npm run test:unit && npm run test:integration"
+    "test:v1": "node --test --test-concurrency=1 tests/v1-adapters.test.js tests/v1-browser.test.js",
+    "test": "npm run test:unit && npm run test:integration && npm run test:v1"
   },
   "devDependencies": {
+    "playwright": "1.66.1",
     "wrangler": "4.177.0"
   }
 }

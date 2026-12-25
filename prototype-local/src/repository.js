@@ -66,18 +66,28 @@ export function createRepository(db) {
   async function saveDocument(profileId, raw) {
     const document = parseDocument(raw);
     const now = timestamp();
+    if (Array.isArray(document.questions)) {
+      const owner = await getDocumentOwner(document.id);
+      if (owner && owner.profile_id !== profileId) {
+        throw new PrototypeError('forbidden', 403);
+      }
+    }
     await run(
       db,
       `INSERT INTO quizzes (id, profile_id, payload, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET
+       ON CONFLICT DO UPDATE SET
          payload = excluded.payload,
          updated_at = excluded.updated_at
        WHERE quizzes.profile_id = excluded.profile_id`,
       [document.id, profileId, JSON.stringify(document), now, now]
     );
-    const owner = await getDocumentOwner(document.id);
-    if (!owner || owner.profile_id !== profileId) {
+    const owner = await first(
+      db,
+      'SELECT profile_id FROM quizzes WHERE id = ? AND profile_id = ?',
+      [document.id, profileId]
+    );
+    if (!owner) {
       throw new PrototypeError('forbidden', 403);
     }
     return document;

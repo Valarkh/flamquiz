@@ -56,7 +56,7 @@ function quizCollection(repository, profileId) {
   return createDbAdapter({ repository, profileId }).collection(`data/users/${profileId}`);
 }
 
-async function generateQuiz(request, repository, principal) {
+async function generateQuiz(request, env, repository, principal) {
   const input = validateGenerationInput(await bodyOf(request));
   const key = request.headers.get('idempotency-key');
   const sample = createSampleAdapter();
@@ -85,7 +85,7 @@ async function generateQuiz(request, repository, principal) {
     const validated = validateQuizPayload(raw);
     quiz = {
       ...validated,
-      id: newId('q-'),
+      id: env.FLAMQUIZ_LEGACY_IDS === 'true' ? `q${Date.now()}-${crypto.randomUUID()}` : newId('q-'),
       best: null,
       level: input.level
     };
@@ -158,7 +158,7 @@ async function route(request, env, repository, principal) {
     return ok({ quiz });
   }
   if (path === '/api/generations' && request.method === 'POST') {
-    return await generateQuiz(request, repository, principal);
+    return await generateQuiz(request, env, repository, principal);
   }
   if (path === '/api/results' && request.method === 'GET') {
     return ok({ results: await repository.listResults(principal.profileId) });
