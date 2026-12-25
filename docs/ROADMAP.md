@@ -21,7 +21,7 @@ Cette feuille de route organise le travail par étapes cohérentes. Elle ne cons
 
 **Objectif :** donner à tous les intervenants une source commune et réduire les pertes de contexte.
 
-**État au 25 décembre 2026 : en cours.** Le dossier `docs/` et les **huit documents de référence** ont été créés et publiés sur `main` sous forme de versions reconstituées. Les versions consolidées proposées à partir de V3-V7 ne sont pas appliquées ni publiées. La publication ne vaut donc pas validation définitive du contenu.
+**État au 25 décembre 2026 : en cours.** Le dossier `docs/` et les **huit documents de référence** ont été créés et publiés sur `main` sous forme de versions reconstituées. Les versions consolidées V3-V7 sont présentes sur la branche `vibe/docs-revision-complete-v3-v7-236795` de la PR #61, mais ne sont pas encore appliquées à `main`. La publication ne vaut donc pas validation définitive du contenu.
 
 Travaux :
 

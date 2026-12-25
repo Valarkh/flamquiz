@@ -30,6 +30,25 @@ Une décision validée n'est pas une preuve d'implémentation. Un objectif valid
 | `TIP` | Explications et astuces pédagogiques comme objectif produit | `VALIDÉE` | `À IMPLÉMENTER` / `À TESTER` | Repli du code conditionné à une mauvaise réponse observé ; affichage réel à tester |
 | `RIG` | Aucune refonte du rig SVG avant bilan complet et décision explicite du propriétaire | `VALIDÉE` | `À TESTER` pour le bilan complet | Audit en lecture seule sans test visuel ne suffit pas |
 
+### 1.2 Références d'origine des arbitrages V3-V7
+
+Les références suivantes identifient les sources disponibles sans inventer de date ni de message source. Les arbitrages du propriétaire sont confirmés dans l'historique du projet ; lorsque la référence documentaire d'origine précise n'est pas disponible, elle reste à compléter.
+
+| Identifiant | Source disponible |
+|---|---|
+| `IA-CONTROLES` | Dossier V3, section 3.1 ; arbitrage du propriétaire confirmé dans l'historique du projet. |
+| `CONTRIBUTIONS` | Dossier V3, section 3.2 ; arbitrage du propriétaire confirmé dans l'historique du projet. |
+| `QUOTAS` | Dossier V3, section 3.3 ; arbitrage du propriétaire confirmé dans l'historique du projet. |
+| `OFFRES` | Addendum V4, section C ; les différences entre offres restent `EN ATTENTE`. |
+| `RPO-RTO` | Dossier V3, section 3.4 ; objectifs validés comme objectifs de conception. |
+| `ENVIRONNEMENTS` | Dossier V3, section 3.5 ; cible validée, existence effective `INCONNUE`. |
+| `URGENCE` | Dossier V3, section 3.6 ; addenda V6 sections 1 à 3 et V7 sections 2 à 4 ; V7 prévaut pour toute remise en service. |
+| `MFA` | Dossier V3, section 3.7 ; arbitrage du propriétaire confirmé dans l'historique du projet. |
+| `TIP` | Dossier V3, section 4.1 et addendum V4, section D ; objectif produit distinct du comportement observé. |
+| `RIG` | Dossier V3, section 4.7 ; bilan complet et décision explicite du propriétaire requis. |
+
+La consolidation de ces références est suivie dans la PR #61, branche `vibe/docs-revision-complete-v3-v7-236795` ; les versions consolidées ne sont pas encore appliquées à `main`.
+
 ## 2. Vision générale
 
 **Statut :** décisions `VALIDÉES` pour les principes ; réalisation `À IMPLÉMENTER` et `À TESTER`.

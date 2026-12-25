@@ -8,7 +8,7 @@ Ce dossier centralise la documentation du projet afin que le propriétaire, Mist
 
 ## État des documents
 
-Les **huit documents de référence** ont été publiés sous forme de versions reconstituées à partir des décisions conservées et des audits disponibles. Ils restent à relire et à valider par le propriétaire. Les versions consolidées proposées dans cette réponse sont des versions de travail et ne sont pas appliquées aux fichiers publiés.
+Les **huit documents de référence** ont été publiés sous forme de versions reconstituées à partir des décisions conservées et des audits disponibles. Ils restent à relire et à valider par le propriétaire. Les versions consolidées V3-V7 sont présentes sur la branche `vibe/docs-revision-complete-v3-v7-236795` de la PR #61. Ce sont des versions de travail et elles ne sont pas appliquées aux fichiers publiés sur `main`.
 
 - [README.md](README.md) — index, glossaire et règles de lecture.
 - [VISION.md](VISION.md) — vision et principes du produit.

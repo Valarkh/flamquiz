@@ -25,7 +25,7 @@ Ces documents sont des versions reconstituées à partir des décisions conserv�
 
 La phase 0 de la feuille de route est indiquée « en cours » : la publication du référentiel est réalisée, mais la relecture et la validation finale par le propriétaire restent à faire.
 
-Les versions consolidées proposées à partir de V3-V7 dans cette réponse sont des versions de travail non appliquées et non publiées.
+Les versions consolidées V3-V7 sont présentes sur la branche `vibe/docs-revision-complete-v3-v7-236795` de la PR #61. Ce sont des versions de travail non appliquées à `main` ; leur publication définitive reste soumise à l'approbation du propriétaire.
 
 ## Décembre 2026 — Évolutions graphiques connues
 
@@ -51,4 +51,4 @@ Les versions consolidées proposées à partir de V3-V7 dans cette réponse sont
 - Les dates exactes et titres GitHub originaux des PR doivent être consultés dans l'historique du dépôt si un niveau de traçabilité plus fin est nécessaire.
 - Les évolutions futures doivent préciser date, commit ou PR, résumé, fichiers concernés, tests réalisés, résultats, limites et validation du propriétaire.
 - Les commits techniques `95687c0`, `f738cea`, `82539d2`, `eada15c` et `36d0231` ont été mentionnés dans des audits antérieurs, mais leur contenu et leurs dates ne sont pas revérifiés dans cette consolidation. Aucune description détaillée n'est ajoutée sans vérification.
-- Les corrections V3-V7 proposées dans cette réponse ne sont pas appliquées au `CHANGELOG.md` publié. L'historique des événements passés n'est pas réécrit artificiellement.
+- Les corrections V3-V7 sont présentes sur la branche `vibe/docs-revision-complete-v3-v7-236795` de la PR #61 et ne sont pas encore appliquées au `CHANGELOG.md` publié sur `main`. L'historique des événements passés n'est pas réécrit artificiellement.
