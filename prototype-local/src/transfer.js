@@ -35,6 +35,10 @@ export async function exportData(db) {
   const reservationRows = await all(db, 'SELECT * FROM quota_reservations ORDER BY id');
   const requestRows = await all(db, 'SELECT * FROM generation_requests ORDER BY profile_id, idempotency_key');
   const eventRows = await all(db, 'SELECT * FROM events ORDER BY id');
+  const operationTable = await first(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'document_operations'");
+  const operationRows = operationTable
+    ? await all(db, 'SELECT * FROM document_operations ORDER BY profile_id, operation_key')
+    : [];
 
   return {
     format: FORMAT,
@@ -96,6 +100,14 @@ export async function exportData(db) {
       createdAt: row.created_at,
       updatedAt: row.updated_at
     })),
+    documentOperations: operationRows.map((row) => ({
+      profileId: row.profile_id,
+      operationKey: row.operation_key,
+      documentId: row.document_id,
+      requestHash: row.request_hash,
+      response: parseJson(row.response),
+      createdAt: row.created_at
+    })),
     events: eventRows.map((row) => ({
       id: row.id,
       profileId: row.profile_id,
@@ -121,6 +133,13 @@ export async function restoreData(db, data) {
     generationRequests: requiredArray(data.generationRequests, 'generationRequests'),
     events: requiredArray(data.events, 'events')
   };
+  const operationTable = await first(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'document_operations'");
+  const operationRows = data.documentOperations === undefined
+    ? []
+    : requiredArray(data.documentOperations, 'documentOperations');
+  if (operationRows.length > 0 && !operationTable) {
+    throw new PrototypeError('invalid_export_operations', 422);
+  }
   const profileRows = await all(db, 'SELECT id FROM profiles');
   const profiles = new Set(profileRows.map((row) => row.id));
   for (const profile of arrays.profiles) {
@@ -128,8 +147,8 @@ export async function restoreData(db, data) {
       throw new PrototypeError('invalid_export_profile', 422);
     }
   }
-  for (const collection of ['quizzes', 'results', 'progress', 'rewards', 'quotas', 'reservations', 'generationRequests', 'events']) {
-    for (const entry of arrays[collection]) {
+  for (const collection of ['quizzes', 'results', 'progress', 'rewards', 'quotas', 'reservations', 'generationRequests', 'documentOperations', 'events']) {
+    for (const entry of collection === 'documentOperations' ? operationRows : arrays[collection]) {
       if (!isRecord(entry)) {
         throw new PrototypeError(`invalid_export_${collection}`, 422);
       }
@@ -148,7 +167,10 @@ export async function restoreData(db, data) {
       (SELECT COUNT(*) FROM generation_requests) +
       (SELECT COUNT(*) FROM events) AS total`
   );
-  if (Number(empty?.total ?? 0) !== 0) {
+  const operationCount = operationTable
+    ? await first(db, 'SELECT COUNT(*) AS count FROM document_operations')
+    : { count: 0 };
+  if (Number(empty?.total ?? 0) + Number(operationCount?.count ?? 0) !== 0) {
     throw new PrototypeError('restore_not_empty', 409);
   }
 
@@ -271,6 +293,30 @@ export async function restoreData(db, data) {
         entry.response === null || entry.response === undefined ? null : JSON.stringify(entry.response),
         entry.createdAt ?? now,
         entry.updatedAt ?? now
+      )
+    );
+  }
+  for (const entry of operationRows) {
+    if (
+      typeof entry.operationKey !== 'string' ||
+      typeof entry.documentId !== 'string' ||
+      typeof entry.requestHash !== 'string' ||
+      !isRecord(entry.response)
+    ) {
+      throw new PrototypeError('invalid_export_operation', 422);
+    }
+    statements.push(
+      db.prepare(
+        `INSERT INTO document_operations
+         (profile_id, operation_key, document_id, request_hash, response, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      ).bind(
+        entry.profileId,
+        entry.operationKey,
+        entry.documentId,
+        entry.requestHash,
+        JSON.stringify(entry.response),
+        entry.createdAt ?? now
       )
     );
   }
