@@ -172,16 +172,36 @@
           typeof image === 'string' && /^fixture-[a-z0-9-]+$/.test(image) ? image : `fixture-${index + 1}`
         );
         const body = prompt && typeof prompt === 'object' ? prompt : {};
-        const data = await request('/api/generations', {
-          method: 'POST',
-          body: {
-            images,
-            scenario: body.scenario || scenario,
-            level: options.level || body.level || 'debutant'
-          },
-          idempotencyKey: options.idempotencyKey || key('legacy-'),
-          signal: options.signal
-        });
+        const idempotencyKey = options.idempotencyKey || key('legacy-');
+        const cancel = async () => {
+          if (!options.signal?.aborted) return;
+          try {
+            await request('/api/generations/cancel', {
+              method: 'POST',
+              body: { key: idempotencyKey }
+            });
+          } catch {}
+        };
+        let data;
+        try {
+          data = await request('/api/generations', {
+            method: 'POST',
+            body: {
+              images,
+              scenario: body.scenario || scenario,
+              level: options.level || body.level || 'debutant'
+            },
+            idempotencyKey,
+            signal: options.signal
+          });
+        } catch (error) {
+          await cancel();
+          throw error;
+        }
+        if (options.signal?.aborted) {
+          await cancel();
+          throw new LocalError('cancelled', 409);
+        }
         const quiz = data.quiz;
         Object.defineProperty(quiz, MARKER, { value: true, enumerable: false });
         options.onText?.(JSON.stringify(quiz));

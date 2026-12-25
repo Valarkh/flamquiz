@@ -59,14 +59,71 @@ async function documents(request, env, principal) {
   throw new PrototypeError('not_found', 404);
 }
 
+async function cancelGeneration(request, env, principal) {
+  const body = await bodyOf(request);
+  const key = body?.key;
+  if (typeof key !== 'string' || key.length === 0 || key.length > 120) {
+    throw new PrototypeError('invalid_idempotency_key');
+  }
+  const repository = createRepository(env.DB);
+  const generation = await repository.getGenerationRequest(principal.profileId, key);
+  if (!generation) return json({ ok: true, cancelled: false });
+  const now = new Date().toISOString();
+  if (generation.status === 'reserved') {
+    await env.DB.batch([
+      env.DB.prepare(
+        `UPDATE generation_requests SET status = 'failed', response = ?, updated_at = ?
+         WHERE profile_id = ? AND idempotency_key = ? AND status = 'reserved'`
+      ).bind(JSON.stringify({ ok: false, code: 'cancelled', retryable: false }), now, principal.profileId, key),
+      env.DB.prepare(
+        `UPDATE quotas SET reserved = reserved - 1, updated_at = ?
+         WHERE profile_id = ? AND period = 'prototype' AND reserved > 0`
+      ).bind(now, principal.profileId),
+      env.DB.prepare(
+        `UPDATE quota_reservations SET status = 'released'
+         WHERE profile_id = ? AND period = 'prototype' AND status = 'reserved' AND created_at = ?`
+      ).bind(principal.profileId, generation.createdAt)
+    ]);
+    return json({ ok: true, cancelled: true });
+  }
+  if (generation.status === 'completed' && generation.quizId) {
+    const quiz = await repository.getDocument(principal.profileId, generation.quizId);
+    if (!quiz) return json({ ok: true, cancelled: false });
+    if (!generation.response?.quiz || JSON.stringify(generation.response.quiz) !== JSON.stringify(quiz)) {
+      return json({ ok: true, cancelled: false, conflict: true });
+    }
+    await env.DB.batch([
+      env.DB.prepare(
+        'DELETE FROM quizzes WHERE id = ? AND profile_id = ?'
+      ).bind(generation.quizId, principal.profileId),
+      env.DB.prepare(
+        `UPDATE quotas SET used = used - 1, updated_at = ?
+         WHERE profile_id = ? AND period = 'prototype' AND used > 0`
+      ).bind(now, principal.profileId),
+      env.DB.prepare(
+        `UPDATE quota_reservations SET status = 'released'
+         WHERE profile_id = ? AND period = 'prototype' AND status = 'consumed' AND created_at = ?`
+      ).bind(principal.profileId, generation.createdAt),
+      env.DB.prepare(
+        `DELETE FROM generation_requests
+         WHERE profile_id = ? AND idempotency_key = ? AND status = 'completed'`
+      ).bind(principal.profileId, key)
+    ]);
+    return json({ ok: true, cancelled: true, quizId: generation.quizId });
+  }
+  return json({ ok: true, cancelled: false });
+}
+
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
-    if (path === '/api/session' || path.startsWith('/api/documents')) {
+    const cancelling = path === '/api/generations/cancel' && request.method === 'POST';
+    if (path === '/api/session' || path.startsWith('/api/documents') || cancelling) {
       try {
         requireLocal(request, env);
         const user = createUserAdapter(env.DB, tokenFromRequest(request));
         const principal = await user.principal();
+        if (cancelling) return await cancelGeneration(request, env, principal);
         if (path === '/api/session' && request.method === 'GET') {
           return json({
             ok: true,

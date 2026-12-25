@@ -15,7 +15,7 @@
     "db:seed:v1": "wrangler d1 execute flamquiz-local-v1-test --local --config wrangler.v1.toml --file v1/seed.sql --yes",
     "test:unit": "node --test tests/unit.test.js",
     "test:integration": "node --test tests/integration.test.js",
-    "test:v1": "node --test --test-concurrency=1 tests/v1-adapters.test.js tests/v1-browser.test.js",
+    "test:v1": "node --test --test-concurrency=1 tests/v1-adapters.test.js tests/v1-browser.test.js tests/v1-concurrency.test.js",
     "test": "npm run test:unit && npm run test:integration && npm run test:v1"
   },
   "devDependencies": {

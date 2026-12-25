@@ -84,6 +84,18 @@ test('V1 — adaptateurs navigateur, Worker et D1', { timeout: 240000 }, async (
       assert.equal((await aliceCollection.all()).filter((document) => document.id === generated.id).length, 1);
     });
 
+    await t.test('annulation refusée si le quiz a déjà été modifié', async () => {
+      await aliceCollection.doc(generated.id).set({ ...generated, best: 1 });
+      const cancellation = await api(server.baseUrl, '/api/generations/cancel', {
+        cookie: aliceCookie,
+        method: 'POST',
+        body: { key: 'v1-generation-1' }
+      });
+      assert.equal(cancellation.data.cancelled, false);
+      assert.equal(cancellation.data.conflict, true);
+      assert.equal((await aliceCollection.doc(generated.id).get()).best, 1);
+    });
+
     await t.test('résultats, étoiles, récompenses et progression dans le document complet', async () => {
       const stars = await aliceCollection.doc('etoiles').get();
       const initialTotal = stars.total;
