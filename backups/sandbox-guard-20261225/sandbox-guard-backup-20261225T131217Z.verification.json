@@ -1,0 +1,47 @@
+{
+  "archive": "/home/appuser/flamquiz-reconstruct-work/sandbox-guard-backup-20261225T131217Z.tar.gz",
+  "archive_bytes": 38721,
+  "archive_file_count": 39,
+  "archive_sha256": "4e1adec67002d66872db5c6ef05d086c6f327647fad0560760f50740bf3b565e",
+  "backup_id": "sandbox-guard-backup-20261225T131217Z",
+  "checks": {
+    "all_manifest_sizes_and_hashes_valid": true,
+    "all_source_copies_byte_identical_to_originals": true,
+    "archive_outside_repository": true,
+    "extraction_byte_identical": true,
+    "git_diff_check": true,
+    "git_status_unchanged": true,
+    "gzip_read": true,
+    "manifest_internal_external_identical": true,
+    "no_duplicate_names": true,
+    "no_unlisted_files": true,
+    "regular_files_only": true,
+    "tar_metadata_anonymized": true,
+    "tar_paths_safe": true
+  },
+  "confidentiality": {
+    "categories_checked": {
+      "aws_access_key": 0,
+      "email": 0,
+      "github_token": 0,
+      "google_api_key": 0,
+      "jwt": 0,
+      "private_key": 0,
+      "sensitive_assignment": 0,
+      "slack_token": 0,
+      "url_with_userinfo": 0
+    },
+    "files_scanned_including_manifest": 39,
+    "findings_count": 0,
+    "forbidden_file_types_found": 0,
+    "personal_identifiers_detected": 0,
+    "values_displayed": false
+  },
+  "guard_mode_in_archive": "0o700",
+  "guard_sha256": "a5e3dfc8047db189a311b1029ac3b3566ab789c0cf41737354c3dc89ef29d034",
+  "gzip_decompressed_bytes": 706560,
+  "manifest": "/home/appuser/flamquiz-reconstruct-work/sandbox-guard-backup-20261225T131217Z.manifest.json",
+  "manifest_entry_count": 38,
+  "manifest_sha256": "56fd065d83df67d872eee73d71d55ada8a319c723d0c41ed8eb5a87733e0ae6f",
+  "source_copies_compared_to_originals": 35
+}
