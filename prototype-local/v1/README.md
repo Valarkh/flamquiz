@@ -38,8 +38,9 @@ Sur une machine sans les bibliothèques Chromium, installer aussi les dépendanc
 ## Tests
 
 - `tests/v1-adapters.test.js` : adaptateurs, Worker, D1, formats historiques, documents arbitraires, quotas, concurrence, annulation, isolation et redémarrage.
-- `tests/v1-browser.test.js` : Chromium réel, quiz historique et nouveau quiz, résultats/récompenses, redémarrage complet du navigateur, profils et reprise après erreur.
+- `tests/v1-browser.test.js` : Chromium réel, quiz historique et nouveau quiz, résultats/récompenses, redémarrage du contexte, profils et reprise après erreur.
 - `tests/v1-concurrency.test.js` : bouton Retour, annulation proche de l’échéance, réponse serveur tardive, clics rapides et requêtes simultanées avec même clé.
+- `tests/v1-browser-restart.test.js` : fermeture et réouverture du processus Chromium complet, puis rejeu et rechargement du quiz.
 
 Les ressources non-loopback sont bloquées dans Playwright. Les tests n’utilisent ni photographie réelle ni donnée d’enfant.
 
