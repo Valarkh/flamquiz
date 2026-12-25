@@ -1,0 +1,14 @@
+name = "flamquiz-local-v0-production-sim"
+compatibility_date = "2025-01-01"
+send_metrics = false
+
+[vars]
+FLAMQUIZ_ENV = "production-sim"
+FLAMQUIZ_LOCAL_ONLY = "true"
+FLAMQUIZ_ALLOW_TEST_LOGIN = "true"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flamquiz-local-v0-production-sim"
+database_id = "33333333-3333-4333-8333-333333333333"
+migrations_dir = "migrations"

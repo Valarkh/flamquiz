@@ -1,0 +1,20 @@
+{
+  "name": "flamquiz-local-prototype-v0",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototype local et fictif pour Flam'Quiz - aucun service distant",
+  "scripts": {
+    "dev": "wrangler dev --local --config wrangler.development.toml --ip 127.0.0.1 --port 8787",
+    "dev:test": "wrangler dev --local --config wrangler.test.toml --ip 127.0.0.1 --port 8788",
+    "dev:production-sim": "wrangler dev src/index.js --local --config wrangler.production-sim.toml --ip 127.0.0.1 --port 8789",
+    "db:migrate": "wrangler d1 migrations apply flamquiz-local-v0-dev --local --config wrangler.development.toml --force",
+    "db:seed": "wrangler d1 execute flamquiz-local-v0-dev --local --config wrangler.development.toml --file fixtures/seed.sql --yes",
+    "test:unit": "node --test tests/unit.test.js",
+    "test:integration": "node --test tests/integration.test.js",
+    "test": "npm run test:unit && npm run test:integration"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

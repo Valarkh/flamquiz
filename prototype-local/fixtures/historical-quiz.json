@@ -1,0 +1,27 @@
+{
+  "id": "q-historique-001",
+  "title": "Quiz historique fictif",
+  "subject": "Maths",
+  "level": "debutant",
+  "questions": [
+    {
+      "q": "Combien font 2 + 2 ?",
+      "choices": ["3", "4", "5"],
+      "answer": 1,
+      "why": "2 + 2 = 4.",
+      "tip": "Compte sur tes doigts."
+    },
+    {
+      "q": "Quelle est la capitale de la France ?",
+      "choices": ["Paris", "Lyon"],
+      "answer": 0,
+      "why": "Paris est la capitale de la France."
+    }
+  ],
+  "best": 2,
+  "chapitre": "fixtures",
+  "bonus": false,
+  "train": false,
+  "rev": false,
+  "day": "2024-01-01"
+}
