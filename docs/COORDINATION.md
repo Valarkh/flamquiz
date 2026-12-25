@@ -1,8 +1,8 @@
 # COORDINATION.md — Organisation et règles de collaboration
 
-> **Statut :** version de travail reconstituée — à relire et valider.  
-> **Dernière consolidation :** 25 décembre 2026.  
+> **Statut :** version de travail consolidée proposée — non publiée.
 > **Références :** `DECISIONS.md`, `VISION.md`.
+> Les statuts suivent les deux axes définis dans `README.md` et `DECISIONS.md`.
 
 Ce document définit les rôles, les autorisations et les méthodes de travail des intervenants sur Flam’Quiz. Il vise à éviter les modifications concurrentes, les pertes de contexte et les interventions non autorisées.
 
@@ -15,6 +15,7 @@ Aucune IA ou personne intervenant sur le projet ne peut déduire une autorisatio
 ## 2. Rôles
 
 ### Propriétaire du projet
+
 - Définit les objectifs et priorités.
 - Approuve ou refuse les propositions.
 - Autorise explicitement les modifications de code, de documentation et de services.
@@ -22,6 +23,7 @@ Aucune IA ou personne intervenant sur le projet ne peut déduire une autorisatio
 - Valide les résultats fonctionnels et donne l'accord final de mise en production.
 
 ### Mistral — développeur principal
+
 - Développement, maintenance et corrections.
 - Tests techniques et automatisés.
 - Analyse des régressions et compte rendu des modifications.
@@ -29,12 +31,14 @@ Aucune IA ou personne intervenant sur le projet ne peut déduire une autorisatio
 - Mise à jour des documents techniques après validation du propriétaire.
 
 ### Claude — intervenant ponctuel
+
 - Expertise ciblée, notamment graphisme, mascotte, illustrations et animations.
 - Audits et propositions dans le périmètre demandé.
 - Respect des contraintes de modification et coordination avec Mistral.
-- Pas de refonte du rig de la mascotte sans demande explicite.
+- **Pas de refonte du rig SVG sans bilan complet** — architecture graphique, tests visuels sur appareils représentatifs, superpositions et zones de contenu, performances sur appareils modestes, réduction des animations, états et transitions — **puis décision explicite du propriétaire**. Une demande de travail ou un audit en lecture seule ne remplace pas cette décision.
 
 ### GPT — coordination et cohérence
+
 - Analyse des besoins et des rapports.
 - Coordination entre intervenants.
 - Vérification de cohérence entre vision, décisions, architecture, fonctionnalités et feuille de route.
@@ -47,6 +51,7 @@ Aucune IA ou personne intervenant sur le projet ne peut déduire une autorisatio
 Par défaut, une demande d'analyse ou d'audit est en lecture seule.
 
 Aucun intervenant ne peut, sans demande explicite du propriétaire :
+
 - modifier le code ou les fichiers du dépôt ;
 - créer ou remplacer des documents dans GitHub ;
 - créer un commit ou une branche ;
@@ -54,6 +59,8 @@ Aucun intervenant ne peut, sans demande explicite du propriétaire :
 - modifier les paramètres d'un service externe ;
 - modifier les secrets, accès, DNS, hébergement ou base de données ;
 - déployer une version ou intervenir durablement en production.
+
+**Exception strictement limitée d'urgence :** en cas de vulnérabilité critique avec risque immédiat, la personne déjà autorisée à accéder au système peut effectuer le confinement temporaire strictement nécessaire sans attendre une autorisation préalable du propriétaire, dans ses accès et autorisations techniques existants. Cette exception ne confère aucun droit supplémentaire et ne dispense pas des obligations de notification, de traçabilité et d'autorisation préalable du propriétaire pour toute correction durable, modification plus large, refonte, remise en service ou évolution ultérieure. Elle renvoie à la procédure détaillée de `COORDINATION.md` section 8 et `DECISIONS.md` section 10.4. Aucune autre exception implicite n'est créée.
 
 Une autorisation doit être interprétée selon son périmètre exact. Une autorisation de créer un document ne vaut pas autorisation de modifier le code. Une autorisation d'audit ne vaut pas autorisation de correction.
 
@@ -89,11 +96,12 @@ En cas d'ambiguïté sur une autorisation ou sur le périmètre, l'intervenant s
 ## 6. Audits et rapports
 
 Un audit doit préciser :
+
 - le dépôt, la branche et le commit examinés ;
 - la date de l'analyse ;
 - les fichiers ou services consultés ;
-- les vérifications réellement effectuées ;
-- les limites de l'analyse ;
+- les vérifications réellement effectuées et leur nature : lecture seule, test simulé, test réel ou test visuel ;
+- les limites de l'analyse et les éléments non vérifiés ;
 - les faits observés, hypothèses et inconnues, séparément ;
 - les risques classés par priorité ;
 - les preuves ou références permettant de reproduire le constat ;
@@ -106,6 +114,7 @@ Une fusion de PR prouve uniquement qu'une modification a été intégrée au dé
 ## 7. Tests et validation
 
 Les comptes rendus distinguent :
+
 - tests automatisés réussis ;
 - tests manuels effectués ;
 - tests sur appareils réels ;
@@ -119,18 +128,22 @@ Les tests de production ne doivent pas utiliser de données familiales réelles 
 
 ## 8. Gestion des incidents
 
-En présence d'un risque critique immédiat, une mesure temporaire de confinement peut être proposée ou, si nécessaire pour éviter un dommage imminent, appliquée dans les limites strictes de l'autorisation prévue : désactivation ou isolement temporaire de la fonction vulnérable.
+En cas de vulnérabilité critique présentant un risque immédiat, une personne déjà autorisée à accéder au système concerné peut, sans attendre une autorisation préalable du propriétaire, prendre uniquement les mesures temporaires de confinement strictement nécessaires, dans la limite de ses accès et autorisations techniques existants.
 
-Dans ce cas :
-- avertir immédiatement le propriétaire ;
-- tracer précisément l'action, son motif et son périmètre ;
-- ne pas transformer le confinement en refonte ou correction durable non autorisée ;
-- préparer une correction durable, la tester et la soumettre au propriétaire ;
-- ne pas déployer cette correction sans autorisation explicite.
+Cette intervention ne confère aucun droit d'accès supplémentaire. Le propriétaire doit être averti immédiatement. L'intervention doit être documentée : motif, périmètre, date et heure, durée et effets.
+
+Toute correction durable, modification plus large, refonte, remise en service ou évolution ultérieure nécessite l'autorisation explicite préalable du propriétaire.
+
+Si la personne ne dispose pas des accès ou autorisations nécessaires, elle doit alerter le propriétaire et lui proposer les mesures appropriées, sans prétendre pouvoir l'exécuter.
+
+Cette exception ne constitue pas une autorisation générale d'intervention sur les services externes ou la production et ne crée aucune autre exception implicite.
+
+Pour tout incident, décrire le problème, évaluer l'impact, protéger les données et utilisateurs, informer le propriétaire, proposer une solution temporaire, tester le correctif, documenter l'incident et vérifier l'absence de régression. Les incidents de confidentialité ou sécurité sont prioritaires.
 
 ## 9. Gestion des documents de référence
 
 Les documents de référence sont conservés dans le dossier `docs/` du dépôt :
+
 - `README.md`
 - `VISION.md`
 - `DECISIONS.md`
@@ -143,8 +156,9 @@ Les documents de référence sont conservés dans le dossier `docs/` du dépôt 
 Ils doivent refléter les décisions validées et l'état technique réellement observé.
 
 Règles :
-- distinguer décisions, objectifs, état actuel, inconnues et travaux à faire ;
-- dater les observations techniques et indiquer leur source ;
+
+- distinguer décisions, objectifs, état actuel, inconnues et travaux à faire à l'aide des deux axes de statut ;
+- dater les observations techniques et indiquer leur source, leur commit et leurs limites lorsque ces informations sont connues ;
 - ne pas transformer une proposition en décision validée ;
 - ne pas présenter une cible d'architecture comme déjà en place ;
 - signaler les contradictions plutôt que les résoudre par supposition ;
@@ -156,6 +170,7 @@ Les documents de travail rédigés dans une conversation ne sont pas automatique
 ## 10. Transmission entre intervenants
 
 À la fin d'une mission, fournir un compte rendu comprenant :
+
 - ce qui a été fait ;
 - les fichiers et services concernés ;
 - les commits ou PR associés, s'il y en a ;
@@ -170,6 +185,7 @@ Les intervenants doivent se transmettre les informations nécessaires et consult
 ## 11. Publication et production
 
 Toute mise en production suit un processus explicite :
+
 1. modification dans le périmètre autorisé ;
 2. revue du changement ;
 3. tests automatisés et manuels requis ;
@@ -180,7 +196,9 @@ Toute mise en production suit un processus explicite :
 8. vérification après déploiement ;
 9. documentation de la version et de la procédure de retour arrière.
 
-Aucun déploiement ne peut être déduit d'une simple approbation d'une PR ou d'un document.
+La cible validée prévoit trois environnements distincts : développement, test/préproduction et production. Leur existence effective reste `INCONNUE`.
+
+Aucun déploiement ne peut être déduit d'une simple approbation d'une PR ou d'un document. L'exception d'urgence ne permet ni correction durable ni déploiement sans autorisation explicite du propriétaire.
 
 ## 12. Principe de clôture
 
