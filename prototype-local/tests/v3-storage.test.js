@@ -162,3 +162,56 @@ test('V3 — erreurs de quota et outbox corrompue', async () => {
   });
   await assert.rejects(corruptStore.readOutbox('profile-alice'), (error) => error.code === 'outbox_corrupt');
 });
+
+test('V3 — une generation invalide un snapshot anterieur', { timeout: 180000 }, async () => {
+  const server = await startV3();
+  try {
+    let delayNext = false;
+    let markStarted;
+    let releaseResponse;
+    let startedPromise;
+    let responseGate;
+    const arm = () => {
+      startedPromise = new Promise((resolve) => { markStarted = resolve; });
+      responseGate = new Promise((resolve) => { releaseResponse = resolve; });
+      delayNext = true;
+    };
+    const flaky = runtime(server.baseUrl, {
+      storage: memoryStorage(),
+      fetchImpl: async (url, options = {}) => {
+        const response = await fetch(url, options);
+        if (delayNext && new URL(url).pathname === '/api/documents' && (!options.method || options.method === 'GET')) {
+          delayNext = false;
+          markStarted();
+          await responseGate;
+        }
+        return response;
+      }
+    });
+    await flaky.login('alice', 'alice-pin');
+    const documents = await collection(flaky);
+    const initialStars = await documents.doc('etoiles').get();
+    const snapshots = [];
+    const unsubscribe = documents.onSnapshot((snap) => snapshots.push(snap.docs.map((entry) => entry.id)));
+    await waitFor(() => snapshots.length > 0, 'snapshot initial V3');
+
+    arm();
+    const staleWrite = documents.doc('etoiles').set({ ...initialStars, total: initialStars.total + 1 });
+    await startedPromise;
+    const quiz = await flaky.sample.json('fixture fictive', {
+      images: ['fixture-1'],
+      scenario: 'valid',
+      level: '6e',
+      idempotencyKey: 'v3-snapshot-race'
+    });
+    releaseResponse();
+    await staleWrite;
+    unsubscribe();
+
+    assert.ok(quiz.id);
+    assert.ok(snapshots.at(-1).includes(quiz.id), JSON.stringify(snapshots));
+    assert.equal(await flaky.outboxSize(), 0);
+  } finally {
+    await server.cleanup();
+  }
+});

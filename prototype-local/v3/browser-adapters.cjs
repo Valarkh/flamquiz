@@ -388,6 +388,7 @@
     let flushing = null;
     let sessionPromise = null;
     const prepared = new Map();
+    const collections = new Set();
 
     function outboxKey(profileId) {
       return `flamquiz.v2.outbox.${profileId}`;
@@ -611,7 +612,8 @@
         }
       }
 
-      return {
+      const collectionApi = {
+        refresh: notify,
         async all() {
           return (await documents()).documents;
         },
@@ -667,6 +669,8 @@
           return () => listeners.delete(listener);
         }
       };
+      collections.add(collectionApi);
+      return collectionApi;
     }
 
     const db = { collection };
@@ -711,7 +715,10 @@
           throw new LocalError('cancelled', 409);
         }
         const quiz = data.quiz;
-        if (principal) await store.putDocument(principal.profile.id, quiz);
+        if (principal) {
+          await store.putDocument(principal.profile.id, quiz);
+          await Promise.allSettled([...collections].map((collection) => collection.refresh()));
+        }
         Object.defineProperty(quiz, MARKER, { value: true, enumerable: false });
         options.onText?.(JSON.stringify(quiz));
         return quiz;
