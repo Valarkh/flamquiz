@@ -77,3 +77,29 @@ Dans M136/M138, `store()` enregistre d'abord l'opération dans IndexedDB, même 
 ## Synthèse
 
 Cette première lecture confirme dans le HTML M136/M138 les dépendances Claude, le profil codé en dur, l'outbox IndexedDB, l'absence de CAS visible avant `set`, le fallback photo vers le fichier original et les écritures séparées quiz/progression. Elle affine l'audit Claude : AUD-01/AUD-02 sont structurellement cohérents avec le code ; AUD-06 est confirmé ; AUD-05 ne se transpose pas à M136/M138 sur le chemin `store()` observé. Aucune anomalie n'est corrigée ou validée en exécution.
+
+
+## Addendum — ressources, signalements et identité (seconde lecture statique)
+
+### Ressources référencées
+
+- Le HTML référence les fichiers de `illustrations/` par chemins relatifs. Tous les noms d'illustrations extraits du HTML existent dans le dossier racine `illustrations/` de la branche M139 et de `main` au moment de la vérification. Cependant, ce dossier n'est pas dans le manifeste M139 des 21 fichiers transférés ; l'équivalence octet par octet de ces assets avec le workspace M136/M138 n'est donc pas établie par M139.
+- Ligne 2925 : le HTML charge `update-client.js`. Le fichier est introuvable (HTTP 404) à la racine de `main` et de la branche d'archives M139 au moment de la vérification. Son rôle exact et sa présence dans un autre environnement restent inconnus.
+- `sw.js`, `index.html` et `_headers` existent à la racine de `main` et de la branche M139, mais ne figurent pas dans le manifeste des 21 fichiers M139. Leur correspondance avec le workspace M136/M138 n'est pas prouvée par le transfert.
+- Aucune référence `navigator.serviceWorker` ou enregistrement de service worker n'a été trouvée dans le HTML M136/M138 lors de la recherche statique. Le rôle éventuel de `update-client.js` dans cet enregistrement reste inconnu.
+
+### Signalements
+
+- Ligne 1085 : `report(context)` construit un formulaire.
+- Ligne 1096 : l'envoi appelle `store({id,type,text,context,date})`.
+- Le même `store()` enregistre dans la collection de l'utilisateur connectée ; aucune destination centrale distincte ou boîte de réception multi-familles n'est visible dans le flux inspecté.
+
+**AUD-04 est confirmé statiquement dans M136/M138** : les signalements sont enregistrés dans l'espace privé du compte courant, ce qui ne fournit pas à lui seul un accès transversal au responsable. Il faudra définir une boîte de réception sécurisée côté serveur avec droits adultes explicites.
+
+### Identité
+
+Le bloc d'initialisation vérifie `db&&user`, mais utilise ensuite `await user.id()` et concatène le résultat au chemin `data/users/<id>` sans vérifier explicitement qu'il est non nul ou non vide. AUD-07 est donc confirmé statiquement comme absence de garde visible ; le comportement réel du runtime lorsque l'identifiant est nul reste non testé.
+
+### Limites
+
+Cette lecture reste statique. Les fichiers racine existants ne sont pas déclarés comme copies exactes M136/M138 ; le 404 de `update-client.js` n'exclut pas son existence dans un autre environnement. Aucun fichier ni paramètre n'a été modifié.
