@@ -163,3 +163,14 @@ Ne pas considérer la présence des assets dans la branche comme preuve de leur 
 
 
 Le chemin `update-client.js` n'a aucun commit dans l'historique GitHub consulté malgré sa référence dans le HTML. Il faut le rechercher dans les exports/workspaces locaux ou déterminer si la référence est obsolète. Les illustrations proviennent d'un commit Git historique d'extraction de 69 images (24/12/2026) et sont présentes sur la branche d'archives, mais doivent être comparées aux originaux M136/M138 avant d'être considérées comme une sauvegarde exacte.
+
+
+## Addendum — exigences bloquantes issues de l'outbox et du mode hors ligne
+
+1. Ne pas réutiliser l'outbox M136/M138 telle quelle : l'écriture distante est un `set` sans CAS serveur ; les ACK peuvent supprimer des opérations conflictuelles antérieures. Le protocole cible doit utiliser `operationId`, empreinte du payload, `baseRevision`, contrôle CAS atomique, reçu idempotent et ACK ciblé par opération.
+2. Ne pas considérer le service worker actuel comme une preuve de fonctionnement hors ligne : il ne précache que le HTML, n'intercepte que les navigations et son enregistrement n'est pas retrouvé dans le HTML. `update-client.js` est référencé mais introuvable dans les arbres Git consultés.
+3. Définir les garanties locales : stockage IndexedDB, chiffrement si nécessaire, gestion de l'éviction, fermeture pendant écriture, navigation sans Web Locks, deux onglets et reprise après mise à jour.
+4. La génération photo doit passer par un service indépendant de Claude, avec validation serveur du type/taille, suppression et rétention documentées, quotas par famille et annulation.
+5. Définir une identité de famille avec comptes adultes et profils enfants côté serveur ; le profil local `p1` codé en dur n'est pas un modèle d'isolation.
+
+Les tests bloquants doivent être exécutés sur un backend synthétique puis un navigateur réel, avec données fictives. Aucun test réel n'a été exécuté dans le cadre de cet addendum.
