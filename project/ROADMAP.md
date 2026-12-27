@@ -274,3 +274,15 @@ Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUE
 - [ ] Réaliser un prototype familial isolé, sans toucher au HTML actif ni au périmètre M153.
 
 Référence : [CONCEPTION-FONCTIONNEMENT-FAMILIAL.md](CONCEPTION-FONCTIONNEMENT-FAMILIAL.md). Cette conception n'est pas une implémentation ; aucune validation backend ou multi-appareils réelle n'est acquise.
+
+
+## Conception familiale — progression indépendante (27/12/2026)
+
+- [x] Formaliser le modèle fonctionnel compte parent / famille / profils enfants.
+- [x] Arrêter la règle de navigation libre entre profils sans PIN et du PIN facultatif supprimable par le parent (DEC-031).
+- [ ] Définir les contrats de sélection du profil actif, d'attribution des opérations et de protection PIN, sans intégrer le moteur de fin de quiz M153.
+- [ ] Définir les parcours UX parent/enfant et les états de session sur appareil familial partagé.
+- [ ] Préparer un prototype isolé et ses tests déterministes, sans modifier le HTML actif.
+- [ ] Définir les tests backend réels d'isolation entre familles et de respect du profil actif avant tout pilote familial.
+
+La conception fonctionnelle et DEC-031 sont documentées ; aucun écran ni comportement applicatif n'est encore implémenté ou validé.
