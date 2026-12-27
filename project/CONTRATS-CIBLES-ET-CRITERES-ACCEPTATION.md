@@ -21,21 +21,31 @@ Les signatures ci-dessous sont illustratives. Elles décrivent les responsabilit
 
 ### Identity
 
-- `currentUser()` → identité du compte adulte authentifié, ou état non authentifié.
-- `listFamilies()` → familles auxquelles le compte adulte a accès.
+Méthodes de connexion produit :
+- `signInWithEmail(email, password)` → authentifie le compte parent par e-mail et mot de passe.
+- `signInWithGoogle()` → démarre le parcours Google OAuth 2.0 / OpenID Connect ; la validation finale de l'identité est effectuée dans un contexte serveur de confiance.
+- `linkIdentity(provider, proof)` / `unlinkIdentity(provider)` → association ou retrait explicite après réauthentification et preuve de contrôle ; aucune fusion automatique de comptes/familles.
+- `currentUser()` → identité du compte parent authentifié, ou état non authentifié.
+- `listFamilies()` → famille du compte parent (un seul compte parent responsable par famille, DEC-020).
 - `listProfiles(familyId)` → profils accessibles dans cette famille.
-- `currentProfile()` → profil enfant actif, avec vérification serveur de l'appartenance.
-- `switchProfile(profileId)` → changement explicite de profil et renouvellement du contexte d'autorisation.
-- `signIn(credentials)` sur un nouvel appareil → authentifie le parent puis recharge les données serveur de sa famille et ses profils autorisés, sans import manuel (DEC-026).
+- `currentProfile()` et `switchProfile(profileId)` → profil enfant actif et changement contrôlé, avec vérification serveur.
+- `restoreFamilyOnSignIn()` → recharge la famille, les profils et les données autorisées depuis le serveur après toute connexion réussie, notamment sur nouvel appareil (DEC-026).
+- Prévoir sessions multi-appareils, déconnexion, révocation, expiration et récupération de compte.
 
 Invariants :
+- Les deux méthodes aboutissent au même compte parent et à la même famille lorsqu'elles sont explicitement associées et vérifiées ; Google ne crée pas une famille distincte.
+- L'association exige une preuve de contrôle des deux identités et une confirmation non ambiguë ; aucune fusion silencieuse de comptes existants.
+- Pour Google, vérifier côté serveur signature, issuer, audience, expiration, nonce/state et e-mail vérifié ; ne pas faire confiance aux claims libres du navigateur.
+- Aucun secret client OAuth ni jeton durable dans le code public, le dépôt ou les journaux. Prévoir Authorization Code + PKCE et protections CSRF/rejeu selon le fournisseur retenu.
+- L'interface ne dépend pas directement du SDK d'un fournisseur : toutes les méthodes passent par l'adaptateur Identity.
 - Un compte adulte ne devient pas un profil enfant par simple changement d'identifiant côté client.
 - Une connexion sur un nouvel appareil ne remplace jamais l'état serveur par un cache local vide ou ancien ; l'état local non synchronisé d'un ancien appareil n'est récupérable que s'il existe encore une copie accessible.
 - Un profil enfant appartient à une seule famille ; aucun rattachement simultané à plusieurs familles n'est autorisé (DEC-025).
-- Le compte parent d'une famille peut ouvrir des sessions autorisées sur plusieurs appareils du foyer ; chaque appareil reste soumis à l'authentification et aux autorisations serveur.
-- La reconnexion du parent sur un nouvel appareil récupère les données serveur tant qu'aucune suppression complète n'a été exécutée (DEC-026).
-- Chaque endpoint vérifie le propriétaire de la famille et le lien profil/famille.
-- Aucun profil global codé en dur comme `p1` ne sert d'autorité d'accès.
+- Le compte parent peut ouvrir des sessions autorisées sur plusieurs appareils ; chaque appareil reste soumis à l'authentification et aux autorisations serveur.
+- La reconnexion récupère les données serveur tant qu'aucune suppression complète n'a été exécutée (DEC-026).
+- Chaque endpoint vérifie le propriétaire de la famille et le lien profil/famille. Aucun profil global codé en dur comme `p1` ne sert d'autorité.
+
+Progression OAuth Google : interfaces, adaptateurs et tests simulés dès maintenant ; création du client OAuth, URI/domaines, identifiants, secrets, consentements et tests avec de vrais comptes réservés à une phase de tests réels. Aucun secret ne doit être demandé, commité ou inventé pendant le prototype.
 
 ### QuizGenerator
 
@@ -125,7 +135,7 @@ Une ligne de test ne peut pas être déclarée « validée » à un niveau supé
 
 ## 5. Questions à trancher avant implémentation
 
-- Modèle exact de famille : un seul compte parent responsable par famille est déjà décidé (DEC-020) ; invitations, transfert de propriété et récupération du compte restent à concevoir.
+- Modèle exact de famille : un seul compte parent responsable par famille (DEC-020). E-mail/mot de passe et Google doivent rejoindre le même compte après association vérifiée ; récupération du compte et traitement des doublons restent à spécifier.
 - Appareils : plusieurs appareils du foyer peuvent utiliser le compte parent et accéder aux profils autorisés de la même famille (DEC-025). Enrôlement/révocation, sessions simultanées, déconnexion et récupération d'appareil restent à spécifier.
 - Suppression : la récupération par reconnexion cesse pour les données dont la suppression complète a été achevée. Délais/périmètre de suppression, purge des sauvegardes et rétention légale éventuelle restent à spécifier.
 - Modèle de synchronisation : document versionné, agrégat ou journal d'événements ; stratégie de fusion des progressions.
