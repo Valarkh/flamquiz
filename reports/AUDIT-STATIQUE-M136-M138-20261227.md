@@ -217,3 +217,44 @@ Le fichier `tests/M138/ACCEPTATION.md` est un protocole de tests P0, non une sui
 ### Conclusion
 
 Les preuves M137/M138 sont cohérentes avec l'audit direct du HTML. Elles apportent une bonne cartographie des défaillances client et des tests d'acceptation utiles, mais **aucune correction n'a été implémentée dans M136/M138** et aucun backend réel n'est validé. Ne pas traiter 19/19 ni 50/50 comme des tests de sécurité ou de production réussis.
+
+
+## Addendum — première comparaison avec le prototype indépendant V5
+
+### Source examinée
+
+- Branche : `backup/v5-v6-export-20261225`.
+- HEAD vérifié : `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`.
+- Arbre Git : 195 entrées, dont `prototype-local/`, V0–V5, migrations SQL, Worker, adaptateurs et tests.
+- Fichiers V5 relus : `prototype-local/v5/README.md`, `worker.js`, `families.js`, `recovery.js`, migration SQL et suites de tests adultes/familles/récupération/transfert/Chromium.
+
+### Ce que V5 apporte déjà comme prototype local
+
+- Un Worker indépendant du runtime Claude, lancé uniquement en loopback et refusant les hôtes non locaux via `FLAMQUIZ_LOCAL_ONLY`.
+- Une base D1 locale et des migrations, avec identifiants de profil, famille, adulte et relations parent/enfant.
+- Deux sessions distinctes adulte/enfant ; cookie parent `HttpOnly; SameSite=Strict`, sans attribut `Secure` car le prototype utilise HTTP loopback.
+- Autorisation familiale fondée côté serveur sur le propriétaire adulte et l'appartenance du profil ; identifiants envoyés par le navigateur non considérés comme preuve d'autorité.
+- Export/restauration versionnés, limités à une famille, avec contrôle d'une cible vide ; récupération de profil avec clé d'idempotence et invalidation des sessions enfant.
+- Adaptateurs qui exposent des interfaces compatibles `sample`, `db`, `user` à l'interface historique. Le prototype V0 documente un simulateur IA sans réseau et une D1 locale.
+- Tests présents pour authentification, refus d'accès croisés, liens concurrents, récupération/idempotence, export/restauration et parcours Chromium local avec réseau externe bloqué.
+
+### Limites explicites de V5
+
+- Toutes les données et identités sont fictives ; Worker et D1 sont locaux, loopback uniquement. Ce n'est pas une authentification, un hébergement ni un backend de production.
+- Le README V5 indique que la synchronisation distante, l'enrôlement d'appareils, la résolution des conflits, la révocation globale et les règles de restauration multi-appareils ne sont pas implémentés.
+- IndexedDB, fallback local et exports ne sont pas chiffrés.
+- Le cookie parent n'a pas `Secure` en raison du HTTP loopback ; ce réglage ne doit pas être repris tel quel sur un environnement servi en HTTPS.
+- Les tests Chromium sont des tests automatisés locaux ; ils ne valent pas validation sur appareils physiques ni test d'un service distant.
+- Le README V5 rapporte une suite de tests ; aucune de ces suites n'a été exécutée à nouveau pendant le présent audit.
+
+### Comparaison conceptuelle avec M136/M138
+
+M136/M138 est une interface monolithique dépendante de `window.claude` pour identité, génération et stockage. V5 est un prototype d'adaptateurs et de backend local indépendant, avec une structure famille/adulte/profil plus adaptée à la cible produit. V5 ne résout toutefois pas le bloqueur principal de M136/M138 : synchronisation distante multi-appareils, CAS, idempotence globale, conflits et atomicité métier. Il s'agit d'une base de travail potentielle pour les contrats et les tests, pas d'une base validée à reprendre telle quelle.
+
+### V6
+
+Le dépôt conserve également une archive binaire `backups/flamquiz-v5-v6-export-bndotz.tar.gz` (126 408 octets, SHA-256 précédemment consigné dans le rapport M139). Le contenu V6 n'a pas été extrait ni audité dans cette passe ; les éléments V6 connus restent des prototypes/rapports et ne doivent pas être confondus avec une version intégrée ou déployée. Une inspection de l'archive et de son manifeste devra être menée séparément si les octets peuvent être rendus accessibles dans un environnement de travail sûr.
+
+### Décision
+
+Ne pas choisir V5 ou M136/M138 comme base finale sur cette seule comparaison. Conserver M136/M138 comme référence UI/produit à préserver, V5 comme prototype local de contrats/adaptateurs/familles, et V6 comme pièce à inspecter. La décision de base de code viendra après l'examen V6, la comparaison fonctionnelle et les tests P0.
