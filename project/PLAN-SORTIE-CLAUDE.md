@@ -1,0 +1,144 @@
+# Plan de libération de Flam'Quiz de l'environnement Claude
+
+- **Statut :** architecture cible et plan de travail ; aucun fournisseur choisi, aucune migration autorisée ou exécutée.
+- **Base documentaire :** audits Claude du 27/12/2026, archives M136/M138 et travaux M111/M113.
+- **Objectif :** rendre l'application, ses données, sa génération IA, son identité, son hébergement et son exploitation reproductibles hors Claude, sans perte de fonctionnalités ni dépendance cachée.
+
+## 1. Principe directeur
+
+Ne pas réécrire immédiatement l'application. D'abord récupérer et comprendre les contrats, séparer l'interface des services, puis remplacer les dépendances une à une derrière des interfaces stables. La bascule doit être réversible. Les données réelles restent dans leur environnement d'origine jusqu'à validation complète de la migration.
+
+## 2. État de départ connu
+
+### Préservation des sources
+
+- Le manifeste M139 confirme que le HTML M136/M138 exact a bien été transféré dans `preserved/M136-M138/core/FlamQuiz-vivante.html` sur la branche `vibe/m136-m138-base-centrale-20261227-b6438e`.
+- Taille : 264 108 octets ; SHA-256 : `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`.
+- Le transfert M139 a été vérifié selon son manifeste. Cette archive est une copie de préservation de l'état local M136/M138, pas une preuve de fonctionnement en production.
+- M111/M113 sont des travaux distincts sur une autre branche ; leurs tests Node/simulés ne prouvent pas le fonctionnement d'un backend réel.
+- Le transfert des neuf rapports M111/M113 reste non publié : M144 est BLOCKED, avec copies locales préparées dans un worktree Mistral conservé. Voir le rapport M144.
+
+### Dépendances à sortir
+
+Selon l'audit Claude, les dépendances directes à remplacer ou encapsuler sont `window.claude`, `sample`, `db`, `user`, le mécanisme de session et la publication dans claude.ai. Google Fonts est une dépendance tierce à évaluer et éventuellement auto-héberger. D'autres dépendances cachées doivent être recherchées dans le HTML M136/M138 exact.
+
+## 3. Architecture cible neutre vis-à-vis des fournisseurs
+
+| Composant | Contrat cible | Responsabilité |
+|---|---|---|
+| Interface | Écrans et logique de présentation | Ne connaît aucun SDK fournisseur |
+| Identity | `currentUser()`, `currentFamily()`, `currentProfile()` | Authentification adulte, familles et profils enfants |
+| QuizGenerator | `generate(images, level, options)` | Contrat de génération stable, progression, annulation et erreurs |
+| Repository | `list()`, `subscribe()`, `save(doc, baseRevision, operationId)` | Persistance, révisions et conflits explicites |
+| SyncEngine | outbox durable, idempotence, reprise | Synchronisation multi-appareils sans écrasement silencieux |
+| ReportService | `report()` | Signalements avec accès adulte autorisé |
+| API serveur | endpoints authentifiés et autorisés | Seule autorité sur les droits, révisions, quotas et écritures |
+| Database | documents versionnés et transactions | Isolation famille/profil et atomicité |
+| Backup/Restore | export versionné, sauvegardes chiffrées | Restauration testable et retour arrière |
+| Hosting | build et déploiement reproductibles | Hébergement indépendant et observable |
+
+Aucun nom de fournisseur, service ou technologie n'est imposé par ce document.
+
+## 4. Garanties techniques non négociables
+
+### Identité et autorisation
+
+- Compte adulte responsable ; profils enfants rattachés à une famille.
+- Identifiants de profil stables, distincts des comptes et jamais codés en dur comme `p1`.
+- Autorisation côté serveur sur chaque lecture, écriture, export et suppression.
+- Tests négatifs entre deux profils d'une famille et entre deux familles.
+- Les clés IA et secrets restent côté serveur ; aucun secret privilégié dans le navigateur.
+
+### Persistance et synchronisation
+
+- Révision serveur monotone par document ou agrégat.
+- Écriture conditionnelle (CAS ou transaction équivalente) avec `baseRevision`.
+- `operationId` idempotent contrôlé côté serveur.
+- Les opérations locales ne sont acquittées qu'après reçu serveur durable.
+- Un conflit conserve les deux versions jusqu'à résolution explicite ; un nouvel envoi ne peut pas effacer silencieusement le conflit.
+- La fin de partie met à jour quiz et progression atomiquement ou utilise un journal d'événements idempotent.
+- Erreurs de sauvegarde visibles ; aucune promesse de sauvegarde sans confirmation.
+
+### Données et photos
+
+- Schéma versionné et migration explicite.
+- Export/import complets, contrôles d'intégrité et restauration isolée.
+- Politique de rétention et suppression vérifiable pour photos, quiz, journaux et signalements.
+- Validation réelle du type MIME, taille, nombre et dimensions côté client et serveur.
+- Minimisation des données et revue de confidentialité adaptée aux mineurs.
+
+### Génération IA
+
+- Interface fournisseur-neutralisée ; clé API conservée côté serveur.
+- Format JSON validé strictement, erreurs typées, délais, annulation et limites de taille.
+- Quotas et coûts suivis par famille, avec plafonds configurables et consentement adulte.
+- Corpus fictif de référence pour comparer qualité, exactitude pédagogique, niveaux et matières.
+- Le fournisseur peut être remplacé sans modifier les écrans ni le modèle de données.
+
+### Infrastructure et exploitation
+
+- Build reproductible à partir de GitHub.
+- Variables et secrets gérés hors dépôt.
+- Journaux sans photos ni données sensibles inutiles.
+- Sauvegardes chiffrées et restauration périodiquement testée.
+- Polices et ressources statiques maîtrisées, sans dépendance runtime Claude.
+
+## 5. Tests bloquants
+
+AUD-01 et AUD-02 deviennent deux tests de non-régression P0. Ils doivent être reproduits d'abord dans un test déterministe, puis sur IndexedDB natif et un vrai backend de test.
+
+Autres portes de validation :
+1. Contrats API et schémas.
+2. Persistance et reprise après fermeture brutale.
+3. Conflits multi-onglets, multi-appareils et réseau intermittent.
+4. Isolation multi-profils et multi-familles.
+5. Export, import et restauration.
+6. Génération IA, erreurs, quotas et qualité pédagogique.
+7. Validation photo et cycle de vie des données.
+8. Accessibilité et tests sur appareils visés.
+9. Absence de requête ou service Claude dans l'application indépendante.
+
+Aucun test simulé ne remplace un test backend, navigateur ou appareil réel.
+
+## 6. Ordre de sortie
+
+| Étape | Travail | Porte de sortie |
+|---|---|---|
+| 0 | Préserver HTML M136/M138, rapports et ressources ; résoudre M144 séparément | Sources et preuves accessibles et intègres |
+| 1 | Audit statique complet de M136/M138 : runtime, appels, données, UI, assets, SW, build | Inventaire exhaustif et référence choisie par décision |
+| 2 | Définir les contrats Identity, Repository, QuizGenerator, SyncEngine et ReportService | Interfaces et schémas versionnés, sans fournisseur |
+| 3 | Construire les adaptateurs et tests de contrat sur données fictives | Parité fonctionnelle sans migration réelle |
+| 4 | Construire identité/familles/profils et autorisation serveur | Tests d'accès croisé réussis |
+| 5 | Construire base, transactions, révisions, idempotence et outbox | AUD-01/AUD-02 et tests de concurrence passent sur vrai backend |
+| 6 | Construire export, import, sauvegarde et restauration | Restauration isolée comparée champ par champ |
+| 7 | Brancher le fournisseur IA derrière QuizGenerator | Qualité et coût évalués, quotas et consentement testés |
+| 8 | Bascule réversible pour nouveaux comptes fictifs puis pilote contrôlé | Aucun appel Claude, aucun défaut bloquant |
+| 9 | Migrer les données réelles en dernier | Autorisation explicite, sauvegarde double et rollback testé |
+| 10 | Fermer l'environnement Claude uniquement après validation complète | Sources, données et exploitation indépendantes |
+
+## 7. Migration des données réelles — prérequis obligatoires
+
+- Export natif complet obtenu par le propriétaire ou méthode officielle.
+- Deux sauvegardes chiffrées indépendantes et vérifiées.
+- Inventaire de tous les comptes, documents, références et profils.
+- Format d'export versionné et table de correspondance des identifiants.
+- Gel des écritures pendant la copie ou mécanisme de delta fiable.
+- Comparaison champ par champ et comptages avant/après.
+- Test de restauration et retour arrière en environnement isolé.
+- Autorisation explicite du propriétaire avant toute lecture/extraction de données réelles, migration ou suppression.
+
+Aucune migration ni suppression de données Claude n'est autorisée par ce plan.
+
+## 8. Points ouverts
+
+- Fournisseur et modèle IA, prix, région et conditions de conservation.
+- Fournisseur base, durabilité, sauvegardes et localisation.
+- Fournisseur identité et modèle familial.
+- Hébergeur cible et diagnostic des échecs Workers Builds.
+- Inventaire exact des dépendances du HTML M136/M138.
+- Portée des conditions Anthropic concernant une application utilisée par des enfants sous le compte d'un adulte.
+- Politique légale et opérationnelle de données mineurs, photos et signalements.
+
+## 9. Décisions non prises
+
+Ce document ne choisit aucun fournisseur, ne sélectionne pas définitivement la base de code, ne valide aucune PR et n'autorise ni migration, ni publication, ni déploiement, ni ouverture familiale. Ces décisions devront être prises après audit de M136/M138 et preuves de tests adaptés.
