@@ -680,3 +680,16 @@ La baisse historique de 47 zombies (M145) à 2 au premier diagnostic est compati
 **Décision conservatoire :** ne pas écraser le HTML local ni le registre différent. Récupérer sélectivement les documents manquants après vérification des destinations. Les sources primaires M111/M113, l'arbre exact M136/M138 et l'archive V5/V6 ne sont pas présents dans le workspace et ne doivent pas être reconstitués à partir de résumés.
 
 Source : rapport M146 transmis par l'utilisateur, archivé dans `reports/M146-VERIFICATION-WORKSPACE-20261227.md`. Aucun test, build, extraction, synchronisation ou changement du workspace n'a été effectué.
+
+
+### 8.26 — M147 : nouvel environnement Vibe, intégrité du workspace et persistance d'INFRA-010 (27 décembre 2026)
+
+**INFRA-010 — toujours ouverte.** M147 relève 3 zombies au début et 4 à la fin (PID finaux 214/225 `git`, 1156/1335 `gh`, tous PPID 1). Une apparition pendant les appels/API est observée temporellement, sans causalité démontrée. pids.current passe de 25 à 26 sur 2357 (1,06 %→1,10 %) ; mémoire cgroup 3,81 %→3,71 %. Aucun signal, kill, nettoyage ou intervention PID 1. La cause racine n'est pas établie.
+
+**Indépendance environnementale :** hostname et boot_id M147 sont différents de M146 ; nouveau filesystem/workspace constaté. Le namespace PID `pid:[4026532137]` et les limites cgroup sont identiques à M146. Conclusion : nouvel environnement de boot et nouveau filesystem local démontrés par les éléments rapportés, mais isolation physique complète de l'hôte/namespaces non démontrée. Comparaison M145 impossible faute d'identifiants historiques dans le rapport M145.
+
+**DEV-003 / intégrité workspace :** workspace `/workspace/github__Valarkh__flamquiz`, branche `main`, HEAD `7c66278daa1d6be77b0b0ef79eaebc4660657147`, identique au HEAD distant. Comparaison read-only de l'arbre au même HEAD : 90/90 fichiers locaux hors `.git` identiques en contenu et mode ; aucun fichier supplémentaire, manquant ou différent détecté. Aucune commande Git n'a été exécutée.
+
+**Limites :** clone partiel `blob:none` susceptible de fetch paresseux ; index Git non parsé ; reflogs et objets inaccessibles non examinés. L'absence absolue de commits locaux orphelins n'est donc pas prouvée. Le workspace n'a subi aucune modification, synchronisation, extraction, build, test, commit ou push.
+
+**Décision opérationnelle :** M147 reçoit le verdict **PRÊT SOUS RÉSERVES**. Une mission légère et ciblée peut être envisagée selon DEC-027 et le protocole Vibe v1.2 ; ne pas lancer de récupération V6, synchronisation générale ou opération lourde sur cette seule base. INFRA-010 reste ouverte. Rapport : `reports/M147-REPRISE-ENVIRONNEMENT-INDEPENDANT-20261227.md`.
