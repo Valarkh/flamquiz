@@ -153,3 +153,10 @@ La première lecture statique du HTML révèle des dépendances relatives suppl�
 - aucune inscription explicite du service worker n'a été repérée dans le HTML ; vérifier si elle dépendait de `update-client.js`.
 
 Ne pas considérer la présence des assets dans la branche comme preuve de leur identité avec les originaux du workspace M136/M138. Récupérer et comparer les originaux avant reconstruction ou déploiement.
+
+
+## Addendum — sécurité du stockage local et compatibilité navigateur
+
+- M136/M138 utilise IndexedDB pour les opérations locales. Aucune primitive de chiffrement applicatif n'a été repérée dans le HTML ; définir si un chiffrement local est requis et comment gérer les clés sans les exposer au client. Ne pas confondre absence de chiffrement applicatif visible et absence de chiffrement disque/OS.
+- Le verrouillage inter-onglets repose sur Web Locks lorsqu'il existe ; le fallback exécute directement le callback sans verrou. Le contrat cible doit prévoir une sérialisation correcte sur tous les navigateurs supportés, ou refuser explicitement un mode non sûr.
+- Ajouter aux tests bloquants : navigateur sans Web Locks, deux onglets concurrents, fermeture brutale et stockage local contenant des données fictives.
