@@ -39,6 +39,14 @@ Consulter ensuite la fiche et le rapport de la dernière mission pertinente, pui
 - Les missions transverses/documentaires peuvent conserver un préfixe explicite tel que `DOC-NNN-titre-court.md` ; les identifiants de chantier technique (par exemple `M137-SYNC` ou `M138-RUNTIME`) sont conservés lorsqu'ils existent déjà. Ne jamais renommer une référence historique sans maintenir un alias et les liens.
 - Statuts normalisés : proposée, autorisée, en cours, bloquée, terminée, annulée. « Abandonnée » décrit un résultat/une décision d'arrêt et doit être enregistré comme statut final avec une explication, sans créer un statut concurrent.
 
+## Gel opérationnel et autorisations en vigueur
+
+- Lire systématiquement `project/DECISIONS.md` et vérifier les décisions les plus récentes avant toute action, en particulier DEC-007.
+- **Gel DEC-007 (27/12/2026) : aucune nouvelle opération locale Mistral/Git** jusqu'à arbitrage de l'équipe responsable de l'environnement concernant les zombies, les six packs ajoutés au clone partiel et le status final non recapturé de M145.
+- Ne pas exécuter de commande Git dans le clone partiel M145, ne pas supprimer/renommer ses packs, ne pas intervenir sur les zombies ou PID 1, et ne pas ouvrir/réutiliser le worktree M144 pendant ce gel.
+- Les audits et mises à jour documentaires via les interfaces GitHub autorisées peuvent continuer en lecture ciblée, sans toucher aux environnements locaux. Ne pas préparer ni attribuer de mission Mistral locale pendant le gel.
+- Après arbitrage, toute opération locale ou récupération V6 exige une mission distincte, une vérification d'environnement et une nouvelle autorisation explicite du propriétaire. L'arbitrage seul ne vaut pas autorisation d'exécution.
+
 ## Résumé de reprise obligatoire
 - Branche et HEAD consultés.
 - Version de référence et niveau de certitude.
