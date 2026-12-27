@@ -1,0 +1,106 @@
+{
+  "prototype": "m151-identity",
+  "generated_at": "2026-12-27T21:25:09.458Z",
+  "delivery_branch": "vibe/m151-reauth-proof-7eb751",
+  "expected_parent": "52c8d8fadc2ced1649035035e7925472187d983b",
+  "base_prototype": {
+    "path": "prototype-local/m149-identity",
+    "commit": "52c8d8fadc2ced1649035035e7925472187d983b",
+    "preserved": true
+  },
+  "hash_algorithm": "SHA-256",
+  "self_exclusion": "MANIFEST.json is excluded from files to avoid recursive hashing; its hash is reported separately.",
+  "file_count": 18,
+  "files": [
+    {
+      "path": "CARTOGRAPHY.md",
+      "size": 2686,
+      "sha256": "88eb37fd5c39490c100d5057016dfb061b2578fdb95a7033594aa82ee1393f6d"
+    },
+    {
+      "path": "CONTRACT.md",
+      "size": 8339,
+      "sha256": "ba73d2b7a5251e053518e43c7050982fb6d50d4be81aee9e8ab6f41a8c7a45af"
+    },
+    {
+      "path": "README.md",
+      "size": 3390,
+      "sha256": "3fc387e7b24806fefb31f87958842f3a8a0d4ccf3ba775ba9a58c3a1587fb02a"
+    },
+    {
+      "path": "REPORT.md",
+      "size": 5643,
+      "sha256": "5cf2626e92062ec83d2d709e3e5087ded96c5fa0e07a76e93a68f10a50a46ab4"
+    },
+    {
+      "path": "TEST-REPORT.md",
+      "size": 4418,
+      "sha256": "74c0a9afb3c602abd0eace2bba3e9dddf76cf8ce94ba25fd621dafc8343d2b10"
+    },
+    {
+      "path": "package.json",
+      "size": 401,
+      "sha256": "8a32ca916e9cbc008d6ad91ea222a0901dc183af97c669b650eec3e5fa7ece09"
+    },
+    {
+      "path": "src/contracts.d.ts",
+      "size": 3896,
+      "sha256": "3869a50ecdf2b70f70c392c8be717a9087fd9ac12cf9b40fb02e32910ec248f1"
+    },
+    {
+      "path": "src/contracts.js",
+      "size": 1453,
+      "sha256": "5a10674409ad1cff887fbaf42ca6160ce85c452f436ec242332557d99dc16739"
+    },
+    {
+      "path": "src/errors.js",
+      "size": 457,
+      "sha256": "86262e83a849dbc8e8c2c9f72064f3b65d170b6d9a18b4a0236c17c1ef9d51d1"
+    },
+    {
+      "path": "src/google-oidc-adapter.js",
+      "size": 7112,
+      "sha256": "936e7099b4919fac4e4aef1ded45c9a12c6d8a13148ab19353044f63a4cf37da"
+    },
+    {
+      "path": "src/identity-service.js",
+      "size": 19692,
+      "sha256": "3c0c01211653f5f668e8e51adea8f6b9dc3ef0545ddc70c8bfcb933e1df1b383"
+    },
+    {
+      "path": "src/simulated-adapters.js",
+      "size": 6998,
+      "sha256": "42541381377b36fc259d132259b394d5b6f7a9e1464ac28b5b3d2a9f5e375fda"
+    },
+    {
+      "path": "src/simulated-reauthentication-adapter.js",
+      "size": 6671,
+      "sha256": "fdca364c6fd43d7a6a606be432dde0f0bb3851059a935093891d7fa9ede9ebca"
+    },
+    {
+      "path": "test/google-oidc-adapter.test.js",
+      "size": 6117,
+      "sha256": "528dd053efe3644061fe6cc54e207a9ab2c6fbe3f1287aabf86f6396637fed26"
+    },
+    {
+      "path": "test/helpers.js",
+      "size": 4302,
+      "sha256": "dda323faf374ab13bd92983b17e554390c51a0d0e0ec1b3cd4ae55d675b3e900"
+    },
+    {
+      "path": "test/identity-service.test.js",
+      "size": 13554,
+      "sha256": "6155471a0575510f56f115c0b8f1a5917d1b226ad5425707ec6adf9fc14604ea"
+    },
+    {
+      "path": "test/reauthentication.test.js",
+      "size": 14453,
+      "sha256": "ad5bf112f469800ed8a8df4fb37c7faf1ee468b74bd2e9e051edd94d786ef994"
+    },
+    {
+      "path": "test/security-static.test.js",
+      "size": 3124,
+      "sha256": "1a6d5d1f83b2f450394b9fbff2db71b44433d7db0970dda74c4ff7187c3b1ca6"
+    }
+  ]
+}

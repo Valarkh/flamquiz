@@ -1,0 +1,15 @@
+{
+  "name": "flamquiz-m151-identity-prototype",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototype isole et fictif Identity M151 avec preuve de reauthentification serveur - aucun service reel",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
