@@ -97,3 +97,8 @@ Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 
 - M137-SYNC 19/19 = diagnostics simulés ; M138 50/50 = contrôles documentaires, pas tests backend/navigateur.
 - V5 local indépendant relu sur `backup/v5-v6-export-20261225` (HEAD `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`) : utile comme référence d'adaptateurs et de structure famille/profil, mais loopback/fictif, sans sync distante ni production. V6 reste à inspecter.
 - Aucune correction applicative, fusion, modification de main ou déploiement. Aucune mission Mistral suivante lancée.
+
+
+### Analyse statique V5 — 27/12/2026
+
+- Rapport détaillé : [ANALYSE-STATIQUE-V5](../reports/ANALYSE-STATIQUE-V5-20261227.md). Lecture de cinq fichiers V5, sans exécution ni test rejoué. Conclusion : prototype local utile pour les contrats famille/profil et récupération, non prêt pour production ; V6 reste à inspecter.
