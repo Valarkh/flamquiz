@@ -103,3 +103,12 @@ Référence : [rapport d'audit statique M136/M138](../reports/AUDIT-STATIQUE-M13
 **M144 reste BLOCKED** : les neuf fichiers M111/M113 et le manifeste sont préparés localement, mais aucun transfert GitHub n'a eu lieu après HTTP 403. Worktree Mistral à préserver ; aucune tentative de contournement.
 
 Référence : [audit statique M136/M138](../reports/AUDIT-STATIQUE-M136-M138-20261227.md). Aucun test réel n'a été exécuté et aucune anomalie n'est déclarée corrigée.
+
+
+## Comparaison ciblée M136/M138 — M111 (27/12/2026)
+
+- [x] Comparer les fonctions critiques de persistance/synchronisation, photo, profil de sauvegarde et signalement par extraction et comparaison exacte des sous-chaînes.
+- [x] Vérifier la différence de registration du service worker entre les deux fichiers.
+- [ ] Étendre la comparaison aux fonctions UI, profils, catalogue pédagogique, animations, CSS, contenus et totalité des ressources.
+
+Résultat partiel : six fonctions/blocs critiques sont strictement identiques entre M136/M138 et M111 ; aucun correctif de synchronisation ou de fallback photo n'est apporté par M111 dans ces chemins. M111 ajoute seulement, parmi les différences observées ici, une registration inline de `sw.js` sur HTTPS. Détails : [rapport d'audit statique](../reports/AUDIT-STATIQUE-M136-M138-20261227.md).
