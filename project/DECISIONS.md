@@ -11,6 +11,8 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 | DEC-005 | 2026-12-27 | Distinguer preuves statiques, tests simulés, tests navigateur/appareil, tests backend réel et validation production. | Adoptée |
 | DEC-006 | 2026-12-27 | La phase familiale privée gratuite précède toute ouverture publique, mais seulement après validation technique et sécurité. | Adoptée |
 
+| DEC-007 | 2026-12-27 | Après M145, suspendre toute nouvelle opération locale Mistral/Git jusqu'à arbitrage de l'incident des zombies et des packs ; aucune récupération V6 avant nouvel accord explicite. | Adoptée |
+
 ## Format pour les nouvelles décisions
 
 - ID unique : DEC-NNN.
