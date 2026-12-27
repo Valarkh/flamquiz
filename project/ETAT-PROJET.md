@@ -85,6 +85,18 @@ Aucun test n'a été exécuté. Les conclusions sont statiques et ne prouvent ni
 - La branche documentaire reste séparée ; `main` n'a pas été modifiée.
 
 
+## Gel conservatoire après incident M145 — 27/12/2026
+
+La récupération V6 est suspendue après le rapport M145 BLOCKED. La provenance de l'archive est établie, mais aucun fichier V6 n'a été extrait ou copié. Le clone partiel Mistral a reçu six packs pendant un fetch paresseux ; les zombies sont passés de 15 à 47 (+32), et le status final du workspace n'a pas été recapturé.
+
+- Ne pas relancer Git dans ce clone partiel, ne pas supprimer/renommer les packs et ne pas intervenir sur les zombies ou PID 1.
+- Aucun nouveau travail Mistral local tant que l'équipe responsable de l'environnement n'a pas arbitré l'incident.
+- Une future extraction devra partir de l'archive binaire vérifiée dans un environnement isolé, sans fetch paresseux, avec nouvelle autorisation explicite.
+- ChatGPT n'a pas d'accès direct au conteneur/processus Mistral pour diagnostiquer ou réparer l'incident. La centralisation documentaire peut continuer via les interfaces GitHub autorisées, sans toucher au clone local.
+
+Rapport : [M145 — récupération V6](../reports/M145-RECUPERATION-V6-20261227.md). Registre : INFRA-010.
+
+
 ## Comparaison ciblée M136/M138 vs M111 — 27/12/2026
 
 Une comparaison directe des fonctions critiques entre le HTML M136/M138 archivé (blob `ee830ab51e730919773ea031a1a0a6c833544dba`) et le HTML de `feature/M111-fiabilite-produit` (blob `e4b26bba1840855d9d8bdb22749816b37871bdc5`) a été effectuée. Six fonctions/blocs sont strictement identiques octet pour octet : `syncLocalOperationLocked`, `acknowledgeSnapshot`, `markConflict + readSnapshot`, `shrink`, `saveStars + watchStore`, `report`. Les problèmes de synchronisation, de fallback photo et de signalements observés dans M136/M138 sont donc également présents dans M111 sur ces chemins. M111 ajoute un enregistrement inline du service worker ; M136/M138 dépend d'un `update-client.js` introuvable dans les arbres Git consultés.
