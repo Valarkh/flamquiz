@@ -24,6 +24,10 @@ Les missions M1–M56 et M123–M134 restent partiellement ou totalement non doc
 
 Ajouter une entrée uniquement avec des éléments vérifiables. Les rapports M111/M113, M135, M136/M137/M138 et la mission d'archives doivent être référencés avec leur niveau de preuve et leurs limites. Ne pas créer de lien vers un rapport primaire absent ; inscrire explicitement « non archivé / 404 vérifié » si nécessaire.
 
+### Disponibilité des rapports primaires
+
+À la date du 27/12/2026, les rapports M135, M136, M137-SYNC, M138 et M138-RUNTIME ne sont pas présents aux chemins recherchés sur la branche documentaire (404 rapportés par Mistral). Ne pas créer de fiches ou liens fictifs : conserver les synthèses secondaires dans le registre des anomalies et ajouter les rapports originaux uniquement après transfert vérifiable. Les historiques M1–M56 et M123–M134 restent incomplets selon l'inventaire disponible.
+
 
 ## État opérationnel — 27 décembre 2026
 
