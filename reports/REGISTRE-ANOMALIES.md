@@ -138,7 +138,7 @@ Ne pas ouvrir à la famille ou au public tant que ne sont pas prouvés : runtime
 
 | Date | Mise à jour | Sources / limites |
 |---|---|---|
-| 2026-12-27 | Première consolidation cumulative ; 36 entrées normalisées dans quatre domaines ; M1–M56 explicitement marquées comme archives manquantes. | Échanges et rapports M57–M138 disponibles ; inspection GitHub de `main` et `feature/M111-fiabilite-produit` ; M136/M138 exact non récupéré. Aucun test fonctionnel réel effectué par cette consolidation. |
+| 2026-12-27 | Première consolidation cumulative ; 38 entrées normalisées dans quatre domaines ; M1–M56 explicitement marquées comme archives manquantes. | Échanges et rapports M57–M138 disponibles ; inspection GitHub de `main` et `feature/M111-fiabilite-produit` ; M136/M138 exact non récupéré. Aucun test fonctionnel réel effectué par cette consolidation. |
 
 ## 7. Modèle de clôture d'une anomalie
 
