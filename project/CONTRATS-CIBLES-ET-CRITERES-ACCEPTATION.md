@@ -29,7 +29,8 @@ Les signatures ci-dessous sont illustratives. Elles décrivent les responsabilit
 
 Invariants :
 - Un compte adulte ne devient pas un profil enfant par simple changement d'identifiant côté client.
-- Un profil appartient à une seule famille, sauf décision métier explicite différente.
+- Un profil enfant appartient à une seule famille ; aucun rattachement simultané à plusieurs familles n'est autorisé (DEC-025).
+- Le compte parent d'une famille peut ouvrir des sessions autorisées sur plusieurs appareils du foyer ; chaque appareil reste soumis à l'authentification et aux autorisations serveur.
 - Chaque endpoint vérifie le propriétaire de la famille et le lien profil/famille.
 - Aucun profil global codé en dur comme `p1` ne sert d'autorité d'accès.
 
@@ -97,6 +98,7 @@ Invariants :
 | P0-SYNC-05 | Fin de quiz : écriture du résultat réussie, écriture progression échoue | L'opération est atomique : tout est validé ou rien ne l'est ; reprise idempotente possible | Test transactionnel backend |
 | P0-ID-01 | Un utilisateur tente de lire/modifier un profil d'une autre famille en changeant les IDs côté client | Refus serveur, aucune donnée divulguée ni modifiée | Deux familles synthétiques, vrai backend |
 | P0-ID-02 | Deux profils d'une même famille enregistrent simultanément le même document logique | Isolation par profil ou agrégat explicitement défini ; aucun écrasement croisé | Backend concurrent |
+| P0-ID-03 | Le même compte parent accède à une même famille depuis deux appareils autorisés ; un appareil révoqué tente ensuite une lecture/écriture | Les deux appareils autorisés retrouvent les mêmes profils selon les règles de synchronisation ; l'appareil révoqué est refusé côté serveur | Backend de test multi-session, puis appareils réels |
 | P0-LOCAL-01 | Fermeture brutale après ajout à l'outbox mais avant envoi | Opération toujours présente après redémarrage et rejouable sans doublon | IndexedDB natif, navigateur réel |
 | P0-LOCAL-02 | Deux onglets modifient le même profil sans Web Locks disponible | Sérialisation ou conflit explicite ; aucune perte silencieuse | Navigateurs avec et sans Web Locks |
 | P0-PHOTO-01 | Fichier dont l'extension annonce une image mais dont le contenu n'est pas une image, puis fichier trop volumineux | Refus côté serveur ; aucune transmission du fichier original en contournement | API de test + navigateur |
@@ -119,8 +121,8 @@ Une ligne de test ne peut pas être déclarée « validée » à un niveau supé
 
 ## 5. Questions à trancher avant implémentation
 
-- Modèle exact de famille : un ou plusieurs adultes responsables, invitations, séparation et transfert de propriété.
-- Politique de profil : un enfant peut-il être membre de plusieurs familles ? Le prototype V5 choisit une famille unique ; ce choix reste métier à valider.
+- Modèle exact de famille : un seul compte parent responsable par famille est déjà décidé (DEC-020) ; invitations, transfert de propriété et récupération du compte restent à concevoir.
+- Appareils : plusieurs appareils du foyer peuvent utiliser le compte parent et accéder aux profils autorisés de la même famille (DEC-025). Enrôlement/révocation, sessions simultanées, déconnexion et récupération d'appareil restent à spécifier.
 - Modèle de synchronisation : document versionné, agrégat ou journal d'événements ; stratégie de fusion des progressions.
 - Données hors ligne : quelles données sont disponibles localement, durée de rétention, effacement à la déconnexion et traitement des appareils partagés.
 - Photos : transit direct ou stockage temporaire, région, durée, suppression, sous-traitants et consentement.
