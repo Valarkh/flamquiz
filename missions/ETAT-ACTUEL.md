@@ -266,3 +266,12 @@ Rapport détaillé : [M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
 - Aucune modification du workspace, synchronisation, extraction V6, build, test, commit, push ou intervention sur processus/PID 1. M144/M145 et leurs workspaces/packs n'ont pas été touchés.
 - **Portée du verdict :** une mission légère et ciblée peut être envisagée sous DEC-027 et protocole Vibe v1.2. Pas de certification d'isolation complète ni d'autorisation de récupération V6, synchronisation générale, opération lourde, merge, publication ou déploiement.
 - [Fiche M147](M147-REPRISE-ENVIRONNEMENT-INDEPENDANT.md) · [Rapport final M147](../reports/M147-REPRISE-ENVIRONNEMENT-INDEPENDANT-20261227.md) · [DEC-027](../project/DECISIONS.md).
+
+
+## M148 — Socle d'identité parentale multi-méthode (27/12/2026)
+
+- **Statut : proposée ; aucun démarrage M148 confirmé.** M147 est terminée avec verdict PRÊT SOUS RÉSERVES.
+- Périmètre : prototype isolé/réversible du socle Identity e-mail/mot de passe et préparation Google OAuth/OIDC ; tests locaux/simulés avec données fictives ; récupération serveur de la famille sur nouvel appareil simulé.
+- Configuration Google réelle et tests avec comptes réels réservés à une phase ultérieure. Aucun secret réel, migration, dépense, merge ou déploiement.
+- Base de code non arbitrée : examiner les candidats, ne pas modifier arbitrairement le HTML racine. Contrôles DEC-027 obligatoires ; interdictions M145/M144 maintenues.
+- Fiche : [M148](M148-SOCLE-IDENTITE-PARENTALE.md).
