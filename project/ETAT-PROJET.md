@@ -71,3 +71,15 @@ La reprise doit se faire à partir des documents GitHub, des branches et des com
 Le HTML archivé a fait l'objet d'une première lecture statique ciblée : [rapport d'audit M136/M138](../reports/AUDIT-STATIQUE-M136-M138-20261227.md). Cette lecture confirme le runtime `window.claude`, les services sample/db/user, le profil codé en dur `p1`, une outbox IndexedDB locale et une écriture distante `.set()` sans CAS/révision serveur visible. Elle confirme également le fallback photo vers le fichier original si la conversion échoue et les écritures séparées de la progression et du quiz en fin de partie. AUD-05, en revanche, n'est pas confirmé pour M136/M138 : l'opération est persistée localement dans IndexedDB avant que la synchronisation distante ne soit différée.
 
 Aucun test n'a été exécuté. Les conclusions sont statiques et ne prouvent ni le comportement d'un backend réel ni une validation navigateur. Les détails et références de lignes sont dans le rapport ; le registre d'anomalies a été complété en section 8.18.
+
+
+## Mise à jour opérationnelle — M144 et audit M136/M138 (27/12/2026)
+
+- M144 est **BLOCKED** : préparation locale des neuf fichiers M111/M113 et du manifeste réussie selon Mistral, mais aucun `git add`, commit ou push après un HTTP 403 sur les règles de protection. Worktree isolé à préserver ; aucun transfert publié. Ne pas contourner les permissions.
+- L'audit statique direct du HTML M136/M138 se poursuit en lecture seule : [rapport détaillé](../reports/AUDIT-STATIQUE-M136-M138-20261227.md).
+- DATA-003 est confirmé plus précisément : écriture distante sans CAS, conflits conditionnels et ACK pouvant supprimer un conflit plus ancien. AUD-01/AUD-02 restent simulés côté Claude, non reproduits sur backend réel.
+- APP-004 confirmé statiquement : le champ `accept=image/*` ne valide pas le contenu et le fallback photo renvoie l'original en cas d'échec de conversion.
+- DATA-012 précisé : Web Locks facultatif, fallback sans verrou ; `pagehide` déclenche une écriture asynchrone sans attendre sa fin. Ce risque de fermeture reste candidat non reproduit.
+- INFRA-006 précisé : `sw.js` précache uniquement le HTML ; aucun enregistrement du worker n'est visible dans le HTML archivé et `update-client.js` manque dans les arbres Git consultés.
+- Aucun test navigateur, appareil, backend, multi-compte ou multi-appareil exécuté. Aucun correctif applicatif, migration, changement d'hébergement ou déploiement.
+- La branche documentaire reste séparée ; `main` n'a pas été modifiée.
