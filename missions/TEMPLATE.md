@@ -4,7 +4,7 @@
 - Demandeur :
 - Autorisation explicite :
 - Responsable :
-- Statut : proposée / autorisée / en cours / bloquée / terminée / abandonnée
+- Statut : proposée / autorisée / en cours / bloquée / terminée / annulée
 - Date :
 
 ## Références de travail
@@ -31,6 +31,7 @@
 
 ## Résultat final
 - Statut final :
+- Si arrêt sans réalisation : préciser « abandonnée » dans le résultat et le motif, tout en conservant le statut normalisé « annulée » si la mission est close.
 - Branche et commit(s) :
 - Fichiers créés/modifiés :
 - Tests réussis :
