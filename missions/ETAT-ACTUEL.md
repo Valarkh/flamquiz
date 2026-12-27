@@ -63,3 +63,11 @@ Ce registre évite les oublis, mais ne garantit pas un verrouillage atomique : d
 - Aucun fichier créé/modifié, aucune écriture Git, aucun transfert, aucun test/build, aucun signal ou nettoyage. 15 zombies identiques, tous PPID 1 ; INFRA-010 reste ouvert.
 - **Décision : transfert toujours bloqué.** Prochaine étape non destructive : retrouver les commandes exactes et sorties brutes M139/M140 dans les journaux de session ou auprès de leurs auteurs. Ne pas relancer une mission Mistral ni toucher au workspace source sans nouvel arbitrage.
 - Rapport : `reports/M141-RECONCILIATION-STATUS-20261227.md`.
+
+
+
+## Prochaine étape proposée — M142
+- Récupérer, si encore disponibles, les commandes exactes et sorties brutes originales des captures Git status M139/M140 depuis les historiques de session Vibe et journaux d'outils.
+- Fiche M142 : `missions/M142-RECUPERATION-PREUVES-M139-M140.md`.
+- Périmètre read-only ciblé sur les traces de session ; aucun accès au workspace source, aucun scan global, aucune création de fichier, aucun transfert.
+- M142 n'est pas déclarée active avant confirmation de démarrage par Mistral. Le transfert reste bloqué.
