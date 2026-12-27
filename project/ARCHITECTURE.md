@@ -257,3 +257,14 @@ L'enfant choisit librement les contenus à travailler : niveaux inférieurs pour
 La vue parentale est consultative : elle permet de suivre l'utilisation et les résultats, sans donner de commandes d'intervention pédagogique. Le périmètre précis des indicateurs affichés reste à définir.
 
 Voir [DEC-023](DECISIONS.md#dec-023--rôle-limité-du-parent-et-liberté-pédagogique-de-lenfant-27122026).
+
+
+## Vue parentale informative et non compétitive (DEC-024, 27/12/2026)
+
+La vue parentale présente des informations utiles à l'accompagnement, sans outil d'intervention pédagogique : temps/fréquence d'utilisation, matières travaillées, quiz réalisés, résultats moyens et évolution dans le temps. Les indicateurs doivent être contextualisés et ne pas émettre de jugement automatique sur l'enfant.
+
+Ne pas classer les frères et sœurs, comparer leurs performances entre eux ni attribuer de rang. Chaque enfant est présenté individuellement selon son propre parcours. Cette vue reste consultative et ne permet pas de modifier les résultats, niveaux, étoiles, récompenses ou progression (DEC-023).
+
+Les mesures doivent être clairement distinguées : nombre de quiz, résultats moyens, meilleur score et temps d'utilisation ne représentent pas la même chose. La moyenne suit DEC-010 et DEC-011 (chaque quiz distinct du chapitre a le même poids après conversion en pourcentage) ; les tentatives incomplètes sont exclues conformément à DEC-012. Les périodes, définitions et indicateurs précis restent à concevoir et à valider avec des parents.
+
+Voir [DEC-024](DECISIONS.md#dec-024--vue-parentale-informative-et-non-compétitive-27122026).
