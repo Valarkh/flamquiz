@@ -12,7 +12,7 @@
 - Protocole de démarrage : `project/PROTOCOLE-DEMARRAGE.md`.
 - Index des missions : `missions/INDEX.md` ; état/verrou documentaire : `missions/ETAT-ACTUEL.md` ; modèle : `missions/TEMPLATE.md`.
 - Inventaire de collecte inter-environnements : `project/INVENTAIRE-COLLECTE-INTER-ENVIRONNEMENTS.md` ; à consulter et compléter au fil des récupérations.
-- Mission Mistral active : aucune mission active confirmée après réception du rapport final « Archives et historique » du 27/12/2026. Vérifier l'état réel du workspace avant toute nouvelle mission.
+- Mission Mistral : aucune mission active confirmée. **Gel DEC-007 en vigueur après M145** : aucune nouvelle opération locale Mistral/Git avant arbitrage de l'équipe responsable de l'environnement et nouvelle autorisation explicite. L'absence de mission active ne signifie pas que le workspace est sain ou disponible.
 - Branche d'initialisation et d'adoption documentaire : `docs/memoire-centrale-flamquiz-20261227`.
 - Adoption Mistral : lecture intégrale déclarée au commit `b82e98cddaafbd4813bb662931c26916e2dc31a1`, accusé archivé dans `reports/DOC-001-ADOPTION-MISTRAL-20261227.md`. Le HEAD de la branche documentaire a depuis été actualisé ; consulter la référence courante avant reprise.
 - Base d'archives M136/M138 : branche `vibe/m136-m138-base-centrale-20261227-b6438e`, HEAD `598350d7925c12ba5e5013e5d48de4e657783068` ; 21 archives et manifeste, contrôles d'intégrité vérifiés. Voir `reports/M139-BASE-CENTRALE-20261227.md` et `preserved/M136-M138/MANIFESTE-TRANSFERT.md` sur cette branche.
