@@ -44,3 +44,6 @@ Ne jamais présenter une fiche reconstituée à partir d'un rapport secondaire c
 ### Collecte inter-environnements — prochaine étape
 
 - **M140 — Collecte documentaire ciblée dans l'environnement Mistral** : fiche proposée, inspection read-only uniquement. Recherche des pièces manquantes de l'inventaire ; aucun transfert ni changement Git autorisé. [Fiche M140](M140-COLLECTE-MISTRAL-ARCHIVES.md).
+
+
+- **M140 — Collecte documentaire Mistral** : PARTIALLY_RESOLVED ; inventaire read-only terminé, transfert suspendu en raison d'une divergence inexpliquée du status Git source. [Rapport M140](../reports/M140-COLLECTE-MISTRAL-20261227.md).
