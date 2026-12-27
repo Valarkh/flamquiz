@@ -84,3 +84,9 @@ M140 est PARTIALLY_RESOLVED. Le rapport détaillé est archivé dans [reports/M1
 ## Résultat M141 — réconciliation du status source
 
 M141 est PARTIALLY_RESOLVED. Les deux captures M141 strictement identiques reproduisent le status final M140 après suppression de l'en-tête de branche (24 626 octets, 393 lignes, SHA-256 `a8a86a21446a80ebe478f1c27e3aff07c678d754b0e8abdf3d30c4d425446317`). L'en-tête courant ajoute 47 octets et une ligne. Il reste 116 octets et une ligne inexpliqués face à M139. Les commandes et sorties brutes historiques ne sont pas disponibles ; aucune cause racine n'est démontrée. Le transfert des candidats depuis le workspace source reste suspendu. Voir [rapport M141](../reports/M141-RECONCILIATION-STATUS-20261227.md).
+
+
+
+## Étape suivante proposée — récupération des preuves historiques
+
+M142 propose une recherche ciblée, read-only, dans les historiques de session Vibe et journaux d'outils pour retrouver les commandes et sorties brutes originales des captures M139/M140. Aucun accès au workspace source ni transfert n'est autorisé. Si les traces ne sont plus disponibles, la lacune restera explicitement documentée. Voir [fiche M142](../missions/M142-RECUPERATION-PREUVES-M139-M140.md).
