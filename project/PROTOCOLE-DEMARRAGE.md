@@ -13,8 +13,17 @@
 8. `missions/TEMPLATE.md`
 9. `releases/INDEX.md`
 10. `reports/REGISTRE-ANOMALIES.md`
+11. `project/INVENTAIRE-COLLECTE-INTER-ENVIRONNEMENTS.md`
 
 Consulter ensuite la fiche et le rapport de la dernière mission pertinente, puis vérifier les commits et PR cités.
+
+## Complément progressif de la mémoire centrale
+
+- La base d'archives M136/M138 est publiée sur la branche dédiée référencée dans `project/INVENTAIRE-COLLECTE-INTER-ENVIRONNEMENTS.md` ; elle n'est pas fusionnée dans `main`.
+- Chaque environnement doit comparer les éléments qu'il détient avec l'inventaire et signaler les pièces retrouvées, les doublons, les conflits et les lacunes.
+- Ne pas attendre la complétude globale : les pièces disponibles peuvent être proposées progressivement, avec chemin source, environnement, taille, SHA-256, provenance et statut de preuve.
+- Les originaux absents ne sont jamais reconstitués. Une synthèse ou reconstitution est explicitement marquée secondaire.
+- Les ajouts documentaires se font dans une branche dédiée et sous un répertoire de préservation ; ne jamais écraser une archive existante ni modifier le workspace source ou `main`.
 
 ## Vérifications avant toute action
 - Confirmer dépôt, branche et commit consultés.
