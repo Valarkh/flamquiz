@@ -52,7 +52,7 @@ Pour chaque entrée : identifiant, références historiques, domaine, priorité,
 |---|---|---:|---|---|---|
 | DATA-001 | M57-02, M110, M111, M138 | P0 | Profil codé en dur `PROFIL='p1'` dans la branche `feature/M111-fiabilite-produit` (HTML vers l.1914). Le scope IndexedDB combine `userId` et ce profil, mais l'identité distante observée est `data/users/{userId}`. Multi-profils enfants non démontré. | Confirmé (statique, branche M111) | Définir l'architecture de profils et prouver l'isolation locale ET serveur ; vérifier le code M136/M138 récupéré. |
 | DATA-002 | M57-03, M110, M111 | P1 | Ancien risque de succès de sauvegarde annoncé alors que l'écriture échoue. M110/M111 annoncent des corrections ; la branche M111 comporte états d'erreur et messages explicites, mais le parcours complet n'a pas été testé sur backend réel. | Correction annoncée — non vérifiée en réel | Tester panne IndexedDB, quota, erreur distante, rechargement et affichage du statut utilisateur sur navigateur réel. |
-| DATA-003 | M57-04, M80-A2, M80-B4, M110, M113, M138 | P0 | Écrasement et conflits entre versions locales/distantes. M111 conserve une file locale et des conflits ; toutefois le flux distant utilise `.set()` sans CAS/révision/transaction serveur prouvée (branche M111, `syncLocalOperationLocked`). | Confirmé (risque statique) | Obtenir contrat runtime/backend ; prouver atomicité, CAS, idempotence, ACK ciblé et arbitrage des conflits sur backend synthétique puis réel autorisé. |
+| DATA-003 | M57-04, M80-A2, M80-B4, M110, M113, M137, M138 | P0 | Écrasement et conflits entre versions locales/distantes. M111 conserve une file locale et des conflits ; le flux distant utilise `.set()` sans CAS/révision/transaction serveur prouvée. M137 rapporte 19/19 vérifications locales, dont 18 simulations ; M138 ne propose qu'une architecture (outbox, operationId, payloadHash, baseRevision, CAS serveur, reçus idempotents, révisions monotones), sans implémentation ni test backend réel. | Confirmé (risque statique ; architecture M138 non implémentée) | Obtenir contrat runtime/backend ; prouver atomicité, CAS, idempotence, ACK ciblé et arbitrage des conflits sur backend synthétique puis réel autorisé. |
 | DATA-004 | M80-B3, M138 | P1 | Cursor de synchronisation historiquement insuffisamment lié au profil/session ; modèle de révision et ordre de snapshots distants non documentés. | À vérifier | Revoir M136/M138, contrats du fournisseur, isolation par utilisateur/profil et tests multi-appareils. |
 | DATA-005 | M80-B5, M138 | P1 | Export historique incomplet et non démontré restaurable (journal, conflits, opérations rejetées et progression). | À vérifier | Définir format d'export complet, versionné, vérifiable et restaurable ; test de restauration indépendante. |
 | DATA-006 | M57-05, M80-A1, M110 | P0 | Risque historique de troncature destructive du journal `stars.log` et de divergence entre mémoire, disque, snapshots et résultats. | À vérifier | Rechercher dans la base exacte ; tests de coupure pendant écriture, reprise et comparaison avant/après. |
@@ -70,7 +70,7 @@ Pour chaque entrée : identifiant, références historiques, domaine, priorité,
 | APP-001 | M110, M111, M113 | P1 | Les contrôles structurels des quiz ont été renforcés en M111 (8 questions générées, choix distincts, réponse valide, explication et astuce obligatoires dans la branche inspectée). Ils ne prouvent pas la justesse pédagogique ou factuelle des réponses. | Corrigé structurellement — validation pédagogique incomplète | Préserver ces contrôles ; bâtir jeux d'essai par matière/niveau et évaluation humaine des réponses. |
 | APP-002 | M110 | P2 | Risques pédagogiques historiques : moyenne/médiane confondues, exemple de moyenne erroné, doublons en notation scientifique et astuces historiquement facultatives. | À vérifier | Rejouer les cas historiques sur la version courante et intégrer tests de non-régression. |
 | APP-003 | M110, M111 | P1 | Catalogue de classes et choix de niveaux historiquement incohérents, avec risque de repli silencieux vers 6e. Corrections annoncées en M111, non exhaustivement testées avec enseignants/familles. | Correction annoncée — non validée en usage réel | Comparer catalogue, classes actives/désactivées et génération IA ; tester chaque niveau disponible. |
-| APP-004 | Audit photo M111, M138 | P1 | Dans `feature/M111-fiabilite-produit`, `shrink(file)` (vers l.1888–1894) retourne le fichier original si `createImageBitmap` échoue ou si `toBlob` retourne null ; absence de contrôle strict MIME/taille/dimensions ; contexte canvas non vérifié et ImageBitmap non explicitement fermé. | Confirmé (statique, branche M111) | Corriger après récupération de la base exacte ; tests HEIC, fichier corrompu, volumineux, orientation, métadonnées et échec de conversion sur vrais navigateurs. |
+| APP-004 | Audit photo M111, M135, M138 | P1 | M135 confirme statiquement sur le HTML de test SHA `e94f8511…c9cad8a` l'absence de contrôle MIME/taille et un fallback vers le fichier original lors d'un échec de conversion. Un constat apparenté existe sur `feature/M111-fiabilite-produit` (`shrink(file)`). L'état exact dans le HTML M136/M138 (SHA `1d5107cd…b6fbfde`) n'a pas été revérifié. | Confirmé statiquement sur bases historiques ; état M136 inconnu | Comparer les chemins photo M135/M136 exacts avant correction ; tests MIME, taille, fichier corrompu, orientation, métadonnées et échec de conversion sur vrais navigateurs. |
 | APP-005 | Audit photo M111 | P2 | La vue de chargement affiche uniquement `files[0]` alors que le flux peut transmettre plusieurs images ; risque de retour visuel incomplet, sans preuve d'envoi incorrect. | Confirmé (statique, branche M111) | Afficher un aperçu cohérent de toutes les photos ou indiquer explicitement le lot envoyé ; test multi-photos. |
 | APP-006 | Audit photo M111 | P2 | Dans `create()`, `sauve=true` est fixé avant la fin de `await store(q)`, ce qui peut empêcher l'annulation pendant l'enregistrement. | Confirmé (statique, branche M111) | Définir les états annulation/génération/sauvegarde ; tester annulation avant et après réponse IA et échec de sauvegarde. |
 | APP-007 | M110, M111 | P2 | Le cycle de vie des URL objet, chargements, annulations et concurrence après réponse IA doit être vérifié ; les URL de preview/loading sont révoquées dans plusieurs chemins, mais l'exhaustivité n'est pas établie. | À vérifier | Audit complet de tous les chemins de sortie et tests répétitifs sans fuite mémoire. |
@@ -83,7 +83,7 @@ Pour chaque entrée : identifiant, références historiques, domaine, priorité,
 | ID | Réf. historique | Priorité | Constat et preuve disponible | Statut | À faire / dépendances |
 |---|---|---:|---|---|---|
 | INFRA-001 | M57-10, M57-11, M92 | P0 | Ancien risque de jeton appareil en localStorage et boucle HTTP locale ; exigences HTTPS/production non démontrées à l'époque. | À vérifier | Rechercher ces mécanismes dans le code M136 récupéré et l'infrastructure active ; vérifier cookies/tokens, HTTPS et stockage sûr. |
-| INFRA-002 | M138 | P0 | Dépendance à `window.claude` observée dans le code M136 (utilisation de `sample`, `db`, `user`) ; injection, version, contrat, capacités et disponibilité hors Claude.ai non démontrés. | Confirmé (dépendance statique ; runtime inconnu) | Obtenir environnement/contrat non secret, documentation officielle et preuve d'exécution côté utilisateurs. Ne pas choisir une migration sur une simple probabilité. |
+| INFRA-002 | M138, M138-RUNTIME | P0 | Dépendance à `window.claude` observée dans le code M136 (utilisation de `sample`, `db`, `user`). Le rapport M138-RUNTIME juge le runtime Claude.ai Artifacts probable, mais cette identification n'est pas confirmée ; injection, version, contrat, capacités et disponibilité hors Claude.ai non démontrés. | Confirmé (dépendance statique ; runtime probable mais non confirmé) | Obtenir environnement/contrat non secret, documentation officielle et preuve d'exécution côté utilisateurs. Ne pas transformer la probabilité Artifacts en certitude. |
 | INFRA-003 | M138 | P0 | Fournisseur exact de stockage, base de données, région, sous-traitants, règles d'accès, transactions, CAS, limites et quotas non établis. | À vérifier / bloqueur architecture | Clarification du fournisseur et de ses garanties par Claude/plateforme ; aucune donnée familiale réelle pour les essais. |
 | INFRA-004 | M138, décisions confidentialité | P0 | Rétention, traitement, cache, suppression et éventuel usage des photos par le fournisseur IA ne sont pas prouvés techniquement et contractuellement. `cache:false` seul ne démontre pas la suppression. | À vérifier / bloqueur ouverture | Vérifier contrat, documentation, paramètres et preuves de suppression ; confirmer absence d'entraînement et d'exploitation commerciale des données personnelles. |
 | INFRA-005 | PR #65, `main`, branche M111 | P1 | `_headers` sur `main` et la base M111 ne contient que `Cache-Control: no-cache`. PR #65 ajoute `X-Content-Type-Options: nosniff` et `Referrer-Policy: strict-origin-when-cross-origin`, mais reste ouverte en brouillon ; application effective par l'hébergeur réellement retenu et présence sur les réponses HTTP non prouvées. | Correction proposée dans PR — non validée | Identifier l'hébergeur actif (Netlify étant annoncé déconnecté, Cloudflare restant à clarifier), vérifier les en-têtes HTTP de prévisualisation puis de l'environnement retenu avant toute fusion. |
@@ -91,15 +91,15 @@ Pour chaque entrée : identifiant, références historiques, domaine, priorité,
 | INFRA-007 | M138 | P0 | Isolation serveur par profil enfant, règles d'accès, relation entre `user.id()` et les profils et possibilité d'accès croisé non établies. | À vérifier / bloqueur ouverture | Preuves de règles serveur et tests négatifs entre utilisateurs/profils avec données fictives. |
 | INFRA-008 | M57-12, M110, décisions architecture | P1 | Espace parent, sauvegardes indépendantes, restauration et RPO/RTO : objectifs documentés mais réalisation effective non démontrée. | À vérifier | Inventaire infrastructure, preuve de sauvegardes indépendantes et exercice de restauration. |
 | INFRA-009 | M92-01, M92-02, M92-03, M92-05, M92-07, M92-08, M92-09, M92-10, M92-11, M92-12, M92-13 | P1 | Audit du pilote a relevé risques de validation de chemins/racines, autorisations forgeables, symlinks/races, fuites, gestion processus, rapports ambigus, récupération de fichiers temporaires, contamination concurrente et exceptions. Audit surtout statique ; corrections partielles ultérieures non toutes validées. | À vérifier | Réconcilier le pilote et les correctifs ; tests de sécurité dédiés avant toute exécution de missions sensibles. |
-| INFRA-010 | M92-14, M112, M113, M116, Mistral/Vibe | P2 | Gestion des zombies : M112 rapporte 7→71 zombies (+64) après une énumération Git large dans un clone `blob:none` (timeout 60 s ; lien temporel établi, causalité exacte non prouvée). M113 rapporte ensuite 72→73 autour d'une édition puis 73→74 autour d'un commit. Les seuils PID/mémoire sont restés bas ; aucun kill ni signal. | À surveiller en continu — incident documenté | Éviter `git rev-list --all --objects` et les inventaires globaux sur clone partiel ; préférer API GitHub et lectures ciblées. Surveiller zombies et `pids.current/pids.max` avant/après opérations ; seuils 70/80/90/95 %, suspendre les suites lourdes à 95 %, ne pas perturber PID 1. |
+| INFRA-010 | M92-14, M112, M113, M116, Mistral/Vibe | P2 | Gestion des zombies : M112 rapporte 7→71 (+64) après énumération Git large ; M113 72→74 autour d'opérations d'édition/commit. Le rapport Mistral Archives du 27/12 relève 11 zombies au début et à la fin, dont 10 Git, tous PPID 1, sans augmentation ; PID 36/2357 (1,53 %) et mémoire 3,80→3,93 %. Ces valeurs sont des relevés historiques distincts, pas l'état actuel. Cause racine et correction non démontrées. | Présence reproduite ; cause racine non établie | Éviter les inventaires Git globaux sur clone partiel ; privilégier API GitHub et lectures ciblées. Surveiller zombies et `pids.current/pids.max` avant/après opérations ; seuils 70/80/90/95 %, suspendre les suites lourdes à 95 %, ne pas perturber PID 1. |
 
 ### REG-DEV — Processus de développement, branches, tests et traçabilité
 
 | ID | Réf. historique | Priorité | Constat et preuve disponible | Statut | À faire / dépendances |
 |---|---|---:|---|---|---|
-| DEV-001 | M1–M56 | P1 | Archives historiques M1–M56 non récupérées ; l'historique des anomalies de cette période ne peut pas être certifié. | Bloqué par archives manquantes | Récupérer anciens rapports/conversations/export ; intégrer sans inventer ni déclarer la période vierge. |
-| DEV-002 | M57-01, M80, M110–M138 | P1 | Écarts entre versions et branches : tests V6 sur copie V1 ; main ancien ; branche M111 améliorée mais non fusionnée ; branche locale M136/M138 non retrouvée dans GitHub. | Confirmé (écart de référentiel) | Récupérer l'environnement M136/M138, identifier source de vérité et comparer les changements avant toute correction. |
-| DEV-003 | M80.1–M80.4, M92, M111, M113, M115, M116, M138 | P1 | De nombreux résultats de tests sont simulés ou locaux ; tests backend réel, navigateurs/appareils réels, multi-appareils et production non démontrés. | Confirmé (limite de preuve) | Étiqueter systématiquement la nature des tests ; définir matrice de validation et ne pas assimiler simulation à validation réelle. |
+| DEV-001 | M1–M56, M31 | P1 | Les rapports/prompts originaux M1–M30 et M38–M56 ne sont pas retrouvés dans les sources accessibles ; M32 est non documentée et M33–M37 ne disposent que de fragments secondaires. L'archive `/workspace/flamquiz-mission31-reference.tar.gz` et ses équivalents restent absents ; seule une empreinte partielle secondaire `9e12e16d…2789c9` est connue. Cela ne prouve pas que ces missions n'ont pas existé. | Bloqué par archives manquantes | Récupérer l'archive M31 et les exports de conversations/rapports originaux ; intégrer les preuves sans inventer ni déclarer la période vierge. |
+| DEV-002 | M57-01, M80, M110–M138, archive V5/V6 | P1 | Écarts entre référentiels : V6 existe dans l'archive comme sources non commitées sur la branche locale `vibe/sync-v6-236795`, base `50444af1f4a34d41f9aa6027a09f126ab809bf9d` (parent `d1920a6434dd550ce62451a5abd4145e19b9ffd9`). Les tests V6 sur copie V1 peuvent désigner le HTML de test et ne prouvent pas que l'ancestry du prototype est V1 : contradiction non démontrée. `main`, branche M111 et HTML M136/M138 restent trois bases distinctes. | Confirmé (écart de référentiel ; relation DEV-002 à clarifier) | Comparer les sources V6 archivées et le HTML de test M117/M118/M119 ; clarifier la portée exacte de « copie V1 » ; identifier la source de vérité M136/M138 avant toute correction. |
+| DEV-003 | M80.1–M80.4, M92, M111, M113, M115, M116, M137, M138, archive V6 | P1 | De nombreux résultats sont simulés ou locaux. V6 déclare huit tests dans ses sources, mais journaux `v6-test-output-20261225T124436Z.txt` et `v6-resources-20261225T124436Z.jsonl` absents ; le 8/8 en 78,784 s et la hausse de zombies 4→40 restent secondaires et non vérifiables ici. M137 19/19 contient 18 simulations ; M138 `verify_plan.py` 50/50 valide le plan, pas le produit. Aucun test backend réel, navigateur/appareil réel, multi-appareils ou production démontré. | Confirmé (limite de preuve) | Étiqueter systématiquement les tests ; récupérer les journaux V6 ; définir matrice de validation et ne pas assimiler simulation/validation de plan à validation réelle. |
 | DEV-004 | M112, M111, M113, PR #61–#66 | P1 | Au 27/12/2026, PR #61 (docs V3–V7), #62 (boîte aux lettres M96), #63 (code M111 + M113), #64 (rapport M112), #65 (en-têtes) et #66 (accessibilité) sont toutes ouvertes en brouillon et non fusionnées. #66 dépend de #63. La branche M111/M113 est divergente de `main` (6 commits en avance, 7 en retard) ; M136/M138 reste une base locale distincte non récupérée sur GitHub. | Confirmé (état GitHub consulté) | Ne fusionner ni substituer une branche sans décision explicite ; récupérer et comparer la base M136/M138 exacte avant toute correction. Vérifier les têtes et dépendances au moment de la reprise. |
 | DEV-005 | M116, M138 | P1 | Rapports détaillés M116/M138 absents de la branche consultée ; rapport M138 présent localement mais non publié selon le rapport Mistral. | Confirmé (traçabilité incomplète sur GitHub) | Récupérer et publier les rapports non sensibles autorisés ; conserver hashes, branche, commit, tests et limites. |
 | DEV-006 | Gouvernance projet | P1 | Risque de chevauchement de missions et de perte de contexte entre intervenants. Règle en place : ne pas lancer une nouvelle mission Mistral avant rapport final de la précédente, sauf demande explicite. | Mesure organisationnelle en vigueur — à appliquer | Chaque mission doit avoir identifiant, propriétaire, branche, fichiers, exclusions, critères et rapport final synthétique. |
@@ -263,9 +263,13 @@ Références vérifiées :
 
 **Correspondance importante :** cette empreinte complète est identique à celle rapportée précédemment pour l'archive de reconstruction V0–V6 du 25 décembre. La branche GitHub est donc une source traçable de cette archive, et non une simple piste de nom similaire.
 
-**Limite actuelle :** l'objet binaire est présent et son fichier checksum est lisible, mais son contenu n'a pas encore été extrait ni vérifié octet par octet dans l'environnement de travail. La valeur SHA-256 est donc, à ce stade, le checksum déclaré par le dépôt, pas une vérification indépendante du binaire téléchargé. La présence de cette archive ne récupère pas les rapports de missions M1–M56 et ne prouve pas qu'elle contient ces rapports.
+**Mise à jour par le rapport final Mistral « Mission Archives et historique Flam’Quiz » du 27/12/2026 :** l'archive a été lue en mémoire sans extraction disque ; empreinte SHA-256 recalculée et concordante (`ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a`), taille 126 408 octets et 29/29 entrées du manifeste interne concordantes. Le rapport décrit 39 entrées au total, 16 fichiers sources exportés, trois patches Git et des métadonnées locales. Cette vérification est attribuée au rapport Mistral ; ChatGPT n'a pas refait le calcul binaire indépendamment dans son propre environnement.
 
-**Précaution :** branche et archive consultées uniquement en lecture. Aucun téléchargement/extraction local finalisé, aucune modification de branche, aucun commit ni déploiement.
+**Contenu désormais établi selon ce rapport :** l'archive contient V6 comme travail non commité sur `vibe/sync-v6-236795`, au-dessus de la base `50444af1f4a34d41f9aa6027a09f126ab809bf9d` (parent `d1920a6434dd550ce62451a5abd4145e19b9ffd9`). V6 comprend sources, Worker, authentification, synchronisation, migrations SQL et quatre fichiers de tests. Huit déclarations de tests sont présentes, mais leur exécution n'est pas prouvée par les journaux, absents de l'archive.
+
+**Limites maintenues :** aucun rapport M1–M56 n'a été récupéré par cette archive ; M31 reste manquante. Le README V6 décrit une simulation locale, données fictives, D1/Worker locaux et aucune connexion distante. L'authenticité/intégrité de l'archive ne valide donc ni les tests V6 ni une capacité de production.
+
+**Précaution :** aucune extraction disque, modification de source, test, build, installation, migration, déploiement, push/pull/merge, appel payant, signal ou nettoyage n'a été effectué pendant la mission Mistral.
 
 Liens de référence :
 - Branche : https://github.com/Valarkh/flamquiz/tree/backup/v5-v6-export-20261225
@@ -295,13 +299,13 @@ L'arbre contient 177 fichiers suivis. Inventaire constaté :
 - V4/V5 ne sont pas déclarés prêts pour de vraies familles ou de vrais enfants.
 - La synchronisation multi-appareils et plusieurs garanties de sécurité/continuité restent à construire.
 
-**Absence constatée dans l'arbre Git examiné :**
-- aucun dossier ou fichier de prototype V6 ;
-- aucun test nommé V6 ;
-- aucun rapport de mission M1–M56 ou rapport d'audit identifié par son chemin ;
-- l'archive `backups/flamquiz-v5-v6-export-bndotz.tar.gz` et son checksum sont présents, mais son contenu n'a pas été extrait. Il reste donc possible que des éléments V6 ou des rapports soient à l'intérieur de l'archive.
+**Absence constatée dans l'arbre Git ordinaire examiné :**
+- aucun dossier ou fichier de prototype V6 dans l'arbre Git ordinaire de cette branche ;
+- V6 est toutefois présente dans l'archive binaire, sous forme de sources/tests non commités sur `vibe/sync-v6-236795` (voir section 8.7) ;
+- aucun rapport de mission M1–M56 identifié dans l'arbre Git ordinaire ni dans les 39 entrées décrites de l'archive V5/V6 ;
+- le README V6 décrit une simulation locale, données fictives, D1/Worker locaux et aucune connexion distante.
 
-Cette absence dans l'arbre décompressé de la branche ne prouve pas l'absence de V6 dans l'archive binaire ni dans un autre historique ou environnement. Aucun test n'a été exécuté pendant cet inventaire : constats exclusivement statiques.
+L'absence de V6 comme commit Git ne signifie donc pas l'absence de ses sources : elles sont conservées dans l'archive. Les huit déclarations de tests V6 ne prouvent pas leur exécution ; les journaux attendus sont absents. Aucun test n'a été exécuté par l'inventaire statique de la branche.
 
 **Interprétation :** V0–V5 représentent une piste de prototypes locaux progressifs pour traiter les problèmes d'architecture, de données, de profils et d'espace familial. Ils ne doivent pas être confondus avec des versions publiées de l'application, ni avec des missions M numérotées. Ne pas importer ces prototypes dans l'application active sans décision et audit séparés.
 
@@ -325,11 +329,66 @@ La liste des commits de la branche `backup/v5-v6-export-20261225` a été consul
 - Archive ajoutée : `1708bf88ba6b`.
 - Nom du checksum corrigé : `7d46a48361c7`.
 
-La chronologie Git visible ne montre pas de commit de code nommé V6. V6 n'est représentée à ce stade que dans le nom de l'archive et dans les traces de reconstruction déjà retrouvées ailleurs. Il faut donc inspecter l'archive elle-même avant de conclure sur ce qu'elle contient.
+La chronologie Git visible ne montre pas de commit de code V6. Le rapport Mistral établit que V6 existe comme travail non commité conservé dans l'archive, sur la branche locale `vibe/sync-v6-236795`, à partir de la base `50444af1f4a34d41f9aa6027a09f126ab809bf9d` (parent `d1920a6434dd550ce62451a5abd4145e19b9ffd9`). Il s'agit d'une couche de prototype local au-dessus de V5, pas d'une release ni d'un commit V6. Les huit déclarations de tests sont présentes, mais les journaux d'exécution manquent ; le README précise que le Worker/D1 sont locaux et que les données sont fictives.
 
 Les jalons V0–V5 sont des commits de prototypes locaux, pas des numéros de missions M. Les messages Git et README ne remplacent pas les rapports de mission originaux ni les preuves d'exécution indépendantes.
 
 Source : https://github.com/Valarkh/flamquiz/commits/backup/v5-v6-export-20261225
+
+
+### 8.11 Réconciliation du rapport final Mistral — archives et historique — 27 décembre 2026
+
+Rapport source : « Mission Archives et historique Flam’Quiz », statut PARTIALLY_RESOLVED. La mission n'a créé aucun fichier et n'a modifié aucune source.
+
+#### Archive V5/V6 — preuve et portée
+
+- Archive : `backups/flamquiz-v5-v6-export-bndotz.tar.gz`, 126 408 octets.
+- SHA-256 recalculé par Mistral et concordant : `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a`.
+- Manifeste interne : 29/29 entrées concordantes ; archive décrite comme 39 entrées, 16 fichiers sources exportés, trois patches Git et métadonnées locales.
+- V6 est du travail non commité conservé dans l'archive, sur `vibe/sync-v6-236795`, base `50444af1f4a34d41f9aa6027a09f126ab809bf9d`, parent `d1920a6434dd550ce62451a5abd4145e19b9ffd9`.
+- Contenu V6 annoncé : sources, Worker, authentification, synchronisation, migrations SQL et quatre fichiers de tests. Huit déclarations de tests sont présentes.
+- README V6 : SHA-256 `21319a42834fdbc1e355708d86ab466f134e7654234e2643002def04cf8633eb`, 8 783 octets. Il décrit une simulation locale au-dessus de V5, données fictives, D1/Worker locaux, sans connexion distante.
+- Les journaux `v6-test-output-20261225T124436Z.txt` et `v6-resources-20261225T124436Z.jsonl` sont absents, y compris de l'archive. Le résultat 8/8 en 78,784 s et le passage zombies 4→40 sont donc des informations secondaires non vérifiables par les journaux.
+- La mission Mistral a lu l'archive en mémoire sans extraction disque. Le checksum et le manifeste sont considérés comme vérifiés par le rapport Mistral ; ils n'ont pas été recalculés indépendamment par ChatGPT dans son environnement.
+
+#### Missions et archives encore manquantes
+
+- M31 : `/workspace/flamquiz-mission31-reference.tar.gz` et équivalents locaux absents. Empreinte partielle secondaire connue : `9e12e16d…2789c9`, distincte de l'archive V5/V6.
+- M1–M30 et M38–M56 : aucun rapport ou prompt original exploitable retrouvé ; M32 non documentée ; M33–M37 seulement fragments secondaires. Cela ne prouve pas que ces missions n'ont pas existé.
+- M123–M134 : aucun export primaire, journal ou rapport final retrouvé. M123/M130/M131 sont évoquées secondairement ; M132–M134 inconnues.
+- M123–M130 : objectifs seulement planifiés dans le rapport local M120, sans preuve d'exécution. M130 présente une divergence de libellé entre « documentation/CI/family gate » et « Test privé » : décision/clarification requise.
+- Chemins `/home/appuser/flamquiz-reconstructed` et `/home/appuser/flamquiz-reconstruct-work` absents de l'environnement examiné.
+- Les ZIP M118/M119 contiennent des versions de test M117 V1/V2/V3, pas les prototypes V0–V6 ni l'arbre M136/M138.
+
+#### Réconciliation d'anomalies et de limites de preuve
+
+- DATA-003 : M137 = 19/19 vérifications locales, dont 18 simulations ; M138 = architecture proposée seulement (outbox, operationId, payloadHash, baseRevision, CAS serveur, reçus idempotents, révisions monotones). Pas de correction applicative ni test backend réel.
+- APP-004 : M135 confirme statiquement sur HTML de test SHA `e94f8511…c9cad8a` l'absence de contrôle MIME/taille et le fallback vers fichier original. État du HTML M136 SHA `1d5107cd…b6fbfde` non revérifié.
+- DATA-001 : le profil `p1` est confirmé statiquement dans la branche M111 ; son état dans le HTML M136 n'a pas été revérifié.
+- DATA-007 : les projections/read paths des README V3/V6 ne démontrent pas dynamiquement un strict read-only ; reste à vérifier.
+- INFRA-002 : `window.claude` est une dépendance statique ; runtime Claude.ai Artifacts seulement probable selon M138-RUNTIME, non confirmé.
+- INFRA-003/007 : fournisseur, CAS, quotas et isolation serveur restent inconnus/non prouvés.
+- INFRA-010 : relevé Mistral 11 zombies au début et à la fin, dont 10 Git, tous PPID 1 ; PID 36/2357 (1,53 %), mémoire 3,80→3,93 %, aucune augmentation de zombies. Ce relevé est historique et ne représente pas l'état courant. Cause racine non démontrée.
+- DEV-002 : la mention « tests V6 sur copie V1 » peut concerner un HTML de test, tandis que l'ancestry V6 est V5 ; contradiction non démontrée.
+- DEV-003 : les huit tests V6 déclarés n'ont pas de journaux d'exécution ; 50/50 M138 `verify_plan.py` valide le plan, pas le produit.
+
+#### Intégrité de la base de travail et conditions d'arrêt
+
+- HTML M136 inchangé selon Mistral : 264 108 octets, SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`.
+- Mistral rapporte les empreintes contrôlées M114, tests M111 et rapports M136/M137/M138/M138-RUNTIME inchangées.
+- Aucun test, build, installation, migration, déploiement, push/pull/merge, appel payant, signal ou nettoyage.
+- Recommandation : conserver DEV-001 bloqué et DEV-003 comme limite majeure. Aucune validation d'ouverture familiale ou de production n'est acquise.
+
+#### Décisions et prochaines preuves nécessaires
+
+1. Retrouver l'archive M31 et les exports originaux M1–M56 et M123–M134.
+2. Retrouver les journaux V6 ou rejouer ultérieurement ses tests sur une copie isolée, avec autorisation et surveillance des ressources.
+3. Clarifier le libellé M130.
+4. Clarifier DEV-002 (copie V1 vs ancestry V5).
+5. Comparer les constats APP-004, DATA-001 et DATA-003 avec le HTML M136 exact avant correction.
+6. Maintenir les garanties backend, isolation et synchronisation en P0 tant qu'elles ne sont pas prouvées.
+
+Cette réconciliation documentaire n'autorise aucune correction de code, fusion de PR, modification d'hébergement ni ouverture aux familles.
 
 
 ### 8.10 Revue complémentaire des branches et solutions M111–M113 — 27 décembre 2026
