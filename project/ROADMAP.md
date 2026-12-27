@@ -63,7 +63,7 @@ Aucune étape n'est considérée terminée sur la seule base d'un rapport ou d'u
 - [x] Archiver le rapport complémentaire Claude comme source secondaire, avec limites de preuve.
 - [x] Établir un plan neutre vis-à-vis des fournisseurs pour sortir de Claude : [PLAN-SORTIE-CLAUDE.md](PLAN-SORTIE-CLAUDE.md).
 - [x] Confirmer dans le manifeste M139 que le HTML exact M136/M138 est bien archivé sous `preserved/M136-M138/core/FlamQuiz-vivante.html` (264 108 octets, SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`).
-- [ ] Débloquer M144 : copies locales préparées, mais aucun commit/push en raison du HTTP 403 sur la lecture des règles de protection GitHub. Conserver le worktree et reprendre après clarification des permissions.
+- [x] M144 arrêtée/BLOCKED après HTTP 403 ; aucun transfert GitHub. **Reprise suspendue par DEC-007** : ne pas ouvrir/réutiliser son worktree ni lancer d'opération locale Mistral/Git avant arbitrage environnement et nouvelle autorisation explicite.
 - [ ] Auditer statiquement le HTML M136/M138 archivé et produire une cartographie exhaustive des dépendances Claude, services, ressources, stockage et appels.
 - [ ] Reprendre les décisions de version de référence seulement après comparaison M136/M138, M111/M113 et V5/V6.
 
@@ -100,7 +100,7 @@ Référence : [rapport d'audit statique M136/M138](../reports/AUDIT-STATIQUE-M13
 - [ ] Comparer M136/M138 avec M111/M113 et V5/V6 avant de choisir une base de code.
 - [ ] Préparer les tests P0 déterministes pour écrasement hors ligne, conflit/ACK, fermeture pendant écriture, deux onglets et multi-appareils.
 
-**M144 reste BLOCKED** : les neuf fichiers M111/M113 et le manifeste sont préparés localement, mais aucun transfert GitHub n'a eu lieu après HTTP 403. Worktree Mistral à préserver ; aucune tentative de contournement.
+**M144 reste BLOCKED et suspendue.** Les neuf fichiers M111/M113 et le manifeste sont préparés localement, mais aucun transfert GitHub n'a eu lieu après HTTP 403. Conserver le worktree intact, sans le rouvrir ni le réutiliser pendant le gel DEC-007.
 
 Référence : [audit statique M136/M138](../reports/AUDIT-STATIQUE-M136-M138-20261227.md). Aucun test réel n'a été exécuté et aucune anomalie n'est déclarée corrigée.
 
@@ -176,7 +176,7 @@ Détails : [analyse statique V5](../reports/ANALYSE-STATIQUE-V5-20261227.md). Le
 - [ ] Obtenir l'arbitrage de l'équipe responsable de l'environnement sur les packs, les zombies et l'état final non recapturé.
 - [ ] Après arbitrage et nouvelle autorisation du propriétaire, concevoir une extraction de l'archive binaire vérifiée dans un environnement isolé sans fetch paresseux.
 
-**Aucune mission Mistral locale ne doit être lancée avant résolution de ce point.** La provenance de V6 est connue, mais les sources n'ont pas encore été extraites ni archivées séparément.
+**Aucune mission Mistral locale ni commande Git dans l'environnement affecté ne doit être lancée avant arbitrage de l'équipe responsable de l'environnement et nouvelle autorisation explicite du propriétaire.** La provenance de V6 est connue, mais les sources n'ont pas encore été extraites ni archivées séparément. Les audits documentaires GitHub read-only peuvent continuer sans toucher au clone.
 
 Rapport : [M145 — récupération V6](../reports/M145-RECUPERATION-V6-20261227.md).
 
