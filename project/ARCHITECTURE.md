@@ -244,3 +244,16 @@ Pour les familles ayant plusieurs profils enfants, le parent peut activer indivi
 Le parent contrôle l'activation, la désactivation et la réinitialisation. Le code est une protection d'usage quotidienne, pas une authentification forte ni une frontière de sécurité. L'isolation des données entre profils doit toujours être garantie côté serveur, indépendamment du réglage du code (DEC-019 et DEC-021). L'interface enfant ne doit pas exposer les fonctions d'administration parentale.
 
 Voir [DEC-022](DECISIONS.md#dec-022--autonomie-enfant-et-protection-facultative-du-profil-27122026).
+
+
+## Rôle limité du parent et liberté pédagogique de l'enfant (DEC-023, 27/12/2026)
+
+L'espace parent est volontairement limité à la gestion de l'abonnement, à la suppression de profils enfants et à une vue de leur utilisation et de leurs résultats. Le parent encadre l'usage, mais n'administre pas les résultats ou les niveaux pédagogiques de l'enfant au quotidien.
+
+Aucune commande parentale ordinaire ne permet de remettre à zéro, modifier ou réécrire les résultats, étoiles, récompenses, niveaux acquis ou progression. La suppression d'un profil est une action distincte, explicitement confirmée et protégée ; elle ne constitue pas un outil de remise à zéro. Les règles de conservation et les conséquences de suppression doivent être définies clairement avant implémentation.
+
+L'enfant choisit librement les contenus à travailler : niveaux inférieurs pour réviser les bases ou niveaux supérieurs pour s'avancer. Le niveau scolaire déclaré, le niveau de difficulté choisi pour une activité et les résultats/progrès acquis sont des données distinctes. Choisir un contenu plus facile ou plus avancé ne doit pas réécrire le profil ni effacer/modifier l'historique des résultats.
+
+La vue parentale est consultative : elle permet de suivre l'utilisation et les résultats, sans donner de commandes d'intervention pédagogique. Le périmètre précis des indicateurs affichés reste à définir.
+
+Voir [DEC-023](DECISIONS.md#dec-023--rôle-limité-du-parent-et-liberté-pédagogique-de-lenfant-27122026).
