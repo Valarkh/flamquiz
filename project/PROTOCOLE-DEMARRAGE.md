@@ -1,0 +1,37 @@
+# Protocole de démarrage — Flam’Quiz
+
+À appliquer au début de chaque nouvelle conversation de pilotage et avant chaque mission technique.
+
+## Lecture obligatoire
+1. `project/ETAT-PROJET.md`
+2. `project/DECISIONS.md`
+3. `project/ROADMAP.md`
+4. `project/REGLES-DE-TRAVAIL.md`
+5. `missions/INDEX.md`
+6. `missions/ETAT-ACTUEL.md`
+7. `reports/REGISTRE-ANOMALIES.md`
+
+Consulter ensuite la fiche et le rapport de la dernière mission pertinente, puis vérifier les commits et PR cités.
+
+## Vérifications avant toute action
+- Confirmer dépôt, branche et commit consultés.
+- Distinguer branche principale, référence de travail et branches expérimentales.
+- Vérifier le statut de la mission précédente.
+- Vérifier les fichiers modifiés et les risques de collision.
+- Identifier les informations non vérifiées et les rapports secondaires.
+- Ne pas considérer une information de conversation comme preuve GitHub tant qu'elle n'y est pas enregistrée et sourcée.
+
+## Résumé de reprise obligatoire
+- Branche et HEAD consultés.
+- Version de référence et niveau de certitude.
+- Mission active ou absence de mission active confirmée.
+- Décisions contraignantes.
+- Anomalies prioritaires concernées.
+- Dépendances bloquantes.
+- Prochaine action autorisée.
+
+## En cas de divergence
+Préserver toutes les versions, comparer provenance et empreintes, ne rien écraser et consigner la divergence. Demander une décision uniquement si elle est nécessaire.
+
+## Limite
+Aucun agent ne peut prétendre avoir lu un fichier local situé dans l'environnement d'un autre agent. Il doit demander un transfert vérifiable ou travailler sur une version GitHub identifiée, en signalant la différence.
