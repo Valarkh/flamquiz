@@ -6,10 +6,12 @@
 - [x] Initialiser la mémoire documentaire partagée.
 - [x] Créer le protocole de démarrage commun, l'index des missions, le modèle de mission et le registre de transmission.
 - [x] Faire relire et obtenir l'accusé d'adoption du protocole par Mistral (lecture seule, commit `b82e98cddaafbd4813bb662931c26916e2dc31a1`).
-- [ ] Harmoniser les documents à partir des écarts relevés dans le rapport d'adoption DOC-001.
-- [ ] Récupérer dans GitHub une copie vérifiée du fichier M136/M138 sans altérer l'original.
-- [ ] Enregistrer son SHA-256, sa taille, sa provenance, son statut et son commit de référence.
-- [ ] Documenter les branches actives et les missions réellement en cours.
+- [x] Harmoniser les documents à partir des écarts relevés dans le rapport d'adoption DOC-001 (première passe ; poursuivre au fil des apports).
+- [x] Récupérer dans GitHub les 21 fichiers M136/M138 approuvés dans un worktree séparé, sans altérer l'original (M139 RESOLVED).
+- [x] Enregistrer SHA-256, tailles, provenance, statuts, comparaisons binaires et commits dans le manifeste vérifié.
+- [x] Archiver le rapport final M139 et actualiser l'index, l'état opérationnel et le registre des anomalies.
+- [ ] Documenter progressivement les branches actives et les missions réellement en cours des autres environnements.
+- [ ] Compléter la base centrale avec les rapports, sources et preuves encore détenus dans les autres environnements.
 
 ## Phase 1 — Comparaison et audit ciblé
 - [ ] Comparer M136/M138 avec les changements M111/M113.
@@ -45,3 +47,12 @@
 ## Critère de passage
 
 Aucune étape n'est considérée terminée sur la seule base d'un rapport ou d'un test simulé. Les preuves et limites doivent être attachées à la mission correspondante.
+
+
+## Suivi transversal — incident ressources INFRA-010
+
+- [ ] Identifier la cause racine des créations de processus zombies observées pendant les missions antérieures et M139.
+- [ ] Établir un protocole d'observation non destructif et reproductible, avec relevés avant/après et corrélation des processus enfants.
+- [ ] Valider une correction dans un environnement isolé avant toute reprise d'opérations Git lourdes.
+- [ ] Ne jamais tuer, signaler ou perturber PID 1 ; suspendre les suites lourdes à 95 % de saturation PID.
+- Statut au 27/12/2026 : incident toujours ouvert ; M139 a rapporté 11→15 zombies (+4), causalité non démontrée.
