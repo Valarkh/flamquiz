@@ -119,3 +119,16 @@ Voir le rapport [audit statique M136/M138](../reports/AUDIT-STATIQUE-M136-M138-2
 Le code V5 du dépôt `backup/v5-v6-export-20261225` (HEAD `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`) a été relu statiquement. Il apporte un prototype local de Worker/D1, adaptateurs `sample/db/user`, comptes adultes, familles/profils, autorisations, export/restauration et récupération idempotente. Il fonctionne uniquement en loopback avec données fictives ; pas de synchronisation distante, pas de gestion multi-appareils des conflits, pas de production. Les données locales/exports ne sont pas chiffrés. Les tests Chromium documentés sont locaux et n'ont pas été rejoués dans cette passe.
 
 V5 est une référence de conception pour les contrats et la séparation famille/profil, pas une base validée à publier. Le contenu V6 reste à inspecter depuis l'archive binaire. Aucune décision finale de base de code n'est prise.
+
+
+## Résultat M146 — workspace après renouvellement Vibe (27/12/2026)
+
+M146 a effectué une vérification read-only du workspace retrouvé. Le dossier et quatre fichiers applicatifs racine, ainsi que trois documents `docs/`, sont confirmés identiques à la mémoire centrale actuelle. L'identité complète du workspace et l'absence de travaux locaux non poussés ne sont pas démontrées.
+
+Le HTML local est différent du HTML historique M136/M138 ; le registre local est plus ancien/différent de la version distante. 35 fichiers de la mémoire centrale sont absents localement ; 82 autres fichiers locaux de taille identique n'ont pas été comparés par SHA-256. L'archive V5/V6 et les sources primaires M111/M113/M136/M138 ne sont pas présentes dans ce workspace.
+
+M146 s'est déroulée dans le même environnement que le diagnostic précédent (hostname, boot_id, namespace PID identiques). Les zombies sont passés de 2 à 5 pendant les lectures/API ; causalité non établie. pids.current final 32/2357. La baisse historique de 47 à 2 est compatible avec un changement d'environnement entre M145 et le premier diagnostic, sans preuve formelle du devenir des processus individuels.
+
+Aucune écriture, commande Git, synchronisation, extraction, test ou build. M144/M145 restent suspendues. INFRA-010 reste ouvert.
+
+Rapport : [M146 — vérification du workspace](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
