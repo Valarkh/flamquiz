@@ -181,3 +181,14 @@ M148 s'est arrêtée avant toute implantation après un échec de checkout sur u
 **Statut : BLOQUÉE — implantation non commencée.** Ne pas répéter le même fetch/checkout dans ce workspace. INFRA-010 reste ouverte ; la cause racine n'est pas établie. Toute reprise nécessite un nouvel arbitrage du propriétaire entre traitement de l'incident, nouvel environnement avec clone complet après préservation vérifiée, ou flux API GitHub explicitement autorisé après revue des risques.
 
 Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md). La décision produit DEC-028 reste valide, mais son implantation n'a pas commencé.
+
+
+## DEC-029 — continuité de l'environnement et voie GitHub API (27/12/2026)
+
+Le propriétaire confirme que l'environnement Vibe ne doit pas être renouvelé à chaque difficulté : il faut débloquer et poursuivre le développement proprement tant que l'environnement reste exploitable. Le renouvellement est un dernier recours, après préservation vérifiée, lorsque les ressources ou la stabilité le justifient. Une hausse modérée des zombies ne bloque pas automatiquement le travail léger ; appliquer les seuils adaptatifs DEC-027.
+
+Pour éviter de répéter le blocage M148 dans le clone partiel, une voie de livraison GitHub API est en cours de qualification. La branche distante `vibe/m149-identity-api-20261227` a été créée via API depuis le HEAD main vérifié `7c66278daa1d6be77b0b0ef79eaebc4660657147`. Elle ne contient encore aucun code. La procédure doit vérifier le parent attendu, les contenus/SHA, le commit et la mise à jour concurrente de la référence ; aucune force update ni fusion automatique.
+
+M149 est préparée mais pas démarrée. Elle doit reprendre le prototype Identity dans l'environnement courant, sans Git local, et fournir les fichiers pour livraison API. INFRA-010 reste ouverte ; DEC-029 ne prétend pas résoudre sa cause racine.
+
+Fiche : [M149](../missions/M149-IDENTITY-API-CONTINUITE.md).
