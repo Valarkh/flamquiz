@@ -6,7 +6,7 @@
 - Mission Mistral « Archives et historique Flam’Quiz » : rapport final reçu, statut PARTIALLY_RESOLVED ; transmission considérée terminée.
 - Mission Mistral suivante : aucune mission active confirmée.
 - Préservation M136/M138 : bloquée dans l'attente du transfert exact depuis l'environnement local Mistral.
-- Mémoire centrale : initialisation documentaire en cours sur la branche dédiée.
+- Mémoire centrale : initialisation documentaire réalisée ; adoption Mistral déclarée après lecture intégrale au commit `b82e98cddaafbd4813bb662931c26916e2dc31a1` ; harmonisation documentaire et archivage M136/M138 restent à faire.
 
 ## Règle de verrouillage
 Avant de lancer une mission Mistral :
