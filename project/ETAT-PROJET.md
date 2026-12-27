@@ -54,3 +54,13 @@ Toute mission terminée doit actualiser ce document, l'index des missions et le 
 ## Transmission inter-agents
 
 La reprise doit se faire à partir des documents GitHub, des branches et des commits référencés. Aucun résultat important ne doit rester uniquement dans un environnement local. La base centrale est amorcée par M139 ; chaque environnement doit ajouter les pièces manquantes qu'il détient, sans attendre une complétude globale et sans fabriquer d'originaux absents.
+
+
+## Sortie de Claude — état au 27 décembre 2026
+
+- Rapport d'audit Claude complémentaire archivé comme source secondaire : `reports/AUDIT-CLAUDE-SORTIE-ENVIRONNEMENT-20261227.md`.
+- Plan de libération neutre vis-à-vis des fournisseurs : `project/PLAN-SORTIE-CLAUDE.md`.
+- Le manifeste M139 a été relu : il confirme que le HTML exact M136/M138 a bien été transféré dans `preserved/M136-M138/core/FlamQuiz-vivante.html` sur la branche d'archives. Taille 264 108 octets ; SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`. Cette copie préserve le fichier local M136/M138 ; elle ne prouve pas son fonctionnement en production.
+- M144 : **BLOCKED**. Neuf copies M111/M113 et manifeste préparés dans un worktree local Mistral ; aucun indexage, commit ou push en raison du HTTP 403 sur la lecture des règles de protection. Voir `reports/M144-BLOCAGE-TRANSFERT-M111-M113-20261227.md`. Le worktree local doit être conservé.
+- Les scénarios AUD-01/AUD-02 sont des simulations isolées rapportées par Claude, pas des tests backend réels. Ils précisent DATA-003 et doivent être testés avant toute réintégration de la file F.
+- Aucune migration, sélection de fournisseur, modification d'hébergement ou ouverture familiale n'est décidée par ces documents.
