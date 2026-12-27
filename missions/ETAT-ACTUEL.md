@@ -4,10 +4,10 @@
 
 ## État connu au 27 décembre 2026
 - Mission Mistral « Archives et historique Flam’Quiz » : rapport final reçu, statut PARTIALLY_RESOLVED ; transmission considérée terminée.
-- Mission Mistral suivante : aucune mission active confirmée.
+- Mission Mistral : aucune mission active confirmée. **Gel DEC-007 en vigueur** : aucune nouvelle opération locale Mistral/Git avant arbitrage de l'équipe responsable de l'environnement et nouvelle autorisation explicite du propriétaire. La mémoire et les audits GitHub read-only peuvent continuer sans accès au clone local.
 - Préservation M136/M138 : mission M139 terminée — RESOLVED. 21 archives et manifeste publiés sur `vibe/m136-m138-base-centrale-20261227-b6438e`, HEAD `598350d7925c12ba5e5013e5d48de4e657783068`. 21/21 comparaisons source/destination et 22/22 relectures GitHub conformes. Workspace source préservé. Aucun PR, merge, déploiement ou changement de `main`. Rapport : `reports/M139-BASE-CENTRALE-20261227.md` ; manifeste sous `preserved/M136-M138/` sur la branche d'archives.
 - Mémoire centrale : initialisation documentaire adoptée par Mistral ; première base d'archives M136/M138 constituée. Décision du propriétaire : transférer les éléments retrouvés sans attendre la complétude, puis faire compléter la base par chaque environnement. Les lacunes restent explicites ; aucun original absent ne doit être reconstitué.
-- Incident INFRA-010 : ouvert. M139 rapporte 11→15 zombies (+4), nouveaux PID 1963, 1984, 2084 et 2172, tous PPID 1. Cause racine non établie ; aucun kill, signal ou nettoyage effectué. Voir `reports/REGISTRE-ANOMALIES.md` et rapport M139.
+- Incident INFRA-010 : ouvert. M139 rapporte 11→15 zombies (+4) ; M145 rapporte 15→47 (+32), six packs ajoutés au clone partiel pendant un fetch paresseux. Cause racine non établie, status final source non recapturé. Ne pas relancer Git dans ce clone, manipuler les packs ou intervenir sur les zombies/PID 1. Arbitrage environnement requis. Voir `reports/REGISTRE-ANOMALIES.md` et le rapport M145.
 
 ## Règle de verrouillage
 Avant de lancer une mission Mistral :
@@ -101,11 +101,9 @@ M143 a vérifié neuf documents M111/M113/tools/README.md en lecture seule. Son 
 
 Aucune modification de main, PR, code applicatif, hébergement ou déploiement n'est autorisée par cette clarification. INFRA-010 reste ouvert ; aucune conclusion nouvelle sur les zombies n'est tirée.
 
-## M144 — transfert M111/M113 autorisé
+## M144 — autorisation historique, désormais arrêtée/BLOCKED
 
-Le propriétaire a explicitement autorisé le 27/12/2026 le transfert intact des neuf documents inspectés par M143 vers `preserved/M111-M113/`, sur la branche documentaire uniquement. La fiche d'exécution est `missions/M144-TRANSFERT-M111-M113.md`. **Statut : autorisé, pas encore exécuté.** Aucun fichier n'est déclaré transféré à ce stade.
-
-L'exécution doit être faite depuis le workspace local Mistral, car la branche/HEAD source M143 (`vibe/m115-mises-a-jour-transparentes-b6438e` / `c220474b60c64762441b8e0c368f0062a5e4be74`) n'a pas été retrouvée comme référence distante accessible par l'intégration GitHub. Mistral doit revalider ces références et l'état source avant copie. SHA-256 directs, comparaison binaire, revue de sensibilité, manifeste et relecture post-push sont obligatoires. Aucun accès hors des neuf fichiers, aucun changement de main/PR/merge/deploy.
+Le propriétaire avait autorisé le transfert intact des neuf documents inspectés par M143 vers `preserved/M111-M113/`. M144 a préparé les copies localement, puis s'est arrêtée avant indexation après HTTP 403 ; **aucun fichier n'a été publié sur GitHub**. Cette autorisation historique ne vaut pas reprise automatique. Depuis DEC-007 et l'incident M145, aucune reprise locale Mistral/Git n'est permise avant arbitrage de l'équipe environnement et nouvelle autorisation explicite du propriétaire. Voir `missions/M144-TRANSFERT-M111-M113.md` et le rapport final M144.
 
 
 ## Mise à jour M144 — 27 décembre 2026
@@ -113,13 +111,13 @@ L'exécution doit être faite depuis le workspace local Mistral, car la branche/
 - **M144 — BLOCKED, transfert GitHub non réalisé.** Le rapport final est archivé dans `reports/M144-BLOCAGE-TRANSFERT-M111-M113-20261227.md`.
 - Les neuf copies M111/M113 et le manifeste ont été préparés et contrôlés localement dans le worktree isolé `/workspace/github__Valarkh__flamquiz-m144-transfer`. Les contrôles binaires, tailles, SHA-256 et blobs locaux sont rapportés concordants ; le manifeste fait 10 673 octets, SHA-256 `603a339d850549130d992798edbbaf282abac45d76febfd5f70ee0c766a44ca2`.
 - Aucun `git add`, commit ou push. Le refus de lecture des règles de protection a renvoyé HTTP 403 `Resource not accessible by integration`; Mistral s'est arrêté sans contournement. HEAD distant rapporté inchangé : `16ba63e9411ca5f5a4da5f738e3593e59f39f0c7`.
-- Les archives ne sont pas dans GitHub. Le worktree local doit être conservé pour reprise, sans refaire inutilement les contrôles déjà réussis. Clarifier les permissions de l'intégration avant toute nouvelle tentative ; aucun contournement ou push alternatif.
-- Aucune autre mission Mistral n'a été commencée. Ne pas lui en attribuer une tant que l'arbitrage M144 n'est pas clos et qu'aucune nouvelle autorisation n'a été donnée.
+- Les archives ne sont pas dans GitHub. Le worktree local M144 est hors périmètre de la présente coordination ; ne pas l'ouvrir ni le réutiliser pendant le gel. Aucun contournement ou push alternatif.
+- L'incident M145 a ensuite imposé DEC-007 : aucune nouvelle opération locale Mistral/Git avant arbitrage environnement et nouvelle autorisation explicite.
 
 
 ## État de reprise — après rapport M144 et audit statique M136/M138 (27/12/2026)
 
-- **M144 : BLOCKED, terminée sans transfert GitHub.** Les neuf fichiers et le manifeste sont préparés dans le worktree isolé Mistral, mais aucune indexation, commit ou push. Arrêt volontaire après HTTP 403 `Resource not accessible by integration` lors de la lecture des règles de protection. Le worktree `/workspace/github__Valarkh__flamquiz-m144-transfer` doit être conservé ; ne pas relancer une copie avant arbitrage des permissions et vérification du HEAD. Voir `missions/M144-TRANSFERT-M111-M113.md` et le rapport M144 archivé.
+- **M144 : BLOCKED, terminée sans transfert GitHub.** Les neuf fichiers et le manifeste ont été préparés dans un worktree isolé, sans indexation, commit ou push. Arrêt après HTTP 403 `Resource not accessible by integration`. Le worktree local doit être conservé intact et n'est pas à réutiliser pendant le gel DEC-007. Toute reprise nécessitera arbitrage environnement, vérification dédiée et nouvelle autorisation explicite.
 - Aucune mission Mistral suivante n'a été lancée. Pas de mission Mistral active confirmée.
 - **Audit ChatGPT direct M136/M138 : en cours, lecture seule.** Le HTML archivé a été relu sur la branche M139 ; rapport `reports/AUDIT-STATIQUE-M136-M138-20261227.md`. Aucun test, aucune modification du HTML, aucune modification de `main`, aucun déploiement.
 - Confirmations statiques supplémentaires : outbox IndexedDB ; écriture distante sans CAS ; ACK qui peut supprimer des opérations conflictuelles antérieures ; Web Locks facultatif ; service worker non prouvé enregistré ; `sw.js` ne précache que le HTML ; `update-client.js` référencé mais introuvable dans les arbres Git consultés.
@@ -132,7 +130,7 @@ L'exécution doit être faite depuis le workspace local Mistral, car la branche/
 2. Inventorier et retrouver les ressources exactes manquantes (`update-client.js`, illustrations et fichiers racine) sans les remplacer par des copies non vérifiées.
 3. Comparer les sources M111/M113 et V5/V6 avant de sélectionner la base de reprise.
 4. Concevoir les contrats indépendants de Claude et les tests P0, sans choisir de fournisseur ni migrer de données réelles.
-5. Reprendre M144 séparément uniquement après décision explicite sur les permissions GitHub ; les neuf fichiers préparés ne sont pas encore archivés.
+5. **Suspendu par DEC-007 :** aucune reprise M144 ni opération locale Mistral/Git avant arbitrage de l'équipe environnement et nouvelle autorisation explicite. Les neuf fichiers préparés ne sont pas archivés sur GitHub.
 
 
 ## Comparaison ciblée M136/M138 — M111 (27/12/2026)
@@ -191,7 +189,7 @@ V6 est un chantier multi-appareils substantiel développé localement avec Mistr
 
 Source rapportée : branche locale `vibe/restore-v6-ab27fb`, checkpoint préfixe `9028840…`; une branche `vibe/sync-v6-236795` est également citée. Ces branches ne sont pas présentes sur GitHub selon les recherches faites. L'archive V5/V6 reste non extraite ici. L'intégration à l'interface réelle, la génération IA indépendante, l'UI de conflit, l'espace parent, R2 et la migration restaient incomplets. Les routes pull/read peuvent initialiser ou projeter des données : ne pas les appeler sur une base réelle.
 
-Dossier consolidé : [DOSSIER-REPRISE-V6](../reports/DOSSIER-REPRISE-V6-20261227.md). Priorité : récupération contrôlée de la source V6 dans l'environnement local autorisé, puis audit et tests sur données fictives uniquement.
+Dossier consolidé : [DOSSIER-REPRISE-V6](../reports/DOSSIER-REPRISE-V6-20261227.md). Priorité différée : après arbitrage DEC-007 et nouvelle autorisation, extraire l'archive V6 vérifiée dans un environnement isolé sans fetch paresseux, puis auditer et tester sur données fictives uniquement.
 
 
 ## M145 — récupération et préservation V6 autorisée (27/12/2026)
@@ -208,7 +206,7 @@ Dossier consolidé : [DOSSIER-REPRISE-V6](../reports/DOSSIER-REPRISE-V6-20261227
 
 
 
-## Gel des opérations après incident M145 — décision de prudence (27/12/2026)
+## Gel des opérations après incident M145 — DEC-007 (27/12/2026)
 
 - **Aucune nouvelle mission Mistral n'est lancée pour le moment.** M145 est clôturée au statut BLOCKED ; M144 reste arrêtée/BLOCKED.
 - L'environnement Mistral source `/workspace/github__Valarkh__flamquiz` a connu une hausse rapportée de 15 à 47 zombies (+32) et l'ajout de six packs dans `.git/objects/pack/` pendant un fetch paresseux déclenché par `ls-tree`.
