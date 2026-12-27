@@ -110,3 +110,9 @@ Cette lecture reste statique. Les fichiers racine existants ne sont pas déclar�
 - La fonction `withDocumentLock` (ligne 2257) utilise `navigator.locks?.request` si disponible, mais appelle directement le callback si Web Locks n'est pas disponible. La sérialisation entre onglets n'est donc pas garantie dans ce fallback. Cela précise DATA-012 ; aucun test navigateur multi-onglets n'a été exécuté.
 - Les opérations locales sont stockées dans IndexedDB via `persistenceTransaction` et les stores `operations`/`meta`. Aucune utilisation de `crypto.subtle`, `encrypt` ou `decrypt` n'a été trouvée dans le HTML. Il n'y a donc pas de chiffrement applicatif visible des données IndexedDB dans ce fichier. Cela ne permet pas de conclure sur le chiffrement éventuel du profil navigateur, du disque ou du système d'exploitation.
 - Aucune utilisation de `localStorage`, `sessionStorage`, `fetch`, `XMLHttpRequest` ou `BroadcastChannel` n'a été trouvée dans le HTML lors de cette recherche ciblée. Les accès réseau de l'application passent par les services du runtime Claude dans les chemins examinés.
+
+
+## Addendum — historique Git des ressources
+
+- L'API GitHub indique qu'aucun commit n'a été trouvé pour le chemin `update-client.js` (`commits?path=update-client.js` retourne une liste vide). Il n'est donc pas seulement absent des deux arbres consultés ; aucun historique GitHub de ce chemin n'a été retrouvé. Une copie locale non commitée ou un autre nom/emplacement restent possibles.
+- Les illustrations ont un historique Git. Le commit `76b2cc65672e135b103e77746851b45a58ff00c1` du 24/12/2026 indique l'extraction de 69 images base64 vers des fichiers WebP sous `illustrations/`. Les noms référencés par le HTML M136/M138 sont présents dans le dossier `illustrations/` de la branche M139 et de `main`. Le commit et la présence des fichiers ne remplacent toutefois pas une comparaison octet par octet avec le workspace M136/M138.
