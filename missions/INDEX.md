@@ -34,7 +34,7 @@ Ajouter une entrée uniquement avec des éléments vérifiables. Les rapports M1
 | Sujet | Responsable | Statut | Référence |
 |---|---|---|---|
 | Mission « Archives et historique Flam’Quiz » | Mistral | Terminée — partiellement résolue | Rapport final reçu ; détails et limites consignés dans `reports/REGISTRE-ANOMALIES.md`, section 8.11 |
-| Préservation M136/M138 | Transfert depuis l'environnement local requis | Bloquée | Fichier attendu : `FlamQuiz-vivante.html`, 264 108 octets, SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde` |
+| Préservation M136/M138 | Transfert depuis l'environnement local requis | Préflight proposé — lecture seule, transfert non autorisé à ce stade | [Mission préflight](M136-M138-TRANSFERT-PREFLIGHT.md) ; fichier attendu : `FlamQuiz-vivante.html`, 264 108 octets, SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde` |
 | Mémoire centrale et protocoles (DOC-001) | ChatGPT | En cours — adoption Mistral déclarée ; harmonisation et reprise M136/M138 restantes | [Fiche DOC-001](DOC-001-memoire-partagee.md) ; [accusé de lecture Mistral](../reports/DOC-001-ADOPTION-MISTRAL-20261227.md) — branche `docs/memoire-centrale-flamquiz-20261227` |
 
 Aucune mission Mistral suivante n'est confirmée active. Cette mention décrit l'état de transmission connu, pas l'état des processus locaux.
