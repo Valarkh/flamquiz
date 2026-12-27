@@ -1,6 +1,6 @@
 # Inventaire de collecte inter-environnements — Flam’Quiz
 
-> Document de coordination vivant. Mis à jour le 27 décembre 2026 après M139. Il ne prouve pas qu'un fichier n'existe nulle part : il décrit uniquement les recherches et disponibilités explicitement rapportées.
+> Document de coordination vivant. Mis à jour le 27 décembre 2026 après M143. Il ne prouve pas qu'un fichier n'existe nulle part : il décrit uniquement les recherches et disponibilités explicitement rapportées.
 
 ## Règle de collecte
 
@@ -60,7 +60,7 @@ Les opérations de publication doivent rester circonscrites aux pièces document
 
 | Date | Environnement / intervenant | Apport | Référence |
 |---|---|---|---|
-| 27/12/2026 | Mistral Vibe | 21 fichiers M136/M138 et manifeste transférés ; M139 RESOLVED. | [Rapport M139](../reports/M139-BASE-CENTRALE-20261227.md) |
+| 27/12/2026 | Mistral Vibe | 21 fichiers M136/M138 et manifeste transférés ; M139 RESOLVED. | [Rapport M139](../reports/M139-BASE-CENTRALE-20261227.md) |\n| 27/12/2026 | Mistral Vibe | M143 : inspection read-only des neuf candidats M111/M113 et tools ; présence/intégrité/provenance/sensibilité examinées ; aucun transfert. | [Rapport M143](../reports/M143-VERIFICATION-CANDIDATS-M111-M113-20261227.md) |
 
 Aucune entrée ne doit être ajoutée sans référence vérifiable. Une recherche infructueuse doit préciser les chemins, conversations ou sources effectivement examinés.
 
@@ -118,12 +118,25 @@ Le propriétaire a explicitement autorisé l'archivage de l'original intact, san
 - **Portée :** un seul fichier d'archive ajouté ; aucun changement à `main`, aucune modification/fermeture/fusion de la PR #64, aucun changement de code applicatif et aucun déploiement.
 
 
-## Mission suivante — vérification M111/M113 (M143)
+## Résultat M143 — vérification ciblée des candidats M111/M113 (27/12/2026)
 
-M143 est proposée et autorisée par le propriétaire pour une inspection documentaire ciblée, sans transfert. Les neuf candidats sont les sept rapports `reports/M111/M111-01.md` à `M111-06.md` et `reports/M111/RESULTAT.md`, `reports/M113/M113-01.md`, et `tools/README.md`.
+M143 est **RESOLVED pour l’inspection documentaire**. Les neuf candidats ci-dessous sont rapportés présents, réguliers, lisibles, suivis et propres dans le workspace Mistral ; les blobs recalculés depuis les octets locaux correspondent à l’index et à HEAD. Le status ciblé final est vide. Voir le [rapport M143](../reports/M143-VERIFICATION-CANDIDATS-M111-M113-20261227.md).
 
-- Recalculer directement depuis chaque original présent sa taille et son SHA-256 ; ne pas réutiliser les valeurs ambiguës de la transcription M140.
-- Examiner provenance, niveau de preuve et sensibilité ; ne pas reproduire de secret ou donnée personnelle.
-- **Aucune copie/transmission/écriture ou mutation Git n'est autorisée dans M143.** Le blocage du transfert depuis le workspace source, documenté en M140–M142, reste en vigueur.
-- Les harness M111/M113 et les suppléments M117 sont exclus de ce lot.
-- Voir [fiche M143](../missions/M143-VERIFICATION-CANDIDATS-M111-M113.md).
+| Candidats inspectés | État après M143 | Destination centrale |
+|---|---|---|
+| `reports/M111/M111-01.md` à `M111-06.md`, `reports/M111/RESULTAT.md` | Présents, suivis, propres ; rapports primaires/synthèse selon le contenu. | **Non transférés** ; restent dans le workspace source. |
+| `reports/M113/M113-01.md` | Présent, suivi, propre ; rapport primaire sur la file IndexedDB, preuves de tests simulés déclarées. | **Non transféré** ; reste dans le workspace source. |
+| `tools/README.md` | Présent, suivi, propre ; documentation technique, pas preuve d’exécution/publication. | **Non transféré** ; reste dans le workspace source. |
+
+### Intégrité, provenance et limites
+
+- Le rapport Mistral affirme que tailles et SHA-256 recalculés étaient identiques entre première et dernière mesure, et que les blobs correspondaient à l’index et à HEAD. Les valeurs individuelles et commits par chemin ne sont pas reproduits ici : les tableaux reçus dans la conversation étaient aplatis/désalignés. Récupérer une sortie brute structurée avant d’inscrire des empreintes individuelles.
+- La revue de sensibilité n’a pas identifié de credential ni de donnée réelle d’enfant selon le rapport ; certains détails opérationnels (ressources/zombies, branches/PR, confidentialité, rétention, hébergement et chemins de tests) sont à traiter avec prudence avant publication. La revue statique ne prouve pas l’absence absolue d’informations sensibles.
+- Aucun test historique n’a été rejoué en M143. Les comptes rendus 13/13, 11/11, 7/7, 8/8, 39/39 et 60/60 restent des résultats déclarés dans les rapports, pas des preuves indépendantes validées par M143.
+- Workspace source revalidé avant/après : branche `vibe/m115-mises-a-jour-transparentes-b6438e`, HEAD `c220474b60c64762441b8e0c368f0062a5e4be74`. PID 40/2357 et 15 zombies identiques avant/après, tous PPID 1 ; aucun nouveau zombie ni intervention.
+- Les harness M111/M113 et suppléments M117 restent hors périmètre et non inspectés.
+
+### Blocage et prochaine décision
+
+**Aucun transfert depuis le workspace source n’est autorisé par M143.** Le blocage M139/M140 demeure actif ; M141/M142 ne l’ont pas levé. La collecte centrale peut archiver ce rapport d’inspection, mais ne doit pas copier les neuf candidats tant que le propriétaire n’a pas résolu le blocage et donné une autorisation distincte.
+
