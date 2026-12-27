@@ -1,0 +1,79 @@
+# Audit statique ciblé du HTML M136/M138 — première lecture
+
+- **Date :** 27 décembre 2026.
+- **Intervenant :** ChatGPT, lecture GitHub en lecture seule.
+- **Fichier :** `preserved/M136-M138/core/FlamQuiz-vivante.html`.
+- **Branche source :** `vibe/m136-m138-base-centrale-20261227-b6438e`.
+- **SHA-256 consigné dans le manifeste M139 :** `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`.
+- **Git blob relu :** `ee830ab51e730919773ea031a1a0a6c833544dba`.
+- **Taille annoncée par le manifeste :** 264 108 octets.
+- **Méthode :** lecture statique du HTML GitHub, recherche des références et lecture de plages ciblées. Aucun code exécuté, aucun navigateur, aucune base, aucun appareil ni backend réel.
+
+## 1. Dépendances Claude confirmées dans le HTML M136/M138
+
+- Ligne 2900 : accès au runtime par `window.claude.use(n)`.
+- Ligne 2902 (dans le bloc d'initialisation) : chargement du service `sample`.
+- Ligne 2905 : chargement de `db` et `user`, puis construction du chemin `data/users/<userId>`.
+- Ligne 2909 : abonnement `col.onSnapshot(...)`.
+- Ligne 2028 : appel `sample.json(...)` avec images, `cache:false`, signal d'annulation et callback de progression.
+- Ligne 8 : Google Fonts chargé depuis `fonts.googleapis.com`.
+
+La sortie de Claude nécessite donc au minimum de remplacer/encapsuler génération, identité, persistance, synchronisation et session. Les conditions exactes du runtime et les contrats fournisseurs ne sont pas présents dans le HTML.
+
+## 2. Identité et profils
+
+- Ligne 1933 : `const PROFIL='p1'` est codé en dur.
+- Ligne 2108 : le scope IndexedDB local est composé de `userId` et du profil.
+- Ligne 2905 : `user.id()` est concaténé au chemin distant sans contrôle explicite de nullité dans le bloc observé.
+
+Le scope local distingue techniquement les valeurs user/profil si elles sont différentes, mais cela ne démontre aucune isolation serveur entre enfants. Le profil reste codé en dur et le chemin distant est par compte, pas par profil enfant.
+
+## 3. Persistance locale et synchronisation distante
+
+- Lignes 2110–2148 : IndexedDB est utilisé avec des stores `operations` et `meta`, transactions locales, révisions locales et scope user/profil.
+- Lignes 2260–2272 : `syncLocalOperationLocked` vérifie certains états locaux, puis écrit avec `col.doc(current.documentId).set(...)`.
+- La fonction d'écriture ne lit pas une révision distante ni ne transmet une `baseRevision` ou un jeton CAS dans l'appel `set`.
+- Lignes 2329–2358 : `readSnapshot` compare les signatures locale et distante. Si elles diffèrent, le document local est fusionné dans la vue ; la création d'un conflit via `markConflict` est conditionnée à `latest.remoteConfirmed` dans le chemin observé.
+- Lignes 2314–2323 : `acknowledgeSnapshot` supprime les opérations locales du même document dont la révision locale est inférieure ou égale à l'opération reconnue.
+- Ligne 2324 : `markConflict` stocke une copie distante dans l'opération conflictuelle.
+
+**Conclusion statique :** M136/M138 possède une outbox IndexedDB et une gestion locale des conflits, mais l'écriture distante reste un `set` sans contrôle de révision serveur visible. Cela confirme le risque structurel DATA-003. L'outbox locale ne suffit pas à garantir l'absence d'écrasement multi-appareils.
+
+**AUD-01 :** le chemin statique décrit par Claude est compatible avec le code M136 : une opération locale pending peut être fusionnée dans la vue face à une valeur distante différente, puis envoyée par `set` sans CAS. La simulation Claude reste une preuve V-sim distincte ; ChatGPT n'a pas exécuté ce scénario.
+
+**AUD-02 :** le code supprime, lors d'un snapshot correspondant à une opération plus récente, toutes les opérations du même document dont la révision locale est inférieure ou égale. Cela peut inclure une opération antérieure marquée conflit si une nouvelle opération est acquittée. Le risque statique est cohérent avec le scénario Claude ; aucune simulation indépendante n'a été exécutée.
+
+## 4. Validation photo
+
+- Ligne 1866 : le champ fichier utilise `accept='image/*'`, qui est un filtre d'interface et non une validation de sécurité.
+- Ligne 1886 : l'ajout prend au maximum les trois premières photos disponibles selon la place restante.
+- Ligne 1907 : `shrink(file)` utilise `createImageBitmap`, redimensionne le plus grand côté à 1 600 px et produit un JPEG.
+- Dans le `catch` de `shrink`, ligne 1912 : le fichier original est retourné si le traitement échoue.
+- Ligne 2028 : les images issues de `shrink` sont envoyées à `sample.json`.
+
+Aucune validation MIME réelle ou limite de taille fichier n'est visible dans le flux ciblé consulté. Le fallback vers le fichier original est confirmé statiquement. **APP-004 est donc confirmé sur le HTML M136/M138** pour le fallback ; la couverture complète de toutes les validations doit être recherchée dans le fichier entier avant correction.
+
+## 5. Écriture de la progression en fin de partie
+
+- Ligne 2517 : `saveStars()` est appelé et attendu.
+- Ligne 2519 : le quiz est ensuite enregistré séparément via `store(quiz)`.
+- Ligne 2520 : le succès global combine les deux résultats après ces deux opérations distinctes.
+
+**AUD-06 est confirmé statiquement sur M136/M138 :** la progression et le quiz ne sont pas enregistrés dans une transaction atomique commune. Une interruption entre les deux écritures peut produire un état partiel. Aucun test d'interruption n'a été exécuté.
+
+## 6. Précision sur AUD-05
+
+Dans M136/M138, `store()` enregistre d'abord l'opération dans IndexedDB, même lorsque `loaded` n'est pas encore vrai ; la synchronisation distante est, elle, différée lorsque `!col || !loaded`. Ainsi, le constat Claude « saveStars n'écrit rien tant que loaded est faux » n'est **pas confirmé pour le HTML M136/M138**. Il peut rester applicable à la version M examinée par Claude (main/blob 69966362), mais ne doit pas être transposé à M136 sans autre preuve.
+
+## 7. Limites et prochaines vérifications
+
+- La lecture est statique et partielle ; aucune exécution réelle ou simulation indépendante.
+- Les conditions Anthropic, l'âge minimum, les quotas, le modèle IA et la rétention des photos ne sont pas vérifiés ici.
+- Le comportement du fournisseur DB, la durabilité, les règles d'accès et les sauvegardes restent inconnus.
+- L'accès multi-compte, multi-profil et multi-appareil n'a pas été testé.
+- Le reste du HTML doit être parcouru pour établir un inventaire exhaustif des appels, des services, des ressources et des éventuels chemins de données.
+- Ne pas corriger le code avant comparaison et arbitrage de la base de référence, définition du contrat serveur et préparation de tests P0.
+
+## Synthèse
+
+Cette première lecture confirme dans le HTML M136/M138 les dépendances Claude, le profil codé en dur, l'outbox IndexedDB, l'absence de CAS visible avant `set`, le fallback photo vers le fichier original et les écritures séparées quiz/progression. Elle affine l'audit Claude : AUD-01/AUD-02 sont structurellement cohérents avec le code ; AUD-06 est confirmé ; AUD-05 ne se transpose pas à M136/M138 sur le chemin `store()` observé. Aucune anomalie n'est corrigée ou validée en exécution.
