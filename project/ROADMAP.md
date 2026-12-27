@@ -263,3 +263,14 @@ Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUE
 - [ ] Valider par le propriétaire la référence HTML, la récupération de l’arbre complet et le premier incrément M153 « noyau de fin de quiz hors ligne idempotent ».
 
 [Rapport M152](../reports/M152-RECUPERATION-V6-20261227.md) · [Décision d’architecture](https://github.com/Valarkh/flamquiz/blob/b101c47f7bc57ed9b887f5eea0b1dfc11381c1df/preserved/V6/ARCHITECTURE-DECISION.md). Aucune mission suivante n’est commencée.
+
+## Chantier produit — fonctionnement familial et multi-enfants (27/12/2026)
+
+- [x] Consolider les décisions déjà adoptées DEC-019 à DEC-026.
+- [x] Rédiger une conception fonctionnelle du compte parent, de la famille, des profils enfants, du tableau parental, des appareils et de la récupération automatique.
+- [ ] Arbitrer la divergence UX entre DEC-021 et DEC-022 concernant le passage d'un profil à l'autre sans PIN.
+- [ ] Préciser les parcours PIN, appareils/sessions, suppression et récupération de compte.
+- [ ] Décliner les règles validées en contrats de services et scénarios de tests ciblés.
+- [ ] Réaliser un prototype familial isolé, sans toucher au HTML actif ni au périmètre M153.
+
+Référence : [CONCEPTION-FONCTIONNEMENT-FAMILIAL.md](CONCEPTION-FONCTIONNEMENT-FAMILIAL.md). Cette conception n'est pas une implémentation ; aucune validation backend ou multi-appareils réelle n'est acquise.
