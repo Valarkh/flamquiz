@@ -1,0 +1,139 @@
+# Contrats techniques cibles et critères d'acceptation — brouillon neutre
+
+- **Date :** 27/12/2026
+- **Statut :** proposition de travail, non implémentée, non validée.
+- **But :** transformer les défauts observés M136/M138, les limites de V5 et les scénarios AUD-01/AUD-02 en contrats indépendants de tout fournisseur.
+- **Interdiction :** ce document ne choisit ni framework, ni base, ni hébergeur, ni fournisseur IA, ni base de code. Il n'autorise aucun test sur les données réelles ni aucune migration.
+
+## 1. Règles d'architecture
+
+1. L'interface ne dépend pas directement d'un SDK ou d'un objet global fournisseur.
+2. Toute identité et toute autorisation sont vérifiées côté serveur ; les identifiants fournis par le navigateur ne constituent jamais une preuve d'accès.
+3. Le serveur est l'autorité sur les révisions, les droits, les quotas, les reçus d'opération et les écritures.
+4. Le client peut conserver des opérations en attente, mais ne peut pas déclarer une opération distante confirmée sur la seule résolution d'une promesse réseau.
+5. Une erreur de sauvegarde est visible et récupérable ; aucun succès n'est annoncé sans reçu durable.
+6. Les données réelles restent dans leur environnement d'origine jusqu'à sauvegarde et migration validées séparément.
+7. Chaque garantie doit être reliée à un test du niveau adéquat : un test unitaire ne prouve pas l'isolation serveur, et une simulation ne prouve pas le comportement multi-appareils.
+
+## 2. Contrats logiques proposés
+
+Les signatures ci-dessous sont illustratives. Elles décrivent les responsabilités et non une API ou un langage imposé.
+
+### Identity
+
+- `currentUser()` → identité du compte adulte authentifié, ou état non authentifié.
+- `listFamilies()` → familles auxquelles le compte adulte a accès.
+- `listProfiles(familyId)` → profils accessibles dans cette famille.
+- `currentProfile()` → profil enfant actif, avec vérification serveur de l'appartenance.
+- `switchProfile(profileId)` → changement explicite de profil et renouvellement du contexte d'autorisation.
+
+Invariants :
+- Un compte adulte ne devient pas un profil enfant par simple changement d'identifiant côté client.
+- Un profil appartient à une seule famille, sauf décision métier explicite différente.
+- Chaque endpoint vérifie le propriétaire de la famille et le lien profil/famille.
+- Aucun profil global codé en dur comme `p1` ne sert d'autorité d'accès.
+
+### QuizGenerator
+
+- `generate(images, level, context, options)` → quiz validé ou erreur typée.
+- `options.signal` permet l'annulation ; `options.onProgress` transmet une progression non sensible.
+- Le serveur applique les limites de taille, nombre, format et quotas avant l'appel fournisseur.
+- La réponse est validée par schéma avant d'être présentée ou sauvegardée.
+
+Invariants :
+- La clé du fournisseur IA reste côté serveur.
+- Les erreurs, délais, annulations, quotas et réponses invalides sont distincts.
+- Les photos ne sont pas conservées au-delà de la politique explicitement définie.
+- La génération est facturée/quotée à une famille ou un compte adulte identifié, jamais à un enfant sans médiation adulte.
+
+### Repository
+
+- `list(scope)` → documents accessibles dans le périmètre autorisé.
+- `read(documentId)` → document et sa révision serveur.
+- `save(document, {baseRevision, operationId, payloadHash})` → reçu serveur ou conflit explicite.
+- `subscribe(scope, onChange)` → mises à jour portant une révision comparable.
+- `commitGameResult(quizResult, progressDelta, operationId)` → résultat et progression enregistrés atomiquement, ou journal d'événements équivalent.
+
+Invariants :
+- Une écriture conditionnelle refuse une baseRevision obsolète ; aucune stratégie « dernier écrivain gagne » silencieuse.
+- `operationId` est unique et idempotent côté serveur.
+- Le serveur recalcule ou vérifie `payloadHash`, il ne fait pas confiance à une empreinte déclarée par le client.
+- Une répétition d'une opération déjà appliquée renvoie le même reçu logique sans appliquer deux fois l'effet.
+- Le résultat de quiz et la progression ne peuvent pas être dans un état partiellement validé.
+
+### SyncEngine
+
+- `enqueue(operation)` → opération durablement inscrite dans l'outbox locale.
+- `flush()` → envoi des opérations en attente avec leurs révisions de base.
+- `applyReceipt(receipt)` → acquittement de la seule opération correspondant à l'identifiant confirmé.
+- `resolveConflict(conflictId, decision)` → décision explicite conservant l'historique utile.
+
+Invariants :
+- L'opération est écrite durablement dans IndexedDB avant d'être considérée en attente.
+- Une opération n'est retirée de l'outbox qu'après un reçu serveur durable correspondant au même `operationId` et au même hash.
+- Un ACK ne supprime jamais une autre opération en conflit, même si elle concerne le même document.
+- Les snapshots hors ordre ne peuvent pas faire régresser l'état : une révision inférieure à la dernière révision appliquée est ignorée ou traitée comme historique.
+- Le mode hors ligne indique clairement ce qui est local, en attente, confirmé ou en conflit.
+- Le comportement sans Web Locks, avec deux onglets et après fermeture brutale est défini et testé.
+
+### ReportService
+
+- `submit(report)` → reçu et statut.
+- `listForResponsible(familyId)` → signalements accessibles à l'adulte responsable selon les droits.
+- `resolve(reportId, status, note)` → résolution auditée.
+
+Invariants :
+- Un signalement n'est pas isolé dans un compte inaccessible à l'adulte responsable.
+- Les textes libres sont minimisés et protégés ; les journaux n'exposent pas de photos ou données d'enfant sans nécessité.
+
+## 3. Scénarios P0 de non-régression
+
+| ID | Scénario | Résultat obligatoire | Niveau de preuve requis |
+|---|---|---|---|
+| P0-SYNC-01 | Client A part de révision 5 hors ligne ; client B enregistre la révision 9 ; A tente ensuite d'envoyer sa version basée sur 5 | Le serveur refuse le stale write ou produit un conflit explicite ; la révision 9 n'est jamais écrasée silencieusement | Test déterministe puis vrai backend de test |
+| P0-SYNC-02 | Une opération locale est en conflit ; une autre opération reçoit un ACK | L'ACK ne supprime que l'opération acquittée ; le conflit antérieur reste consultable | Test déterministe + IndexedDB natif |
+| P0-SYNC-03 | Le serveur applique une opération mais la réponse réseau est perdue ; le client réessaie | Même reçu logique ; aucun double effet ; une seule opération métier | Backend de test avec perte de réponse injectée |
+| P0-SYNC-04 | Deux snapshots arrivent dans l'ordre 12 puis 10 | L'état courant reste à 12 ; pas de régression de progression | Test déterministe puis navigateur |
+| P0-SYNC-05 | Fin de quiz : écriture du résultat réussie, écriture progression échoue | L'opération est atomique : tout est validé ou rien ne l'est ; reprise idempotente possible | Test transactionnel backend |
+| P0-ID-01 | Un utilisateur tente de lire/modifier un profil d'une autre famille en changeant les IDs côté client | Refus serveur, aucune donnée divulguée ni modifiée | Deux familles synthétiques, vrai backend |
+| P0-ID-02 | Deux profils d'une même famille enregistrent simultanément le même document logique | Isolation par profil ou agrégat explicitement défini ; aucun écrasement croisé | Backend concurrent |
+| P0-LOCAL-01 | Fermeture brutale après ajout à l'outbox mais avant envoi | Opération toujours présente après redémarrage et rejouable sans doublon | IndexedDB natif, navigateur réel |
+| P0-LOCAL-02 | Deux onglets modifient le même profil sans Web Locks disponible | Sérialisation ou conflit explicite ; aucune perte silencieuse | Navigateurs avec et sans Web Locks |
+| P0-PHOTO-01 | Fichier dont l'extension annonce une image mais dont le contenu n'est pas une image, puis fichier trop volumineux | Refus côté serveur ; aucune transmission du fichier original en contournement | API de test + navigateur |
+| P0-PHOTO-02 | Annulation ou erreur pendant conversion/transfert | Aucune sauvegarde partielle ni photo résiduelle non prévue ; erreur visible | Tests API et navigateur |
+| P0-RESTORE-01 | Restauration interrompue ou rejouée | Cible cohérente, intégrité vérifiée, opération idempotente ou rollback complet | Environnement isolé |
+| P0-REPORT-01 | Enfant soumet un signalement depuis son profil | L'adulte autorisé de la famille peut le consulter ; les autres familles ne le voient pas | Deux familles synthétiques, vrai backend |
+
+Les scénarios P0-SYNC-01 et P0-SYNC-02 reprennent les situations AUD-01/AUD-02 rapportées par Claude. Leur reproduction dans une simulation isolée ne vaut pas validation réelle.
+
+## 4. Progression de validation exigée
+
+- **L0 — revue statique :** code et schémas cohérents ; aucun comportement runtime prouvé.
+- **L1 — tests déterministes :** tests unitaires avec doubles explicites ; ne prouvent pas IndexedDB natif ni serveur.
+- **L2 — navigateur réel :** IndexedDB natif, fermeture, onglets, réseau intermittent ; ne prouvent pas isolation multi-comptes du serveur.
+- **L3 — backend de test :** authentification, autorisation, CAS, transactions, idempotence et concurrence sur service réel de test avec données fictives.
+- **L4 — appareils réels :** comportement sur les appareils et navigateurs visés.
+- **L5 — pilote privé :** seulement après validation des portes précédentes, autorisation distincte, gratuit, sans publicité ni paiement.
+
+Une ligne de test ne peut pas être déclarée « validée » à un niveau supérieur à la preuve obtenue. Les rapports doivent conserver commande, version, environnement, données de test, résultat, logs expurgés et limites.
+
+## 5. Questions à trancher avant implémentation
+
+- Modèle exact de famille : un ou plusieurs adultes responsables, invitations, séparation et transfert de propriété.
+- Politique de profil : un enfant peut-il être membre de plusieurs familles ? Le prototype V5 choisit une famille unique ; ce choix reste métier à valider.
+- Modèle de synchronisation : document versionné, agrégat ou journal d'événements ; stratégie de fusion des progressions.
+- Données hors ligne : quelles données sont disponibles localement, durée de rétention, effacement à la déconnexion et traitement des appareils partagés.
+- Photos : transit direct ou stockage temporaire, région, durée, suppression, sous-traitants et consentement.
+- Signalements : accès adulte, historique, modération et rétention.
+- Politique de sauvegarde/restauration et gestion des clés de chiffrement.
+- Contraintes légales et contractuelles applicables aux mineurs et à l'usage des services IA.
+
+## 6. Sources de ce brouillon
+
+- `project/PLAN-SORTIE-CLAUDE.md`.
+- `reports/AUDIT-STATIQUE-M136-M138-20261227.md`.
+- `reports/ANALYSE-STATIQUE-V5-20261227.md`.
+- Rapport Claude complémentaire archivé : `reports/AUDIT-CLAUDE-SORTIE-ENVIRONNEMENT-20261227.md`.
+- Archives M137-SYNC et M138 sous `preserved/M136-M138/`.
+
+Ce document est un cadre de conception et de tests. Il ne prouve aucune implémentation, aucun test exécuté et aucune aptitude à accueillir des données réelles.
