@@ -174,3 +174,12 @@ L'exécution doit être faite depuis le workspace local Mistral, car la branche/
 - Le modèle V5 impose un propriétaire adulte unique par famille et un profil associé à au plus une famille. La copropriété parentale n'est pas représentée ; arbitrage métier nécessaire.
 - Aucun CAS/sync distante, test AUD-01/AUD-02, atomicité de fin de quiz, signalement parent, ni backend distant n'est validé par V5.
 - Archive V5/V6 : l'arbre Git confirme un blob tar.gz de 126 408 octets ; le fichier sidecar contient le SHA-256 annoncé `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a`. Cette valeur n'a pas été recalculée sur les octets de l'archive dans cette session. V6 reste non inspecté.
+
+
+## Revue complémentaire V5 — auth adulte et transfert
+
+- Auth adulte : PBKDF2 (100 000 itérations par défaut), verrouillage (5 essais par défaut), session 1 h par défaut ; valeurs configurables.
+- Création de compte sans session préalable ; aucune vérification e-mail, invitation ou récupération de compte adulte identifiée dans le périmètre inspecté. Adresse e-mail facultative.
+- Cookie parent HttpOnly/SameSite=Strict sans Secure, uniquement justifié par HTTP loopback ; Worker bloque les hôtes non locaux.
+- Export/restauration : validation de format et appartenance famille/profils ; pas de chiffrement/signature de paquet ni rollback global démontré.
+- Ces limites sont des exigences à traiter avant service public, pas des vulnérabilités d'un service public déployé. Rapport détaillé mis à jour.
