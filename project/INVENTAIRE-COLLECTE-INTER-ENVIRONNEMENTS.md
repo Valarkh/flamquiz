@@ -63,3 +63,7 @@ Les opérations de publication doivent rester circonscrites aux pièces document
 | 27/12/2026 | Mistral Vibe | 21 fichiers M136/M138 et manifeste transférés ; M139 RESOLVED. | [Rapport M139](../reports/M139-BASE-CENTRALE-20261227.md) |
 
 Aucune entrée ne doit être ajoutée sans référence vérifiable. Une recherche infructueuse doit préciser les chemins, conversations ou sources effectivement examinés.
+
+## Mission de collecte suivante
+
+- **M140 — Collecte documentaire ciblée dans l'environnement Mistral** : fiche créée sur la branche documentaire, statut proposée. Inspection strictement en lecture seule ; aucun transfert, changement Git ou modification de workspace autorisé. Cibles prioritaires : M112, preuves M135/M138-RUNTIME, historiques M1–M56, M90–M109, M123–M134 et journaux V6. Voir [fiche M140](../missions/M140-COLLECTE-MISTRAL-ARCHIVES.md).
