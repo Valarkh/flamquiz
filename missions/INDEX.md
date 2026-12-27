@@ -197,7 +197,8 @@ Les mentions antérieures du « gel DEC-007 » dans les entrées historiques dé
 
 ### M148 — Socle d'identité parentale multi-méthode
 
-- **Statut : proposée — aucun démarrage confirmé.** Prototype isolé/réversible du contrat Identity avec e-mail/mot de passe et préparation Google OAuth/OIDC, tests locaux/simulés et récupération automatique de la famille.
-- Configuration Google réelle, identifiants/URI de redirection, secrets et tests avec comptes réels différés à une phase ultérieure.
-- Base de code non arbitrée : examiner les candidats et ne pas modifier arbitrairement le HTML racine. Contrôles DEC-027 obligatoires.
-- [Fiche M148](M148-SOCLE-IDENTITE-PARENTALE.md) · [DEC-028](../project/DECISIONS.md) · [Contrats Identity](../project/CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md).
+- **Statut : BLOQUÉE — implantation non commencée.** L'arrêt prévu par la fiche s'est déclenché après hausse des zombies (5→6) pendant la création de branche ; le checkout a échoué sur un objet promisor manquant.
+- Aucun contrat détaillé, adaptateur, prototype, test, branche locale M148, commit, push ou PR. Aucun code produit modifié.
+- `main`/HEAD et working tree rapportés inchangés, mais `FETCH_HEAD` et une ref distante ont été écrits dans les métadonnées locales. Ne pas répéter le fetch/checkout dans ce workspace.
+- INFRA-010 reste ouverte. Toute reprise exige un nouvel arbitrage du propriétaire sur l'environnement et le mode de livraison.
+- [Fiche M148](M148-SOCLE-IDENTITE-PARENTALE.md) · [Rapport final M148](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md) · [DEC-028](../project/DECISIONS.md) · [Contrats Identity](../project/CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md).
