@@ -34,3 +34,14 @@ Ce registre évite les oublis, mais ne garantit pas un verrouillage atomique : d
 - Statut : proposée ; aucune mission Mistral active confirmée à la dernière vérification documentaire.
 - Périmètre envisagé : inventaire read-only des pièces manquantes dans l'environnement Mistral ; aucun transfert, écriture ou changement Git autorisé.
 - Ne déclarer M140 en cours qu'après confirmation de démarrage. Une seule mission Mistral active à la fois.
+
+
+## Résultat M140 — 27/12/2026
+
+- M140 PARTIALLY_RESOLVED : collecte documentaire read-only terminée ; aucun fichier créé, modifié ou transféré par Mistral selon son rapport.
+- M112 retrouvé sur la tête de la PR #64, mais intégration à arbitrer.
+- Candidats locaux : rapports M111/M113, README outils, harness M111/M113 et suppléments M117 ; audit de sensibilité et empreintes brutes à refaire avant transfert.
+- M109/M110 déjà présents ; M114 avec addendum doit rester la référence.
+- **Aucun transfert depuis le workspace source tant que la divergence de status Git initial/final n'est pas expliquée.**
+- 15 zombies identiques avant/après, tous PPID 1 ; incident INFRA-010 reste ouvert. Aucun nettoyage ou signal.
+- Prochaine action : réconcilier la méthode de capture du status en lecture seule, sans modifier le workspace ; puis arbitrer M112 et préparer une mission distincte de transfert limitée aux candidats validés.
