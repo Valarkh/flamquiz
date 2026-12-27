@@ -102,3 +102,16 @@ Le module V5 propose PBKDF2, verrouillage des tentatives et sessions parent, mai
 Les travaux V6 antérieurs ne se limitent pas à un simple essai : ils rapportent un moteur en couches V6→V5→V4→V3→V2→V1→V0, avec appareils, révisions, opérations, conflits, idempotence, synchronisation quiz/documents, outbox IndexedDB et reprise/résilience. Les tests annoncés couvrent navigateur, conflits, résilience et sync. Cependant, le code exact n'a pas encore été relu dans cette session et les tests n'ont pas été rejoués. L'intégration à l'interface réelle `FlamQuiz-vivante.html` utilisant `window.claude` restait incomplète ; UI de conflit, espace parent, IA photo réelle, R2 et migration restaient à faire. Les routes de lecture V6 pouvaient écrire/projeter l'état : aucune consultation de données réelles ne doit être tentée.
 
 Voir le [dossier de reprise V6](../reports/DOSSIER-REPRISE-V6-20261227.md). V6 est désormais la piste prioritaire à récupérer et auditer, en conservant V5 comme référence famille/profil et M136/M138 comme référence produit.
+
+## Politique produit validée — fin de quiz hors ligne (DEC-009, 27/12/2026)
+
+Lorsqu'un quiz est terminé sans serveur disponible :
+
+- l'application doit persister durablement le résultat en local avant de présenter la fin comme acquise ;
+- le quiz peut être considéré comme terminé sur cet appareil ;
+- l'état doit être explicitement affiché comme « sauvegarde distante en attente » ;
+- aucun écran ne doit assimiler l'état local à une confirmation serveur ou à une synchronisation sur les autres appareils ;
+- après reconnexion, l'opération doit être reprise sans doublon et ne devenir « confirmée » qu'après un accusé réel du backend ;
+- un échec de persistance locale ne doit pas être présenté comme un succès.
+
+Cette règle produit ne choisit pas encore le mécanisme de stockage ni le protocole réseau. La conception doit traiter ensemble résultat, étoiles et progression, ainsi que les conflits et la perte éventuelle de l'appareil avant synchronisation. Voir [DEC-009](DECISIONS.md#dec-009--fin-de-quiz-avec-sauvegarde-distante-en-attente-27122026).
