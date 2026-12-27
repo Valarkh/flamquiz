@@ -112,3 +112,14 @@ Référence : [audit statique M136/M138](../reports/AUDIT-STATIQUE-M136-M138-202
 - [ ] Étendre la comparaison aux fonctions UI, profils, catalogue pédagogique, animations, CSS, contenus et totalité des ressources.
 
 Résultat partiel : six fonctions/blocs critiques sont strictement identiques entre M136/M138 et M111 ; aucun correctif de synchronisation ou de fallback photo n'est apporté par M111 dans ces chemins. M111 ajoute seulement, parmi les différences observées ici, une registration inline de `sw.js` sur HTTPS. Détails : [rapport d'audit statique](../reports/AUDIT-STATIQUE-M136-M138-20261227.md).
+
+
+## Qualification des preuves historiques M137/M138 (27/12/2026)
+
+- [x] Relire le rapport primaire M137-SYNC et ses deux suites de tests archivées.
+- [x] Relire le protocole d'acceptation M138 et le vérificateur documentaire `verify_plan.py`.
+- [x] Distinguer 19/19 diagnostics simulés de tests réels ; distinguer 50/50 contrôles documentaires de tests fonctionnels.
+- [x] Réconcilier DATA-001/002/003/004/012 et AUD-06 avec les preuves M137/M138 sans fermer les anomalies.
+- [ ] Autoriser une mission P0 distincte de correction et un environnement backend synthétique lorsque les contrats d'identité et de stockage seront définis.
+
+Aucun test M137/M138 n'a été rejoué dans la session actuelle. Les rapports historiques déclarent leurs propres résultats ; les preuves B/N/D restent absentes.
