@@ -602,3 +602,11 @@ Source : addendum du [rapport statique M136/M138](AUDIT-STATIQUE-M136-M138-20261
 - **Ressources racine :** `sw.js`, `index.html` et `_headers` existent à la racine de `main` et de la branche M139, mais ne figurent pas dans le manifeste M139. Le HTML ne montre pas de référence directe à `navigator.serviceWorker` ; le rôle possible d'`update-client.js` reste inconnu.
 
 Aucune correction n'a été faite et aucun test d'accès multi-comptes, de soumission de signalement ou d'enregistrement service worker n'a été exécuté. L'inventaire des assets exacts du workspace M136/M138 reste à compléter avant toute reconstruction ou publication.
+
+
+### 8.20 Précisions sur IndexedDB et Web Locks dans M136/M138 — 27 décembre 2026
+
+- **DATA-012 — verrouillage inter-onglets :** `withDocumentLock` (ligne 2257 du HTML archivé) utilise Web Locks si `navigator.locks.request` existe, mais retombe sur l'exécution directe du callback en son absence. Le verrouillage inter-onglets n'est donc pas garanti sur les navigateurs sans Web Locks. Cela précise le risque DATA-012 ; aucun test réel multi-onglets n'a été exécuté.
+- **Protection des données locales :** aucune primitive de chiffrement applicatif (`crypto.subtle`, `encrypt`, `decrypt`) n'a été trouvée dans le HTML M136/M138 lors de la recherche. Les opérations IndexedDB semblent stockées comme objets de données ordinaires. Cela ne permet pas de conclure sur le chiffrement au niveau navigateur/OS ; l'exigence de protection locale doit être définie dans l'architecture cible.
+
+Aucun test multi-onglets, aucun audit du profil navigateur et aucune vérification du chiffrement au repos n'ont été effectués. Ne pas déclarer une vulnérabilité du disque ou du navigateur sur cette seule base.
