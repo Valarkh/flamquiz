@@ -83,3 +83,10 @@ Aucun test n'a été exécuté. Les conclusions sont statiques et ne prouvent ni
 - INFRA-006 précisé : `sw.js` précache uniquement le HTML ; aucun enregistrement du worker n'est visible dans le HTML archivé et `update-client.js` manque dans les arbres Git consultés.
 - Aucun test navigateur, appareil, backend, multi-compte ou multi-appareil exécuté. Aucun correctif applicatif, migration, changement d'hébergement ou déploiement.
 - La branche documentaire reste séparée ; `main` n'a pas été modifiée.
+
+
+## Comparaison ciblée M136/M138 vs M111 — 27/12/2026
+
+Une comparaison directe des fonctions critiques entre le HTML M136/M138 archivé (blob `ee830ab51e730919773ea031a1a0a6c833544dba`) et le HTML de `feature/M111-fiabilite-produit` (blob `e4b26bba1840855d9d8bdb22749816b37871bdc5`) a été effectuée. Six fonctions/blocs sont strictement identiques octet pour octet : `syncLocalOperationLocked`, `acknowledgeSnapshot`, `markConflict + readSnapshot`, `shrink`, `saveStars + watchStore`, `report`. Les problèmes de synchronisation, de fallback photo et de signalements observés dans M136/M138 sont donc également présents dans M111 sur ces chemins. M111 ajoute un enregistrement inline du service worker ; M136/M138 dépend d'un `update-client.js` introuvable dans les arbres Git consultés.
+
+Cette comparaison est ciblée, pas exhaustive. Voir l'addendum du [rapport d'audit statique](../reports/AUDIT-STATIQUE-M136-M138-20261227.md). Aucun test réel n'a été exécuté ; aucun code n'a été modifié.
