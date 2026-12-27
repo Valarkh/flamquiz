@@ -215,3 +215,15 @@ M146 est read-only. Quatre fichiers racine et trois documents `docs/` sont confi
 - [ ] Reprendre les tâches de développement ciblées dans une mission dédiée, une à la fois.
 - [ ] Préparer séparément la récupération V6 depuis l'archive vérifiée dans l'environnement indépendant.
 - Les interdictions ciblées sur M145/M144 et les autorisations explicites de merge/déploiement restent applicables.
+
+
+## Identité parentale et récupération multi-appareils — DEC-028 (27/12/2026)
+
+- [x] Valider e-mail/mot de passe et compte Google (OAuth/OIDC) comme méthodes de connexion parent.
+- [ ] Définir l'adaptateur Identity indépendant du fournisseur et l'association vérifiée des méthodes à un compte parent unique.
+- [ ] Implanter le socle technique et les tests locaux/simulés des deux parcours, sans secret ni configuration réelle Google.
+- [ ] Vérifier la récupération automatique famille/profils/données après connexion, sans écrasement par cache vide ou ancien (DEC-026).
+- [ ] Préparer configuration OAuth réelle et tests avec comptes Google lors d'une phase dédiée de tests réels.
+- [ ] Valider sessions multi-appareils, révocation, récupération de compte et isolation serveur sur backend de test.
+
+Configuration Google réelle et tests avec comptes réels différés. Aucun secret, déploiement, dépense ou accès à des données réelles autorisé par cette étape.
