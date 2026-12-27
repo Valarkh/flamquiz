@@ -45,3 +45,16 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **À concevoir avant implémentation :** affichage adapté à l'enfant et au parent, reprise après fermeture/crash, gestion des conflits, fin de quiz atomique (résultat, étoiles et progression), et comportement si l'appareil est perdu avant synchronisation.
 - **Alternatives écartées :** bloquer systématiquement la fin du quiz jusqu'au retour du serveur ; afficher le quiz comme entièrement synchronisé sans confirmation distante.
 - **Statut :** adoptée. Cette décision fixe le comportement produit attendu, pas encore l'architecture ni la solution technique.
+
+
+## DEC-010 — Agrégation des résultats par chapitre et dédoublonnage des quiz (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** adopter la règle B pour plusieurs quiz différents d'un même chapitre : conserver chaque résultat séparément et calculer une moyenne pour représenter le niveau de l'élève dans ce chapitre. Le meilleur résultat peut également être affiché comme repère valorisant, mais ne remplace pas la moyenne.
+- **Distinguer deux cas :**
+  1. **Même quiz synchronisé depuis plusieurs appareils :** reconnaître le quiz grâce à un identifiant stable (et non au seul titre). Conserver l'historique des tentatives et retenir le meilleur score comme résultat de référence de ce quiz. Une même tentative reçue deux fois ne doit jamais être comptée deux fois.
+  2. **Quiz différents d'un même chapitre :** conserver chacun comme une évaluation distincte et les intégrer à la moyenne du chapitre.
+- **Intégrité :** conserver les détails et dates des tentatives ; ne pas fusionner des quiz différents sur la seule base d'un titre ou d'une matière identique. Les résultats bruts restent consultables.
+- **À préciser lors de la conception :** définition exacte d'un quiz identique (identifiant/version/empreinte), formule de moyenne, traitement des quiz avec nombres de questions ou barèmes différents, évolution du contenu d'un quiz, tentatives incomplètes et règles de progression/étoiles.
+- **Motif :** préserver les résultats sans décourager l'enfant, éviter les régressions dues à une synchronisation et obtenir une mesure de chapitre plus représentative qu'un simple meilleur score.
+- **Statut :** adoptée pour la règle produit ; détails algorithmiques à concevoir et tester.
