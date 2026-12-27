@@ -60,3 +60,14 @@ Le plan détaillé est conservé dans [PLAN-SORTIE-CLAUDE.md](PLAN-SORTIE-CLAUDE
 L'architecture cible doit isoler l'interface de cinq contrats : Identity, QuizGenerator, Repository, SyncEngine et ReportService. Les SDK et services Claude ne doivent être appelés que derrière des adaptateurs temporaires, puis supprimés après migration et tests. L'API serveur devient l'autorité sur identité, autorisation, quotas, révisions et écritures ; le navigateur ne détient aucun secret privilégié.
 
 Les exigences P0 comprennent CAS/révision serveur, idempotence côté serveur, conservation des conflits, fin de partie atomique, isolation famille/profil et tests multi-comptes. AUD-01/AUD-02 sont des scénarios simulés rapportés par Claude et doivent devenir des tests bloquants, sans être considérés comme validation backend réelle.
+
+
+## Précisions tirées du code M136/M138 archivé
+
+- L'outbox IndexedDB est locale au navigateur et indexée par `userId + profil`. Elle utilise des révisions locales, mais ces révisions ne sont pas vérifiées par le serveur.
+- Le chemin distant fait un `set` de document complet sans CAS. La détection de conflit n'est pas appliquée à une opération encore pending ; l'ACK peut supprimer des opérations antérieures du même document. Ce mécanisme ne doit pas être repris tel quel.
+- Web Locks est facultatif et le fallback n'offre pas de verrou inter-onglets. Le cycle `pagehide` ne prouve pas que l'écriture asynchrone a terminé avant fermeture.
+- Le service worker présent dans l'arbre Git précache seulement le HTML. Son enregistrement par l'application M136/M138 n'est pas démontré ; le script `update-client.js` référencé est introuvable dans les arbres consultés.
+- Les photos ne sont pas validées réellement par le filtre HTML `accept` ; si la conversion échoue, le fichier original peut être transmis.
+
+Ces constats sont statiques, archivés dans [le rapport d'audit](../reports/AUDIT-STATIQUE-M136-M138-20261227.md). Ils ne prouvent pas le comportement du runtime Claude, du navigateur ou du backend. Les contrats cibles doivent fournir CAS serveur, idempotence, ACK ciblé, conservation des conflits, stockage local maîtrisé et stratégie hors ligne explicitement testée.
