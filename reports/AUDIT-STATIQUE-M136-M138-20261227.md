@@ -186,3 +186,34 @@ L'architecture cible doit séparer : (1) identité famille/adulte/enfant, (2) re
 ### Portée
 
 Cette comparaison est limitée aux six fonctions nommées et au bloc de registration. Elle ne constitue pas une comparaison exhaustive des interfaces, CSS, contenus pédagogiques, sécurité ou comportement réel. Aucune fusion, correction ni exécution n'a eu lieu.
+
+
+## Addendum — relecture des preuves M137-SYNC et M138
+
+### M137-SYNC : nature des 19/19 tests
+
+Le rapport primaire M137-SYNC-01 (archivé dans `preserved/M136-M138/core/reports/M137-SYNC/M137-SYNC-01.md`) confirme que les 19/19 tests annoncés sont des diagnostics : 18 simulations Node/VM avec IndexedDB/backend/DOM/Web Locks fictifs et une vérification statique de `pagehide`. **Un test diagnostic réussi signifie que le comportement dangereux attendu a été reproduit**, pas que la sécurité est validée. Aucun backend réel, navigateur réel ou appareil physique n'a été testé.
+
+Le rapport classe F-01 à F-03 critiques et F-04 à F-10 élevés, F-11/F-12 moyens. Les scénarios reproduisent : écrasement hors ligne, suppression d'alternative conflictuelle, partage de la collection distante entre profils, confirmation client après simple résolution de `.set()` dans le faux backend, régression par snapshot ancien, faux conflit sur snapshot ancien, absence de résolution adulte, second `.set()` après réponse perdue, intention locale non restaurée lors d'un échec de commit simulé pendant fermeture, fin de partie non atomique, insuffisance de Web Locks et reprise potentiellement dupliquée après `syncing`.
+
+### Précisions sur les certitudes
+
+- **F-01/F-02 :** mécanismes directement visibles dans le HTML et reproduits dans le banc fictif ; garanties du backend réel inconnues.
+- **F-03 :** `PROFIL='p1'` est codé en dur ; le scope IndexedDB inclut le profil, mais la collection distante est `data/users/<userId>`, sans `profileId`. Le test fictif p1/p2 démontre le risque de collision d'un même document distant (notamment `etoiles`). Cela bloque une architecture multi-profils tant qu'un scope et des règles serveur distincts ne sont pas prouvés.
+- **F-04 :** le client marque `remoteConfirmed=true` lorsque la promesse `.set()` se résout. Le faux backend peut résoudre sans appliquer d'écriture. Cela révèle une dépendance au contrat du fournisseur, mais ne prouve pas une fausse confirmation dans le runtime Claude réel : la sémantique de résolution de `.set()` reste inconnue.
+- **F-05/F-06 :** le client n'a pas de révision monotone ni de garde anti-snapshot ancien ; les tests inversent artificiellement l'ordre. Le comportement réel d'`onSnapshot` doit être confirmé dans le contrat du fournisseur.
+- **F-07 :** conflit conservé initialement, mais `retryStore` refuse l'opération et `syncCenter` ne propose pas de choix local/distant/fusion ; confirmé par lecture du code et simulation UI.
+- **F-08/F-12 :** reprise et retries peuvent réémettre `.set()` sans identifiant d'opération serveur visible. Le nombre d'effets métier réels dépend du backend et de l'éventuelle logique déclenchée ; pas de test réel.
+- **F-09 :** échec de commit local simulé et absence d'attente explicite de la promesse `pagehide`. La perte sur navigateur réel n'a pas été démontrée.
+- **F-10 :** écriture `saveStars()` puis `store(quiz)` séparées ; aucun rollback atomique visible.
+- **F-11 :** Web Locks ne protège que le navigateur/partition locale et ne remplace jamais le CAS serveur.
+
+### M138 : ce que signifie 50/50
+
+Le rapport M138-01 indique explicitement que les tests fonctionnels T01–T15, backend réel, navigateur et appareils **n'ont pas été exécutés**. `tests/M138/verify_plan.py` est un vérificateur de documentation : il recherche la présence des références F-01–F-12, T01–T15, termes d'architecture, distinctions S/B/N/D et quelques empreintes/regex de secrets. Le résultat 50/50 prouve la complétude documentaire selon ces assertions, pas le fonctionnement du protocole cible.
+
+Le fichier `tests/M138/ACCEPTATION.md` est un protocole de tests P0, non une suite exécutée. Il distingue correctement simulation (S), backend réel (B), navigateur réel (N) et deux appareils (D). Ses critères restent la cible d'acceptation avant ouverture familiale.
+
+### Conclusion
+
+Les preuves M137/M138 sont cohérentes avec l'audit direct du HTML. Elles apportent une bonne cartographie des défaillances client et des tests d'acceptation utiles, mais **aucune correction n'a été implémentée dans M136/M138** et aucun backend réel n'est validé. Ne pas traiter 19/19 ni 50/50 comme des tests de sécurité ou de production réussis.
