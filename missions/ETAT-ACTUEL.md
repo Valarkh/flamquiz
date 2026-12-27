@@ -73,3 +73,13 @@ Ce registre évite les oublis, mais ne garantit pas un verrouillage atomique : d
 - Ressources stables avant/après : 40/2357 PID, 15 zombies identiques, tous PPID 1. Aucun fichier créé, commande Git, transfert, test, accès workspace ou action processus.
 - **Décision : transfert toujours bloqué.** Il faut obtenir les exports originaux des transcripts Vibe M139/M140 (argv, stdout, stderr, horodatages). Ne pas reconstruire les sorties à partir des rapports.
 - Rapport : `reports/M142-RECUPERATION-PREUVES-M139-M140-20261227.md`. Aucune mission suivante n'est lancée.
+
+
+## M143 — Vérification ciblée des candidats M111/M113 (27/12/2026)
+
+- Le propriétaire a approuvé la prochaine étape documentaire : commencer par les sept rapports M111, le rapport M113 et `tools/README.md`.
+- **M143 est proposée et autorisée pour inspection read-only uniquement** ; ne pas la déclarer en cours avant confirmation de démarrage par Mistral.
+- Périmètre : neuf chemins précisément listés dans `missions/M143-VERIFICATION-CANDIDATS-M111-M113.md`. Recalculer tailles et SHA-256 depuis les originaux, examiner provenance et sensibilité.
+- **Aucun transfert/copie, aucune écriture dans le workspace, aucun commit/push et aucune modification GitHub ne sont autorisés dans M143.** Le blocage de transfert consigné par M140/M141/M142 reste applicable.
+- Les harness M111/M113 et les suppléments M117 restent hors périmètre.
+- Mission Mistral précédente M142 terminée ; aucune autre mission Mistral active confirmée à la création de cette fiche.
