@@ -10,7 +10,8 @@
 - Dépôt : `Valarkh/flamquiz`
 - Branche : `docs/memoire-centrale-flamquiz-20261227`
 - Commit de départ connu : `a442b7752c273334ed55facf30d16ef2e3be30b5`
-- Dernier commit de cette étape : `cc352fe211ee3d9cd43e474be8f5ba9c8c93bd56`
+- Dernier commit avant accusé d'adoption : `b82e98cddaafbd4813bb662931c26916e2dc31a1`.
+- Les mises à jour de régularisation sont suivies par les commits successifs de la branche dédiée ; consulter son HEAD avant toute reprise.
 - `main` non modifiée ; aucune fusion effectuée.
 
 ## Objectif
@@ -30,13 +31,13 @@ Centraliser l'état, les décisions, les missions, les anomalies et les preuves 
 - Aucun test applicatif exécuté.
 - Aucun PR créé, aucune fusion, publication de release ou déploiement.
 - Le registre de mission est documentaire, pas un verrou transactionnel atomique.
-- Adoption par Mistral et vérification de la reprise depuis GitHub non encore démontrées.
+- Adoption par Mistral : lecture intégrale et engagement déclarés dans son rapport du 27/12/2026, archivé dans `reports/DOC-001-ADOPTION-MISTRAL-20261227.md`. La reprise technique M136/M138 depuis GitHub seul reste bloquée.
 
 ## Prochaines étapes
-1. Relire les documents depuis GitHub et vérifier leur cohérence.
+1. Réconcilier les écarts documentaires relevés dans l'accusé Mistral : lectures obligatoires, conventions de nommage/statuts, liens de rapports, décisions et divergences du registre.
 2. Obtenir l'export exact M136/M138 avec SHA-256 vérifié, sans toucher à l'original.
-3. Faire utiliser le protocole à chaque intervenant et enregistrer son accusé de lecture.
+3. Obtenir les rapports primaires manquants et les relier à leurs fiches, sans reconstituer artificiellement des originaux.
 4. Étudier un mécanisme de verrou atomique GitHub, sans lancer d'automatisation non autorisée.
 
 ## Transmission
-La mémoire documentaire est disponible sur la branche dédiée. Cette mission ne peut être déclarée terminée qu'après vérification de cohérence et définition de la procédure d'adoption.
+La mémoire documentaire est disponible sur la branche dédiée. L'accusé Mistral confirme l'adoption déclarée du protocole ; les corrections documentaires prioritaires et l'archivage vérifié M136/M138 restent à réaliser avant clôture complète de DOC-001.
