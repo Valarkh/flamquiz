@@ -183,3 +183,12 @@ L'exécution doit être faite depuis le workspace local Mistral, car la branche/
 - Cookie parent HttpOnly/SameSite=Strict sans Secure, uniquement justifié par HTTP loopback ; Worker bloque les hôtes non locaux.
 - Export/restauration : validation de format et appartenance famille/profils ; pas de chiffrement/signature de paquet ni rollback global démontré.
 - Ces limites sont des exigences à traiter avant service public, pas des vulnérabilités d'un service public déployé. Rapport détaillé mis à jour.
+
+
+## V6 — cadrage rectifié et priorité de reprise
+
+V6 est un chantier multi-appareils substantiel développé localement avec Mistral, et non une piste à écarter. Le périmètre historique rapporte appareils, révisions, opérations, conflits, idempotence, synchronisation quiz/documents, outbox IndexedDB, reprise hors ligne et projection étoiles/résultats. Quatre suites V6 (navigateur, conflits, résilience, synchronisation) ont été mentionnées ; les nombres de tests historiques ne sont pas harmonisés et les journaux originaux manquent. Aucun test n'a été rejoué dans cette session.
+
+Source rapportée : branche locale `vibe/restore-v6-ab27fb`, checkpoint préfixe `9028840…`; une branche `vibe/sync-v6-236795` est également citée. Ces branches ne sont pas présentes sur GitHub selon les recherches faites. L'archive V5/V6 reste non extraite ici. L'intégration à l'interface réelle, la génération IA indépendante, l'UI de conflit, l'espace parent, R2 et la migration restaient incomplets. Les routes pull/read peuvent initialiser ou projeter des données : ne pas les appeler sur une base réelle.
+
+Dossier consolidé : [DOSSIER-REPRISE-V6](../reports/DOSSIER-REPRISE-V6-20261227.md). Priorité : récupération contrôlée de la source V6 dans l'environnement local autorisé, puis audit et tests sur données fictives uniquement.
