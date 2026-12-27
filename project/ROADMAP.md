@@ -123,3 +123,15 @@ Résultat partiel : six fonctions/blocs critiques sont strictement identiques en
 - [ ] Autoriser une mission P0 distincte de correction et un environnement backend synthétique lorsque les contrats d'identité et de stockage seront définis.
 
 Aucun test M137/M138 n'a été rejoué dans la session actuelle. Les rapports historiques déclarent leurs propres résultats ; les preuves B/N/D restent absentes.
+
+
+## Première lecture du prototype V5 indépendant (27/12/2026)
+
+- [x] Confirmer la présence du prototype V5 dans la branche `backup/v5-v6-export-20261225` et relever son HEAD.
+- [x] Examiner ses adaptateurs, Worker, modèle familles/profils, migration SQL et tests locaux.
+- [x] Documenter les limites : loopback, données fictives, absence de synchronisation distante, absence de chiffrement local et validation production.
+- [ ] Extraire/inspecter l'archive V6 et comparer son contenu au rapport M139.
+- [ ] Comparer les contrats/adaptateurs V5/V6 avec le runtime M136/M138 et la cible indépendante.
+- [ ] Choisir une base technique seulement après cette comparaison et les tests P0.
+
+V5 est une référence de conception, pas une version déployable. Voir le [rapport d'audit](../reports/AUDIT-STATIQUE-M136-M138-20261227.md) et le [plan de sortie de Claude](PLAN-SORTIE-CLAUDE.md).
