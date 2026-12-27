@@ -154,3 +154,11 @@ Le propriétaire avait autorisé le transfert des neuf fichiers vérifiés par M
 - Aucun fichier modifié, aucune synchronisation, commande Git, extraction, test ou build. M144/M145 non reprises.
 - **Décision opérationnelle :** la nouvelle discussion ne garantit pas un nouvel environnement. Le renouvellement apparent entre M145 et le premier diagnostic est plausible, mais non prouvé par identifiants historiques. Avant toute reprise technique, restaurer uniquement les documents manquants après contrôle des destinations et préserver le HTML/registre locaux différents.
 - Rapport : [M146 — vérification du workspace](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
+
+
+### Protocole vivant de reprise Mistral Vibe — 27/12/2026
+
+- Référence durable à lire au début de chaque nouvelle session : [`project/PROTOCOLE-REPRISE-VIBE.md`](../project/PROTOCOLE-REPRISE-VIBE.md).
+- Document versionné et cumulatif : les nouvelles pratiques sont ajoutées avec date, motif et portée ; les anciennes règles sont marquées remplacées, jamais effacées silencieusement.
+- Le protocole couvre reprise du contexte, lecture de la mémoire centrale, missions, autorisations, protection du workspace, sauvegarde GitHub, preuves, ressources PID/zombies, rapports de fin et procédure d'évolution.
+- Il reprend le gel DEC-007 sans le lever. Sa création n'autorise aucune opération locale Mistral/Git.
