@@ -45,9 +45,13 @@
 - Une seule mission Mistral active à la fois ; attendre le rapport final avant toute suivante.
 
 ## Résultat final
-- Statut final : à compléter.
-- Branche/commits, fichiers, tests, niveau de validation, anomalies, limites et actions non effectuées : à compléter.
+- **Statut final : BLOQUÉE — implantation non commencée.**
+- Environnement identique à M147 (hostname, boot_id, namespace PID) ; clone partiel `blob:none`.
+- Pendant la création de branche, le checkout a échoué sur un objet promisor manquant après un fetch ciblé ; zombies 5→6. `FETCH_HEAD` et une ref de suivi distante ont été écrits. `main`/HEAD et working tree rapportés inchangés ; aucune branche M148 locale.
+- Aucun contrat, adaptateur, prototype, test, commit, push ou PR. Aucun code produit modifié.
+- Ne pas répéter le fetch/checkout. Toute reprise exige un arbitrage du propriétaire sur INFRA-010, un nouvel environnement/clone complet après préservation vérifiée, ou un flux API GitHub explicitement autorisé après revue des risques.
+- Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md).
 
 ## Transmission
-- [ ] Changements sauvegardés et relus sur GitHub.
-- [ ] Rapport final archivé ; index/état projet actualisés ; registre des anomalies réconcilié.
+- [ ] Changements de code sauvegardés : aucun changement de code n'a été produit.
+- [x] Rapport final archivé ; index/état projet actualisés ; registre des anomalies réconcilié.
