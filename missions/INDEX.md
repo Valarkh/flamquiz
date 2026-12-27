@@ -87,3 +87,13 @@ Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 
 - Worktree local à conserver : `/workspace/github__Valarkh__flamquiz-m144-transfer`. HEAD distant rapporté inchangé : `16ba63e9411ca5f5a4da5f738e3593e59f39f0c7`.
 - Rapport : [M144 — rapport final de blocage](../reports/M144-BLOCAGE-TRANSFERT-M111-M113-20261227.md). Fiche mise à jour : [M144](M144-TRANSFERT-M111-M113.md).
 - Prochaine action : clarifier les permissions GitHub, puis reprendre depuis le worktree conservé après vérification du HEAD. Pas de nouvelle mission Mistral avant arbitrage.
+
+
+### État courant — M144 et comparaison technique (27/12/2026)
+
+- **M144 : BLOCKED, aucun transfert GitHub.** Les neuf fichiers M111/M113 et le manifeste sont préparés dans le worktree isolé Mistral, mais aucun indexage/commit/push après HTTP 403. Conserver le worktree et ne pas contourner les permissions. Voir la fiche M144 et son rapport final.
+- Audit statique M136/M138 poursuivi directement sur les archives M139 ; rapport : [AUDIT-STATIQUE-M136-M138](../reports/AUDIT-STATIQUE-M136-M138-20261227.md).
+- Six fonctions critiques M136/M138 vs M111 comparées exactement et identiques ; les risques de sync/photo/signalements persistent dans les chemins comparés.
+- M137-SYNC 19/19 = diagnostics simulés ; M138 50/50 = contrôles documentaires, pas tests backend/navigateur.
+- V5 local indépendant relu sur `backup/v5-v6-export-20261225` (HEAD `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`) : utile comme référence d'adaptateurs et de structure famille/profil, mais loopback/fictif, sans sync distante ni production. V6 reste à inspecter.
+- Aucune correction applicative, fusion, modification de main ou déploiement. Aucune mission Mistral suivante lancée.
