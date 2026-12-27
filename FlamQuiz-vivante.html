@@ -2604,12 +2604,13 @@ function initBackgroundParticles() {
     container.appendChild(star);
   }
   
-  // Respecter la préférence système de réduction des animations.
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Suivre en direct la préférence système de réduction des animations.
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let shootingStarTimer = null;
 
-  // Créer une étoile filante occasionnelle uniquement si les animations sont autorisées.
+  // Créer une étoile filante uniquement si les animations sont autorisées.
   function createShootingStar() {
-    if (reduceMotion || document.hidden) return;
+    if (motionPreference.matches || document.hidden) return;
     const shootingStar = document.createElement('div');
     shootingStar.className = 'bg-shooting-star';
     shootingStar.style.top = Math.random() * 50 + '%';
@@ -2618,11 +2619,24 @@ function initBackgroundParticles() {
     setTimeout(() => shootingStar.remove(), 3000);
   }
 
-  // Ne pas démarrer de minuterie lorsque l'utilisateur demande moins d'animations.
-  if (!reduceMotion) {
-    setInterval(() => {
-      if (Math.random() < 0.3) createShootingStar();
-    }, 20000);
+  // Démarrer ou arrêter la minuterie si la préférence change pendant la session.
+  function syncShootingStarTimer() {
+    if (shootingStarTimer !== null) {
+      clearInterval(shootingStarTimer);
+      shootingStarTimer = null;
+    }
+    if (!motionPreference.matches) {
+      shootingStarTimer = setInterval(() => {
+        if (Math.random() < 0.3) createShootingStar();
+      }, 20000);
+    }
+  }
+
+  syncShootingStarTimer();
+  if (typeof motionPreference.addEventListener === 'function') {
+    motionPreference.addEventListener('change', syncShootingStarTimer);
+  } else if (typeof motionPreference.addListener === 'function') {
+    motionPreference.addListener(syncShootingStarTimer);
   }
   
   // Créer la vague animée
