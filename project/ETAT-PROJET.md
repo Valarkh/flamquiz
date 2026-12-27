@@ -132,3 +132,10 @@ M146 s'est déroulée dans le même environnement que le diagnostic précédent 
 Aucune écriture, commande Git, synchronisation, extraction, test ou build. M144/M145 restent suspendues. INFRA-010 reste ouvert.
 
 Rapport : [M146 — vérification du workspace](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
+
+
+## Décision DEC-008 — renouvellement Vibe en cas de zombies critiques (27/12/2026)
+
+En cas d'accumulation critique, l'ouverture d'un nouvel environnement Vibe devient l'option privilégiée par rapport à un nettoyage risqué, sous conditions : préserver les travaux locaux non poussés, vérifier que ce renouvellement ne perturbe pas l'utilisation de l'application, puis contrôler l'identité du nouvel environnement et l'intégrité du workspace. Mistral doit relire le protocole permanent `project/PROTOCOLE-REPRISE-VIBE.md` pour retrouver sa méthode et le contexte partagé.
+
+Cette décision ne suppose pas que le workspace survive au renouvellement et ne prouve pas que les zombies précédents ont été nettoyés. Elle ne lève pas le gel DEC-007 : aucune reprise technique locale Mistral/Git n'est autorisée par DEC-008 seule.
