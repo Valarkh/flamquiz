@@ -1,56 +1,88 @@
-# Politique de publication des rapports — autorisation du propriétaire
+# Politique GitHub et collaboration — autorisation du propriétaire
 
-**Statut : AUTORISÉ — périmètre strictement limité aux rapports non sensibles.**
+**Statut : AUTORISÉ — publication des rapports et développement sur branches dédiées, dans le périmètre des missions validées.**
 
-Le propriétaire autorise ChatGPT et Mistral à publier directement dans le dépôt `Valarkh/flamquiz` les rapports, synthèses et preuves expurgées nécessaires au suivi des missions et lots.
+Le propriétaire autorise ChatGPT à intervenir directement sur GitHub pour faire avancer Flam'Quiz, sans demander une approbation à chaque commit, dès lors que la mission concernée a été explicitement validée par le propriétaire et que son périmètre est défini.
 
-Cette autorisation vise à éviter que le propriétaire ait à recopier les comptes rendus entre les assistants. Mistral doit laisser les résultats sur GitHub ; le propriétaire peut simplement signaler à ChatGPT qu'un lot est terminé. ChatGPT consulte alors les rapports du dépôt et en réalise la revue.
+Cette politique étend et remplace les restrictions opérationnelles précédentes uniquement dans les limites décrites ci-dessous. Elle ne constitue pas une autorisation générale de modifier le produit sans mission validée.
 
-## Périmètre autorisé
+## 1. Rapports et preuves non sensibles
 
-- Créer des fichiers de rapport sous `reports/<mission-ou-batch-id>/`.
-- Publier un rapport par mission, une synthèse de lot et des preuves textuelles/JSON expurgées.
-- Mettre à jour uniquement un rapport ou une preuve de ce périmètre, en conservant la traçabilité des résultats antérieurs.
-- Publier les rapports sur la branche `main` avec des commits limités exclusivement à ces fichiers.
-- Inclure les identifiants de commit, les versions/empreintes utiles, les tests exécutés et leurs résultats, les limites, les blocages et les décisions attendues.
-- Signaler explicitement les tests non exécutés et distinguer les résultats simulés des exécutions réelles.
+ChatGPT et Mistral sont autorisés à publier directement sur `main` :
+- rapports individuels sous `reports/<mission-ou-batch-id>/` ;
+- synthèses de lots ;
+- preuves textuelles ou JSON minimisées et expurgées ;
+- mises à jour de ces rapports, avec conservation de la traçabilité.
 
-## Contenu interdit
+Les commits sur `main` dans ce périmètre doivent porter exclusivement sur les rapports et preuves autorisés. Aucun code applicatif ne doit être publié directement sur `main` au titre de cette section.
+
+Chaque rapport précise au minimum : identifiant, objectif, statut, branche et commit de base, fichiers touchés, tests réussis/échoués/non exécutés, résultats simulés ou réels, coûts, limites et décisions attendues.
+
+## 2. Développement autorisé sur branches dédiées
+
+Pour toute mission de développement explicitement validée par le propriétaire, ChatGPT est autorisé, sans approbation commit par commit, à :
+- créer une branche dédiée à la mission ou à un chantier cohérent ;
+- lire et analyser le dépôt ;
+- créer, modifier et supprimer des fichiers dans le périmètre explicitement défini par la mission ;
+- exécuter les tests et contrôles prévus par la mission ;
+- effectuer plusieurs commits successifs sur cette branche ;
+- pousser la branche sur GitHub ;
+- ouvrir une pull request en brouillon vers `main` ;
+- mettre à jour cette PR et sa branche avec les corrections nécessaires, tant qu'elles restent dans le périmètre de la mission validée.
+
+Mistral peut effectuer les mêmes opérations lorsqu'une connexion GitHub officiellement autorisée et fonctionnelle est disponible dans son environnement. Si sa session refuse les mutations GitHub, il ne doit ni contourner la restriction ni prétendre que la publication a réussi ; ChatGPT peut alors prendre en charge les opérations GitHub autorisées à partir des fichiers et résultats qui lui sont effectivement accessibles.
+
+### Conditions obligatoires
+
+- Une mission doit être explicitement validée par le propriétaire avant tout changement applicatif. Un statut `READY`, une proposition ou un rapport ne vaut pas autorisation.
+- La mission indique son objectif, son périmètre, les fichiers ou zones concernés, les exclusions et les critères d'acceptation.
+- Une branche distincte est utilisée pour chaque mission ou ensemble cohérent de changements.
+- Les modifications restent limitées au périmètre autorisé. Toute extension substantielle nécessite une nouvelle validation.
+- Les commits décrivent clairement les changements. Aucun historique ne doit être réécrit et aucun force-push ne doit être utilisé.
+- La PR doit résumer les changements, les tests, les risques, les limites et les éventuelles migrations.
+- Les changements doivent être relus et vérifiés avant de recommander une fusion.
+- Les branches, commits et PR restent traçables ; ne pas supprimer une branche ou une archive historique sans autorisation.
+
+## 3. Actions réservées à une autorisation distincte
+
+La présente délégation n'autorise PAS :
+- fusionner une PR dans `main`, directement ou indirectement ;
+- modifier directement le code applicatif sur `main` ;
+- déployer en production, publier l'application ou ouvrir un accès public ;
+- effectuer une migration ou une opération destructive sur des données ;
+- engager une dépense, activer un abonnement ou lancer un appel payant ;
+- créer, lire, publier ou modifier des secrets, tokens, clés privées ou paramètres d'authentification ;
+- modifier les permissions du dépôt, les protections de branches, les règles CODEOWNERS ou les paramètres de sécurité GitHub ;
+- modifier ou fermer une PR existante hors du périmètre d'une mission explicitement validée. En particulier, la PR historique #62 reste intacte sans autorisation distincte ;
+- supprimer ou écraser des archives, rapports historiques ou données utilisateur ;
+- étendre une mission à des services externes, à des données réelles ou à des actions réseau non prévues.
+
+## 4. Contenus interdits sur GitHub
 
 Ne jamais publier :
-- clés, tokens, secrets, cookies, variables d'environnement sensibles, données d'authentification ou fichiers de configuration contenant des secrets ;
+- clés, tokens, secrets, cookies, variables d'environnement sensibles ou données d'authentification ;
 - données personnelles, données d'enfants, photos, contenus privés ou données utilisateur ;
-- dumps mémoire, journaux bruts non expurgés, chemins locaux sensibles, informations d'infrastructure permettant un accès ou une attaque ;
+- dumps mémoire, journaux bruts non expurgés, chemins locaux sensibles ou informations facilitant un accès ou une attaque ;
 - clés privées, nonces actifs, signatures d'autorisation réutilisables ou matériel de confiance privé ;
-- code source, modifications applicatives, configurations de déploiement ou artefacts sans rapport avec le compte rendu.
+- fichiers sans rapport avec la mission ou artefacts temporaires non vérifiés.
 
-Les preuves doivent être minimisées et expurgées avant publication. En cas de doute sur leur sensibilité, ne pas les publier : indiquer le blocage dans le rapport.
+En cas de doute sur la sensibilité d'un élément, ne pas le publier et signaler le blocage.
 
-## Hors périmètre — autorisation distincte obligatoire
+## 5. Connexion GitHub de Mistral
 
-Cette autorisation ne permet PAS :
-- de publier ou modifier du code, des tests, de la documentation produit ou des configurations hors rapports ;
-- de créer/modifier/fusionner/fermer une PR, ni de modifier une branche de travail ;
-- de supprimer, déplacer ou écraser des archives ou rapports historiques ;
-- de modifier les permissions, secrets, paramètres du dépôt ou services externes ;
-- de lancer un déploiement, une migration, un appel réel payant, une action réseau non prévue ou d'ouvrir un gate d'exécution réel ;
-- de considérer une proposition, un rapport ou un statut de tâche comme une autorisation d'exécution.
+La voie privilégiée est l'intégration officielle Mistral GitHub App / Vibe Code Web, si elle est disponible dans l'environnement de l'utilisateur :
+- n'autoriser que le dépôt `Valarkh/flamquiz`, plutôt que tous les dépôts ;
+- vérifier les permissions réellement demandées et accordées ;
+- vérifier que l'autorisation utilisateur et l'installation de l'application sont toutes deux effectives ;
+- tester d'abord la création et la publication d'une branche dédiée, sans toucher à `main`.
 
-## Format de livraison recommandé
+Aucun token personnel ne doit être copié dans un prompt, un rapport, un fichier du dépôt ou un chat. Ne jamais contourner une restriction de mutation imposée par l'environnement Mistral.
 
-Pour chaque lot :
-- `reports/<batch-id>/SYNTHESE.md` : bilan général, état final et décisions attendues ;
-- `reports/<batch-id>/<task-id>.md` : rapport de chaque mission ;
-- `reports/<batch-id>/evidence/` : uniquement les preuves non sensibles, expurgées et utiles.
+## 6. Responsabilités
 
-Chaque rapport doit préciser : identifiant, objectif, statut, commit/base de travail, fichiers touchés, tests réussis/échoués/non exécutés, résultats simulés ou réels, coûts éventuels, limites et décisions attendues.
+- **Propriétaire :** fixe les priorités, valide chaque mission de développement, conserve les décisions de fusion, de déploiement, de dépenses et d'accès sensibles.
+- **ChatGPT :** planifie et révise les missions, peut développer directement sur branches dédiées dans le périmètre validé, effectuer les commits, ouvrir et mettre à jour les PR brouillon, publier les rapports autorisés et vérifier les résultats GitHub.
+- **Mistral :** exécute les missions validées, produit les modifications et les preuves, et publie ses branches/PR si l'intégration GitHub de son environnement le permet. Il signale explicitement tout échec de publication.
+- **GitHub :** référentiel commun des branches, commits, PR, rapports et preuves vérifiables.
 
-Mistral n'a plus besoin d'envoyer le rapport détaillé dans la conversation lorsque les fichiers ont été publiés et vérifiés sur GitHub. Un bref signalement de fin de lot suffit. Si la publication échoue, il doit le dire clairement et conserver les rapports localement ; ne jamais prétendre qu'ils sont accessibles à ChatGPT.
-
-## Responsabilités
-
-- **Mistral :** exécuter les missions autorisées, produire les rapports, expurger les preuves et les publier dans le périmètre ci-dessus.
-- **ChatGPT :** consulter les rapports GitHub à la demande ou lors des échanges où le dépôt est accessible, vérifier la cohérence, relever les risques et préparer les missions suivantes.
-- **Propriétaire :** conserve les décisions produit, les autorisations d'exécution sensibles et tout ce qui dépasse le périmètre de publication ci-dessus.
-
-Cette politique n'active aucun déclencheur automatique et ne garantit pas que GitHub réveille les assistants. Elle autorise uniquement la publication limitée des rapports et preuves non sensibles.
+Cette politique n'active aucun déclencheur automatique et ne garantit pas qu'un dépôt ou un commit réveille les assistants. Toute opération reste soumise aux permissions techniques réellement disponibles dans chaque environnement.
