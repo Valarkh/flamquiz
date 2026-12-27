@@ -239,3 +239,15 @@ Configuration Google réelle et tests avec comptes réels différés. Aucun secr
 **M148 BLOQUÉE — implantation non commencée.** Le checkout a échoué sur un objet promisor manquant dans le clone partiel ; les zombies sont passés de 5 à 6. Ne pas répéter le même fetch/checkout dans ce workspace. INFRA-010 reste ouverte. La reprise requiert un arbitrage explicite du propriétaire sur le nouvel environnement/clone complet ou un flux API GitHub après revue des risques. DEC-028 reste une décision produit validée, pas une fonctionnalité développée.
 
 Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md).
+
+
+## Continuité du développement et reprise Identity — DEC-029 / M149
+
+- [x] Confirmer que le renouvellement Vibe n'est pas automatique et reste un dernier recours.
+- [x] Qualifier la disponibilité des opérations GitHub API (branche, blobs, tree, commit, ref avec contrôle de concurrence).
+- [x] Créer par API la branche distante dédiée `vibe/m149-identity-api-20261227` depuis main `7c66278daa1d6be77b0b0ef79eaebc4660657147`.
+- [ ] Vérifier le workspace courant sans Git local et produire le prototype Identity isolé.
+- [ ] Livrer atomiquement le prototype par API, relire les fichiers et vérifier les SHA.
+- [ ] Exécuter les tests simulés et documenter les limites backend/OAuth réelles.
+
+M149 est préparée, non démarrée. Le code n'est pas encore livré. La branche distante créée n'est ni une PR ni une fusion. Voir [fiche M149](../missions/M149-IDENTITY-API-CONTINUITE.md).
