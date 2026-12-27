@@ -177,3 +177,13 @@ Le propriétaire avait autorisé le transfert des neuf fichiers vérifiés par M
 - Conclusion : aucune version seule n'est une base complète validée. M136/M138 reste la référence d'interface ; M111/M113 apporte des améliorations locales/pédagogiques sans corriger les défauts de sync serveur ; V5 fournit des modèles famille/identité locaux ; V6 reste à extraire et inspecter.
 - Les démarches documentaires simples sont réalisées. L'extraction V6 est bloquée par DEC-007 et exige arbitrage environnement + autorisation distincte.
 - Prochaine étape avec le propriétaire : discuter les cas critiques et arrêter les règles métier avant de choisir les corrections. Aucune fusion n'est autorisée par ce rapport.
+
+
+### M147 — reprise contrôlée dans un environnement Vibe indépendant (27/12/2026)
+
+- **Statut : autorisée — diagnostic initial read-only uniquement ; aucune mission de développement active.**
+- Le propriétaire a autorisé la reprise conditionnelle conformément à DEC-027.
+- Objectif : vérifier l'indépendance réelle de l'environnement, l'état du workspace, les ressources et la préservation des travaux locaux avant toute mission technique.
+- Important : M146 s'est déroulée dans le même environnement que le diagnostic précédent ; une nouvelle conversation ne suffit pas à démontrer l'indépendance. Si les identifiants environnementaux ne peuvent être comparés, le verdict doit rester « indépendance non démontrée ».
+- Aucun transfert, extraction V6, modification, test lourd, build, merge ou déploiement n'est autorisé par M147.
+- [Fiche M147](M147-REPRISE-ENVIRONNEMENT-INDEPENDANT.md) · [DEC-027](../project/DECISIONS.md) · [Protocole Vibe v1.2](../project/PROTOCOLE-REPRISE-VIBE.md).
