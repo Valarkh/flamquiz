@@ -8,7 +8,10 @@
 - Dépôt : https://github.com/Valarkh/flamquiz
 - Branche de référence GitHub : `main` (référence du dépôt, pas nécessairement la version de travail la plus récente).
 - Registre cumulatif : [reports/REGISTRE-ANOMALIES.md](../reports/REGISTRE-ANOMALIES.md).
-- Mémoire centrale : dossier `project/`.
+- Mémoire centrale : dossier `project/` et registre `missions/`.
+- Protocole de démarrage : `project/PROTOCOLE-DEMARRAGE.md`.
+- Index des missions : `missions/INDEX.md` ; état/verrou documentaire : `missions/ETAT-ACTUEL.md` ; modèle : `missions/TEMPLATE.md`.
+- Mission Mistral active : aucune mission active confirmée après réception du rapport final « Archives et historique » du 27/12/2026. Vérifier l'état réel du workspace avant toute nouvelle mission.
 - Branche d'initialisation documentaire : `docs/memoire-centrale-flamquiz-20261227`.
 
 ## État connu
@@ -42,3 +45,8 @@
 ## Règle de mise à jour
 
 Toute mission terminée doit actualiser ce document, l'index des missions et le registre des anomalies si nécessaire. Toujours indiquer la date, la branche, le commit, les tests réellement exécutés et les limites.
+
+
+## Transmission inter-agents
+
+La reprise doit se faire à partir des documents GitHub, des branches et des commits référencés. Aucun résultat important ne doit rester uniquement dans un environnement local. Le transfert M136/M138 reste bloqué tant que le fichier exact n'est pas archivé et vérifié.
