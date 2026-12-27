@@ -1,0 +1,12 @@
+## vibe/sync-v6-236795
+ M prototype-local/package.json
+ M prototype-local/v5/recovery.js
+?? prototype-local/.wrangler/
+?? prototype-local/node_modules/
+?? prototype-local/tests/v6-browser.test.js
+?? prototype-local/tests/v6-conflicts.test.js
+?? prototype-local/tests/v6-helper.mjs
+?? prototype-local/tests/v6-resilience.test.js
+?? prototype-local/tests/v6-sync.test.js
+?? prototype-local/v6/
+?? prototype-local/wrangler.v6.toml

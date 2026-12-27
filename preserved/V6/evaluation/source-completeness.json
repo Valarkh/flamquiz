@@ -1,0 +1,99 @@
+{
+  "missingRelativeImports": [
+    {
+      "importedBy": "sources/prototype-local/v6/worker.js",
+      "specifier": "../v5/worker.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v6/worker.js",
+      "specifier": "../src/errors.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v6/worker.js",
+      "specifier": "../src/d1.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v6/auth.js",
+      "specifier": "../src/errors.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v6/auth.js",
+      "specifier": "../src/d1.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v6/auth.js",
+      "specifier": "../src/adapters.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v6/auth.js",
+      "specifier": "../v5/adult-auth.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v6/sync.js",
+      "specifier": "../src/errors.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v6/sync.js",
+      "specifier": "../src/d1.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v6/sync.js",
+      "specifier": "../v3/repository.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v6/sync.js",
+      "specifier": "../src/validation.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v6/sync.js",
+      "specifier": "../v4/auth.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v5/recovery.js",
+      "specifier": "../src/errors.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v5/recovery.js",
+      "specifier": "../src/d1.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v5/recovery.js",
+      "specifier": "../v4/auth.js"
+    },
+    {
+      "importedBy": "sources/prototype-local/v5/recovery.js",
+      "specifier": "./families.js"
+    }
+  ],
+  "requiredPaths": [
+    {
+      "path": "sources/prototype-local/node_modules",
+      "present": false
+    },
+    {
+      "path": "sources/prototype-local/package-lock.json",
+      "present": false
+    },
+    {
+      "path": "sources/prototype-local/v1/FlamQuiz-vivante.html",
+      "present": false
+    },
+    {
+      "path": "sources/prototype-local/src",
+      "present": false
+    },
+    {
+      "path": "sources/prototype-local/v3",
+      "present": false
+    },
+    {
+      "path": "sources/prototype-local/v4",
+      "present": false
+    }
+  ],
+  "originalArchive": {
+    "path": "flamquiz-v5-v6-export-bndotz.tar.gz",
+    "size": 126408,
+    "sha256": "ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a"
+  }
+}

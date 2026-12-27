@@ -1,0 +1,25 @@
+commit 50444af1f4a34d41f9aa6027a09f126ab809bf9d
+Author:     Vibe Agent <vibe@mistral.ai>
+AuthorDate: Fri Dec 25 10:58:01 2026 +0000
+Commit:     Vibe Agent <vibe@mistral.ai>
+CommitDate: Fri Dec 25 10:58:01 2026 +0000
+
+    fix: invalidate stale V3 snapshots after generation
+    
+    Co-authored-by: Valarkh <117949058+Valarkh@users.noreply.github.com>
+
+COMMIT_OBJECT
+tree 6fd03691a5ac0d2f5187f4ad45f97453596c856f
+parent d1920a6434dd550ce62451a5abd4145e19b9ffd9
+author Vibe Agent <vibe@mistral.ai> 1798196281 +0000
+committer Vibe Agent <vibe@mistral.ai> 1798196281 +0000
+gpgsig -----BEGIN SSH SIGNATURE-----
+ U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgggPe90vQrCjLqjlMzF5NK5vB+Z
+ 7rhFEoOAGUPDiFrQ4AAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5
+ AAAAQMrOHbBM/L8fPFhUkkD9I5TqdgENzJiWkVuYZY//U0VNKZ+R6JQpcD0b2uC52b5Tu8
+ SuyEf3TQuaTi7npWJx3Qs=
+ -----END SSH SIGNATURE-----
+
+fix: invalidate stale V3 snapshots after generation
+
+Co-authored-by: Valarkh <117949058+Valarkh@users.noreply.github.com>

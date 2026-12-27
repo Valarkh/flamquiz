@@ -1,0 +1,3772 @@
+diff --git a/prototype-local/tests/v6-browser.test.js b/prototype-local/tests/v6-browser.test.js
+new file mode 100644
+index 0000000..42f4466
+--- /dev/null
++++ b/prototype-local/tests/v6-browser.test.js
+@@ -0,0 +1,124 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { mkdtemp, rm } from 'node:fs/promises';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { chromium } from 'playwright';
++import { startV6, routeHtml } from './v6-helper.mjs';
++
++async function openPage(context, server, errors) {
++  const page = context.pages()[0] || await context.newPage();
++  page.on('pageerror', (error) => errors.push(error.message));
++  await routeHtml(page);
++  await page.goto(server.baseUrl);
++  await page.waitForFunction(() => window.__flamquizLocal && document.body.innerText.includes('Quiz historique fictif'));
++  return page;
++}
++
++async function documents(page) {
++  return await page.evaluate(async () => {
++    const runtime = window.__flamquizLocal;
++    const target = runtime.db.collection(`data/users/${await runtime.user.id()}`);
++    return await target.all();
++  });
++}
++
++async function setDocument(page, document) {
++  return await page.evaluate(async (value) => {
++    const runtime = window.__flamquizLocal;
++    const target = runtime.db.collection(`data/users/${await runtime.user.id()}`);
++    await target.doc(value.id).set(value);
++  }, document);
++}
++
++async function sync(page) {
++  return await page.evaluate(async () => {
++    const data = await window.__flamquizLocal.sync();
++    return data.documents.map((document) => document.id);
++  });
++}
++
++test('V6 — deux appareils Chromium indépendants, hors-ligne et redémarrage', { timeout: 300000 }, async () => {
++  const server = await startV6();
++  const directoryA = await mkdtemp(join(tmpdir(), 'flamquiz-v6-a-'));
++  const directoryB = await mkdtemp(join(tmpdir(), 'flamquiz-v6-b-'));
++  let contextA;
++  let contextB;
++  try {
++    contextA = await chromium.launchPersistentContext(directoryA, { headless: true, reducedMotion: 'reduce' });
++    contextB = await chromium.launchPersistentContext(directoryB, { headless: true, reducedMotion: 'reduce' });
++    const errorsA = [];
++    const errorsB = [];
++    const pageA = await openPage(contextA, server, errorsA);
++    let pageB = await openPage(contextB, server, errorsB);
++    assert.equal(await pageA.evaluate(() => window.__flamquizLocal.storageMode()), 'indexeddb');
++    assert.equal(await pageB.evaluate(() => window.__flamquizLocal.storageMode()), 'indexeddb');
++    assert.equal(await pageA.evaluate(() => window.__flamquizLocal.user.id()), 'profile-alice');
++    assert.equal(await pageB.evaluate(() => window.__flamquizLocal.user.id()), 'profile-alice');
++    await sync(pageA);
++    await sync(pageB);
++
++    const historical = (await documents(pageA)).find((document) => document.id === 'q-historique-001');
++    const quizA = { ...historical, id: 'q-v6-chromium-a', title: 'Quiz Chromium A', best: null };
++    await setDocument(pageA, quizA);
++    const localB = await pageB.evaluate(() => window.__flamquizLocal.exportLocal());
++    assert.equal(localB.documents.some((document) => document.id === quizA.id), false);
++    await sync(pageB);
++    assert.ok((await documents(pageB)).some((document) => document.id === quizA.id));
++
++    const quizB = { ...historical, id: 'q-v6-chromium-b', title: 'Quiz Chromium B', best: null };
++    await setDocument(pageB, quizB);
++    await sync(pageA);
++    assert.ok((await documents(pageA)).some((document) => document.id === quizB.id));
++
++    const offlineQuiz = { ...historical, id: 'q-v6-chromium-offline', title: 'Quiz Chromium hors ligne', best: null };
++    await contextB.setOffline(true);
++    const offlineResult = await pageB.evaluate(async (value) => {
++      try {
++        const runtime = window.__flamquizLocal;
++        const target = runtime.db.collection(`data/users/${await runtime.user.id()}`);
++        await target.doc(value.id).set(value);
++        return { ok: true };
++      } catch (error) {
++        return { ok: false, code: error.code };
++      }
++    }, offlineQuiz);
++    assert.equal(offlineResult.ok, false);
++    assert.equal(offlineResult.code, 'temporary_unavailable');
++    assert.equal(await pageB.evaluate(() => window.__flamquizLocal.outboxSize()), 1);
++    await contextB.setOffline(false);
++    await sync(pageB);
++    assert.equal(await pageB.evaluate(() => window.__flamquizLocal.outboxSize()), 0);
++    await sync(pageA);
++    assert.ok((await documents(pageA)).some((document) => document.id === offlineQuiz.id));
++
++    await contextB.close();
++    contextB = await chromium.launchPersistentContext(directoryB, { headless: true, reducedMotion: 'reduce' });
++    pageB = await openPage(contextB, server, errorsB);
++    await sync(pageB);
++    assert.ok((await documents(pageB)).some((document) => document.id === quizA.id));
++    assert.ok((await documents(pageB)).some((document) => document.id === offlineQuiz.id));
++
++    await pageB.evaluate(async () => await window.__flamquizLocal.logout());
++    const loggedOut = await pageB.evaluate(async () => {
++      try {
++        await window.__flamquizLocal.sync();
++        return null;
++      } catch (error) {
++        return { code: error.code };
++      }
++    });
++    assert.equal(loggedOut.code, 'session_required');
++    await pageB.evaluate(async () => await window.__flamquizLocal.login('Alice', 'alice-pin'));
++    await sync(pageB);
++    assert.ok((await documents(pageB)).some((document) => document.id === quizA.id));
++    assert.deepEqual(errorsA, []);
++    assert.deepEqual(errorsB, []);
++  } finally {
++    await contextA?.close();
++    await contextB?.close();
++    await rm(directoryA, { recursive: true, force: true });
++    await rm(directoryB, { recursive: true, force: true });
++    await server.cleanup();
++  }
++});
+diff --git a/prototype-local/tests/v6-conflicts.test.js b/prototype-local/tests/v6-conflicts.test.js
+new file mode 100644
+index 0000000..209e021
+--- /dev/null
++++ b/prototype-local/tests/v6-conflicts.test.js
+@@ -0,0 +1,181 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  startV6,
++  api,
++  apiLogin,
++  registerApiDevice,
++  pullApiDevice,
++  operationBody
++} from './v6-helper.mjs';
++
++async function pair(server) {
++  const a = await registerApiDevice(server.baseUrl, await apiLogin(server.baseUrl, 'Alice', 'alice-pin'), 'device-a-0001');
++  const b = await registerApiDevice(server.baseUrl, await apiLogin(server.baseUrl, 'Alice', 'alice-pin'), 'device-b-0001');
++  const pullA = await pull(server.baseUrl, a);
++  const pullB = await pull(server.baseUrl, b);
++  return { a, b, pullA, pullB };
++}
++
++async function pull(baseUrl, device) {
++  const response = await pullApiDevice(baseUrl, device);
++  assert.equal(response.status, 200, JSON.stringify(response.data));
++  return response.data;
++}
++
++async function send(server, device, operation) {
++  return await api(server.baseUrl, '/api/v6/sync/operations', {
++    cookie: device.cookie,
++    headers: device.headers,
++    method: 'POST',
++    body: operation
++  });
++}
++
++test('V6 — conflits quiz et profil sans dernier appareil gagnant global', { timeout: 300000 }, async () => {
++  const server = await startV6();
++  try {
++    const { a, b, pullA } = await pair(server);
++    const historical = pullA.documents.find((document) => document.id === 'q-historique-001');
++    const quizA = { ...historical, id: 'q-v6-conflict', title: 'Version A', best: null };
++    const quizB = { ...historical, id: 'q-v6-conflict', title: 'Version B', best: null };
++    const operationA = operationBody(a, 'quiz-conflict-a', 'quiz', quizA.id, quizA, null, 0);
++    const operationB = operationBody(b, 'quiz-conflict-b', 'quiz', quizB.id, quizB, null, 0);
++    const results = await Promise.all([send(server, a, operationA), send(server, b, operationB)]);
++    assert.deepEqual(results.map((result) => result.status).sort(), [201, 409]);
++    const conflict = results.find((result) => result.status === 409);
++    assert.equal(conflict.data.code, 'sync_conflict');
++    const afterQuiz = await pull(server.baseUrl, a);
++    const canonical = afterQuiz.documents.find((document) => document.id === quizA.id);
++    assert.ok(['Version A', 'Version B'].includes(canonical.title));
++    assert.ok(afterQuiz.conflicts.some((entry) => entry.reason === 'quiz_revision_conflict'));
++    const conflictId = conflict.data.conflictId;
++    const repeatedConflict = await send(server, results[0].status === 409 ? a : b, results[0].status === 409 ? operationA : operationB);
++    assert.equal(repeatedConflict.status, 409);
++    assert.equal(repeatedConflict.data.conflictId, conflictId);
++    const winner = results[0].status === 201 ? { device: a, operation: operationA } : { device: b, operation: operationB };
++    const repeatedWinner = await send(server, winner.device, winner.operation);
++    assert.equal(repeatedWinner.status, 200);
++    assert.equal(repeatedWinner.data.duplicate, true);
++    assert.equal((await pull(server.baseUrl, a)).documents.filter((document) => document.id === quizA.id).length, 1);
++
++    const quizC = { ...historical, id: 'q-v6-compatible-a', title: 'Compatible A', best: null };
++    const quizD = { ...historical, id: 'q-v6-compatible-b', title: 'Compatible B', best: null };
++    const compatible = await Promise.all([
++      send(server, a, operationBody(a, 'quiz-compatible-a', 'quiz', quizC.id, quizC, null, 0)),
++      send(server, b, operationBody(b, 'quiz-compatible-b', 'quiz', quizD.id, quizD, null, 0))
++    ]);
++    assert.ok(compatible.every((result) => result.status === 201));
++    const afterCompatible = await pull(server.baseUrl, b);
++    assert.ok(afterCompatible.documents.some((document) => document.id === quizC.id));
++    assert.ok(afterCompatible.documents.some((document) => document.id === quizD.id));
++
++    const profileBase = afterCompatible.profile;
++    const profileRevision = afterCompatible.revisions.profile;
++    const profileA = { ...profileBase, avatar: '🐯' };
++    const profileB = { ...profileBase, avatar: '🐼' };
++    const profileResults = await Promise.all([
++      send(server, a, operationBody(a, 'profile-conflict-a', 'profile', profileBase.id, profileA, profileBase, profileRevision)),
++      send(server, b, operationBody(b, 'profile-conflict-b', 'profile', profileBase.id, profileB, profileBase, profileRevision))
++    ]);
++    assert.deepEqual(profileResults.map((result) => result.status).sort(), [201, 409]);
++    const afterProfileConflict = await pull(server.baseUrl, a);
++    assert.ok(afterProfileConflict.conflicts.some((entry) => entry.reason === 'profile_avatar_conflict'));
++
++    const compatibleBase = afterProfileConflict.profile;
++    const compatibleRevision = afterProfileConflict.revisions.profile;
++    const compatibleProfileResults = await Promise.all([
++      send(server, a, operationBody(a, 'profile-compatible-a', 'profile', compatibleBase.id, { ...compatibleBase, avatar: '🦊' }, compatibleBase, compatibleRevision)),
++      send(server, b, operationBody(b, 'profile-compatible-b', 'profile', compatibleBase.id, { ...compatibleBase, className: 'Seconde' }, compatibleBase, compatibleRevision))
++    ]);
++    assert.ok(compatibleProfileResults.every((result) => result.status === 201), JSON.stringify(compatibleProfileResults.map((result) => result.data)));
++    const finalProfile = (await pull(server.baseUrl, b)).profile;
++    assert.equal(finalProfile.avatar, '🦊');
++    assert.equal(finalProfile.className, 'Seconde');
++    const renamed = { ...finalProfile, pseudonym: 'AliceV6' };
++    const renameResult = await send(server, a, operationBody(
++      a, 'profile-rename', 'profile', finalProfile.id, renamed, finalProfile, (await pull(server.baseUrl, a)).revisions.profile
++    ));
++    assert.equal(renameResult.status, 201, JSON.stringify(renameResult.data));
++    assert.equal((await pull(server.baseUrl, b)).profile.pseudonym, 'AliceV6');
++    assert.ok((await apiLogin(server.baseUrl, 'AliceV6', 'alice-pin')).startsWith('flamquiz_session='));
++    assert.equal((await api(server.baseUrl, '/api/v4/login', {
++      method: 'POST', body: { pseudonym: 'Alice', secret: 'alice-pin' }
++    })).status, 401);
++  } finally {
++    await server.cleanup();
++  }
++});
++
++test('V6 — résultats, étoiles, récompenses et progression fusionnés sans double comptage', { timeout: 300000 }, async () => {
++  const server = await startV6();
++  try {
++    const { a, b, pullA, pullB } = await pair(server);
++    const baseA = pullA.stars;
++    const baseB = pullB.stars;
++    const entryA = { t: 1, s: 2, ok: 2, n: 2, u: 0, p: 'profile-alice', i: 'q-historique-001', sync: 'A' };
++    const entryB = { t: 2, s: 1, ok: 1, n: 1, u: 0, p: 'profile-alice', i: 'q-bob-001', sync: 'B' };
++    const nextA = { ...baseA, total: baseA.total + 2, lastQuiz: 'q-a', log: [...baseA.log, entryA], badges: [...baseA.badges, 'badge-a'] };
++    const nextB = { ...baseB, total: baseB.total + 1, lastQuiz: 'q-b', log: [...baseB.log, entryB], badges: [...baseB.badges, 'badge-b'] };
++    const operationA = operationBody(a, 'stars-a', 'stars', 'etoiles', nextA, baseA, pullA.revisions.stars);
++    const operationB = operationBody(b, 'stars-b', 'stars', 'etoiles', nextB, baseB, pullB.revisions.stars);
++    const results = await Promise.all([send(server, a, operationA), send(server, b, operationB)]);
++    assert.ok(results.every((result) => result.status === 201), JSON.stringify(results.map((result) => result.data)));
++    const final = await pull(server.baseUrl, a);
++    assert.equal(final.stars.total, baseA.total + 3);
++    assert.ok(final.stars.log.some((entry) => entry.sync === 'A'));
++    assert.ok(final.stars.log.some((entry) => entry.sync === 'B'));
++    assert.ok(final.stars.badges.includes('badge-a'));
++    assert.ok(final.stars.badges.includes('badge-b'));
++    assert.equal(final.results.length, pullA.results.length + 2);
++    assert.equal(final.stars.unknownFutureField, 'conserver');
++    assert.ok(final.conflicts.some((entry) => entry.reason === 'field_lastQuiz_conflict'));
++    assert.ok(final.operations.some((entry) => entry.deviceCreatedAt === '2000-01-01T00:00:00.000Z'));
++    assert.ok(final.operations.every((entry) => entry.deviceId && Number.isInteger(entry.baseRevision) && entry.status));
++
++    const repeated = await send(server, a, operationA);
++    assert.equal(repeated.status, 200);
++    assert.equal(repeated.data.duplicate, true);
++    const afterRepeat = await pull(server.baseUrl, b);
++    assert.equal(afterRepeat.stars.total, final.stars.total);
++    assert.equal(afterRepeat.stars.log.length, final.stars.log.length);
++    assert.equal(afterRepeat.results.length, final.results.length);
++    assert.equal(afterRepeat.stars.badges.filter((badge) => badge === 'badge-a').length, 1);
++    assert.equal(afterRepeat.stars.badges.filter((badge) => badge === 'badge-b').length, 1);
++
++    const deletion = await send(server, a, operationBody(
++      a,
++      'stars-delete-result',
++      'stars',
++      'etoiles',
++      { ...final.stars, log: final.stars.log.slice(1) },
++      final.stars,
++      final.revisions.stars
++    ));
++    assert.equal(deletion.status, 409);
++    assert.equal(deletion.data.reason, 'result_deletion');
++    const invalidTotal = await send(server, b, operationBody(
++      b,
++      'stars-invalid-total',
++      'stars',
++      'etoiles',
++      { ...final.stars, total: final.stars.total + 99, log: [...final.stars.log, { ...entryB, sync: 'invalid' }] },
++      final.stars,
++      final.revisions.stars
++    ));
++    assert.equal(invalidTotal.status, 409);
++    assert.equal(invalidTotal.data.reason, 'invalid_stars_total');
++    assert.deepEqual((await pull(server.baseUrl, a)).stars.log, final.stars.log);
++
++    const progress = await api(server.baseUrl, '/api/progress', { cookie: a.cookie });
++    assert.equal(progress.status, 200, JSON.stringify(progress.data));
++    assert.equal(progress.data.progress.total, final.stars.total);
++    assert.equal(progress.data.progress.log.length, final.stars.log.length);
++    assert.ok(Object.values(progress.data.rewards).includes('badge-a'));
++    assert.ok(Object.values(progress.data.rewards).includes('badge-b'));
++    const structuredResults = await api(server.baseUrl, '/api/results', { cookie: a.cookie });
++    assert.equal(structuredResults.data.results.length, final.stars.log.length);
++  } finally {
++    await server.cleanup();
++  }
++});
+diff --git a/prototype-local/tests/v6-helper.mjs b/prototype-local/tests/v6-helper.mjs
+new file mode 100644
+index 0000000..79fb831
+--- /dev/null
++++ b/prototype-local/tests/v6-helper.mjs
+@@ -0,0 +1,274 @@
++import { spawn, execFile } from 'node:child_process';
++import { once } from 'node:events';
++import { mkdtemp, rm } from 'node:fs/promises';
++import { createServer } from 'node:net';
++import { tmpdir } from 'node:os';
++import { join, resolve, sep } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { promisify } from 'node:util';
++import { createRequire } from 'node:module';
++
++const exec = promisify(execFile);
++const require = createRequire(import.meta.url);
++const { createRuntime, createParentClient } = require('../v6/browser-adapters.cjs');
++const root = fileURLToPath(new URL('..', import.meta.url));
++const repository = fileURLToPath(new URL('../..', import.meta.url));
++const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
++const environment = {
++  PATH: process.env.PATH ?? '',
++  HOME: process.env.HOME ?? '',
++  CI: '1',
++  NO_COLOR: '1',
++  WRANGLER_SEND_METRICS: 'false',
++  npm_config_update_notifier: 'false'
++};
++const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
++
++async function run(args) {
++  return await exec(wrangler, args, { cwd: root, env: environment, maxBuffer: 10 * 1024 * 1024 });
++}
++
++async function freePort() {
++  const server = createServer();
++  server.listen(0, '127.0.0.1');
++  await once(server, 'listening');
++  const port = server.address().port;
++  await new Promise((resolve) => server.close(resolve));
++  return port;
++}
++
++async function launch(state) {
++  const port = await freePort();
++  const child = spawn(
++    wrangler,
++    [
++      'dev', '--local', '--config', 'wrangler.v6.toml',
++      '--ip', '127.0.0.1', '--port', String(port), '--persist-to', state,
++      '--inspector-ip', '127.0.0.1', '--log-level', 'error'
++    ],
++    { cwd: root, env: environment, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }
++  );
++  let logs = '';
++  child.stdout.on('data', (chunk) => { logs += chunk.toString(); });
++  child.stderr.on('data', (chunk) => { logs += chunk.toString(); });
++  const exited = once(child, 'exit').catch(() => []);
++  const server = {
++    baseUrl: `http://127.0.0.1:${port}`,
++    state,
++    logs: () => logs,
++    stopped: false,
++    async stop() {
++      if (server.stopped) return;
++      server.stopped = true;
++      if (child.exitCode === null && child.signalCode === null) {
++        try { process.kill(-child.pid, 'SIGTERM'); } catch {}
++        await Promise.race([exited, delay(3000)]);
++      }
++      if (child.exitCode === null && child.signalCode === null) {
++        try { process.kill(-child.pid, 'SIGKILL'); } catch {}
++        await Promise.race([exited, delay(1000)]);
++      }
++    },
++    async cleanup() {
++      await server.stop();
++      await rm(state, { recursive: true, force: true });
++    }
++  };
++  for (let attempt = 0; attempt < 100; attempt += 1) {
++    if (child.exitCode !== null || child.signalCode !== null) {
++      await server.cleanup();
++      throw new Error(`V6 Worker stopped: ${logs}`);
++    }
++    try {
++      const response = await fetch(`${server.baseUrl}/api/health`);
++      if (response.ok) return server;
++    } catch {}
++    await delay(100);
++  }
++  await server.cleanup();
++  throw new Error(`V6 Worker unavailable: ${logs}`);
++}
++
++export async function startV6({ seed = 'v6/seed.sql' } = {}) {
++  const state = await mkdtemp(join(tmpdir(), 'flamquiz-v6-'));
++  try {
++    await run([
++      'd1', 'migrations', 'apply', 'flamquiz-local-v6-test', '--local',
++      '--config', 'wrangler.v6.toml', '--persist-to', state, '--force'
++    ]);
++    await run([
++      'd1', 'execute', 'flamquiz-local-v6-test', '--local',
++      '--config', 'wrangler.v6.toml', '--persist-to', state, '--file', seed, '--yes'
++    ]);
++    return await launch(state);
++  } catch (error) {
++    await rm(state, { recursive: true, force: true });
++    throw error;
++  }
++}
++
++export async function restartV6(server) {
++  const state = server.state;
++  await server.stop();
++  return await launch(state);
++}
++
++export function runtime(baseUrl, options = {}) {
++  return createRuntime({ baseUrl, ...options });
++}
++
++export function parentRuntime(baseUrl, options = {}) {
++  return createParentClient({ baseUrl, ...options });
++}
++
++export async function login(baseUrl, login, pin, options = {}) {
++  const instance = runtime(baseUrl, options);
++  await instance.login(login, pin);
++  return instance;
++}
++
++export async function collection(instance) {
++  const id = await instance.user.id();
++  return instance.db.collection(`data/users/${id}`);
++}
++
++export function snapshot(target) {
++  return new Promise((resolve, reject) => {
++    const timer = setTimeout(() => reject(new Error('snapshot timeout')), 5000);
++    let unsubscribe = () => {};
++    unsubscribe = target.onSnapshot((value) => {
++      clearTimeout(timer);
++      unsubscribe();
++      resolve(value);
++    }, (error) => {
++      clearTimeout(timer);
++      reject(error);
++    });
++  });
++}
++
++export async function api(baseUrl, path, { cookie, method = 'GET', body, key, headers: extraHeaders = {} } = {}) {
++  const headers = { ...extraHeaders };
++  if (cookie) headers.cookie = cookie;
++  if (body !== undefined) headers['content-type'] = 'application/json';
++  if (key) headers['idempotency-key'] = key;
++  const response = await fetch(`${baseUrl}${path}`, {
++    method,
++    headers,
++    body: body === undefined ? undefined : JSON.stringify(body)
++  });
++  const data = await response.json();
++  return { status: response.status, data, headers: response.headers };
++}
++
++export async function apiLogin(baseUrl, pseudonym, secret) {
++  const response = await api(baseUrl, '/api/v4/login', {
++    method: 'POST', body: { pseudonym, secret }
++  });
++  if (response.status !== 200) throw new Error(JSON.stringify(response.data));
++  return response.headers.get('set-cookie').split(';')[0];
++}
++
++export async function apiAdultLogin(baseUrl, login, password) {
++  const response = await api(baseUrl, '/api/v5/adults/login', {
++    method: 'POST', body: { login, password }
++  });
++  if (response.status !== 200) throw new Error(JSON.stringify(response.data));
++  return response.headers.get('set-cookie').split(';')[0];
++}
++
++export function memoryStorage() {
++  const values = new Map();
++  return {
++    getItem(key) {
++      return values.has(key) ? values.get(key) : null;
++    },
++    setItem(key, value) {
++      values.set(key, String(value));
++    },
++    removeItem(key) {
++      values.delete(key);
++    }
++  };
++}
++
++export async function registerApiDevice(baseUrl, cookie, deviceKey) {
++  const response = await api(baseUrl, '/api/v6/devices/register', {
++    cookie, method: 'POST', body: { deviceKey }
++  });
++  if (response.status !== 201) throw new Error(JSON.stringify(response.data));
++  return {
++    cookie,
++    device: response.data.device,
++    token: response.data.token,
++    headers: {
++      'x-v6-device-id': response.data.device.id,
++      'x-v6-device-token': response.data.token
++    }
++  };
++}
++
++export async function pullApiDevice(baseUrl, device) {
++  return await api(baseUrl, '/api/v6/sync/pull', { cookie: device.cookie, headers: device.headers });
++}
++
++export function operationBody(device, key, kind, targetId, document, baseDocument, baseRevision) {
++  return {
++    id: `${device.device.id}:${key}`,
++    key,
++    kind,
++    targetId,
++    baseRevision,
++    document,
++    baseDocument: baseDocument ?? null,
++    deviceCreatedAt: '2000-01-01T00:00:00.000Z'
++  };
++}
++
++export async function sql(state, command) {
++  return await run([
++    'd1', 'execute', 'flamquiz-local-v6-test', '--local',
++    '--config', 'wrangler.v6.toml', '--persist-to', state,
++    '--command', command, '--yes'
++  ]);
++}
++
++export async function routeHtml(page) {
++  await page.route('**/*', async (route) => {
++    const url = new URL(route.request().url());
++    if (!['127.0.0.1', 'localhost', '::1'].includes(url.hostname)) {
++      await route.fulfill({ status: 403, body: '' });
++      return;
++    }
++    if (url.pathname.startsWith('/api/')) {
++      await route.continue();
++      return;
++    }
++    const pathname = decodeURIComponent(url.pathname);
++    let path;
++    let contentType = 'application/octet-stream';
++    if (pathname === '/' || pathname === '/FlamQuiz-vivante.html') {
++      path = join(root, 'v1', 'FlamQuiz-vivante.html');
++      contentType = 'text/html; charset=utf-8';
++    } else if (pathname === '/browser-adapters.cjs') {
++      path = join(root, 'v6', 'browser-adapters.cjs');
++      contentType = 'text/javascript; charset=utf-8';
++    } else if (pathname.startsWith('/illustrations/')) {
++      path = resolve(repository, `.${pathname}`);
++      if (!path.startsWith(`${resolve(repository, 'illustrations')}${sep}`)) {
++        await route.fulfill({ status: 403, body: 'forbidden' });
++        return;
++      }
++      contentType = 'image/webp';
++    } else if (pathname === '/favicon.ico') {
++      await route.fulfill({ status: 204, body: '' });
++      return;
++    } else {
++      await route.fulfill({ status: 404, body: 'not found' });
++      return;
++    }
++    await route.fulfill({ path, contentType });
++  });
++}
++
++export { root, repository };
+diff --git a/prototype-local/tests/v6-resilience.test.js b/prototype-local/tests/v6-resilience.test.js
+new file mode 100644
+index 0000000..76df51d
+--- /dev/null
++++ b/prototype-local/tests/v6-resilience.test.js
+@@ -0,0 +1,188 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  startV6,
++  restartV6,
++  runtime,
++  collection,
++  memoryStorage,
++  api,
++  apiLogin,
++  registerApiDevice,
++  pullApiDevice,
++  operationBody,
++  sql
++} from './v6-helper.mjs';
++
++function controlledRuntime(server, storage, controls) {
++  return runtime(server.baseUrl, {
++    storage,
++    fetchImpl: async (url, options = {}) => {
++      if (!controls.online) throw new TypeError('offline');
++      if (controls.loseNext && String(url).includes('/api/v6/sync/operations') && options.method === 'POST') {
++        controls.loseNext = false;
++        await fetch(url, options);
++        return new Response(JSON.stringify({ ok: false, code: 'temporary_unavailable', retryable: true }), {
++          status: 503,
++          headers: { 'content-type': 'application/json' }
++        });
++      }
++      return await fetch(url, options);
++    }
++  });
++}
++
++async function controlledPair(server) {
++  const controlsA = { online: true, loseNext: false };
++  const controlsB = { online: true, loseNext: false };
++  const storageA = memoryStorage();
++  const storageB = memoryStorage();
++  const a = controlledRuntime(server, storageA, controlsA);
++  const b = controlledRuntime(server, storageB, controlsB);
++  await a.login('Alice', 'alice-pin');
++  await b.login('Alice', 'alice-pin');
++  await a.registerDevice('device-a-0001');
++  await b.registerDevice('device-b-0001');
++  return {
++    a, b, controlsA, controlsB, storageA, storageB,
++    docsA: await collection(a), docsB: await collection(b)
++  };
++}
++
++test('V6 — hors-ligne, réponse perdue, double hors-ligne et reprise idempotente', { timeout: 300000 }, async () => {
++  let server = await startV6();
++  try {
++    const { a, b, controlsA, controlsB, storageA, docsA, docsB } = await controlledPair(server);
++    await docsA.all();
++    await docsB.all();
++    const historical = await docsA.doc('q-historique-001').get();
++    const pendingQuiz = { ...historical, id: 'q-v6-offline', title: 'Quiz hors ligne', best: null };
++    controlsA.online = false;
++    await assert.rejects(docsA.doc(pendingQuiz.id).set(pendingQuiz), (error) => error.code === 'temporary_unavailable');
++    assert.equal(await a.outboxSize(), 1);
++    assert.equal((await docsA.doc(pendingQuiz.id).get()).title, pendingQuiz.title);
++    assert.equal((await docsB.all()).some((document) => document.id === pendingQuiz.id), false);
++    controlsA.online = true;
++    await a.sync();
++    assert.equal(await a.outboxSize(), 0);
++    assert.deepEqual(await docsB.doc(pendingQuiz.id).get(), pendingQuiz);
++
++    const lostQuiz = { ...historical, id: 'q-v6-lost-response', title: 'Réponse perdue', best: null };
++    controlsA.loseNext = true;
++    await assert.rejects(docsA.doc(lostQuiz.id).set(lostQuiz), (error) => error.code === 'temporary_unavailable');
++    assert.equal(await a.outboxSize(), 1);
++    assert.ok((await docsB.all()).some((document) => document.id === lostQuiz.id));
++    await a.sync();
++    assert.equal(await a.outboxSize(), 0);
++    assert.equal((await docsB.all()).filter((document) => document.id === lostQuiz.id).length, 1);
++
++    const offlineA = { ...historical, id: 'q-v6-offline-a', title: 'Double hors ligne A', best: null };
++    const offlineB = { ...historical, id: 'q-v6-offline-b', title: 'Double hors ligne B', best: null };
++    controlsA.online = false;
++    controlsB.online = false;
++    await assert.rejects(docsA.doc(offlineA.id).set(offlineA), (error) => error.code === 'temporary_unavailable');
++    await assert.rejects(docsB.doc(offlineB.id).set(offlineB), (error) => error.code === 'temporary_unavailable');
++    assert.equal(await a.outboxSize(), 1);
++    assert.equal(await b.outboxSize(), 1);
++    controlsA.online = true;
++    controlsB.online = true;
++    await Promise.all([a.sync(), b.sync()]);
++    assert.equal(await a.outboxSize(), 0);
++    assert.equal(await b.outboxSize(), 0);
++    assert.ok((await docsA.all()).some((document) => document.id === offlineB.id));
++    assert.ok((await docsB.all()).some((document) => document.id === offlineA.id));
++
++    server = await restartV6(server);
++    const restarted = controlledRuntime(server, storageA, controlsA);
++    await restarted.login('Alice', 'alice-pin');
++    const restartedDocuments = await collection(restarted);
++    assert.deepEqual(await restartedDocuments.doc(pendingQuiz.id).get(), pendingQuiz);
++    assert.deepEqual(await restartedDocuments.doc(lostQuiz.id).get(), lostQuiz);
++  } finally {
++    await server.cleanup();
++  }
++});
++
++async function send(server, device, operation) {
++  return await api(server.baseUrl, '/api/v6/sync/operations', {
++    cookie: device.cookie,
++    headers: device.headers,
++    method: 'POST',
++    body: operation
++  });
++}
++
++test('V6 — révocation, expiration, falsification et isolation entre familles', { timeout: 300000 }, async () => {
++  const server = await startV6();
++  try {
++    const aliceCookie = await apiLogin(server.baseUrl, 'Alice', 'alice-pin');
++    const alice = await registerApiDevice(server.baseUrl, aliceCookie, 'device-a-0001');
++    const secondCookie = await apiLogin(server.baseUrl, 'Alice', 'alice-pin');
++    const second = await registerApiDevice(server.baseUrl, secondCookie, 'device-a-0002');
++    const charlieCookie = await apiLogin(server.baseUrl, 'Charlie', 'charlie-pin');
++    const charlie = await registerApiDevice(server.baseUrl, charlieCookie, 'device-c-0001');
++    const alicePull = await pullApiDevice(server.baseUrl, alice);
++    const historical = alicePull.data.documents.find((document) => document.id === 'q-historique-001');
++    const aliceQuiz = { ...historical, id: 'q-v6-alice-private', title: 'Quiz Alice privé', best: null };
++    const created = await send(server, alice, operationBody(alice, 'alice-private', 'quiz', aliceQuiz.id, aliceQuiz, null, 0));
++    assert.equal(created.status, 201, JSON.stringify(created.data));
++    const charliePull = await pullApiDevice(server.baseUrl, charlie);
++    assert.equal(charliePull.data.documents.some((document) => document.id === aliceQuiz.id), false);
++
++    const forged = await pullApiDevice(server.baseUrl, { ...charlie, headers: alice.headers });
++    assert.equal(forged.status, 403);
++    assert.equal(forged.data.code, 'device_forbidden');
++    const wrongToken = await pullApiDevice(server.baseUrl, {
++      ...alice,
++      headers: { 'x-v6-device-id': alice.device.id, 'x-v6-device-token': 'invalid-token' }
++    });
++    assert.equal(wrongToken.status, 403);
++
++    const charlieQuiz = { ...historical, id: 'q-v6-charlie-private', title: 'Quiz Charlie privé', best: null };
++    assert.equal((await send(server, charlie, operationBody(charlie, 'charlie-private', 'quiz', charlieQuiz.id, charlieQuiz, null, 0))).status, 201);
++    assert.equal((await pullApiDevice(server.baseUrl, alice)).data.documents.some((document) => document.id === charlieQuiz.id), false);
++
++    const forgedProfile = await send(server, alice, operationBody(
++      alice,
++      'forged-profile',
++      'profile',
++      'profile-charlie',
++      { ...charliePull.data.profile, avatar: '🐼' },
++      charliePull.data.profile,
++      charliePull.data.revisions.profile
++    ));
++    assert.equal(forgedProfile.status, 403);
++
++    const replay = operationBody(second, 'revoked-operation', 'quiz', 'q-v6-revoked', { ...historical, id: 'q-v6-revoked', best: null }, null, 0);
++    assert.equal((await send(server, second, replay)).status, 201);
++    const revoked = await api(server.baseUrl, `/api/v6/devices/${second.device.id}/revoke`, {
++      cookie: second.cookie, method: 'POST'
++    });
++    assert.equal(revoked.status, 200, JSON.stringify(revoked.data));
++    const revokedPull = await pullApiDevice(server.baseUrl, second);
++    assert.equal(revokedPull.status, 403);
++    assert.equal(revokedPull.data.code, 'device_revoked');
++    assert.equal((await send(server, second, replay)).status, 403);
++    const afterRevocation = await pullApiDevice(server.baseUrl, alice);
++    assert.equal(afterRevocation.status, 200);
++    assert.equal(afterRevocation.data.documents.filter((document) => document.id === 'q-v6-revoked').length, 1);
++
++    const token = alice.cookie.split('=')[1];
++    await sql(server.state, `UPDATE sessions SET expires_at = '2000-01-01T00:00:00.000Z' WHERE token = '${token}'`);
++    assert.equal((await pullApiDevice(server.baseUrl, alice)).status, 401);
++    alice.cookie = await apiLogin(server.baseUrl, 'Alice', 'alice-pin');
++    assert.equal((await pullApiDevice(server.baseUrl, alice)).status, 200);
++    const revokedToken = alice.cookie.split('=')[1];
++    await sql(server.state, `DELETE FROM sessions WHERE token = '${revokedToken}'`);
++    assert.equal((await pullApiDevice(server.baseUrl, alice)).status, 401);
++    alice.cookie = await apiLogin(server.baseUrl, 'Alice', 'alice-pin');
++    assert.equal((await pullApiDevice(server.baseUrl, alice)).status, 200);
++
++    const devices = await api(server.baseUrl, '/api/v6/devices', { cookie: alice.cookie });
++    assert.equal(devices.status, 200);
++    assert.ok(!JSON.stringify(devices.data).includes('token_hash'));
++    assert.ok(!JSON.stringify(devices.data).includes(alice.token));
++  } finally {
++    await server.cleanup();
++  }
++});
+diff --git a/prototype-local/tests/v6-sync.test.js b/prototype-local/tests/v6-sync.test.js
+new file mode 100644
+index 0000000..fd0778d
+--- /dev/null
++++ b/prototype-local/tests/v6-sync.test.js
+@@ -0,0 +1,109 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  startV6,
++  runtime,
++  collection,
++  memoryStorage
++} from './v6-helper.mjs';
++
++async function pair(server) {
++  const storageA = memoryStorage();
++  const storageB = memoryStorage();
++  const a = runtime(server.baseUrl, { storage: storageA });
++  const b = runtime(server.baseUrl, { storage: storageB });
++  await a.login('Alice', 'alice-pin');
++  await b.login('Alice', 'alice-pin');
++  await a.registerDevice('device-a-0001');
++  await b.registerDevice('device-b-0001');
++  return { a, b, storageA, storageB, docsA: await collection(a), docsB: await collection(b) };
++}
++
++test('V6 — deux appareils indépendants synchronisent quiz, profil et sessions', { timeout: 300000 }, async () => {
++  const server = await startV6();
++  try {
++    const { a, b, storageA, storageB, docsA, docsB } = await pair(server);
++    assert.notEqual(storageA, storageB);
++    assert.equal(await a.storageMode(), 'localstorage');
++    assert.equal(await b.storageMode(), 'localstorage');
++    await docsA.all();
++    await docsB.all();
++    const historical = await docsA.doc('q-historique-001').get();
++    const quizA = { ...historical, id: 'q-v6-a-001', title: 'Quiz appareil A', best: null };
++    const quizB = { ...historical, id: 'q-v6-b-001', title: 'Quiz appareil B', best: null };
++    await docsA.doc(quizA.id).set(quizA);
++    await docsB.doc(quizB.id).set(quizB);
++    assert.deepEqual(await docsB.doc(quizA.id).get(), quizA);
++    assert.deepEqual(await docsA.doc(quizB.id).get(), quizB);
++    assert.equal((await docsA.all()).filter((document) => document.id === quizA.id).length, 1);
++
++    await a.updateProfile({ avatar: '🦊', className: 'Seconde' });
++    const starsB = await docsB.doc('etoiles').get();
++    assert.equal(starsB.avatar, '🦊');
++    assert.equal(starsB.level, 'Seconde');
++    assert.equal((await b.session()).profile.avatar, '🦊');
++    assert.equal((await b.session()).profile.className, 'Seconde');
++
++    const generated = await a.sample.json('fixture fictive', {
++      images: ['fixture-1'], scenario: 'valid', level: '6e', idempotencyKey: 'v6-generation-a'
++    });
++    assert.equal(generated.questions.length, 8);
++    assert.ok((await docsB.all()).some((document) => document.id === generated.id));
++
++    const reloaded = runtime(server.baseUrl, { storage: storageB });
++    await reloaded.login('Alice', 'alice-pin');
++    const reloadedDocuments = await collection(reloaded);
++    assert.deepEqual(await reloadedDocuments.doc(quizA.id).get(), quizA);
++    assert.deepEqual(await reloadedDocuments.doc(quizB.id).get(), quizB);
++
++    await a.logout();
++    await assert.rejects(a.sync(), (error) => error.code === 'session_required');
++    await a.login('Alice', 'alice-pin');
++    const synced = await a.sync();
++    assert.ok(synced.documents.some((document) => document.id === quizA.id));
++  } finally {
++    await server.cleanup();
++  }
++});
++
++test('V6 — l’adaptateur fusionne résultats, étoiles et récompenses', { timeout: 300000 }, async () => {
++  const server = await startV6();
++  try {
++    const { docsA, docsB } = await pair(server);
++    await docsA.all();
++    await docsB.all();
++    const stars = await docsA.doc('etoiles').get();
++    const entry = { t: 1, s: 2, ok: 2, n: 2, u: 0, p: 'profile-alice', i: 'q-historique-001', sync: 'adapter' };
++    const next = { ...stars, total: stars.total + 2, log: [...stars.log, entry], badges: [...stars.badges, 'badge-adapter'] };
++    await docsA.doc('etoiles').set(next);
++    const synchronized = await docsB.doc('etoiles').get();
++    assert.equal(synchronized.total, stars.total + 2);
++    assert.ok(synchronized.log.some((entry) => entry.sync === 'adapter'));
++    assert.ok(synchronized.badges.includes('badge-adapter'));
++    assert.equal(synchronized.unknownFutureField, 'conserver');
++    await docsA.doc('etoiles').set(next);
++    const afterRepeat = await docsB.doc('etoiles').get();
++    assert.equal(afterRepeat.total, synchronized.total);
++    assert.equal(afterRepeat.log.length, synchronized.log.length);
++    assert.equal(afterRepeat.badges.filter((badge) => badge === 'badge-adapter').length, 1);
++  } finally {
++    await server.cleanup();
++  }
++});
++
++test('V6 — la même opération rejoue sans dupliquer un quiz', { timeout: 300000 }, async () => {
++  const server = await startV6();
++  try {
++    const { a, docsA, docsB } = await pair(server);
++    await docsA.all();
++    await docsB.all();
++    const historical = await docsA.doc('q-historique-001').get();
++    const quiz = { ...historical, id: 'q-v6-idempotent', title: 'Quiz idempotent', best: null };
++    await docsA.doc(quiz.id).set(quiz);
++    await docsA.doc(quiz.id).set(quiz);
++    assert.equal((await docsB.all()).filter((document) => document.id === quiz.id).length, 1);
++    assert.equal(await a.outboxSize(), 0);
++  } finally {
++    await server.cleanup();
++  }
++});
+diff --git a/prototype-local/v6/auth.js b/prototype-local/v6/auth.js
+new file mode 100644
+index 0000000..7485505
+--- /dev/null
++++ b/prototype-local/v6/auth.js
+@@ -0,0 +1,158 @@
++import { PrototypeError } from '../src/errors.js';
++import { first, newId, run, timestamp } from '../src/d1.js';
++import { createUserAdapter, tokenFromRequest } from '../src/adapters.js';
++import { createAdultAuthService } from '../v5/adult-auth.js';
++
++const PARENT_COOKIE = 'flamquiz_parent_session';
++const encoder = new TextEncoder();
++
++function cookieToken(request, name) {
++  const cookie = request.headers.get('cookie') ?? '';
++  for (const part of cookie.split(';')) {
++    const [key, ...value] = part.trim().split('=');
++    if (key === name) return value.join('=');
++  }
++  return null;
++}
++
++async function hash(value) {
++  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(value));
++  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
++}
++
++function equal(left, right) {
++  if (typeof left !== 'string' || typeof right !== 'string' || left.length !== right.length) return false;
++  let difference = 0;
++  for (let index = 0; index < left.length; index += 1) difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
++  return difference === 0;
++}
++
++function validateDeviceKey(value) {
++  if (typeof value !== 'string' || !/^[\x21-\x7E]{8,120}$/.test(value)) {
++    throw new PrototypeError('invalid_device_key', 422);
++  }
++  return value;
++}
++
++async function assertNoAdultSession(request, env) {
++  const token = cookieToken(request, PARENT_COOKIE);
++  if (!token) return;
++  try {
++    await createAdultAuthService(env.DB, env).principal(token);
++  } catch (error) {
++    if (error instanceof PrototypeError && error.code === 'adult_required') return;
++    throw error;
++  }
++  throw new PrototypeError('adult_session_active', 403);
++}
++
++async function childPrincipal(db, request) {
++  try {
++    return await createUserAdapter(db, tokenFromRequest(request)).principal();
++  } catch (error) {
++    if (error instanceof PrototypeError && error.code === 'unauthorized') {
++      throw new PrototypeError('session_required', 401);
++    }
++    throw error;
++  }
++}
++
++async function membership(db, profileId) {
++  const row = await first(db, 'SELECT * FROM v5_family_members WHERE profile_id = ?', [profileId]);
++  if (!row) throw new PrototypeError('family_required', 403);
++  return row;
++}
++
++function publicDevice(row) {
++  return {
++    id: row.id,
++    key: row.device_key,
++    profileId: row.profile_id,
++    familyId: row.family_id,
++    status: row.status,
++    createdAt: row.created_at,
++    revokedAt: row.revoked_at || null,
++    lastSeenAt: row.last_seen_at || null
++  };
++}
++
++export async function registerDevice(db, env, request, deviceKey) {
++  await assertNoAdultSession(request, env);
++  const principal = await childPrincipal(db, request);
++  const family = await membership(db, principal.profileId);
++  const key = validateDeviceKey(deviceKey);
++  const existing = await first(
++    db,
++    'SELECT * FROM v6_devices WHERE profile_id = ? AND device_key = ?',
++    [principal.profileId, key]
++  );
++  if (existing?.status === 'revoked') throw new PrototypeError('device_revoked', 403);
++  const id = existing?.id || newId('device-');
++  const bytes = crypto.getRandomValues(new Uint8Array(32));
++  const token = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
++  const tokenHash = await hash(token);
++  const now = timestamp();
++  if (existing) {
++    await run(
++      db,
++      'UPDATE v6_devices SET token_hash = ?, last_seen_at = ? WHERE id = ?',
++      [tokenHash, now, id]
++    );
++  } else {
++    try {
++      await db.prepare(
++        `INSERT INTO v6_devices
++         (id, profile_id, family_id, device_key, token_hash, status, created_at, last_seen_at)
++         VALUES (?, ?, ?, ?, ?, 'active', ?, ?)`
++      ).bind(id, principal.profileId, family.family_id, key, tokenHash, now, now).run();
++    } catch (error) {
++      if (String(error?.message ?? '').includes('UNIQUE constraint failed')) {
++        throw new PrototypeError('device_already_registered', 409);
++      }
++      throw error;
++    }
++  }
++  return {
++    device: publicDevice(await first(db, 'SELECT * FROM v6_devices WHERE id = ?', [id])),
++    token,
++    rotated: Boolean(existing)
++  };
++}
++
++export async function authenticateDevice(db, env, request) {
++  await assertNoAdultSession(request, env);
++  const principal = await childPrincipal(db, request);
++  const deviceId = request.headers.get('x-v6-device-id');
++  const token = request.headers.get('x-v6-device-token');
++  if (!deviceId || !token) throw new PrototypeError('device_required', 401);
++  const device = await first(db, 'SELECT * FROM v6_devices WHERE id = ?', [deviceId]);
++  if (!device || device.profile_id !== principal.profileId) throw new PrototypeError('device_forbidden', 403);
++  if (device.status === 'revoked') throw new PrototypeError('device_revoked', 403);
++  const family = await membership(db, principal.profileId);
++  if (device.family_id !== family.family_id) throw new PrototypeError('family_forbidden', 403);
++  if (!equal(device.token_hash, await hash(token))) throw new PrototypeError('device_forbidden', 403);
++  await run(db, 'UPDATE v6_devices SET last_seen_at = ? WHERE id = ?', [timestamp(), deviceId]);
++  return { profileId: principal.profileId, familyId: family.family_id, deviceId };
++}
++
++export async function revokeDevice(db, env, request, deviceId) {
++  await assertNoAdultSession(request, env);
++  const principal = await childPrincipal(db, request);
++  const device = await first(db, 'SELECT * FROM v6_devices WHERE id = ?', [deviceId]);
++  if (!device || device.profile_id !== principal.profileId) throw new PrototypeError('not_found', 404);
++  if (device.status === 'revoked') return { ok: true, device: publicDevice(device), alreadyRevoked: true };
++  await run(
++    db,
++    "UPDATE v6_devices SET status = 'revoked', revoked_at = ? WHERE id = ?",
++    [timestamp(), deviceId]
++  );
++  return { ok: true, device: publicDevice(await first(db, 'SELECT * FROM v6_devices WHERE id = ?', [deviceId])) };
++}
++
++export async function listDevices(db, env, request) {
++  await assertNoAdultSession(request, env);
++  const principal = await childPrincipal(db, request);
++  const rows = await db.prepare('SELECT * FROM v6_devices WHERE profile_id = ? ORDER BY created_at, id')
++    .bind(principal.profileId).all();
++  return (rows.results ?? []).map(publicDevice);
++}
+diff --git a/prototype-local/v6/auth.sql b/prototype-local/v6/auth.sql
+new file mode 100644
+index 0000000..63813f7
+--- /dev/null
++++ b/prototype-local/v6/auth.sql
+@@ -0,0 +1,34 @@
++INSERT OR IGNORE INTO profiles (id, login, pin_hash, display_name, is_admin, created_at) VALUES
++  ('profile-alice', 'alice', 'a7333a56d4efd15930b44bdd37a17979484591e76d69ad12beb1aad6d2e12976', 'Alice fictive', 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-bob', 'bob', '3c663daa9410aa91507c832822e74fda953582d0694c0da6eaf3279de1c3c41e', 'Bob fictif', 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-charlie', 'charlie', 'a0aeaece42368f416450a89cf46d8df938d44310c418806c6780cc34ced31c94', 'Charlie fictif', 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-admin', 'admin', 'f1cb0d25c2ec23a165ff8e319dd2fdeaf07509535db0499c3943d661a5a74375', 'Admin fictif', 1, '2024-01-01T00:00:00.000Z');
++
++INSERT OR IGNORE INTO quotas (profile_id, period, quota_limit, used, reserved, updated_at) VALUES
++  ('profile-alice', 'prototype', 3, 0, 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-bob', 'prototype', 3, 0, 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-charlie', 'prototype', 3, 0, 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-admin', 'prototype', 3, 0, 0, '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v4_profiles (profile_id, pseudonym, avatar, class_name, legacy_profile_id, created_at, updated_at) VALUES
++  ('profile-alice', 'Alice', '🦊', '6e', 'profile-alice', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('profile-bob', 'Bob', '🐼', 'Seconde', NULL, '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('profile-charlie', 'Charlie', '🐨', '6e', NULL, '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('profile-admin', 'Admin', '🛡️', 'admin', NULL, '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v4_profile_security (profile_id, algorithm, iterations, salt, password_hash, created_at, updated_at) VALUES ('profile-alice', 'pbkdf2-sha256', 100000, '381a6ea49a0bcf6a0be2f4209d22a58c', 'de5137ea34224712a2b43c7aed4c40ee47a5026e3510a8227d4e9b8e96df1339', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v4_profile_security (profile_id, algorithm, iterations, salt, password_hash, created_at, updated_at) VALUES ('profile-bob', 'pbkdf2-sha256', 100000, '1cd1697f8d40eadcea9725e67878eefe', 'db09949c66db4e9a3ffeb74a3f91e5162a98ebe9dc1e044b7f84137ee5923e8b', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v4_profile_security (profile_id, algorithm, iterations, salt, password_hash, created_at, updated_at) VALUES ('profile-charlie', 'pbkdf2-sha256', 100000, 'f2364fa358c6e7b9025f58235d38bb6f', 'd066f3fb8c70ea0d3a76f6ea25945c42ffd4c95bebfc4580b045b80cfccbcf48', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v4_profile_security (profile_id, algorithm, iterations, salt, password_hash, created_at, updated_at) VALUES ('profile-admin', 'pbkdf2-sha256', 100000, 'ff768a5fdf57c100057e7ab34f9c93bc', '2e9cf36a2c2aa607d4f5f4cec7fd52a44cb7318a22b49a554a3d61a38928b5d8', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++
++INSERT OR IGNORE INTO v5_adults (id, login, display_name, email, created_at, updated_at) VALUES
++  ('adult-parent', 'parent', 'Parent fictif', NULL, '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('adult-other', 'other', 'Autre parent fictif', NULL, '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v5_adult_security (adult_id, algorithm, iterations, salt, password_hash, created_at, updated_at) VALUES
++  ('adult-parent', 'pbkdf2-sha256', 100000, '00112233445566778899aabbccddeeff', '007ff6a84cfa561a137316a8081b5059943a004c4962e7fddd23a7eee0cbc000', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('adult-other', 'pbkdf2-sha256', 100000, 'ffeeddccbbaa99887766554433221100', '9ee66559428cb640bc1c495040e857de83a621d024469554ab958226e4420b58', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v5_families (id, name, owner_adult_id, created_at, updated_at) VALUES
++  ('family-main', 'Famille fictive', 'adult-parent', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('family-other', 'Autre famille fictive', 'adult-other', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v5_family_members (family_id, profile_id, created_at) VALUES
++  ('family-main', 'profile-alice', '2024-01-01T00:00:00.000Z'),
++  ('family-main', 'profile-bob', '2024-01-01T00:00:00.000Z'),
++  ('family-other', 'profile-charlie', '2024-01-01T00:00:00.000Z');
+diff --git a/prototype-local/v6/browser-adapters.cjs b/prototype-local/v6/browser-adapters.cjs
+new file mode 100644
+index 0000000..368d099
+--- /dev/null
++++ b/prototype-local/v6/browser-adapters.cjs
+@@ -0,0 +1,1290 @@
++(function (root, factory) {
++  const api = factory();
++  if (typeof module === 'object' && module.exports) module.exports = api;
++  else root.FlamQuizLocal = api;
++})(typeof window !== 'undefined' ? window : globalThis, function () {
++  const MARKER = '__flamquizLocalServerQuiz';
++  const DB_NAME = 'flamquiz-local-v3';
++  const DB_VERSION = 1;
++  const OUTBOX_STORE = 'outbox';
++  const DOCUMENTS_STORE = 'documents';
++  const EXPORT_FORMAT = 'flamquiz-local-v3-browser';
++  const EXPORT_VERSION = 1;
++
++  class LocalError extends Error {
++    constructor(code, status = 400, retryable = false) {
++      super(code);
++      this.name = 'LocalError';
++      this.code = code;
++      this.status = status;
++      this.retryable = retryable;
++    }
++  }
++
++  function key(prefix) {
++    const value = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
++    return `${prefix}${value}`;
++  }
++
++  function loopback(baseUrl) {
++    if (!baseUrl) return;
++    const hostname = new URL(baseUrl).hostname;
++    if (!['127.0.0.1', 'localhost', '::1'].includes(hostname)) {
++      throw new LocalError('local_only', 403);
++    }
++  }
++
++  function clone(value) {
++    return JSON.parse(JSON.stringify(value));
++  }
++
++  function storageError(error, code = 'storage_unavailable') {
++    if (error instanceof LocalError) return error;
++    if (error?.name === 'QuotaExceededError' || error?.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
++      return new LocalError('storage_quota_exceeded', 507, true);
++    }
++    return new LocalError(code, 503, true);
++  }
++
++  function requestResult(request) {
++    return new Promise((resolve, reject) => {
++      request.onsuccess = () => resolve(request.result);
++      request.onerror = () => reject(request.error);
++    });
++  }
++
++  function transactionDone(transaction) {
++    return new Promise((resolve, reject) => {
++      transaction.oncomplete = () => resolve();
++      transaction.onerror = () => reject(transaction.error);
++      transaction.onabort = () => reject(transaction.error || new Error('transaction_aborted'));
++    });
++  }
++
++  function operationId(profileId, operationKey) {
++    return `${profileId}::${operationKey}`;
++  }
++
++  function documentId(profileId, id) {
++    return `${profileId}::${id}`;
++  }
++
++  function validOperation(value) {
++    return value && typeof value.key === 'string' && value.key.length > 0 &&
++      value.document && typeof value.document === 'object' && typeof value.document.id === 'string';
++  }
++
++  function validDocument(value) {
++    return value && typeof value.id === 'string' && value.id.length > 0;
++  }
++
++  function memoryStorage() {
++    const values = new Map();
++    return {
++      getItem(key) {
++        return values.has(key) ? values.get(key) : null;
++      },
++      setItem(key, value) {
++        values.set(key, String(value));
++      },
++      removeItem(key) {
++        values.delete(key);
++      }
++    };
++  }
++
++  function parseArray(raw, code) {
++    if (raw === null || raw === undefined) return [];
++    try {
++      const value = JSON.parse(raw);
++      if (!Array.isArray(value)) throw new Error('invalid');
++      return value;
++    } catch {
++      throw new LocalError(code, 500);
++    }
++  }
++
++  function createPersistentStore({ indexedDB, legacyStorage } = {}) {
++    const idb = indexedDB || null;
++    const legacy = legacyStorage || null;
++    const memory = memoryStorage();
++    const mode = idb ? 'indexeddb' : legacy ? 'localstorage' : 'memory';
++    let databasePromise = null;
++
++    function openDatabase() {
++      if (!idb) return Promise.reject(new LocalError('indexeddb_unavailable', 503, true));
++      if (databasePromise) return databasePromise;
++      databasePromise = new Promise((resolve, reject) => {
++        let request;
++        try {
++          request = idb.open(DB_NAME, DB_VERSION);
++        } catch (error) {
++          reject(storageError(error));
++          return;
++        }
++        request.onupgradeneeded = () => {
++          const database = request.result;
++          if (!database.objectStoreNames.contains(OUTBOX_STORE)) {
++            const outbox = database.createObjectStore(OUTBOX_STORE, { keyPath: 'id' });
++            outbox.createIndex('profileId', 'profileId', { unique: false });
++          }
++          if (!database.objectStoreNames.contains(DOCUMENTS_STORE)) {
++            const documents = database.createObjectStore(DOCUMENTS_STORE, { keyPath: 'id' });
++            documents.createIndex('profileId', 'profileId', { unique: false });
++          }
++        };
++        request.onsuccess = () => {
++          const database = request.result;
++          database.onversionchange = () => database.close();
++          resolve(database);
++        };
++        request.onerror = () => reject(storageError(request.error));
++        request.onblocked = () => reject(new LocalError('storage_blocked', 503, true));
++      }).catch((error) => {
++        databasePromise = null;
++        throw storageError(error);
++      });
++      return databasePromise;
++    }
++
++    async function idbRead(storeName, profileId) {
++      const database = await openDatabase();
++      try {
++        const transaction = database.transaction(storeName, 'readonly');
++        const records = await requestResult(transaction.objectStore(storeName).getAll());
++        return records.filter((record) => record.profileId === profileId);
++      } catch (error) {
++        throw storageError(error);
++      }
++    }
++
++    async function idbPut(storeName, record) {
++      const database = await openDatabase();
++      try {
++        const transaction = database.transaction(storeName, 'readwrite');
++        const done = transactionDone(transaction);
++        transaction.objectStore(storeName).put(record);
++        await done;
++      } catch (error) {
++        throw storageError(error);
++      }
++    }
++
++    async function idbDelete(storeName, id) {
++      const database = await openDatabase();
++      try {
++        const transaction = database.transaction(storeName, 'readwrite');
++        const done = transactionDone(transaction);
++        transaction.objectStore(storeName).delete(id);
++        await done;
++      } catch (error) {
++        throw storageError(error);
++      }
++    }
++
++    async function idbRestore(profileId, outbox, documents) {
++      const database = await openDatabase();
++      try {
++        const transaction = database.transaction([OUTBOX_STORE, DOCUMENTS_STORE], 'readwrite');
++        const done = transactionDone(transaction);
++        for (const storeName of [OUTBOX_STORE, DOCUMENTS_STORE]) {
++          const store = transaction.objectStore(storeName);
++          const keys = await requestResult(store.getAllKeys());
++          for (const id of keys) {
++            if (String(id).startsWith(`${profileId}::`)) store.delete(id);
++          }
++        }
++        for (const operation of outbox) {
++          transaction.objectStore(OUTBOX_STORE).put({
++            id: operationId(profileId, operation.key),
++            profileId,
++            key: operation.key,
++            document: clone(operation.document),
++            previousDocument: operation.previousDocument ? clone(operation.previousDocument) : null,
++            createdAt: operation.createdAt || new Date().toISOString()
++          });
++        }
++        for (const document of documents) {
++          transaction.objectStore(DOCUMENTS_STORE).put({
++            id: documentId(profileId, document.id),
++            profileId,
++            document: clone(document),
++            updatedAt: new Date().toISOString()
++          });
++        }
++        await done;
++      } catch (error) {
++        throw storageError(error);
++      }
++    }
++
++    function legacyKey(profileId) {
++      return `flamquiz.v2.outbox.${profileId}`;
++    }
++
++    function documentsKey(profileId) {
++      return `flamquiz.v3.documents.${profileId}`;
++    }
++
++    function legacyRead(keyName, code) {
++      try {
++        const target = legacy || memory;
++        return target.getItem(keyName);
++      } catch {
++        throw new LocalError(code, 500);
++      }
++    }
++
++    function legacyWrite(keyName, value, code = 'outbox_unavailable') {
++      try {
++        const target = legacy || memory;
++        target.setItem(keyName, JSON.stringify(value));
++      } catch (error) {
++        throw storageError(error, code);
++      }
++    }
++
++    async function readOutbox(profileId) {
++      if (mode === 'indexeddb') {
++        const records = await idbRead(OUTBOX_STORE, profileId);
++        if (records.some((record) => !validOperation(record))) throw new LocalError('outbox_corrupt', 500);
++        return records.map((record) => ({
++          key: record.key,
++          document: clone(record.document),
++          previousDocument: record.previousDocument ? clone(record.previousDocument) : null,
++          createdAt: record.createdAt
++        })).sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')) || a.key.localeCompare(b.key));
++      }
++      const values = parseArray(legacyRead(legacyKey(profileId), 'outbox_corrupt'), 'outbox_corrupt');
++      if (values.some((value) => !validOperation(value))) throw new LocalError('outbox_corrupt', 500);
++      return values.map((value) => ({ ...value, document: clone(value.document) }));
++    }
++
++    async function writeOperation(profileId, operation) {
++      if (!validOperation(operation)) throw new LocalError('invalid_document');
++      if (mode === 'indexeddb') {
++        await idbPut(OUTBOX_STORE, {
++          id: operationId(profileId, operation.key),
++          profileId,
++          key: operation.key,
++          document: clone(operation.document),
++          previousDocument: operation.previousDocument ? clone(operation.previousDocument) : null,
++          createdAt: operation.createdAt || new Date().toISOString()
++        });
++        return;
++      }
++      const values = await readOutbox(profileId);
++      const index = values.findIndex((value) => value.key === operation.key);
++      const normalized = { ...operation, document: clone(operation.document) };
++      if (index < 0) values.push(normalized);
++      else values[index] = normalized;
++      legacyWrite(legacyKey(profileId), values);
++    }
++
++    async function removeOperation(profileId, operationKey) {
++      if (mode === 'indexeddb') {
++        await idbDelete(OUTBOX_STORE, operationId(profileId, operationKey));
++        return;
++      }
++      const values = (await readOutbox(profileId)).filter((value) => value.key !== operationKey);
++      legacyWrite(legacyKey(profileId), values);
++    }
++
++    async function putDocument(profileId, document) {
++      if (!validDocument(document)) throw new LocalError('invalid_document');
++      if (mode === 'indexeddb') {
++        await idbPut(DOCUMENTS_STORE, {
++          id: documentId(profileId, document.id),
++          profileId,
++          document: clone(document),
++          updatedAt: new Date().toISOString()
++        });
++        return;
++      }
++      const values = await listDocuments(profileId);
++      const index = values.findIndex((value) => value.id === document.id);
++      if (index < 0) values.push(clone(document));
++      else values[index] = clone(document);
++      legacyWrite(documentsKey(profileId), values, 'storage_unavailable');
++    }
++
++    async function readDocument(profileId, id) {
++      if (mode === 'indexeddb') {
++        const database = await openDatabase();
++        try {
++          const transaction = database.transaction(DOCUMENTS_STORE, 'readonly');
++          const record = await requestResult(transaction.objectStore(DOCUMENTS_STORE).get(documentId(profileId, id)));
++          return record ? clone(record.document) : null;
++        } catch (error) {
++          throw storageError(error);
++        }
++      }
++      return (await listDocuments(profileId)).find((value) => value.id === id) || null;
++    }
++
++    async function removeDocument(profileId, id) {
++      if (mode === 'indexeddb') {
++        await idbDelete(DOCUMENTS_STORE, documentId(profileId, id));
++        return;
++      }
++      const values = (await listDocuments(profileId)).filter((value) => value.id !== id);
++      legacyWrite(documentsKey(profileId), values, 'storage_unavailable');
++    }
++
++    async function listDocuments(profileId) {
++      if (mode === 'indexeddb') {
++        const records = await idbRead(DOCUMENTS_STORE, profileId);
++        if (records.some((record) => !validDocument(record.document))) throw new LocalError('storage_corrupt', 500);
++        return records.map((record) => clone(record.document)).sort((a, b) => a.id.localeCompare(b.id));
++      }
++      const values = parseArray(legacyRead(documentsKey(profileId), 'storage_corrupt'), 'storage_corrupt');
++      if (values.some((value) => !validDocument(value))) throw new LocalError('storage_corrupt', 500);
++      return values.map((value) => clone(value));
++    }
++
++    async function exportProfile(profileId) {
++      const [outbox, documents] = await Promise.all([readOutbox(profileId), listDocuments(profileId)]);
++      return {
++        format: EXPORT_FORMAT,
++        version: EXPORT_VERSION,
++        profileId,
++        outbox: clone(outbox),
++        documents: clone(documents)
++      };
++    }
++
++    async function restoreProfile(profileId, data) {
++      if (!data || data.format !== EXPORT_FORMAT || data.version !== EXPORT_VERSION || data.profileId !== profileId) {
++        throw new LocalError('invalid_restore', 422);
++      }
++      if (!Array.isArray(data.outbox) || !Array.isArray(data.documents) ||
++        data.outbox.some((value) => !validOperation(value)) || data.documents.some((value) => !validDocument(value))) {
++        throw new LocalError('invalid_restore', 422);
++      }
++      if (new Set(data.outbox.map((value) => value.key)).size !== data.outbox.length ||
++        new Set(data.documents.map((value) => value.id)).size !== data.documents.length) {
++        throw new LocalError('invalid_restore', 422);
++      }
++      if (mode === 'indexeddb') {
++        await idbRestore(profileId, data.outbox, data.documents);
++        return;
++      }
++      legacyWrite(legacyKey(profileId), data.outbox);
++      legacyWrite(documentsKey(profileId), data.documents, 'storage_unavailable');
++    }
++
++    return {
++      mode,
++      persistent: mode !== 'memory',
++      readOutbox,
++      writeOperation,
++      removeOperation,
++      putDocument,
++      readDocument,
++      removeDocument,
++      listDocuments,
++      exportProfile,
++      restoreProfile,
++      legacyKey
++    };
++  }
++
++  function createBaseRuntime({ baseUrl = '', fetchImpl, scenario = 'valid', storage, indexedDB } = {}) {
++    loopback(baseUrl);
++    const fetcher = fetchImpl || globalThis.fetch.bind(globalThis);
++    const browser = typeof window !== 'undefined' && typeof document !== 'undefined';
++    const legacyStorage = storage || (typeof globalThis.localStorage !== 'undefined' ? globalThis.localStorage : null);
++    const idb = indexedDB === undefined ? (typeof globalThis.indexedDB !== 'undefined' ? globalThis.indexedDB : null) : indexedDB;
++    const store = createPersistentStore({ indexedDB: idb, legacyStorage });
++    let cookie = '';
++    let principal = null;
++    let flushing = null;
++    let sessionPromise = null;
++    const prepared = new Map();
++    const collections = new Set();
++
++    function outboxKey(profileId) {
++      return `flamquiz.v2.outbox.${profileId}`;
++    }
++
++    async function prepareProfile(profileId) {
++      if (!prepared.has(profileId)) {
++        const promise = (async () => {
++          if (store.mode !== 'indexeddb' || !legacyStorage) return;
++          let raw;
++          try {
++            raw = legacyStorage.getItem(outboxKey(profileId));
++          } catch {
++            throw new LocalError('outbox_unavailable', 500);
++          }
++          if (raw === null || raw === undefined) return;
++          const legacyOperations = parseArray(raw, 'outbox_corrupt');
++          if (legacyOperations.some((value) => !validOperation(value))) throw new LocalError('outbox_corrupt', 500);
++          const current = await store.readOutbox(profileId);
++          const currentByKey = new Map(current.map((value) => [value.key, value]));
++          for (const operation of legacyOperations) {
++            const existing = currentByKey.get(operation.key);
++            if (existing && JSON.stringify(existing.document) !== JSON.stringify(operation.document)) {
++              throw new LocalError('idempotency_conflict', 409);
++            }
++            if (!existing) {
++              await store.writeOperation(profileId, operation);
++              currentByKey.set(operation.key, operation);
++            }
++          }
++          for (const operation of legacyOperations) {
++            const saved = currentByKey.get(operation.key);
++            if (!saved || JSON.stringify(saved.document) !== JSON.stringify(operation.document)) {
++              throw new LocalError('outbox_unavailable', 503, true);
++            }
++          }
++          try {
++            legacyStorage.removeItem?.(outboxKey(profileId));
++          } catch {
++            throw new LocalError('outbox_unavailable', 500);
++          }
++        })().catch((error) => {
++          prepared.delete(profileId);
++          throw error;
++        });
++        prepared.set(profileId, promise);
++      }
++      return await prepared.get(profileId);
++    }
++
++    async function request(path, { method = 'GET', body, idempotencyKey, signal } = {}) {
++      const headers = {};
++      if (body !== undefined) headers['content-type'] = 'application/json';
++      if (idempotencyKey) headers['idempotency-key'] = idempotencyKey;
++      if (cookie && !browser) headers.cookie = cookie;
++      let response;
++      try {
++        response = await fetcher(`${baseUrl}${path}`, {
++          method,
++          headers,
++          body: body === undefined ? undefined : JSON.stringify(body),
++          signal,
++          credentials: 'same-origin'
++        });
++      } catch (error) {
++        if (signal?.aborted || error?.name === 'AbortError') {
++          throw new LocalError('cancelled', 409);
++        }
++        throw new LocalError('temporary_unavailable', 503, true);
++      }
++      const setCookie = response.headers.get('set-cookie');
++      if (setCookie) cookie = setCookie.split(';')[0];
++      let data;
++      try {
++        data = await response.json();
++      } catch {
++        throw new LocalError('invalid_json', 502, true);
++      }
++      if (!response.ok || data.ok === false) {
++        throw new LocalError(data.code || 'request_failed', response.status, Boolean(data.retryable));
++      }
++      return data;
++    }
++
++    function definitiveOperationError(error) {
++      return ['forbidden', 'not_found', 'duplicate_quiz', 'invalid_document', 'sync_conflict', 'idempotency_conflict'].includes(error.code);
++    }
++
++    async function flushBackground() {
++      try {
++        await flushOutbox();
++      } catch (error) {
++        if (!error.retryable && !definitiveOperationError(error)) throw error;
++      }
++    }
++
++    async function flushOutbox() {
++      if (!principal) return;
++      const profileId = principal.profile.id;
++      await prepareProfile(profileId);
++      if (flushing) return await flushing;
++      flushing = (async () => {
++        while (true) {
++          const queue = await store.readOutbox(profileId);
++          if (queue.length === 0) return;
++          const operation = queue[0];
++          try {
++            await request('/api/documents', {
++              method: 'POST',
++              body: { document: operation.document, baseDocument: operation.previousDocument || null },
++              idempotencyKey: operation.key
++            });
++          } catch (error) {
++            if (definitiveOperationError(error)) {
++              await store.removeOperation(profileId, operation.key);
++              const remaining = await store.readOutbox(profileId);
++              if (!remaining.some((entry) => entry.document.id === operation.document.id)) {
++                if (operation.previousDocument) await store.putDocument(profileId, operation.previousDocument);
++                else await store.removeDocument(profileId, operation.document.id);
++              }
++            }
++            throw error;
++          }
++          await store.removeOperation(profileId, operation.key);
++          await store.putDocument(profileId, operation.document);
++        }
++      })().finally(() => {
++        flushing = null;
++      });
++      return await flushing;
++    }
++
++    async function session() {
++      if (principal) return principal;
++      if (!sessionPromise) {
++        sessionPromise = (async () => {
++          const data = await request('/api/v4/session');
++          const nextPrincipal = { profile: data.profile, legacyProfileId: data.legacyProfileId || null };
++          principal = nextPrincipal;
++          try {
++            await prepareProfile(nextPrincipal.profile.id);
++            await flushBackground();
++          } catch (error) {
++            if (principal === nextPrincipal) principal = null;
++            throw error;
++          }
++          return nextPrincipal;
++        })().finally(() => {
++          sessionPromise = null;
++        });
++      }
++      return await sessionPromise;
++    }
++
++    async function login(pseudonym, secret) {
++      await request('/api/v4/login', { method: 'POST', body: { pseudonym, secret } });
++      principal = null;
++      sessionPromise = null;
++      return await session();
++    }
++
++    async function createProfile({ pseudonym, secret, avatar, className } = {}) {
++      const body = { pseudonym, avatar, className };
++      if (secret !== undefined) body.secret = secret;
++      const data = await request('/api/v4/profiles', { method: 'POST', body });
++      return data;
++    }
++
++    async function switchProfile(pseudonym, secret) {
++      const data = await request('/api/v4/switch', { method: 'POST', body: { pseudonym, secret } });
++      principal = null;
++      sessionPromise = null;
++      await session();
++      return data;
++    }
++
++    async function logout() {
++      const data = await request('/api/v4/logout', { method: 'POST' });
++      principal = null;
++      sessionPromise = null;
++      cookie = '';
++      return data;
++    }
++
++    async function changeSecret(currentSecret, newSecret) {
++      const data = await request('/api/v4/secret/change', {
++        method: 'POST',
++        body: { currentSecret, newSecret }
++      });
++      principal = null;
++      sessionPromise = null;
++      cookie = '';
++      return data;
++    }
++
++    async function updateProfile({ avatar, className, class: legacyClass } = {}) {
++      const data = await request('/api/v4/profiles/me', {
++        method: 'PATCH',
++        body: { avatar, className: className ?? legacyClass }
++      });
++      if (principal && data.profile) principal.profile = data.profile;
++      return data;
++    }
++
++    async function exportProfile() {
++      return await request('/api/v4/export');
++    }
++
++    async function restoreProfile(envelope) {
++      return await request('/api/v4/restore', { method: 'POST', body: { data: envelope } });
++    }
++
++    const user = {
++      async id() {
++        return (await session()).profile.id;
++      },
++      async principal() {
++        return await session();
++      }
++    };
++
++    function checkPath(path, profileId) {
++      if (path !== `data/users/${profileId}`) {
++        throw new LocalError('forbidden', 403);
++      }
++    }
++
++    async function pendingDocuments(profileId, documents) {
++      const byId = new Map(documents.map((document) => [document.id, clone(document)]));
++      const pending = await store.readOutbox(profileId);
++      for (const operation of pending) byId.set(operation.document.id, clone(operation.document));
++      return [...byId.values()];
++    }
++
++    function collection(path) {
++      const listeners = new Set();
++      let notificationVersion = 0;
++
++      async function check() {
++        const current = await session();
++        checkPath(path, current.profile.id);
++      }
++
++      async function documents() {
++        await check();
++        const profileId = principal.profile.id;
++        await flushBackground();
++        try {
++          const data = await request('/api/documents');
++          const remote = data.documents.map((document) => clone(document));
++          const merged = await pendingDocuments(profileId, remote);
++          for (const document of merged) await store.putDocument(profileId, document);
++          return { ...data, documents: merged, metadata: { fromCache: false } };
++        } catch (error) {
++          if (!error.retryable) throw error;
++          const cached = await store.listDocuments(profileId);
++          const merged = await pendingDocuments(profileId, cached);
++          if (merged.length === 0) throw error;
++          return { ok: true, documents: merged, metadata: { fromCache: true } };
++        }
++      }
++
++      function snapshot(data) {
++        const documents = data.documents.map((document) => clone(document));
++        const profile = principal?.profile;
++        if (profile) {
++          const defaults = {
++            id: 'etoiles',
++            total: 0,
++            log: [],
++            badges: [],
++            name: profile.pseudonym || profile.displayName,
++            avatar: profile.avatar || '🙂',
++            level: profile.className || '6e'
++          };
++          const index = documents.findIndex((document) => document.id === 'etoiles');
++          if (index < 0) documents.push(defaults);
++          else documents[index] = { ...defaults, ...documents[index] };
++        }
++        return {
++          docs: documents.map((document) => ({
++            id: document.id,
++            data: () => ({ ...document })
++          })),
++          metadata: data.metadata || { fromCache: false }
++        };
++      }
++
++      async function notify() {
++        const version = ++notificationVersion;
++        let data;
++        try {
++          data = await documents();
++        } catch (error) {
++          if (version !== notificationVersion) return;
++          throw error;
++        }
++        if (version !== notificationVersion) return;
++        const value = snapshot(data);
++        for (const listener of listeners) {
++          try {
++            listener(value);
++          } catch {}
++        }
++      }
++
++      const collectionApi = {
++        refresh: notify,
++        async all() {
++          return (await documents()).documents;
++        },
++        doc(id) {
++          return {
++            async set(document) {
++              await check();
++              if (!document || typeof document !== 'object' || typeof document.id !== 'string') {
++                throw new LocalError('invalid_document');
++              }
++              const profileId = principal.profile.id;
++              const previousDocument = await store.readDocument(profileId, document.id);
++              const operation = {
++                key: key('doc-'),
++                document: clone(document),
++                previousDocument,
++                createdAt: new Date().toISOString()
++              };
++              await store.writeOperation(profileId, operation);
++              await store.putDocument(profileId, document);
++              await flushOutbox();
++              await notify().catch((error) => {
++                if (!error.retryable) throw error;
++              });
++              return { ok: true, document };
++            },
++            async get() {
++              await check();
++              const profileId = principal.profile.id;
++              await flushBackground();
++              const pendingBefore = await store.readOutbox(profileId);
++              const pendingBeforeDocument = pendingBefore.find((operation) => operation.document.id === id);
++              if (pendingBeforeDocument) return clone(pendingBeforeDocument.document);
++              try {
++                const data = await request(`/api/documents/${encodeURIComponent(id)}`);
++                const document = data.document;
++                await store.putDocument(profileId, document);
++                const pending = await store.readOutbox(profileId);
++                const pendingDocument = pending.find((operation) => operation.document.id === id);
++                return pendingDocument ? clone(pendingDocument.document) : clone(document);
++              } catch (error) {
++                if (!error.retryable) throw error;
++                const pending = await store.readOutbox(profileId);
++                const pendingDocument = pending.find((operation) => operation.document.id === id);
++                const cached = pendingDocument ? pendingDocument.document : await store.readDocument(profileId, id);
++                if (!cached) throw error;
++                return clone(cached);
++              }
++            }
++          };
++        },
++        onSnapshot(listener, errorListener) {
++          listeners.add(listener);
++          notify().catch((error) => errorListener?.(error));
++          return () => listeners.delete(listener);
++        }
++      };
++      collections.add(collectionApi);
++      return collectionApi;
++    }
++
++    const db = { collection };
++    const sample = {
++      async json(prompt, options = {}) {
++        const sourceImages = options.images ?? prompt?.images ?? [];
++        if (!Array.isArray(sourceImages) || sourceImages.length < 1 || sourceImages.length > 3) {
++          throw new LocalError('invalid_images');
++        }
++        const images = sourceImages.map((image, index) =>
++          typeof image === 'string' && /^fixture-[a-z0-9-]+$/.test(image) ? image : `fixture-${index + 1}`
++        );
++        const body = prompt && typeof prompt === 'object' ? prompt : {};
++        const idempotencyKey = options.idempotencyKey || key('legacy-');
++        const cancel = async () => {
++          if (!options.signal?.aborted) return;
++          try {
++            await request('/api/generations/cancel', {
++              method: 'POST',
++              body: { key: idempotencyKey }
++            });
++          } catch {}
++        };
++        let data;
++        try {
++          data = await request('/api/generations', {
++            method: 'POST',
++            body: {
++              images,
++              scenario: body.scenario || scenario,
++              level: options.level || body.level || 'debutant'
++            },
++            idempotencyKey,
++            signal: options.signal
++          });
++        } catch (error) {
++          await cancel();
++          throw error;
++        }
++        if (options.signal?.aborted) {
++          await cancel();
++          throw new LocalError('cancelled', 409);
++        }
++        const quiz = data.quiz;
++        if (principal) {
++          await store.putDocument(principal.profile.id, quiz);
++          await Promise.allSettled([...collections].map((collection) => collection.refresh()));
++        }
++        Object.defineProperty(quiz, MARKER, { value: true, enumerable: false });
++        options.onText?.(JSON.stringify(quiz));
++        return quiz;
++      }
++    };
++
++    if (browser) {
++      window.addEventListener('online', () => flushBackground().catch(() => {}));
++    }
++
++    return {
++      sample,
++      db,
++      user,
++      login,
++      session,
++      createProfile,
++      switchProfile,
++      logout,
++      changeSecret,
++      updateProfile,
++      exportProfile,
++      restoreProfile,
++      flushOutbox,
++      async outboxSize() {
++        if (!principal) return 0;
++        await prepareProfile(principal.profile.id);
++        return (await store.readOutbox(principal.profile.id)).length;
++      },
++      async exportLocal() {
++        if (!principal) throw new LocalError('unauthorized', 401);
++        await prepareProfile(principal.profile.id);
++        return await store.exportProfile(principal.profile.id);
++      },
++      async restoreLocal(data) {
++        if (!principal) throw new LocalError('unauthorized', 401);
++        const profileId = principal.profile.id;
++        await prepareProfile(profileId);
++        await store.restoreProfile(profileId, data);
++        await flushBackground();
++        return { restored: true, profileId };
++      },
++      storageMode() {
++        return store.mode;
++      },
++      isPersistent() {
++        return store.persistent;
++      },
++      async requestPersistence() {
++        if (!browser || !globalThis.navigator?.storage?.persist) return false;
++        try {
++          return await globalThis.navigator.storage.persist();
++        } catch {
++          throw new LocalError('storage_unavailable', 503, true);
++        }
++      },
++      async storageEstimate() {
++        if (!browser || !globalThis.navigator?.storage?.estimate) return null;
++        try {
++          return await globalThis.navigator.storage.estimate();
++        } catch {
++          throw new LocalError('storage_unavailable', 503, true);
++        }
++      },
++      setScenario(value) {
++        scenario = value;
++      },
++      setPrincipal(profile) {
++        if (!profile?.id) return;
++        principal = { profile, legacyProfileId: profile.legacyProfileId || null };
++        sessionPromise = null;
++      }
++    };
++  }
++
++  function createRuntime(options = {}) {
++    const { baseUrl = '', fetchImpl, device = null, deviceKey = null, ...baseOptions } = options;
++    loopback(baseUrl);
++    const browser = typeof window !== 'undefined' && typeof document !== 'undefined';
++    const originalFetch = fetchImpl || globalThis.fetch.bind(globalThis);
++    const deviceStorage = baseOptions.storage || (browser ? globalThis.localStorage : null);
++    const memoryDevices = {};
++    let credentials = device ? normalizeDevice(device, device.profileId || null) : null;
++    let currentProfileId = device?.profileId || null;
++    let sessionCookie = '';
++    let revisions = {};
++    let profileBase = null;
++    let enrollment = null;
++    let runtime;
++
++    function normalizeDevice(value, profileId) {
++      if (value?.deviceId) {
++        return {
++          deviceId: value.deviceId,
++          token: value.token,
++          deviceKey: value.deviceKey || null,
++          profileId: value.profileId || profileId || null
++        };
++      }
++      if (value?.device?.id) {
++        return {
++          deviceId: value.device.id,
++          token: value.token,
++          deviceKey: value.device.key || null,
++          profileId: value.device.profileId || profileId || null
++        };
++      }
++      if (value?.id && value?.token) {
++        return { deviceId: value.id, token: value.token, deviceKey: null, profileId: profileId || null };
++      }
++      throw new LocalError('invalid_device_credentials', 422);
++    }
++
++    function readDevices() {
++      if (!deviceStorage && Object.keys(memoryDevices).length > 0) return { ...memoryDevices };
++      try {
++        const raw = deviceStorage?.getItem('flamquiz.v6.devices');
++        const value = raw ? JSON.parse(raw) : {};
++        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
++      } catch {
++        return {};
++      }
++    }
++
++    function writeDevices(value) {
++      if (!deviceStorage) {
++        for (const key of Object.keys(memoryDevices)) delete memoryDevices[key];
++        Object.assign(memoryDevices, value);
++        return;
++      }
++      try {
++        deviceStorage.setItem('flamquiz.v6.devices', JSON.stringify(value));
++      } catch {}
++    }
++
++    function saveCredentials(value) {
++      credentials = value;
++      if (!value.profileId) return;
++      const values = readDevices();
++      values[value.profileId] = value;
++      writeDevices(values);
++    }
++
++    function setProfile(profile) {
++      if (!profile?.id) return;
++      currentProfileId = profile.id;
++      profileBase = profile;
++      if (credentials && !credentials.profileId) saveCredentials({ ...credentials, profileId: profile.id });
++    }
++
++    function activeCredentials() {
++      if (credentials && (!currentProfileId || credentials.profileId === currentProfileId)) return credentials;
++      if (currentProfileId) {
++        const stored = readDevices()[currentProfileId];
++        if (stored) {
++          credentials = normalizeDevice(stored, currentProfileId);
++          return credentials;
++        }
++      }
++      return null;
++    }
++
++    function authHeaders(active, extra = {}) {
++      return {
++        ...extra,
++        'x-v6-device-id': active.deviceId,
++        'x-v6-device-token': active.token,
++        ...(sessionCookie && !browser ? { cookie: sessionCookie } : {})
++      };
++    }
++
++    async function enroll(deviceKeyValue) {
++      if (!currentProfileId) throw new LocalError('session_required', 401);
++      const headers = { 'content-type': 'application/json' };
++      if (sessionCookie && !browser) headers.cookie = sessionCookie;
++      const response = await originalFetch(`${baseUrl}/api/v6/devices/register`, {
++        method: 'POST',
++        headers,
++        body: JSON.stringify({ deviceKey: deviceKeyValue }),
++        credentials: 'same-origin'
++      });
++      const data = await response.json().catch(() => {
++        throw new LocalError('invalid_json', 502, true);
++      });
++      if (!response.ok || data.ok === false) {
++        throw new LocalError(data.code || 'request_failed', response.status, Boolean(data.retryable));
++      }
++      const value = normalizeDevice({ device: data.device, token: data.token }, currentProfileId);
++      value.deviceKey = deviceKeyValue;
++      saveCredentials(value);
++      return value;
++    }
++
++    async function ensureDevice() {
++      const active = activeCredentials();
++      if (active) return active;
++      if (enrollment) return await enrollment;
++      enrollment = (async () => {
++        if (!currentProfileId) throw new LocalError('session_required', 401);
++        const stored = readDevices()[currentProfileId];
++        const deviceKeyValue = deviceKey || stored?.deviceKey || key('v6-device-');
++        return await enroll(deviceKeyValue);
++      })().finally(() => {
++        enrollment = null;
++      });
++      return await enrollment;
++    }
++
++    function updateFromData(data) {
++      if (data.revisions) revisions = { ...revisions, ...data.revisions };
++      if (data.profile) {
++        setProfile(data.profile);
++        runtime?.setPrincipal?.(data.profile);
++      }
++    }
++
++    async function responseJson(response) {
++      try {
++        return await response.json();
++      } catch {
++        throw new LocalError('invalid_json', 502, true);
++      }
++    }
++
++    async function pull() {
++      const active = await ensureDevice();
++      const response = await originalFetch(`${baseUrl}/api/v6/sync/pull`, {
++        method: 'GET',
++        headers: authHeaders(active),
++        credentials: 'same-origin'
++      });
++      const data = await responseJson(response);
++      if (!response.ok || data.ok === false) {
++        throw new LocalError(data.code || 'request_failed', response.status, Boolean(data.retryable));
++      }
++      updateFromData(data);
++      return data;
++    }
++
++    async function postOperation(operation, active) {
++      const response = await originalFetch(`${baseUrl}/api/v6/sync/operations`, {
++        method: 'POST',
++        headers: authHeaders(active, {
++          'content-type': 'application/json',
++          'idempotency-key': operation.key
++        }),
++        body: JSON.stringify(operation),
++        credentials: 'same-origin'
++      });
++      const data = await responseJson(response);
++      if (!response.ok || data.ok === false) {
++        throw new LocalError(data.code || 'request_failed', response.status, Boolean(data.retryable));
++      }
++      updateFromData(data);
++      return data;
++    }
++
++    function jsonResponse(data, status = 200) {
++      return new Response(JSON.stringify(data), {
++        status,
++        headers: { 'content-type': 'application/json; charset=utf-8' }
++      });
++    }
++
++    function errorResponse(error) {
++      const value = error instanceof LocalError
++        ? error
++        : new LocalError('temporary_unavailable', 503, true);
++      return jsonResponse({
++        ok: false,
++        code: value.code,
++        retryable: Boolean(value.retryable)
++      }, value.status || 500);
++    }
++
++    function revisionKey(kind, targetId) {
++      return kind === 'stars' || kind === 'profile' ? kind : `${kind}:${targetId}`;
++    }
++
++    async function pushDocument(options, active) {
++      const body = JSON.parse(options.body || '{}');
++      const document = body.document;
++      const kind = document.id === 'etoiles' ? 'stars' : Array.isArray(document.questions) ? 'quiz' : 'document';
++      const operationKey = options.headers?.['idempotency-key'] || key('doc-');
++      const operation = {
++        id: `${active.deviceId}:${operationKey}`,
++        key: operationKey,
++        kind,
++        targetId: document.id,
++        baseRevision: revisions[revisionKey(kind, document.id)] || 0,
++        document,
++        baseDocument: body.baseDocument ?? null,
++        deviceCreatedAt: new Date().toISOString()
++      };
++      const data = await postOperation(operation, active);
++      return jsonResponse({
++        ok: true,
++        document: data.document || document,
++        duplicate: Boolean(data.duplicate)
++      }, data.duplicate ? 200 : 201);
++    }
++
++    async function pushProfile(options) {
++      if (!currentProfileId) await runtime.session();
++      const active = await ensureDevice();
++      if (!profileBase) {
++        const response = await originalFetch(`${baseUrl}/api/v4/session`, {
++          method: 'GET',
++          headers: options.headers || {},
++          credentials: 'same-origin'
++        });
++        const data = await responseJson(response);
++        if (!response.ok || data.ok === false) {
++          throw new LocalError(data.code || 'request_failed', response.status, Boolean(data.retryable));
++        }
++        setProfile(data.profile);
++      }
++      const current = profileBase;
++      const patch = JSON.parse(options.body || '{}');
++      const operationKey = key('profile-');
++      const operation = {
++        id: `${active.deviceId}:${operationKey}`,
++        key: operationKey,
++        kind: 'profile',
++        targetId: current.id,
++        baseRevision: revisions.profile || 0,
++        document: { ...current, ...patch },
++        baseDocument: current,
++        deviceCreatedAt: new Date().toISOString()
++      };
++      const data = await postOperation(operation, active);
++      return jsonResponse(data, 201);
++    }
++
++    async function observe(response, path) {
++      const setCookie = response.headers.get('set-cookie');
++      if (setCookie?.includes('flamquiz_session=')) {
++        const pair = setCookie.split(';')[0];
++        sessionCookie = pair.endsWith('=') ? '' : pair;
++      }
++      if (['/api/v4/login', '/api/v4/session', '/api/v4/switch'].includes(path)) {
++        const data = await response.clone().json().catch(() => null);
++        if (data?.profile) setProfile(data.profile);
++      }
++      if (path === '/api/v4/logout') {
++        sessionCookie = '';
++        currentProfileId = null;
++        profileBase = null;
++        credentials = null;
++      }
++      return response;
++    }
++
++    async function syncFetch(url, options = {}) {
++      const path = new URL(url, baseUrl || (browser ? globalThis.location.origin : 'http://127.0.0.1')).pathname;
++      const method = options.method || 'GET';
++      try {
++        if (path === '/api/documents' || path.startsWith('/api/documents/') || path === '/api/v4/profiles/me') {
++          if (method === 'GET' && path !== '/api/v4/profiles/me') {
++            const data = await pull();
++            if (path !== '/api/documents') {
++              const id = decodeURIComponent(path.slice('/api/documents/'.length));
++              const document = data.documents.find((entry) => entry.id === id);
++              if (!document) throw new LocalError('not_found', 404);
++              return jsonResponse({ ok: true, document });
++            }
++            return jsonResponse({ ...data, metadata: { fromCache: false } });
++          }
++          if (path === '/api/documents' && method === 'POST') {
++            return await pushDocument(options, await ensureDevice());
++          }
++          if (path === '/api/v4/profiles/me' && method === 'PATCH') return await pushProfile(options);
++          throw new LocalError('invalid_operation', 422);
++        }
++        const response = await originalFetch(url, options);
++        return await observe(response, path);
++      } catch (error) {
++        return errorResponse(error);
++      }
++    }
++
++    runtime = createBaseRuntime({ ...baseOptions, baseUrl, fetchImpl: syncFetch });
++    runtime.registerDevice = async (deviceKeyValue) => {
++      if (!currentProfileId) await runtime.session();
++      const value = await enroll(deviceKeyValue || deviceKey || key('v6-device-'));
++      return {
++        device: { id: value.deviceId, key: value.deviceKey, profileId: value.profileId },
++        token: value.token
++      };
++    };
++    runtime.setDeviceCredentials = (value) => {
++      const normalized = normalizeDevice(value, currentProfileId);
++      saveCredentials(normalized);
++      return normalized;
++    };
++    runtime.sync = async () => {
++      await runtime.flushOutbox();
++      return await pull();
++    };
++    runtime.getSyncState = () => ({
++      revisions: clone(revisions),
++      profile: clone(profileBase)
++    });
++    return runtime;
++  }
++
++  function createParentClient({ baseUrl = '', fetchImpl = globalThis.fetch } = {}) {
++    loopback(baseUrl);
++    const browser = typeof window !== 'undefined';
++    let cookie = '';
++
++    async function request(path, { method = 'GET', body, key, headers: extraHeaders = {} } = {}) {
++      const headers = { ...extraHeaders };
++      if (body !== undefined) headers['content-type'] = 'application/json';
++      if (key) headers['idempotency-key'] = key;
++      if (cookie && !browser) headers.cookie = cookie;
++      let response;
++      try {
++        response = await fetchImpl(`${baseUrl}${path}`, {
++          method,
++          headers,
++          body: body === undefined ? undefined : JSON.stringify(body),
++          credentials: 'same-origin'
++        });
++      } catch {
++        throw new LocalError('temporary_unavailable', 503, true);
++      }
++      const setCookie = response.headers.get('set-cookie');
++      if (setCookie) {
++        const pair = setCookie.split(';')[0];
++        cookie = pair.endsWith('=') ? '' : pair;
++      }
++      let data;
++      try {
++        data = await response.json();
++      } catch {
++        throw new LocalError('invalid_json', 502, true);
++      }
++      if (!response.ok || data.ok === false) {
++        throw new LocalError(data.code || 'request_failed', response.status, Boolean(data.retryable));
++      }
++      return data;
++    }
++
++    return {
++      request,
++      async login(login, password) {
++        return await request('/api/v5/adults/login', {
++          method: 'POST', body: { login, password }
++        });
++      },
++      async session() {
++        return await request('/api/v5/adults/session');
++      },
++      async logout() {
++        const result = await request('/api/v5/adults/logout', { method: 'POST' });
++        cookie = '';
++        return result;
++      },
++      async changePassword(currentPassword, newPassword) {
++        const result = await request('/api/v5/adults/password', {
++          method: 'POST', body: { currentPassword, newPassword }
++        });
++        cookie = '';
++        return result;
++      }
++    };
++  }
++
++  return { createRuntime, createPersistentStore, createParentClient, LocalError, MARKER };
++});
+diff --git a/prototype-local/v6/migrations/0001_init.sql b/prototype-local/v6/migrations/0001_init.sql
+new file mode 100644
+index 0000000..ae2244b
+--- /dev/null
++++ b/prototype-local/v6/migrations/0001_init.sql
+@@ -0,0 +1,330 @@
++CREATE TABLE profiles (
++  id TEXT PRIMARY KEY,
++  login TEXT NOT NULL UNIQUE,
++  pin_hash TEXT NOT NULL,
++  display_name TEXT NOT NULL,
++  is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1)),
++  created_at TEXT NOT NULL
++);
++
++CREATE TABLE sessions (
++  token TEXT PRIMARY KEY,
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  expires_at TEXT NOT NULL,
++  created_at TEXT NOT NULL
++);
++
++CREATE INDEX sessions_profile_idx ON sessions(profile_id);
++
++CREATE TABLE quizzes (
++  id TEXT NOT NULL,
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  payload TEXT NOT NULL,
++  created_at TEXT NOT NULL,
++  updated_at TEXT NOT NULL,
++  PRIMARY KEY(profile_id, id)
++);
++
++CREATE INDEX quizzes_profile_idx ON quizzes(profile_id);
++CREATE INDEX quizzes_id_idx ON quizzes(id);
++CREATE UNIQUE INDEX quizzes_quiz_id_unique ON quizzes(id)
++  WHERE json_extract(payload, '$.questions') IS NOT NULL;
++
++CREATE TABLE document_operations (
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  operation_key TEXT NOT NULL,
++  document_id TEXT NOT NULL,
++  request_hash TEXT NOT NULL,
++  response TEXT NOT NULL,
++  created_at TEXT NOT NULL,
++  PRIMARY KEY(profile_id, operation_key)
++);
++
++CREATE INDEX document_operations_document_idx ON document_operations(profile_id, document_id);
++
++CREATE TABLE results (
++  id TEXT PRIMARY KEY,
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  quiz_id TEXT,
++  payload TEXT NOT NULL,
++  idempotency_key TEXT NOT NULL,
++  created_at TEXT NOT NULL,
++  UNIQUE(profile_id, idempotency_key)
++);
++
++CREATE INDEX results_profile_idx ON results(profile_id);
++
++CREATE TABLE progress (
++  profile_id TEXT PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
++  payload TEXT NOT NULL,
++  updated_at TEXT NOT NULL
++);
++
++CREATE TABLE rewards (
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  reward_key TEXT NOT NULL,
++  payload TEXT NOT NULL,
++  updated_at TEXT NOT NULL,
++  PRIMARY KEY(profile_id, reward_key)
++);
++
++CREATE TABLE quotas (
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  period TEXT NOT NULL,
++  quota_limit INTEGER NOT NULL CHECK (quota_limit >= 0),
++  used INTEGER NOT NULL DEFAULT 0 CHECK (used >= 0),
++  reserved INTEGER NOT NULL DEFAULT 0 CHECK (reserved >= 0),
++  updated_at TEXT NOT NULL,
++  PRIMARY KEY(profile_id, period)
++);
++
++CREATE TABLE quota_reservations (
++  id TEXT PRIMARY KEY,
++  profile_id TEXT NOT NULL,
++  period TEXT NOT NULL,
++  status TEXT NOT NULL CHECK (status IN ('reserved', 'consumed', 'released')),
++  created_at TEXT NOT NULL
++);
++
++CREATE INDEX quota_reservations_profile_idx ON quota_reservations(profile_id);
++
++CREATE TABLE generation_requests (
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  idempotency_key TEXT NOT NULL,
++  status TEXT NOT NULL CHECK (status IN ('reserved', 'completed', 'failed')),
++  quiz_id TEXT,
++  response TEXT,
++  created_at TEXT NOT NULL,
++  updated_at TEXT NOT NULL,
++  PRIMARY KEY(profile_id, idempotency_key)
++);
++
++CREATE TABLE events (
++  id TEXT PRIMARY KEY,
++  profile_id TEXT,
++  type TEXT NOT NULL,
++  payload TEXT NOT NULL,
++  created_at TEXT NOT NULL
++);
++
++CREATE INDEX events_profile_idx ON events(profile_id);
++
++CREATE TABLE v3_state (
++  profile_id TEXT PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
++  version INTEGER NOT NULL DEFAULT 1,
++  initialization_id TEXT NOT NULL,
++  progress_payload TEXT NOT NULL,
++  has_log INTEGER NOT NULL CHECK (has_log IN (0, 1)),
++  has_badges INTEGER NOT NULL CHECK (has_badges IN (0, 1)),
++  legacy_payload TEXT,
++  created_at TEXT NOT NULL,
++  updated_at TEXT NOT NULL
++);
++
++CREATE TABLE v3_results (
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  position INTEGER NOT NULL CHECK (position >= 0),
++  payload TEXT NOT NULL,
++  quiz_id TEXT,
++  PRIMARY KEY(profile_id, position)
++);
++
++CREATE INDEX v3_results_profile_idx ON v3_results(profile_id, position);
++
++CREATE TABLE v3_rewards (
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  position INTEGER NOT NULL CHECK (position >= 0),
++  payload TEXT NOT NULL,
++  PRIMARY KEY(profile_id, position)
++);
++
++CREATE INDEX v3_rewards_profile_idx ON v3_rewards(profile_id, position);
++
++CREATE TABLE v4_profiles (
++  profile_id TEXT PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
++  pseudonym TEXT NOT NULL,
++  avatar TEXT NOT NULL,
++  class_name TEXT NOT NULL,
++  legacy_profile_id TEXT,
++  created_at TEXT NOT NULL,
++  updated_at TEXT NOT NULL
++);
++
++CREATE UNIQUE INDEX v4_profiles_pseudonym_unique ON v4_profiles(pseudonym COLLATE NOCASE);
++
++CREATE TABLE v4_profile_security (
++  profile_id TEXT PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
++  algorithm TEXT NOT NULL,
++  iterations INTEGER NOT NULL CHECK (iterations > 0),
++  salt TEXT NOT NULL,
++  password_hash TEXT NOT NULL,
++  created_at TEXT NOT NULL,
++  updated_at TEXT NOT NULL
++);
++
++CREATE TABLE v4_login_attempts (
++  pseudonym TEXT PRIMARY KEY COLLATE NOCASE,
++  failed_attempts INTEGER NOT NULL DEFAULT 0 CHECK (failed_attempts >= 0),
++  locked_until TEXT,
++  updated_at TEXT NOT NULL
++);
++
++CREATE TABLE v5_adults (
++  id TEXT PRIMARY KEY,
++  login TEXT NOT NULL UNIQUE COLLATE NOCASE,
++  display_name TEXT NOT NULL,
++  email TEXT,
++  created_at TEXT NOT NULL,
++  updated_at TEXT NOT NULL
++);
++
++CREATE TABLE v5_adult_security (
++  adult_id TEXT PRIMARY KEY REFERENCES v5_adults(id) ON DELETE CASCADE,
++  algorithm TEXT NOT NULL,
++  iterations INTEGER NOT NULL CHECK (iterations > 0),
++  salt TEXT NOT NULL,
++  password_hash TEXT NOT NULL,
++  created_at TEXT NOT NULL,
++  updated_at TEXT NOT NULL
++);
++
++CREATE TABLE v5_adult_sessions (
++  token TEXT PRIMARY KEY,
++  adult_id TEXT NOT NULL REFERENCES v5_adults(id) ON DELETE CASCADE,
++  expires_at TEXT NOT NULL,
++  created_at TEXT NOT NULL
++);
++
++CREATE INDEX v5_adult_sessions_adult_idx ON v5_adult_sessions(adult_id);
++
++CREATE TABLE v5_adult_attempts (
++  login TEXT PRIMARY KEY COLLATE NOCASE,
++  failed_attempts INTEGER NOT NULL DEFAULT 0 CHECK (failed_attempts >= 0),
++  locked_until TEXT,
++  updated_at TEXT NOT NULL
++);
++
++CREATE TABLE v5_families (
++  id TEXT PRIMARY KEY,
++  name TEXT NOT NULL,
++  owner_adult_id TEXT NOT NULL REFERENCES v5_adults(id) ON DELETE CASCADE,
++  created_at TEXT NOT NULL,
++  updated_at TEXT NOT NULL
++);
++
++CREATE INDEX v5_families_owner_idx ON v5_families(owner_adult_id);
++
++CREATE TABLE v5_family_members (
++  family_id TEXT NOT NULL REFERENCES v5_families(id) ON DELETE CASCADE,
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  created_at TEXT NOT NULL,
++  PRIMARY KEY(family_id, profile_id),
++  UNIQUE(profile_id)
++);
++
++CREATE INDEX v5_family_members_profile_idx ON v5_family_members(profile_id);
++
++CREATE TABLE v5_recovery_operations (
++  id TEXT PRIMARY KEY,
++  family_id TEXT NOT NULL REFERENCES v5_families(id) ON DELETE CASCADE,
++  adult_id TEXT NOT NULL REFERENCES v5_adults(id) ON DELETE CASCADE,
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  operation_key TEXT NOT NULL,
++  request_hash TEXT NOT NULL,
++  generated_secret INTEGER NOT NULL CHECK (generated_secret IN (0, 1)),
++  status TEXT NOT NULL CHECK (status IN ('completed')),
++  created_at TEXT NOT NULL,
++  completed_at TEXT NOT NULL,
++  UNIQUE(adult_id, operation_key)
++);
++
++CREATE INDEX v5_recovery_operations_profile_idx ON v5_recovery_operations(profile_id);
++
++CREATE TABLE v6_devices (
++  id TEXT PRIMARY KEY,
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  family_id TEXT NOT NULL REFERENCES v5_families(id) ON DELETE CASCADE,
++  device_key TEXT NOT NULL,
++  token_hash TEXT NOT NULL,
++  status TEXT NOT NULL CHECK (status IN ('active', 'revoked')),
++  created_at TEXT NOT NULL,
++  revoked_at TEXT,
++  last_seen_at TEXT,
++  UNIQUE(profile_id, device_key)
++);
++
++CREATE INDEX v6_devices_profile_idx ON v6_devices(profile_id, status);
++
++CREATE TABLE v6_profile_state (
++  profile_id TEXT PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
++  revision INTEGER NOT NULL DEFAULT 0,
++  profile_revision INTEGER NOT NULL DEFAULT 0,
++  stars_revision INTEGER NOT NULL DEFAULT 0,
++  profile_payload TEXT NOT NULL,
++  stars_payload TEXT NOT NULL,
++  stars_total REAL NOT NULL,
++  has_log INTEGER NOT NULL DEFAULT 1 CHECK (has_log IN (0, 1)),
++  has_badges INTEGER NOT NULL DEFAULT 1 CHECK (has_badges IN (0, 1)),
++  initialized_at TEXT NOT NULL
++);
++
++CREATE TABLE v6_quiz_state (
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  quiz_id TEXT NOT NULL,
++  revision INTEGER NOT NULL,
++  payload TEXT NOT NULL,
++  PRIMARY KEY(profile_id, quiz_id)
++);
++
++CREATE TABLE v6_operations (
++  id TEXT PRIMARY KEY,
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  family_id TEXT NOT NULL REFERENCES v5_families(id) ON DELETE CASCADE,
++  device_id TEXT NOT NULL REFERENCES v6_devices(id) ON DELETE CASCADE,
++  operation_key TEXT NOT NULL,
++  kind TEXT NOT NULL,
++  target_id TEXT NOT NULL,
++  base_revision INTEGER NOT NULL,
++  payload TEXT NOT NULL,
++  base_payload TEXT,
++  request_hash TEXT NOT NULL,
++  status TEXT NOT NULL CHECK (status IN ('applied', 'conflict', 'rejected')),
++  revision INTEGER,
++  response TEXT NOT NULL,
++  device_created_at TEXT,
++  created_at TEXT NOT NULL,
++  applied_at TEXT,
++  UNIQUE(profile_id, device_id, operation_key)
++);
++
++CREATE INDEX v6_operations_profile_idx ON v6_operations(profile_id, revision, created_at);
++CREATE INDEX v6_operations_device_idx ON v6_operations(profile_id, device_id, created_at);
++
++CREATE TABLE v6_star_events (
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  event_key TEXT NOT NULL,
++  kind TEXT NOT NULL CHECK (kind IN ('log', 'badge')),
++  position INTEGER NOT NULL,
++  revision INTEGER NOT NULL,
++  operation_id TEXT,
++  payload TEXT NOT NULL,
++  counted INTEGER NOT NULL DEFAULT 0 CHECK (counted IN (0, 1)),
++  PRIMARY KEY(profile_id, event_key)
++);
++
++CREATE INDEX v6_star_events_profile_idx ON v6_star_events(profile_id, kind, revision, position);
++
++CREATE TABLE v6_conflicts (
++  id TEXT PRIMARY KEY,
++  operation_id TEXT NOT NULL,
++  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
++  target_type TEXT NOT NULL,
++  target_id TEXT NOT NULL,
++  base_payload TEXT,
++  operation_payload TEXT NOT NULL,
++  current_payload TEXT,
++  reason TEXT NOT NULL,
++  created_at TEXT NOT NULL
++);
++
++CREATE INDEX v6_conflicts_profile_idx ON v6_conflicts(profile_id, created_at);
+diff --git a/prototype-local/v6/README.md b/prototype-local/v6/README.md
+new file mode 100644
+index 0000000..864dff9
+--- /dev/null
++++ b/prototype-local/v6/README.md
+@@ -0,0 +1,114 @@
++# Flam’Quiz — synchronisation multi-appareils V6
++
++V6 est une simulation locale au-dessus de V5. Elle ne modifie ni la copie HTML, ni l’interface générale, ni les animations, la mascotte ou les fonctionnalités pédagogiques. Tous les comptes, appareils, profils et contenus de test sont fictifs. Aucun service distant n’est contacté et ce prototype n’est pas prêt pour de vrais enfants ou de vraies familles.
++
++## Architecture
++
++```text
++deux contextes navigateur indépendants (A et B)
++  →IndexedDB et outbox locaux propres à chaque appareil
++  → v6/browser-adapters.cjs
++      → traduction des documents V5 en opérations V6
++  → v6/worker.js
++      → sessions enfants V4 et familles V5 vérifiées serveur
++      → registre d’appareils V6
++      → journal d’opérations et états V6
++  → D1 local + projection idempotente vers les tables historiques
++```
++
++Chaque appareil a ses propres cookies de session, son stockage IndexedDB et ses identifiants d’appareil. Les deux appareils peuvent ouvrir le même profil familial, mais aucun stockage IndexedDB n’est partagé artificiellement. Le HTML existant conserve ses contrats `sample`, `db` et `user`.
++
++## Appareils et sécurité
++
++- L’enrôlement exige une session enfant valide et l’appartenance du profil à une famille V5.
++- Le navigateur fournit une `deviceKey`; le serveur crée un identifiant d’appareil et un jeton aléatoire de 256 bits. Seule la variante SHA-256 du jeton est stockée en D1.
++- Le réenrôlement du même `deviceKey` avec une session valide rota le jeton du même appareil. Cela permet de reprendre après une réponse d’enrôlement perdue sans créer de doublon.
++- Les requêtes de synchronisation exigent la session enfant, l’identifiant d’appareil et son jeton. Le profil et la famille sont toujours déduits côté serveur; ils ne sont jamais acceptés comme une identité fiable depuis le navigateur.
++- La session adulte et la session enfant restent séparées. Une session adulte active interdit les routes enfant V6.
++- La révocation d’un appareil est immédiate pour les nouvelles requêtes. Les opérations déjà confirmées sont conservées; une opération non confirmée reste dans l'outbox local pour examen et ne doit pas être rejouée avec un appareil révoqué.
++- Les sessions expirées ou révoquées sont refusées. Une nouvelle connexion enfant ne rouvre pas un appareil révoqué.
++
++Routes locales :
++
++| Route | Accès |
++|---|---|
++| `POST /api/v6/devices/register` | session enfant + `deviceKey` |
++| `GET /api/v6/devices` | appareils du profil courant, sans jeton ni hash |
++| `POST /api/v6/devices/:id/revoke` | propriétaire du profil |
++| `GET /api/v6/sync/pull` | session + appareil actif |
++| `POST /api/v6/sync/operations` | session + appareil actif |
++
++## Format des opérations
++
++Une opération contient :
++
++```json
++{
++  "id": "device-id:operation-key",
++  "key": "operation-key",
++  "kind": "quiz | document | stars | profile",
++  "targetId": "identifiant cible",
++  "baseRevision": 0,
++  "document": {},
++  "baseDocument": {},
++  "deviceCreatedAt": "date technique facultative"
++}
++```
++
++Le serveur ajoute le profil, la famille, l’appareil, le hash de la requête, la révision serveur, l’état (`applied`, `conflict`, `rejected`) et les dates techniques. L’unicité `(profile_id, device_id, operation_key)` et le hash de requête rendent les répétitions idempotentes. Une même clé avec un contenu différent produit `idempotency_conflict`.
++
++`deviceCreatedAt` est seulement une donnée de provenance. Il n’est jamais utilisé pour choisir la version gagnante. Les horloges incorrectes ou décalées des appareils ne peuvent donc pas déterminer la fraîcheur d’une donnée.
++
++## Versions et lecture
++
++- `v6_profile_state.revision` est une révision globale monotone attribuée par le serveur.
++- Les révisions `profile`, `stars` et `quiz:<id>` / `document:<id>` permettent à chaque appareil de connaître la base de ses prochaines opérations.
++- Une revendocation atomique de révision en D1 est suivie d’une nouvelle tentative en cas de course. Le verrou local du Worker sérialise aussi lectures et écritures dans la simulation.
++- La lecture retourne l’état complet, les révisions, les résultats, les conflits et la provenance des opérations. Elle n’a pas besoin d’un curseur d’horloge.
++- Les quiz legacy absents de l’état V6 sont importés sans écraser la version V6 existante. La projection des étoiles vers les tables V3 est idempotente et peut être rejouée après une interruption.
++
++## Stratégie de conflit
++
++Il n’y a pas de règle globale « dernier appareil gagnant ».
++
++| Données | Règle |
++|---|---|
++| Quiz et documents | Création ou modification avec révision de base optimistic. Deux identifiants différents sont fusionnés. Deux contenus différents pour le même identifiant produisent un conflit conservé, sans écrasement silencieux. |
++| Pseudonyme, avatar, classe | Fusion champ par champ si les changements sont compatibles. Un changement incompatible du même champ produit un conflit. L’unicité du pseudonyme est vérifiée serveur. |
++| Résultats | Les événements sont additives. Les suppressions ou modifications d’un résultat existant sont refusées. Les nouvelles entrées sont indexées par opération et insérées une seule fois dans les résultats. |
++| Étoiles et progression | Les logs sont fusionnés par événement. Le total repart du total antérieur et ajoute le score des nouvelles entrées uniques. Les champs scalaires incompatibles sont signalés sans supprimer les résultats compatibles. |
++| Récompenses | Union des badges par identité. Une récompense déjà présente n’est pas comptée une seconde fois. Les suppressions de récompenses sont refusées. |
++| Suppressions | Les suppressions de résultats/récompenses sont refusées. Aucune opération de suppression de quiz n’est exposée en V6. Les charges en conflit restent consultables pour résolution explicite. |
++
++Les conflits incompatibles sont stockés avec les charges de base, d’opération et courantes. Les conflits scalaires non destructifs des étoiles sont renvoyés dans `warnings` et dans la liste des conflits, tandis que les événements compatibles sont conservés.
++
++## Reprise après interruption
++
++- L'outbox V5 et IndexedDB conservent les opérations non confirmées.
++- Une nouvelle tentative utilise la même clé d’opération; le serveur renvoie la réponse existante sans réappliquer les effets.
++- Une réponse perdue après validation serveur est donc reprise sans doublon.
++- Deux appareils hors ligne peuvent créer des opérations indépendantes; leur retour en ligne fusionne les événements compatibles.
++- Le redémarrage du Worker ou du navigateur conserve sessions, appareils, outbox et état V6.
++- La génération IA `sample.json` elle-même exige encore le backend local. La création hors ligne prend en charge les opérations de documents/quiz via l’outbox, pas une génération IA hors ligne.
++
++## Limites de la simulation
++
++- La garantie de concurrence est démontrée pour un Worker local unique avec D1 local. Elle ne constitue pas une transaction distribuée entre plusieurs processus serveurs, régions ou services.
++- Il n’y a ni service de résolution de conflits graphique, ni synchronisation delta, ni file de messages distante, ni chiffrement de bout en bout.
++- Les projections historiques sont eventually consistent avec l’état canonique V6; une lecture V6 rejoue la projection si nécessaire.
++- Les opérations révoquées ou en conflit doivent être examinées explicitement. Elles ne doivent pas être contournées en changeant leur identité.
++- Les données IndexedDB, les exports et les fixtures ne sont pas chiffrés. Les jetons d’appareil ne sont pas stockés en clair côté serveur, mais les sessions et appareils restent des prototypes loopback HTTP.
++
++Pour un futur service distant, il faudra une transaction D1/SQL complète autour de la revendocation et de l’application, un journal d’opérations durable, des curseurs de synchronisation, un service de résolution des conflits, une gestion sûre des jetons et une politique de rétention/chiffrement.
++
++## Tests
++
++```bash
++cd prototype-local
++npm ci
++npx playwright install chromium
++npm run test:v6
++npm test
++```
++
++Les tests V6 couvrent deux appareils indépendants, les deux sens de synchronisation, les quiz et generations fictives, les résultats, les étoiles, les récompenses, la progression, les conflits quiz/profil, les opérations simultanées, l’idempotence, les coupures, les réponses perdues, le double hors-ligne, les redémarrages, la révocation, l’expiration, la falsification et l’isolation entre familles. Les suites V0 à V5 sont relancées avec `npm test`.
+diff --git a/prototype-local/v6/seed.sql b/prototype-local/v6/seed.sql
+new file mode 100644
+index 0000000..f0b3336
+--- /dev/null
++++ b/prototype-local/v6/seed.sql
+@@ -0,0 +1,53 @@
++INSERT OR IGNORE INTO profiles (id, login, pin_hash, display_name, is_admin, created_at) VALUES
++  ('profile-alice', 'alice', 'a7333a56d4efd15930b44bdd37a17979484591e76d69ad12beb1aad6d2e12976', 'Alice fictive', 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-bob', 'bob', '3c663daa9410aa91507c832822e74fda953582d0694c0da6eaf3279de1c3c41e', 'Bob fictif', 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-charlie', 'charlie', 'a0aeaece42368f416450a89cf46d8df938d44310c418806c6780cc34ced31c94', 'Charlie fictif', 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-admin', 'admin', 'f1cb0d25c2ec23a165ff8e319dd2fdeaf07509535db0499c3943d661a5a74375', 'Admin fictif', 1, '2024-01-01T00:00:00.000Z');
++
++INSERT OR IGNORE INTO quotas (profile_id, period, quota_limit, used, reserved, updated_at) VALUES
++  ('profile-alice', 'prototype', 3, 0, 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-bob', 'prototype', 3, 0, 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-charlie', 'prototype', 3, 0, 0, '2024-01-01T00:00:00.000Z'),
++  ('profile-admin', 'prototype', 3, 0, 0, '2024-01-01T00:00:00.000Z');
++
++INSERT OR IGNORE INTO quizzes (id, profile_id, payload, created_at, updated_at) VALUES
++  ('q-historique-001', 'profile-alice', '{"id":"q-historique-001","title":"Quiz historique fictif","subject":"Maths","level":"debutant","questions":[{"q":"Combien font 2 + 2 ?","choices":["3","4","5"],"answer":1,"why":"2 + 2 = 4.","tip":"Compte sur tes doigts."},{"q":"Quelle est la capitale de la France ?","choices":["Paris","Lyon"],"answer":0,"why":"Paris est la capitale de la France."}],"best":2,"chapitre":"fixtures","bonus":false,"train":false,"rev":false,"day":"2024-01-01"}', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('q-bob-001', 'profile-bob', '{"id":"q-bob-001","title":"Quiz Bob fictif","subject":"Sciences","questions":[{"q":"Quelle planète est la Terre ?","choices":["Une planète","Une étoile"],"answer":0,"why":"La Terre est une planète."}],"best":null}', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++
++INSERT OR IGNORE INTO progress (profile_id, payload, updated_at) VALUES
++  ('profile-alice', '{"total":4,"flame":1,"badges":["first"],"log":[{"t":"2024-01-01T00:00:00.000Z","s":2,"ok":true,"n":2,"u":"q-historique-001","p":"legacy-profile"}]}', '2024-01-01T00:00:00.000Z');
++
++INSERT OR IGNORE INTO rewards (profile_id, reward_key, payload, updated_at) VALUES
++  ('profile-alice', 'first', '{"name":"Premier quiz fictif","unlocked":true}', '2024-01-01T00:00:00.000Z');
++
++INSERT OR IGNORE INTO results (id, profile_id, quiz_id, payload, idempotency_key, created_at) VALUES
++  ('r-historique-001', 'profile-alice', 'q-historique-001', '{"t":"2024-01-01T00:00:00.000Z","s":2,"ok":true,"n":2,"u":"q-historique-001","p":"legacy-profile"}', 'seed-result-001', '2024-01-01T00:00:00.000Z');
++
++INSERT OR IGNORE INTO quizzes (id, profile_id, payload, created_at, updated_at) VALUES
++  ('etoiles', 'profile-alice', '{"id":"etoiles","total":4,"day":"","week":"","month":"","log":[{"t":1704067200000,"s":2,"ok":2,"n":2,"u":0,"c":"6e","p":"legacy-profile","ti":"Quiz historique fictif","i":"q-historique-001","m":"Maths"}],"bestCombo":2,"rev":0,"news":false,"tips":[],"tipDay":"","level":"6e","name":"Alice fictive","serieVue":0,"flame":{"n":1,"last":0,"lost":0},"badges":["first"],"done":{},"seen":{},"avatar":"🙂","color":"","lastQuiz":"q-historique-001","unknownFutureField":"conserver"}', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('etoiles', 'profile-bob', '{"id":"etoiles","total":1,"day":"","week":"","month":"","log":[{"t":1704067200000,"s":1,"ok":1,"n":1,"u":0,"c":"6e","p":"profile-bob","ti":"Quiz Bob fictif","i":"q-bob-001","m":"Sciences"}],"bestCombo":1,"rev":0,"news":false,"tips":[],"tipDay":"","level":"6e","name":"Bob fictif","serieVue":0,"flame":{"n":1,"last":0,"lost":0},"badges":[],"done":{},"seen":{},"avatar":"🙂","color":"","lastQuiz":"q-bob-001"}', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++
++UPDATE quotas SET quota_limit = 20 WHERE profile_id IN ('profile-alice', 'profile-bob');
++INSERT OR IGNORE INTO v4_profiles (profile_id, pseudonym, avatar, class_name, legacy_profile_id, created_at, updated_at) VALUES
++  ('profile-alice', 'Alice', '🦊', '6e', 'profile-alice', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('profile-bob', 'Bob', '🐼', 'Seconde', NULL, '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('profile-charlie', 'Charlie', '🐨', '6e', NULL, '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('profile-admin', 'Admin', '🛡️', 'admin', NULL, '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v4_profile_security (profile_id, algorithm, iterations, salt, password_hash, created_at, updated_at) VALUES ('profile-alice', 'pbkdf2-sha256', 100000, '381a6ea49a0bcf6a0be2f4209d22a58c', 'de5137ea34224712a2b43c7aed4c40ee47a5026e3510a8227d4e9b8e96df1339', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v4_profile_security (profile_id, algorithm, iterations, salt, password_hash, created_at, updated_at) VALUES ('profile-bob', 'pbkdf2-sha256', 100000, '1cd1697f8d40eadcea9725e67878eefe', 'db09949c66db4e9a3ffeb74a3f91e5162a98ebe9dc1e044b7f84137ee5923e8b', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v4_profile_security (profile_id, algorithm, iterations, salt, password_hash, created_at, updated_at) VALUES ('profile-charlie', 'pbkdf2-sha256', 100000, 'f2364fa358c6e7b9025f58235d38bb6f', 'd066f3fb8c70ea0d3a76f6ea25945c42ffd4c95bebfc4580b045b80cfccbcf48', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v4_profile_security (profile_id, algorithm, iterations, salt, password_hash, created_at, updated_at) VALUES ('profile-admin', 'pbkdf2-sha256', 100000, 'ff768a5fdf57c100057e7ab34f9c93bc', '2e9cf36a2c2aa607d4f5f4cec7fd52a44cb7318a22b49a554a3d61a38928b5d8', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++
++INSERT OR IGNORE INTO v5_adults (id, login, display_name, email, created_at, updated_at) VALUES
++  ('adult-parent', 'parent', 'Parent fictif', NULL, '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('adult-other', 'other', 'Autre parent fictif', NULL, '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v5_adult_security (adult_id, algorithm, iterations, salt, password_hash, created_at, updated_at) VALUES
++  ('adult-parent', 'pbkdf2-sha256', 100000, '00112233445566778899aabbccddeeff', '007ff6a84cfa561a137316a8081b5059943a004c4962e7fddd23a7eee0cbc000', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('adult-other', 'pbkdf2-sha256', 100000, 'ffeeddccbbaa99887766554433221100', '9ee66559428cb640bc1c495040e857de83a621d024469554ab958226e4420b58', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v5_families (id, name, owner_adult_id, created_at, updated_at) VALUES
++  ('family-main', 'Famille fictive', 'adult-parent', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z'),
++  ('family-other', 'Autre famille fictive', 'adult-other', '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z');
++INSERT OR IGNORE INTO v5_family_members (family_id, profile_id, created_at) VALUES
++  ('family-main', 'profile-alice', '2024-01-01T00:00:00.000Z'),
++  ('family-main', 'profile-bob', '2024-01-01T00:00:00.000Z'),
++  ('family-other', 'profile-charlie', '2024-01-01T00:00:00.000Z');
+diff --git a/prototype-local/v6/sync.js b/prototype-local/v6/sync.js
+new file mode 100644
+index 0000000..4e9f102
+--- /dev/null
++++ b/prototype-local/v6/sync.js
+@@ -0,0 +1,722 @@
++import { PrototypeError } from '../src/errors.js';
++import { all, first, isRecord, newId, parseJson, timestamp } from '../src/d1.js';
++import { createRepository } from '../v3/repository.js';
++import { parseDocument } from '../src/validation.js';
++import { validateAvatar, validateClassName, validatePseudonym } from '../v4/auth.js';
++
++const encoder = new TextEncoder();
++const locks = new Map();
++
++function clone(value) {
++  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
++}
++
++function stable(value) {
++  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
++  if (isRecord(value)) {
++    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stable(value[key])}`).join(',')}}`;
++  }
++  return JSON.stringify(value);
++}
++
++function equal(left, right) {
++  return stable(left) === stable(right);
++}
++
++async function hash(value) {
++  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(value));
++  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
++}
++
++function own(object, key) {
++  return Object.prototype.hasOwnProperty.call(object, key);
++}
++
++function number(value, fallback = 0) {
++  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
++}
++
++function score(entry) {
++  return isRecord(entry) ? number(entry.s, 0) : 0;
++}
++
++function diffEntries(base, next) {
++  const remaining = Array.isArray(base) ? base.map(clone) : [];
++  const added = [];
++  for (const entry of Array.isArray(next) ? next : []) {
++    const index = remaining.findIndex((candidate) => equal(candidate, entry));
++    if (index >= 0) remaining.splice(index, 1);
++    else added.push(clone(entry));
++  }
++  return { added, removed: remaining };
++}
++
++function targetRevision(kind, targetId) {
++  if (kind === 'profile') return 'profile';
++  if (kind === 'stars') return 'stars';
++  return `${kind}:${targetId}`;
++}
++
++function publicProfile(row) {
++  return {
++    id: row.profile_id,
++    displayName: row.display_name,
++    pseudonym: row.pseudonym,
++    avatar: row.avatar,
++    className: row.class_name,
++    isAdmin: Boolean(row.is_admin),
++    legacyProfileId: row.legacy_profile_id || null
++  };
++}
++
++function operationHash(operation) {
++  return hash(stable({
++    id: operation.id,
++    key: operation.operationKey,
++    kind: operation.kind,
++    targetId: operation.targetId,
++    baseRevision: operation.baseRevision,
++    payload: operation.payload,
++    basePayload: operation.basePayload
++  }));
++}
++
++function insertOperation(db, operation, status, revision, response, now) {
++  return db.prepare(
++    `INSERT INTO v6_operations
++     (id, profile_id, family_id, device_id, operation_key, kind, target_id, base_revision,
++      payload, base_payload, request_hash, status, revision, response, device_created_at, created_at, applied_at)
++     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
++  ).bind(
++    operation.id,
++    operation.profileId,
++    operation.familyId,
++    operation.deviceId,
++    operation.operationKey,
++    operation.kind,
++    operation.targetId,
++    operation.baseRevision,
++    JSON.stringify(operation.payload),
++    operation.basePayload === null ? null : JSON.stringify(operation.basePayload),
++    operation.requestHash,
++    status,
++    revision,
++    JSON.stringify(response),
++    operation.deviceCreatedAt,
++    now,
++    status === 'applied' ? now : null
++  );
++}
++
++function insertConflict(db, operation, reason, currentPayload, conflictId, now) {
++  return db.prepare(
++    `INSERT INTO v6_conflicts
++     (id, operation_id, profile_id, target_type, target_id, base_payload, operation_payload, current_payload, reason, created_at)
++     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
++  ).bind(
++    conflictId,
++    operation.id,
++    operation.profileId,
++    operation.kind,
++    operation.targetId,
++    operation.basePayload === null ? null : JSON.stringify(operation.basePayload),
++    JSON.stringify(operation.payload),
++    currentPayload === null || currentPayload === undefined ? null : JSON.stringify(currentPayload),
++    reason,
++    now
++  );
++}
++
++export async function ensureProfile(db, profileId) {
++  const existing = await first(db, 'SELECT * FROM v6_profile_state WHERE profile_id = ?', [profileId]);
++  if (existing) return existing;
++  const repository = createRepository(db);
++  const [row, documents] = await Promise.all([
++    first(
++      db,
++      `SELECT p.id AS profile_id, p.display_name, p.is_admin,
++              v.pseudonym, v.avatar, v.class_name, v.legacy_profile_id
++       FROM profiles p JOIN v4_profiles v ON v.profile_id = p.id
++       WHERE p.id = ?`,
++      [profileId]
++    ),
++    repository.listDocuments(profileId)
++  ]);
++  if (!row) throw new PrototypeError('profile_migration_required', 409);
++  const stars = documents.find((document) => document.id === 'etoiles') || {
++    id: 'etoiles', total: 0, log: [], badges: []
++  };
++  const now = timestamp();
++  const profile = publicProfile(row);
++  const statements = [
++    db.prepare(
++      `INSERT INTO v6_profile_state
++       (profile_id, revision, profile_revision, stars_revision, profile_payload, stars_payload,
++        stars_total, has_log, has_badges, initialized_at)
++       VALUES (?, 0, 0, 0, ?, ?, ?, ?, ?, ?)`
++    ).bind(
++      profileId,
++      JSON.stringify(profile),
++      JSON.stringify(stars),
++      number(stars.total, 0),
++      Array.isArray(stars.log) ? 1 : 0,
++      Array.isArray(stars.badges) ? 1 : 0,
++      now
++    )
++  ];
++  for (const document of documents) {
++    if (document.id === 'etoiles') continue;
++    statements.push(
++      db.prepare(
++        'INSERT OR IGNORE INTO v6_quiz_state (profile_id, quiz_id, revision, payload) VALUES (?, ?, 0, ?)'
++      ).bind(profileId, document.id, JSON.stringify(document))
++    );
++  }
++  for (const [index, entry] of (Array.isArray(stars.log) ? stars.log : []).entries()) {
++    statements.push(
++      db.prepare(
++        `INSERT OR IGNORE INTO v6_star_events
++         (profile_id, event_key, kind, position, revision, operation_id, payload, counted)
++         VALUES (?, ?, 'log', ?, 0, NULL, ?, 1)`
++      ).bind(profileId, `legacy-log-${index}`, index, JSON.stringify(entry))
++    );
++  }
++  for (const [index, entry] of (Array.isArray(stars.badges) ? stars.badges : []).entries()) {
++    statements.push(
++      db.prepare(
++        `INSERT OR IGNORE INTO v6_star_events
++         (profile_id, event_key, kind, position, revision, operation_id, payload, counted)
++         VALUES (?, ?, 'badge', ?, 0, NULL, ?, 1)`
++      ).bind(profileId, `legacy-badge-${index}`, index, JSON.stringify(entry))
++    );
++  }
++  try {
++    await db.batch(statements);
++  } catch (error) {
++    const current = await first(db, 'SELECT * FROM v6_profile_state WHERE profile_id = ?', [profileId]);
++    if (current) return current;
++    throw error;
++  }
++  return await first(db, 'SELECT * FROM v6_profile_state WHERE profile_id = ?', [profileId]);
++}
++
++async function starEvents(db, profileId, kind) {
++  return await all(
++    db,
++    `SELECT * FROM v6_star_events WHERE profile_id = ? AND kind = ?
++     ORDER BY revision, operation_id, position, event_key`,
++    [profileId, kind]
++  );
++}
++
++async function materializeStars(db, state) {
++  const document = parseJson(state.stars_payload);
++  const [logRows, badgeRows] = await Promise.all([
++    starEvents(db, state.profile_id, 'log'),
++    starEvents(db, state.profile_id, 'badge')
++  ]);
++  if (state.has_log || logRows.length > 0) document.log = logRows.map((row) => parseJson(row.payload));
++  if (state.has_badges || badgeRows.length > 0) document.badges = badgeRows.map((row) => parseJson(row.payload));
++  document.id = 'etoiles';
++  document.total = state.stars_total;
++  return document;
++}
++
++async function quizRows(db, profileId) {
++  return await all(db, 'SELECT * FROM v6_quiz_state WHERE profile_id = ? ORDER BY quiz_id', [profileId]);
++}
++
++function revisions(state, rows) {
++  const value = {
++    profile: state.profile_revision,
++    stars: state.stars_revision
++  };
++  for (const row of rows) {
++    const document = parseJson(row.payload);
++    value[Array.isArray(document.questions) ? `quiz:${row.quiz_id}` : `document:${row.quiz_id}`] = row.revision;
++  }
++  return value;
++}
++
++async function currentRevisions(db, state) {
++  return revisions(state, await quizRows(db, state.profile_id));
++}
++
++async function reconcileLegacy(db, profileId) {
++  let state = await ensureProfile(db, profileId);
++  const rows = await all(db, "SELECT * FROM quizzes WHERE profile_id = ? AND id != 'etoiles'", [profileId]);
++  const known = new Set((await quizRows(db, profileId)).map((row) => row.quiz_id));
++  const statements = [];
++  for (const row of rows) {
++    if (known.has(row.id)) continue;
++    statements.push(
++      db.prepare(
++        'INSERT OR IGNORE INTO v6_quiz_state (profile_id, quiz_id, revision, payload) VALUES (?, ?, ?, ?)'
++      ).bind(profileId, row.id, state.revision, row.payload)
++    );
++    known.add(row.id);
++  }
++  if (statements.length > 0) {
++    await db.batch(statements);
++    state = await first(db, 'SELECT * FROM v6_profile_state WHERE profile_id = ?', [profileId]);
++  }
++  return state;
++}
++
++async function projectStars(db, state) {
++  const document = await materializeStars(db, state);
++  try {
++    await createRepository(db).saveDocumentOperation(
++      state.profile_id,
++      document,
++      `v6-projection-${state.profile_id}-${state.revision}`
++    );
++    return { document, projectionPending: false };
++  } catch (error) {
++    return { document, projectionPending: true, projectionError: error.code || 'projection_failed' };
++  }
++}
++
++async function pullProfileLocked(db, profileId) {
++  let state = await reconcileLegacy(db, profileId);
++  const projection = await projectStars(db, state);
++  state = await first(db, 'SELECT * FROM v6_profile_state WHERE profile_id = ?', [profileId]) || state;
++  const [rows, resultRows, conflictRows, operationRows] = await Promise.all([
++    quizRows(db, profileId),
++    all(db, 'SELECT * FROM results WHERE profile_id = ? ORDER BY created_at, id', [profileId]),
++    all(db, 'SELECT * FROM v6_conflicts WHERE profile_id = ? ORDER BY created_at, id', [profileId]),
++    all(db, 'SELECT * FROM v6_operations WHERE profile_id = ? ORDER BY revision, created_at, id', [profileId])
++  ]);
++  const documents = rows.map((row) => parseJson(row.payload));
++  documents.push(projection.document);
++  return {
++    ok: true,
++    revision: state.revision,
++    revisions: revisions(state, rows),
++    documents,
++    profile: parseJson(state.profile_payload),
++    stars: projection.document,
++    results: resultRows.map((row) => ({
++      id: row.id,
++      quizId: row.quiz_id,
++      payload: parseJson(row.payload),
++      idempotencyKey: row.idempotency_key,
++      createdAt: row.created_at
++    })),
++    conflicts: conflictRows.map((row) => ({
++      id: row.id,
++      operationId: row.operation_id,
++      targetType: row.target_type,
++      targetId: row.target_id,
++      basePayload: row.base_payload === null ? null : parseJson(row.base_payload),
++      operationPayload: parseJson(row.operation_payload),
++      currentPayload: row.current_payload === null ? null : parseJson(row.current_payload),
++      reason: row.reason,
++      createdAt: row.created_at
++    })),
++    operations: operationRows.map((row) => ({
++      id: row.id,
++      deviceId: row.device_id,
++      operationKey: row.operation_key,
++      kind: row.kind,
++      targetId: row.target_id,
++      baseRevision: row.base_revision,
++      revision: row.revision,
++      status: row.status,
++      deviceCreatedAt: row.device_created_at,
++      createdAt: row.created_at,
++      appliedAt: row.applied_at
++    })),
++    projectionPending: projection.projectionPending,
++    ...(projection.projectionError ? { projectionError: projection.projectionError } : {})
++  };
++}
++
++export async function pullProfile(db, profileId) {
++  return await withLock(profileId, async () => await pullProfileLocked(db, profileId));
++}
++
++async function conflictResult(db, operation, reason, currentPayload) {
++  const conflictId = newId('conflict-');
++  const now = timestamp();
++  const response = { ok: false, code: 'sync_conflict', retryable: false, reason, conflictId };
++  await db.batch([
++    insertConflict(db, operation, reason, currentPayload, conflictId, now),
++    insertOperation(db, operation, 'conflict', null, response, now)
++  ]);
++  return { status: 409, body: response };
++}
++
++async function existingOperation(db, operation) {
++  const row = await first(
++    db,
++    'SELECT * FROM v6_operations WHERE profile_id = ? AND device_id = ? AND operation_key = ?',
++    [operation.profileId, operation.deviceId, operation.operationKey]
++  );
++  if (!row) return null;
++  if (row.request_hash !== operation.requestHash) throw new PrototypeError('idempotency_conflict', 409);
++  return {
++    status: row.status === 'conflict' ? 409 : 200,
++    body: { ...parseJson(row.response), duplicate: true }
++  };
++}
++
++async function applyQuiz(db, state, operation) {
++  const current = await first(
++    db,
++    'SELECT * FROM v6_quiz_state WHERE profile_id = ? AND quiz_id = ?',
++    [state.profile_id, operation.targetId]
++  );
++  const currentPayload = current ? parseJson(current.payload) : null;
++  if ((current && current.revision !== operation.baseRevision) || (!current && operation.baseRevision !== 0)) {
++    return await conflictResult(db, operation, 'quiz_revision_conflict', currentPayload);
++  }
++  if (current && equal(currentPayload, operation.payload)) {
++    const response = { ok: true, document: currentPayload, duplicate: true, revisions: await currentRevisions(db, state) };
++    await db.prepare(
++      `INSERT INTO v6_operations
++       (id, profile_id, family_id, device_id, operation_key, kind, target_id, base_revision,
++        payload, base_payload, request_hash, status, revision, response, device_created_at, created_at, applied_at)
++       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'applied', ?, ?, ?, ?, ?)`
++    ).bind(
++      operation.id, operation.profileId, operation.familyId, operation.deviceId, operation.operationKey,
++      operation.kind, operation.targetId, operation.baseRevision, JSON.stringify(operation.payload),
++      operation.basePayload === null ? null : JSON.stringify(operation.basePayload), operation.requestHash,
++      state.revision, JSON.stringify(response), operation.deviceCreatedAt, timestamp(), timestamp()
++    ).run();
++    return { status: 200, body: response };
++  }
++  const owner = await first(
++    db,
++    "SELECT profile_id FROM quizzes WHERE id = ? AND json_extract(payload, '$.questions') IS NOT NULL",
++    [operation.targetId]
++  );
++  if (owner && owner.profile_id !== state.profile_id) {
++    return await conflictResult(db, operation, 'duplicate_quiz', currentPayload);
++  }
++  const revision = state.revision;
++  const now = timestamp();
++  const response = { ok: true, document: operation.payload, revisions: { ...(await currentRevisions(db, state)), [`${operation.kind}:${operation.targetId}`]: revision } };
++  try {
++    await db.batch([
++      db.prepare('UPDATE v6_profile_state SET revision = ? WHERE profile_id = ?').bind(revision, state.profile_id),
++      db.prepare(
++        `INSERT INTO v6_quiz_state (profile_id, quiz_id, revision, payload) VALUES (?, ?, ?, ?)
++         ON CONFLICT(profile_id, quiz_id) DO UPDATE SET revision = excluded.revision, payload = excluded.payload`
++      ).bind(state.profile_id, operation.targetId, revision, JSON.stringify(operation.payload)),
++      db.prepare(
++        `INSERT INTO quizzes (id, profile_id, payload, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
++         ON CONFLICT(profile_id, id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at
++         WHERE quizzes.profile_id = excluded.profile_id`
++      ).bind(operation.targetId, state.profile_id, JSON.stringify(operation.payload), now, now),
++      insertOperation(db, operation, 'applied', revision, response, now)
++    ]);
++  } catch (error) {
++    if (String(error?.message ?? '').includes('UNIQUE constraint failed')) {
++      return await conflictResult(db, operation, 'duplicate_quiz', currentPayload);
++    }
++    throw error;
++  }
++  return { status: 201, body: response };
++}
++
++async function applyProfile(db, state, operation) {
++  const current = parseJson(state.profile_payload);
++  const base = operation.basePayload && isRecord(operation.basePayload)
++    ? operation.basePayload
++    : operation.baseRevision === state.profile_revision ? current : null;
++  if (!base) return await conflictResult(db, operation, 'base_required', current);
++  const merged = { ...current };
++  const warnings = [];
++  for (const field of ['displayName', 'pseudonym', 'avatar', 'className']) {
++    if (!own(operation.payload, field) || equal(operation.payload[field], base[field])) continue;
++    if (equal(current[field], base[field]) || equal(operation.payload[field], current[field])) {
++      merged[field] = clone(operation.payload[field]);
++    } else {
++      warnings.push(`profile_${field}_conflict`);
++    }
++  }
++  if (warnings.length > 0) return await conflictResult(db, operation, warnings[0], current);
++  try {
++    merged.pseudonym = validatePseudonym(merged.pseudonym);
++    merged.avatar = validateAvatar(merged.avatar);
++    merged.className = validateClassName(merged.className);
++  } catch (error) {
++    return await conflictResult(db, operation, error.code || 'invalid_profile', current);
++  }
++  if (typeof merged.displayName !== 'string' || merged.displayName.trim().length < 1 || merged.displayName.length > 80 || /[\x00-\x1F\x7F]/.test(merged.displayName)) {
++    return await conflictResult(db, operation, 'invalid_display_name', current);
++  }
++  const duplicate = await first(
++    db,
++    'SELECT profile_id FROM v4_profiles WHERE pseudonym = ? COLLATE NOCASE AND profile_id != ?',
++    [merged.pseudonym, state.profile_id]
++  );
++  if (duplicate) return await conflictResult(db, operation, 'pseudo_used', current);
++  const revision = state.revision;
++  const profileRevision = state.profile_revision + 1;
++  const starsRevision = state.stars_revision + 1;
++  const stars = await materializeStars(db, state);
++  if (merged.pseudonym !== current.pseudonym) stars.name = merged.pseudonym;
++  stars.avatar = merged.avatar;
++  stars.level = merged.className;
++  const now = timestamp();
++  const response = {
++    ok: true,
++    profile: merged,
++    document: stars,
++    revisions: { ...(await currentRevisions(db, state)), profile: profileRevision, stars: starsRevision }
++  };
++  try {
++    await db.batch([
++      db.prepare(
++        `UPDATE v6_profile_state SET revision = ?, profile_revision = ?, stars_revision = ?,
++         profile_payload = ?, stars_payload = ? WHERE profile_id = ?`
++      ).bind(revision, profileRevision, starsRevision, JSON.stringify(merged), JSON.stringify(stars), state.profile_id),
++      db.prepare(
++        'UPDATE profiles SET display_name = ? WHERE id = ?'
++      ).bind(merged.displayName, state.profile_id),
++      db.prepare(
++        `UPDATE v4_profiles SET pseudonym = ?, avatar = ?, class_name = ?, updated_at = ? WHERE profile_id = ?`
++      ).bind(merged.pseudonym, merged.avatar, merged.className, now, state.profile_id),
++      db.prepare(
++        `UPDATE quizzes SET payload = ?, updated_at = ? WHERE profile_id = ? AND id = 'etoiles'`
++      ).bind(JSON.stringify(stars), now, state.profile_id),
++      db.prepare(
++        `UPDATE v3_state SET progress_payload = json_set(progress_payload, '$.name', ?, '$.avatar', ?, '$.level', ?), updated_at = ?
++         WHERE profile_id = ?`
++      ).bind(merged.pseudonym, merged.avatar, merged.className, now, state.profile_id),
++      insertOperation(db, operation, 'applied', revision, response, now)
++    ]);
++  } catch (error) {
++    if (String(error?.message ?? '').includes('UNIQUE constraint failed')) {
++      return await conflictResult(db, operation, 'pseudo_used', current);
++    }
++    throw error;
++  }
++  return { status: 201, body: response };
++}
++
++async function applyStars(db, state, operation) {
++  const current = await materializeStars(db, state);
++  const base = operation.basePayload && isRecord(operation.basePayload)
++    ? operation.basePayload
++    : operation.baseRevision === state.stars_revision ? current : null;
++  if (!base) return await conflictResult(db, operation, 'base_required', current);
++  if (operation.baseRevision > state.stars_revision) return await conflictResult(db, operation, 'invalid_base_revision', current);
++  const next = operation.payload;
++  const logDiff = diffEntries(base.log, next.log);
++  const badgeDiff = diffEntries(base.badges, next.badges);
++  if (logDiff.removed.length > 0) return await conflictResult(db, operation, 'result_deletion', current);
++  if (badgeDiff.removed.length > 0) return await conflictResult(db, operation, 'reward_deletion', current);
++  const expectedTotal = number(base.total, 0) + logDiff.added.reduce((sum, entry) => sum + score(entry), 0);
++  if (!Number.isFinite(next.total) || next.total !== expectedTotal) {
++    return await conflictResult(db, operation, 'invalid_stars_total', current);
++  }
++  const currentLog = Array.isArray(current.log) ? current.log : [];
++  const currentBadges = Array.isArray(current.badges) ? current.badges : [];
++  const addedLog = logDiff.added.filter((entry) => !currentLog.some((candidate) => equal(candidate, entry)));
++  const addedBadges = badgeDiff.added.filter((entry) => !currentBadges.some((candidate) => equal(candidate, entry)));
++  const merged = { ...current };
++  const warnings = [];
++  const keys = new Set([...Object.keys(base), ...Object.keys(next), ...Object.keys(current)]);
++  for (const key of keys) {
++    if (['id', 'log', 'badges', 'total'].includes(key)) continue;
++    const baseHas = own(base, key);
++    const nextHas = own(next, key);
++    const currentHas = own(current, key);
++    if (!nextHas) {
++      if (baseHas && currentHas && equal(current[key], base[key])) delete merged[key];
++      else if (baseHas && currentHas) warnings.push(`field_${key}_conflict`);
++      continue;
++    }
++    if (baseHas && equal(next[key], base[key])) continue;
++    if ((!currentHas && !baseHas) ||
++      (currentHas && baseHas && equal(current[key], base[key])) ||
++      (currentHas && equal(current[key], next[key]))) {
++      merged[key] = clone(next[key]);
++    } else {
++      warnings.push(`field_${key}_conflict`);
++    }
++  }
++  const revision = state.revision;
++  const starsRevision = state.stars_revision + 1;
++  const total = state.stars_total + addedLog.reduce((sum, entry) => sum + score(entry), 0);
++  const document = {
++    ...merged,
++    id: 'etoiles',
++    total,
++    log: [...currentLog, ...addedLog],
++    badges: [...currentBadges, ...addedBadges]
++  };
++  const now = timestamp();
++  const response = {
++    ok: true,
++    document,
++    revisions: { ...(await currentRevisions(db, state)), stars: starsRevision },
++    ...(warnings.length > 0 ? { warnings } : {})
++  };
++  const statements = [
++    db.prepare(
++      `UPDATE v6_profile_state SET revision = ?, stars_revision = ?, stars_payload = ?, stars_total = ?,
++       has_log = ?, has_badges = ? WHERE profile_id = ?`
++    ).bind(
++      revision,
++      starsRevision,
++      JSON.stringify({ ...merged, log: currentLog, badges: currentBadges, total }),
++      total,
++      state.has_log || Array.isArray(next.log) || addedLog.length > 0 ? 1 : 0,
++      state.has_badges || Array.isArray(next.badges) || addedBadges.length > 0 ? 1 : 0,
++      state.profile_id
++    )
++  ];
++  for (const [index, entry] of addedLog.entries()) {
++    statements.push(
++      db.prepare(
++        `INSERT INTO v6_star_events
++         (profile_id, event_key, kind, position, revision, operation_id, payload, counted)
++         VALUES (?, ?, 'log', ?, ?, ?, ?, 1)`
++      ).bind(state.profile_id, `${operation.id}:log:${index}`, index, revision, operation.id, JSON.stringify(entry)),
++      db.prepare(
++        `INSERT OR IGNORE INTO results (id, profile_id, quiz_id, payload, idempotency_key, created_at)
++         VALUES (?, ?, ?, ?, ?, ?)`
++      ).bind(`v6-${operation.id}-${index}`, state.profile_id, isRecord(entry) ? entry.i || entry.u || null : null, JSON.stringify(entry), `${operation.id}:log:${index}`, now)
++    );
++  }
++  for (const [index, entry] of addedBadges.entries()) {
++    statements.push(
++      db.prepare(
++        `INSERT INTO v6_star_events
++         (profile_id, event_key, kind, position, revision, operation_id, payload, counted)
++         VALUES (?, ?, 'badge', ?, ?, ?, ?, 1)`
++      ).bind(state.profile_id, `${operation.id}:badge:${index}`, index, revision, operation.id, JSON.stringify(entry))
++    );
++  }
++  statements.push(
++    db.prepare(
++      `INSERT INTO quizzes (id, profile_id, payload, created_at, updated_at) VALUES ('etoiles', ?, ?, ?, ?)
++       ON CONFLICT(profile_id, id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`
++    ).bind(state.profile_id, JSON.stringify(document), now, now),
++    db.prepare(
++      `INSERT INTO progress (profile_id, payload, updated_at) VALUES (?, ?, ?)
++       ON CONFLICT(profile_id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`
++    ).bind(state.profile_id, JSON.stringify((({ id, ...progress }) => progress)(document)), now)
++  );
++  for (const entry of document.badges || []) {
++    const rewardKey = typeof entry === 'string' ? entry : isRecord(entry) && typeof entry.name === 'string' ? entry.name : `v6-${await hash(stable(entry))}`;
++    statements.push(
++      db.prepare(
++        `INSERT INTO rewards (profile_id, reward_key, payload, updated_at) VALUES (?, ?, ?, ?)
++         ON CONFLICT(profile_id, reward_key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`
++      ).bind(state.profile_id, rewardKey, JSON.stringify(entry), now)
++    );
++  }
++  for (const warning of warnings) {
++    statements.push(insertConflict(db, operation, warning, current, newId('conflict-'), now));
++  }
++  statements.push(insertOperation(db, operation, 'applied', revision, response, now));
++  try {
++    await db.batch(statements);
++  } catch (error) {
++    return await conflictResult(db, operation, 'stars_write_conflict', current);
++  }
++  return { status: 201, body: response };
++}
++
++async function claimRevision(db, state) {
++  const revision = state.revision + 1;
++  const result = await db.prepare(
++    'UPDATE v6_profile_state SET revision = ? WHERE profile_id = ? AND revision = ?'
++  ).bind(revision, state.profile_id, state.revision).run();
++  if ((result.meta?.changes ?? 0) !== 1) throw new PrototypeError('sync_retry', 409, true);
++  return { ...state, revision };
++}
++
++async function applyLocked(db, auth, body) {
++  let state = await reconcileLegacy(db, auth.profileId);
++  if (!isRecord(body)) throw new PrototypeError('invalid_operation', 422);
++  const id = body.id;
++  const operationKey = body.key || body.operationKey;
++  const kind = body.kind;
++  const targetId = kind === 'profile' ? auth.profileId : body.targetId;
++  if (typeof id !== 'string' || id.length < 1 || id.length > 180 ||
++    typeof operationKey !== 'string' || operationKey.length < 1 || operationKey.length > 120 ||
++    !['quiz', 'document', 'stars', 'profile'].includes(kind) ||
++    typeof targetId !== 'string' || targetId.length < 1 || targetId.length > 180) {
++    throw new PrototypeError('invalid_operation', 422);
++  }
++  if (kind === 'stars' && targetId !== 'etoiles') throw new PrototypeError('invalid_operation', 422);
++  if (!isRecord(body.document)) throw new PrototypeError('invalid_document', 422);
++  if (body.baseRevision !== undefined && (!Number.isInteger(body.baseRevision) || body.baseRevision < 0)) {
++    throw new PrototypeError('invalid_operation', 422);
++  }
++  const baseRevision = body.baseRevision ?? 0;
++  if (kind === 'profile' && body.targetId !== undefined && body.targetId !== auth.profileId) {
++    throw new PrototypeError('forbidden', 403);
++  }
++  if (kind === 'profile' && body.document.id !== undefined && body.document.id !== auth.profileId) {
++    throw new PrototypeError('forbidden', 403);
++  }
++  const operation = {
++    id,
++    profileId: auth.profileId,
++    familyId: auth.familyId,
++    deviceId: auth.deviceId,
++    operationKey,
++    kind,
++    targetId,
++    baseRevision,
++    payload: clone(body.document),
++    basePayload: body.baseDocument === undefined || body.baseDocument === null ? null : clone(body.baseDocument),
++    deviceCreatedAt: typeof body.deviceCreatedAt === 'string' ? body.deviceCreatedAt : null,
++    requestHash: ''
++  };
++  operation.requestHash = await operationHash(operation);
++  const existing = await existingOperation(db, operation);
++  if (existing) return existing;
++  if (kind === 'stars') operation.payload = parseDocument(operation.payload);
++  if (kind === 'quiz' || kind === 'document') {
++    operation.payload = parseDocument(operation.payload);
++    if (operation.payload.id !== targetId) throw new PrototypeError('invalid_document', 422);
++  }
++  if (kind === 'quiz' && !Array.isArray(operation.payload.questions)) throw new PrototypeError('invalid_document', 422);
++  if (kind === 'profile') {
++    if (targetId !== auth.profileId) throw new PrototypeError('forbidden', 403);
++  }
++  const device = await first(
++    db,
++    'SELECT status FROM v6_devices WHERE id = ? AND profile_id = ?',
++    [auth.deviceId, auth.profileId]
++  );
++  if (!device) throw new PrototypeError('device_forbidden', 403);
++  if (device.status === 'revoked') throw new PrototypeError('device_revoked', 403);
++  state = await claimRevision(db, state);
++  if (kind === 'quiz' || kind === 'document') return await applyQuiz(db, state, operation);
++  if (kind === 'profile') return await applyProfile(db, state, operation);
++  return await applyStars(db, state, operation);
++}
++
++async function withLock(profileId, callback) {
++  const previous = locks.get(profileId) || Promise.resolve();
++  let release;
++  const current = new Promise((resolve) => { release = resolve; });
++  locks.set(profileId, current);
++  await previous;
++  try {
++    return await callback();
++  } finally {
++    release();
++    if (locks.get(profileId) === current) locks.delete(profileId);
++  }
++}
++
++export async function applyOperation(db, auth, body) {
++  for (let attempt = 0; attempt < 6; attempt += 1) {
++    try {
++      return await withLock(auth.profileId, async () => await applyLocked(db, auth, body));
++    } catch (error) {
++      if (error.code !== 'sync_retry' || attempt === 5) throw error;
++    }
++  }
++  throw new PrototypeError('sync_retry', 409, true);
++}
+diff --git a/prototype-local/v6/worker.js b/prototype-local/v6/worker.js
+new file mode 100644
+index 0000000..96b7fe9
+--- /dev/null
++++ b/prototype-local/v6/worker.js
+@@ -0,0 +1,79 @@
++import legacyWorker from '../v5/worker.js';
++import {
++  authenticateDevice,
++  listDevices,
++  registerDevice,
++  revokeDevice
++} from './auth.js';
++import { applyOperation, pullProfile } from './sync.js';
++import { PrototypeError, errorBody, errorStatus } from '../src/errors.js';
++import { isRecord } from '../src/d1.js';
++
++function json(body, status = 200) {
++  return new Response(JSON.stringify(body), {
++    status,
++    headers: {
++      'content-type': 'application/json; charset=utf-8',
++      'cache-control': 'no-store'
++    }
++  });
++}
++
++function requireLocal(request, env) {
++  if (env.FLAMQUIZ_LOCAL_ONLY !== 'true') throw new PrototypeError('local_only', 403);
++  const hostname = new URL(request.url).hostname;
++  if (!['127.0.0.1', 'localhost', '::1'].includes(hostname)) {
++    throw new PrototypeError('local_only', 403);
++  }
++}
++
++async function bodyOf(request) {
++  try {
++    return await request.json();
++  } catch {
++    throw new PrototypeError('invalid_request', 422);
++  }
++}
++
++function errorResponse(error) {
++  const body = errorBody(error);
++  if (error.retryAfter) body.retryAfter = error.retryAfter;
++  return json(body, errorStatus(error));
++}
++
++export default {
++  async fetch(request, env) {
++    const path = new URL(request.url).pathname;
++    const method = request.method;
++    try {
++      requireLocal(request, env);
++      if (!path.startsWith('/api/v6/')) return await legacyWorker.fetch(request, env);
++      if (path === '/api/v6/devices/register' && method === 'POST') {
++        const body = await bodyOf(request);
++        if (!isRecord(body)) throw new PrototypeError('invalid_request', 422);
++        const result = await registerDevice(env.DB, env, request, body.deviceKey || body.key);
++        return json({ ok: true, ...result }, 201);
++      }
++      if (path === '/api/v6/devices' && method === 'GET') {
++        return json({ ok: true, devices: await listDevices(env.DB, env, request) });
++      }
++      const revokeMatch = path.match(/^\/api\/v6\/devices\/([^/]+)\/revoke$/);
++      if (revokeMatch && method === 'POST') {
++        return json(await revokeDevice(env.DB, env, request, decodeURIComponent(revokeMatch[1])));
++      }
++      if (path === '/api/v6/sync/pull' && method === 'GET') {
++        const auth = await authenticateDevice(env.DB, env, request);
++        return json(await pullProfile(env.DB, auth.profileId));
++      }
++      if (path === '/api/v6/sync/operations' && method === 'POST') {
++        const auth = await authenticateDevice(env.DB, env, request);
++        const body = await bodyOf(request);
++        const result = await applyOperation(env.DB, auth, body);
++        return json(result.body, result.status);
++      }
++      throw new PrototypeError('not_found', 404);
++    } catch (error) {
++      return errorResponse(error);
++    }
++  }
++};
+diff --git a/prototype-local/wrangler.v6.toml b/prototype-local/wrangler.v6.toml
+new file mode 100644
+index 0000000..70b169c
+--- /dev/null
++++ b/prototype-local/wrangler.v6.toml
+@@ -0,0 +1,32 @@
++name = "flamquiz-local-v6-test"
++main = "v6/worker.js"
++compatibility_date = "2025-01-01"
++send_metrics = false
++
++[vars]
++FLAMQUIZ_ENV = "test-v6"
++FLAMQUIZ_LOCAL_ONLY = "true"
++FLAMQUIZ_ALLOW_TEST_LOGIN = "true"
++FLAMQUIZ_LEGACY_PROFILE = "profile-alice"
++FLAMQUIZ_LEGACY_IDS = "true"
++FLAMQUIZ_V2 = "true"
++FLAMQUIZ_V3 = "true"
++FLAMQUIZ_V4 = "true"
++FLAMQUIZ_V5 = "true"
++FLAMQUIZ_V6 = "true"
++FLAMQUIZ_V4_MAX_ATTEMPTS = "5"
++FLAMQUIZ_V4_LOCK_MS = "1000"
++FLAMQUIZ_V4_SESSION_MS = "3600000"
++FLAMQUIZ_V4_PBKDF2_ITERATIONS = "100000"
++FLAMQUIZ_V5_MAX_ATTEMPTS = "5"
++FLAMQUIZ_V5_LOCK_MS = "1000"
++FLAMQUIZ_V5_ADULT_SESSION_MS = "3600000"
++FLAMQUIZ_V5_PBKDF2_ITERATIONS = "100000"
++FLAMQUIZ_TEST_PAUSE = "true"
++FLAMQUIZ_RECOVERY_STALE_MS = "30000"
++
++[[d1_databases]]
++binding = "DB"
++database_name = "flamquiz-local-v6-test"
++database_id = "99999999-9999-9999-9999-999999999999"
++migrations_dir = "v6/migrations"

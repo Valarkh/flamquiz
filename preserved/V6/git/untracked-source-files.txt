@@ -1,0 +1,14 @@
+prototype-local/tests/v6-browser.test.js
+prototype-local/tests/v6-conflicts.test.js
+prototype-local/tests/v6-helper.mjs
+prototype-local/tests/v6-resilience.test.js
+prototype-local/tests/v6-sync.test.js
+prototype-local/v6/README.md
+prototype-local/v6/auth.js
+prototype-local/v6/auth.sql
+prototype-local/v6/browser-adapters.cjs
+prototype-local/v6/migrations/0001_init.sql
+prototype-local/v6/seed.sql
+prototype-local/v6/sync.js
+prototype-local/v6/worker.js
+prototype-local/wrangler.v6.toml

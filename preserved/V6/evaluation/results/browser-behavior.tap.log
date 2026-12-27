@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: mécanisme — cache vide reconstruit depuis le serveur simulé
+ok 1 - mécanisme — cache vide reconstruit depuis le serveur simulé
+  ---
+  duration_ms: 38.56395
+  type: 'test'
+  ...
+# Subtest: reproduction — snapshots 12 puis 10 régressent révisions et cache
+ok 2 - reproduction — snapshots 12 puis 10 régressent révisions et cache
+  ---
+  duration_ms: 1.393496
+  type: 'test'
+  ...
+# Subtest: reproduction — ancienne outbox envoyée avant la récupération serveur
+ok 3 - reproduction — ancienne outbox envoyée avant la récupération serveur
+  ---
+  duration_ms: 5.017165
+  type: 'test'
+  ...
+# Subtest: reproduction — conflit définitif supprime la copie locale et restaure l’ancien document
+ok 4 - reproduction — conflit définitif supprime la copie locale et restaure l’ancien document
+  ---
+  duration_ms: 1.289809
+  type: 'test'
+  ...
+# Subtest: reproduction — deux onglets localStorage perdent une opération concurrente
+ok 5 - reproduction — deux onglets localStorage perdent une opération concurrente
+  ---
+  duration_ms: 0.470896
+  type: 'test'
+  ...
+# Subtest: mécanisme — ACK supprime seulement l’opération confirmée avant une erreur retryable
+ok 6 - mécanisme — ACK supprime seulement l’opération confirmée avant une erreur retryable
+  ---
+  duration_ms: 1.023638
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 184.530681

@@ -1,0 +1,62 @@
+TAP version 13
+# (node:7116) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+# --import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./evaluation/loader.mjs", pathToFileURL("./"));'
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:7116) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: mécanisme — retry idempotent et hash recalculé par le service
+ok 1 - mécanisme — retry idempotent et hash recalculé par le service
+  ---
+  duration_ms: 17.267806
+  type: 'test'
+  ...
+# Subtest: mécanisme — écriture quiz obsolète refusée et conflit rejoué avec le même identifiant
+ok 2 - mécanisme — écriture quiz obsolète refusée et conflit rejoué avec le même identifiant
+  ---
+  duration_ms: 5.535319
+  type: 'test'
+  ...
+# Subtest: reproduction — même tentative avec métadonnée différente comptée deux fois
+ok 3 - reproduction — même tentative avec métadonnée différente comptée deux fois
+  ---
+  duration_ms: 7.434469
+  type: 'test'
+  ...
+# Subtest: reproduction — résultat arbitraire sur quiz inexistant accepté
+ok 4 - reproduction — résultat arbitraire sur quiz inexistant accepté
+  ---
+  duration_ms: 4.485548
+  type: 'test'
+  ...
+# Subtest: reproduction — collision d’identifiant client échoue hors conflit et laisse un trou de révision
+ok 5 - reproduction — collision d’identifiant client échoue hors conflit et laisse un trou de révision
+  ---
+  duration_ms: 4.633521
+  type: 'test'
+  ...
+# Subtest: mécanisme — cible de profil étrangère refusée par le service
+ok 6 - mécanisme — cible de profil étrangère refusée par le service
+  ---
+  duration_ms: 1.997264
+  type: 'test'
+  ...
+# Subtest: mécanisme — appareil révoqué refusé lors de l’application
+ok 7 - mécanisme — appareil révoqué refusé lors de l’application
+  ---
+  duration_ms: 2.553494
+  type: 'test'
+  ...
+# Subtest: limite reproduite — même identifiant quiz entre profils d’une famille produit un conflit global
+ok 8 - limite reproduite — même identifiant quiz entre profils d’une famille produit un conflit global
+  ---
+  duration_ms: 4.079027
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 241.100884
