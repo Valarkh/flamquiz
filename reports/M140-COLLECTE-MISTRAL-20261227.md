@@ -41,23 +41,15 @@
 
 Chemins relatifs à `/workspace/github__Valarkh__flamquiz/`. Les éléments ci-dessous sont rapportés comme absents de `main`, de la branche documentaire au commit de référence (HTTP 404 vérifié) et du manifeste M139.
 
-| Chemin | Taille | SHA-256 |
-|---|---:|---|
-| `reports/M111/M111-01.md` | 14 550 | `421ba48b3eb1f698218285c1f15a0d6cd952621139990bb1e503526294bcc699` |
-| `reports/M111/M111-02.md` | 7 077 | `88f285f10f92b63791cc40e4fc292e8a97cc586dbb3bd033f3bc18ea4eb06a61` |
-| `reports/M111/M111-03.md` | 4 702 | `02f62b7ed6c53177bc29f51fa8639885f8e2a0ed54ac20ee78b67c2b302069262` |
-| `reports/M111/M111-04.md` | 5 109 | `1d75b923cc288ea4a3bd07dd8b209e91006abee0fe7217ce25212c591e5a817` |
-| `reports/M111/M111-05.md` | 4 055 | `a0cba7b7724cc8d7c0e8b8668efa50942a952ccc1ad4068fdab0970b30f425c1` |
-| `reports/M111/M111-06.md` | 9 605 | `b52a976fad56a85fdfc70a0872762a260ea084baaf1ae89ee4aca3eff8df4f52` |
-| `reports/M111/RESULTAT.md` | 14 007 | `142e541e9dc3f170eefc142e541e9dc3f170eefce3bc4c04e3cf18bae96887ff3d9c0b10ceb5e61a6e7d` |
-| `reports/M113/M113-01.md` | 21 573 | `1cca0498ff37f7e0999b99bfbb257c2eb1224d9532dfd1a8d89c2749f5abb2c3d9f` |
-| `tools/README.md` | 3 274 | `d5bcd2b206ab169cfcb8b20df457f59b3e0bec3c037e4493c6701f4543e40694` |
-| `tests/M111/harness.js` | 4 186 | `f577c12545b36789b3b0f2f2a0f8b90ecab69b5a36a3324d2db0e175cb5bcc6337` |
-| `tests/M113/harness.js` | 3 670 | `cb15c00163a886973943f3ec51951ecc937b7da590f6525fba9c94d5db1aecef` |
-| `tests/M117/app-runtime.test.js` | 2 620 | `88b483258098e33a47bc4cddf87b5b73b89f87d9d095e70309fca632f711aa6c` |
-| `tests/M117/runtime.test.js` | 6 287 | `03206675d2fb97ae3c62e5650552563a745b3773609f355e1e9bf187f6b6cb0e2` |
-| `tests/M117/export.test.js` | 2 657 | `7510410f40f6d8e1ea26c0c1646d75d2a4be53549efac82449320164c0e39d18` |
-| `tests/M117/export-indexeddb.js` | 2 431 | `a5d9ba455a78a9f27b63e7bfc9a32a032b0a7177cddbce3fb0847da7d85c5f274e6b` |
+| Groupe | Fichiers candidats |
+|---|---|
+| Rapports M111 (7) | `reports/M111/M111-01.md`, `M111-02.md`, `M111-03.md`, `M111-04.md`, `M111-05.md`, `M111-06.md`, `RESULTAT.md` |
+| Rapport M113 (1) | `reports/M113/M113-01.md` |
+| Documentation outils (1) | `tools/README.md` |
+| Harness (2) | `tests/M111/harness.js`, `tests/M113/harness.js` |
+| Suppléments M117 (4) | `tests/M117/app-runtime.test.js`, `runtime.test.js`, `export.test.js`, `export-indexeddb.js` |
+
+Les tailles et empreintes SHA-256 individuelles ont été communiquées dans le rapport M140 transmis en conversation, mais la mise en forme aplatie a désaligné les colonnes. Elles ne sont volontairement pas recopiées ici comme valeurs vérifiées. Il faudra recalculer les empreintes directement sur les originaux avant toute copie ou publication.
 
 **Attention :** la mise en forme du rapport source transmis a aplati certaines colonnes taille/empreinte. Les empreintes des lignes du tableau ci-dessus sont reproduites à partir de cette transcription et doivent être revérifiées sur les fichiers bruts avant tout transfert. Ne pas traiter ce tableau comme un manifeste de transfert validé.
 
