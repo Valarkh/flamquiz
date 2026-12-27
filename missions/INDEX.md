@@ -162,3 +162,11 @@ Le propriétaire avait autorisé le transfert des neuf fichiers vérifiés par M
 - Document versionné et cumulatif : les nouvelles pratiques sont ajoutées avec date, motif et portée ; les anciennes règles sont marquées remplacées, jamais effacées silencieusement.
 - Le protocole couvre reprise du contexte, lecture de la mémoire centrale, missions, autorisations, protection du workspace, sauvegarde GitHub, preuves, ressources PID/zombies, rapports de fin et procédure d'évolution.
 - Il reprend le gel DEC-007 sans le lever. Sa création n'autorise aucune opération locale Mistral/Git.
+
+### Audit des PR avant intégration — 27/12/2026
+
+- Rapport : [AUDIT-PR-INTEGRATION-20261227](../reports/AUDIT-PR-INTEGRATION-20261227.md).
+- Lecture seule des PR #61 à #66 ; aucune PR modifiée ou fusionnée.
+- Conclusion principale : #63 reste bloquée fonctionnellement par l'absence de CAS serveur démontré, l'identité de profil distante non séparée et l'absence de résolution complète des conflits. #65 est une amélioration d'en-têtes limitée ; #66 dépend de la base M111.
+- Échecs Cloudflare observés sur les six PR consultées, y compris les PR documentaires ; cause racine non établie, journaux détaillés requis.
+- Prochaine étape : poursuivre l'arbitrage des dépendances et définir le périmètre d'intégration minimal, sans lever le gel DEC-007.
