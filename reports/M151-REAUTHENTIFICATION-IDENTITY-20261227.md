@@ -59,3 +59,9 @@ Cette livraison documentaire met à jour la fiche M149, crée les fiches M150/M1
 Preuve L0/L1 uniquement. Le test de concurrence utilise des promesses dans un processus, pas un backend distribué. La durée de 300 secondes et le compteur sont des fixtures. Aucun backend réel, navigateur, appareil ou compte Google réel ; aucune cryptographie maison, migration, dépense, déploiement, merge ou PR. Google OAuth reste non opérationnel.
 
 [Fiche M151](../missions/M151-REAUTHENTIFICATION-IDENTITY.md) · [Commit M151](https://github.com/Valarkh/flamquiz/commit/cbadbb1e401d3ac82723d227ba70b131b1fd1d27) · [Rapport de tests](https://github.com/Valarkh/flamquiz/blob/cbadbb1e401d3ac82723d227ba70b131b1fd1d27/prototype-local/m151-identity/TEST-REPORT.md).
+
+## 8. Addendum — ressources finales après livraisons
+
+- Contrôle final : uptime 4 074,11 s, **7 zombies**, `pids.current=33/2357`, mémoire `223 014 912 / 4 236 247 040` octets.
+- Les tests sont restés à 6 zombies. Le contrôle après les livraisons API observe une hausse unitaire à 7, avec nouveau `PID 6161`, commande `gh`, PPID 1. Les six zombies historiques sont toujours présents.
+- L’association temporelle avec les appels `gh api` est consignée sans causalité démontrée ; aucune accélération répétée n’est établie. Aucun kill, nettoyage ou intervention sur PID 1 n’a été effectué.

@@ -716,3 +716,9 @@ Rapport source : `reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md`. M148 : BLOQU
 **Statut : Corrigé — non testé en réel.** Les tests sont des simulations L1. L’unicité globale, le stockage sécurisé, la vérification réelle des credentials et l’atomicité distribuée restent à valider sur un backend réel. `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147` et la branche M149 à `52c8d8fadc2ced1649035035e7925472187d983b`.
 
 Rapport : `reports/M151-REAUTHENTIFICATION-IDENTITY-20261227.md`.
+
+### 8.29 — M151 : observation INFRA-010 après les livraisons API (27 décembre 2026)
+
+**INFRA-010 — toujours ouverte.** Les tests M151 sont restés à 6 zombies. Après les livraisons API, le contrôle final observe 7 zombies : nouveau `PID 6161`, commande `gh`, PPID 1, en plus des six processus historiques. `pids.current` passe de 32 à 33/2357 ; dernier relevé mémoire `223 014 912 / 4 236 247 040` octets, uptime 4 074,11 s.
+
+L’apparition est temporellement associée aux appels `gh api`, sans causalité démontrée. Une seule hausse est observée à ce stade, sans accélération répétée établie. Aucun kill, nettoyage, signal ou intervention sur PID 1 n’a été effectué. Aucun Git local n’a été utilisé. Surveillance non destructive à poursuivre lors de la prochaine mission.
