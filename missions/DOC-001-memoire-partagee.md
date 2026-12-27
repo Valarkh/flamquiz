@@ -1,0 +1,42 @@
+# MISSION DOC-001 — Mémoire centrale et transmission inter-agents
+
+## Autorisation et statut
+- Demandeur : propriétaire du projet, accord explicite « Allons-y » le 27/12/2026.
+- Responsable : ChatGPT.
+- Statut : en cours — initialisation documentaire réalisée, adoption et validation inter-agents restantes.
+- Date : 27 décembre 2026.
+
+## Références de travail
+- Dépôt : `Valarkh/flamquiz`
+- Branche : `docs/memoire-centrale-flamquiz-20261227`
+- Commit de départ connu : `a442b7752c273334ed55facf30d16ef2e3be30b5`
+- Dernier commit de cette étape : `cc352fe211ee3d9cd43e474be8f5ba9c8c93bd56`
+- `main` non modifiée ; aucune fusion effectuée.
+
+## Objectif
+Centraliser l'état, les décisions, les missions, les anomalies et les preuves dans GitHub afin que chaque intervenant puisse reprendre sans dépendre de l'environnement local précédent.
+
+## Réalisations
+- Création/réconciliation de `project/ETAT-PROJET.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `ROADMAP.md`, `REGLES-DE-TRAVAIL.md`.
+- Création de `project/PROTOCOLE-DEMARRAGE.md`.
+- Réconciliation de `missions/INDEX.md`.
+- Création de `missions/TEMPLATE.md` et `missions/ETAT-ACTUEL.md`.
+- Conservation du registre cumulatif `reports/REGISTRE-ANOMALIES.md`.
+- Consignation explicite du fait que M136/M138 reste absent du dépôt et que son empreinte est rapportée, pas recalculée par ChatGPT.
+
+## Exclusions et limites
+- Aucun fichier applicatif modifié.
+- Aucun travail local Mistral consulté directement.
+- Aucun test applicatif exécuté.
+- Aucun PR créé, aucune fusion, publication de release ou déploiement.
+- Le registre de mission est documentaire, pas un verrou transactionnel atomique.
+- Adoption par Mistral et vérification de la reprise depuis GitHub non encore démontrées.
+
+## Prochaines étapes
+1. Relire les documents depuis GitHub et vérifier leur cohérence.
+2. Obtenir l'export exact M136/M138 avec SHA-256 vérifié, sans toucher à l'original.
+3. Faire utiliser le protocole à chaque intervenant et enregistrer son accusé de lecture.
+4. Étudier un mécanisme de verrou atomique GitHub, sans lancer d'automatisation non autorisée.
+
+## Transmission
+La mémoire documentaire est disponible sur la branche dédiée. Cette mission ne peut être déclarée terminée qu'après vérification de cohérence et définition de la procédure d'adoption.
