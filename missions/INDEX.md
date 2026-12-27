@@ -141,3 +141,16 @@ Le propriétaire avait autorisé le transfert des neuf fichiers vérifiés par M
 - M144 reste arrêtée/BLOCKED ; son worktree local est hors périmètre et doit être conservé intact. M145 reste BLOCKED ; V6 n'a pas été extraite.
 - Prochaine étape : obtenir un diagnostic/arbitrage non destructif de l'équipe responsable de l'environnement. Après arbitrage seulement, une mission distincte et une nouvelle autorisation seront nécessaires pour toute récupération V6.
 - Références : [décision DEC-007](../project/DECISIONS.md), [état opérationnel](../project/ETAT-PROJET.md), [rapport M145](../reports/M145-RECUPERATION-V6-20261227.md), anomalie INFRA-010 dans le [registre](../reports/REGISTRE-ANOMALIES.md).
+
+
+### M146 — vérification du workspace après renouvellement Vibe (27/12/2026)
+
+- **Statut : terminée — read-only ; intégrité partielle confirmée, plusieurs éléments absents/non vérifiables.**
+- Le workspace `/workspace/github__Valarkh__flamquiz` est présent. Quatre fichiers racine applicatifs et trois documents `docs/` sont confirmés identiques à la mémoire centrale actuelle.
+- Le HTML local est une version de 227 924 octets, différente du HTML historique M136/M138 (264 108 octets) ; ne pas substituer.
+- Le registre local (56 061 octets) diffère de la version distante (91 137 octets). 35 fichiers distants sont absents localement ; 82 autres fichiers locaux n'ont pas été comparés par SHA-256.
+- L'archive V5/V6, les sources exactes M136/M138 et les documents primaires M111/M113 ne sont pas présents localement. Les archives centrales et les références historiques restent distinctes.
+- Hostname, boot_id et namespace PID identiques au diagnostic précédent : M146 s'est déroulée dans le même environnement que ce diagnostic. Les zombies sont passés de 2 à 5 pendant M146 (git, gh, bash, find) ; contemporanéité observée, causalité non démontrée. pids.current final 32/2357.
+- Aucun fichier modifié, aucune synchronisation, commande Git, extraction, test ou build. M144/M145 non reprises.
+- **Décision opérationnelle :** la nouvelle discussion ne garantit pas un nouvel environnement. Le renouvellement apparent entre M145 et le premier diagnostic est plausible, mais non prouvé par identifiants historiques. Avant toute reprise technique, restaurer uniquement les documents manquants après contrôle des destinations et préserver le HTML/registre locaux différents.
+- Rapport : [M146 — vérification du workspace](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
