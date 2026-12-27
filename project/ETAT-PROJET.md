@@ -192,3 +192,13 @@ Pour éviter de répéter le blocage M148 dans le clone partiel, une voie de liv
 M149 est préparée mais pas démarrée. Elle doit reprendre le prototype Identity dans l'environnement courant, sans Git local, et fournir les fichiers pour livraison API. INFRA-010 reste ouverte ; DEC-029 ne prétend pas résoudre sa cause racine.
 
 Fiche : [M149](../missions/M149-IDENTITY-API-CONTINUITE.md).
+
+## Missions Identity M149–M151 — état après M151 (27/12/2026)
+
+- **M149 terminée :** prototype livré sur `vibe/m149-identity-api-20261227` au commit `52c8d8fadc2ced1649035035e7925472187d983b` ; 47/47 tests initiaux et en régression M151.
+- **M150 terminée :** voie GitHub API qualifiée avec 18 ajouts vérifiés, archive de 21 755 octets et SHA-256 `e2252cc3ec85cc8327dbb8d942dd29eac149815e9c26551d75abf9eb8a604733`.
+- **M151 terminée au niveau L0/L1 :** `vibe/m151-reauth-proof-7eb751`, commit `cbadbb1e401d3ac82723d227ba70b131b1fd1d27` avec parent `52c8d8fadc2ced1649035035e7925472187d983b`. Preuve serveur simulée liée compte/session/méthode/action/dates/identifiant, consommation anti-rejeu et 75/75 tests.
+- 19 fichiers M151 relus identiques ; exactement 19 ajouts sans modification d’un fichier existant. Branche M149 préservée à `52c8d8fadc2ced1649035035e7925472187d983b` et `main` préservée à `7c66278daa1d6be77b0b0ef79eaebc4660657147`.
+- Limites : simulations uniquement, Google OAuth non opérationnel, backend réel et atomicité distribuée non validés. Aucun merge, déploiement ou PR.
+
+Suivi : [index des missions](../missions/INDEX.md) · [rapport M151](../reports/M151-REAUTHENTIFICATION-IDENTITY-20261227.md) · [anomalie IDENTITY-M151-001](../reports/REGISTRE-ANOMALIES.md).

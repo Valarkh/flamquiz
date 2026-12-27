@@ -294,3 +294,24 @@ Rapport détaillé : [M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
 - Périmètre : prototype Identity isolé avec données fictives, tests locaux légers, transfert des fichiers et livraison par GitHub API avec vérification du parent et contrôle de concurrence.
 - Interdiction de répéter les opérations Git locales qui ont bloqué M148 dans ce clone partiel.
 - [Fiche M149](M149-IDENTITY-API-CONTINUITE.md) · [DEC-029](../project/DECISIONS.md).
+
+## Résultat M149 — terminée et livrée par M150 (27/12/2026)
+
+- Prototype M149 terminé dans `prototype-local/m149-identity/`, 47/47 tests initiaux puis 47/47 en régression M151.
+- Branche `vibe/m149-identity-api-20261227` livrée au commit `52c8d8fadc2ced1649035035e7925472187d983b` par M150 ; archive et sources relues conformes.
+- [Fiche M149](M149-IDENTITY-API-CONTINUITE.md) · [Rapport M149](../reports/M149-IDENTITY-API-20261227.md).
+
+## Résultat M150 — voie GitHub API qualifiée (27/12/2026)
+
+- Livraison atomique de 18 fichiers avec parent `7c66278daa1d6be77b0b0ef79eaebc4660657147`, `force:false` et relecture des contenus.
+- Archive de 21 755 octets, SHA-256 `e2252cc3ec85cc8327dbb8d942dd29eac149815e9c26551d75abf9eb8a604733`.
+- Exactement 18 ajouts, aucune modification/suppression ; `main` inchangée.
+- [Fiche M150](M150-LIVRAISON-GITHUB-M149.md) · [Rapport M150](../reports/M150-LIVRAISON-GITHUB-20261227.md).
+
+## Résultat M151 — preuve de réauthentification serveur simulée (27/12/2026)
+
+- **Statut : terminée au niveau L0/L1.** Nouveau répertoire `prototype-local/m151-identity/`, branche `vibe/m151-reauth-proof-7eb751`, commit `cbadbb1e401d3ac82723d227ba70b131b1fd1d27` avec parent M149 `52c8d8fadc2ced1649035035e7925472187d983b`.
+- Port backend `issue`/`consume`, preuve liée compte/session/méthode/action/dates/identifiant, consommation et validations anti-rejeu.
+- **75/75 tests M151** et **47/47 tests de régression M149** réussis ; 19 fichiers relus identiques et exactement 19 ajouts M151.
+- Branche M149 et `main` préservées. Backend réel, atomicité distribuée et production restent à valider dans une mission autorisée.
+- [Fiche M151](M151-REAUTHENTIFICATION-IDENTITY.md) · [Rapport M151](../reports/M151-REAUTHENTIFICATION-IDENTITY-20261227.md).

@@ -704,3 +704,15 @@ Le fetch ciblé de la branche documentaire a abouti, mais le checkout a échoué
 **Conclusion prudente :** nouvel élément corroborant la récurrence d'incidents pendant les opérations Git dans le clone partiel, mais causalité racine non établie. Ne pas répéter le fetch/checkout dans ce workspace, ne pas inspecter/manipuler/nettoyer les packs ou processus sans arbitrage. Les options de reprise (nouvel environnement avec clone complet après préservation vérifiée, ou flux API GitHub) exigent revue des risques et autorisation explicite du propriétaire. Ne pas assimiler l'échec à une corruption démontrée du dépôt distant.
 
 Rapport source : `reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md`. M148 : BLOQUÉE, aucun code produit ni test créé.
+
+### 8.28 — IDENTITY-M151-001 : preuve de réauthentification déclarative dans le prototype M149 (27 décembre 2026)
+
+**Constat — confirmé statiquement, périmètre prototype uniquement.** `linkIdentity()` et `unlinkIdentity()` acceptaient `currentProof` avec `verified`, `at` et `method`, sans authenticité serveur, liaison à la session, expiration ou consommation anti-rejeu. Ce constat ne démontre pas une vulnérabilité d’un service public, aucun backend réel n’existant dans le périmètre.
+
+**Traitement M151 — corrigé dans un prototype distinct.** Nouveau port `ReauthenticationPort.issue()` / `consume()`, identifiant opaque lié au compte, à la session, à la méthode, à l’action, à `issuedAt`/`expiresAt` et à un identifiant unique. Le service revérifie les liaisons, la validité et la consommation ; la doublure simule une consommation atomique. Les anciennes preuves déclaratives sont refusées.
+
+**Preuves :** branche `vibe/m151-reauth-proof-7eb751`, commit `cbadbb1e401d3ac82723d227ba70b131b1fd1d27`, parent `52c8d8fadc2ced1649035035e7925472187d983b`. **75/75 tests M151** et **47/47 tests M149** réussis ; 19 fichiers relus identiques et exactement 19 ajouts sans modification existante.
+
+**Statut : Corrigé — non testé en réel.** Les tests sont des simulations L1. L’unicité globale, le stockage sécurisé, la vérification réelle des credentials et l’atomicité distribuée restent à valider sur un backend réel. `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147` et la branche M149 à `52c8d8fadc2ced1649035035e7925472187d983b`.
+
+Rapport : `reports/M151-REAUTHENTIFICATION-IDENTITY-20261227.md`.

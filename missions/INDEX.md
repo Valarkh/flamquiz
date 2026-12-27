@@ -211,3 +211,19 @@ Les mentions antérieures du « gel DEC-007 » dans les entrées historiques dé
 - Branche distante dédiée créée via API : `vibe/m149-identity-api-20261227`, base `7c66278daa1d6be77b0b0ef79eaebc4660657147`. Aucun code n'y est encore livré.
 - Aucun renouvellement automatique de l'environnement ; DEC-027/029 et critères d'arrêt applicables.
 - [Fiche M149](M149-IDENTITY-API-CONTINUITE.md) · [DEC-029](../project/DECISIONS.md) · [Protocole Vibe v1.3](../project/PROTOCOLE-REPRISE-VIBE.md).
+
+### M149 — prototype Identity terminé et livré
+
+- **Statut : terminée.** Prototype isolé, 47/47 tests initiaux et 47/47 en régression M151. Branche `vibe/m149-identity-api-20261227`, commit `52c8d8fadc2ced1649035035e7925472187d983b` livré par M150.
+- [Fiche M149](M149-IDENTITY-API-CONTINUITE.md) · [Rapport M149](../reports/M149-IDENTITY-API-20261227.md).
+
+### M150 — livraison GitHub API vérifiée
+
+- **Statut : terminée.** 18 fichiers relus identiques, archive de 21 755 octets avec SHA-256 `e2252cc3ec85cc8327dbb8d942dd29eac149815e9c26551d75abf9eb8a604733`, exactement 18 ajouts et `main` inchangée.
+- [Fiche M150](M150-LIVRAISON-GITHUB-M149.md) · [Rapport M150](../reports/M150-LIVRAISON-GITHUB-20261227.md).
+
+### M151 — preuve de réauthentification serveur simulée
+
+- **Statut : terminée au niveau L0/L1.** Branche `vibe/m151-reauth-proof-7eb751`, parent `52c8d8fadc2ced1649035035e7925472187d983b`, commit `cbadbb1e401d3ac82723d227ba70b131b1fd1d27`. Port backend, preuve liée et consommation anti-rejeu ; 75/75 tests M151 et 47/47 M149.
+- 19 fichiers relus conformes, exactement 19 ajouts sous `prototype-local/m151-identity/` ; M149 et `main` préservées. Backend réel non validé.
+- [Fiche M151](M151-REAUTHENTIFICATION-IDENTITY.md) · [Rapport M151](../reports/M151-REAUTHENTIFICATION-IDENTITY-20261227.md) · [Commit](https://github.com/Valarkh/flamquiz/commit/cbadbb1e401d3ac82723d227ba70b131b1fd1d27).
