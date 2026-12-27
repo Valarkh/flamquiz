@@ -290,3 +290,16 @@ Les modalités de suppression complète, délais d'exécution, sauvegardes de s�
 - **Portée :** DEC-030 clarifie et remplace les passages contradictoires de DEC-021/DEC-022 sur le contrôle du changement de profil et l'accès aux données d'un autre enfant. Les autres exigences de sécurité et d'isolation entre familles restent applicables.
 - **À préciser avant développement :** longueur du PIN, activation/modification par l'enfant, limitation des essais et récupération.
 - **Statut :** adoptée ; conception et implémentation à réaliser, aucune validation technique revendiquée.
+
+
+## DEC-031 — Changement libre de profil enfant et PIN facultatif (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** sur un appareil familial partagé, les enfants peuvent librement passer d'un profil enfant à un autre sans intervention du parent lorsque le profil cible n'est pas protégé par PIN. L'objectif est qu'un enfant qui prend la relève devant l'écran puisse ouvrir facilement son propre profil.
+- **PIN facultatif :** chaque enfant est libre de choisir d'activer ou non un PIN pour son profil. Si un PIN est actif, son ouverture demande ce code. Le PIN est une protection d'usage quotidien, pas une authentification forte.
+- **Contrôle parental :** le parent peut supprimer le PIN d'un profil à tout moment, y compris en cas d'oubli. La suppression du PIN ne supprime, ne réinitialise et ne modifie aucune donnée pédagogique.
+- **Séparation des données :** le profil sélectionné détermine à quel enfant sont attribuées les nouvelles activités, résultats, récompenses et progressions. Les données restent rattachées à des profils distincts. La frontière de sécurité entre familles reste stricte et imposée côté serveur. Les fonctions de gestion familiale et parentale restent réservées au parent.
+- **Arbitrage des textes antérieurs :** DEC-031 remplace les dispositions contradictoires de DEC-021 qui réservaient au parent tout changement de profil et interdisaient à un enfant d'ouvrir le profil d'un frère ou d'une sœur. DEC-021 reste applicable pour l'interdiction d'accès aux fonctions parentales, la non-modification des données d'un autre profil hors sélection explicite du profil et l'isolation des familles. DEC-022 est précisée : la navigation sans PIN est libre sur l'appareil familial ; le PIN est facultatif et le parent peut le supprimer.
+- **Conséquence UX :** le sélecteur de profils doit être accessible depuis l'espace enfant, présenter clairement les profils de la famille et permettre un changement immédiat si aucun PIN n'est requis. Il ne doit pas exposer les réglages parentaux.
+- **Conséquence technique :** la sélection d'un profil change le contexte d'attribution des opérations ; elle ne doit pas changer l'identité parentale ni la famille de la session. Les opérations restent liées à un identifiant de profil stable et validées côté serveur dans le périmètre familial autorisé. Les mécanismes de PIN, limitation des essais et récupération restent à concevoir et tester.
+- **Statut :** décision produit adoptée ; conception technique détaillée, implémentation et validation non réalisées.
