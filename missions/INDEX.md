@@ -202,3 +202,12 @@ Les mentions antérieures du « gel DEC-007 » dans les entrées historiques dé
 - `main`/HEAD et working tree rapportés inchangés, mais `FETCH_HEAD` et une ref distante ont été écrits dans les métadonnées locales. Ne pas répéter le fetch/checkout dans ce workspace.
 - INFRA-010 reste ouverte. Toute reprise exige un nouvel arbitrage du propriétaire sur l'environnement et le mode de livraison.
 - [Fiche M148](M148-SOCLE-IDENTITE-PARENTALE.md) · [Rapport final M148](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md) · [DEC-028](../project/DECISIONS.md) · [Contrats Identity](../project/CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md).
+
+
+### M149 — Reprise du socle Identity avec livraison GitHub API
+
+- **Statut : préparée — pas encore démarrée.**
+- Objectif : reprendre le prototype Identity dans l'environnement courant, sans Git local fragile, et livrer les fichiers via GitHub API après vérification du parent, des blobs, du tree, du commit et de la référence.
+- Branche distante dédiée créée via API : `vibe/m149-identity-api-20261227`, base `7c66278daa1d6be77b0b0ef79eaebc4660657147`. Aucun code n'y est encore livré.
+- Aucun renouvellement automatique de l'environnement ; DEC-027/029 et critères d'arrêt applicables.
+- [Fiche M149](M149-IDENTITY-API-CONTINUITE.md) · [DEC-029](../project/DECISIONS.md) · [Protocole Vibe v1.3](../project/PROTOCOLE-REPRISE-VIBE.md).
