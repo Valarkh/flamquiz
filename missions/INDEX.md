@@ -181,9 +181,15 @@ Le propriétaire avait autorisé le transfert des neuf fichiers vérifiés par M
 
 ### M147 — reprise contrôlée dans un environnement Vibe indépendant (27/12/2026)
 
-- **Statut : autorisée — diagnostic initial read-only uniquement ; aucune mission de développement active.**
-- Le propriétaire a autorisé la reprise conditionnelle conformément à DEC-027.
-- Objectif : vérifier l'indépendance réelle de l'environnement, l'état du workspace, les ressources et la préservation des travaux locaux avant toute mission technique.
-- Important : M146 s'est déroulée dans le même environnement que le diagnostic précédent ; une nouvelle conversation ne suffit pas à démontrer l'indépendance. Si les identifiants environnementaux ne peuvent être comparés, le verdict doit rester « indépendance non démontrée ».
-- Aucun transfert, extraction V6, modification, test lourd, build, merge ou déploiement n'est autorisé par M147.
-- [Fiche M147](M147-REPRISE-ENVIRONNEMENT-INDEPENDANT.md) · [DEC-027](../project/DECISIONS.md) · [Protocole Vibe v1.2](../project/PROTOCOLE-REPRISE-VIBE.md).
+- **Statut : terminée — PRÊT SOUS RÉSERVES.** Rapport final reçu du propriétaire et centralisé dans `reports/M147-REPRISE-ENVIRONNEMENT-INDEPENDANT-20261227.md`.
+- Nouvel environnement de boot et nouveau filesystem local par rapport à M146 : hostname et boot_id différents. Namespace PID identique (`pid:[4026532137]`) et limites cgroup communes ; isolation physique complète non démontrée.
+- Workspace neuf : `/workspace/github__Valarkh__flamquiz`, dépôt `Valarkh/flamquiz`, branche `main`, HEAD `7c66278daa1d6be77b0b0ef79eaebc4660657147`, identique au HEAD distant.
+- Comparaison read-only : 90/90 fichiers locaux hors `.git` identiques à l'arbre GitHub au même HEAD (contenu et mode), aucun fichier supplémentaire/manquant ni différence détectée.
+- Réserves : clone partiel `blob:none`, index Git/reflogs/objets inaccessibles non examinés ; éviter les commandes Git susceptibles de déclencher un fetch paresseux. Zombies 3→4 pendant M147 ; INFRA-010 reste ouverte, causalité non démontrée.
+- Aucune modification du workspace, synchronisation, extraction V6, build, test, commit, push ou intervention sur processus/PID 1. M144/M145 et leurs workspaces/packs n'ont pas été touchés.
+- **Portée du verdict :** une mission légère et ciblée peut être envisagée sous DEC-027 et protocole Vibe v1.2. Pas de certification d'isolation complète ni d'autorisation de récupération V6, synchronisation générale, opération lourde, merge, publication ou déploiement.
+- [Fiche M147](M147-REPRISE-ENVIRONNEMENT-INDEPENDANT.md) · [Rapport final M147](../reports/M147-REPRISE-ENVIRONNEMENT-INDEPENDANT-20261227.md) · [DEC-027](../project/DECISIONS.md).
+
+### Clarification historique — DEC-007 remplacée par DEC-027 (27/12/2026)
+
+Les mentions antérieures du « gel DEC-007 » dans les entrées historiques décrivent l'état au moment de leur rédaction. Elles ne constituent plus la règle opérationnelle actuelle. DEC-027 a remplacé le gel général par une reprise conditionnelle dans un environnement Vibe indépendant. Les interdictions ciblées concernant le clone partiel M145, ses six packs, M144 et toute intervention arbitraire sur les processus/PID 1 restent applicables. Le résultat M147 confirme « PRÊT SOUS RÉSERVES » et clôt le diagnostic initial ; il n'autorise pas à lui seul une extraction V6, une synchronisation générale, une opération lourde, un merge ou un déploiement.
