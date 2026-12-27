@@ -277,3 +277,14 @@ Un profil enfant appartient à une seule famille. Il n'est pas partagé entre pl
 Un appareil supplémentaire ne crée pas une nouvelle famille ou un nouveau profil. L'accès dépend d'une session autorisée rattachée au compte parent, à la famille et au profil ; la connaissance d'un identifiant de profil ne suffit jamais à obtenir l'accès.
 
 La conception technique doit prévoir les sessions simultanées, l'enrôlement et la révocation d'un appareil, la déconnexion, ainsi que la synchronisation multi-appareils conforme aux règles de révision, d'idempotence, de conflit et d'isolation déjà définies. Ces mécanismes ne sont pas déclarés implémentés par cette décision.
+
+
+## Politique produit validée — récupération des données par reconnexion du parent (DEC-026)
+
+Sur un nouvel appareil, le parent se connecte avec ses identifiants et retrouve les données de sa famille et les profils enfants associés, sans transfert manuel ni accès à l'ancien appareil. Le serveur constitue la source de récupération ; le nouvel appareil ne doit jamais remplacer son état par un cache local vide ou ancien. Après authentification et autorisation, il recharge l'état distant puis reprend la synchronisation selon les contrats Repository et SyncEngine.
+
+Cette récupération reste disponible tant qu'une demande de suppression complète n'a pas été exécutée. Une suppression complète achevée rend les données supprimées non récupérables par simple reconnexion. Les copies de sauvegarde, délais de purge et éventuelles obligations légales de conservation doivent être traités explicitement et ne doivent pas être présentés comme des données restaurables par le parent.
+
+Les données non synchronisées qui n'existent que sur l'ancien appareil ne peuvent pas être garanties récupérables par une connexion sur un nouvel appareil. Elles doivent être signalées comme un état distinct et ne peuvent être récupérées que si une copie accessible existe.
+
+Cette décision ne choisit pas encore la procédure technique de suppression ni les durées de rétention ; elle ne vaut pas preuve d'implémentation.
