@@ -79,3 +79,8 @@ M140 est PARTIALLY_RESOLVED. Le rapport détaillé est archivé dans [reports/M1
 - **M114** : conserver la version avec addendum (15 687 octets, SHA-256 `cc7af7ff366b2e66388885383e484afff14a22a3534269e39c66bcc1998e62de`) ; la copie pré-addendum est distincte.
 - **Lacunes** : M1–M56, M90–M95, M97–M108 et M123–M134 restent absents du périmètre inspecté ; M31 et journaux V6 non retrouvés.
 - **Blocage de transfert** : status Git source initial/final divergent (SHA initial `cb2564d6926b5dabd19c05e16e547a4323ce8c668b0b8203da21b603d8d6440b`, final `a8a86a21446a80ebe478f1c27e3aff07c678d754b0e8abdf3d30c4d425446317`). Cause non déterminée. Aucun transfert depuis le workspace source avant réconciliation.
+
+
+## Résultat M141 — réconciliation du status source
+
+M141 est PARTIALLY_RESOLVED. Les deux captures M141 strictement identiques reproduisent le status final M140 après suppression de l'en-tête de branche (24 626 octets, 393 lignes, SHA-256 `a8a86a21446a80ebe478f1c27e3aff07c678d754b0e8abdf3d30c4d425446317`). L'en-tête courant ajoute 47 octets et une ligne. Il reste 116 octets et une ligne inexpliqués face à M139. Les commandes et sorties brutes historiques ne sont pas disponibles ; aucune cause racine n'est démontrée. Le transfert des candidats depuis le workspace source reste suspendu. Voir [rapport M141](../reports/M141-RECONCILIATION-STATUS-20261227.md).
