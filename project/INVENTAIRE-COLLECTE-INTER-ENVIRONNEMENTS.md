@@ -169,3 +169,13 @@ Les neuf documents M111/M113 et le manifeste ont été copiés dans un worktree 
 - Rapport : [M144 — rapport final de blocage](../reports/M144-BLOCAGE-TRANSFERT-M111-M113-20261227.md).
 
 **Point de reprise :** clarifier les permissions de l'intégration GitHub / lecture des règles de protection ; reprendre à partir du worktree existant après vérification du HEAD et des fichiers. Ne pas contourner les règles ni refaire les copies sans nécessité.
+
+
+## Mise à jour M145 — source V6 retrouvée, archive non extraite (27/12/2026)
+
+- M145 a établi la provenance de l'archive `backups/flamquiz-v5-v6-export-bndotz.tar.gz` sur le commit `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`.
+- Blob : `bce115c2565424d8ae1b8d5caed4fefa44535709`, taille 126 408 octets, SHA-256 recalculé `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a`. Le rapport Mistral indique 39 entrées et 29/29 empreintes du manifeste interne concordantes.
+- La source V6 est un travail non commité historiquement associé à `vibe/sync-v6-236795`, base `50444af1f4a34d41f9aa6027a09f126ab809bf9d`, arbre `6fd03691a5ac0d2f5187f4ad45f97453596c856f`, parent `d1920a6434dd550ce62451a5abd4145e19b9ffd9`.
+- Seize chemins source sont inventoriés dans le rapport M145, mais aucun fichier n'a été extrait/copier vers `preserved/V6/`. Aucun manifeste central n'existe.
+- M145 BLOCKED après hausse de zombies 15→47 (+32) et écriture de six packs dans le clone partiel. Status final source non recapturé. Ne pas relancer Git dans ce clone ni supprimer les packs.
+- Rapport : `reports/M145-RECUPERATION-V6-20261227.md`. Toute nouvelle récupération exige arbitrage de l'incident et autorisation distincte.
