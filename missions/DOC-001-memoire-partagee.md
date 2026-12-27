@@ -3,7 +3,7 @@
 ## Autorisation et statut
 - Demandeur : propriétaire du projet, accord explicite « Allons-y » le 27/12/2026.
 - Responsable : ChatGPT.
-- Statut : en cours — base documentaire initialisée et adoptée par Mistral ; constitution des archives centrales et collecte inter-environnements en cours.
+- Statut : en cours — base documentaire adoptée ; première base d'archives M136/M138 constituée et vérifiée ; collecte inter-environnements à poursuivre.
 - Date : 27 décembre 2026.
 
 ## Références de travail
@@ -23,22 +23,22 @@ Centraliser l'état, les décisions, les missions, les anomalies et les preuves 
 - Réconciliation de `missions/INDEX.md`.
 - Création de `missions/TEMPLATE.md` et `missions/ETAT-ACTUEL.md`.
 - Conservation du registre cumulatif `reports/REGISTRE-ANOMALIES.md`.
-- Consignation du préflight M136/M138 : le HTML local a été recalculé par Mistral et correspond exactement à la référence attendue ; le transfert n'a pas encore été exécuté.
-- Création de la mission M139, autorisant un transfert non destructif et vérifiable de 21 fichiers vers une branche dédiée, avec commit/push limités à cette branche.
+- Préflight M136/M138 : le HTML local a été recalculé par Mistral et correspond exactement à la référence attendue.
+- M139 terminée (RESOLVED) : 21 fichiers et manifeste publiés et vérifiés sur `vibe/m136-m138-base-centrale-20261227-b6438e`, HEAD `598350d7925c12ba5e5013e5d48de4e657783068` ; rapport final `reports/M139-BASE-CENTRALE-20261227.md`.
 
 ## Exclusions et limites
 - Aucun fichier applicatif modifié.
-- Aucun travail local Mistral consulté directement.
-- Aucun test applicatif exécuté.
-- Aucun PR créé, aucune fusion, publication de release ou déploiement.
+- Le workspace source Mistral n'a pas été modifié pendant M139 ; le rapport final confirme branche, HEAD, status et HTML inchangés.
+- Aucun test applicatif exécuté ; aucun PR créé, aucune fusion, publication de release ou déploiement.
 - Le registre de mission est documentaire, pas un verrou transactionnel atomique.
-- Adoption par Mistral : lecture intégrale et engagement déclarés dans son rapport du 27/12/2026, archivé dans `reports/DOC-001-ADOPTION-MISTRAL-20261227.md`. La reprise technique M136/M138 depuis GitHub seul reste bloquée.
+- Adoption par Mistral : lecture intégrale et engagement déclarés dans `reports/DOC-001-ADOPTION-MISTRAL-20261227.md`.
 
 ## Prochaines étapes
-1. Exécuter la mission M139 : transférer les 21 fichiers approuvés dans un worktree séparé, produire le manifeste, vérifier les octets et publier uniquement la branche dédiée.
-2. Après vérification GitHub, faire compléter la base par chaque environnement avec les rapports, sources, décisions et preuves encore détenus localement.
-3. Maintenir une liste explicite des lacunes (dont M112, M1–M56 et M123–M134) et ne jamais fabriquer d'originaux absents.
-4. Réconcilier progressivement les écarts documentaires et étudier un mécanisme de verrou atomique GitHub, sans lancer d'automatisation non autorisée.
+1. Faire compléter la base par chaque environnement avec les rapports, sources, décisions, exports et preuves encore détenus localement ; chaque apport doit inclure provenance, statut de preuve et empreinte.
+2. Maintenir une liste explicite des lacunes (dont M112, tests M135/M138-RUNTIME, M1–M56 et M123–M134) et ne jamais fabriquer d'originaux absents.
+3. Réconcilier progressivement les écarts documentaires, puis établir une vue de référence consolidée des versions, branches et décisions.
+4. Étudier un mécanisme de verrou atomique GitHub, sans lancer d'automatisation non autorisée.
+5. Conserver INFRA-010 ouvert jusqu'à identification de la cause des zombies et validation d'une correction.
 
 ## Transmission
-La mémoire documentaire est disponible sur la branche dédiée. L'accusé Mistral confirme l'adoption déclarée du protocole. Le préflight a confirmé l'intégrité du HTML source. La mission M139 est autorisée pour établir la première base d'archives vérifiées ; la complétude historique sera obtenue ensuite par contributions successives de chaque environnement.
+La mémoire documentaire est disponible sur la branche dédiée et Mistral a déclaré avoir adopté le protocole. M139 a établi la première base d'archives vérifiées sur une branche dédiée. La complétude historique sera obtenue ensuite par contributions successives de chaque environnement. INFRA-010 reste ouvert ; sa résolution est indépendante de la réussite du transfert.
