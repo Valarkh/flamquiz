@@ -151,3 +151,14 @@ Le gel général des opérations locales est remplacé par une reprise condition
 - Une seule mission Mistral active à la fois, avec fiche, périmètre, critères d'arrêt et rapport final.
 - V6 pourra être récupérée par une mission distincte dans le nouvel environnement depuis l'archive vérifiée, jamais depuis le clone M145.
 - INFRA-010 reste ouvert : DEC-027 encadre le risque, elle ne prétend pas avoir identifié ni corrigé sa cause racine.
+
+
+## Résultat M147 — reprise contrôlée et état opérationnel (27/12/2026)
+
+M147 est terminée avec le verdict **PRÊT SOUS RÉSERVES**. Le rapport final est archivé dans `reports/M147-REPRISE-ENVIRONNEMENT-INDEPENDANT-20261227.md`.
+
+Le nouvel environnement présente un hostname, un boot_id et un filesystem différents de M146. Le workspace `/workspace/github__Valarkh__flamquiz` est sur `main`, HEAD `7c66278daa1d6be77b0b0ef79eaebc4660657147`, identique au distant. Une comparaison read-only confirme 90/90 fichiers locaux hors `.git` identiques à l'arbre GitHub (contenu et mode). Aucune commande Git ni modification locale n'a été effectuée.
+
+Réserves : namespace PID et limites cgroup identiques à M146, donc isolation physique complète non démontrée ; clone partiel `blob:none` ; index Git, reflogs et objets inaccessibles non examinés ; zombies 3→4 pendant M147. INFRA-010 reste ouverte et sa cause racine n'est pas établie.
+
+**Conséquence DEC-027 :** une mission légère, ciblée et contrôlée peut être envisagée dans cet environnement en appliquant le protocole Vibe v1.2 et les seuils adaptatifs. M147 n'autorise pas une extraction V6, une synchronisation générale, une opération lourde, un merge, une publication ou un déploiement. M144/M145 et le clone partiel M145 restent hors périmètre. Les anciennes mentions de gel général DEC-007 dans les historiques sont dépassées par DEC-027 et doivent être lues comme des états historiques, non comme le verrou courant.
