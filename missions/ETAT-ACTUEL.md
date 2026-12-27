@@ -275,3 +275,12 @@ Rapport détaillé : [M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
 - Configuration Google réelle et tests avec comptes réels réservés à une phase ultérieure. Aucun secret réel, migration, dépense, merge ou déploiement.
 - Base de code non arbitrée : examiner les candidats, ne pas modifier arbitrairement le HTML racine. Contrôles DEC-027 obligatoires ; interdictions M145/M144 maintenues.
 - Fiche : [M148](M148-SOCLE-IDENTITE-PARENTALE.md).
+
+
+## Résultat final M148 — BLOQUÉE (27/12/2026)
+
+- **Implantation non commencée.** L'environnement M148 avait les mêmes hostname, boot_id et namespace PID que M147 ; clone partiel `blob:none`.
+- Pendant la création de branche, le checkout a échoué sur un objet promisor manquant ; zombies 5→6. `FETCH_HEAD` et une ref de suivi distante ont été écrits.
+- `main`/HEAD et working tree rapportés inchangés ; aucune branche M148 locale, aucun code modifié, contrat détaillé, adaptateur, prototype, test, commit, push ou PR.
+- Ne pas répéter le même fetch/checkout dans ce workspace. INFRA-010 reste ouverte ; reprise uniquement après arbitrage explicite du propriétaire sur l'environnement et le mode de livraison.
+- [Fiche M148](M148-SOCLE-IDENTITE-PARENTALE.md) · [Rapport final M148](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md).
