@@ -153,3 +153,65 @@ Avant de passer un statut à **Clos**, ajouter dans la ligne ou dans une entrée
 - confirmation que la correction est dans la version de référence retenue.
 
 **Règle absolue :** une anomalie corrigée dans une branche non fusionnée reste ouverte dans le registre principal ; une PR fusionnée sans tests adaptés reste non validée ; un test simulé ne prouve pas le comportement du backend réel.
+
+
+## 8. Complément de récupération d'archives — 27 décembre 2026
+
+### 8.1 Fragments de conversations retrouvés : M123, M130 et M131
+
+Une recherche ciblée dans l'historique des conversations a fait remonter les éléments suivants. Ils constituent des **fragments de contexte**, pas des rapports finaux de mission.
+
+| Mission | Fragment retrouvé | Ce qui reste inconnu | Statut documentaire |
+|---|---|---|---|
+| M123 — « Sécurité familiale » | Objectif : traduire la confidentialité et la séparation des familles en exigences et tests concrets. Une préparation mentionnait le multi-profils, l'espace adulte, les photos et le modèle de données. Principe explicite : un enfant ne doit accéder ni aux données d'une autre famille ni aux paramètres réservés aux adultes. | Rapport final, périmètre réellement exécuté, anomalies, corrections, branche, commit, tests et résultats. | Fragment retrouvé ; exécution et clôture non démontrées. |
+| M130 — « Test privé » | Objectif rapporté : protocole de test privé, preuves attendues, incidents imposant l'arrêt et critères objectifs de décision. | Rapport final, familles/appareils concernés, tests réellement exécutés, incidents, corrections, commit et décision de gate. | Fragment retrouvé ; exécution et clôture non démontrées. |
+| M131 — « Non-régression » | Principe rapporté : distinguer tests automatisés, tests sur navigateur réel et validations humaines ; les simulations seules sont insuffisantes. | Rapport final, matrice de tests, résultats, anomalies, corrections, branche et commit. | Fragment retrouvé ; exécution et clôture non démontrées. |
+| M132–M134 | Aucune information exploitable retrouvée dans les conversations recherchées. | Existence, intitulés, rapports et résultats. | Non documentées ; recherche à poursuivre. |
+
+**Précision chronologique :** des échanges du 27 décembre indiquaient d'abord M123 et M130 comme étapes prévues, avec autorisation limitée à M121/M122 en lecture seule. Un échange ultérieur mentionne une préparation puis un engagement de M123. En l'absence du rapport final, ne pas conclure que M123 a été achevée ni que les tests ont été exécutés.
+
+### 8.2 Inventaire M136/M138 reçu le 27 décembre
+
+Un inventaire détaillé communiqué par l'utilisateur établit les références exactes suivantes pour l'environnement de travail local M136/M138 :
+
+- Dépôt local : `/workspace/github__Valarkh__flamquiz`.
+- Branche locale : `vibe/m115-mises-a-jour-transparentes-b6438e`.
+- HEAD : `c220474b60c64762441b8e0c368f0062a5e4be74`.
+- Fichier applicatif de référence : `FlamQuiz-vivante.html`, 264 108 octets, SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`.
+- Ce fichier est une modification non committée du working tree, partie du HTML HEAD `e94f85117d97b1f19266946f049fabe515f79ac31bc055b745998b528b9cad8a`. M137-SYNC et M138 n'ont pas modifié ce HTML.
+- Quatre fichiers suivis modifiés et non stagés ; 388 chemins non suivis, 9 879 014 octets au total. Empreinte de collection annoncée : `9bf7e07e7f5bb0bf57b0b58760ddb5d87dbbd9973c9f062c61668806d9d58b00`.
+- Rapports disponibles localement : M116, M117, M118, M119, M120, M121, M122, M135-01, M135-02, M136, M137-SYNC et M138, plus M138-RUNTIME. Rapports M123–M134 absents de cet environnement local ; cela ne prouve pas leur inexistence ailleurs.
+- Les archives ZIP M118/M119 sont identiques (2 769 179 octets, SHA-256 `29b1097e31e78604b58abecd7654e05282c0130880005ee0684a5f150e8d659d`) et contiennent V1/V2/V3, pas le HTML M136/M138.
+- Aucun test applicatif exécuté dans cette mission d'inventaire. Aucun commit, staging, push, merge, déploiement, nettoyage ou reset.
+- Les ressources observées sont passées de 9 à 11 zombies pendant les comparaisons Git ; commandes Git arrêtées ensuite, aucun kill/signal.
+
+**Consigne de préservation :** ne pas reset, nettoyer, synchroniser ou modifier le working tree M136/M138. Ne pas traiter la branche GitHub `feature/M111-fiabilite-produit`, `main`, HEAD M115 ou les ZIP V1/V2/V3 comme substituts du working tree M136/M138. Une copie exacte vérifiée doit précéder toute reprise ou modification.
+
+### 8.3 Mise à jour de la carte des archives
+
+| Période | État après recherche complémentaire |
+|---|---|
+| M1–M30 | Aucun rapport/conversation exploitable retrouvé à ce stade. |
+| M31 | Référence d'archive signalée dans un échange antérieur, mais contenu non récupéré ; empreinte partielle seulement. |
+| M32 | Non documentée. |
+| M33–M37 | Fragments de conversations retrouvés : processus zombies, arrêt d'essais, pistes de sandbox et test minimal proposé ; rapports complets et exécution exacte non établis. |
+| M38–M56 | Aucun rapport/conversation exploitable retrouvé à ce stade. |
+| M57–M59 | Informations historiques récupérées et conservées dans les sections précédentes. |
+| M60 | Conception uniquement selon l'historique disponible ; exécution non établie. |
+| M61–M122 | Informations et rapports disponibles de façon inégale ; les limites de preuve restent celles décrites dans les entrées précédentes. |
+| M123 | Fragment de mission « Sécurité familiale » retrouvé ; rapport final absent. |
+| M124–M129 | Aucun rapport détaillé retrouvé dans cette recherche. |
+| M130 | Fragment de mission « Test privé » retrouvé ; rapport final absent. |
+| M131 | Fragment de mission « Non-régression » retrouvé ; rapport final absent. |
+| M132–M134 | Aucun rapport détaillé retrouvé dans cette recherche. |
+| M135–M138 | Rapports retrouvés dans le working tree M136/M138 selon inventaire utilisateur ; copies exactes non présentes sur les branches GitHub consultées. |
+
+Cette carte décrit uniquement l'état de la recherche au 27 décembre 2026. « Non retrouvé » ne signifie pas « n'a pas existé ».
+
+### 8.4 Prochaine recherche documentaire
+
+1. Rechercher les anciens fils de conversation autour des missions M1–M56, en ciblant les rapports finaux, les prompts Mistral et les décisions utilisateur.
+2. Chercher la source exacte de l'archive M31 et récupérer son contenu sans modifier l'ancien environnement.
+3. Rechercher les rapports M123–M134 dans les conversations, les archives locales et les anciens transferts.
+4. Pour chaque mission retrouvée, séparer objectifs prévus, travaux réellement exécutés, changements de code, tests, corrections et décisions.
+5. Mettre à jour les anomalies du registre seulement quand une preuve permet de rattacher le constat à un élément existant ou d'en créer un nouveau.
