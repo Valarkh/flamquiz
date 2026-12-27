@@ -225,3 +225,14 @@ Le compte parent de cette famille peut être utilisé sur plusieurs appareils du
 La multiplication des appareils ne crée ni nouvelle famille, ni nouveau profil, ni nouvelle identité enfant. Les autorisations restent liées au compte parent, à la famille et au profil concerné ; chaque appareil doit établir une session autorisée. Un appareil ne devient pas autorisé du seul fait qu'il connaît un identifiant de profil.
 
 Les règles techniques d'enrôlement/révocation des appareils, de sessions simultanées, de déconnexion et de récupération restent à concevoir. La synchronisation multi-appareils doit respecter les décisions DEC-009 à DEC-019, notamment l'idempotence, les révisions, la conservation des conflits et l'isolation stricte.
+
+
+## DEC-026 — Récupération automatique des données à la connexion du parent (27/12/2026)
+
+Lorsqu'un parent se connecte avec ses identifiants sur un nouvel appareil, il retrouve les données de sa famille et les profils enfants associés à son compte, sans devoir disposer de l'ancien appareil ni effectuer un transfert manuel. Les données sauvegardées côté serveur sont rechargées et la synchronisation reprend selon les règles déjà définies.
+
+Cette récupération reste possible tant que le parent n'a pas demandé la suppression complète des données concernées. Une demande de suppression complète doit déclencher le processus de suppression prévu ; après son achèvement et sa vérification, les données supprimées ne sont plus récupérables par une simple reconnexion. Les obligations éventuelles de conservation limitée doivent être distinguées des données restaurables par l'utilisateur.
+
+La connexion sur un nouvel appareil ne doit jamais écraser les données du serveur avec un état local ancien ou vide. Les éventuelles données locales non synchronisées sur l'ancien appareil constituent un cas distinct : elles ne peuvent être récupérées que si elles ont été préalablement sauvegardées ou restent accessibles sur cet appareil.
+
+Les modalités de suppression complète, délais d'exécution, sauvegardes de sécurité, rétention légale éventuelle et preuve de purge restent à spécifier. Aucune suppression ne doit être déclarée achevée tant que son périmètre et les copies concernées n'ont pas été vérifiés.
