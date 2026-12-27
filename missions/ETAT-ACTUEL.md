@@ -204,3 +204,16 @@ Dossier consolidé : [DOSSIER-REPRISE-V6](../reports/DOSSIER-REPRISE-V6-20261227
 - Aucun changement de `main`, PR, merge, release, hébergement ou déploiement. Si l'accès GitHub refuse l'opération (dont HTTP 403), arrêt sans contournement et rapport BLOCKED.
 - M144 reste BLOCKED et arrêtée ; son worktree local est hors périmètre et doit rester intact.
 - Ne déclarer M145 « en cours » qu'après confirmation de son démarrage par Mistral. Aucune mission Mistral supplémentaire avant le rapport final M145.
+
+
+## Résultat M145 — récupération et provenance V6 (27/12/2026)
+
+- **M145 : BLOCKED, phases B/C non exécutées.** La phase A a localisé la source V6 et vérifié l'archive binaire.
+- Source : `backups/flamquiz-v5-v6-export-bndotz.tar.gz`, commit d'archive `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`, blob `bce115c2565424d8ae1b8d5caed4fefa44535709`, taille 126 408 octets, SHA-256 `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a`.
+- La V6 est rapportée comme travail non commité : base `50444af1f4a34d41f9aa6027a09f126ab809bf9d`, arbre `6fd03691a5ac0d2f5187f4ad45f97453596c856f`, parent `d1920a6434dd550ce62451a5abd4145e19b9ffd9`.
+- Workspace source : branche et HEAD identiques avant/après ; status final non recapturé. Six packs ont été ajoutés dans `.git/objects/pack/` par fetch paresseux ; ne pas considérer le clone comme absolument inchangé.
+- **Incident ressources :** zombies 15→47 (+32), PID final 72/2357 (3,055 %), mémoire 4,693 %. Aucun kill/signal/nettoyage ; tous PPID 1. Le mécanisme exact reste inconnu.
+- Aucun worktree M145, aucune copie, manifeste, commit ou push. Aucun test/build, revue complète de sensibilité, accès base réelle ou production.
+- M144 reste arrêtée/BLOCKED ; son worktree n'a pas été consulté.
+- Rapport final : `reports/M145-RECUPERATION-V6-20261227.md`.
+- **Consigne :** ne pas relancer de commande Git dans le clone partiel ni supprimer les packs. La prochaine récupération doit partir de l'archive vérifiée dans un environnement isolé, sans fetch paresseux, après arbitrage de l'incident et nouvelle autorisation.
