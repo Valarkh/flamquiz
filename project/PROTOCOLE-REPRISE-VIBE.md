@@ -1,6 +1,6 @@
 # Protocole de reprise et de travail — Mistral Vibe
 
-**Document vivant — version 1.0 — 27 décembre 2026**  
+**Document vivant — version 1.1 — 27 décembre 2026**  
 **Source de vérité :** branche documentaire `docs/memoire-centrale-flamquiz-20261227`.  
 **Règle d'évolution :** ce document est cumulatif. Toute évolution durable de notre méthode doit être ajoutée ici avec sa date, son motif et ses conséquences. Ne pas effacer silencieusement une ancienne règle : la marquer remplacée et indiquer par quoi.
 
@@ -119,6 +119,18 @@ Précautions :
 - Si des zombies augmentent, arrêter les opérations lourdes, conserver les preuves et proposer un diagnostic non destructif avant toute correction.
 - Toute méthode de renouvellement d'environnement doit être testée sans risque de perte de fichiers locaux ; un changement de conteneur et la persistance du workspace doivent être vérifiés séparément.
 
+### 8.1 Renouvellement d'environnement en cas d'accumulation critique
+
+Décision utilisateur ajoutée le 27/12/2026 (DEC-008) :
+
+- Si les zombies ou les ressources atteignent un niveau critique, privilégier l'arrêt des opérations lourdes puis envisager l'ouverture d'un nouvel environnement Vibe plutôt qu'un nettoyage manuel risqué.
+- Cette option n'est acceptable que si l'on a vérifié au préalable qu'elle ne perturbe pas l'utilisation de l'application en cours. Distinguer explicitement le conteneur/outillage Vibe de l'environnement d'exécution ou de production de Flam'Quiz ; ne pas supposer qu'ils sont indépendants sans vérifier le contexte.
+- Avant de renouveler l'environnement, préserver les fichiers locaux utiles et les travaux non poussés par une méthode non destructive et autorisée. Si leur sauvegarde n'est pas possible, ne pas abandonner l'ancien environnement : arrêter et demander arbitrage.
+- Un nouvel environnement peut ne pas conserver le workspace, les modifications locales, les processus ou les fichiers non poussés. Ne jamais promettre leur conservation.
+- Après ouverture, effectuer un contrôle minimal d'identité (hostname, boot_id, namespaces, uptime), des ressources et de la présence/intégrité du workspace. Ne pas conclure que les zombies ont été nettoyés uniquement parce que le compteur a baissé.
+- Rappeler à Mistral de relire ce protocole et la mémoire centrale GitHub pour restaurer sa méthode de travail et son contexte. La mémoire conversationnelle n'est pas le mécanisme de sauvegarde.
+- Cette procédure ne permet pas de contourner un gel opérationnel ou une autorisation spécifique (dont DEC-007). Toute reprise technique demeure soumise aux décisions et autorisations en vigueur.
+
 ## 9. Gel opérationnel connu — DEC-007 et incident M145
 
 À la date de cette version, le gel conservatoire DEC-007 reste en vigueur :
@@ -169,3 +181,4 @@ Ne jamais appliquer rétroactivement une nouvelle règle à une mission en cours
 | Version | Date | Changement |
 |---|---|---|
 | 1.0 | 2026-12-27 | Création : reprise indépendante de la conversation, gouvernance des missions, protection workspace/GitHub, surveillance PID/zombies, gel DEC-007 et mécanisme d'évolution contrôlée. |
+| 1.1 | 2026-12-27 | Ajout de DEC-008 : renouvellement Vibe comme option en cas d'accumulation critique, sous réserve de préserver le travail local, vérifier l'absence d'impact sur l'usage de l'application et contrôler le nouvel environnement. |
