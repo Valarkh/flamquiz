@@ -90,3 +90,17 @@ M141 est PARTIALLY_RESOLVED. Les deux captures M141 strictement identiques repro
 ## Étape suivante proposée — récupération des preuves historiques
 
 M142 propose une recherche ciblée, read-only, dans les historiques de session Vibe et journaux d'outils pour retrouver les commandes et sorties brutes originales des captures M139/M140. Aucun accès au workspace source ni transfert n'est autorisé. Si les traces ne sont plus disponibles, la lacune restera explicitement documentée. Voir [fiche M142](../missions/M142-RECUPERATION-PREUVES-M139-M140.md).
+
+
+## Résultat M142 — récupération des preuves historiques (27/12/2026)
+
+M142 est **BLOCKED** pour l'objectif de récupération. L'inspection ciblée des historiques et journaux connus est terminée ; aucune sortie brute Git originale ni nouvelle commande historique n'a été retrouvée.
+
+- **Trace de session M140 finale :** la commande exacte est conservée verbatim dans la conversation, avec les variables d'environnement et la méthode de capture. Le transcript imprime 24 673 octets, 394 lignes et SHA-256 `82d308120e2af8c32c5d3b8b336dab4dda8e39ff9b31634f40a8a363f689305f`. Cette empreinte brute est rapportée, mais non recalculable car les octets originaux ne sont pas présents dans le transcript.
+- **Dérivé M140 sans en-tête :** 24 626 octets, 393 lignes, SHA-256 `a8a86a21446a80ebe478f1c27e3aff07c678d754b0e8abdf3d30c4d425446317`, déjà reproduit en M141. Ce dérivé ne remplace pas la sortie brute.
+- **Sources inspectées :** 18 fichiers JSON du répertoire tool-results connu ; journaux `/tmp/vibefs/daemon.log`, `/tmp/vibefs-restore/daemon.log`, `/tmp/vcw-vibefs.log` ; répertoire jobs vide ; deux fichiers `restored.json` de métadonnées. Aucune trace recherchée retrouvée.
+- **Sources inaccessibles ou exclues :** transcripts pré-compaction originaux ; aucun service/interface transcript disponible. Workspace source, worktree M139 et snapshots workspace non consultés. Aucun scan global.
+- **Ressources :** PID 40/2357 et 15 zombies identiques avant/après, tous PPID 1 ; aucune intervention.
+- **Décision :** le transfert depuis le workspace source reste suspendu. Il faut obtenir les exports originaux des transcripts Vibe M139/M140 avec argv, stdout, stderr et horodatages. Aucune sortie ne doit être reconstruite à partir de rapports secondaires.
+
+Rapport détaillé : [M142 — récupération des preuves brutes](../reports/M142-RECUPERATION-PREUVES-M139-M140-20261227.md). M142 est arrêtée ; aucune mission suivante n'est lancée.
