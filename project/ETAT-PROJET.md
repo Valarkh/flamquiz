@@ -172,3 +172,12 @@ Réserves : namespace PID et limites cgroup identiques à M146, donc isolation p
 - Le contrat Identity prévoit les deux méthodes, l'association/dissociation sécurisée, les sessions multi-appareils et la validation serveur des jetons.
 - État : décision et spécification adoptées ; aucune authentification opérationnelle ni configuration Google réelle revendiquée.
 - Prochaine étape proposée : M148, prototype isolé du socle Identity et tests locaux/simulés. Configuration Google réelle différée.
+
+
+## Résultat M148 — socle Identity bloqué (27/12/2026)
+
+M148 s'est arrêtée avant toute implantation après un échec de checkout sur un objet promisor manquant et une hausse des zombies de 5 à 6. Le diagnostic initial rapporte le même hostname, boot_id et namespace PID que M147, avec un clone partiel `blob:none`. Le fetch a écrit `FETCH_HEAD` et une ref de suivi distante ; `main`/HEAD et le working tree sont rapportés inchangés. Aucun code produit, prototype, contrat détaillé, adaptateur, test, branche locale M148, commit, push ou PR n'a été créé.
+
+**Statut : BLOQUÉE — implantation non commencée.** Ne pas répéter le même fetch/checkout dans ce workspace. INFRA-010 reste ouverte ; la cause racine n'est pas établie. Toute reprise nécessite un nouvel arbitrage du propriétaire entre traitement de l'incident, nouvel environnement avec clone complet après préservation vérifiée, ou flux API GitHub explicitement autorisé après revue des risques.
+
+Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md). La décision produit DEC-028 reste valide, mais son implantation n'a pas commencé.
