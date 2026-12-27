@@ -270,3 +270,41 @@ Liens de référence :
 - Branche : https://github.com/Valarkh/flamquiz/tree/backup/v5-v6-export-20261225
 - Commit ajoutant l'archive : https://github.com/Valarkh/flamquiz/commit/1708bf88ba6bf8a995c5212ac42bfb34aa9daeb5
 - Commit corrigeant le nom du fichier checksum : https://github.com/Valarkh/flamquiz/commit/7d46a48361c7ec2d8c7ef393c0bff9f443b4110d
+
+
+### 8.8 Inventaire documentaire de la branche d'archive V5/V6 — lecture statique
+
+Branche examinée : `backup/v5-v6-export-20261225`, HEAD `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`, arbre Git `f3fe4195487f577148eb165e05f47eec977bc571`.
+
+L'arbre contient 177 fichiers suivis. Inventaire constaté :
+- `prototype-local/` : prototype autonome V0, puis couches V1 à V5.
+- V1 : adaptateurs legacy, Worker, D1 local, tests d'intégration, navigateur Chromium, concurrence et redémarrage.
+- V2 : idempotence, réservation/consommation des quotas, outbox locale, récupération après interruption, export/restauration.
+- V3 : état structuré, IndexedDB, cache hors ligne, outbox et compatibilité legacy.
+- V4 : profils enfants, pseudonyme/code secret, sessions serveur, export/restauration par profil.
+- V5 : comptes adultes, familles, association des profils enfants, récupération de code, export/restauration familiale.
+- Configurations Wrangler locales et tests dédiés aux versions V1–V5.
+- Documentation `docs/` : vision, décisions, coordination, architecture, fonctionnalités, feuille de route et changelog.
+
+**Limites explicitement documentées par les README :**
+- Les prototypes V0–V5 sont locaux et utilisent des fixtures fictives ; pas de données familiales réelles.
+- Les appels IA et photos sont simulés ; aucune intégration IA réelle démontrée.
+- Les tests navigateur décrits utilisent Chromium local ; Safari, appareils mobiles réels et usage familial non validés.
+- Pas de migration des données de production, pas de déploiement, pas de synchronisation distante de production.
+- V4/V5 ne sont pas déclarés prêts pour de vraies familles ou de vrais enfants.
+- La synchronisation multi-appareils et plusieurs garanties de sécurité/continuité restent à construire.
+
+**Absence constatée dans l'arbre Git examiné :**
+- aucun dossier ou fichier de prototype V6 ;
+- aucun test nommé V6 ;
+- aucun rapport de mission M1–M56 ou rapport d'audit identifié par son chemin ;
+- l'archive `backups/flamquiz-v5-v6-export-bndotz.tar.gz` et son checksum sont présents, mais son contenu n'a pas été extrait. Il reste donc possible que des éléments V6 ou des rapports soient à l'intérieur de l'archive.
+
+Cette absence dans l'arbre décompressé de la branche ne prouve pas l'absence de V6 dans l'archive binaire ni dans un autre historique ou environnement. Aucun test n'a été exécuté pendant cet inventaire : constats exclusivement statiques.
+
+**Interprétation :** V0–V5 représentent une piste de prototypes locaux progressifs pour traiter les problèmes d'architecture, de données, de profils et d'espace familial. Ils ne doivent pas être confondus avec des versions publiées de l'application, ni avec des missions M numérotées. Ne pas importer ces prototypes dans l'application active sans décision et audit séparés.
+
+Liens :
+- Branche : https://github.com/Valarkh/flamquiz/tree/backup/v5-v6-export-20261225
+- Documentation prototype V0 : https://github.com/Valarkh/flamquiz/blob/backup/v5-v6-export-20261225/prototype-local/README.md
+- Documentation V5 : https://github.com/Valarkh/flamquiz/blob/backup/v5-v6-export-20261225/prototype-local/v5/README.md
