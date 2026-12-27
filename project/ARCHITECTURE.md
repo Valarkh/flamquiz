@@ -202,3 +202,14 @@ La sauvegarde d'une fin de quiz doit porter sur l'ensemble cohérent résultat +
 Le calendrier périodique, la rétention, les quotas, le chiffrement et les mécanismes de vérification restent à concevoir et tester.
 
 Voir [DEC-018](DECISIONS.md#dec-018--sauvegardes-après-opérations-importantes-et-périodiques-27122026).
+
+
+## Isolation stricte des données entre familles (DEC-019, 27/12/2026)
+
+Les données d'un enfant ne sont accessibles qu'aux membres explicitement autorisés de sa famille. Aucune famille ne doit pouvoir lire, modifier, exporter ou récupérer les données d'une autre. Cette frontière est imposée et vérifiée côté serveur pour chaque lecture, écriture, synchronisation, abonnement temps réel, export, restauration et signalement ; un simple filtrage d'interface ou côté client est insuffisant.
+
+Toutes les opérations et sauvegardes sont liées à une famille et à un profil autorisés. Une identité/profil invalide ou non autorisé provoque un refus sûr, sans repli vers un profil par défaut partagé. Les erreurs, accès directs par identifiants, imports et conflits ne doivent jamais divulguer les données d'une autre famille.
+
+Avant ouverture à d'autres familles, des tests d'accès croisés doivent être exécutés sur le vrai backend, couvrant toutes les opérations et les chemins directs. Les simulations seules ne constituent pas une validation. À ce jour, cette exigence est adoptée mais l'isolation serveur réelle n'est pas démontrée.
+
+Voir [DEC-019](DECISIONS.md#dec-019--isolation-stricte-des-données-entre-familles-27122026).
