@@ -1,0 +1,155 @@
+# Registre cumulatif des anomalies et vérifications — Flam’Quiz
+
+> **Statut :** registre de travail vivant — première consolidation publiée le 27 décembre 2026.  
+> **Responsable de consolidation :** ChatGPT, avec rapports Mistral/Claude et arbitrages du propriétaire.  
+> **Référentiel GitHub :** ce fichier est le point d'entrée durable pour suivre les constats, corrections et validations.  
+> **Attention :** la présence d'une correction dans une branche, un rapport ou un commit ne signifie pas qu'elle est intégrée à `main`, testée en conditions réelles ou validée par le propriétaire.
+
+## 1. Règles de tenue du registre
+
+Chaque constat conserve un identifiant stable. Les références historiques (Mxx, PR, commits, rapports) ne sont jamais supprimées lors d'une fusion ou d'un renommage.
+
+### Statuts
+- **À vérifier** : constat ancien, hypothèse ou risque dont l'état dans le code courant n'est pas établi.
+- **Confirmé (statique)** : le code ou une preuve documentaire confirme le défaut ou l'écart, sans reproduction dynamique nécessairement réalisée.
+- **Reproduit** : un test ou une observation reproductible a démontré le problème.
+- **Correction annoncée — non vérifiée** : un rapport annonce une correction, mais la preuve ou les tests requis manquent.
+- **Corrigé — non testé en réel** : correction visible dans une branche/commit identifié, mais validation réelle incomplète.
+- **Testé** : correction vérifiée par des tests adaptés, dont la portée est explicitement décrite.
+- **Clos** : correction intégrée à la version de référence, tests pertinents réussis et absence de dépendance bloquante démontrée. La clôture doit être datée et sourcée.
+
+### Priorités
+- **P0 — Bloquant** : risque de perte/écrasement de données, accès inter-profils, sécurité ou confidentialité grave ; interdit toute ouverture aux familles/public tant que non levé.
+- **P1 — Élevée** : fiabilité essentielle, génération, sauvegarde, fonctionnement hors ligne ou accessibilité avec impact important.
+- **P2 — Moyenne** : défaut fonctionnel ou technique circonscrit, contournement possible.
+- **P3 — Faible** : dette, amélioration ou anomalie non bloquante.
+
+### Champs conservés
+Pour chaque entrée : identifiant, références historiques, domaine, priorité, constat, preuve/emplacement, impact, statut, vérifications manquantes, dépendances et responsable pressenti. Les responsabilités sont indicatives et ne valent pas attribution d'une mission Mistral.
+
+### Discipline de mise à jour
+1. Avant chaque mission, vérifier les identifiants concernés et les branches/commits réellement examinés.
+2. Ajouter les nouveaux constats ou les rattacher à un identifiant existant sans perdre les références historiques.
+3. Ne jamais fermer une anomalie sur la seule base d'une déclaration ou d'un test simulé.
+4. Distinguer tests unitaires/simulés, navigateur réel, appareil réel, backend réel et tests de restauration.
+5. Pour chaque correction, noter branche, commit/PR, fichiers, tests réussis/échoués/non exécutés et limites.
+6. Si l'architecture change, conserver l'ancien constat comme historique et créer/mettre à jour le constat correspondant à la nouvelle architecture.
+7. Ne jamais inscrire de photos, données d'enfants, secrets, tokens ou journaux bruts dans ce registre.
+
+## 2. Périmètre et limites de l'historique
+
+- Les constats M57 à M138 ci-dessous sont consolidés à partir des rapports et éléments récupérés dans les échanges et des inspections GitHub mentionnées.
+- **M1 à M56 : archives historiques non récupérées à ce jour.** L'audit de cette période reste impossible. Cela ne signifie ni qu'aucune anomalie n'existait, ni que cette période est vierge.
+- Le rapport M138 décrit un environnement local dont la branche `vibe/m115-mises-a-jour-transparentes-b6438e` et le commit `c220474b60c64762441b8e0c368f0062a5e4be74` ne sont pas retrouvés dans les branches GitHub actuellement accessibles. Le fichier M136 associé n'a donc pas été inspecté directement ici.
+- L'inspection GitHub a identifié trois bases distinctes : `main` (HTML SHA `69966362ca213e763dcd708736890acb3a9fb38c`), `feature/M111-fiabilite-produit` (HTML SHA `e4b26bba1840855d9d8bdb22749816b37871bdc5`) et l'environnement M136/M138 non récupéré. Ne pas les confondre.
+- Cette première version est une consolidation de départ, pas une preuve d'exhaustivité de toutes les missions ni un audit complet du HEAD courant.
+
+## 3. Registre des anomalies
+
+### REG-DATA — Données, persistance, synchronisation et profils
+
+| ID | Réf. historique | Priorité | Constat et preuve disponible | Statut | À faire / dépendances |
+|---|---|---:|---|---|---|
+| DATA-001 | M57-02, M110, M111, M138 | P0 | Profil codé en dur `PROFIL='p1'` dans la branche `feature/M111-fiabilite-produit` (HTML vers l.1914). Le scope IndexedDB combine `userId` et ce profil, mais l'identité distante observée est `data/users/{userId}`. Multi-profils enfants non démontré. | Confirmé (statique, branche M111) | Définir l'architecture de profils et prouver l'isolation locale ET serveur ; vérifier le code M136/M138 récupéré. |
+| DATA-002 | M57-03, M110, M111 | P1 | Ancien risque de succès de sauvegarde annoncé alors que l'écriture échoue. M110/M111 annoncent des corrections ; la branche M111 comporte états d'erreur et messages explicites, mais le parcours complet n'a pas été testé sur backend réel. | Correction annoncée — non vérifiée en réel | Tester panne IndexedDB, quota, erreur distante, rechargement et affichage du statut utilisateur sur navigateur réel. |
+| DATA-003 | M57-04, M80-A2, M80-B4, M110, M113, M138 | P0 | Écrasement et conflits entre versions locales/distantes. M111 conserve une file locale et des conflits ; toutefois le flux distant utilise `.set()` sans CAS/révision/transaction serveur prouvée (branche M111, `syncLocalOperationLocked`). | Confirmé (risque statique) | Obtenir contrat runtime/backend ; prouver atomicité, CAS, idempotence, ACK ciblé et arbitrage des conflits sur backend synthétique puis réel autorisé. |
+| DATA-004 | M80-B3, M138 | P1 | Cursor de synchronisation historiquement insuffisamment lié au profil/session ; modèle de révision et ordre de snapshots distants non documentés. | À vérifier | Revoir M136/M138, contrats du fournisseur, isolation par utilisateur/profil et tests multi-appareils. |
+| DATA-005 | M80-B5, M138 | P1 | Export historique incomplet et non démontré restaurable (journal, conflits, opérations rejetées et progression). | À vérifier | Définir format d'export complet, versionné, vérifiable et restaurable ; test de restauration indépendante. |
+| DATA-006 | M57-05, M80-A1, M110 | P0 | Risque historique de troncature destructive du journal `stars.log` et de divergence entre mémoire, disque, snapshots et résultats. | À vérifier | Rechercher dans la base exacte ; tests de coupure pendant écriture, reprise et comparaison avant/après. |
+| DATA-007 | M58, M59 | P1 | Des routes qualifiées de lecture pouvaient initialiser/projeter des données ou modifier `last_seen_at`/état/récompenses (`reconcileLegacy`, `projectStars`, `/api/documents`, `/api/v6/sync/pull`, routes V3/V0). | À vérifier | Si ces routes existent encore, démontrer la sémantique strictement read-only et tester l'absence d'effet de bord. |
+| DATA-008 | M80-B6, M80-B7, M80-B8, M92-08, M92-09, M110 | P1 | Validation sémantique, `schemaStatus`, canonicalisation, réponses HTTP interrompues, JSON ambigu et intégrité de l'historique ont été jugés incomplets à différents stades. | À vérifier | Réconcilier avec les validateurs actuels ; tests malformés, doublons de clés, payloads tronqués, reprise et migration. |
+| DATA-009 | M57-06, M80-B2, M138 | P1 | Migration de schéma et compatibilité des versions non démontrées de bout en bout ; registre des types/documents et migrations initialement incomplet. | À vérifier | Établir matrice de versions et tests de migration/retour arrière sur copies fictives. |
+| DATA-010 | M80-A3, M80-A4, M92-04, M110 | P1 | Transitions d'état du registre et filtrage des secrets par nom de clé historiquement incomplets ; M92 a également relevé des risques de fuite stdout/stderr/fichiers. | À vérifier | Auditer implémentation actuelle, règles de redaction et tests négatifs sur clés sensibles ; aucun secret réel dans les tests. |
+| DATA-011 | M80-B1, M92-08, M92-11 | P2 | Canonicalisation fragile possible (objets spéciaux, tableaux clairsemés, JSON profond/corrompu, clés dupliquées). | À vérifier | Tests adversariaux de sérialisation/canonicalisation, profondeur, cycles et intégrité de signature. |
+| DATA-012 | M57-08, M115, M116, M138 | P1 | Reprise après fermeture/dernier onglet, pagehide, versions mixtes, éviction et synchronisation hors ligne non démontrées sur navigateurs réels. | À vérifier | Matrice Chrome/Android/Safari si supporté ; fermeture forcée, retour réseau, quota et mise à jour pendant opérations en attente. |
+
+### REG-APP — Produit, génération IA, pédagogie, interface et accessibilité
+
+| ID | Réf. historique | Priorité | Constat et preuve disponible | Statut | À faire / dépendances |
+|---|---|---:|---|---|---|
+| APP-001 | M110, M111, M113 | P1 | Les contrôles structurels des quiz ont été renforcés en M111 (8 questions générées, choix distincts, réponse valide, explication et astuce obligatoires dans la branche inspectée). Ils ne prouvent pas la justesse pédagogique ou factuelle des réponses. | Corrigé structurellement — validation pédagogique incomplète | Préserver ces contrôles ; bâtir jeux d'essai par matière/niveau et évaluation humaine des réponses. |
+| APP-002 | M110 | P2 | Risques pédagogiques historiques : moyenne/médiane confondues, exemple de moyenne erroné, doublons en notation scientifique et astuces historiquement facultatives. | À vérifier | Rejouer les cas historiques sur la version courante et intégrer tests de non-régression. |
+| APP-003 | M110, M111 | P1 | Catalogue de classes et choix de niveaux historiquement incohérents, avec risque de repli silencieux vers 6e. Corrections annoncées en M111, non exhaustivement testées avec enseignants/familles. | Correction annoncée — non validée en usage réel | Comparer catalogue, classes actives/désactivées et génération IA ; tester chaque niveau disponible. |
+| APP-004 | Audit photo M111, M138 | P1 | Dans `feature/M111-fiabilite-produit`, `shrink(file)` (vers l.1888–1894) retourne le fichier original si `createImageBitmap` échoue ou si `toBlob` retourne null ; absence de contrôle strict MIME/taille/dimensions ; contexte canvas non vérifié et ImageBitmap non explicitement fermé. | Confirmé (statique, branche M111) | Corriger après récupération de la base exacte ; tests HEIC, fichier corrompu, volumineux, orientation, métadonnées et échec de conversion sur vrais navigateurs. |
+| APP-005 | Audit photo M111 | P2 | La vue de chargement affiche uniquement `files[0]` alors que le flux peut transmettre plusieurs images ; risque de retour visuel incomplet, sans preuve d'envoi incorrect. | Confirmé (statique, branche M111) | Afficher un aperçu cohérent de toutes les photos ou indiquer explicitement le lot envoyé ; test multi-photos. |
+| APP-006 | Audit photo M111 | P2 | Dans `create()`, `sauve=true` est fixé avant la fin de `await store(q)`, ce qui peut empêcher l'annulation pendant l'enregistrement. | Confirmé (statique, branche M111) | Définir les états annulation/génération/sauvegarde ; tester annulation avant et après réponse IA et échec de sauvegarde. |
+| APP-007 | M110, M111 | P2 | Le cycle de vie des URL objet, chargements, annulations et concurrence après réponse IA doit être vérifié ; les URL de preview/loading sont révoquées dans plusieurs chemins, mais l'exhaustivité n'est pas établie. | À vérifier | Audit complet de tous les chemins de sortie et tests répétitifs sans fuite mémoire. |
+| APP-008 | PR #66, M116 | P1 | Améliorations accessibilité annoncées (focus trap, Escape, restauration focus, aria-live, reduced motion) avec tests simulés ; lecteurs d'écran et appareils réels non validés. | Correction annoncée — non validée en réel | Revoir PR #66 et tester clavier, TalkBack/NVDA/VoiceOver selon plateformes, zoom, contraste et mouvement réduit. |
+| APP-009 | M57-07, M110, M111 | P1 | Génération IA et photos ont été absentes ou simulées dans plusieurs campagnes de tests ; aucune preuve exhaustive en environnement réel. | À vérifier | Tests réels contrôlés, données synthétiques, gestion des erreurs, quotas et absence de conservation non souhaitée. |
+| APP-010 | M112 | P3 | Retour automatique GitHub→Vibe et notification Vibe→ChatGPT non démontrés ; collaboration encore principalement manuelle. | À vérifier | Ne pas dépendre d'automatismes non prouvés ; documenter les transferts manuels et leurs preuves. |
+
+### REG-INFRA — Runtime, backend, identité, sécurité, hébergement et confidentialité
+
+| ID | Réf. historique | Priorité | Constat et preuve disponible | Statut | À faire / dépendances |
+|---|---|---:|---|---|---|
+| INFRA-001 | M57-10, M57-11, M92 | P0 | Ancien risque de jeton appareil en localStorage et boucle HTTP locale ; exigences HTTPS/production non démontrées à l'époque. | À vérifier | Rechercher ces mécanismes dans le code M136 récupéré et l'infrastructure active ; vérifier cookies/tokens, HTTPS et stockage sûr. |
+| INFRA-002 | M138 | P0 | Dépendance à `window.claude` observée dans le code M136 (utilisation de `sample`, `db`, `user`) ; injection, version, contrat, capacités et disponibilité hors Claude.ai non démontrés. | Confirmé (dépendance statique ; runtime inconnu) | Obtenir environnement/contrat non secret, documentation officielle et preuve d'exécution côté utilisateurs. Ne pas choisir une migration sur une simple probabilité. |
+| INFRA-003 | M138 | P0 | Fournisseur exact de stockage, base de données, région, sous-traitants, règles d'accès, transactions, CAS, limites et quotas non établis. | À vérifier / bloqueur architecture | Clarification du fournisseur et de ses garanties par Claude/plateforme ; aucune donnée familiale réelle pour les essais. |
+| INFRA-004 | M138, décisions confidentialité | P0 | Rétention, traitement, cache, suppression et éventuel usage des photos par le fournisseur IA ne sont pas prouvés techniquement et contractuellement. `cache:false` seul ne démontre pas la suppression. | À vérifier / bloqueur ouverture | Vérifier contrat, documentation, paramètres et preuves de suppression ; confirmer absence d'entraînement et d'exploitation commerciale des données personnelles. |
+| INFRA-005 | PR #65, audit branche M111 | P1 | `_headers` sur `feature/M111-fiabilite-produit` ne contient que `Cache-Control: no-cache` ; protections `nosniff` et `Referrer-Policy` annoncées dans PR #65 absentes de cette branche. Application effective de la configuration non prouvée. | Confirmé (statique, branche M111) | Comparer branches, vérifier fournisseur d'hébergement et en-têtes HTTP réellement servis avant correction. |
+| INFRA-006 | M57-09, M115, M116 | P1 | Service worker : précache limité au HTML, navigation network-first/fallback ; suppression des anciens caches `flamquiz-*`. Hors ligne complet, éviction, mises à jour et compatibilité des versions non démontrés. | Confirmé (statique, branche M111) | Revoir stratégie cache et risques de suppression ; tests réels hors ligne, mise à jour, ressources et données. |
+| INFRA-007 | M138 | P0 | Isolation serveur par profil enfant, règles d'accès, relation entre `user.id()` et les profils et possibilité d'accès croisé non établies. | À vérifier / bloqueur ouverture | Preuves de règles serveur et tests négatifs entre utilisateurs/profils avec données fictives. |
+| INFRA-008 | M57-12, M110, décisions architecture | P1 | Espace parent, sauvegardes indépendantes, restauration et RPO/RTO : objectifs documentés mais réalisation effective non démontrée. | À vérifier | Inventaire infrastructure, preuve de sauvegardes indépendantes et exercice de restauration. |
+| INFRA-009 | M92-01, M92-02, M92-03, M92-05, M92-07, M92-08, M92-09, M92-10, M92-11, M92-12, M92-13 | P1 | Audit du pilote a relevé risques de validation de chemins/racines, autorisations forgeables, symlinks/races, fuites, gestion processus, rapports ambigus, récupération de fichiers temporaires, contamination concurrente et exceptions. Audit surtout statique ; corrections partielles ultérieures non toutes validées. | À vérifier | Réconcilier le pilote et les correctifs ; tests de sécurité dédiés avant toute exécution de missions sensibles. |
+| INFRA-010 | M92-14, M116, Mistral/Vibe | P2 | Gestion des processus zombies et capacité PID : incidents et accumulations historiques ; nécessité de surveiller `pids.current/pids.max` et les zombies avant/après commandes lourdes. | À surveiller en continu | Seuils d'alerte 70/80/90/95 %, suspendre les suites lourdes à 95 %, ne pas tuer arbitrairement ni perturber PID 1. |
+
+### REG-DEV — Processus de développement, branches, tests et traçabilité
+
+| ID | Réf. historique | Priorité | Constat et preuve disponible | Statut | À faire / dépendances |
+|---|---|---:|---|---|---|
+| DEV-001 | M1–M56 | P1 | Archives historiques M1–M56 non récupérées ; l'historique des anomalies de cette période ne peut pas être certifié. | Bloqué par archives manquantes | Récupérer anciens rapports/conversations/export ; intégrer sans inventer ni déclarer la période vierge. |
+| DEV-002 | M57-01, M80, M110–M138 | P1 | Écarts entre versions et branches : tests V6 sur copie V1 ; main ancien ; branche M111 améliorée mais non fusionnée ; branche locale M136/M138 non retrouvée dans GitHub. | Confirmé (écart de référentiel) | Récupérer l'environnement M136/M138, identifier source de vérité et comparer les changements avant toute correction. |
+| DEV-003 | M80.1–M80.4, M92, M111, M113, M115, M116, M138 | P1 | De nombreux résultats de tests sont simulés ou locaux ; tests backend réel, navigateurs/appareils réels, multi-appareils et production non démontrés. | Confirmé (limite de preuve) | Étiqueter systématiquement la nature des tests ; définir matrice de validation et ne pas assimiler simulation à validation réelle. |
+| DEV-004 | M112 | P2 | PR #63 et #64 ont été signalées en brouillon ; #63 n'est pas fusionnée selon l'inspection précédente. Statut courant à rafraîchir avant décision. | À vérifier | Vérifier statut PR/branches au moment de toute reprise ; aucune fusion sans accord distinct. |
+| DEV-005 | M116, M138 | P1 | Rapports détaillés M116/M138 absents de la branche consultée ; rapport M138 présent localement mais non publié selon le rapport Mistral. | Confirmé (traçabilité incomplète sur GitHub) | Récupérer et publier les rapports non sensibles autorisés ; conserver hashes, branche, commit, tests et limites. |
+| DEV-006 | Gouvernance projet | P1 | Risque de chevauchement de missions et de perte de contexte entre intervenants. Règle en place : ne pas lancer une nouvelle mission Mistral avant rapport final de la précédente, sauf demande explicite. | Mesure organisationnelle en vigueur — à appliquer | Chaque mission doit avoir identifiant, propriétaire, branche, fichiers, exclusions, critères et rapport final synthétique. |
+
+## 4. Constats historiques à préserver
+
+Les identifiants ci-dessus absorbent les constats redondants sans effacer les références Mxx. Les familles historiques suivantes restent traçables :
+
+- **M57** : V1/V6, profil fixe, erreurs de sauvegarde masquées, doubles écritures/conflits, journal étoiles, migration, photos/IA simulées, offline, service worker, token localStorage/HTTP, HTTPS/production, espace parent/R2.
+- **M58–M59** : effets de bord de routes de lecture, réconciliation/projection/initialisation d'état.
+- **M80** : cohérence mémoire/disque, snapshots, transitions du registre, filtrage secrets, canonicalisation, types/migrations, curseurs, conflits, export, validation sémantique, lecture HTTP.
+- **M92** : audit du pilote et des processus, chemins/racines, autorisations, fuites, symlinks, timeouts, JSON/rapports, récupération, concurrence, exceptions, politiques, couverture, zombies.
+- **M110–M113** : persistance, pédagogie, catalogue de classes, validation des quiz, tests IndexedDB simulée et serveur simulé ; pas de preuve backend réel.
+- **M115–M116** : tests simulés, service worker, fermeture/dernier onglet, versions mixtes, en-têtes, navigateurs réels non testés.
+- **M138** : runtime propriétaire et backend inconnus, CAS/transactions/idempotence, identité et profils, photos et confidentialité, migration et portabilité.
+
+## 5. État de référence au 27 décembre 2026
+
+### Branches et versions examinées
+- Dépôt : `Valarkh/flamquiz`, branche par défaut `main`.
+- `main` HTML blob : `69966362ca213e763dcd708736890acb3a9fb38c`.
+- `feature/M111-fiabilite-produit` HTML blob : `e4b26bba1840855d9d8bdb22749816b37871bdc5` (2 912 lignes).
+- `feature/M111-fiabilite-produit` service worker blob : `bd0be3b34917c30f24d476e75772a263bd926290`.
+- `feature/M111-fiabilite-produit` `_headers` blob : `293a7f2fc38b8f3e207a2214ab60e0293e0a031a`.
+- Branche locale M138 `vibe/m115-mises-a-jour-transparentes-b6438e`, commit `c220474b60c64762441b8e0c368f0062a5e4be74` : non retrouvés parmi les branches GitHub accessibles au moment de la consolidation.
+
+### Différences importantes
+- `main` ne contient pas les améliorations de persistance locale M111/M113 observées dans la branche feature ; il conserve une implémentation plus simple.
+- La branche M111 ajoute IndexedDB/outbox et reprise locale, mais n'apporte pas de preuve de CAS/transactions serveur ni de profils enfants isolés côté serveur.
+- Le code M136/M138 exact reste à récupérer ; aucune correction ne doit être appliquée en supposant que la branche M111 est la version active.
+
+### Conditions bloquant les tests familiaux
+Ne pas ouvrir à la famille ou au public tant que ne sont pas prouvés : runtime et backend identifiés, isolation serveur des profils, absence d'écrasement/perte de données, synchronisation fiable, sauvegardes/restauration, confidentialité/rétention des photos, sécurité, parcours réels sur appareils et validation pédagogique/accessibilité.
+
+## 6. Journal des mises à jour
+
+| Date | Mise à jour | Sources / limites |
+|---|---|---|
+| 2026-12-27 | Première consolidation cumulative ; 36 entrées normalisées dans quatre domaines ; M1–M56 explicitement marquées comme archives manquantes. | Échanges et rapports M57–M138 disponibles ; inspection GitHub de `main` et `feature/M111-fiabilite-produit` ; M136/M138 exact non récupéré. Aucun test fonctionnel réel effectué par cette consolidation. |
+
+## 7. Modèle de clôture d'une anomalie
+
+Avant de passer un statut à **Clos**, ajouter dans la ligne ou dans une entrée de suivi :
+- date de vérification ;
+- branche et commit exacts ;
+- fichier/fonction et preuve de correction ;
+- tests exécutés et résultats ;
+- environnements et appareils réellement couverts ;
+- tests non exécutés et limites résiduelles ;
+- dépendances résolues ;
+- confirmation que la correction est dans la version de référence retenue.
+
+**Règle absolue :** une anomalie corrigée dans une branche non fusionnée reste ouverte dans le registre principal ; une PR fusionnée sans tests adaptés reste non validée ; un test simulé ne prouve pas le comportement du backend réel.
