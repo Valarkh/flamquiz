@@ -26,7 +26,7 @@ Ajouter une entrée uniquement avec des éléments vérifiables. Les rapports M1
 
 ### Disponibilité des rapports primaires
 
-Le préflight M136/M138 du 27/12/2026 a retrouvé dans l'environnement Mistral les six rapports primaires M135, M136, M137-SYNC, M138 et M138-RUNTIME, ainsi que leurs preuves de tests ciblées. Ils ne sont pas encore archivés dans GitHub. La mission M139 est autorisée pour transférer un périmètre défini vers une branche dédiée, avec manifeste et vérification des empreintes. M112 est absent de l'environnement inspecté et doit rester explicitement signalé comme manquant. Les historiques M1–M56 et M123–M134 restent incomplets selon l'inventaire disponible.
+Le préflight M136/M138 a retrouvé dans l'environnement Mistral les rapports primaires M135, M136, M137-SYNC, M138 et M138-RUNTIME, ainsi que des preuves de tests ciblées. La mission M139 a transféré 21 fichiers (13 core, 5 annexes, 3 adjacent) et leur manifeste dans la branche dédiée `vibe/m136-m138-base-centrale-20261227-b6438e`. Le transfert est vérifié : 21/21 comparaisons source/destination et 22/22 relectures GitHub conformes. Voir le [rapport final M139](../reports/M139-BASE-CENTRALE-20261227.md) et le [manifeste](https://github.com/Valarkh/flamquiz/blob/598350d7925c12ba5e5013e5d48de4e657783068/preserved/M136-M138/MANIFESTE-TRANSFERT.md). M112 reste manquant dans l'environnement inspecté ; les historiques M1–M56 et M123–M134 restent incomplets.
 
 
 ## État opérationnel — 27 décembre 2026
@@ -34,9 +34,9 @@ Le préflight M136/M138 du 27/12/2026 a retrouvé dans l'environnement Mistral l
 | Sujet | Responsable | Statut | Référence |
 |---|---|---|---|
 | Mission « Archives et historique Flam’Quiz » | Mistral | Terminée — partiellement résolue | Rapport final reçu ; détails et limites consignés dans `reports/REGISTRE-ANOMALIES.md`, section 8.11 |
-| Préservation M136/M138 | Mistral Vibe ; coordination ChatGPT | Préflight conforme ; transfert autorisé sur branche dédiée, non exécuté | [Préflight](M136-M138-TRANSFERT-PREFLIGHT.md) ; [mission M139](M139-BASE-CENTRALE-TRANSFERT-ARCHIVES.md) ; HTML 264 108 octets, SHA-256 conforme à la référence |
+| Préservation M136/M138 | Mistral Vibe ; coordination ChatGPT | M139 terminée — RESOLVED ; 21 archives publiées et vérifiées | [Rapport M139](../reports/M139-BASE-CENTRALE-20261227.md) ; [branche d'archives](https://github.com/Valarkh/flamquiz/tree/vibe/m136-m138-base-centrale-20261227-b6438e) ; [manifeste](https://github.com/Valarkh/flamquiz/blob/598350d7925c12ba5e5013e5d48de4e657783068/preserved/M136-M138/MANIFESTE-TRANSFERT.md) |
 | Mémoire centrale et protocoles (DOC-001) | ChatGPT | En cours — adoption Mistral déclarée ; harmonisation et reprise M136/M138 restantes | [Fiche DOC-001](DOC-001-memoire-partagee.md) ; [accusé de lecture Mistral](../reports/DOC-001-ADOPTION-MISTRAL-20261227.md) — branche `docs/memoire-centrale-flamquiz-20261227` |
 
-Mission M139 autorisée, à ne déclarer « en cours » qu'après confirmation de son démarrage par Mistral. Le préflight a déclaré l'absence de mission concurrente à 15:21Z ; revalider au lancement. Cette mention documentaire ne constitue pas un verrou atomique.
+M139 est terminée. L'incident INFRA-010 reste ouvert : le rapport M139 signale une augmentation des zombies de 11 à 15, sans cause racine démontrée. La base centrale doit maintenant être complétée progressivement par les autres environnements ; ne pas attendre une récupération exhaustive avant d'intégrer les pièces disponibles. Cette mention documentaire ne constitue pas un verrou atomique.
 
 Ne jamais présenter une fiche reconstituée à partir d'un rapport secondaire comme un rapport de mission original.
