@@ -106,3 +106,12 @@ Aucune modification de main, PR, code applicatif, hébergement ou déploiement n
 Le propriétaire a explicitement autorisé le 27/12/2026 le transfert intact des neuf documents inspectés par M143 vers `preserved/M111-M113/`, sur la branche documentaire uniquement. La fiche d'exécution est `missions/M144-TRANSFERT-M111-M113.md`. **Statut : autorisé, pas encore exécuté.** Aucun fichier n'est déclaré transféré à ce stade.
 
 L'exécution doit être faite depuis le workspace local Mistral, car la branche/HEAD source M143 (`vibe/m115-mises-a-jour-transparentes-b6438e` / `c220474b60c64762441b8e0c368f0062a5e4be74`) n'a pas été retrouvée comme référence distante accessible par l'intégration GitHub. Mistral doit revalider ces références et l'état source avant copie. SHA-256 directs, comparaison binaire, revue de sensibilité, manifeste et relecture post-push sont obligatoires. Aucun accès hors des neuf fichiers, aucun changement de main/PR/merge/deploy.
+
+
+## Mise à jour M144 — 27 décembre 2026
+
+- **M144 — BLOCKED, transfert GitHub non réalisé.** Le rapport final est archivé dans `reports/M144-BLOCAGE-TRANSFERT-M111-M113-20261227.md`.
+- Les neuf copies M111/M113 et le manifeste ont été préparés et contrôlés localement dans le worktree isolé `/workspace/github__Valarkh__flamquiz-m144-transfer`. Les contrôles binaires, tailles, SHA-256 et blobs locaux sont rapportés concordants ; le manifeste fait 10 673 octets, SHA-256 `603a339d850549130d992798edbbaf282abac45d76febfd5f70ee0c766a44ca2`.
+- Aucun `git add`, commit ou push. Le refus de lecture des règles de protection a renvoyé HTTP 403 `Resource not accessible by integration`; Mistral s'est arrêté sans contournement. HEAD distant rapporté inchangé : `16ba63e9411ca5f5a4da5f738e3593e59f39f0c7`.
+- Les archives ne sont pas dans GitHub. Le worktree local doit être conservé pour reprise, sans refaire inutilement les contrôles déjà réussis. Clarifier les permissions de l'intégration avant toute nouvelle tentative ; aucun contournement ou push alternatif.
+- Aucune autre mission Mistral n'a été commencée. Ne pas lui en attribuer une tant que l'arbitrage M144 n'est pas clos et qu'aucune nouvelle autorisation n'a été donnée.
