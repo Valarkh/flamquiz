@@ -58,3 +58,13 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **À préciser lors de la conception :** définition exacte d'un quiz identique (identifiant/version/empreinte), formule de moyenne, traitement des quiz avec nombres de questions ou barèmes différents, évolution du contenu d'un quiz, tentatives incomplètes et règles de progression/étoiles.
 - **Motif :** préserver les résultats sans décourager l'enfant, éviter les régressions dues à une synchronisation et obtenir une mesure de chapitre plus représentative qu'un simple meilleur score.
 - **Statut :** adoptée pour la règle produit ; détails algorithmiques à concevoir et tester.
+
+## DEC-011 — Moyenne par chapitre à poids égal entre quiz (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** chaque quiz distinct d'un chapitre contribue avec le même poids à la moyenne du chapitre, indépendamment de son nombre de questions. Les résultats sont d'abord ramenés à une échelle commune (pourcentage), puis les pourcentages des quiz distincts sont moyennés.
+- **Exemple :** un quiz à 6/8 vaut 75 %, un quiz à 15/20 vaut 75 % ; chacun compte comme une évaluation dans la moyenne du chapitre. Un quiz de 20 questions ne pèse pas davantage qu'un quiz de 8 questions.
+- **Dédoublonnage :** une même tentative reçue plusieurs fois pendant la synchronisation ne compte qu'une seule fois. Plusieurs tentatives du même quiz ne deviennent pas artificiellement plusieurs quiz distincts ; leur traitement suit DEC-010 (meilleur résultat de référence, historique conservé).
+- **Affichage :** la moyenne du chapitre représente le niveau global ; le meilleur score peut être affiché séparément pour valoriser la progression, sans remplacer la moyenne.
+- **À préciser avant implémentation :** traitement des quiz incomplets/abandonnés, absence de résultat, révisions majeures du contenu, barèmes non comparables et évolution de la moyenne après une nouvelle tentative.
+- **Statut :** adoptée pour la règle de calcul ; cas limites à spécifier et tester.
