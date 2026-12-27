@@ -215,3 +215,33 @@ Cette carte décrit uniquement l'état de la recherche au 27 décembre 2026. « 
 3. Rechercher les rapports M123–M134 dans les conversations, les archives locales et les anciens transferts.
 4. Pour chaque mission retrouvée, séparer objectifs prévus, travaux réellement exécutés, changements de code, tests, corrections et décisions.
 5. Mettre à jour les anomalies du registre seulement quand une preuve permet de rattacher le constat à un élément existant ou d'en créer un nouveau.
+
+
+### 8.5 Autre reconstruction historique retrouvée — V0 à V6 (25 décembre 2026)
+
+Les conversations du 25 décembre contiennent une reconstruction distincte des anciennes versions applicatives V0–V6. **Cette reconstruction n'est pas l'archive M31 et ne remplace pas les rapports de missions M1–M56.**
+
+Éléments récupérés :
+- Dépôt reconstruit : `/home/appuser/flamquiz-reconstructed`.
+- Répertoire de travail d'archive : `/home/appuser/flamquiz-reconstruct-work`.
+- Branche : `vibe/sync-v6-236795`.
+- Base Git : `50444af1…`.
+- Archive reconstruite signalée avec SHA-256 `ff591b…3229a`.
+- Historique V0–V5 partiellement listé : V0 `7bd5551`, V1 `6961227` / `fbf49cf` / `28c5843`, V2 `cadb8ad`, V3 `f71fafe`, V4 `34409f1`, V5 `d1920a6`. Le main de cette reconstruction était indiqué `ce83d5f…`.
+- 16 fichiers restaurés, comprenant V6 et un correctif V5.
+- V6 uniquement a été exécuté : 8/8 tests réussis, durée rapportée 78,784 s. V0–V5 n'ont pas été lancés.
+- Journaux rapportés : `v6-test-output-20261225T124436Z.txt` et `v6-resources-20261225T124436Z.jsonl`.
+- L'exécution V6 a ajouté 36 zombies (4 à 40 selon le relevé utilisateur) ; aucun code applicatif, commit ou push n'a été modifié dans cette opération.
+- Le diagnostic ultérieur évoquait le réapage des descendants orphelins vers PID 1 comme cause probable ; la source sandbox v0.0.24 ne démontrait pas de réapage générique. Tini `-s -w` avait été proposé comme piste, pas comme correction validée.
+
+**Conséquence pour la recherche d'archives :** V0–V6 est une piste historique exploitable pour retrouver les premières versions du code et les écarts entre générations. Elle ne permet pas, à elle seule, de reconstituer les missions M1–M56 ni leurs anomalies. L'archive M31 `/workspace/flamquiz-mission31-reference.tar.gz` reste non retrouvée ; son empreinte connue est partielle (`9e12e16d…2789c9`). Ne pas confondre cette archive avec la reconstruction V0–V6 (`ff591b…3229a`).
+
+### 8.6 Piste de récupération M1–M56 — état confirmé après recherche complémentaire
+
+Une nouvelle recherche dans les conversations du 25 au 27 décembre n'a pas fait remonter de rapport exploitable M1–M30 ou M37–M56, ni le contenu de l'archive M31. Les résumés retrouvés confirment explicitement que ces éléments n'avaient pas été récupérés à ces dates. Cela constitue une preuve de l'état de la recherche, pas une preuve d'inexistence des archives.
+
+Pour toute récupération ultérieure, prioriser :
+1. l'accès à l'ancien chemin `/workspace/flamquiz-mission31-reference.tar.gz` ou à un export qui le contient ;
+2. les rapports/prompt Mistral associés à la reconstruction V0–V6 ;
+3. les anciens fils ChatGPT et transferts de rapports M1–M56 ;
+4. les commits de l'historique reconstruit comme sources de code, en gardant séparées les missions, versions et corrections.
