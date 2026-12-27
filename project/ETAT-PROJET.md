@@ -162,3 +162,13 @@ Le nouvel environnement présente un hostname, un boot_id et un filesystem diff�
 Réserves : namespace PID et limites cgroup identiques à M146, donc isolation physique complète non démontrée ; clone partiel `blob:none` ; index Git, reflogs et objets inaccessibles non examinés ; zombies 3→4 pendant M147. INFRA-010 reste ouverte et sa cause racine n'est pas établie.
 
 **Conséquence DEC-027 :** une mission légère, ciblée et contrôlée peut être envisagée dans cet environnement en appliquant le protocole Vibe v1.2 et les seuils adaptatifs. M147 n'autorise pas une extraction V6, une synchronisation générale, une opération lourde, un merge, une publication ou un déploiement. M144/M145 et le clone partiel M145 restent hors périmètre. Les anciennes mentions de gel général DEC-007 dans les historiques sont dépassées par DEC-027 et doivent être lues comme des états historiques, non comme le verrou courant.
+
+
+## Identité parentale et connexion Google — DEC-028 (27/12/2026)
+
+- Décision adoptée : connexion parent par e-mail/mot de passe ou compte Google (OAuth 2.0 / OpenID Connect).
+- Les deux méthodes doivent aboutir au même compte parent et à la même famille après association vérifiée ; aucune fusion silencieuse.
+- La récupération automatique des profils et données serveur sur nouvel appareil reste régie par DEC-026.
+- Le contrat Identity prévoit les deux méthodes, l'association/dissociation sécurisée, les sessions multi-appareils et la validation serveur des jetons.
+- État : décision et spécification adoptées ; aucune authentification opérationnelle ni configuration Google réelle revendiquée.
+- Prochaine étape proposée : M148, prototype isolé du socle Identity et tests locaux/simulés. Configuration Google réelle différée.
