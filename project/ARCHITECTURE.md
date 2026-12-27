@@ -78,3 +78,8 @@ Ces constats sont statiques, archivés dans [le rapport d'audit](../reports/AUDI
 La branche `backup/v5-v6-export-20261225` contient un prototype V5 local avec Worker/D1, adaptateurs de compatibilité `sample/db/user`, comptes adultes, familles/profils, autorisations, export/restauration et récupération idempotente. Le Worker refuse les hôtes non loopback et toutes les données sont fictives. Le prototype ne comprend pas de synchronisation distante multi-appareils ni de résolution de conflits ; IndexedDB et exports ne sont pas chiffrés. Le cookie parent est configuré pour HTTP loopback et ne doit pas être repris tel quel en HTTPS.
 
 V5 fournit des exemples de contrats et de tests locaux utiles à la sortie de Claude, mais aucune garantie de production. Le contenu V6 n'a pas encore été inspecté dans cette passe. Ne pas sélectionner V5 comme base finale avant comparaison V6 et M136/M138.
+
+
+## Contrats cibles et critères d'acceptation — brouillon
+
+Un document de travail formalise les responsabilités Identity, QuizGenerator, Repository, SyncEngine et ReportService, les invariants de persistance/synchronisation/isolation et les tests P0 : [CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md](CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md). Il s'agit d'une proposition non implémentée ; aucun fournisseur ou modèle de données définitif n'est choisi.
