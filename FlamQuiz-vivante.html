@@ -2604,9 +2604,12 @@ function initBackgroundParticles() {
     container.appendChild(star);
   }
   
-  // Créer une étoile filante occasionnelle
+  // Respecter la préférence système de réduction des animations.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Créer une étoile filante occasionnelle uniquement si les animations sont autorisées.
   function createShootingStar() {
-    if (document.hidden) return;
+    if (reduceMotion || document.hidden) return;
     const shootingStar = document.createElement('div');
     shootingStar.className = 'bg-shooting-star';
     shootingStar.style.top = Math.random() * 50 + '%';
@@ -2614,11 +2617,13 @@ function initBackgroundParticles() {
     container.appendChild(shootingStar);
     setTimeout(() => shootingStar.remove(), 3000);
   }
-  
-  // Étoiles filantes toutes les 15-30 secondes
-  setInterval(() => {
-    if (Math.random() < 0.3) createShootingStar();
-  }, 20000);
+
+  // Ne pas démarrer de minuterie lorsque l'utilisateur demande moins d'animations.
+  if (!reduceMotion) {
+    setInterval(() => {
+      if (Math.random() < 0.3) createShootingStar();
+    }, 20000);
+  }
   
   // Créer la vague animée
   const wave = document.createElement('div');
