@@ -61,4 +61,4 @@ Fournir :
 
 Aucun fichier ne doit être créé dans GitHub ou localement pendant cette mission. Rapporter dans la conversation et s'arrêter.
 
-**M141 reste proposée jusqu'à confirmation de démarrage. Aucun transfert ne sera autorisé par cette fiche.**
+**Résultat : PARTIALLY_RESOLVED (27/12/2026).** Les deux captures M141 sont stables et la dérivation sans en-tête reproduit exactement M140. L'écart historique avec M139 reste inexpliqué ; le transfert demeure bloqué. Voir [rapport M141](../reports/M141-RECONCILIATION-STATUS-20261227.md). Aucun transfert n'est autorisé par cette fiche.
