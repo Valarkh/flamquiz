@@ -1,6 +1,6 @@
 # Protocole de reprise et de travail — Mistral Vibe
 
-**Document vivant — version 1.1 — 27 décembre 2026**  
+**Document vivant — version 1.2 — 27 décembre 2026**  
 **Source de vérité :** branche documentaire `docs/memoire-centrale-flamquiz-20261227`.  
 **Règle d'évolution :** ce document est cumulatif. Toute évolution durable de notre méthode doit être ajoutée ici avec sa date, son motif et ses conséquences. Ne pas effacer silencieusement une ancienne règle : la marquer remplacée et indiquer par quoi.
 
@@ -131,19 +131,40 @@ Décision utilisateur ajoutée le 27/12/2026 (DEC-008) :
 - Rappeler à Mistral de relire ce protocole et la mémoire centrale GitHub pour restaurer sa méthode de travail et son contexte. La mémoire conversationnelle n'est pas le mécanisme de sauvegarde.
 - Cette procédure ne permet pas de contourner un gel opérationnel ou une autorisation spécifique (dont DEC-007). Toute reprise technique demeure soumise aux décisions et autorisations en vigueur.
 
-## 9. Gel opérationnel connu — DEC-007 et incident M145
+## 9. Reprise conditionnelle après M145 — DEC-027
 
-À la date de cette version, le gel conservatoire DEC-007 reste en vigueur :
+Le gel général DEC-007 est remplacé par DEC-027. Le travail peut reprendre dans un environnement Vibe indépendant après les contrôles ci-dessous. Cette reprise ne signifie pas que la cause racine INFRA-010 est résolue.
 
-- aucune nouvelle opération locale Mistral/Git lourde ni reprise des worktrees M144/M145 ;
-- ne pas exécuter de commande Git dans le clone partiel M145 ;
-- ne pas supprimer/renommer les six packs ajoutés lors du fetch paresseux ;
-- aucune intervention sur les zombies ou PID 1 ;
-- aucune reprise de M144/M145 ni récupération V6 sans arbitrage documenté et nouvelle autorisation explicite du propriétaire.
+### Interdictions ciblées qui restent en vigueur
+- Ne pas réutiliser le clone partiel M145 pour des opérations Git ; ne pas le réparer ni manipuler les six packs ajoutés.
+- Ne pas intervenir sur PID 1 ni tuer arbitrairement des processus pour réduire le compteur.
+- Ne pas rouvrir/réutiliser le worktree M144 ni reprendre M144/M145 automatiquement.
+- Ne pas abandonner un workspace contenant des travaux non sauvegardés.
 
-M146 a ensuite montré un workspace présent, mais partiellement concordant seulement : quatre fichiers racine et trois documents `docs/` ont été confirmés identiques ; le HTML local et le registre diffèrent des références centrales/historiques ; 35 fichiers distants manquent localement et 82 fichiers n'ont pas été comparés par SHA-256. Trois zombies supplémentaires sont apparus pendant les lectures/API, sans causalité démontrée. Consulter le rapport M146 avant toute opération.
+### Contrôle initial du nouvel environnement
+Avant toute tâche technique :
+1. Confirmer dépôt, chemin, branche et HEAD depuis des sources fiables.
+2. Relever hostname, boot_id, namespace PID si accessibles, uptime, nombre de zombies, pids.current/pids.max et mémoire.
+3. Examiner l'état local sans action destructive : fichiers modifiés, non suivis, commits locaux non poussés et divergences.
+4. Préserver les travaux utiles avant toute synchronisation, remplacement ou changement d'environnement.
+5. Relire la mémoire centrale et établir un résumé de reprise ; une seule mission active à la fois.
 
-Ce protocole ne lève pas DEC-007. Seule une décision explicite et documentée peut modifier le gel.
+Si un contrôle ne peut pas être effectué, le signaler et réduire le périmètre. Ne pas transformer une donnée inconnue en feu vert.
+
+### Garde-fous adaptatifs
+- Moins de 70 % : travail normal, surveillance de routine.
+- 70–80 % : réduire le parallélisme et privilégier les tâches ciblées.
+- 80–90 % : éviter les suites lourdes ; audits et développement léger possibles si les compteurs restent stables.
+- 90–95 % : suspendre les opérations lourdes, poursuivre seulement les tâches légères et non risquées.
+- 95 % ou plus : aucun nouveau travail lourd ; arrêter proprement les suites en cours.
+- Toute hausse répétée/inexpliquée des zombies : pause des opérations qui créent beaucoup de processus enfants, collecte de preuves non destructive et réévaluation avant reprise.
+- Ces seuils ne bloquent pas automatiquement la documentation, la conception ou le développement léger lorsque l'environnement est stable.
+
+### Reprise du développement
+- Les missions techniques peuvent reprendre dans le nouvel environnement après le contrôle initial, sur branche dédiée et avec périmètre/critères d'arrêt explicites.
+- Une extraction V6 est une mission distincte, depuis l'archive vérifiée, dans le nouvel environnement ; ne jamais la faire depuis le clone M145.
+- Tests lourds, builds et suites multi-processus sont gradués selon les ressources et les résultats observés.
+- Les règles de gouvernance, de sauvegarde GitHub, de rapport final et d'autorisation de merge/déploiement restent inchangées.
 
 ## 10. Format de transmission de fin de mission
 
@@ -182,3 +203,4 @@ Ne jamais appliquer rétroactivement une nouvelle règle à une mission en cours
 |---|---|---|
 | 1.0 | 2026-12-27 | Création : reprise indépendante de la conversation, gouvernance des missions, protection workspace/GitHub, surveillance PID/zombies, gel DEC-007 et mécanisme d'évolution contrôlée. |
 | 1.1 | 2026-12-27 | Ajout de DEC-008 : renouvellement Vibe comme option en cas d'accumulation critique, sous réserve de préserver le travail local, vérifier l'absence d'impact sur l'usage de l'application et contrôler le nouvel environnement. |
+| 1.2 | 2026-12-27 | Application de DEC-027 : remplacement du gel général par une reprise conditionnelle en environnement indépendant, interdictions ciblées M145/M144 et seuils adaptatifs qui ne bloquent pas les tâches légères. |
