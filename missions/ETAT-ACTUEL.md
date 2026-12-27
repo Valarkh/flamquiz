@@ -284,3 +284,13 @@ Rapport détaillé : [M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
 - `main`/HEAD et working tree rapportés inchangés ; aucune branche M148 locale, aucun code modifié, contrat détaillé, adaptateur, prototype, test, commit, push ou PR.
 - Ne pas répéter le même fetch/checkout dans ce workspace. INFRA-010 reste ouverte ; reprise uniquement après arbitrage explicite du propriétaire sur l'environnement et le mode de livraison.
 - [Fiche M148](M148-SOCLE-IDENTITE-PARENTALE.md) · [Rapport final M148](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md).
+
+
+## M149 — Reprise du socle Identity avec livraison GitHub API
+
+- **Statut : préparée — pas encore démarrée par Mistral.**
+- L'environnement M147/M148 doit être conservé tant qu'il reste stable et exploitable ; aucun renouvellement automatique.
+- Branche distante dédiée créée par API : `vibe/m149-identity-api-20261227`, base main `7c66278daa1d6be77b0b0ef79eaebc4660657147`. Pas de checkout local, aucun code livré.
+- Périmètre : prototype Identity isolé avec données fictives, tests locaux légers, transfert des fichiers et livraison par GitHub API avec vérification du parent et contrôle de concurrence.
+- Interdiction de répéter les opérations Git locales qui ont bloqué M148 dans ce clone partiel.
+- [Fiche M149](M149-IDENTITY-API-CONTINUITE.md) · [DEC-029](../project/DECISIONS.md).
