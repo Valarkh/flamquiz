@@ -137,3 +137,14 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Exception :** elles deviennent visibles uniquement lorsqu'un problème de récupération, un conflit non résolu ou une action parentale est nécessaire. L'interface présente alors les choix utiles de manière simple, conformément à DEC-016.
 - **Protection :** leur création et leur rotation ne doivent jamais écraser la seule copie récupérable d'une donnée. La durée de conservation, les limites de stockage, le chiffrement et les règles de purge doivent être définis avant implémentation ; aucune suppression ne doit intervenir sans garantie qu'une copie plus récente et vérifiée existe.
 - **Statut :** adoptée comme règle UX et de conservation ; politique technique à concevoir et tester.
+
+
+## DEC-018 — Sauvegardes après opérations importantes et périodiques (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** déclencher une sauvegarde automatiquement après chaque opération importante qui modifie les données de l'enfant, notamment la fin d'un quiz, l'attribution d'une récompense et une modification de progression.
+- **Complément :** prévoir également des sauvegardes périodiques de sécurité, afin de disposer de points de récupération même en l'absence d'une nouvelle opération importante.
+- **Cohérence :** une sauvegarde de fin de quiz doit respecter l'opération logique complète définie par DEC-014 (résultat, étoiles et progression). Une sauvegarde ne doit être déclarée valide qu'après persistance durable et vérification d'intégrité.
+- **Hors ligne :** les opérations importantes doivent d'abord être conservées durablement sur l'appareil ; leur sauvegarde distante reste en attente jusqu'à confirmation réelle du serveur (DEC-009). Une sauvegarde périodique ne remplace pas cette garantie.
+- **Protection :** la fréquence, la rétention, les quotas, le chiffrement et la rotation doivent éviter de supprimer la seule copie récupérable. Les sauvegardes automatiques restent invisibles au parent en fonctionnement normal (DEC-017).
+- **Statut :** adoptée comme règle de fonctionnement ; calendrier périodique et mécanisme technique à définir et tester.
