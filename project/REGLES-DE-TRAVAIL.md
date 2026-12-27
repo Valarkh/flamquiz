@@ -18,8 +18,10 @@ Appliquer également `project/PROTOCOLE-DEMARRAGE.md` et consulter `missions/IND
 - Ne pas modifier des fichiers hors périmètre.
 - Ne pas fusionner, publier, déployer, supprimer des données ou engager des dépenses sans autorisation explicite.
 - Distinguer clairement ce qui est fait, simulé, seulement inspecté ou non exécuté.
-- Pour les opérations lourdes, surveiller zombies et `pids.current/pids.max`; à 95 % de saturation PID, ne pas lancer de travail intensif.
-- Ne pas tuer de processus ni intervenir sur PID 1 pour masquer une saturation.
+- Adapter la charge aux ressources : moins de 70 % travail normal ; 70–80 % réduire le parallélisme ; 80–90 % éviter les suites lourdes ; 90–95 % suspendre les opérations lourdes ; à 95 % ou plus, aucun nouveau travail lourd.
+- Une hausse répétée/inexpliquée des zombies impose une pause des opérations qui créent beaucoup de processus enfants et un diagnostic non destructif, sans bloquer automatiquement les tâches légères si elles restent sûres.
+- Ne pas tuer arbitrairement de processus ni intervenir sur PID 1 pour masquer une saturation.
+- Ne jamais utiliser le clone partiel M145 ni manipuler ses packs ; toute reprise technique se fait dans un environnement indépendant après contrôle initial et préservation des travaux locaux utiles (DEC-027).
 
 ## À la fin de chaque mission
 Le rapport final doit fournir :
