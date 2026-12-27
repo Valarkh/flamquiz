@@ -72,3 +72,63 @@ Le README décrit un export versionné limité à une famille et une restauratio
 5. N'évaluer une base candidate qu'après inspection V6 et définition des tests P0 AUD-01/AUD-02 sur backend de test.
 
 **Aucune décision de fournisseur, de base de code, de migration, de fusion ou de déploiement n'est prise par ce rapport.**
+
+
+## Approfondissement : schéma SQL, routes et tests déclarés (lecture statique)
+
+### Schéma de données V5
+
+La migration `prototype-local/v5/migrations/0001_init.sql` (blob `39e41e603bd3948f8877d8ebd320a7d29844780c`) ajoute notamment :
+
+- `v5_adults`, `v5_adult_security`, `v5_adult_sessions`, `v5_adult_attempts` pour comptes, secrets, sessions et verrouillage adulte ;
+- `v5_families` avec un seul `owner_adult_id` ;
+- `v5_family_members` avec clé primaire `(family_id, profile_id)` et contrainte `UNIQUE(profile_id)`, donc un profil ne peut être membre que d'une seule famille ;
+- `v5_recovery_operations` avec `UNIQUE(adult_id, operation_key)`, hash de requête et indicateur de secret généré ;
+- les tables métier héritées (quiz, résultats, progression, récompenses, quotas, demandes de génération et opérations de documents) restent scindées par `profile_id`.
+
+Conséquences métier à arbitrer avant conception cible : le modèle ne représente pas encore plusieurs adultes responsables d'une même famille ; il ne représente pas non plus le partage d'un enfant entre deux familles. La contrainte unique garantit un lien familial unique, mais le modèle de copropriété parentale reste absent. Ce n'est pas nécessairement un défaut si le produit souhaite volontairement un seul responsable, mais ce choix doit être explicite.
+
+### Routes serveur V5 observées
+
+Le Worker `prototype-local/v5/worker.js` (blob `7e63a451c09c8efc6c64846d2ad2baf129603a76`) expose les familles de routes suivantes :
+
+- comptes adultes : création, connexion, lecture de session, déconnexion et changement de mot de passe ;
+- familles : liste/création, lecture des membres, association/retrait d'un profil ;
+- enfants : création d'un profil enfant rattaché à une famille ;
+- récupération : renouvellement du secret d'un enfant ;
+- sauvegarde : export et restauration d'une famille ;
+- routes enfant : déléguées au Worker V4 historique.
+
+Le Worker impose `FLAMQUIZ_LOCAL_ONLY=true` et un hostname loopback avant tout traitement. La session adulte bloque l'accès aux routes enfant et le cookie parent est séparé du cookie enfant. Le cookie n'a pas `Secure`, explicitement en raison du HTTP local. Ces choix confirment qu'il s'agit d'un banc local, pas d'un Worker public prêt à déployer.
+
+### Inventaire des tests présents dans le dépôt
+
+Les fichiers de test V5 listent 12 cas nommés :
+
+- `v5-auth.test.js` : 3 cas (compte/session/changement de mot de passe, verrouillage/expiration/révocation, séparation des cookies) ;
+- `v5-families.test.js` : 3 cas (gestion familles/enfants, concurrence et unicité d'association, refus des routes enfant au parent) ;
+- `v5-recovery.test.js` : 3 cas (récupération et invalidation, secret généré une seule fois, accès frauduleux et idempotence concurrente) ;
+- `v5-transfer.test.js` : 2 cas (export/restauration scoppée et préservation historique, persistance après redémarrage du Worker) ;
+- `v5-browser.test.js` : 1 cas Chromium (séparation des sessions parent/enfant et blocage des requêtes externes).
+
+Ces fichiers sont des tests automatisés présents dans le dépôt. Leur présence et leurs assertions ont été lues, mais **aucun des 12 tests n'a été exécuté dans cette analyse**. Le parcours Chromium décrit est local et headless ; il ne valide pas les appareils réels, le réseau public, un service distant ou le déploiement.
+
+### Lacunes par rapport aux critères P0
+
+| Domaine | Couverture observée dans V5 | Ce qui manque encore |
+|---|---|---|
+| Comptes et sessions | Tests locaux de création, verrouillage, expiration, révocation et cookies distincts | Inscription/invitation adulte réelle, récupération adulte, sécurité HTTPS publique et audit externe |
+| Familles/profils | Tests locaux de propriété, refus d'accès étranger et unicité de profil | Plusieurs responsables par famille ; arbitrage sur garde partagée ; tests de permissions sur un backend distant |
+| Données | Tables métier liées à `profile_id`, export filtré | Pas de CAS serveur général ni de protocole de synchronisation multi-appareils démontré |
+| Conflits hors ligne | Aucun moteur de synchronisation distante V5 identifié | AUD-01/AUD-02, ACK ciblé, snapshots hors ordre, reprise réseau et double onglet restent à tester ailleurs |
+| Atomicité fin de partie | Tables résultats/progression existent | Aucune preuve dans V5 que quiz et progression sont commis atomiquement par une seule opération métier |
+| Photos/IA | Routes héritées V4 et quotas dans le schéma historique | Aucun flux de génération IA public, aucun stockage/rétention photo réel ni contrôle fournisseur validé |
+| Export/restauration | Tests locaux d'export scoppé, validation de format, cible non vide refusée | Chiffrement, stockage hors site, intégrité cryptographique du paquet, restauration interrompue et reprise/rollback |
+| Signalements | Pas de nouveau service adulte de signalement identifié dans V5 | Accès adulte aux signalements, modération et rétention restent à concevoir |
+| Exploitation | Loopback local et tests avec réseau externe bloqué | Secrets de production, observabilité, sauvegardes, quotas réels, déploiement et réponse aux incidents |
+
+### Conclusion affinée
+
+V5 est le prototype le plus explicite consulté jusqu'ici pour le modèle local adulte/famille/enfant et la récupération/export. Son périmètre est cependant principalement **identité locale, autorisation familiale locale et transfert de données local**. Il ne traite pas les risques P0 de synchronisation distante qui affectent M136/M138. Il ne faut donc pas considérer ses tests famille comme une preuve de résolution de DATA-003 ou d'AUD-01/AUD-02.
+
+La comparaison V5/V6 reste indispensable : V6 pourrait compléter ou remplacer certains mécanismes, mais son contenu n'a pas encore été extrait de l'archive binaire. Aucun choix de base n'est justifié à ce stade.
