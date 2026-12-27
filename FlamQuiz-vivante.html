@@ -542,7 +542,8 @@ IMG.victory='illustrations/mascotte-victory.webp';
 const app=document.getElementById('app');
 let sample=null,col=null,saved=[],loaded=false;
 const stars={id:'etoiles',total:0,day:'',week:'',month:'',log:[]};
-const storeTails=new Map(),pendingStores=new Map(),localStores=new Map();
+const storeTails=new Map(),pendingStores=new Map(),localStores=new Map(),localStoreTails=new Map(),localOperations=new Map();
+const persistence={db:null,scope:null,ready:false,error:'',restoreErrors:0,flush:null,tasks:new Set()};
 const LEVELS=[['CM1','CM1'],['CM2','CM2'],['6e','6e'],['5e','5e'],['4e','4e'],['3e','3e'],['Seconde','Seconde']];
 let saveWarningShown=false,conflictWarningShown=false,quizInvalides=0,quizWarningShown=false;
 
@@ -573,7 +574,8 @@ function showComboAnimation(count) {
 
 function saveStars(){return store(stars)}
 function watchStore(promise,successMessage=''){
-  const failure=()=>{if(!saveWarningShown){saveWarningShown=true;notify(['Sauvegarde non confirmée. Tes modifications sont conservées dans cette page. Demande à un adulte.'])}return false};
+  const id=promise?.storeId;
+  const failure=()=>{if(!saveWarningShown){saveWarningShown=true;notify([id?storeStatusMessage(id):'Sauvegarde non confirmée. Ouvre Synchronisation pour vérifier la conservation locale.'])}return false};
   return Promise.resolve(promise).then(ok=>{
     if(ok){saveWarningShown=false;if(successMessage)notify([successMessage]);return true}
     return failure();
@@ -1084,8 +1086,9 @@ function report(context){
   send.onclick=async()=>{
     if(!text.value.trim()){status.textContent='Écris d’abord ta remarque.';return}
     send.disabled=true;
-    try{const ok=await store({id,type:type.value,text:text.value.trim(),context,date:new Date().toISOString()});if(!ok)throw new Error('unconfirmed');status.textContent='Merci, c’est enregistré !';text.value=''}
-    catch(e){status.textContent='L’envoi n’a pas marché. Dis-le à un adulte.';send.disabled=false}
+    const ok=await store({id,type:type.value,text:text.value.trim(),context,date:new Date().toISOString()});
+    if(ok){status.textContent='Merci, c’est synchronisé !';text.value=''}
+    else{status.textContent=storeStatusMessage(id);send.disabled=false}
   };
   veil.append(box);document.body.append(veil);
 }
@@ -1655,7 +1658,7 @@ function profile(){
   clear('Mon profil',0,'Profil');showSyncSummary();showQuizWarning();
   const head=box('phead'),av=document.createElement('div');av.className='pavatar grand';av.append(avatarCanvas(stars.avatar));
   const name=document.createElement('input');name.type='text';name.maxLength=20;name.placeholder='Ton prénom';name.value=stars.name||'';name.setAttribute('aria-label','Prénom');
-  const save=button('Enregistrer',()=>{stars.name=name.value.trim();watchStore(saveStars(),'✅ Prénom enregistré')},'go petitgo');
+  const save=button('Enregistrer',()=>{stars.name=name.value.trim();watchStore(saveStars(),'✅ Prénom synchronisé')},'go petitgo');
   const col=document.createElement('div');col.className='pcol';col.append(name,save);head.append(av,col);
   el('h2','Classe actuelle',{className:'ph2'});classChips(()=>{const v=name.value;profile();app.querySelector('input[type=text]').value=v});
   el('h2','Mon espace',{className:'ph2'});
@@ -2013,7 +2016,7 @@ async function create(files,level){
     enAttente.forEach(p=>URL.revokeObjectURL(p.url));enAttente.length=0;
     q.id='q'+Date.now();q.best=null;q.level=level;saved.unshift(q);
     const sent=await store(q);
-    clear('Quiz prêt',0,'Accueil');el('p',sent?'Quiz enregistré et synchronisé.':'Quiz conservé dans cette page, mais pas synchronisé. Ne ferme pas la page et demande à un adulte.');el('p','Matière : '+q.subject);
+    clear('Quiz prêt',0,'Accueil');el('p',sent?'Quiz enregistré et synchronisé.':storeStatusMessage(q.id));el('p','Matière : '+q.subject);
     const lab=document.createElement('label'),inp=document.createElement('input');lab.className='chapitre';lab.textContent='Chapitre ou leçon (facultatif)';inp.maxLength=60;inp.placeholder='Ex. : Les fractions';inp.autocomplete='off';lab.append(inp);app.append(lab);
     let tm,modif=false;
     const sauver=()=>{const v=inp.value.replace(/\s+/g,' ').trim().slice(0,60);if(v)q.chapitre=v;else delete q.chapitre;return store(q)};
@@ -2027,56 +2030,303 @@ async function create(files,level){
 }
 
 function copyStoreData(value){return JSON.parse(JSON.stringify(value))}
-function storeSignature(value){try{return JSON.stringify(value)}catch(e){return ''}}
-function localStoreState(id,snapshot,signature){
-  const state=localStores.get(id)||{pending:0,confirmed:null,failed:false,conflict:null};
-  state.value=snapshot;state.signature=signature;state.failed=false;localStores.set(id,state);return state;
+function canonicalStoreValue(value,seen=new WeakSet()){
+  if(!value||typeof value!=='object')return value;
+  if(seen.has(value))throw new Error('Valeur circulaire');seen.add(value);
+  if(Array.isArray(value)){const result=value.map(item=>canonicalStoreValue(item,seen));seen.delete(value);return result}
+  const result={};for(const key of Object.keys(value).sort())result[key]=canonicalStoreValue(value[key],seen);seen.delete(value);return result;
 }
-function store(q,force=false){
-  if(!q||q.id==null||String(q.id)==='')return Promise.resolve(false);
-  const id=String(q.id);
-  let snapshot,signature;
-  try{snapshot=copyStoreData(q);signature=storeSignature(snapshot)}catch(e){return Promise.resolve(false)}
-  const existing=localStores.get(id);
-  if(!force&&col&&loaded&&existing&&existing.pending===0&&!existing.failed&&!existing.conflict&&existing.confirmed===signature)return Promise.resolve(true);
-  const key=id+'\n'+signature;
-  if(pendingStores.has(key))return pendingStores.get(key);
-  const state=localStoreState(id,snapshot,signature);
-  if(!col||!loaded){state.failed=true;state.confirmed=null;return Promise.resolve(false)}
-  state.pending++;
-  const previous=storeTails.get(id)||Promise.resolve();
-  const operation=previous.catch(()=>false).then(async()=>{try{await col.doc(id).set(snapshot);return true}catch(e){return false}});
-  const tracked=operation.then(ok=>{
-    const current=localStores.get(id);
-    if(current){current.pending=Math.max(0,current.pending-1);if(current.signature===signature){current.confirmed=ok?signature:null;current.failed=!ok}}
-    return ok;
-  }).finally(()=>{pendingStores.delete(key);if(storeTails.get(id)===tracked)storeTails.delete(id)});
-  pendingStores.set(key,tracked);storeTails.set(id,tracked);return tracked;
+function storeSignature(value){
+  try{
+    const json=JSON.stringify(canonicalStoreValue(value)),bytes=typeof TextEncoder!=='undefined'?new TextEncoder().encode(json):Array.from(unescape(encodeURIComponent(json)),character=>character.charCodeAt(0)),bitLength=bytes.length*8,padded=[...bytes];
+    padded.push(128);while(padded.length%64!==56)padded.push(0);
+    const high=Math.floor(bitLength/4294967296),low=bitLength>>>0;
+    for(let shift=24;shift>=0;shift-=8)padded.push((high>>>shift)&255);
+    for(let shift=24;shift>=0;shift-=8)padded.push((low>>>shift)&255);
+    const constants=[
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+    const rotate=(word,bits)=>(word>>>bits)|(word<<(32-bits)),words=new Uint32Array(64);
+    for(let offset=0;offset<padded.length;offset+=64){
+      for(let index=0;index<16;index++){const position=offset+index*4;words[index]=((padded[position]<<24)|(padded[position+1]<<16)|(padded[position+2]<<8)|padded[position+3])>>>0}
+      for(let index=16;index<64;index++){
+        const first=words[index-15],second=words[index-2],sigma0=rotate(first,7)^rotate(first,18)^(first>>>3),sigma1=rotate(second,17)^rotate(second,19)^(second>>>10);
+        words[index]=(words[index-16]+sigma0+words[index-7]+sigma1)>>>0;
+      }
+      let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+      for(let index=0;index<64;index++){
+        const sum1=rotate(e,6)^rotate(e,11)^rotate(e,25),choice=(e&f)^(~e&g),temp1=(h+sum1+choice+constants[index]+words[index])>>>0;
+        const sum0=rotate(a,2)^rotate(a,13)^rotate(a,22),majority=(a&b)^(a&c)^(b&c),temp2=(sum0+majority)>>>0;
+        h=g;g=f;f=e;e=(d+temp1)>>>0;d=c;c=b;b=a;a=(temp1+temp2)>>>0;
+      }
+      h0=(h0+a)>>>0;h1=(h1+b)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;h4=(h4+e)>>>0;h5=(h5+f)>>>0;h6=(h6+g)>>>0;h7=(h7+h)>>>0;
+    }
+    return[h0,h1,h2,h3,h4,h5,h6,h7].map(word=>word.toString(16).padStart(8,'0')).join('');
+  }catch(e){return ''}
 }
-function readSnapshot(snap){
-  const documents=[];
-  for(const doc of snap.docs){try{const data=copyStoreData(doc.data());if(data&&typeof data==='object'&&data.id!=null)documents.push(data)}catch(e){}}
-  const merged=new Map(documents.map(d=>[String(d.id),d]));
-  for(const [id,state] of localStores){
-    const remote=merged.get(id),remoteSignature=remote?storeSignature(remote):null;
-    if(remoteSignature===state.signature){if(state.pending===0)localStores.delete(id);continue}
-    merged.set(id,copyStoreData(state.value));
-    if(state.pending===0&&!state.failed)state.conflict={remote:remote?copyStoreData(remote):null,signature:remoteSignature};
+function storeSafetyError(value,key='',seen=new WeakSet()){
+  if(typeof value==='string'&&/^\s*data:image\//i.test(value))return true;
+  const normalized=String(key).replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
+  if(/password|passwd|token|cookie|secret|authorization|credential/.test(normalized)||/^(?:file|photo|image|blob|buffer|arraybuffer|bytes|bytearray)/.test(normalized)||normalized==='auth')return true;
+  if(!value||typeof value!=='object')return false;
+  if(typeof File!=='undefined'&&value instanceof File)return true;
+  if(typeof Blob!=='undefined'&&value instanceof Blob)return true;
+  if(typeof ArrayBuffer!=='undefined'&&(value instanceof ArrayBuffer||ArrayBuffer.isView(value)))return true;
+  if(seen.has(value))return false;seen.add(value);
+  return Object.entries(value).some(([childKey,child])=>storeSafetyError(child,childKey,seen));
+}
+function trackPersistence(promise){
+  persistence.tasks.add(promise);promise.then(()=>persistence.tasks.delete(promise),()=>persistence.tasks.delete(promise));return promise;
+}
+function persistenceScopeId(userId,profile){return JSON.stringify([String(userId),String(profile)])}
+function persistenceDatabaseName(scope){return 'flamquiz-sync-'+encodeURIComponent(scope)}
+function persistenceRequest(request){return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('IndexedDB request failed'))})}
+function persistenceDone(transaction){return new Promise((resolve,reject)=>{transaction.oncomplete=()=>resolve();transaction.onabort=()=>reject(transaction.error||new Error('IndexedDB transaction aborted'));transaction.onerror=()=>reject(transaction.error||new Error('IndexedDB transaction failed'))})}
+async function openPersistence(){
+  if(persistence.db)return persistence.db;
+  if(!persistence.scope)throw new Error('Scope local absent');
+  if(typeof indexedDB==='undefined'||!indexedDB?.open)throw new Error('IndexedDB indisponible');
+  const request=indexedDB.open(persistenceDatabaseName(persistence.scope),1);
+  request.onupgradeneeded=()=>{
+    const db=request.result;
+    if(!db.objectStoreNames.contains('operations'))db.createObjectStore('operations',{keyPath:'key'});
+    if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'key'});
+  };
+  request.onblocked=()=>{persistence.error='La sauvegarde locale est bloquée par un autre onglet. Demande à un adulte.'};
+  const db=await persistenceRequest(request);
+  db.onversionchange=()=>{db.close();persistence.db=null;persistence.ready=false;persistence.error='La sauvegarde locale doit être rouverte par un adulte.'};
+  persistence.db=db;return db;
+}
+async function persistenceTransaction(names,mode,work){
+  const db=await openPersistence(),transaction=db.transaction(names,mode),done=persistenceDone(transaction);
+  const stores={};for(const name of names)stores[name]=transaction.objectStore(name);
+  try{const result=await work(stores,transaction);await done;return result}
+  catch(error){try{transaction.abort()}catch(e){}try{await done}catch(e){}throw error}
+}
+function normalizeOperation(record){
+  if(!record||typeof record!=='object'||Array.isArray(record)||(record.schema||0)>1)throw new Error('Operation locale illisible');
+  const value=record.value!==undefined?record.value:record.snapshot;
+  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Valeur locale illisible');
+  if(storeSafetyError(value))throw new Error('Donnée sensible refusée');
+  const documentId=String(record.documentId??value.id??'');
+  if(!documentId||String(value.id??documentId)!==documentId)throw new Error('Document local illisible');
+  const snapshot=copyStoreData(value),signature=storeSignature(snapshot),previous=typeof record.signature==='string'?record.signature:'';
+  if(!signature)throw new Error('Signature locale absente');
+  if(previous&&previous!==signature&&previous!==JSON.stringify(snapshot))throw new Error('Signature locale invalide');
+  const status=['pending','syncing','confirmed','conflict'].includes(record.status)?record.status:'pending';
+  return{...record,schema:1,key:String(record.key||documentId+'\n'+signature),documentId,value:snapshot,signature,revision:Number.isFinite(record.revision)?record.revision:0,status,remoteConfirmed:record.remoteConfirmed===true||status==='confirmed',conflict:record.conflict?copyStoreData(record.conflict):null};
+}
+function localStateFromOperations(id,records){
+  const latest=records[records.length-1],conflictRecord=[...records].reverse().find(record=>record.conflict);
+  return{value:copyStoreData(latest.value),signature:latest.signature,pending:['pending','syncing'].includes(latest.status)?1:0,confirmed:latest.remoteConfirmed?latest.signature:null,failed:latest.status==='pending'&&latest.lastError==='remote',conflict:latest.conflict||conflictRecord?.conflict||null,durable:true,localPending:records.some(record=>record.conflictPending)===true,localError:false,remoteConfirmed:latest.remoteConfirmed===true,revision:latest.revision,operationKey:latest.key,lastError:latest.lastError||null,scope:persistence.scope};
+}
+function rebuildLocalStores(){
+  const groups=new Map();
+  for(const record of localOperations.values()){
+    if(!groups.has(record.documentId))groups.set(record.documentId,[]);
+    groups.get(record.documentId).push(record);
   }
-  return[...merged.values()];
+  const next=new Map();
+  for(const [id,records] of groups){records.sort((a,b)=>a.revision-b.revision);next.set(id,localStateFromOperations(id,records))}
+  for(const [id,state] of localStores){
+    if(state.localError)next.set(id,state);
+    else if(state.localPending&&(!next.has(id)||next.get(id).signature!==state.signature))next.set(id,state);
+  }
+  localStores.clear();for(const [id,state] of next)localStores.set(id,state);
+}
+function localStoreState(id,snapshot,signature){
+  const state=localStores.get(id)||{pending:0,confirmed:null,failed:false,conflict:null,localError:false};
+  state.value=snapshot;state.signature=signature;state.failed=false;state.localPending=true;state.durable=false;state.remoteConfirmed=false;state.revision=0;state.operationKey=null;state.scope=persistence.scope;localStores.set(id,state);return state;
+}
+async function restorePersistence(){
+  persistence.restoreErrors=0;
+  const records=await persistenceTransaction(['operations','meta'],'readwrite',async stores=>{
+    const raw=await persistenceRequest(stores.operations.getAll()),counter=await persistenceRequest(stores.meta.get('counter')),valid=[];
+    let maximum=Number(counter?.value)||0;
+    for(const candidate of raw){
+      try{
+        const record=normalizeOperation(candidate);if(record.status==='syncing')record.status='pending';
+        if(JSON.stringify(candidate)!==JSON.stringify(record))stores.operations.put(record);
+        valid.push(record);maximum=Math.max(maximum,record.revision);
+      }catch(e){persistence.restoreErrors++}
+    }
+    if(maximum>(Number(counter?.value)||0))stores.meta.put({key:'counter',value:maximum});
+    return valid;
+  });
+  const keys=new Set(records.map(record=>record.key));
+  for(const key of localOperations.keys())if(!keys.has(key))localOperations.delete(key);
+  for(const record of records)localOperations.set(record.key,record);
+  rebuildLocalStores();return records;
+}
+async function configurePersistence(scope){
+  if(!scope){persistence.error='La sauvegarde locale est indisponible sans profil identifié.';return false}
+  if(persistence.scope&&persistence.scope!==scope){persistence.error='Le profil local ne peut pas changer pendant cette page. Demande à un adulte.';return false}
+  persistence.scope=scope;persistence.error='';persistence.ready=false;
+  try{await openPersistence();await restorePersistence();persistence.ready=true;if(persistence.restoreErrors)persistence.error='Certaines anciennes données locales sont illisibles. Elles sont conservées et doivent être examinées par un adulte.';return true}
+  catch(e){persistence.error='Problème de sauvegarde locale. Les modifications ne seront pas annoncées comme conservées.';persistence.ready=false;rebuildLocalStores();return false}
+}
+async function enqueueLocalOperation(id,snapshot,signature){
+  if(storeSafetyError(snapshot))throw new Error('Donnée sensible refusée');
+  const record=await persistenceTransaction(['operations','meta'],'readwrite',async stores=>{
+    const key=id+'\n'+signature,records=await persistenceRequest(stores.operations.getAll()),collision=records.find(record=>record.key===key);
+    if(collision){const normalized=normalizeOperation(collision);if(JSON.stringify(collision)!==JSON.stringify(normalized))stores.operations.put(normalized);return normalized}
+    const existing=records.find(candidate=>{try{const normalized=normalizeOperation(candidate);return normalized.documentId===id&&normalized.signature===signature}catch(e){return false}});
+    if(existing){const normalized=normalizeOperation(existing);if(JSON.stringify(existing)!==JSON.stringify(normalized))stores.operations.put(normalized);return normalized}
+    const counter=await persistenceRequest(stores.meta.get('counter')),revision=(Number(counter?.value)||0)+1,now=new Date().toISOString();
+    const created={schema:1,key,documentId:id,value:copyStoreData(snapshot),signature,revision,status:'pending',remoteConfirmed:false,conflict:null,createdAt:now,updatedAt:now};
+    stores.operations.put(created);stores.meta.put({key:'counter',value:revision});return created;
+  });
+  localOperations.set(record.key,record);rebuildLocalStores();return record;
+}
+async function updateLocalOperation(key,patch){
+  try{
+    const updated=await persistenceTransaction(['operations'],'readwrite',async stores=>{
+      const current=await persistenceRequest(stores.operations.get(key));if(!current)throw new Error('Operation locale absente');
+      const record={...normalizeOperation(current),...copyStoreData(patch),key,updatedAt:new Date().toISOString()};
+      stores.operations.put(record);return record;
+    });
+    localOperations.set(key,updated);rebuildLocalStores();return updated;
+  }catch(e){markPersistenceError((localOperations.get(key)||{}).documentId);throw e}
+}
+function markPersistenceError(id){
+  persistence.error='Problème de sauvegarde locale. La dernière modification n’est pas confirmée sur cet appareil. Demande à un adulte.';
+  const state=id?localStores.get(id):null;if(state){state.localError=true;state.localPending=false;state.durable=false}rebuildLocalStores();return false;
 }
 function syncCounts(){
-  const counts={pending:0,failed:0,conflicts:0,total:localStores.size};
-  for(const state of localStores.values()){if(state.pending)counts.pending++;if(state.failed)counts.failed++;if(state.conflict)counts.conflicts++}
-  return counts;
+  const counts={pending:0,failed:0,conflicts:0,confirmed:0,localPending:0,localErrors:persistence.restoreErrors,total:0},ids=new Set([...localStores.keys()]);
+  for(const record of localOperations.values())ids.add(record.documentId);
+  for(const id of ids){
+    const state=localStores.get(id),records=[...localOperations.values()].filter(record=>record.documentId===id).sort((a,b)=>a.revision-b.revision),latest=records[records.length-1];
+    if(state?.localPending)counts.localPending++;
+    if(state?.localError)counts.localErrors++;
+    if(state?.conflict||records.some(record=>record.conflict))counts.conflicts++;
+    if(latest){if(['pending','syncing'].includes(latest.status))counts.pending++;if(latest.status==='pending'&&latest.lastError==='remote')counts.failed++;if(latest.remoteConfirmed)counts.confirmed++}
+    else if(state){if(state.pending)counts.pending++;if(state.failed)counts.failed++;if(state.confirmed)counts.confirmed++}
+  }
+  if(persistence.error&&!counts.localErrors)counts.localErrors=1;
+  counts.total=ids.size;return counts;
+}
+function storeStatusMessage(id){
+  const state=localStores.get(id),records=[...localOperations.values()].filter(record=>record.documentId===id).sort((a,b)=>a.revision-b.revision),latest=records[records.length-1];
+  if(persistence.error||state?.localError)return'Problème de sauvegarde locale : la dernière modification n’est pas confirmée sur cet appareil. Demande à un adulte.';
+  if(state?.localPending)return state.conflict||latest?.conflict?'Enregistrement du conflit sur cet appareil…':'Enregistrement de la modification sur cet appareil…';
+  if(state?.conflict||latest?.conflict)return'Conflit : les versions locale et distante sont conservées sur cet appareil. Demande à un adulte pour choisir.';
+  if(state?.failed||latest?.lastError==='remote')return'Connexion ou serveur indisponible. La modification est conservée sur cet appareil, en attente de synchronisation.';
+  if(state?.pending||latest&&['pending','syncing'].includes(latest.status))return'Modification conservée sur cet appareil, synchronisation en attente.';
+  if(state?.confirmed||latest?.remoteConfirmed)return'Synchronisation confirmée. La copie locale sera retirée après le retour du serveur.';
+  return'Sauvegarde distante non confirmée. Ouvre Synchronisation pour vérifier la conservation locale.';
 }
 function syncSummary(){
   const counts=syncCounts();
-  if(counts.conflicts)return counts.conflicts+' conflit(s) de synchronisation. Les versions locales sont conservées ; demande à un adulte.';
-  if(counts.failed)return counts.failed+' modification(s) non synchronisée(s), conservée(s) dans cette page.';
-  if(counts.pending)return 'Sauvegarde en cours…';
-  if(counts.total)return 'Écriture confirmée, en attente du retour de synchronisation.';
-  return '';
+  if(counts.localErrors)return'Problème de sauvegarde locale. Aucune nouvelle modification n’est annoncée comme conservée ; demande à un adulte.';
+  if(counts.localPending)return'Enregistrement local ou du conflit en cours…';
+  if(counts.conflicts)return counts.conflicts+' conflit(s). Les deux versions sont conservées sur cet appareil ; demande à un adulte.';
+  if(counts.failed)return counts.failed+' modification(s) conservée(s) sur cet appareil ; connexion ou serveur indisponible.';
+  if(counts.pending)return counts.pending+' modification(s) conservée(s) sur cet appareil, synchronisation en attente.';
+  if(counts.confirmed)return'Synchronisation confirmée, en attente du retour du serveur.';
+  return'';
+}
+function withDocumentLock(id,callback){
+  if(typeof navigator!=='undefined'&&navigator.locks?.request)return navigator.locks.request('flamquiz-'+encodeURIComponent(persistence.scope||'')+'-'+encodeURIComponent(id),{mode:'exclusive'},callback);
+  return callback();
+}
+async function syncLocalOperationLocked(record){
+  await restorePersistence();
+  const current=localOperations.get(record.key);if(!current)return false;
+  if(current.remoteConfirmed)return true;
+  if(current.conflict)return false;
+  const newer=[...localOperations.values()].some(candidate=>candidate.documentId===current.documentId&&candidate.revision>current.revision);
+  if(newer){await updateLocalOperation(current.key,{superseded:true});return false}
+  if(!col||!loaded||(typeof navigator!=='undefined'&&navigator.onLine===false)){
+    await updateLocalOperation(current.key,{status:'pending',lastError:'remote'}).catch(()=>false);return false;
+  }
+  let syncing;
+  try{syncing=await updateLocalOperation(current.key,{status:'syncing',lastError:null,superseded:false})}catch(e){return false}
+  try{await col.doc(current.documentId).set(copyStoreData(syncing.value))}
+  catch(e){await updateLocalOperation(current.key,{status:'pending',lastError:'remote'}).catch(()=>false);return false}
+  try{await updateLocalOperation(current.key,{status:'confirmed',remoteConfirmed:true,lastError:null,confirmedAt:new Date().toISOString()});return true}
+  catch(e){return false}
+}
+function syncLocalOperation(record){return withDocumentLock(record.documentId,()=>syncLocalOperationLocked(record)).catch(()=>{markPersistenceError(record.documentId);return false})}
+function storeResult(promise,id){promise.storeId=id;return promise}
+function store(q,force=false){
+  if(!q||q.id==null||String(q.id)==='')return Promise.resolve(false);
+  const id=String(q.id);let snapshot,signature;
+  try{
+    if(storeSafetyError(q)){persistence.error='Ce type de donnée sensible ne peut pas être enregistré. Demande à un adulte.';return storeResult(Promise.resolve(false),id)}
+    snapshot=copyStoreData(q);signature=storeSignature(snapshot);
+  }catch(e){return Promise.resolve(false)}
+  if(!signature)return storeResult(Promise.resolve(false),id);
+  const existing=localStores.get(id);
+  if(!force&&col&&loaded&&existing&&existing.pending===0&&!existing.failed&&!existing.conflict&&existing.confirmed===signature)return storeResult(Promise.resolve(true),id);
+  const key=id+'\n'+signature;if(pendingStores.has(key))return pendingStores.get(key);
+  const state=localStoreState(id,snapshot,signature),previousLocal=localStoreTails.get(id)||Promise.resolve();
+  const localOperation=previousLocal.catch(()=>null).then(()=>enqueueLocalOperation(id,snapshot,signature)).then(record=>{
+    state.localPending=false;state.localError=false;state.durable=true;state.operationKey=record.key;state.revision=record.revision;rebuildLocalStores();return record;
+  }).catch(e=>{markPersistenceError(id);return null}).finally(()=>{if(localStoreTails.get(id)===localOperation)localStoreTails.delete(id)});
+  localStoreTails.set(id,localOperation);
+  const previous=storeTails.get(id)||Promise.resolve();
+  const tracked=Promise.all([localOperation,previous.catch(()=>false)]).then(([record])=>record?syncLocalOperation(record):false).finally(()=>{pendingStores.delete(key);if(storeTails.get(id)===tracked)storeTails.delete(id)});
+  pendingStores.set(key,tracked);storeTails.set(id,tracked);return storeResult(tracked,id);
+}
+async function flushPendingStores(){
+  if(persistence.flush)return persistence.flush;
+  persistence.flush=(async()=>{
+    if(!persistence.ready||!col||!loaded)return[];
+    await Promise.all([...storeTails.values()].map(promise=>promise.catch(()=>false)));
+    const latest=new Map();
+    for(const record of localOperations.values())if(!latest.has(record.documentId)||latest.get(record.documentId).revision<record.revision)latest.set(record.documentId,record);
+    const results=[];
+    for(const record of[...latest.values()].sort((a,b)=>a.revision-b.revision))if(record.status==='pending'&&!record.remoteConfirmed&&!record.conflict)results.push(await syncLocalOperation(record));
+    return results;
+  })().finally(()=>{persistence.flush=null});return persistence.flush;
+}
+async function persistenceIdle(){
+  while(persistence.flush||storeTails.size||localStoreTails.size||persistence.tasks.size)await Promise.all([...storeTails.values(),...localStoreTails.values(),persistence.flush,...persistence.tasks].filter(Boolean));
+}
+async function acknowledgeSnapshot(id,signature){
+  try{
+    const deleted=await persistenceTransaction(['operations'],'readwrite',async stores=>{
+      const records=await persistenceRequest(stores.operations.getAll()),group=records.filter(record=>record.documentId===id).sort((a,b)=>a.revision-b.revision),target=group.filter(record=>record.signature===signature).pop();
+      if(!target)return[];
+      const acknowledged=group.filter(record=>record.revision<=target.revision);for(const record of acknowledged)stores.operations.delete(record.key);return acknowledged.map(record=>record.key);
+    });
+    for(const key of deleted)localOperations.delete(key);rebuildLocalStores();return deleted.length>0;
+  }catch(e){markPersistenceError(id);return false}
+}
+async function markConflict(record,remote,remoteSignature){
+  const conflict={remote:remote?copyStoreData(remote):null,signature:remoteSignature,latestRemote:remote?copyStoreData(remote):null,latestSignature:remoteSignature};
+  const current=localOperations.get(record.key);if(current){current.conflict=conflict;current.status='conflict';current.conflictPending=true;rebuildLocalStores()}
+  try{await updateLocalOperation(record.key,{status:'conflict',conflict,conflictPending:false});return true}catch(e){return false}
+}
+function readSnapshot(snap){
+  const documents=[],fromCache=!!snap.metadata?.fromCache;
+  for(const doc of snap.docs){try{const data=copyStoreData(doc.data());if(data&&typeof data==='object'&&data.id!=null)documents.push(data)}catch(e){}}
+  const merged=new Map(documents.map(document=>[String(document.id),document])),ids=new Set([...merged.keys()]);
+  for(const record of localOperations.values())ids.add(record.documentId);
+  for(const [id,state] of localStores)if(state.scope===persistence.scope)ids.add(id);
+  for(const id of ids){
+    const remote=merged.get(id),remoteSignature=remote?storeSignature(remote):null,records=[...localOperations.values()].filter(record=>record.documentId===id).sort((a,b)=>a.revision-b.revision),latest=records[records.length-1],state=localStores.get(id);
+    if(!latest&&(!state||state.scope!==persistence.scope))continue;
+    const signature=latest?.signature||state?.signature;
+    if(remoteSignature&&remoteSignature===signature){
+      merged.set(id,remote);
+      if(!fromCache)trackPersistence(acknowledgeSnapshot(id,signature));
+      continue;
+    }
+    if(latest||state){merged.set(id,copyStoreData(latest?.value||state.value))}
+    if(!fromCache&&latest?.remoteConfirmed&&remoteSignature!==signature){trackPersistence(markConflict(latest,remote,remoteSignature))}
+    else if(!fromCache&&!latest&&state?.confirmed===signature&&remoteSignature!==signature){state.conflict={remote:remote?copyStoreData(remote):null,signature:remoteSignature};}
+  }
+  return[...merged.values()];
 }
 function showSyncSummary(){
   const message=syncSummary();if(!message)return;
@@ -2088,19 +2338,43 @@ function showQuizWarning(){
 }
 async function retryStore(id){
   const state=localStores.get(id);if(!state)return false;
-  const ok=await store(state.value,true);
-  if(ok){state.conflict=null;notify(['Sauvegarde confirmée.'])}else notify(['La sauvegarde a encore échoué. Tes modifications sont conservées dans cette page.']);
-  syncCenter();return ok;
+  if(state.conflict){notify([storeStatusMessage(id)]);return false}
+  const ok=await store(state.value,true);notify([ok?'Synchronisation confirmée.':storeStatusMessage(id)]);syncCenter();return ok;
 }
 function syncCenter(){
   clear('Synchronisation',1);app.classList.add('sync-center');
-  if(!localStores.size)el('p','Aucune modification locale en attente dans cette page.');
-  for(const [id,state] of localStores){
-    const status=state.conflict?'Conflit : une version distante différente est conservée séparément. Tes modifications locales n’ont pas été écrasées. Demande à un adulte pour choisir la version à garder.':state.failed?'Modification non synchronisée. Elle est conservée seulement dans cette page.':state.pending?'Sauvegarde en cours…':'Écriture confirmée, en attente du retour de synchronisation.';
-    el('p',status,{className:'card'});
-    if(state.failed&&!state.conflict)button('Réessayer',()=>retryStore(id),'go');
+  if(persistence.error)el('p',persistence.error,{className:'card'}).setAttribute('role','alert');
+  const ids=new Set([...localStores.keys(),...Array.from(localOperations.values(),record=>record.documentId)]);
+  if(!ids.size)el('p','Aucune modification locale en attente sur cet appareil.');
+  for(const id of ids){
+    const state=localStores.get(id),status=storeStatusMessage(id);el('p',status,{className:'card'});
+    if(state&&!state.conflict&&(state.failed||state.pending||state.localError))button('Réessayer',()=>retryStore(id),'go');
   }
+  el('p','La conservation sur cet appareil dépend du stockage du navigateur. Elle ne remplace pas une sauvegarde indépendante.',{className:'card'});
   button('Retour au profil',()=>profile(),'go');
+}
+async function preserveLocalOperations(){
+  const pending=[...localStores.values()].filter(state=>state.localPending&&state.scope===persistence.scope);
+  await Promise.all(pending.map(state=>enqueueLocalOperation(String(state.value.id),state.value,state.signature).catch(()=>{markPersistenceError(String(state.value.id));return null})));
+}
+function localSnapshot(){
+  const documents=[...localStores.values()].filter(state=>state.scope===persistence.scope&&(state.durable||state.remoteConfirmed)).map(state=>copyStoreData(state.value));
+  return{docs:documents.map(data=>({data:()=>data})),metadata:{fromCache:true}};
+}
+function applySnapshot(snap){
+  const all=readSnapshot(snap),currentStars=all.find(document=>document.id==='etoiles');
+  if(currentStars)Object.assign(stars,currentStars);
+  if(!snap.metadata?.fromCache)loaded=true;
+  const quizState=trierQuizDocuments(all);
+  quizInvalides=quizState.invalidCount;saved=quizState.saved;
+  if(quizInvalides&&!quizWarningShown){quizWarningShown=true;notify(['Des quiz illisibles ont été ignorés. Ils n’ont pas été supprimés ; demande à un adulte.'])}
+  if(!quizInvalides)quizWarningShown=false;
+  const counts=syncCounts();
+  if(counts.conflicts&&!conflictWarningShown){conflictWarningShown=true;notify(['Conflit de synchronisation. Les deux versions sont conservées sur cet appareil. Demande à un adulte.'])}
+  if(!counts.conflicts)conflictWarningShown=false;
+  const input=app.querySelector('input[type=file]');
+  if(input&&!input.files.length&&!app.querySelector('.ph-liste figure'))home();
+  if(!snap.metadata?.fromCache)trackPersistence(flushPendingStores());
 }
 
 function pause(){
@@ -2229,7 +2503,7 @@ function play(quiz){
     const total=quiz.questions.length,ratio=score/total,lesson=quiz.train||quiz.rev||quiz.bonus;
     const news=saveOk?fresh.map(b=>b[1]+' Nouveau badge : '+b[2]):[];
     if(gift&&saveOk){AVATARS.filter(a=>a[1]===stars.rev).forEach(a=>news.push('🎁 Nouvel avatar : '+a[0]));COLORS.filter(c=>c[2]===stars.rev).forEach(c=>news.push('🎁 Nouvelle couleur de menu : '+c[0]))}
-    if(!saveOk)news.push('Score conservé dans cette page, mais sauvegarde non confirmée. Demande à un adulte.');
+    if(!saveOk)news.push(storeStatusMessage(starsSaved?quiz.id:'etoiles'));
     notify(news);
     const cf=el('canvas','',{className:'confetti'});cf.width=360;cf.height=640;cf.setAttribute('aria-hidden','true');
     animConfetti(cf);
@@ -2609,25 +2883,25 @@ initFireflies();
     home();
     const db=await use('db'),user=await use('user');
     if(db&&user){
-      col=db.collection('data/users/'+await user.id());
-      let first=true;
-      col.onSnapshot(snap=>{
-        const all=readSnapshot(snap);
-        Object.assign(stars,all.find(d=>d.id==='etoiles'));
-        if(!snap.metadata?.fromCache)loaded=true;
-        const quizState=trierQuizDocuments(all);
-        quizInvalides=quizState.invalidCount;saved=quizState.saved;
-        if(quizInvalides&&!quizWarningShown){quizWarningShown=true;notify(['Des quiz illisibles ont été ignorés. Ils n’ont pas été supprimés ; demande à un adulte.'])}
-        if(!quizInvalides)quizWarningShown=false;
-        const counts=syncCounts();
-        if(counts.conflicts&&!conflictWarningShown){conflictWarningShown=true;notify(['Conflit de synchronisation. Tes modifications locales sont conservées. Demande à un adulte.'])}
-        if(!counts.conflicts)conflictWarningShown=false;
-        const input=app.querySelector('input[type=file]');
-        if(input&&!input.files.length&&!app.querySelector('.ph-liste figure'))home();
-      },()=>home('La synchronisation est interrompue. Actualisez la page.'));
+      const userId=await user.id();col=db.collection('data/users/'+userId);
+      const ready=await configurePersistence(persistenceScopeId(userId,PROFIL));
+      applySnapshot(localSnapshot());
+      if(!ready)home('Problème de sauvegarde locale. Demande à un adulte avant de modifier des données.');
+      col.onSnapshot(applySnapshot,()=>home('La synchronisation est interrompue. Les modifications conservées sur cet appareil restent en attente.'));
+    }else{
+      persistence.error='La sauvegarde locale est indisponible sans profil identifié. Demande à un adulte.';home(persistence.error);
     }
-  }catch(e){home('Les anciens quiz n’ont pas pu être chargés.')}
+  }catch(e){persistence.error='Le chargement ou la sauvegarde locale a rencontré un problème. Demande à un adulte.';home(persistence.error)}
 })();
+window.addEventListener('online',()=>{flushPendingStores()});
+window.addEventListener('pageshow',()=>{
+  if(!persistence.scope)return;
+  restorePersistence().then(()=>{applySnapshot(localSnapshot());return flushPendingStores()}).catch(()=>{markPersistenceError()});
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')flushPendingStores();else preserveLocalOperations();
+});
+window.addEventListener('pagehide',()=>{preserveLocalOperations()});
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
