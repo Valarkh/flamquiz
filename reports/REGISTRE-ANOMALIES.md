@@ -658,3 +658,12 @@ Le rapport primaire M137-SYNC-01 archivé sous `preserved/M136-M138/core/reports
 **M138 :** le rapport M138-01 indique que T01–T15, backend réel, navigateur et appareils n'ont pas été exécutés. Le résultat `verify_plan.py` 50/50 vérifie des chaînes/documentations, des références F/T, des termes d'architecture, des empreintes et des motifs de secrets ; il ne teste pas l'implémentation. `tests/M138/ACCEPTATION.md` est un protocole S/B/N/D, pas un résultat de test.
 
 Les preuves M137/M138 affinent DATA-001/002/003/004/012 et AUD-06 mais ne ferment aucune anomalie. Toute mention 19/19 ou 50/50 doit conserver la qualification « diagnostic simulé » ou « contrôle documentaire ».
+
+
+### 8.25 Prototype V5 indépendant — portée et limites (27 décembre 2026)
+
+Branche `backup/v5-v6-export-20261225`, HEAD vérifié `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`. Les fichiers `prototype-local/v5/` ont été relus en lecture seule. V5 contient un Worker loopback-only, D1 locale, sessions adulte/enfant séparées, modèle familles/profils, autorisations familiales côté serveur local, export/restauration versionnés et récupération idempotente. Des suites de tests locales incluent un parcours Chromium automatisé et des refus d'accès croisés.
+
+**Limites explicites :** données/identités fictives, loopback uniquement, aucun backend distant ni authentification de production, synchronisation multi-appareils et résolution des conflits non implémentées, IndexedDB/exports non chiffrés, cookie parent sans `Secure` parce que HTTP local. Les résultats de tests inscrits dans README sont des déclarations historiques ; aucune suite n'a été rejouée pendant cet audit.
+
+V5 peut servir de référence de conception pour les adaptateurs et la séparation famille/profil, mais n'est pas une solution de sortie Claude prête à publier. Ne pas fusionner ou déployer. Le contenu V6 demeure dans une archive binaire non inspectée pendant cette passe.
