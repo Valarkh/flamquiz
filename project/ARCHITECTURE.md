@@ -153,3 +153,12 @@ Les étoiles, badges et récompenses légitimement acquis par l'enfant ne doiven
 Cette règle n'autorise pas à fusionner aveuglément toutes les valeurs par maximum : préférences, états temporaires, corrections adultes et autres données réversibles doivent avoir leurs propres règles. Toute correction exceptionnelle d'une attribution erronée doit être autorisée, traçable et distincte d'une synchronisation ordinaire.
 
 Voir [DEC-013](DECISIONS.md#dec-013--préservation-des-récompenses-et-de-la-progression-acquises-27122026).
+
+
+## Politique produit validée — atomicité de fin de quiz (DEC-014, 27/12/2026)
+
+Le résultat, les étoiles attribuées et la progression issue d'une fin de quiz constituent une seule opération logique. En local, l'opération complète doit être persistée durablement avant d'annoncer que le quiz est terminé sur l'appareil. Hors ligne, elle reste explicitement en attente de synchronisation (DEC-009). Côté serveur, son application doit être atomique ou offrir une garantie transactionnelle équivalente : aucun état partiel ne doit être validé.
+
+Chaque opération doit avoir un identifiant stable et être idempotente. Une reprise après timeout, crash ou reconnexion ne doit pas appliquer deux fois les récompenses ni créer plusieurs résultats. L'accusé de réception distant ne peut confirmer que l'opération complète a été appliquée de façon cohérente. Les détails de transaction IndexedDB, transaction serveur et reprise après crash restent à concevoir et à tester.
+
+Voir [DEC-014](DECISIONS.md#dec-014--atomicité-logique-de-fin-de-quiz-27122026).
