@@ -91,3 +91,15 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Exigences techniques :** distinguer les événements de récompense des projections/calculs d'affichage ; identifier chaque attribution de façon stable et idempotente ; ne jamais compter deux fois une même récompense retransmise ; conserver l'origine et la date de l'attribution ; prévoir une opération de correction autorisée et auditée. Les états reçus hors ordre ne doivent pas faire régresser les récompenses.
 - **À préciser avant implémentation :** définition de chaque type d'étoile/badge/progression, caractère cumulatif ou réversible, règles de retrait exceptionnel, recalcul après correction d'un résultat et droits du parent.
 - **Statut :** adoptée pour le principe de non-régression des récompenses ; modèle détaillé à concevoir et tester.
+
+
+## DEC-014 — Atomicité logique de fin de quiz (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** le résultat du quiz, les étoiles attribuées et la mise à jour de progression correspondante forment une seule opération logique. Ils doivent être enregistrés ensemble : aucun de ces éléments ne doit être considéré comme validé si les autres éléments de la même fin de quiz n'ont pas été enregistrés de manière cohérente.
+- **Hors ligne :** conformément à DEC-009, l'opération complète doit être persistée durablement en local avant que l'application annonce que le quiz est terminé sur cet appareil. Son état de synchronisation distante reste « en attente » jusqu'à confirmation réelle du serveur.
+- **Côté serveur :** la réception et l'application de l'opération doivent être atomiques ou fournir une garantie transactionnelle équivalente. Un échec partiel ne doit pas laisser un résultat sans ses récompenses/progression, ni l'inverse.
+- **Reprise et dédoublonnage :** attribuer un identifiant stable à l'opération ; une répétition après timeout, crash ou reconnexion doit retourner le résultat de l'opération déjà appliquée sans créer de doublon. L'accusé de réception doit confirmer l'application cohérente de l'ensemble.
+- **Séparation des états :** distinguer la persistance locale durable de l'opération complète, son attente de synchronisation et sa confirmation serveur. Ne jamais présenter l'une comme l'autre.
+- **À préciser avant implémentation :** schéma de l'opération, transaction locale IndexedDB, transaction serveur, comportement en cas d'espace disque insuffisant, de corruption locale ou de rejet métier, et stratégie de reprise après crash à chaque étape.
+- **Statut :** adoptée pour l'invariant produit et données ; protocole technique à concevoir et tester.
