@@ -482,3 +482,28 @@ Cette revue ne valide aucune correction dans la version de référence et ne lè
 - Conclusion : nouvelle augmentation observée, cause racine non établie, aucune correction validée. Conserver INFRA-010 ouvert et les mesures de précaution existantes.
 
 Source de cette réconciliation : rapport final M139 fourni par le propriétaire le 27/12/2026, plus vérification GitHub de la branche, du diff et du commit final effectuée par ChatGPT.
+
+
+### 8.13 Résultat M140 — collecte documentaire Mistral — 27 décembre 2026
+
+**Statut : PARTIALLY_RESOLVED.** Inventaire read-only terminé ; aucun transfert réalisé. Voir le [rapport M140](M140-COLLECTE-MISTRAL-20261227.md).
+
+#### Divergence de l'empreinte du status source — blocage de transfert
+
+- Workspace source : branche `vibe/m115-mises-a-jour-transparentes-b6438e`, HEAD `c220474b60c64762441b8e0c368f0062a5e4be74`, rapporté inchangé.
+- Empreinte initiale du status : 24 789 octets, 395 lignes, SHA-256 `cb2564d6926b5dabd19c05e16e547a4323ce8c668b0b8203da21b603d8d6440b`.
+- Empreinte finale du status sans en-tête de branche : 24 626 octets, 393 entrées, SHA-256 `a8a86a21446a80ebe478f1c27e3aff07c678d754b0e8abdf3d30c4d425446317`.
+- Écart : 163 octets et deux lignes ; cause non déterminée. La différence de commande et une évolution externe ne sont pas départagées.
+- Aucun changement volontaire ni commande d'écriture n'est rapporté, mais l'identité de l'état source n'est pas certifiée.
+- **Décision conservatoire :** aucun transfert depuis le workspace source tant que la méthode de capture et la divergence ne sont pas réconciliées. Ne pas modifier le workspace pour « réparer » l'écart.
+
+#### Nouveaux éléments de collecte
+
+- M112 retrouvé sur la tête de la PR #64 (`bbecef53667ae98ee88c4bed7664c570836aeddb`), rapport primaire distant, non présent dans les worktrees/branches centrales inspectés. Intégration à arbitrer après revue de sensibilité ; aucune copie transférée.
+- Candidats locaux : sept rapports M111, un rapport M113, `tools/README.md`, deux harness M111/M113 et quatre suppléments M117. Non transférés ; audit de sensibilité absent. Les empreintes doivent être recalculées depuis les originaux, la transcription tabulaire du rapport étant aplatie.
+- M109 et M110 déjà présents et identiques sur `main` et la branche documentaire ; aucun transfert.
+- M114 : préserver la version avec addendum, 15 687 octets, SHA-256 `cc7af7ff366b2e66388885383e484afff14a22a3534269e39c66bcc1998e62de`. La copie de 10 084 octets est pré-addendum et ne doit pas la remplacer.
+- Aucun original primaire M1–M56, M90–M95, M97–M108 et M123–M134 trouvé dans le périmètre inspecté. M31 et journaux V6 restent introuvables dans les chemins ciblés. Ces absences ne valent pas preuve d'absence dans tous les environnements.
+- INFRA-010 : 15 zombies identiques avant/après M140, tous PPID 1 (14 Git et un sh). Aucun nouveau zombie ni intervention. Incident toujours ouvert, cause racine non établie.
+
+Aucune anomalie applicative n'est fermée ou reclassée sur la seule base de M140. Les tests Node historiques rapportés 16/16 pour M117 ne sont pas rejoués et ne constituent pas une validation navigateur/appareil réel.
