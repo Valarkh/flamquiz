@@ -174,3 +174,12 @@ Le chemin `update-client.js` n'a aucun commit dans l'historique GitHub consulté
 5. Définir une identité de famille avec comptes adultes et profils enfants côté serveur ; le profil local `p1` codé en dur n'est pas un modèle d'isolation.
 
 Les tests bloquants doivent être exécutés sur un backend synthétique puis un navigateur réel, avec données fictives. Aucun test réel n'a été exécuté dans le cadre de cet addendum.
+
+
+## Addendum — rôle du prototype V5 dans la sortie de Claude
+
+V5 est disponible en code texte sur la branche `backup/v5-v6-export-20261225` (HEAD `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`). Il fournit un prototype local d'adaptateurs compatibles avec les services historiques, un Worker/D1 loopback, une structure adultes/familles/profils, des autorisations serveur locales et des exports/restaurations versionnés. C'est une source utile pour concevoir les contrats indépendants de Claude.
+
+V5 ne constitue pas un backend de production : toutes les données sont fictives, le Worker refuse les hôtes non locaux, aucune synchronisation distante ni résolution multi-appareils des conflits n'est implémentée, et les données locales/exports ne sont pas chiffrés. Les tests Chromium décrits sont locaux. Les résultats README n'ont pas été rejoués dans cette passe.
+
+Ne pas décider de reprendre V5 avant inspection du contenu V6 (actuellement archive binaire) et comparaison complète avec M136/M138. Conserver M136/M138 pour la référence UI et V5 comme prototype de contrats, sans choisir de fournisseur.
