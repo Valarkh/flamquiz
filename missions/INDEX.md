@@ -107,3 +107,8 @@ Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 
 ### Contrats cibles et tests P0 — brouillon (27/12/2026)
 
 - [CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION](../project/CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md) : interfaces logiques Identity, QuizGenerator, Repository, SyncEngine et ReportService ; invariants et scénarios P0, sans choix de fournisseur ni implémentation.
+
+
+### Approfondissement V5 — schéma, routes et tests (27/12/2026)
+
+- Le rapport [ANALYSE-STATIQUE-V5](../reports/ANALYSE-STATIQUE-V5-20261227.md) a été complété par la lecture de la migration SQL, du Worker, des routes, et des cinq fichiers de tests V5. Douze cas de tests sont présents dans les sources, non exécutés ici. Le modèle a un propriétaire adulte unique par famille et une contrainte `UNIQUE(profile_id)` ; le partage parental n'est pas modélisé. V5 ne couvre toujours pas la sync distante ni AUD-01/AUD-02.
