@@ -68,3 +68,15 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Affichage :** la moyenne du chapitre représente le niveau global ; le meilleur score peut être affiché séparément pour valoriser la progression, sans remplacer la moyenne.
 - **À préciser avant implémentation :** traitement des quiz incomplets/abandonnés, absence de résultat, révisions majeures du contenu, barèmes non comparables et évolution de la moyenne après une nouvelle tentative.
 - **Statut :** adoptée pour la règle de calcul ; cas limites à spécifier et tester.
+
+
+## DEC-012 — Traitement des tentatives de quiz incomplètes (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** conserver une tentative interrompue ou abandonnée dans l'historique, mais l'exclure de la moyenne du chapitre tant que le quiz n'est pas terminé.
+- **Conséquence produit :** distinguer explicitement les états « en cours / interrompu », « terminé localement, synchronisation en attente » (DEC-009) et « terminé et confirmé par le serveur ». Une tentative incomplète ne doit pas être présentée comme une évaluation achevée.
+- **Reprise :** si le produit permet de reprendre le quiz, conserver l'état nécessaire à la reprise sans créer une seconde tentative ni compter deux fois les réponses déjà données. Les règles exactes de reprise restent à spécifier.
+- **Historique :** conserver la trace de la tentative incomplète pour que l'élève puisse retrouver son travail, sous réserve des règles de conservation à définir.
+- **Calcul :** seules les tentatives terminées et valides participent au résultat de référence du quiz et à la moyenne du chapitre définie par DEC-010 et DEC-011. Une tentative incomplète ne doit pas dégrader cette moyenne.
+- **À préciser avant implémentation :** seuil/événement qui définit l'abandon, reprise après fermeture ou changement d'appareil, traitement d'une tentative terminée localement mais pas encore synchronisée, et règles de suppression/expiration.
+- **Statut :** adoptée pour la règle produit ; détails de reprise et de conservation à concevoir et tester.
