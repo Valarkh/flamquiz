@@ -68,3 +68,19 @@ RESOLVED seulement si les neuf archives et le manifeste sont présents sur la br
 ## Limites d'autorisation
 
 Cette autorisation couvre uniquement les neuf fichiers listés, leur manifeste et les documents de suivi nécessaires sur la branche documentaire. Elle n'autorise aucun merge, PR, modification de `main`, code applicatif, publication, déploiement, changement d'hébergement ou suppression.
+
+
+## Résultat final — 27 décembre 2026
+
+**Statut : BLOCKED — transfert GitHub non réalisé.** La préparation locale des neuf copies et du manifeste est terminée et vérifiée selon le rapport Mistral ; aucune opération d'indexation, commit ou push n'a été effectuée.
+
+- Worktree isolé conservé : `/workspace/github__Valarkh__flamquiz-m144-transfer`.
+- HEAD distant rapporté avant arrêt : `16ba63e9411ca5f5a4da5f738e3593e59f39f0c7`.
+- Refus de lecture des règles de protection : HTTP 403, `Resource not accessible by integration`. Arrêt avant `git add`, sans contournement.
+- Les neuf copies locales concordent avec les originaux selon les comparaisons binaires, tailles, SHA-256 et blobs rapportées. Les dix destinations étaient absentes avant copie.
+- Manifeste local : 10 673 octets ; SHA-256 `603a339d850549130d992798edbbaf282abac45d76febfd5f70ee0c766a44ca2` ; blob `30238e7e169a8810c2a4ee2fc58c5bde9ec8349e`.
+- Le tableau des empreintes individuelles transmis est aplati/désaligné ; ne pas recopier ses valeurs par fichier. Le rapport détaillé est [M144 — rapport final de blocage](../reports/M144-BLOCAGE-TRANSFERT-M111-M113-20261227.md).
+- Workspace source : branche et HEAD rapportés inchangés ; aucun fichier source modifié, indexé ou supprimé par M144. 389 chemins non suivis et quatre changements suivis étaient présents dans le status de source ; ces éléments préexistants n'ont pas été transférés.
+- PID 40/2357 et 15 zombies identiques avant/après, tous PPID 1 ; aucun signal, kill ou nettoyage.
+
+**Point de reprise :** conserver le worktree M144 ; clarifier les permissions de l'intégration GitHub / la lecture des règles de protection ; reprendre uniquement après contrôle du HEAD distant et des dix fichiers locaux. Ne pas contourner les règles, ne pas pousser par un autre mécanisme et ne pas modifier main, PR, code ou hébergement. Aucun push n'a eu lieu ; aucune relecture GitHub post-push n'est possible. Les archives ne sont donc pas encore présentes dans GitHub.
