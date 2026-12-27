@@ -227,3 +227,15 @@ M146 est read-only. Quatre fichiers racine et trois documents `docs/` sont confi
 - [ ] Valider sessions multi-appareils, révocation, récupération de compte et isolation serveur sur backend de test.
 
 Configuration Google réelle et tests avec comptes réels différés. Aucun secret, déploiement, dépense ou accès à des données réelles autorisé par cette étape.
+
+
+## Résultat M148 — DEC-028 non implantée (27/12/2026)
+
+- [x] Cartographier les sources candidates et les limites des références V5/M136/M138/M111 selon le rapport M148.
+- [x] Consigner l'échec de checkout et la hausse des zombies ; arrêter conformément aux critères de sécurité.
+- [ ] Définir/implanter le contrat Identity, les adaptateurs e-mail/mot de passe et Google OAuth/OIDC, et les tests locaux/simulés.
+- [ ] Valider la récupération automatique de la famille, les sessions multi-appareils, la révocation et l'isolation sur backend de test.
+
+**M148 BLOQUÉE — implantation non commencée.** Le checkout a échoué sur un objet promisor manquant dans le clone partiel ; les zombies sont passés de 5 à 6. Ne pas répéter le même fetch/checkout dans ce workspace. INFRA-010 reste ouverte. La reprise requiert un arbitrage explicite du propriétaire sur le nouvel environnement/clone complet ou un flux API GitHub après revue des risques. DEC-028 reste une décision produit validée, pas une fonctionnalité développée.
+
+Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md).
