@@ -116,3 +116,14 @@ Le propriétaire a explicitement autorisé l'archivage de l'original intact, san
 - **Vérification :** relecture après création ; contenu intégral exactement identique, 26 488 caractères ; blob identique.
 - **Commit d'archive :** `f727ed442270c331c226f8510f9f04492e118065`.
 - **Portée :** un seul fichier d'archive ajouté ; aucun changement à `main`, aucune modification/fermeture/fusion de la PR #64, aucun changement de code applicatif et aucun déploiement.
+
+
+## Mission suivante — vérification M111/M113 (M143)
+
+M143 est proposée et autorisée par le propriétaire pour une inspection documentaire ciblée, sans transfert. Les neuf candidats sont les sept rapports `reports/M111/M111-01.md` à `M111-06.md` et `reports/M111/RESULTAT.md`, `reports/M113/M113-01.md`, et `tools/README.md`.
+
+- Recalculer directement depuis chaque original présent sa taille et son SHA-256 ; ne pas réutiliser les valeurs ambiguës de la transcription M140.
+- Examiner provenance, niveau de preuve et sensibilité ; ne pas reproduire de secret ou donnée personnelle.
+- **Aucune copie/transmission/écriture ou mutation Git n'est autorisée dans M143.** Le blocage du transfert depuis le workspace source, documenté en M140–M142, reste en vigueur.
+- Les harness M111/M113 et les suppléments M117 sont exclus de ce lot.
+- Voir [fiche M143](../missions/M143-VERIFICATION-CANDIDATS-M111-M113.md).
