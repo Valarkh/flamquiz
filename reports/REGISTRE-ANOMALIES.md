@@ -639,3 +639,22 @@ Conséquences : M111 n'apporte aucune correction à DATA-003/AUD-01/AUD-02, APP-
 Différence notable : M111 ajoute un enregistrement inline du service worker sur HTTPS après `load`, avec erreurs silencieusement ignorées ; M136/M138 charge à la place `update-client.js`, introuvable dans les arbres Git consultés. Le worker lui-même ne précache que le HTML. La registration M111 n'a pas été testée dans un navigateur.
 
 Comparaison limitée aux fonctions listées ; aucun test, merge ou changement applicatif. Voir [rapport d'audit statique](AUDIT-STATIQUE-M136-M138-20261227.md).
+
+
+### 8.24 Qualification des preuves M137-SYNC et M138 — 27 décembre 2026
+
+Le rapport primaire M137-SYNC-01 archivé sous `preserved/M136-M138/core/reports/M137-SYNC/M137-SYNC-01.md` décrit 19/19 diagnostics : 18 simulations Node/VM avec faux backend/IndexedDB/DOM/Web Locks et une vérification statique `pagehide`. Le rapport précise qu'un diagnostic réussi reproduit le comportement, même dangereux ; ce ne sont pas des critères de sécurité validés.
+
+- **F-01/F-02 :** écrasement après hors ligne et suppression d'une alternative conflictuelle par ACK ; mécanismes client statiquement confirmés et reproduits dans le faux backend. Backend réel inconnu.
+- **F-03 / DATA-001 / INFRA-007 :** profil `p1` codé en dur ; scope IndexedDB inclut le profil mais collection distante uniquement par `userId`. Le test p1/p2 montre une collision possible sur un même document distant ; règles serveur inconnues. Multi-profils non autorisé avant correction et tests B.
+- **F-04 / DATA-002 :** le client marque distant confirmé après résolution de `.set()`. Le faux backend peut résoudre sans écrire, mais le contrat réel `.set()` n'est pas connu ; risque dépendant du fournisseur, pas incident réel établi.
+- **F-05/F-06 / DATA-004 :** absence de révision monotone/garde anti-snapshot ancien ; simulations de snapshot hors ordre reproduisent régression de progression et faux conflit. L'ordre réel d'`onSnapshot` reste inconnu.
+- **F-07 / DATA-003 :** aucun parcours adulte de résolution local/distant/fusion ; `retryStore` refuse un conflit et `syncCenter` ne propose pas de choix.
+- **F-08/F-12 / DATA-003 :** reprise après réponse perdue ou après `syncing` peut réémettre `.set()` ; aucun `operationId`/reçu serveur visible. Effets métiers réels non testés.
+- **F-09 / DATA-012 :** échec de commit local simulé pendant rechargement et préservation `pagehide` non attendue ; fermeture réelle non testée.
+- **F-10 / AUD-06 :** fin de partie non atomique ; statique uniquement.
+- **F-11 / DATA-003 :** Web Locks ne sérialise que dans une portée locale ; ne fournit aucune garantie inter-appareils.
+
+**M138 :** le rapport M138-01 indique que T01–T15, backend réel, navigateur et appareils n'ont pas été exécutés. Le résultat `verify_plan.py` 50/50 vérifie des chaînes/documentations, des références F/T, des termes d'architecture, des empreintes et des motifs de secrets ; il ne teste pas l'implémentation. `tests/M138/ACCEPTATION.md` est un protocole S/B/N/D, pas un résultat de test.
+
+Les preuves M137/M138 affinent DATA-001/002/003/004/012 et AUD-06 mais ne ferment aucune anomalie. Toute mention 19/19 ou 50/50 doit conserver la qualification « diagnostic simulé » ou « contrôle documentaire ».
