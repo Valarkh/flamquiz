@@ -80,3 +80,14 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Calcul :** seules les tentatives terminées et valides participent au résultat de référence du quiz et à la moyenne du chapitre définie par DEC-010 et DEC-011. Une tentative incomplète ne doit pas dégrader cette moyenne.
 - **À préciser avant implémentation :** seuil/événement qui définit l'abandon, reprise après fermeture ou changement d'appareil, traitement d'une tentative terminée localement mais pas encore synchronisée, et règles de suppression/expiration.
 - **Statut :** adoptée pour la règle produit ; détails de reprise et de conservation à concevoir et tester.
+
+
+## DEC-013 — Préservation des récompenses et de la progression acquises (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** une synchronisation ne doit pas faire régresser silencieusement les étoiles, badges ou éléments de progression déjà légitimement acquis par l'enfant. En cas de réception d'un état ancien, les récompenses acquises sont préservées et la progression est fusionnée selon des règles monotones lorsque cela est pertinent.
+- **Motif produit :** éviter de décourager l'enfant en lui retirant une récompense qu'il a déjà obtenue.
+- **Limite :** cette règle ne signifie pas que toute valeur doit être fusionnée par maximum. Les données réversibles (par exemple une préférence, un état temporaire ou une correction adulte) nécessitent des règles distinctes. Une correction exceptionnelle d'une récompense erronée ou frauduleuse doit être contrôlée, traçable et ne jamais résulter d'un simple snapshot ancien.
+- **Exigences techniques :** distinguer les événements de récompense des projections/calculs d'affichage ; identifier chaque attribution de façon stable et idempotente ; ne jamais compter deux fois une même récompense retransmise ; conserver l'origine et la date de l'attribution ; prévoir une opération de correction autorisée et auditée. Les états reçus hors ordre ne doivent pas faire régresser les récompenses.
+- **À préciser avant implémentation :** définition de chaque type d'étoile/badge/progression, caractère cumulatif ou réversible, règles de retrait exceptionnel, recalcul après correction d'un résultat et droits du parent.
+- **Statut :** adoptée pour le principe de non-régression des récompenses ; modèle détaillé à concevoir et tester.
