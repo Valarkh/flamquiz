@@ -64,3 +64,10 @@ La reprise doit se faire à partir des documents GitHub, des branches et des com
 - M144 : **BLOCKED**. Neuf copies M111/M113 et manifeste préparés dans un worktree local Mistral ; aucun indexage, commit ou push en raison du HTTP 403 sur la lecture des règles de protection. Voir `reports/M144-BLOCAGE-TRANSFERT-M111-M113-20261227.md`. Le worktree local doit être conservé.
 - Les scénarios AUD-01/AUD-02 sont des simulations isolées rapportées par Claude, pas des tests backend réels. Ils précisent DATA-003 et doivent être testés avant toute réintégration de la file F.
 - Aucune migration, sélection de fournisseur, modification d'hébergement ou ouverture familiale n'est décidée par ces documents.
+
+
+## Première lecture statique directe M136/M138 — 27 décembre 2026
+
+Le HTML archivé a fait l'objet d'une première lecture statique ciblée : [rapport d'audit M136/M138](../reports/AUDIT-STATIQUE-M136-M138-20261227.md). Cette lecture confirme le runtime `window.claude`, les services sample/db/user, le profil codé en dur `p1`, une outbox IndexedDB locale et une écriture distante `.set()` sans CAS/révision serveur visible. Elle confirme également le fallback photo vers le fichier original si la conversion échoue et les écritures séparées de la progression et du quiz en fin de partie. AUD-05, en revanche, n'est pas confirmé pour M136/M138 : l'opération est persistée localement dans IndexedDB avant que la synchronisation distante ne soit différée.
+
+Aucun test n'a été exécuté. Les conclusions sont statiques et ne prouvent ni le comportement d'un backend réel ni une validation navigateur. Les détails et références de lignes sont dans le rapport ; le registre d'anomalies a été complété en section 8.18.
