@@ -94,25 +94,22 @@ L'enfant arrive directement dans son espace :
 
 Il ne voit pas les fonctions de gestion du compte parent, les autres données familiales, les sauvegardes, les restaurations, l'abonnement ou les réglages de sécurité.
 
-### 4.2 PIN facultatif
+### 4.2 PIN facultatif choisi par l'enfant
 
-Le PIN :
-- est activé, désactivé et réinitialisé par le parent ;
-- sert à limiter l'ouverture accidentelle d'un profil par un autre enfant ;
-- ne doit pas être présenté comme une authentification forte ;
-- doit être soumis à une limitation des essais et à un mécanisme de récupération parentale ;
-- ne doit jamais être stocké en clair ni utilisé comme unique contrôle d'accès serveur.
+- Chaque enfant peut choisir d'activer ou non un PIN pour protéger l'ouverture de son profil sur l'appareil familial.
+- Sans PIN, le sélecteur familial permet de passer librement d'un profil enfant à un autre, sans intervention ni validation du parent. Cela permet à un enfant qui prend la relève devant l'écran d'ouvrir immédiatement son propre profil.
+- Avec PIN, l'ouverture du profil concerné demande le code correspondant. Le PIN est une protection d'usage quotidien contre l'accès accidentel ou non souhaité ; il ne constitue pas une authentification forte.
+- Le parent peut supprimer le PIN d'un profil à tout moment, notamment si l'enfant l'a oublié. Cette suppression ne doit jamais effacer ni réinitialiser les quiz, résultats, étoiles, badges ou progression.
+- La création, la modification et la suppression du PIN doivent être simples et adaptées à l'âge. Les modalités de récupération, de limitation des essais et de stockage sécurisé restent à concevoir.
+- Aucun PIN ne doit être stocké en clair, transmis dans les journaux ou utilisé comme unique contrôle d'accès aux données d'une autre famille.
 
-### 4.3 Point à arbitrer avant de figer l'UX
+### 4.3 Portée de l'accès et séparation des données
 
-Deux décisions doivent être conciliées :
+Le choix du profil actif représente l'enfant qui utilise l'application à cet instant, et non une identité enfant authentifiée séparément. Dans une famille qui choisit de ne pas utiliser de PIN, tout enfant utilisant l'appareil familial peut sélectionner un autre profil et accéder à son espace. Lorsqu'un PIN est activé, l'ouverture de ce profil est conditionnée à sa saisie.
 
-- DEC-021 indique que le passage d'un profil à l'autre est contrôlé par le parent et qu'un enfant ne doit pas pouvoir ouvrir l'espace d'un frère ou d'une sœur.
-- DEC-022 prévoit qu'en l'absence de PIN, les enfants peuvent naviguer librement entre les profils selon l'organisation de la famille.
+Les données restent néanmoins distinctement rattachées à leur profil : une activité faite dans le profil actif est enregistrée dans ce profil, jamais dans celui qui était ouvert précédemment. La séparation des données entre familles reste impérative et contrôlée côté serveur. Les enfants ne peuvent pas accéder aux fonctions parentales, à la gestion de la famille, aux sauvegardes, à la restauration ou à l'abonnement.
 
-**Proposition de lecture à confirmer :** le parent choisit, pour chaque profil, si un PIN est requis. Sans PIN, le changement de profil est libre sur l'appareil familial ; avec PIN, le profil est protégé. Le parent conserve la maîtrise de cette configuration.
-
-Cette lecture ne résout toutefois pas entièrement la portée de l'isolation stricte entre enfants de DEC-021. Il faut confirmer si le mode sans PIN autorise réellement un enfant à consulter les résultats d'un autre profil, ou si la navigation libre signifie seulement que les enfants peuvent choisir leur espace sans saisir de code tout en gardant une séparation stricte des données visibles. Aucun choix technique ne doit masquer cette question.
+Cette règle remplace, pour l'usage familial sur appareil partagé, l'ancienne exigence selon laquelle seul le parent pouvait changer de profil. Elle ne permet jamais de franchir la frontière entre deux familles.
 
 ## 5. Tableau de bord parent
 
@@ -196,8 +193,8 @@ La conception sera considérée suffisamment stabilisée lorsque les scénarios 
 2. Le même parent ajoute plusieurs enfants ; chacun possède un identifiant stable et une progression distincte.
 3. Deux profils portant le même prénom restent correctement différenciés.
 4. Un enfant ne voit pas les informations de gestion parentale.
-5. Un enfant peut activer un PIN pour son profil ; le parent peut le supprimer à tout moment, y compris en cas d'oubli.
-6. Sans PIN, un enfant peut librement ouvrir un autre profil de la famille ; avec PIN, l'ouverture du profil protégé demande ce code.
+5. Chaque enfant peut choisir d'activer ou non un PIN sur son profil ; le parent peut supprimer ce PIN à tout moment, y compris en cas d'oubli, sans perte de données.
+6. Sans PIN, le sélecteur permet à tout enfant utilisant l'appareil familial d'ouvrir librement un autre profil ; avec PIN, l'ouverture du profil protégé demande ce code.
 7. Le parent peut consulter les indicateurs individuels sans classement familial ni modification des acquis.
 8. Le parent se connecte sur un nouvel appareil et retrouve les profils et les données serveur sans transfert manuel.
 9. Un appareil révoqué ne peut plus lire ni écrire les données familiales côté serveur.
@@ -209,9 +206,9 @@ Les scénarios 8 à 10 exigent à terme des tests sur un vrai backend et plusieu
 
 ## 10. Points restant à décider
 
-1. **PIN :** modalités précises de création/modification par l'enfant, de limitation des essais et de récupération parentale. La règle de navigation libre sans PIN et de suppression du PIN par le parent est désormais adoptée (DEC-030).
+1. **PIN :** longueur, modalités de création/modification par l'enfant, limitation des essais, récupération parentale et stockage sécurisé.
 2. **Création des profils :** champs obligatoires exacts et possibilité de créer plusieurs profils dès l'inscription ou plus tard.
-3. **PIN :** longueur, délai/limitation des essais, récupération, et possibilité d'un PIN différent par enfant.
+3. **PIN :** confirmer si chaque profil dispose d'un PIN indépendant (recommandé), sa longueur et son comportement après plusieurs erreurs.
 4. **Appareils :** politique de révocation, durée des sessions et affichage de la liste des appareils.
 5. **Vue parentale :** périodes proposées et définition exacte des durées/fréquences d'utilisation.
 6. **Suppression :** confirmation, délai de grâce éventuel, rétention des sauvegardes et preuve de purge.
