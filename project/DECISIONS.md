@@ -181,3 +181,14 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Contrôle :** les autorisations sont imposées côté serveur et vérifiées pour chaque opération. Masquer les commandes dans l'interface ne suffit pas. Les tentatives d'accès non autorisées doivent être refusées sans divulguer les données visées.
 - **Validation :** avant ouverture, tester sur le vrai backend l'isolation entre profils d'une même famille, y compris lectures, écritures, synchronisation, sauvegardes, restaurations et accès directs par identifiants. Les tests simulés seuls ne suffisent pas.
 - **Statut :** règle produit et sécurité adoptée ; implémentation et validation réelle non démontrées.
+
+
+## DEC-022 — Autonomie enfant et protection facultative du profil (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Autonomie :** chaque enfant doit pouvoir utiliser son espace de façon autonome pour réviser, faire des exercices et des quiz, puis consulter ses propres résultats et sa progression, sans intervention parentale à chaque session.
+- **Protection facultative :** lorsque plusieurs profils enfants sont rattachés au compte parent, celui-ci peut activer pour un profil un code d'accès enfant simplifié (type PIN) afin d'éviter qu'un frère ou une sœur ouvre ou modifie son espace par inadvertance.
+- **Accès libre :** cette protection n'est jamais obligatoire. Si le parent ne l'active pas, les enfants peuvent naviguer librement entre les profils selon l'organisation choisie par la famille, sans code supplémentaire.
+- **Configuration :** l'activation, la désactivation et la réinitialisation du code relèvent du compte parent. Le mécanisme doit rester simple et adapté à l'usage enfant ; ne pas le présenter comme une authentification forte.
+- **Limite de sécurité :** le code facultatif sert à protéger l'accès courant au profil contre les changements accidentels ou les intrusions entre enfants dans l'usage quotidien. Il ne remplace jamais l'isolation réelle des données côté serveur exigée par DEC-019 et DEC-021. Chaque enfant reste techniquement limité à ses propres données, que le code soit activé ou non.
+- **Statut :** règle produit adoptée ; expérience, règles de code, récupération et protections contre les essais abusifs à concevoir et tester.
