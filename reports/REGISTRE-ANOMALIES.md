@@ -693,3 +693,14 @@ Source : rapport M146 transmis par l'utilisateur, archivé dans `reports/M146-VE
 **Limites :** clone partiel `blob:none` susceptible de fetch paresseux ; index Git non parsé ; reflogs et objets inaccessibles non examinés. L'absence absolue de commits locaux orphelins n'est donc pas prouvée. Le workspace n'a subi aucune modification, synchronisation, extraction, build, test, commit ou push.
 
 **Décision opérationnelle :** M147 reçoit le verdict **PRÊT SOUS RÉSERVES**. Une mission légère et ciblée peut être envisagée selon DEC-027 et le protocole Vibe v1.2 ; ne pas lancer de récupération V6, synchronisation générale ou opération lourde sur cette seule base. INFRA-010 reste ouverte. Rapport : `reports/M147-REPRISE-ENVIRONNEMENT-INDEPENDANT-20261227.md`.
+
+
+### 8.27 — M148 : échec de checkout promisor et hausse répétée des zombies (27 décembre 2026)
+
+**INFRA-010 — toujours ouverte, gravité opérationnelle renforcée.** Le diagnostic M148 rapporte le même hostname, boot_id et namespace PID que M147, donc pas de changement d'environnement démontré entre les deux missions. Le workspace est un clone partiel `promisor=true`, `blob:none`. Le nombre de zombies passe de 5 à 6 pendant la tentative de création de branche ; le nouveau PID 2504 (`git`, PPID 1) apparaît pendant le fetch/checkout échoué. Les autres zombies finaux sont PID 214/225 (`git`) et 1156/1335/1537 (`gh`), tous PPID 1. `pids.current` passe de 27 à 28/2357 (1,14→1,19 %) et la mémoire de 170 446 848 à 213 499 904 octets (4,02→5,04 %).
+
+Le fetch ciblé de la branche documentaire a abouti, mais le checkout a échoué avec un objet promisor manquant (`4c3cb62c3ea3f5d4046da039d60699eb450811dd`). Le rapport indique des écritures locales dans `FETCH_HEAD` et une ref de suivi distante. `main`/HEAD et le working tree sont rapportés inchangés ; aucune branche M148 locale n'a été créée. Aucun nettoyage, signal, kill, intervention PID 1 ou nouvelle tentative Git n'a eu lieu. Les packs n'ont pas été inspectés.
+
+**Conclusion prudente :** nouvel élément corroborant la récurrence d'incidents pendant les opérations Git dans le clone partiel, mais causalité racine non établie. Ne pas répéter le fetch/checkout dans ce workspace, ne pas inspecter/manipuler/nettoyer les packs ou processus sans arbitrage. Les options de reprise (nouvel environnement avec clone complet après préservation vérifiée, ou flux API GitHub) exigent revue des risques et autorisation explicite du propriétaire. Ne pas assimiler l'échec à une corruption démontrée du dépôt distant.
+
+Rapport source : `reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md`. M148 : BLOQUÉE, aucun code produit ni test créé.
