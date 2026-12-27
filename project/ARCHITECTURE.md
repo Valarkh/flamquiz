@@ -268,3 +268,12 @@ Ne pas classer les frères et sœurs, comparer leurs performances entre eux ni a
 Les mesures doivent être clairement distinguées : nombre de quiz, résultats moyens, meilleur score et temps d'utilisation ne représentent pas la même chose. La moyenne suit DEC-010 et DEC-011 (chaque quiz distinct du chapitre a le même poids après conversion en pourcentage) ; les tentatives incomplètes sont exclues conformément à DEC-012. Les périodes, définitions et indicateurs précis restent à concevoir et à valider avec des parents.
 
 Voir [DEC-024](DECISIONS.md#dec-024--vue-parentale-informative-et-non-compétitive-27122026).
+
+
+## Politique produit validée — un profil par famille, plusieurs appareils du foyer (DEC-025)
+
+Un profil enfant appartient à une seule famille. Il n'est pas partagé entre plusieurs familles. En revanche, le compte parent de cette famille peut être utilisé sur plusieurs appareils du foyer : l'enfant doit retrouver son profil et sa progression sur chacun des appareils autorisés.
+
+Un appareil supplémentaire ne crée pas une nouvelle famille ou un nouveau profil. L'accès dépend d'une session autorisée rattachée au compte parent, à la famille et au profil ; la connaissance d'un identifiant de profil ne suffit jamais à obtenir l'accès.
+
+La conception technique doit prévoir les sessions simultanées, l'enrôlement et la révocation d'un appareil, la déconnexion, ainsi que la synchronisation multi-appareils conforme aux règles de révision, d'idempotence, de conflit et d'isolation déjà définies. Ces mécanismes ne sont pas déclarés implémentés par cette décision.
