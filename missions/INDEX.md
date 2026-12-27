@@ -112,3 +112,6 @@ Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 
 ### Approfondissement V5 — schéma, routes et tests (27/12/2026)
 
 - Le rapport [ANALYSE-STATIQUE-V5](../reports/ANALYSE-STATIQUE-V5-20261227.md) a été complété par la lecture de la migration SQL, du Worker, des routes, et des cinq fichiers de tests V5. Douze cas de tests sont présents dans les sources, non exécutés ici. Le modèle a un propriétaire adulte unique par famille et une contrainte `UNIQUE(profile_id)` ; le partage parental n'est pas modélisé. V5 ne couvre toujours pas la sync distante ni AUD-01/AUD-02.
+
+
+- [Dossier de reprise V6 — état historique, capacités rapportées, limites d'intégration et plan de vérification](../reports/DOSSIER-REPRISE-V6-20261227.md)
