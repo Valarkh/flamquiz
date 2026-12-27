@@ -115,3 +115,11 @@ Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 
 
 
 - [Dossier de reprise V6 — état historique, capacités rapportées, limites d'intégration et plan de vérification](../reports/DOSSIER-REPRISE-V6-20261227.md)
+
+
+### M145 — récupération et préservation de la source V6
+
+- **M145 autorisée, fiche préparée, non démarrée.** Objectif : retrouver la source V6 locale historique, la préserver intacte sous `preserved/V6/` sur une branche d'archive dédiée, avec manifeste et vérifications binaires. Aucun test ni audit technique dans cette mission.
+- Pistes historiques à revalider : branche locale `vibe/restore-v6-ab27fb`, checkpoint `9028840…`, répertoire `prototype-local`. Ces références ne prouvent pas leur présence actuelle.
+- Branche d'archive proposée : `preserved/v6-recovery-20261227`. Aucun accès à une base réelle, aucun changement de `main`, PR, hébergement ou déploiement. Tout refus GitHub/HTTP 403 impose l'arrêt sans contournement.
+- Fiche : [M145-RECUPERATION-V6](M145-RECUPERATION-V6.md). Ne déclarer la mission en cours qu'après confirmation de démarrage par Mistral.
