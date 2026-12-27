@@ -90,3 +90,8 @@ Un document de travail formalise les responsabilités Identity, QuizGenerator, R
 La migration V5 impose `UNIQUE(profile_id)` dans `v5_family_members` et `v5_families` porte un seul `owner_adult_id`. Le prototype ne représente donc ni plusieurs responsables d'une même famille ni un profil partagé entre familles. À valider comme choix métier, pas à supposer.
 
 Les cinq fichiers de tests V5 contiennent 12 cas nommés autour des sessions, familles, récupération, export/restauration et un parcours Chromium local. Aucun n'a été exécuté dans l'audit actuel. Ils ne couvrent pas le CAS/sync multi-appareils, AUD-01/AUD-02, la fin de partie atomique, le signalement accessible au parent, ni un backend distant. Voir [analyse V5](../reports/ANALYSE-STATIQUE-V5-20261227.md).
+
+
+## Complément V5 — authentification adulte et restauration
+
+Le module V5 propose PBKDF2, verrouillage des tentatives et sessions parent, mais le prototype est strictement loopback. La création de compte adulte est exposée sans session préalable et aucune vérification e-mail, invitation ou récupération de compte adulte n'a été identifiée dans les fichiers consultés. Le cookie parent est HttpOnly/SameSite=Strict mais sans Secure pour HTTP local. L'export/restauration n'apporte pas de chiffrement ni de signature cryptographique démontrée. Ces points sont documentés dans [l'analyse V5](../reports/ANALYSE-STATIQUE-V5-20261227.md) et doivent être traités avant un service public.
