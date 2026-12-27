@@ -10,8 +10,8 @@
 
 | PR | Branche source | Cible | Fichiers | Avance/retard par rapport à main observé | Constat |
 |---|---|---|---:|---:|---|
-| #61 Docs V3–V7 | `vibe/docs-revision-complete-v3-v7-236795` | main | 8 | +? / -9 | Brouillon ; changements documentaires substantiels ; base PR plus ancienne que la tête main comparée. |
-| #62 Coordination M96 | `vibe/m96-collaboration-ab27fb` | main | 3 | +? / -9 | Brouillon ; documents de coordination ; tests déclarés mais non rejoués dans cet audit. |
+| #61 Docs V3–V7 | `vibe/docs-revision-complete-v3-v7-236795` | main | 8 | non relevée / -9 | Brouillon ; changements documentaires substantiels ; base PR plus ancienne que la tête main comparée. |
+| #62 Coordination M96 | `vibe/m96-collaboration-ab27fb` | main | 3 | non relevée / -9 | Brouillon ; documents de coordination ; tests déclarés mais non rejoués dans cet audit. |
 | #63 M111/M113 | `feature/M111-fiabilite-produit` | main | 19 | +6 / -9 | Brouillon ; changements applicatifs + tests/rapports ; candidate principale mais risques de synchronisation P0 non levés. |
 | #64 Audit Vibe M112 | `vibe/m112-environnement-vibe-b6438e` | main | 1 | — | Brouillon ; rapport documentaire isolé. |
 | #65 En-têtes HTTP | `chore/security-headers-baseline` | main | 1 | +1 / -9 | Brouillon ; ajoute seulement X-Content-Type-Options et Referrer-Policy. |
