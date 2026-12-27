@@ -162,3 +162,14 @@ Le résultat, les étoiles attribuées et la progression issue d'une fin de quiz
 Chaque opération doit avoir un identifiant stable et être idempotente. Une reprise après timeout, crash ou reconnexion ne doit pas appliquer deux fois les récompenses ni créer plusieurs résultats. L'accusé de réception distant ne peut confirmer que l'opération complète a été appliquée de façon cohérente. Les détails de transaction IndexedDB, transaction serveur et reprise après crash restent à concevoir et à tester.
 
 Voir [DEC-014](DECISIONS.md#dec-014--atomicité-logique-de-fin-de-quiz-27122026).
+
+
+## Politique produit validée — récupération sécurisée entre appareils (DEC-015, 27/12/2026)
+
+Un mécanisme de récupération/transfert depuis un ancien appareil peut compléter la synchronisation automatique, mais seulement s'il ne remplace jamais aveuglément l'état du serveur ou de l'appareil cible. L'import doit être versionné, authentifié, vérifié en intégrité et idempotent ; les opérations/tentatives sont identifiées de façon stable et réconciliées selon DEC-010 à DEC-014. Les données indépendantes sont fusionnées, les doublons dédupliqués et les contradictions non résolues mises en attente d'arbitrage adulte. Avant une opération potentiellement destructive, le parent doit disposer d'un aperçu et d'une possibilité de retour arrière.
+
+Les données enfant exportées doivent être protégées en confidentialité et intégrité. Si la réconciliation sûre n'est pas possible, l'import automatique est suspendu et les éléments sont isolés : aucune donnée existante ne doit être écrasée pour forcer la récupération. Il faut expliquer qu'une donnée qui n'a été sauvegardée nulle part et dont aucune copie n'est accessible ne peut pas être récupérée.
+
+Cette capacité est une exigence conditionnelle, non une fonction implémentée. Le format, le chiffrement, la gestion des clés, l'authentification, l'aperçu, le rollback et les scénarios de conflit doivent être conçus et testés sur environnement isolé avant toute activation.
+
+Voir [DEC-015](DECISIONS.md#dec-015--récupération-et-transfert-sécurisé-entre-appareils-27122026).
