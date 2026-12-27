@@ -102,3 +102,8 @@ Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 
 ### Analyse statique V5 — 27/12/2026
 
 - Rapport détaillé : [ANALYSE-STATIQUE-V5](../reports/ANALYSE-STATIQUE-V5-20261227.md). Lecture de cinq fichiers V5, sans exécution ni test rejoué. Conclusion : prototype local utile pour les contrats famille/profil et récupération, non prêt pour production ; V6 reste à inspecter.
+
+
+### Contrats cibles et tests P0 — brouillon (27/12/2026)
+
+- [CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION](../project/CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md) : interfaces logiques Identity, QuizGenerator, Repository, SyncEngine et ReportService ; invariants et scénarios P0, sans choix de fournisseur ni implémentation.
