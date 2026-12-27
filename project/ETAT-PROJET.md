@@ -90,3 +90,13 @@ Aucun test n'a été exécuté. Les conclusions sont statiques et ne prouvent ni
 Une comparaison directe des fonctions critiques entre le HTML M136/M138 archivé (blob `ee830ab51e730919773ea031a1a0a6c833544dba`) et le HTML de `feature/M111-fiabilite-produit` (blob `e4b26bba1840855d9d8bdb22749816b37871bdc5`) a été effectuée. Six fonctions/blocs sont strictement identiques octet pour octet : `syncLocalOperationLocked`, `acknowledgeSnapshot`, `markConflict + readSnapshot`, `shrink`, `saveStars + watchStore`, `report`. Les problèmes de synchronisation, de fallback photo et de signalements observés dans M136/M138 sont donc également présents dans M111 sur ces chemins. M111 ajoute un enregistrement inline du service worker ; M136/M138 dépend d'un `update-client.js` introuvable dans les arbres Git consultés.
 
 Cette comparaison est ciblée, pas exhaustive. Voir l'addendum du [rapport d'audit statique](../reports/AUDIT-STATIQUE-M136-M138-20261227.md). Aucun test réel n'a été exécuté ; aucun code n'a été modifié.
+
+
+## Qualification des tests M137-SYNC et M138 (27/12/2026)
+
+Les preuves historiques ont été relues directement dans les archives M139 :
+- M137-SYNC : 19/19 diagnostics réussis, dont 18 simulations Node/VM et une vérification statique. Plusieurs tests reproduisent explicitement des comportements dangereux (écrasement, perte d'alternative, régression de snapshot, etc.). Ce résultat ne valide pas la sécurité.
+- M138 : 50/50 contrôles de `verify_plan.py`, qui vérifie la présence de références et de termes dans les documents, des empreintes et des motifs de secrets. Les tests fonctionnels T01–T15, backend réel, navigateur et appareils n'ont pas été exécutés.
+- Les scénarios M137 sont désormais intégrés à l'audit et au registre comme preuves simulées. Les contrats du fournisseur réel, l'ordre des snapshots, l'authentification, les règles d'accès et les effets métier restent inconnus.
+
+Voir le rapport [audit statique M136/M138](../reports/AUDIT-STATIQUE-M136-M138-20261227.md) et les sources primaires archivées dans `preserved/M136-M138/core/reports/M137-SYNC/` et `preserved/M136-M138/core/reports/M138/` sur la branche d'archives. Aucun test n'a été exécuté dans la session actuelle.
