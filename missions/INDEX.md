@@ -40,3 +40,7 @@ Le préflight M136/M138 a retrouvé dans l'environnement Mistral les rapports pr
 M139 est terminée. L'incident INFRA-010 reste ouvert : le rapport M139 signale une augmentation des zombies de 11 à 15, sans cause racine démontrée. La base centrale doit maintenant être complétée progressivement par les autres environnements ; ne pas attendre une récupération exhaustive avant d'intégrer les pièces disponibles. Cette mention documentaire ne constitue pas un verrou atomique.
 
 Ne jamais présenter une fiche reconstituée à partir d'un rapport secondaire comme un rapport de mission original.
+
+### Collecte inter-environnements — prochaine étape
+
+- **M140 — Collecte documentaire ciblée dans l'environnement Mistral** : fiche proposée, inspection read-only uniquement. Recherche des pièces manquantes de l'inventaire ; aucun transfert ni changement Git autorisé. [Fiche M140](M140-COLLECTE-MISTRAL-ARCHIVES.md).
