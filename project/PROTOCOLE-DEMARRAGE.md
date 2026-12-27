@@ -4,12 +4,15 @@
 
 ## Lecture obligatoire
 1. `project/ETAT-PROJET.md`
-2. `project/DECISIONS.md`
-3. `project/ROADMAP.md`
-4. `project/REGLES-DE-TRAVAIL.md`
-5. `missions/INDEX.md`
-6. `missions/ETAT-ACTUEL.md`
-7. `reports/REGISTRE-ANOMALIES.md`
+2. `project/ARCHITECTURE.md`
+3. `project/DECISIONS.md`
+4. `project/ROADMAP.md`
+5. `project/REGLES-DE-TRAVAIL.md`
+6. `missions/INDEX.md`
+7. `missions/ETAT-ACTUEL.md`
+8. `missions/TEMPLATE.md`
+9. `releases/INDEX.md`
+10. `reports/REGISTRE-ANOMALIES.md`
 
 Consulter ensuite la fiche et le rapport de la dernière mission pertinente, puis vérifier les commits et PR cités.
 
@@ -20,6 +23,12 @@ Consulter ensuite la fiche et le rapport de la dernière mission pertinente, pui
 - Vérifier les fichiers modifiés et les risques de collision.
 - Identifier les informations non vérifiées et les rapports secondaires.
 - Ne pas considérer une information de conversation comme preuve GitHub tant qu'elle n'y est pas enregistrée et sourcée.
+
+## Nommage et statuts
+
+- Les missions historiques numérotées utilisent `MNNN-titre-court.md`.
+- Les missions transverses/documentaires peuvent conserver un préfixe explicite tel que `DOC-NNN-titre-court.md` ; les identifiants de chantier technique (par exemple `M137-SYNC` ou `M138-RUNTIME`) sont conservés lorsqu'ils existent déjà. Ne jamais renommer une référence historique sans maintenir un alias et les liens.
+- Statuts normalisés : proposée, autorisée, en cours, bloquée, terminée, annulée. « Abandonnée » décrit un résultat/une décision d'arrêt et doit être enregistré comme statut final avec une explication, sans créer un statut concurrent.
 
 ## Résumé de reprise obligatoire
 - Branche et HEAD consultés.
