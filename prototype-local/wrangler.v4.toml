@@ -1,0 +1,26 @@
+name = "flamquiz-local-v4-test"
+main = "v4/worker.js"
+compatibility_date = "2025-01-01"
+send_metrics = false
+
+[vars]
+FLAMQUIZ_ENV = "test-v4"
+FLAMQUIZ_LOCAL_ONLY = "true"
+FLAMQUIZ_ALLOW_TEST_LOGIN = "true"
+FLAMQUIZ_LEGACY_PROFILE = "profile-alice"
+FLAMQUIZ_LEGACY_IDS = "true"
+FLAMQUIZ_V2 = "true"
+FLAMQUIZ_V3 = "true"
+FLAMQUIZ_V4 = "true"
+FLAMQUIZ_V4_MAX_ATTEMPTS = "5"
+FLAMQUIZ_V4_LOCK_MS = "1000"
+FLAMQUIZ_V4_SESSION_MS = "3600000"
+FLAMQUIZ_V4_PBKDF2_ITERATIONS = "100000"
+FLAMQUIZ_TEST_PAUSE = "true"
+FLAMQUIZ_RECOVERY_STALE_MS = "30000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flamquiz-local-v4-test"
+database_id = "77777777-7777-7777-8777-777777777777"
+migrations_dir = "v4/migrations"

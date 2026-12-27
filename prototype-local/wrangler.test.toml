@@ -1,0 +1,15 @@
+name = "flamquiz-local-v0-test"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+send_metrics = false
+
+[vars]
+FLAMQUIZ_ENV = "test"
+FLAMQUIZ_LOCAL_ONLY = "true"
+FLAMQUIZ_ALLOW_TEST_LOGIN = "true"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flamquiz-local-v0-test"
+database_id = "22222222-2222-4222-8222-222222222222"
+migrations_dir = "migrations"
