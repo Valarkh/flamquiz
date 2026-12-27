@@ -192,3 +192,15 @@ V6 est un chantier multi-appareils substantiel développé localement avec Mistr
 Source rapportée : branche locale `vibe/restore-v6-ab27fb`, checkpoint préfixe `9028840…`; une branche `vibe/sync-v6-236795` est également citée. Ces branches ne sont pas présentes sur GitHub selon les recherches faites. L'archive V5/V6 reste non extraite ici. L'intégration à l'interface réelle, la génération IA indépendante, l'UI de conflit, l'espace parent, R2 et la migration restaient incomplets. Les routes pull/read peuvent initialiser ou projeter des données : ne pas les appeler sur une base réelle.
 
 Dossier consolidé : [DOSSIER-REPRISE-V6](../reports/DOSSIER-REPRISE-V6-20261227.md). Priorité : récupération contrôlée de la source V6 dans l'environnement local autorisé, puis audit et tests sur données fictives uniquement.
+
+
+## M145 — récupération et préservation V6 autorisée (27/12/2026)
+
+- **Statut : autorisée, fiche préparée, mission non démarrée.** Le propriétaire a donné son accord pour préparer la récupération contrôlée de la source V6 depuis l'environnement local Mistral.
+- Fiche : `missions/M145-RECUPERATION-V6.md`.
+- Pistes à revalider : branche locale `vibe/restore-v6-ab27fb`, checkpoint `9028840…`, répertoire `prototype-local`. Ce sont des références historiques, pas une preuve de présence actuelle.
+- Objectif autorisé : localisation read-only, préservation isolée et vérifiable des sources V6 dans `preserved/V6/`, manifeste, rapport et relecture GitHub. Branche d'archive proposée : `preserved/v6-recovery-20261227`.
+- Pas de test/build dans M145 ; l'audit et les tests seront décidés séparément après archivage. Aucune base réelle, aucun compte Claude réel, aucun service distant, aucune production.
+- Aucun changement de `main`, PR, merge, release, hébergement ou déploiement. Si l'accès GitHub refuse l'opération (dont HTTP 403), arrêt sans contournement et rapport BLOCKED.
+- M144 reste BLOCKED et arrêtée ; son worktree local est hors périmètre et doit rester intact.
+- Ne déclarer M145 « en cours » qu'après confirmation de son démarrage par Mistral. Aucune mission Mistral supplémentaire avant le rapport final M145.
