@@ -115,3 +115,21 @@ L'exécution doit être faite depuis le workspace local Mistral, car la branche/
 - Aucun `git add`, commit ou push. Le refus de lecture des règles de protection a renvoyé HTTP 403 `Resource not accessible by integration`; Mistral s'est arrêté sans contournement. HEAD distant rapporté inchangé : `16ba63e9411ca5f5a4da5f738e3593e59f39f0c7`.
 - Les archives ne sont pas dans GitHub. Le worktree local doit être conservé pour reprise, sans refaire inutilement les contrôles déjà réussis. Clarifier les permissions de l'intégration avant toute nouvelle tentative ; aucun contournement ou push alternatif.
 - Aucune autre mission Mistral n'a été commencée. Ne pas lui en attribuer une tant que l'arbitrage M144 n'est pas clos et qu'aucune nouvelle autorisation n'a été donnée.
+
+
+## État de reprise — après rapport M144 et audit statique M136/M138 (27/12/2026)
+
+- **M144 : BLOCKED, terminée sans transfert GitHub.** Les neuf fichiers et le manifeste sont préparés dans le worktree isolé Mistral, mais aucune indexation, commit ou push. Arrêt volontaire après HTTP 403 `Resource not accessible by integration` lors de la lecture des règles de protection. Le worktree `/workspace/github__Valarkh__flamquiz-m144-transfer` doit être conservé ; ne pas relancer une copie avant arbitrage des permissions et vérification du HEAD. Voir `missions/M144-TRANSFERT-M111-M113.md` et le rapport M144 archivé.
+- Aucune mission Mistral suivante n'a été lancée. Pas de mission Mistral active confirmée.
+- **Audit ChatGPT direct M136/M138 : en cours, lecture seule.** Le HTML archivé a été relu sur la branche M139 ; rapport `reports/AUDIT-STATIQUE-M136-M138-20261227.md`. Aucun test, aucune modification du HTML, aucune modification de `main`, aucun déploiement.
+- Confirmations statiques supplémentaires : outbox IndexedDB ; écriture distante sans CAS ; ACK qui peut supprimer des opérations conflictuelles antérieures ; Web Locks facultatif ; service worker non prouvé enregistré ; `sw.js` ne précache que le HTML ; `update-client.js` référencé mais introuvable dans les arbres Git consultés.
+- **Bloqueurs P0 :** DATA-003/AUD-01/AUD-02, isolation familles/profils, contrat runtime et fournisseur IA/DB. APP-004 est confirmé statiquement sur M136/M138. AUD-06 fin de partie non atomique confirmé statiquement.
+- Branche documentaire actualisée uniquement ; `main` inchangée. Aucun PR, merge, release, hébergement ou déploiement modifié.
+
+## Prochaine séquence de travail
+
+1. Terminer l'inventaire statique du HTML : identité, progression, signalements, fonctions de lecture/écriture et cycle de vie des opérations.
+2. Inventorier et retrouver les ressources exactes manquantes (`update-client.js`, illustrations et fichiers racine) sans les remplacer par des copies non vérifiées.
+3. Comparer les sources M111/M113 et V5/V6 avant de sélectionner la base de reprise.
+4. Concevoir les contrats indépendants de Claude et les tests P0, sans choisir de fournisseur ni migrer de données réelles.
+5. Reprendre M144 séparément uniquement après décision explicite sur les permissions GitHub ; les neuf fichiers préparés ne sont pas encore archivés.
