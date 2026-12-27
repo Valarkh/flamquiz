@@ -154,3 +154,35 @@ Cette lecture reste statique. Les fichiers racine existants ne sont pas déclar�
 ### Conséquences pour la sortie de Claude
 
 L'architecture cible doit séparer : (1) identité famille/adulte/enfant, (2) repository serveur avec révisions/CAS/ACK idempotents, (3) outbox locale résistante aux fermetures, (4) générateur IA côté serveur avec quotas et politique photo, (5) boîte de réception des signalements réservée aux adultes. Le mode hors ligne doit être défini comme un périmètre produit explicite, et non déduit de la présence d'IndexedDB ou de `sw.js`.
+
+
+## Addendum — comparaison directe des fonctions critiques M136/M138 vs M111
+
+### Sources et méthode
+
+- M136/M138 : `preserved/M136-M138/core/FlamQuiz-vivante.html`, branche `vibe/m136-m138-base-centrale-20261227-b6438e`, blob Git `ee830ab51e730919773ea031a1a0a6c833544dba`.
+- M111 : `FlamQuiz-vivante.html`, branche `feature/M111-fiabilite-produit`, blob Git `e4b26bba1840855d9d8bdb22749816b37871bdc5`.
+- Les fonctions ont été extraites des deux fichiers via lectures GitHub et comparées octet pour octet comme sous-chaînes, sans exécution.
+
+### Résultat de comparaison exacte
+
+| Fonction | Taille M136/M138 | Taille M111 | Résultat |
+|---|---:|---:|---|
+| `syncLocalOperationLocked` | 1 172 caractères | 1 172 caractères | Identique |
+| `acknowledgeSnapshot` | 759 | 759 | Identique |
+| `markConflict` + `readSnapshot` | 2 047 | 2 047 | Identique |
+| `shrink` | 384 | 384 | Identique |
+| `saveStars` + `watchStore` | 497 | 497 | Identique |
+| `report` | 1 249 | 1 249 | Identique |
+
+**Conséquence :** les correctifs/fonctions de fiabilisation M111 n'ont pas modifié les chemins critiques ci-dessus par rapport au HTML M136/M138. Les risques DATA-003/AUD-01/AUD-02, APP-004, AUD-04 et AUD-06 restent présents dans les deux versions comparées. Il ne faut donc pas considérer M111 comme une correction de synchronisation ou de validation photo.
+
+### Différence observée : enregistrement du service worker
+
+- M111 contient un bloc inline qui, après l'événement `load`, appelle `navigator.serviceWorker.register('sw.js')` si l'API existe et si le protocole est HTTPS. Les erreurs sont silencieusement ignorées par `.catch(() => {})`.
+- Le HTML M136/M138 ne contient pas ce bloc ; il charge `update-client.js` à la fin, mais ce fichier est introuvable dans les arbres Git consultés.
+- Le script `sw.js` comparé est identique sur main et la branche M139, et ne précache que le HTML. La présence de l'enregistrement dans M111 ne prouve pas son succès sur un navigateur ni un mode hors ligne complet.
+
+### Portée
+
+Cette comparaison est limitée aux six fonctions nommées et au bloc de registration. Elle ne constitue pas une comparaison exhaustive des interfaces, CSS, contenus pédagogiques, sécurité ou comportement réel. Aucune fusion, correction ni exécution n'a eu lieu.
