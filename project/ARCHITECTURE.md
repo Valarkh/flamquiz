@@ -173,3 +173,12 @@ Les données enfant exportées doivent être protégées en confidentialité et 
 Cette capacité est une exigence conditionnelle, non une fonction implémentée. Le format, le chiffrement, la gestion des clés, l'authentification, l'aperçu, le rollback et les scénarios de conflit doivent être conçus et testés sur environnement isolé avant toute activation.
 
 Voir [DEC-015](DECISIONS.md#dec-015--récupération-et-transfert-sécurisé-entre-appareils-27122026).
+
+
+## Résolution simple des conflits de récupération (DEC-016, 27/12/2026)
+
+Si un conflit ne peut pas être résolu automatiquement de façon sûre, ne pas demander au parent de fusionner manuellement des champs ou de choisir parmi de nombreuses options techniques. Lui proposer simplement de choisir la version qu'il souhaite récupérer, avec une identification claire de la source/appareil et de la période concernée. Expliquer brièvement les conséquences.
+
+La version non retenue doit rester préservée dans une sauvegarde/quarantaine récupérable ; le choix ne doit pas la détruire immédiatement. Les données indépendantes peuvent être fusionnées automatiquement uniquement lorsque leur indépendance et l'absence de doublon/contradiction sont établies. Si identité, intégrité ou retour arrière ne peuvent pas être garantis, suspendre la restauration et conserver les deux versions.
+
+Voir [DEC-016](DECISIONS.md#dec-016--résolution-simple-dun-conflit-de-récupération-27122026).
