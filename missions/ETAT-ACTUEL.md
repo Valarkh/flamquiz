@@ -165,3 +165,12 @@ L'exécution doit être faite depuis le workspace local Mistral, car la branche/
 - Cinq fichiers V5 consultés directement sur la branche d'archive ; blobs et limites listés dans le rapport.
 - Confirmation : V5 loopback-only, données fictives, aucune sync distante/multi-appareils, pas de chiffrement local/exports. Les tests documentés ne sont pas rejoués.
 - Position inchangée : V5 = référence de conception, M136/M138 = référence UI à auditer, V6 = inspection nécessaire avant choix de base. Aucun test, changement applicatif, fusion ou déploiement.
+
+
+## Approfondissement V5 — schéma, routes et tests (27/12/2026)
+
+- Migration V5, Worker et cinq fichiers de tests relus sur la branche d'archive ; rapport détaillé complété.
+- Douze cas de tests nommés présents dans les sources (3 auth, 3 familles, 3 récupération, 2 transfert, 1 Chromium). Ils n'ont pas été exécutés dans cette passe.
+- Le modèle V5 impose un propriétaire adulte unique par famille et un profil associé à au plus une famille. La copropriété parentale n'est pas représentée ; arbitrage métier nécessaire.
+- Aucun CAS/sync distante, test AUD-01/AUD-02, atomicité de fin de quiz, signalement parent, ni backend distant n'est validé par V5.
+- Archive V5/V6 : l'arbre Git confirme un blob tar.gz de 126 408 octets ; le fichier sidecar contient le SHA-256 annoncé `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a`. Cette valeur n'a pas été recalculée sur les octets de l'archive dans cette session. V6 reste non inspecté.
