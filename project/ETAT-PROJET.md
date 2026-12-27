@@ -1,7 +1,7 @@
 # État opérationnel de Flam’Quiz
 
 > Document de pilotage partagé. Mis à jour le 27 décembre 2026.
-> **Attention :** cette mémoire est initialisée depuis les preuves GitHub disponibles. Elle ne prétend pas décrire le fichier local M136/M138, qui n'est pas encore archivé dans le dépôt.
+> La première base d'archives M136/M138 est désormais publiée sur une branche dédiée et vérifiée ; elle n'est pas fusionnée dans `main`.
 
 ## Source de vérité
 
@@ -14,13 +14,14 @@
 - Mission Mistral active : aucune mission active confirmée après réception du rapport final « Archives et historique » du 27/12/2026. Vérifier l'état réel du workspace avant toute nouvelle mission.
 - Branche d'initialisation et d'adoption documentaire : `docs/memoire-centrale-flamquiz-20261227`.
 - Adoption Mistral : lecture intégrale déclarée au commit `b82e98cddaafbd4813bb662931c26916e2dc31a1`, accusé archivé dans `reports/DOC-001-ADOPTION-MISTRAL-20261227.md`. Le HEAD de la branche documentaire a depuis été actualisé ; consulter la référence courante avant reprise.
-- La reprise technique M136/M138 reste bloquée tant que le HTML exact et les rapports primaires ne sont pas archivés et vérifiés.
+- Base d'archives M136/M138 : branche `vibe/m136-m138-base-centrale-20261227-b6438e`, HEAD `598350d7925c12ba5e5013e5d48de4e657783068` ; 21 archives et manifeste, contrôles d'intégrité vérifiés. Voir `reports/M139-BASE-CENTRALE-20261227.md` et `preserved/M136-M138/MANIFESTE-TRANSFERT.md` sur cette branche.
+- La branche d'archives reste séparée de `main` et de la branche documentaire ; aucune PR ni fusion n'a été effectuée. La base doit être complétée par les autres environnements.
 
 ## État connu
 
-- La version de travail M136/M138 existe dans l'environnement local Mistral : `/workspace/github__Valarkh__flamquiz/FlamQuiz-vivante.html`.
-- Empreinte annoncée : SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`, taille 264 108 octets.
-- Cette version n'est pas encore disponible comme fichier vérifiable dans GitHub. Ne pas la remplacer par le HTML de `main`.
+- Le HTML de travail M136/M138 est archivé à titre de préservation sous `preserved/M136-M138/core/FlamQuiz-vivante.html` sur la branche dédiée.
+- Taille : 264 108 octets ; SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`.
+- Il s'agit d'une archive de travail, pas d'une modification de la racine applicative ni d'une nouvelle référence déployée. Ne pas remplacer le HTML de `main` ni considérer l'archive comme validée en production.
 - L'archive V5/V6 est annoncée authentifiée : `backups/flamquiz-v5-v6-export-bndotz.tar.gz`, 126 408 octets, SHA-256 `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a`, manifeste 29/29 selon le rapport de mission.
 - V6 est du code prototype non commité dans cette archive, pas un commit V6 ni une preuve de fonctionnement en production.
 - M111/M113 contiennent des travaux de fiabilisation utiles, mais leurs tests Node/simulés ne valident pas un backend réel.
@@ -51,4 +52,4 @@ Toute mission terminée doit actualiser ce document, l'index des missions et le 
 
 ## Transmission inter-agents
 
-La reprise doit se faire à partir des documents GitHub, des branches et des commits référencés. Aucun résultat important ne doit rester uniquement dans un environnement local. Le transfert M136/M138 reste bloqué tant que le fichier exact n'est pas archivé et vérifié.
+La reprise doit se faire à partir des documents GitHub, des branches et des commits référencés. Aucun résultat important ne doit rester uniquement dans un environnement local. La base centrale est amorcée par M139 ; chaque environnement doit ajouter les pièces manquantes qu'il détient, sans attendre une complétude globale et sans fabriquer d'originaux absents.
