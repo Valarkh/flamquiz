@@ -148,3 +148,14 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Hors ligne :** les opérations importantes doivent d'abord être conservées durablement sur l'appareil ; leur sauvegarde distante reste en attente jusqu'à confirmation réelle du serveur (DEC-009). Une sauvegarde périodique ne remplace pas cette garantie.
 - **Protection :** la fréquence, la rétention, les quotas, le chiffrement et la rotation doivent éviter de supprimer la seule copie récupérable. Les sauvegardes automatiques restent invisibles au parent en fonctionnement normal (DEC-017).
 - **Statut :** adoptée comme règle de fonctionnement ; calendrier périodique et mécanisme technique à définir et tester.
+
+
+## DEC-019 — Isolation stricte des données entre familles (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** les données d'un enfant ne sont accessibles qu'aux membres explicitement autorisés de sa famille. Aucune famille ne doit pouvoir consulter, modifier, exporter ou récupérer les données d'une autre famille.
+- **Contrôle obligatoire côté serveur :** l'autorisation doit être vérifiée pour chaque lecture, écriture, synchronisation, abonnement temps réel, export, restauration et signalement. Masquer des éléments dans l'interface ou filtrer uniquement côté client ne constitue pas une protection suffisante.
+- **Isolation des opérations :** chaque opération, tentative, récompense, sauvegarde et pièce de récupération doit être rattachée à une famille et à un profil autorisés. Une identité ou un profil absent, invalide ou non autorisé entraîne un refus sûr, jamais un repli vers un profil par défaut partagé.
+- **Échecs et conflits :** une erreur de synchronisation, un identifiant manipulé, une requête concurrente ou un import ne doit pas permettre de franchir la frontière familiale. En cas de doute sur l'autorisation, refuser l'opération sans divulguer l'existence ni le contenu des données d'une autre famille.
+- **Validation avant ouverture :** exécuter des tests d'accès croisés avec plusieurs familles et profils, sur le vrai backend et ses règles d'autorisation, couvrant lectures, écritures, abonnements, exports, restaurations, conflits et accès directs par identifiants. Les tests simulés seuls ne suffisent pas.
+- **Statut :** exigence produit et sécurité adoptée ; isolation serveur réelle non encore démontrée ni validée.
