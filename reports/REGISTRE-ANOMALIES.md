@@ -589,3 +589,16 @@ Source : [rapport d'audit statique M136/M138](AUDIT-STATIQUE-M136-M138-20261227.
 - **Dépendances :** runtime `window.claude.use` (2900), `sample.json` (2028), `db`/`user`/collection/snapshot (2905–2909), Google Fonts (ligne 8).
 
 Aucune anomalie n'est corrigée ou fermée. Priorité : concevoir CAS/révisions et idempotence serveur ; tester AUD-01/AUD-02 ; corriger le fallback photo et ajouter validation réelle ; rendre la fin de partie atomique ; concevoir identité/familles/profils côté serveur. Les tests navigateur, IndexedDB natif, backend, multi-comptes et multi-appareils restent à exécuter dans un environnement isolé autorisé.
+
+
+### 8.19 Ressources et flux de signalement M136/M138 — seconde lecture statique (27 décembre 2026)
+
+Source : addendum du [rapport statique M136/M138](AUDIT-STATIQUE-M136-M138-20261227.md). Lecture seule.
+
+- **AUD-04 — signalements privés par compte (P1, confirmé statiquement).** `report(context)` (ligne 1085) appelle `store({id,type,text,context,date})` (ligne 1096). Le stockage utilise la collection du compte courant `data/users/<userId>`. Aucune boîte de réception centrale ou autorisation multi-familles n'est visible. Prévoir un service de signalement côté serveur avec droits adultes explicites et minimisation des données.
+- **AUD-07 — identifiant utilisateur nul (P2, confirmé statiquement comme garde absente).** Le bloc d'initialisation vérifie `db&&user`, puis utilise `await user.id()` pour construire `data/users/<userId>` sans garde explicite contre null/vide. Le résultat réel du runtime n'a pas été testé.
+- **Ressources graphiques :** tous les noms de fichiers `illustrations/` extraits du HTML sont présents dans le dossier racine `illustrations/` de `main` et de la branche M139. Toutefois, le dossier n'est pas inclus dans le manifeste M139 ; l'équivalence avec les fichiers du workspace M136/M138 n'est pas prouvée.
+- **Dépendance manquante :** le HTML charge `update-client.js` à la ligne 2925 ; ce fichier renvoie 404 à la racine de `main` et de la branche M139. Son rôle et son emplacement éventuel dans d'autres environnements restent inconnus.
+- **Ressources racine :** `sw.js`, `index.html` et `_headers` existent à la racine de `main` et de la branche M139, mais ne figurent pas dans le manifeste M139. Le HTML ne montre pas de référence directe à `navigator.serviceWorker` ; le rôle possible d'`update-client.js` reste inconnu.
+
+Aucune correction n'a été faite et aucun test d'accès multi-comptes, de soumission de signalement ou d'enregistrement service worker n'a été exécuté. L'inventaire des assets exacts du workspace M136/M138 reste à compléter avant toute reconstruction ou publication.
