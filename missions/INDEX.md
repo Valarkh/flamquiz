@@ -74,9 +74,9 @@ Une réponse de Mistral retrouvée dans l'historique confirme que M139 était te
 
 Les mentions historiques de « blocage du transfert » dans les entrées M140–M143 décrivent la décision conservatoire prise à ce moment-là. Elles ne constituent plus un blocage global ni une remise en cause de M139. Toute nouvelle copie depuis le workspace source reste soumise à une vérification propre aux fichiers concernés et à une autorisation distincte du propriétaire. **M143 n'a effectué aucun transfert et cet addendum n'en autorise aucun.**
 
-### M144 — transfert intact M111/M113 (AUTORISÉ, non exécuté)
+### M144 — autorisation historique de transfert M111/M113 (depuis BLOCKED)
 
-Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 vers `preserved/M111-M113/` sur la branche documentaire uniquement. Fiche : [M144-TRANSFERT-M111-M113.md](M144-TRANSFERT-M111-M113.md). Le transfert reste à exécuter par Mistral Vibe depuis son workspace local, après revalidation stricte de la branche/HEAD et du working tree. Aucun transfert n'est encore constaté. Aucun merge, PR, changement de main ou déploiement autorisé.
+Le propriétaire avait autorisé le transfert des neuf fichiers vérifiés par M143 vers `preserved/M111-M113/` sur la branche documentaire uniquement. Cette autorisation a été exécutée jusqu'à la préparation locale, puis M144 a été arrêtée après HTTP 403 ; **aucun transfert GitHub n'a eu lieu**. Cette ancienne autorisation ne vaut pas reprise automatique. Fiche : [M144-TRANSFERT-M111-M113.md](M144-TRANSFERT-M111-M113.md) ; rapport : [M144 — blocage](../reports/M144-BLOCAGE-TRANSFERT-M111-M113-20261227.md).
 
 
 ### M144 — transfert M111/M113 bloqué (27/12/2026)
@@ -86,7 +86,7 @@ Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 
 - Arrêt avant indexation après HTTP 403 lors de la lecture des règles de protection de branche. Aucun `git add`, commit, push ou contournement.
 - Worktree local à conserver : `/workspace/github__Valarkh__flamquiz-m144-transfer`. HEAD distant rapporté inchangé : `16ba63e9411ca5f5a4da5f738e3593e59f39f0c7`.
 - Rapport : [M144 — rapport final de blocage](../reports/M144-BLOCAGE-TRANSFERT-M111-M113-20261227.md). Fiche mise à jour : [M144](M144-TRANSFERT-M111-M113.md).
-- Prochaine action : clarifier les permissions GitHub, puis reprendre depuis le worktree conservé après vérification du HEAD. Pas de nouvelle mission Mistral avant arbitrage.
+- Suite historique, désormais suspendue : clarifier les permissions GitHub ne suffit pas à autoriser une reprise. Depuis l'incident M145, le gel conservatoire DEC-007 prévaut : aucune opération locale Mistral/Git ni reprise de M144/M145 avant arbitrage de l'équipe responsable de l'environnement et nouvelle autorisation explicite du propriétaire.
 
 
 ### État courant — M144 et comparaison technique (27/12/2026)
@@ -132,3 +132,12 @@ Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 
 - Incident ressources pendant l'inspection : zombies 15→47 (+32), six packs ajoutés au clone partiel ; status final source non recapturé. Ne pas relancer Git dans ce clone ni supprimer les packs.
 - Aucun worktree/copie/manifeste/commit/push V6, aucun test ou accès base réelle. M144 reste arrêtée.
 - [Fiche M145](M145-RECUPERATION-V6.md) · [Rapport final M145](../reports/M145-RECUPERATION-V6-20261227.md).
+
+
+### Gel opérationnel courant après M145 — 27/12/2026
+
+- **Aucune mission Mistral n'est active ni autorisée à démarrer.** DEC-007 suspend les opérations locales Mistral/Git jusqu'à arbitrage de l'incident de ressources.
+- Ne pas réutiliser le clone partiel M145, ne pas relancer Git dans celui-ci, ne pas supprimer/renommer les six packs et ne pas intervenir sur les 47 zombies ni PID 1.
+- M144 reste arrêtée/BLOCKED ; son worktree local est hors périmètre et doit être conservé intact. M145 reste BLOCKED ; V6 n'a pas été extraite.
+- Prochaine étape : obtenir un diagnostic/arbitrage non destructif de l'équipe responsable de l'environnement. Après arbitrage seulement, une mission distincte et une nouvelle autorisation seront nécessaires pour toute récupération V6.
+- Références : [décision DEC-007](../project/DECISIONS.md), [état opérationnel](../project/ETAT-PROJET.md), [rapport M145](../reports/M145-RECUPERATION-V6-20261227.md), anomalie INFRA-010 dans le [registre](../reports/REGISTRE-ANOMALIES.md).
