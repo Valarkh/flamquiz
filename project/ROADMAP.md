@@ -192,3 +192,17 @@ Rapport : [M145 — récupération V6](../reports/M145-RECUPERATION-V6-20261227.
 - [ ] Préparer l'intégration à l'interface réelle, l'identité familiale V5 et les adaptateurs de sortie Claude.
 
 Référence : [dossier de reprise V6](../reports/DOSSIER-REPRISE-V6-20261227.md). Les tests V6 rapportés historiquement ne sont pas encore considérés comme rejoués ou validés.
+
+
+## Résultat M146 — récupération du contexte après renouvellement Vibe (27/12/2026)
+
+- [x] Vérifier en lecture seule la présence du workspace et les empreintes des fichiers racine de référence.
+- [x] Comparer les documents locaux `docs/` aux références centrales.
+- [x] Identifier les documents centraux et sources historiques absents localement.
+- [x] Relever les ressources et zombies avant/après l'audit.
+- [ ] Préparer une récupération sélective des 35 fichiers distants absents, après vérification de chaque destination et autorisation ; ne pas écraser le registre local différent.
+- [ ] Comparer par SHA-256 les 82 fichiers locaux encore non vérifiés.
+- [ ] Retrouver l'archive V5/V6, les sources exactes M136/M138 et les documents primaires M111/M113 depuis leurs références historiques, sans reconstitution supposée.
+- [ ] Comprendre la création de zombies associée temporellement aux lectures/API, sans intervention sur PID 1.
+
+M146 est read-only. Quatre fichiers racine et trois documents `docs/` sont confirmés identiques ; le HTML local diffère du HTML M136/M138 historique, et le registre local diffère de la version distante. Les zombies sont passés de 2 à 5 pendant l'audit, sans causalité démontrée. Le changement d'environnement entre M145 et le premier diagnostic est plausible mais non formellement prouvé. Voir [rapport M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
