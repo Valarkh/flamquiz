@@ -203,3 +203,14 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Séparation des notions :** le niveau scolaire/profil, le niveau de difficulté choisi pour une activité et la progression/résultats acquis sont des notions distinctes. Choisir un contenu d'un autre niveau ne modifie pas automatiquement le niveau scolaire du profil ni les résultats historiques.
 - **Intégrité de l'historique :** les résultats et événements de progression sont conservés selon les règles de traçabilité et de synchronisation ; aucune remise à zéro parentale ou enfantine ordinaire ne doit effacer l'historique. Toute suppression de profil doit suivre une procédure dédiée, explicite et sécurisée, avec information claire sur ses conséquences.
 - **Statut :** règle produit adoptée ; périmètre exact de la vue parentale, création initiale des profils et procédure de suppression/rétention à préciser avant implémentation.
+
+
+## DEC-024 — Vue parentale informative et non compétitive (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** la vue parentale est un tableau de suivi informatif destiné à aider le parent à accompagner l'enfant, sans administrer sa pédagogie ni exercer de pression sur ses performances.
+- **Indicateurs envisagés :** temps/fréquence d'utilisation, matières travaillées, quiz réalisés, résultats moyens et évolution dans le temps. Les indicateurs doivent être compréhensibles, contextualisés et présentés sans jugement automatique.
+- **Pas de compétition familiale :** ne pas classer les frères et sœurs, comparer leurs performances entre eux, attribuer de rang ou produire des alertes culpabilisantes. Chaque enfant est suivi individuellement par rapport à son propre parcours.
+- **Pas de commandes pédagogiques :** la vue parentale reste consultative et ne permet pas de modifier les résultats, niveaux, étoiles, récompenses ou progression, conformément à DEC-023.
+- **Prudence des indicateurs :** distinguer moyenne des quiz, meilleur score, nombre de quiz et temps d'utilisation ; ne pas présenter une mesure partielle comme une évaluation globale de l'enfant. Respecter les règles de calcul de DEC-010 et DEC-011, et exclure les tentatives incomplètes de la moyenne conformément à DEC-012.
+- **Statut :** principe UX adopté ; choix précis des indicateurs, périodes, définitions et présentation restent à concevoir et tester avec des parents.
