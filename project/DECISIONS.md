@@ -128,3 +128,12 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Portée :** cette règle concerne les conflits de récupération/restauration non résolus automatiquement. Les données indépendantes restent fusionnables automatiquement lorsqu'il est démontré que cela ne crée ni doublon ni contradiction. Ne pas fusionner des champs contradictoires en demandant au parent de les arbitrer un par un.
 - **Sécurité :** avant application, vérifier l'identité de la famille/profil, l'intégrité de la version choisie et la possibilité de retour arrière. Si ces garanties ne sont pas réunies, suspendre la restauration et préserver les deux versions.
 - **Statut :** adoptée comme règle UX et de résolution ; détails techniques et période de conservation à définir.
+
+
+## DEC-017 — Sauvegardes de récupération invisibles par défaut (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** les sauvegardes/version de récupération sont créées et conservées automatiquement en arrière-plan, sans interface d'historique à consulter au quotidien par le parent.
+- **Exception :** elles deviennent visibles uniquement lorsqu'un problème de récupération, un conflit non résolu ou une action parentale est nécessaire. L'interface présente alors les choix utiles de manière simple, conformément à DEC-016.
+- **Protection :** leur création et leur rotation ne doivent jamais écraser la seule copie récupérable d'une donnée. La durée de conservation, les limites de stockage, le chiffrement et les règles de purge doivent être définis avant implémentation ; aucune suppression ne doit intervenir sans garantie qu'une copie plus récente et vérifiée existe.
+- **Statut :** adoptée comme règle UX et de conservation ; politique technique à concevoir et tester.
