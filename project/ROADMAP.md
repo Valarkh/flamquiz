@@ -53,9 +53,9 @@ Aucune étape n'est considérée terminée sur la seule base d'un rapport ou d'u
 
 - [ ] Identifier la cause racine des créations de processus zombies observées pendant les missions antérieures, M139 et M145.
 - [ ] Établir un protocole d'observation non destructif et reproductible, avec relevés avant/après et corrélation des processus enfants.
-- [ ] Valider une correction dans un environnement isolé avant toute reprise d'opérations Git lourdes.
-- [ ] Ne jamais tuer, signaler ou perturber PID 1 ; suspendre les suites lourdes à 95 % de saturation PID.
-- Statut au 27/12/2026 : incident toujours ouvert ; M139 a rapporté 11→15 (+4) et M145 15→47 (+32). M145 associe temporellement 28 nouveaux zombies à `ls-tree` et à l'écriture de six packs par fetch paresseux, sans cause racine démontrée. Ne pas relancer Git dans le clone partiel M145 ni supprimer ses packs ; arbitrage environnement requis.
+- [ ] Tester des opérations ciblées dans un environnement Vibe indépendant et stable, avec mesures avant/après.
+- [ ] Ne jamais tuer, signaler ou perturber PID 1 ; suspendre les opérations lourdes à 90 % et tout nouveau travail lourd à 95 % de saturation PID.
+- Statut au 27/12/2026 : incident toujours ouvert ; M139 a rapporté 11→15 (+4) et M145 15→47 (+32). M145 associe temporellement 28 nouveaux zombies à `ls-tree` et à l'écriture de six packs par fetch paresseux, sans cause racine démontrée. Le clone partiel M145 et ses six packs restent hors limites. DEC-027 autorise une reprise conditionnelle dans un environnement indépendant ; l'incident n'est pas déclaré corrigé.
 
 
 ## Phase 0 — Sortie de Claude et consolidation documentaire (mise à jour 27/12/2026)
@@ -206,3 +206,12 @@ Référence : [dossier de reprise V6](../reports/DOSSIER-REPRISE-V6-20261227.md)
 - [ ] Comprendre la création de zombies associée temporellement aux lectures/API, sans intervention sur PID 1.
 
 M146 est read-only. Quatre fichiers racine et trois documents `docs/` sont confirmés identiques ; le HTML local diffère du HTML M136/M138 historique, et le registre local diffère de la version distante. Les zombies sont passés de 2 à 5 pendant l'audit, sans causalité démontrée. Le changement d'environnement entre M145 et le premier diagnostic est plausible mais non formellement prouvé. Voir [rapport M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
+
+
+## Reprise Vibe — DEC-027 (27/12/2026)
+
+- [x] Remplacer le gel général DEC-007 par des conditions de reprise proportionnées.
+- [ ] Contrôler l'identité, l'état local et les ressources du nouvel environnement avant la première mission technique.
+- [ ] Reprendre les tâches de développement ciblées dans une mission dédiée, une à la fois.
+- [ ] Préparer séparément la récupération V6 depuis l'archive vérifiée dans l'environnement indépendant.
+- Les interdictions ciblées sur M145/M144 et les autorisations explicites de merge/déploiement restent applicables.
