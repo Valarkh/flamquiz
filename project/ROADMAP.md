@@ -156,3 +156,14 @@ Référence : [contrats cibles et critères d'acceptation](CONTRATS-CIBLES-ET-CR
 - [ ] Ajouter des tests P0 pour CAS, conflits, ACK, snapshots hors ordre, fin de partie atomique et multi-appareils ; ces sujets ne sont pas couverts par les tests V5 examinés.
 
 Référence : [analyse statique V5](../reports/ANALYSE-STATIQUE-V5-20261227.md).
+
+
+## Exigences supplémentaires avant toute architecture publique
+
+- [ ] Définir inscription adulte contrôlée, vérification de contact, récupération de compte et prévention des abus.
+- [ ] Adapter les cookies/sessions à HTTPS public et définir une révocation robuste.
+- [ ] Définir invitations et droits de plusieurs adultes responsables.
+- [ ] Concevoir export chiffré, intégrité vérifiable, stockage indépendant et restauration/rollback testés.
+- [ ] Faire réaliser une revue de sécurité indépendante avant pilote familial.
+
+Détails : [analyse statique V5](../reports/ANALYSE-STATIQUE-V5-20261227.md). Le prototype local ne constitue pas un service public.
