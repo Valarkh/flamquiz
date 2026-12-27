@@ -264,3 +264,16 @@ Les modalités de suppression complète, délais d'exécution, sauvegardes de s�
 - **Sécurité :** ne jamais intégrer de secret client dans le navigateur ; prévoir Authorization Code + PKCE lorsque adapté, validation serveur des jetons/claims (signature, issuer, audience, expiration, nonce/state et e-mail vérifié), protections CSRF/rejeu et absence de jetons/secrets dans les journaux et Git.
 - **Limites :** ne choisit pas encore le fournisseur d'identité/backend, ne valide aucune configuration Google réelle et ne prouve aucune authentification opérationnelle. Aucun secret, compte réel, déploiement ou dépense autorisé.
 - **Statut :** adoptée pour le produit et l'orientation d'architecture ; intégration et validation à réaliser.
+
+
+## DEC-029 — Continuité de l'environnement Vibe et livraison sans Git local fragile (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** ne pas renouveler l'environnement Vibe à chaque incident, mission bloquée ou difficulté Git. Conserver l'environnement courant et débloquer le travail par des méthodes adaptées tant que son état et ses ressources le permettent.
+- **Renouvellement comme dernier recours :** envisager un nouvel environnement uniquement lorsque les ressources, la stabilité ou le risque rendent réellement la poursuite du travail déraisonnable, après préservation vérifiée des travaux locaux. Les seuils adaptatifs de DEC-027 restent applicables ; une hausse de zombies impose d'abord de réduire les opérations qui en créent et de diagnostiquer sans action destructive, pas un renouvellement automatique.
+- **Contournement des opérations Git locales :** dans un clone partiel où fetch/checkout échouent sur des objets promisor et où les opérations semblent corrélées à une hausse des zombies, ne pas répéter aveuglément ces commandes. Préférer une méthode de livraison qui évite les opérations Git locales, après vérification de son intégrité et de sa traçabilité.
+- **Piste API GitHub :** évaluer une chaîne de livraison via GitHub API (blobs, trees, commits, refs ou Contents API) avec contrôle du SHA de départ, branche dédiée, écritures séquentielles ou commit atomique, mise à jour de référence avec contrôle de concurrence, relecture des fichiers et vérification des SHA. Ne jamais forcer une référence ni écraser un changement concurrent. Le flux API doit être qualifié avant d'être adopté comme procédure permanente.
+- **Travail local :** préserver le workspace actuel ; privilégier des prototypes isolés et réversibles, sans checkout/fetch/pull/push local tant que la voie de livraison n'est pas qualifiée. Les fichiers utiles doivent être transférés et sauvegardés avec preuves vérifiables.
+- **Gouvernance :** aucune fusion, publication, déploiement, suppression de données, modification d'hébergement ou dépense sans autorisation explicite. Une seule mission Mistral active à la fois.
+- **Portée :** cette décision ne prétend pas résoudre INFRA-010 ni identifier la cause racine des zombies. Elle ne certifie pas encore la chaîne API GitHub ; elle ordonne de la qualifier pour débloquer le développement sans renouveler inutilement l'environnement.
+- **Statut :** adoptée.
