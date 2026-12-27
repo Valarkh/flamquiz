@@ -628,3 +628,14 @@ La reconstruction doit inventorier les ressources statiques et confirmer leur pr
 - **Stockage local :** IndexedDB utilise les stores `operations` et `meta`, scope `userId+PROFIL`, opérations avec révisions locales. Aucune primitive de chiffrement applicatif n'a été trouvée ; le chiffrement navigateur/disque reste inconnu.
 - **INFRA-006 (précisé sur les fichiers racine actuels) :** `sw.js` blob `dc18eb4a3f09d22d38ad7ed3dce23a5f726bc05c` précache uniquement le HTML et ne traite que les navigations ; pas d'assets/images/polices. Le HTML M136/M138 ne montre aucun appel d'enregistrement de service worker et référence `update-client.js` à la ligne 2925, mais ce fichier est absent de `main` et de la branche M139 (404), sans commit GitHub retrouvé pour ce chemin. L'enregistrement effectif du worker n'est donc pas démontré. Génération explicitement indisponible hors ligne et sans runtime Claude.
 - **Limite de portée :** la présence de `sw.js` dans l'arbre Git ne prouve ni son déploiement, ni son enregistrement, ni un mode hors ligne complet. Aucun test navigateur ou appareil réel n'a été effectué.
+
+
+### 8.23 Comparaison exacte des fonctions critiques M136/M138 vs M111 — 27 décembre 2026
+
+Comparaison statique octet par octet de sous-chaînes entre le HTML M136/M138 (blob `ee830ab51e730919773ea031a1a0a6c833544dba`) et le HTML de la branche `feature/M111-fiabilite-produit` (blob `e4b26bba1840855d9d8bdb22749816b37871bdc5`). Les fonctions `syncLocalOperationLocked` (1 172 caractères), `acknowledgeSnapshot` (759), `markConflict + readSnapshot` (2 047), `shrink` (384), `saveStars + watchStore` (497) et `report` (1 249) sont **strictement identiques** dans les deux fichiers.
+
+Conséquences : M111 n'apporte aucune correction à DATA-003/AUD-01/AUD-02, APP-004 ou AUD-04 dans ces chemins critiques ; les risques statiques persistent dans les deux versions. La fin de partie utilise aussi deux appels séparés `saveStars()` puis `store(quiz)` dans les deux extraits consultés.
+
+Différence notable : M111 ajoute un enregistrement inline du service worker sur HTTPS après `load`, avec erreurs silencieusement ignorées ; M136/M138 charge à la place `update-client.js`, introuvable dans les arbres Git consultés. Le worker lui-même ne précache que le HTML. La registration M111 n'a pas été testée dans un navigateur.
+
+Comparaison limitée aux fonctions listées ; aucun test, merge ou changement applicatif. Voir [rapport d'audit statique](AUDIT-STATIQUE-M136-M138-20261227.md).
