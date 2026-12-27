@@ -83,3 +83,10 @@ V5 fournit des exemples de contrats et de tests locaux utiles à la sortie de Cl
 ## Contrats cibles et critères d'acceptation — brouillon
 
 Un document de travail formalise les responsabilités Identity, QuizGenerator, Repository, SyncEngine et ReportService, les invariants de persistance/synchronisation/isolation et les tests P0 : [CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md](CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md). Il s'agit d'une proposition non implémentée ; aucun fournisseur ou modèle de données définitif n'est choisi.
+
+
+## Complément V5 — modèle de données et couverture de tests
+
+La migration V5 impose `UNIQUE(profile_id)` dans `v5_family_members` et `v5_families` porte un seul `owner_adult_id`. Le prototype ne représente donc ni plusieurs responsables d'une même famille ni un profil partagé entre familles. À valider comme choix métier, pas à supposer.
+
+Les cinq fichiers de tests V5 contiennent 12 cas nommés autour des sessions, familles, récupération, export/restauration et un parcours Chromium local. Aucun n'a été exécuté dans l'audit actuel. Ils ne couvrent pas le CAS/sync multi-appareils, AUD-01/AUD-02, la fin de partie atomique, le signalement accessible au parent, ni un backend distant. Voir [analyse V5](../reports/ANALYSE-STATIQUE-V5-20261227.md).
