@@ -549,3 +549,29 @@ Les anciennes décisions de blocage global des transferts, consignées dans les 
 M143 a inspecté en lecture seule neuf documents (sept rapports M111, un rapport M113 et tools/README.md) ; son rapport déclare leur présence, leur état suivi/propre et la concordance des blobs locaux, de l'index et de HEAD. La revue de sensibilité n'a pas détecté de credential ni de donnée réelle d'enfant selon le rapport, avec réserves explicites. Les tableaux individuels de tailles/SHA-256 reçus étant aplatis/désalignés, aucune empreinte individuelle n'est reprise comme valeur vérifiée. M143 n'a effectué aucun transfert et **la présente clarification n'autorise aucun transfert**. Une autorisation séparée doit être demandée avant copie des neuf fichiers.
 
 INFRA-010 reste ouvert ; cette clarification ne modifie aucun statut d'anomalie technique ni aucune conclusion sur les zombies.
+
+
+### 8.17 Audit Claude — candidats complémentaires et précisions (27 décembre 2026)
+
+Source : rapport complémentaire Claude transmis par le propriétaire, lecture seule. Les éléments ci-dessous sont des constats rapportés par Claude ; les simulations sont isolées, avec données fictives. Ils ne constituent pas une validation backend/navigateur indépendante. Les nouveaux candidats restent à vérifier sur la version exacte M136/M138 avant correction.
+
+#### Précisions P0 sur DATA-003
+
+- **AUD-01 — écrasement distant dans F (P0, V-sim rapporté).** Une écriture locale préparée hors ligne (total 5) est renvoyée sur une valeur distante plus récente (total 9) sans conflit. Claude indique que seules les opérations déjà confirmées sont comparées et qu'aucune vérification de révision serveur avant `set` n'existe dans F. Cela précise DATA-003 ; ne pas créer un doublon de DATA-003.
+- **AUD-02 — perte d'un conflit dans F (P0, V-sim rapporté).** Après détection d'un conflit 5/9, une nouvelle modification locale à 6 est envoyée ; l'accusé de réception efface ensuite l'enregistrement de conflit et la copie distante. Cela précise DATA-003. Simulation mémoire uniquement, pas de vrai backend.
+
+#### Nouveaux candidats à réconcilier
+
+| ID Claude | Priorité rapportée | Constat | Statut documentaire actuel | Preuve requise |
+|---|---:|---|---|---|
+| AUD-03 | P0 | Restriction d'âge Claude potentiellement incompatible avec l'usage autonome par des enfants. | Candidat réglementaire/contractuel ; portée exacte non validée. | Sources officielles à jour et analyse de la distinction compte enfant / application opérée par un adulte. |
+| AUD-04 | P1 | Signalements stockés dans l'espace privé de chaque compte, sans boîte de réception transversale pour responsable. | Candidat fonctionnel et d'autorisation. | Vérifier le besoin produit et concevoir un accès adulte explicite côté serveur. |
+| AUD-05 | P1 | Dans M, `saveStars()` n'écrit pas tant que `loaded` est faux ; risque de progression perdue. | Constat de code rapporté ; distinct de DATA-002 selon Claude. | Vérifier sur M136/M138 exact et tester panne/chargement initial. |
+| AUD-06 | P1 | Quiz et progression écrits séparément en fin de partie, sans atomicité. | Candidat de cohérence des données. | Vérifier le flux M136/M138 et tester interruption entre écritures. |
+| AUD-07 | P2 | `user.id()` nul non géré explicitement. | Candidat de robustesse/gestion d'identité. | Vérifier le code et tester session absente/expirée. |
+| AUD-08 | P2 | Google Fonts chargé depuis un tiers. | Dépendance externe rapportée. | Inventaire des polices et décision d'auto-hébergement/confidentialité. |
+| AUD-09 | P1 | Génération imputée au compte et au quota Claude connecté. | Dépendance d'exploitation rapportée par documentation Claude. | Vérifier contrat/quota officiel et définir quotas/coûts propres au service indépendant. |
+
+Aucune de ces entrées ne ferme une anomalie existante ni ne démontre une correction. AUD-03/AUD-09 nécessitent une vérification documentaire officielle ; AUD-04 à AUD-08 nécessitent une vérification statique sur la version de référence. AUD-01/AUD-02 doivent être convertis en tests P0 bloquants sur un vrai backend avant toute reprise de la synchronisation F.
+
+Référence détaillée : [Audit Claude — sortie de l'environnement](AUDIT-CLAUDE-SORTIE-ENVIRONNEMENT-20261227.md) (rapport archivé sous `reports/`).
