@@ -123,3 +123,12 @@ Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 
 - Pistes historiques à revalider : branche locale `vibe/restore-v6-ab27fb`, checkpoint `9028840…`, répertoire `prototype-local`. Ces références ne prouvent pas leur présence actuelle.
 - Branche d'archive proposée : `preserved/v6-recovery-20261227`. Aucun accès à une base réelle, aucun changement de `main`, PR, hébergement ou déploiement. Tout refus GitHub/HTTP 403 impose l'arrêt sans contournement.
 - Fiche : [M145-RECUPERATION-V6](M145-RECUPERATION-V6.md). Ne déclarer la mission en cours qu'après confirmation de démarrage par Mistral.
+
+
+### Résultat M145 — récupération V6 (27/12/2026)
+
+- **BLOCKED** : localisation/provenance de la source V6 réussie, mais aucune extraction ni copie centrale.
+- Archive vérifiée : `backups/flamquiz-v5-v6-export-bndotz.tar.gz`, commit `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`, SHA-256 `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a`.
+- Incident ressources pendant l'inspection : zombies 15→47 (+32), six packs ajoutés au clone partiel ; status final source non recapturé. Ne pas relancer Git dans ce clone ni supprimer les packs.
+- Aucun worktree/copie/manifeste/commit/push V6, aucun test ou accès base réelle. M144 reste arrêtée.
+- [Fiche M145](M145-RECUPERATION-V6.md) · [Rapport final M145](../reports/M145-RECUPERATION-V6-20261227.md).
