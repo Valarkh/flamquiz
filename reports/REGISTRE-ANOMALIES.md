@@ -536,3 +536,16 @@ Aucune anomalie applicative n'est fermée ni reclassée sur la base de cette mis
 - **Le blocage du transfert M139/M140 demeure actif.** M143 ne le lève pas ; M141/M142 ne l’ont pas résolu. Aucun transfert ne doit être effectué sans réconciliation et autorisation distincte du propriétaire.
 - **Aucune anomalie applicative n’est fermée, corrigée ou reclassée sur la seule base de M143.** INFRA-010 reste ouvert ; les 15 zombies sont inchangés durant cette inspection.
 
+### 8.16 Clarification de la portée de la divergence M139/M140 — 27 décembre 2026
+
+**Statut documentaire : clarification de gouvernance ; la cause technique de l'écart reste indéterminée.**
+
+Le propriétaire a retrouvé une réponse de Mistral confirmant que M139 était déjà terminée et RESOLVED lorsque M140 a commencé. M140 a relu le rapport et le manifeste M139 et vérifié son worktree ; elle n'a pas réexécuté les 21 transferts. Les 21 archives M139 restent donc validées dans les limites des contrôles d'intégrité et de relecture consignés au rapport M139. La divergence de status découverte ensuite par M140 ne remet pas rétroactivement en cause l'archivage M139.
+
+M140 reste PARTIALLY_RESOLVED : inventaire read-only, récupération de M112 sur PR #64 et identification des candidats, sans création ni transfert. M141 a reproduit le status final M140 sans expliquer l'écart historique avec M139. M142 n'a pas retrouvé les sorties brutes historiques. La cause racine n'est pas démontrée et ne doit pas être reconstruite.
+
+Les anciennes décisions de blocage global des transferts, consignées dans les sections 8.13 à 8.15 et les rapports M140–M143, sont désormais à lire comme des mesures conservatoires historiques dont la portée est clarifiée ici : elles ne remettent pas en cause M139 déjà achevée et ne constituent pas un verrou global sur toute collecte future. Une nouvelle copie depuis le workspace source exige toutefois des vérifications propres aux fichiers (provenance, intégrité, sensibilité, état de la source) et une autorisation distincte du propriétaire.
+
+M143 a inspecté en lecture seule neuf documents (sept rapports M111, un rapport M113 et tools/README.md) ; son rapport déclare leur présence, leur état suivi/propre et la concordance des blobs locaux, de l'index et de HEAD. La revue de sensibilité n'a pas détecté de credential ni de donnée réelle d'enfant selon le rapport, avec réserves explicites. Les tableaux individuels de tailles/SHA-256 reçus étant aplatis/désalignés, aucune empreinte individuelle n'est reprise comme valeur vérifiée. M143 n'a effectué aucun transfert et **la présente clarification n'autorise aucun transfert**. Une autorisation séparée doit être demandée avant copie des neuf fichiers.
+
+INFRA-010 reste ouvert ; cette clarification ne modifie aucun statut d'anomalie technique ni aucune conclusion sur les zombies.
