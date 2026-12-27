@@ -308,3 +308,24 @@ Liens :
 - Branche : https://github.com/Valarkh/flamquiz/tree/backup/v5-v6-export-20261225
 - Documentation prototype V0 : https://github.com/Valarkh/flamquiz/blob/backup/v5-v6-export-20261225/prototype-local/README.md
 - Documentation V5 : https://github.com/Valarkh/flamquiz/blob/backup/v5-v6-export-20261225/prototype-local/v5/README.md
+
+
+### 8.9 Chronologie Git de la reconstruction V0–V5
+
+La liste des commits de la branche `backup/v5-v6-export-20261225` a été consultée via l'API GitHub, en lecture seule. La séquence confirme les jalons suivants le 25 décembre 2026 (UTC) :
+
+- V0 : `7bd5551ec73e` — prototype local initial.
+- V1 : `6961227bfc7b` — intégration locale, puis `fbf49cf0c85b` durcissement annulation/concurrence et `28c5843accbd` test de redémarrage Chromium complet.
+- V2 : `cadb8adc53a2` — protections de fiabilité des données.
+- V3 : `f71fafe8e1cf` — stockage local durable.
+- V4 : `34409f1e676d` — profils enfants et authentification locale.
+- V5 : `d1920a6434dd` — espace parent local et gestion familiale.
+- Correctif postérieur : `50444af1f4a3` — invalidation des snapshots V3 obsolètes après génération.
+- Archive ajoutée : `1708bf88ba6b`.
+- Nom du checksum corrigé : `7d46a48361c7`.
+
+La chronologie Git visible ne montre pas de commit de code nommé V6. V6 n'est représentée à ce stade que dans le nom de l'archive et dans les traces de reconstruction déjà retrouvées ailleurs. Il faut donc inspecter l'archive elle-même avant de conclure sur ce qu'elle contient.
+
+Les jalons V0–V5 sont des commits de prototypes locaux, pas des numéros de missions M. Les messages Git et README ne remplacent pas les rapports de mission originaux ni les preuves d'exécution indépendantes.
+
+Source : https://github.com/Valarkh/flamquiz/commits/backup/v5-v6-export-20261225
