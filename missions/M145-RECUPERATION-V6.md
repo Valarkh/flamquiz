@@ -137,3 +137,17 @@ Fournir :
 - statut final et prochaines étapes recommandées.
 
 **Ne pas démarrer une autre mission Mistral après M145 sans rapport final reçu et nouvel arbitrage du propriétaire.**
+
+
+## Résultat final — 27 décembre 2026
+
+- **Statut : BLOCKED.** Phase A aboutie ; phases B/C non exécutées.
+- Source retrouvée dans `backups/flamquiz-v5-v6-export-bndotz.tar.gz`, commit d'archive `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`, arbre `f3fe4195487f577148eb165e05f47eec977bc571`, parent `1708bf88ba6bf8a995c5212ac42bfb34aa9daeb5`.
+- Archive : blob `bce115c2565424d8ae1b8d5caed4fefa44535709`, 126 408 octets, SHA-256 recalculé `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a`. Le rapport Mistral indique 39 entrées et 29/29 empreintes internes concordantes.
+- La V6 est un travail non commité associé historiquement à `vibe/sync-v6-236795`, base `50444af1f4a34d41f9aa6027a09f126ab809bf9d`, arbre `6fd03691a5ac0d2f5187f4ad45f97453596c856f`, parent `d1920a6434dd550ce62451a5abd4145e19b9ffd9`.
+- Le workspace source est resté sur la même branche et le même HEAD. Le status final n'a pas été recapturé ; le clone partiel a néanmoins reçu six packs dans `.git/objects/pack/` pendant un fetch paresseux. Il n'est donc pas certifié inchangé au niveau des objets Git.
+- Incident ressources : zombies 15→47 (+32), PID 72/2357 (3,055 %), mémoire 4,693 %. Aucun kill/signal/nettoyage ; tous les zombies PPID 1.
+- Aucun worktree M145, copie, manifeste, staging, commit ou push. Aucune revue de sensibilité complète, aucun test/build, aucun accès base réelle/production.
+- M144 reste arrêtée/BLOCKED et hors périmètre.
+- Rapport final : [M145 — récupération V6](../reports/M145-RECUPERATION-V6-20261227.md).
+- **Décision conservatoire :** ne pas relancer de commande Git dans le clone partiel, ne pas supprimer les packs ni intervenir sur les zombies. Toute nouvelle récupération depuis l'archive vérifiée exige une mission distincte et une nouvelle autorisation.
