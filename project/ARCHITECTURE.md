@@ -213,3 +213,12 @@ Toutes les opérations et sauvegardes sont liées à une famille et à un profil
 Avant ouverture à d'autres familles, des tests d'accès croisés doivent être exécutés sur le vrai backend, couvrant toutes les opérations et les chemins directs. Les simulations seules ne constituent pas une validation. À ce jour, cette exigence est adoptée mais l'isolation serveur réelle n'est pas démontrée.
 
 Voir [DEC-019](DECISIONS.md#dec-019--isolation-stricte-des-données-entre-familles-27122026).
+
+
+## Un seul compte parent par famille (DEC-020, 27/12/2026)
+
+Chaque famille dispose d'un seul compte parent responsable. Si un abonnement payant existe, il est rattaché à ce compte et les droits correspondants sont vérifiés côté serveur. Aucun compte adulte secondaire ne dispose de droits parentaux indépendants permettant de piloter séparément les fonctions liées à l'abonnement. Plusieurs profils enfants peuvent être rattachés au compte parent, avec séparation stricte de leurs données et progressions.
+
+La récupération du compte parent et la vérification des droits d'abonnement restent à concevoir. Les droits payants ne doivent jamais reposer uniquement sur l'interface ou une valeur contrôlable côté client.
+
+Voir [DEC-020](DECISIONS.md#dec-020--un-seul-compte-parent-par-famille-27122026).
