@@ -67,3 +67,15 @@ Aucune entrée ne doit être ajoutée sans référence vérifiable. Une recherch
 ## Mission de collecte suivante
 
 - **M140 — Collecte documentaire ciblée dans l'environnement Mistral** : fiche créée sur la branche documentaire, statut proposée. Inspection strictement en lecture seule ; aucun transfert, changement Git ou modification de workspace autorisé. Cibles prioritaires : M112, preuves M135/M138-RUNTIME, historiques M1–M56, M90–M109, M123–M134 et journaux V6. Voir [fiche M140](../missions/M140-COLLECTE-MISTRAL-ARCHIVES.md).
+
+
+## Résultats M140 — collecte Mistral (27/12/2026)
+
+M140 est PARTIALLY_RESOLVED. Le rapport détaillé est archivé dans [reports/M140-COLLECTE-MISTRAL-20261227.md](../reports/M140-COLLECTE-MISTRAL-20261227.md).
+
+- **M112** : rapport primaire retrouvé sur la tête de la PR #64 (`bbecef53667ae98ee88c4bed7664c570836aeddb`), pas dans les branches centrales ni les worktrees inspectés. Intégration en attente de décision du propriétaire et revue de sensibilité.
+- **Candidats locaux** : sept rapports M111, un rapport M113, `tools/README.md`, deux harness M111/M113 et quatre suppléments M117. Les candidats n'ont pas été audités pour sensibilité ni transférés. Recalculer les SHA-256 depuis les originaux ; la transcription du tableau du rapport source était aplatie.
+- **M109/M110** : déjà présents et identiques sur main et la branche documentaire ; aucun transfert.
+- **M114** : conserver la version avec addendum (15 687 octets, SHA-256 `cc7af7ff366b2e66388885383e484afff14a22a3534269e39c66bcc1998e62de`) ; la copie pré-addendum est distincte.
+- **Lacunes** : M1–M56, M90–M95, M97–M108 et M123–M134 restent absents du périmètre inspecté ; M31 et journaux V6 non retrouvés.
+- **Blocage de transfert** : status Git source initial/final divergent (SHA initial `cb2564d6926b5dabd19c05e16e547a4323ce8c668b0b8203da21b603d8d6440b`, final `a8a86a21446a80ebe478f1c27e3aff07c678d754b0e8abdf3d30c4d425446317`). Cause non déterminée. Aucun transfert depuis le workspace source avant réconciliation.
