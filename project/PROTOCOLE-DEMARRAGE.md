@@ -1,5 +1,7 @@
 # Protocole de démarrage — Flam’Quiz
 
+> **Référence obligatoire pour Mistral Vibe :** lire également [`project/PROTOCOLE-REPRISE-VIBE.md`](PROTOCOLE-REPRISE-VIBE.md), document vivant qui centralise la méthode de travail, la protection du workspace, la traçabilité GitHub et la surveillance des ressources. En cas de divergence, vérifier `project/DECISIONS.md` et appliquer la décision la plus récente ; ce protocole de démarrage ne lève aucune autorisation ni aucun gel.
+
 À appliquer au début de chaque nouvelle conversation de pilotage et avant chaque mission technique.
 
 ## Lecture obligatoire
