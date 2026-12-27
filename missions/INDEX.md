@@ -26,7 +26,7 @@ Ajouter une entrée uniquement avec des éléments vérifiables. Les rapports M1
 
 ### Disponibilité des rapports primaires
 
-À la date du 27/12/2026, les rapports M135, M136, M137-SYNC, M138 et M138-RUNTIME ne sont pas présents aux chemins recherchés sur la branche documentaire (404 rapportés par Mistral). Ne pas créer de fiches ou liens fictifs : conserver les synthèses secondaires dans le registre des anomalies et ajouter les rapports originaux uniquement après transfert vérifiable. Les historiques M1–M56 et M123–M134 restent incomplets selon l'inventaire disponible.
+Le préflight M136/M138 du 27/12/2026 a retrouvé dans l'environnement Mistral les six rapports primaires M135, M136, M137-SYNC, M138 et M138-RUNTIME, ainsi que leurs preuves de tests ciblées. Ils ne sont pas encore archivés dans GitHub. La mission M139 est autorisée pour transférer un périmètre défini vers une branche dédiée, avec manifeste et vérification des empreintes. M112 est absent de l'environnement inspecté et doit rester explicitement signalé comme manquant. Les historiques M1–M56 et M123–M134 restent incomplets selon l'inventaire disponible.
 
 
 ## État opérationnel — 27 décembre 2026
@@ -34,9 +34,9 @@ Ajouter une entrée uniquement avec des éléments vérifiables. Les rapports M1
 | Sujet | Responsable | Statut | Référence |
 |---|---|---|---|
 | Mission « Archives et historique Flam’Quiz » | Mistral | Terminée — partiellement résolue | Rapport final reçu ; détails et limites consignés dans `reports/REGISTRE-ANOMALIES.md`, section 8.11 |
-| Préservation M136/M138 | Transfert depuis l'environnement local requis | Préflight proposé — lecture seule, transfert non autorisé à ce stade | [Mission préflight](M136-M138-TRANSFERT-PREFLIGHT.md) ; fichier attendu : `FlamQuiz-vivante.html`, 264 108 octets, SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde` |
+| Préservation M136/M138 | Mistral Vibe ; coordination ChatGPT | Préflight conforme ; transfert autorisé sur branche dédiée, non exécuté | [Préflight](M136-M138-TRANSFERT-PREFLIGHT.md) ; [mission M139](M139-BASE-CENTRALE-TRANSFERT-ARCHIVES.md) ; HTML 264 108 octets, SHA-256 conforme à la référence |
 | Mémoire centrale et protocoles (DOC-001) | ChatGPT | En cours — adoption Mistral déclarée ; harmonisation et reprise M136/M138 restantes | [Fiche DOC-001](DOC-001-memoire-partagee.md) ; [accusé de lecture Mistral](../reports/DOC-001-ADOPTION-MISTRAL-20261227.md) — branche `docs/memoire-centrale-flamquiz-20261227` |
 
-Aucune mission Mistral suivante n'est confirmée active. Cette mention décrit l'état de transmission connu, pas l'état des processus locaux.
+Mission M139 autorisée, à ne déclarer « en cours » qu'après confirmation de son démarrage par Mistral. Le préflight a déclaré l'absence de mission concurrente à 15:21Z ; revalider au lancement. Cette mention documentaire ne constitue pas un verrou atomique.
 
 Ne jamais présenter une fiche reconstituée à partir d'un rapport secondaire comme un rapport de mission original.
