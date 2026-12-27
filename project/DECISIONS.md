@@ -214,3 +214,14 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Pas de commandes pédagogiques :** la vue parentale reste consultative et ne permet pas de modifier les résultats, niveaux, étoiles, récompenses ou progression, conformément à DEC-023.
 - **Prudence des indicateurs :** distinguer moyenne des quiz, meilleur score, nombre de quiz et temps d'utilisation ; ne pas présenter une mesure partielle comme une évaluation globale de l'enfant. Respecter les règles de calcul de DEC-010 et DEC-011, et exclure les tentatives incomplètes de la moyenne conformément à DEC-012.
 - **Statut :** principe UX adopté ; choix précis des indicateurs, périodes, définitions et présentation restent à concevoir et tester avec des parents.
+
+
+## DEC-025 — Un profil enfant appartient à une seule famille, utilisable sur plusieurs appareils (27/12/2026)
+
+Chaque profil enfant appartient à une seule famille. Il ne peut pas être rattaché simultanément à plusieurs familles ni partagé entre plusieurs comptes familiaux.
+
+Le compte parent de cette famille peut être utilisé sur plusieurs appareils du foyer. L'enfant doit ainsi retrouver son propre espace et sa progression sur les appareils autorisés de la famille, avec une synchronisation cohérente entre ces appareils.
+
+La multiplication des appareils ne crée ni nouvelle famille, ni nouveau profil, ni nouvelle identité enfant. Les autorisations restent liées au compte parent, à la famille et au profil concerné ; chaque appareil doit établir une session autorisée. Un appareil ne devient pas autorisé du seul fait qu'il connaît un identifiant de profil.
+
+Les règles techniques d'enrôlement/révocation des appareils, de sessions simultanées, de déconnexion et de récupération restent à concevoir. La synchronisation multi-appareils doit respecter les décisions DEC-009 à DEC-019, notamment l'idempotence, les révisions, la conservation des conflits et l'isolation stricte.
