@@ -103,3 +103,17 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Séparation des états :** distinguer la persistance locale durable de l'opération complète, son attente de synchronisation et sa confirmation serveur. Ne jamais présenter l'une comme l'autre.
 - **À préciser avant implémentation :** schéma de l'opération, transaction locale IndexedDB, transaction serveur, comportement en cas d'espace disque insuffisant, de corruption locale ou de rejet métier, et stratégie de reprise après crash à chaque étape.
 - **Statut :** adoptée pour l'invariant produit et données ; protocole technique à concevoir et tester.
+
+
+## DEC-015 — Récupération et transfert sécurisé entre appareils (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** prévoir un mécanisme de récupération ou de transfert depuis un ancien appareil, en complément de la synchronisation automatique, uniquement si sa conception permet de maîtriser les conflits et d'éviter les écrasements ou doublons ingérables.
+- **Principe de sûreté :** une récupération ne remplace jamais aveuglément les données du serveur ni celles de l'appareil cible. Elle importe des opérations/données identifiées, vérifie leur provenance et leur intégrité, puis les réconcilie avec l'état existant.
+- **Réconciliation :** utiliser des identifiants stables d'opération et de tentative, des versions/empreintes et des règles de fusion déjà validées (DEC-010 à DEC-014). Les éléments indépendants sont fusionnés ; les doublons sont dédupliqués ; les contradictions non résolues sont isolées pour arbitrage adulte plutôt que tranchées silencieusement.
+- **Contrôle parent :** avant une restauration qui pourrait modifier l'état existant, présenter un aperçu compréhensible des éléments à importer, fusionner, ignorer ou soumettre à arbitrage. Conserver une sauvegarde/possibilité de retour arrière avant toute application destructive.
+- **Sécurité :** le transfert doit être authentifié, limité à la famille/profil autorisés, protégé en confidentialité et intégrité, et ne doit pas exposer les données enfant dans un export non protégé. Les clés/secrets ne doivent pas être intégrés en clair dans l'application.
+- **Limite de récupération :** aucune solution ne peut garantir la récupération de données qui n'ont été enregistrées ni sur un serveur ni dans une copie encore accessible. L'interface doit expliquer clairement cette limite.
+- **Condition de livraison :** si les conflits ne peuvent pas être résolus de façon sûre et explicable, désactiver la restauration automatique et conserver les données en quarantaine jusqu'à arbitrage ; ne jamais sacrifier l'état existant pour forcer une récupération.
+- **À concevoir et tester :** format d'export versionné, chiffrement et gestion des clés, authentification/réautorisation, empreintes, import idempotent, aperçu/rollback, conflits multi-appareils, perte de l'ancien appareil et tests de restauration sur environnement isolé.
+- **Statut :** adoptée sous condition de faisabilité sûre ; aucun mécanisme n'est encore implémenté ni validé.
