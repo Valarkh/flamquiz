@@ -667,3 +667,16 @@ Branche `backup/v5-v6-export-20261225`, HEAD vérifié `7d46a48361c7ec2d8c7ef393
 **Limites explicites :** données/identités fictives, loopback uniquement, aucun backend distant ni authentification de production, synchronisation multi-appareils et résolution des conflits non implémentées, IndexedDB/exports non chiffrés, cookie parent sans `Secure` parce que HTTP local. Les résultats de tests inscrits dans README sont des déclarations historiques ; aucune suite n'a été rejouée pendant cet audit.
 
 V5 peut servir de référence de conception pour les adaptateurs et la séparation famille/profil, mais n'est pas une solution de sortie Claude prête à publier. Ne pas fusionner ou déployer. M145 a depuis identifié l'archive V5/V6 et vérifié son blob, sa taille, son SHA-256 et les 29 empreintes du manifeste interne selon le rapport Mistral ; les 16 sources V6 ont été inventoriées par chemin, mais n'ont pas été extraites ni préservées séparément dans GitHub. Voir `reports/M145-RECUPERATION-V6-20261227.md`.
+
+
+## 8.25 — M146 : renouvellement Vibe, workspace partiellement concordant et zombies pendant les lectures (27/12/2026)
+
+**INFRA-010 — toujours ouverte.** Le diagnostic immédiatement antérieur à M146 avait relevé 2 zombies. M146, dans le même hostname/boot_id/namespace PID, a terminé avec 5 zombies (PID 215/226 git, 727 gh, 785 bash, 786 find ; tous PPID 1). Trois nouveaux zombies sont apparus pendant les lectures GitHub/API. La contemporanéité est observée, mais la causalité n'est pas démontrée. pids.current final 32/2357 (~1,36 %), mémoire ~3,98 %. Aucun signal, kill, nettoyage ou intervention PID 1.
+
+La baisse historique de 47 zombies (M145) à 2 au premier diagnostic est compatible avec un changement d'environnement entre ces deux relevés, mais les identifiants historiques M145 manquent pour prouver un redémarrage ou le devenir des 45 entrées.
+
+**DEV-003 / traçabilité workspace :** M146 confirme quatre fichiers racine applicatifs et trois documents `docs/` identiques à la mémoire centrale actuelle, mais ne confirme pas l'intégrité de l'ensemble du workspace. Le HTML local (227 924 octets) diffère du HTML M136/M138 (264 108 octets). Le registre local (56 061 octets) diffère de la version distante (91 137 octets). 35 fichiers distants sont absents localement ; 82 fichiers locaux de taille égale n'ont pas été comparés par SHA-256. Statut tracked/untracked non vérifié, aucune commande Git autorisée.
+
+**Décision conservatoire :** ne pas écraser le HTML local ni le registre différent. Récupérer sélectivement les documents manquants après vérification des destinations. Les sources primaires M111/M113, l'arbre exact M136/M138 et l'archive V5/V6 ne sont pas présents dans le workspace et ne doivent pas être reconstitués à partir de résumés.
+
+Source : rapport M146 transmis par l'utilisateur, archivé dans `reports/M146-VERIFICATION-WORKSPACE-20261227.md`. Aucun test, build, extraction, synchronisation ou changement du workspace n'a été effectué.
