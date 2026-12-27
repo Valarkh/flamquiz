@@ -95,7 +95,7 @@ Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 
 - Audit statique M136/M138 poursuivi directement sur les archives M139 ; rapport : [AUDIT-STATIQUE-M136-M138](../reports/AUDIT-STATIQUE-M136-M138-20261227.md).
 - Six fonctions critiques M136/M138 vs M111 comparées exactement et identiques ; les risques de sync/photo/signalements persistent dans les chemins comparés.
 - M137-SYNC 19/19 = diagnostics simulés ; M138 50/50 = contrôles documentaires, pas tests backend/navigateur.
-- V5 local indépendant relu sur `backup/v5-v6-export-20261225` (HEAD `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`) : utile comme référence d'adaptateurs et de structure famille/profil, mais loopback/fictif, sans sync distante ni production. V6 reste à inspecter.
+- V5 local indépendant relu sur `backup/v5-v6-export-20261225` (HEAD `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`) : utile comme référence d'adaptateurs et de structure famille/profil, mais loopback/fictif, sans sync distante ni production. V6 est localisée dans l'archive V5/V6 ; extraction et inspection des sources restent bloquées après l'incident M145.
 - Aucune correction applicative, fusion, modification de main ou déploiement. Aucune mission Mistral suivante lancée.
 
 
@@ -120,9 +120,9 @@ Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 
 ### M145 — récupération et préservation de la source V6
 
 - **M145 terminée — BLOCKED.** Phase A a identifié la source V6 dans l'archive V5/V6 et vérifié le blob, la taille et le SHA-256 ; phases B/C non exécutées après incident de ressources. Aucun fichier extrait ni copié dans `preserved/V6/`. Voir [rapport final M145](../reports/M145-RECUPERATION-V6-20261227.md) et [fiche M145](M145-RECUPERATION-V6.md).
-- Pistes historiques à revalider : branche locale `vibe/restore-v6-ab27fb`, checkpoint `9028840…`, répertoire `prototype-local`. Ces références ne prouvent pas leur présence actuelle.
-- Branche d'archive proposée : `preserved/v6-recovery-20261227`. Aucun accès à une base réelle, aucun changement de `main`, PR, hébergement ou déploiement. Tout refus GitHub/HTTP 403 impose l'arrêt sans contournement.
-- Fiche : [M145-RECUPERATION-V6](M145-RECUPERATION-V6.md). Ne déclarer la mission en cours qu'après confirmation de démarrage par Mistral.
+- Les pistes de branche locale `vibe/restore-v6-ab27fb`, checkpoint `9028840…` et workspace `prototype-local` n'ont pas été retrouvées dans le périmètre inspecté. La source a été localisée dans l'archive binaire du dépôt ; elle n'a pas été extraite.
+- La branche d'archive proposée `preserved/v6-recovery-20261227` n'a pas été créée. Aucun fichier n'existe encore sous `preserved/V6/`.
+- Fiche : [M145-RECUPERATION-V6](M145-RECUPERATION-V6.md). La mission est BLOCKED et ne doit pas être relancée sans nouvel arbitrage.
 
 
 ### Résultat M145 — récupération V6 (27/12/2026)
