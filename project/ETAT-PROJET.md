@@ -100,3 +100,10 @@ Les preuves historiques ont été relues directement dans les archives M139 :
 - Les scénarios M137 sont désormais intégrés à l'audit et au registre comme preuves simulées. Les contrats du fournisseur réel, l'ordre des snapshots, l'authentification, les règles d'accès et les effets métier restent inconnus.
 
 Voir le rapport [audit statique M136/M138](../reports/AUDIT-STATIQUE-M136-M138-20261227.md) et les sources primaires archivées dans `preserved/M136-M138/core/reports/M137-SYNC/` et `preserved/M136-M138/core/reports/M138/` sur la branche d'archives. Aucun test n'a été exécuté dans la session actuelle.
+
+
+## Prototype V5 indépendant — état de l'examen (27/12/2026)
+
+Le code V5 du dépôt `backup/v5-v6-export-20261225` (HEAD `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`) a été relu statiquement. Il apporte un prototype local de Worker/D1, adaptateurs `sample/db/user`, comptes adultes, familles/profils, autorisations, export/restauration et récupération idempotente. Il fonctionne uniquement en loopback avec données fictives ; pas de synchronisation distante, pas de gestion multi-appareils des conflits, pas de production. Les données locales/exports ne sont pas chiffrés. Les tests Chromium documentés sont locaux et n'ont pas été rejoués dans cette passe.
+
+V5 est une référence de conception pour les contrats et la séparation famille/profil, pas une base validée à publier. Le contenu V6 reste à inspecter depuis l'archive binaire. Aucune décision finale de base de code n'est prise.
