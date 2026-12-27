@@ -5,8 +5,9 @@
 ## État connu au 27 décembre 2026
 - Mission Mistral « Archives et historique Flam’Quiz » : rapport final reçu, statut PARTIALLY_RESOLVED ; transmission considérée terminée.
 - Mission Mistral suivante : aucune mission active confirmée.
-- Préservation M136/M138 : préflight terminé, HTML conforme (264 108 octets ; SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`). Le propriétaire a autorisé le transfert non destructif d'un périmètre de 21 fichiers vers une branche dédiée, avec commit/push limités à cette branche. Mission M139 créée ; aucune exécution confirmée à cette date. Aucun PR, merge, déploiement ou changement de `main` autorisé. Fiches : `missions/M136-M138-TRANSFERT-PREFLIGHT.md` et `missions/M139-BASE-CENTRALE-TRANSFERT-ARCHIVES.md`.
-- Mémoire centrale : initialisation documentaire réalisée ; adoption Mistral déclarée après lecture intégrale au commit `b82e98cddaafbd4813bb662931c26916e2dc31a1`. Nouvelle méthode décidée le 27/12/2026 : transférer les éléments retrouvés sans attendre la complétude, puis faire compléter la base par chaque environnement. Les lacunes restent explicites ; aucun original absent ne doit être reconstitué.
+- Préservation M136/M138 : mission M139 terminée — RESOLVED. 21 archives et manifeste publiés sur `vibe/m136-m138-base-centrale-20261227-b6438e`, HEAD `598350d7925c12ba5e5013e5d48de4e657783068`. 21/21 comparaisons source/destination et 22/22 relectures GitHub conformes. Workspace source préservé. Aucun PR, merge, déploiement ou changement de `main`. Rapport : `reports/M139-BASE-CENTRALE-20261227.md` ; manifeste sous `preserved/M136-M138/` sur la branche d'archives.
+- Mémoire centrale : initialisation documentaire adoptée par Mistral ; première base d'archives M136/M138 constituée. Décision du propriétaire : transférer les éléments retrouvés sans attendre la complétude, puis faire compléter la base par chaque environnement. Les lacunes restent explicites ; aucun original absent ne doit être reconstitué.
+- Incident INFRA-010 : ouvert. M139 rapporte 11→15 zombies (+4), nouveaux PID 1963, 1984, 2084 et 2172, tous PPID 1. Cause racine non établie ; aucun kill, signal ou nettoyage effectué. Voir `reports/REGISTRE-ANOMALIES.md` et rapport M139.
 
 ## Règle de verrouillage
 Avant de lancer une mission Mistral :
