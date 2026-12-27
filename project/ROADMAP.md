@@ -86,3 +86,20 @@ Aucune étape n'est considérée terminée sur la seule base d'un rapport ou d'u
 - [ ] Construire une matrice M136/M138 vs M111/M113 vs V5/V6 avant tout choix de base de reprise.
 
 Référence : [rapport d'audit statique M136/M138](../reports/AUDIT-STATIQUE-M136-M138-20261227.md). Les constats restent statiques ; aucun test navigateur ou backend réel n'a été exécuté.
+
+
+## Mise à jour après lecture détaillée M136/M138 (27/12/2026)
+
+- [x] Confirmer statiquement le mécanisme de l'outbox IndexedDB et les points d'écriture distante.
+- [x] Confirmer le chemin de perte de conflit potentiel via ACK global de révisions antérieures.
+- [x] Confirmer statiquement le fallback photo vers le fichier original et l'absence de validation réelle visible.
+- [x] Vérifier le contenu de `sw.js`, `index.html` et `_headers` sur main et la branche d'archives M139.
+- [x] Actualiser DATA-003, DATA-012, APP-004 et INFRA-006 dans le registre sans fermer les anomalies.
+- [ ] Terminer l'inventaire exhaustif du HTML M136/M138 : lecture/écriture de chaque document, identité, progression, signalements, session et ressources.
+- [ ] Retrouver la source exacte de `update-client.js` et comparer les assets M136/M138 aux copies GitHub.
+- [ ] Comparer M136/M138 avec M111/M113 et V5/V6 avant de choisir une base de code.
+- [ ] Préparer les tests P0 déterministes pour écrasement hors ligne, conflit/ACK, fermeture pendant écriture, deux onglets et multi-appareils.
+
+**M144 reste BLOCKED** : les neuf fichiers M111/M113 et le manifeste sont préparés localement, mais aucun transfert GitHub n'a eu lieu après HTTP 403. Worktree Mistral à préserver ; aucune tentative de contournement.
+
+Référence : [audit statique M136/M138](../reports/AUDIT-STATIQUE-M136-M138-20261227.md). Aucun test réel n'a été exécuté et aucune anomalie n'est déclarée corrigée.
