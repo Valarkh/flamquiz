@@ -169,6 +169,18 @@ Référence : [analyse statique V5](../reports/ANALYSE-STATIQUE-V5-20261227.md).
 Détails : [analyse statique V5](../reports/ANALYSE-STATIQUE-V5-20261227.md). Le prototype local ne constitue pas un service public.
 
 
+## Gel opérationnel après M145 — 27/12/2026
+
+- [x] Consigner l'incident : 15→47 zombies (+32), six packs ajoutés au clone partiel pendant un fetch paresseux ; mécanisme exact non démontré.
+- [x] Interdire toute nouvelle commande Git dans le clone partiel et toute suppression/manipulation des packs ou zombies.
+- [ ] Obtenir l'arbitrage de l'équipe responsable de l'environnement sur les packs, les zombies et l'état final non recapturé.
+- [ ] Après arbitrage et nouvelle autorisation du propriétaire, concevoir une extraction de l'archive binaire vérifiée dans un environnement isolé sans fetch paresseux.
+
+**Aucune mission Mistral locale ne doit être lancée avant résolution de ce point.** La provenance de V6 est connue, mais les sources n'ont pas encore été extraites ni archivées séparément.
+
+Rapport : [M145 — récupération V6](../reports/M145-RECUPERATION-V6-20261227.md).
+
+
 ## Reprise V6 — priorité technique
 
 - [x] Reconstituer le périmètre historique V6 à partir des informations de développement et des rapports disponibles.
