@@ -75,3 +75,14 @@ Aucune étape n'est considérée terminée sur la seule base d'un rapport ou d'u
 - [ ] Concevoir révisions serveur, CAS, idempotence, conservation des conflits et fin de partie atomique.
 - [ ] Définir export/import versionné, sauvegardes chiffrées et restauration isolée avant toute migration réelle.
 - [ ] Vérifier les conditions Anthropic et les coûts/fournisseurs sur des sources officielles à jour.
+
+
+## Résultat de la première lecture statique M136/M138 (27/12/2026)
+
+- [x] Confirmer l'emplacement et l'identité de la copie HTML M136/M138 dans le manifeste M139.
+- [x] Effectuer une première lecture ciblée du runtime, de l'identité, de l'outbox et des flux photo/fin de partie.
+- [x] Archiver le rapport et ajouter les constats au registre sans fermer les anomalies.
+- [ ] Poursuivre l'audit exhaustif du HTML : toutes les fonctions de persistance, signalements, gestion de profil, service worker, ressources et dépendances externes.
+- [ ] Construire une matrice M136/M138 vs M111/M113 vs V5/V6 avant tout choix de base de reprise.
+
+Référence : [rapport d'audit statique M136/M138](../reports/AUDIT-STATIQUE-M136-M138-20261227.md). Les constats restent statiques ; aucun test navigateur ou backend réel n'a été exécuté.
