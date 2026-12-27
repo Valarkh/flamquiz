@@ -149,3 +149,11 @@ L'exécution doit être faite depuis le workspace local Mistral, car la branche/
 - M138-01 et `tests/M138/ACCEPTATION.md` ont été relus. Les scénarios T01–T15 sont un protocole, pas des tests exécutés. `verify_plan.py` 50/50 vérifie des références documentaires, des termes, des empreintes et des motifs de secrets ; aucun test fonctionnel, backend, navigateur ou appareil n'a été exécuté.
 - F-01 à F-12 du rapport M137 ont été rapprochés des anomalies DATA-001/002/003/004/012 et AUD-06. Les détails et niveaux de preuve figurent dans `reports/AUDIT-STATIQUE-M136-M138-20261227.md` et le registre.
 - Aucun test n'a été rejoué par ChatGPT ; aucune correction, fusion ou modification applicative n'a eu lieu.
+
+
+## Prototype V5 indépendant — lecture documentaire (27/12/2026)
+
+- Branche `backup/v5-v6-export-20261225`, HEAD vérifié `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`.
+- V5 relu : Worker/D1 local loopback, adaptateurs de compatibilité `sample/db/user`, comptes adultes, familles/profils, autorisations, export/restauration et récupération idempotente.
+- Limites documentées : données fictives, aucune synchronisation distante ni résolution multi-appareils, pas de production, pas de chiffrement des données locales/exports. Les tests Chromium sont locaux et non rejoués dans cette passe.
+- V5 est une référence de conception, pas une base prête à publier. V6 reste à inspecter dans l'archive binaire. Aucune base finale sélectionnée.
