@@ -170,3 +170,10 @@ Le propriétaire avait autorisé le transfert des neuf fichiers vérifiés par M
 - Conclusion principale : #63 reste bloquée fonctionnellement par l'absence de CAS serveur démontré, l'identité de profil distante non séparée et l'absence de résolution complète des conflits. #65 est une amélioration d'en-têtes limitée ; #66 dépend de la base M111.
 - Échecs Cloudflare observés sur les six PR consultées, y compris les PR documentaires ; cause racine non établie, journaux détaillés requis.
 - Prochaine étape : poursuivre l'arbitrage des dépendances et définir le périmètre d'intégration minimal, sans lever le gel DEC-007.
+
+### Arbitrage préparatoire des composants — 27/12/2026
+
+- Rapport : [cartographie M136/M138, M111/M113, V5 et V6](../reports/ARBITRAGE-COMPOSANTS-M136-M138-M111-M113-V5-V6-20261227.md).
+- Conclusion : aucune version seule n'est une base complète validée. M136/M138 reste la référence d'interface ; M111/M113 apporte des améliorations locales/pédagogiques sans corriger les défauts de sync serveur ; V5 fournit des modèles famille/identité locaux ; V6 reste à extraire et inspecter.
+- Les démarches documentaires simples sont réalisées. L'extraction V6 est bloquée par DEC-007 et exige arbitrage environnement + autorisation distincte.
+- Prochaine étape avec le propriétaire : discuter les cas critiques et arrêter les règles métier avant de choisir les corrections. Aucune fusion n'est autorisée par ce rapport.
