@@ -4,7 +4,7 @@
 
 ## État connu au 27 décembre 2026
 - Mission Mistral « Archives et historique Flam’Quiz » : rapport final reçu, statut PARTIALLY_RESOLVED ; transmission considérée terminée.
-- Mission Mistral : aucune mission active confirmée. **Gel DEC-007 en vigueur** : aucune nouvelle opération locale Mistral/Git avant arbitrage de l'équipe responsable de l'environnement et nouvelle autorisation explicite du propriétaire. La mémoire et les audits GitHub read-only peuvent continuer sans accès au clone local.
+- Mission Mistral : aucune mission active confirmée après clôture de M147. **DEC-027 remplace le gel général DEC-007** : reprise conditionnelle possible dans un environnement Vibe indépendant après diagnostic initial, préservation des travaux utiles et application des seuils adaptatifs. Les interdictions ciblées M144/M145 restent en vigueur.
 - Préservation M136/M138 : mission M139 terminée — RESOLVED. 21 archives et manifeste publiés sur `vibe/m136-m138-base-centrale-20261227-b6438e`, HEAD `598350d7925c12ba5e5013e5d48de4e657783068`. 21/21 comparaisons source/destination et 22/22 relectures GitHub conformes. Workspace source préservé. Aucun PR, merge, déploiement ou changement de `main`. Rapport : `reports/M139-BASE-CENTRALE-20261227.md` ; manifeste sous `preserved/M136-M138/` sur la branche d'archives.
 - Mémoire centrale : initialisation documentaire adoptée par Mistral ; première base d'archives M136/M138 constituée. Décision du propriétaire : transférer les éléments retrouvés sans attendre la complétude, puis faire compléter la base par chaque environnement. Les lacunes restent explicites ; aucun original absent ne doit être reconstitué.
 - Incident INFRA-010 : ouvert. M139 rapporte 11→15 zombies (+4) ; M145 rapporte 15→47 (+32), six packs ajoutés au clone partiel pendant un fetch paresseux. Cause racine non établie, status final source non recapturé. Ne pas relancer Git dans ce clone, manipuler les packs ou intervenir sur les zombies/PID 1. Arbitrage environnement requis. Voir `reports/REGISTRE-ANOMALIES.md` et le rapport M145.
@@ -258,9 +258,11 @@ Rapport détaillé : [M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
 
 ## M147 — reprise contrôlée dans un environnement Vibe indépendant (27/12/2026)
 
-- **Statut : autorisée — diagnostic initial read-only uniquement ; pas encore démarrée dans Vibe.**
-- Le propriétaire a donné son accord pour reprendre selon DEC-027.
-- La fiche M147 définit les contrôles d'identité environnementale, de ressources, de workspace et de préservation locale.
-- M146 n'a pas démontré un nouvel environnement : hostname, boot_id et namespace PID étaient identiques au diagnostic précédent. Ne pas confondre ouverture d'une nouvelle conversation et création d'un environnement indépendant.
-- Aucun travail local Mistral n'a été exécuté par ChatGPT ; aucun prompt n'a été envoyé à Mistral. Le propriétaire doit ouvrir un environnement Vibe réellement nouveau et y transmettre la mission.
-- Attendre le rapport final M147 avant toute mission suivante.
+- **Statut : terminée — PRÊT SOUS RÉSERVES.** Rapport final reçu du propriétaire et centralisé dans `reports/M147-REPRISE-ENVIRONNEMENT-INDEPENDANT-20261227.md`.
+- Nouvel environnement de boot et nouveau filesystem local par rapport à M146 : hostname et boot_id différents. Namespace PID identique (`pid:[4026532137]`) et limites cgroup communes ; isolation physique complète non démontrée.
+- Workspace neuf : `/workspace/github__Valarkh__flamquiz`, dépôt `Valarkh/flamquiz`, branche `main`, HEAD `7c66278daa1d6be77b0b0ef79eaebc4660657147`, identique au HEAD distant.
+- Comparaison read-only : 90/90 fichiers locaux hors `.git` identiques à l'arbre GitHub au même HEAD (contenu et mode), aucun fichier supplémentaire/manquant ni différence détectée.
+- Réserves : clone partiel `blob:none`, index Git/reflogs/objets inaccessibles non examinés ; éviter les commandes Git susceptibles de déclencher un fetch paresseux. Zombies 3→4 pendant M147 ; INFRA-010 reste ouverte, causalité non démontrée.
+- Aucune modification du workspace, synchronisation, extraction V6, build, test, commit, push ou intervention sur processus/PID 1. M144/M145 et leurs workspaces/packs n'ont pas été touchés.
+- **Portée du verdict :** une mission légère et ciblée peut être envisagée sous DEC-027 et protocole Vibe v1.2. Pas de certification d'isolation complète ni d'autorisation de récupération V6, synchronisation générale, opération lourde, merge, publication ou déploiement.
+- [Fiche M147](M147-REPRISE-ENVIRONNEMENT-INDEPENDANT.md) · [Rapport final M147](../reports/M147-REPRISE-ENVIRONNEMENT-INDEPENDANT-20261227.md) · [DEC-027](../project/DECISIONS.md).
