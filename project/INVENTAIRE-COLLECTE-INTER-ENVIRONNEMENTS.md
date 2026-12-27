@@ -34,7 +34,7 @@ Les opérations de publication doivent rester circonscrites aux pièces document
 
 | Élément | État connu | Environnements / périmètre déjà inspectés | Action de collecte |
 |---|---|---|---|
-| `reports/M112/M112-01.md` | Manquant dans le workspace Mistral inspecté par le préflight M139 | Workspace `/workspace/github__Valarkh__flamquiz`, chemins `reports/M112*` ciblés | Rechercher dans les autres workspaces, exports et conversations ; archiver l'original si retrouvé. |
+| `reports/M112/M112-01.md` | **Original retrouvé et archivé intact** dans `preserved/M112/M112-01.md` sur la branche documentaire. Source PR #64, commit `bbecef53667ae98ee88c4bed7664c570836aeddb`. Blob source/archive identique : `e4b0ea2ddc7eb3d3cd1a5b5bca0f288ef8390d2e`. Commit d'archive : `f727ed442270c331c226f8510f9f04492e118065`. | Source primaire sur la tête de PR #64 ; copie relue depuis la branche documentaire, contenu exact identique. | **Collecte terminée.** Conserver la PR #64 inchangée ; aucune fusion ni modification de `main`. |
 | `tests/M135/` | Répertoire absent au préflight M136/M138 | Workspace Mistral, chemin attendu | Rechercher les preuves de test dans les autres environnements ; ne pas conclure à l'absence globale. |
 | `tests/M138-RUNTIME/` | Répertoire absent au préflight M136/M138 | Workspace Mistral, chemin attendu | Rechercher les preuves runtime dans les autres environnements ; documenter leur absence si aucune pièce retrouvée. |
 | M1–M30 | Rapports/prompts originaux non retrouvés dans les recherches historiques rapportées | Conversations et sources examinées jusqu'au 27/12/2026, couverture incomplète | Chaque environnement doit chercher ses conversations, exports et archives originales. |
@@ -73,7 +73,7 @@ Aucune entrée ne doit être ajoutée sans référence vérifiable. Une recherch
 
 M140 est PARTIALLY_RESOLVED. Le rapport détaillé est archivé dans [reports/M140-COLLECTE-MISTRAL-20261227.md](../reports/M140-COLLECTE-MISTRAL-20261227.md).
 
-- **M112** : rapport primaire retrouvé sur la tête de la PR #64 (`bbecef53667ae98ee88c4bed7664c570836aeddb`), pas dans les branches centrales ni les worktrees inspectés. Intégration en attente de décision du propriétaire et revue de sensibilité.
+- **M112** : rapport primaire retrouvé sur la tête de la PR #64 (`bbecef53667ae98ee88c4bed7664c570836aeddb`), revue de sensibilité effectuée, puis original archivé intact dans `preserved/M112/M112-01.md` sur la branche documentaire après autorisation du propriétaire. Blob Git identique à la source ; voir le commit d'archive `f727ed442270c331c226f8510f9f04492e118065`. PR #64 et `main` inchangées.
 - **Candidats locaux** : sept rapports M111, un rapport M113, `tools/README.md`, deux harness M111/M113 et quatre suppléments M117. Les candidats n'ont pas été audités pour sensibilité ni transférés. Recalculer les SHA-256 depuis les originaux ; la transcription du tableau du rapport source était aplatie.
 - **M109/M110** : déjà présents et identiques sur main et la branche documentaire ; aucun transfert.
 - **M114** : conserver la version avec addendum (15 687 octets, SHA-256 `cc7af7ff366b2e66388885383e484afff14a22a3534269e39c66bcc1998e62de`) ; la copie pré-addendum est distincte.
@@ -104,3 +104,15 @@ M142 est **BLOCKED** pour l'objectif de récupération. L'inspection ciblée des
 - **Décision :** le transfert depuis le workspace source reste suspendu. Il faut obtenir les exports originaux des transcripts Vibe M139/M140 avec argv, stdout, stderr et horodatages. Aucune sortie ne doit être reconstruite à partir de rapports secondaires.
 
 Rapport détaillé : [M142 — récupération des preuves brutes](../reports/M142-RECUPERATION-PREUVES-M139-M140-20261227.md). M142 est arrêtée ; aucune mission suivante n'est lancée.
+
+
+## Résultat de l'archivage M112 — 27/12/2026
+
+Le propriétaire a explicitement autorisé l'archivage de l'original intact, sans toucher à la PR #64 ni à `main`.
+
+- **Destination :** `preserved/M112/M112-01.md` sur `docs/memoire-centrale-flamquiz-20261227`.
+- **Source exacte :** `reports/M112/M112-01.md` à `bbecef53667ae98ee88c4bed7664c570836aeddb`.
+- **Blob Git source et destination :** `e4b0ea2ddc7eb3d3cd1a5b5bca0f288ef8390d2e`.
+- **Vérification :** relecture après création ; contenu intégral exactement identique, 26 488 caractères ; blob identique.
+- **Commit d'archive :** `f727ed442270c331c226f8510f9f04492e118065`.
+- **Portée :** un seul fichier d'archive ajouté ; aucun changement à `main`, aucune modification/fermeture/fusion de la PR #64, aucun changement de code applicatif et aucun déploiement.
