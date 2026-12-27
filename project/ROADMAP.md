@@ -4,6 +4,8 @@
 
 ## Phase 0 — Mémoire commune et préservation
 - [x] Initialiser la mémoire documentaire partagée.
+- [x] Créer le protocole de démarrage commun, l'index des missions, le modèle de mission et le registre de transmission.
+- [ ] Faire relire et adopter le protocole par les intervenants.
 - [ ] Récupérer dans GitHub une copie vérifiée du fichier M136/M138 sans altérer l'original.
 - [ ] Enregistrer son SHA-256, sa taille, sa provenance, son statut et son commit de référence.
 - [ ] Documenter les branches actives et les missions réellement en cours.
