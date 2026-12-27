@@ -3,10 +3,14 @@
 ## Autorisation et statut
 - Demandeur : propriétaire du projet ; décision explicite du 27/12/2026 : « Mieux vaut transférer et que chacun ajoute les éléments manquants restés dans son environnement ».
 - Responsable d'exécution locale : Mistral Vibe ; coordination et vérification : ChatGPT.
-- Statut : autorisée à préparer et exécuter le transfert défini ci-dessous, sous réserve des conditions d'arrêt.
+- Statut final : TERMINÉE — RESOLVED. Les 21 archives et le manifeste ont été publiés et vérifiés ; l'incident INFRA-010 reste ouvert.
 - Dépôt : `Valarkh/flamquiz`.
 - Destination : branche dédiée issue de la branche documentaire centrale `docs/memoire-centrale-flamquiz-20261227`, après vérification de son HEAD distant.
-- Branche de transfert proposée : `archive/m136-m138-base-centrale-20261227` (vérifier l'unicité avant création).
+- Branche effective : `vibe/m136-m138-base-centrale-20261227-b6438e`.
+- Premier commit : `2075dcef0893ecf9dc05508b5d7659e361d958a9`.
+- Commit final / HEAD distant confirmé : `598350d7925c12ba5e5013e5d48de4e657783068`.
+- Rapport final : `reports/M139-BASE-CENTRALE-20261227.md`.
+- Manifeste final : `preserved/M136-M138/MANIFESTE-TRANSFERT.md`, 34 637 octets, SHA-256 `b798f4b96e76c75519fba0df954db19a79fac2fcddf702b9b4666879c551d751`.
 
 ## Objectif
 Établir sans attendre une première base centrale GitHub contenant les fichiers retrouvés et vérifiés dans l'environnement Mistral, puis permettre à chaque intervenant de compléter cette base avec les éléments manquants qu'il détient. L'incomplétude historique ne doit plus bloquer l'archivage des éléments disponibles.
@@ -94,3 +98,20 @@ Le fichier HTML plus ces 20 autres fichiers font 21 fichiers au total. Le rappor
 - Commit et push uniquement sur la branche dédiée.
 - Relecture GitHub et contrôle des empreintes effectués.
 - Aucune PR, fusion, modification de main ou déploiement.
+
+
+## Résultat final — 27 décembre 2026
+
+- Statut : **RESOLVED** pour le transfert archivistique.
+- 21/21 fichiers approuvés transférés ; 13 core, 5 annexes, 3 adjacent.
+- 21/21 SHA-256 préflight confirmés ; 21/21 comparaisons source/destination identiques (taille, SHA-256, comparaison binaire).
+- 22/22 fichiers relus conformes depuis GitHub au premier commit puis au commit final.
+- Diff base → HEAD final : 22 ajouts uniquement sous `preserved/M136-M138/`. Le second commit modifie uniquement le manifeste.
+- Workspace source inchangé : branche `vibe/m115-mises-a-jour-transparentes-b6438e`, HEAD `c220474b60c64762441b8e0c368f0062a5e4be74`, status SHA-256 `cb2564d6926b5dabd19c05e16e547a4323ce8c668b0b8203da21b603d8d6440b`, HTML 264108 octets et SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`.
+- Worktree isolé conservé : `/workspace/github__Valarkh__flamquiz-m139-base-centrale`.
+- Lacunes : M112 manquant dans l'environnement inspecté ; tests M135 et M138-RUNTIME absents au préflight ; historiques M1–M56 et M123–M134 incomplets ; recherche ailleurs non exhaustive.
+- Aucun test applicatif, PR, fusion, release, suppression de branche, modification de `main` ou déploiement.
+- INFRA-010 : zombies 11→15 (+4), nouveaux PID 1963, 1984, 2084, 2172, tous PPID 1. Cause racine non démontrée ; aucun kill/signal/nettoyage. Incident toujours ouvert.
+- Rapport : [`reports/M139-BASE-CENTRALE-20261227.md`](../reports/M139-BASE-CENTRALE-20261227.md).
+- Branche : [`vibe/m136-m138-base-centrale-20261227-b6438e`](https://github.com/Valarkh/flamquiz/tree/vibe/m136-m138-base-centrale-20261227-b6438e).
+- Commit final : [`598350d7925c12ba5e5013e5d48de4e657783068`](https://github.com/Valarkh/flamquiz/commit/598350d7925c12ba5e5013e5d48de4e657783068).
