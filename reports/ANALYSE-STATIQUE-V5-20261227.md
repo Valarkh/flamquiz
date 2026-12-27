@@ -132,3 +132,37 @@ Ces fichiers sont des tests automatisés présents dans le dépôt. Leur présen
 V5 est le prototype le plus explicite consulté jusqu'ici pour le modèle local adulte/famille/enfant et la récupération/export. Son périmètre est cependant principalement **identité locale, autorisation familiale locale et transfert de données local**. Il ne traite pas les risques P0 de synchronisation distante qui affectent M136/M138. Il ne faut donc pas considérer ses tests famille comme une preuve de résolution de DATA-003 ou d'AUD-01/AUD-02.
 
 La comparaison V5/V6 reste indispensable : V6 pourrait compléter ou remplacer certains mécanismes, mais son contenu n'a pas encore été extrait de l'archive binaire. Aucun choix de base n'est justifié à ce stade.
+
+
+## Complément : revue de surface d'authentification adulte et transfert
+
+### Authentification adulte
+
+Le module `prototype-local/v5/adult-auth.js` (blob `f1ae5c614be5cbbe577e06af3c4361defb6837a7`) utilise le service de dérivation PBKDF2 de V4, avec 100 000 itérations par défaut et valeur configurable. Il prévoit un verrouillage après cinq échecs par défaut, des sessions d'une heure par défaut et la révocation des sessions au changement de mot de passe.
+
+Constats statiques supplémentaires :
+
+- La route de création de compte adulte est exposée sans session adulte préalable dans le Worker local. Le code consulté ne montre pas de vérification d'adresse e-mail ni de mécanisme d'invitation avant création. Ce choix peut être acceptable dans un prototype local ; pour un service public, il faut définir inscription, vérification, prévention des abus et récupération de compte.
+- Une adresse e-mail est facultative dans le schéma et dans la validation ; aucun flux de récupération de mot de passe adulte par e-mail n'a été identifié dans les fichiers consultés.
+- Le cookie parent est `HttpOnly; SameSite=Strict; Path=/; Max-Age=...`, sans `Secure`. Le Worker refuse les hôtes non-loopback et exige `FLAMQUIZ_LOCAL_ONLY=true`. La configuration cookie ne doit donc pas être copiée en production HTTPS sans adaptation.
+- La protection des tentatives est stockée dans D1 local. Le comportement d'une limitation distribuée derrière plusieurs instances ou régions n'est pas démontré.
+- Aucun mécanisme de MFA, de vérification e-mail, d'invitation multi-adulte ou de récupération de compte adulte n'a été trouvé dans le périmètre inspecté. L'absence dans ces fichiers ne prouve pas l'absence dans tout le dépôt ou une éventuelle évolution non archivée.
+
+### Transfert/restauration
+
+`prototype-local/v5/transfer.js` vérifie l'appartenance de la famille et la cohérence de format/version des enveloppes, contrôle que les profils appartiennent à la famille cible et délègue la restauration au service V4. Le parcours de restauration est donc une reconstruction de données dans le stockage local, pas une restauration d'une sauvegarde chiffrée hors site.
+
+Le code consulté ne montre pas de signature cryptographique de l'archive, de chiffrement du paquet exporté, de validation d'une empreinte externe, ni de procédure de restauration interrompue avec rollback global. Ces points restent des exigences à concevoir et tester avant toute utilisation réelle.
+
+### Conséquence pour une architecture cible
+
+Même si le modèle V5 est réutilisable comme référence, une version publique doit au minimum prévoir :
+
+1. cookies sécurisés adaptés au HTTPS, rotation/révocation et protection des sessions ;
+2. inscription adulte contrôlée, vérification de contact et récupération de compte ;
+3. contrôle des abus et quotas au niveau partagé du service, pas seulement dans une base locale ;
+4. politique multi-adultes et invitations avec droits explicites ;
+5. export chiffré, intégrité vérifiable, stockage indépendant et restauration/rollback testés ;
+6. revue de sécurité indépendante et tests réels du backend avant pilote avec des familles.
+
+Ces points sont des exigences manquantes ou non démontrées dans le prototype inspecté, pas des vulnérabilités d'un service public déjà déployé : V5 est explicitement limité au loopback local.
