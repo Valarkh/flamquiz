@@ -100,3 +100,9 @@ M140 a bien été exécutée en lecture seule et reste PARTIALLY_RESOLVED : inve
 M143 a vérifié neuf documents M111/M113/tools/README.md en lecture seule. Son rapport indique qu'ils sont présents, suivis, propres et concordants entre octets locaux, index et HEAD, mais les tableaux individuels tailles/SHA-256 transmis sont aplatis et ne permettent pas de reprendre les valeurs fichier par fichier. **Aucun transfert n'est autorisé par le présent addendum.** Une décision d'autorisation séparée sera demandée au propriétaire après présentation du périmètre et des limites.
 
 Aucune modification de main, PR, code applicatif, hébergement ou déploiement n'est autorisée par cette clarification. INFRA-010 reste ouvert ; aucune conclusion nouvelle sur les zombies n'est tirée.
+
+## M144 — transfert M111/M113 autorisé
+
+Le propriétaire a explicitement autorisé le 27/12/2026 le transfert intact des neuf documents inspectés par M143 vers `preserved/M111-M113/`, sur la branche documentaire uniquement. La fiche d'exécution est `missions/M144-TRANSFERT-M111-M113.md`. **Statut : autorisé, pas encore exécuté.** Aucun fichier n'est déclaré transféré à ce stade.
+
+L'exécution doit être faite depuis le workspace local Mistral, car la branche/HEAD source M143 (`vibe/m115-mises-a-jour-transparentes-b6438e` / `c220474b60c64762441b8e0c368f0062a5e4be74`) n'a pas été retrouvée comme référence distante accessible par l'intégration GitHub. Mistral doit revalider ces références et l'état source avant copie. SHA-256 directs, comparaison binaire, revue de sensibilité, manifeste et relecture post-push sont obligatoires. Aucun accès hors des neuf fichiers, aucun changement de main/PR/merge/deploy.
