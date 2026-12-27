@@ -47,3 +47,6 @@ Ne jamais présenter une fiche reconstituée à partir d'un rapport secondaire c
 
 
 - **M140 — Collecte documentaire Mistral** : PARTIALLY_RESOLVED ; inventaire read-only terminé, transfert suspendu en raison d'une divergence inexpliquée du status Git source. [Rapport M140](../reports/M140-COLLECTE-MISTRAL-20261227.md).
+
+
+- **M141 — Réconciliation de la divergence du status Git source** : proposée, inspection read-only ; aucun transfert. [Fiche M141](M141-RECONCILIATION-STATUS-GIT.md).
