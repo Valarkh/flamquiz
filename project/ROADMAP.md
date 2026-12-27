@@ -288,3 +288,14 @@ Référence : [CONCEPTION-FONCTIONNEMENT-FAMILIAL.md](CONCEPTION-FONCTIONNEMENT-
 - [ ] Intégrer le parcours dans l'application après stabilisation des contrats et validation des dépendances, sans modifier le périmètre M153.
 
 La conception, le contrat et la spécification sont documentés. Le prototype UX a fonctionné dans la maquette interactive ; aucun écran applicatif, PIN sécurisé, contrôle serveur ou test réel multi-appareils n'est encore implémenté ou validé.
+
+
+## Arbitrages techniques sélection du profil enfant et PIN — 27/12/2026
+
+- [x] Valider les cinq arbitrages fonctionnels/techniques : vérification hybride hors ligne, politique PIN 4–6 chiffres et limitation progressive, synchronisation versionnée avec priorité serveur, suppression parentale confirmée/réauthentifiée si nécessaire, pause et reprise durable du quiz lors d'un changement de profil.
+- [x] Mettre à jour la spécification technique et consigner DEC-032.
+- [ ] Décliner les arbitrages en contrats détaillés (vérificateur hors ligne, versionnement/révocation PIN, limitation persistante des essais, preuve Identity pour suppression, modèle de sauvegarde/reprise de session quiz).
+- [ ] Ajouter les tests déterministes couvrant les cas nominaux, hors ligne, concurrence, redémarrage, ancien PIN temporaire, suppression parentale et absence de réattribution/doublon.
+- [ ] Développer dans une mission dédiée et valider successivement en tests isolés, navigateur, backend de test et appareils réels.
+
+**État exact :** les cinq arbitrages sont validés et documentés (niveau spécification L0). Aucun code de l'application active ou du backend n'a été modifié ; aucune fonctionnalité PIN ou reprise de quiz n'est encore déclarée développée ou testée. La suite doit rester distincte du périmètre M153 sauf décision explicite de coordination.
