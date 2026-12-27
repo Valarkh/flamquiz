@@ -42,3 +42,12 @@ Un travail n'est pas transmis tant que :
 - l'état du projet, la roadmap et le registre ne sont pas actualisés si nécessaire.
 
 Ne jamais présenter une mémoire personnelle, un historique de conversation ou un fichier local comme une mémoire partagée.
+
+
+## Continuité de l'environnement — DEC-029
+
+- Ne pas renouveler l'environnement Vibe à chaque mission bloquée ou incident. Le conserver tant qu'il reste suffisamment stable et que les travaux peuvent être préservés.
+- Une hausse des zombies ne signifie pas à elle seule que l'environnement est inutilisable. Adapter d'abord les opérations et la charge selon DEC-027.
+- Dans le clone partiel concerné par des erreurs promisor, ne pas répéter aveuglément les fetch/checkout locaux. Aucun nettoyage de packs ni intervention arbitraire sur les processus.
+- Qualifier une voie GitHub API avec branche dédiée, contenus/SHA vérifiés, commits cohérents et mise à jour de référence protégée contre la concurrence. La qualifier avant de la déclarer procédure permanente.
+- Le renouvellement reste un dernier recours, après préservation vérifiée des travaux locaux.
