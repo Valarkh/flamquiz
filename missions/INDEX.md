@@ -52,4 +52,4 @@ Ne jamais présenter une fiche reconstituée à partir d'un rapport secondaire c
 - **M141 — Réconciliation du status Git source** : PARTIALLY_RESOLVED ; captures M141 stables, dérivation reproduisant M140, cause de l'écart M139 indéterminée ; transfert toujours bloqué. [Fiche M141](M141-RECONCILIATION-STATUS-GIT.md) · [Rapport M141](../reports/M141-RECONCILIATION-STATUS-20261227.md).
 
 
-- **M142 — Récupération des preuves brutes M139/M140** : proposée, recherche ciblée read-only dans les historiques de session et journaux d'outils ; aucun accès au workspace source, aucun transfert. [Fiche M142](M142-RECUPERATION-PREUVES-M139-M140.md).
+- **M142 — Récupération des preuves brutes M139/M140** : BLOCKED pour l'objectif de récupération ; inspection ciblée terminée, aucune sortie brute originale retrouvée. Le blocage du transfert demeure. [Fiche M142](M142-RECUPERATION-PREUVES-M139-M140.md) · [Rapport M142](../reports/M142-RECUPERATION-PREUVES-M139-M140-20261227.md).
