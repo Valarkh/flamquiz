@@ -4,7 +4,7 @@
 - Demandeur : propriétaire Flam’Quiz.
 - Autorisation explicite : accord du propriétaire du 27/12/2026 (« Ok ») pour commencer par les rapports M111/M113 et `tools/README.md`.
 - Responsable : Mistral Vibe (exécution à lancer manuellement par le propriétaire) ; coordination documentaire ChatGPT.
-- Statut : proposée — ne pas déclarer en cours avant confirmation du démarrage.
+- Statut : **terminée — RESOLVED pour l’inspection documentaire** (rapport final reçu le 27/12/2026).
 - Date : 27/12/2026.
 
 ## Références de travail
@@ -84,3 +84,25 @@ Signaler séparément tout fichier absent, illisible, divergent ou dont la prove
 - [ ] Index et inventaire actualisés avec les empreintes vérifiées.
 - [ ] Aucun transfert effectué sans autorisation distincte.
 - [ ] Le prochain intervenant peut reprendre depuis GitHub sans accéder au workspace local précédent.
+
+
+## Résultat final — 27/12/2026
+
+- Statut : **RESOLVED pour l’inspection documentaire demandée**.
+- Rapport détaillé archivé : [M143 — rapport de vérification](../reports/M143-VERIFICATION-CANDIDATS-M111-M113-20261227.md).
+- Workspace source revalidé avant/après : dépôt `Valarkh/flamquiz`, branche `vibe/m115-mises-a-jour-transparentes-b6438e`, HEAD `c220474b60c64762441b8e0c368f0062a5e4be74`.
+- Neuf fichiers présents, réguliers, lisibles, suivis et propres ; blob recalculé localement identique à l’index et à HEAD ; status ciblé final vide.
+- Les tailles/SHA-256 individuels et commits par chemin ne sont pas reproduits dans le rapport central car les tableaux du rapport reçu en conversation sont aplatis/désalignés. Le rapport Mistral affirme que les mesures étaient stables et concordantes ; récupérer une sortie brute structurée avant de consigner les valeurs individuelles.
+- Revue de sensibilité effectuée ; aucun credential ou donnée réelle d’enfant identifié selon le rapport, avec réserve explicite sur les détails opérationnels et sur les limites d’une revue statique.
+- Aucun test historique rejoué. Les nombres 13/13, 11/11, 7/7, 8/8, 39/39 et 60/60 restent des résultats déclarés dans les rapports, pas des validations indépendantes M143.
+- Ressources : PID 40/2357, 15 zombies avant/après, tous PPID 1 ; aucun nouveau zombie, aucun signal/kill/nettoyage.
+- Aucune écriture source, copie/transfert, commit/push, changement de branche, PR, build, test ou déploiement.
+- **Le blocage du transfert M139/M140 demeure entier.** M143 ne le lève pas ; M141/M142 ne l’ont pas résolu.
+- Harness M111/M113 et suppléments M117 : hors périmètre, non inspectés.
+
+## Transmission
+
+- [x] Rapport M143 archivé dans GitHub sur la branche documentaire.
+- [x] Index, état opérationnel et inventaire mis à jour.
+- [x] Aucun transfert des neuf candidats effectué.
+- [ ] Récupérer ultérieurement les tableaux bruts tailles/SHA-256 et provenance individuelle avant publication de ces valeurs.
