@@ -254,3 +254,13 @@ Rapport détaillé : [M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
 - M146 est le dernier diagnostic read-only connu ; il ne suffit pas à lui seul à certifier l'état actuel d'un nouvel environnement. Effectuer les contrôles d'identité, ressources, branche/HEAD et état local au démarrage effectif.
 - Aucune mission n'est déclarée active par cette mise à jour documentaire. La prochaine mission devra avoir une fiche, un périmètre, des critères d'arrêt et une confirmation de démarrage. Une seule mission Mistral à la fois.
 - Référence : DEC-027 dans `project/DECISIONS.md` et version 1.2 de `project/PROTOCOLE-REPRISE-VIBE.md`.
+
+
+## M147 — reprise contrôlée dans un environnement Vibe indépendant (27/12/2026)
+
+- **Statut : autorisée — diagnostic initial read-only uniquement ; pas encore démarrée dans Vibe.**
+- Le propriétaire a donné son accord pour reprendre selon DEC-027.
+- La fiche M147 définit les contrôles d'identité environnementale, de ressources, de workspace et de préservation locale.
+- M146 n'a pas démontré un nouvel environnement : hostname, boot_id et namespace PID étaient identiques au diagnostic précédent. Ne pas confondre ouverture d'une nouvelle conversation et création d'un environnement indépendant.
+- Aucun travail local Mistral n'a été exécuté par ChatGPT ; aucun prompt n'a été envoyé à Mistral. Le propriétaire doit ouvrir un environnement Vibe réellement nouveau et y transmettre la mission.
+- Attendre le rapport final M147 avant toute mission suivante.
