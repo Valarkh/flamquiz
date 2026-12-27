@@ -507,3 +507,17 @@ Source de cette réconciliation : rapport final M139 fourni par le propriétaire
 - INFRA-010 : 15 zombies identiques avant/après M140, tous PPID 1 (14 Git et un sh). Aucun nouveau zombie ni intervention. Incident toujours ouvert, cause racine non établie.
 
 Aucune anomalie applicative n'est fermée ou reclassée sur la seule base de M140. Les tests Node historiques rapportés 16/16 pour M117 ne sont pas rejoués et ne constituent pas une validation navigateur/appareil réel.
+
+
+### 8.14 Résultat M141 — divergence du status Git source toujours non résolue — 27 décembre 2026
+
+**Statut : blocage de transfert maintenu ; cause racine indéterminée.** Voir le [rapport M141](M141-RECONCILIATION-STATUS-20261227.md).
+
+- Deux captures M141 identiques, commande `git status --porcelain=v1 --branch --untracked-files=all` avec options de configuration précisées dans le rapport ; dérivation sans en-tête identique au relevé final M140 : 24 626 octets, 393 lignes, SHA-256 `a8a86a21446a80ebe478f1c27e3aff07c678d754b0e8abdf3d30c4d425446317`.
+- En-tête actuel : 47 octets et une ligne. Écart résiduel à M139 : 116 octets et une ligne (comparaison avec la sortie actuelle avec en-tête).
+- 389 chemins non suivis et quatre changements suivis non indexés, identiques entre les deux répétitions. Les listes brutes historiques M139/M140 ne sont pas disponibles pour vérifier l'identité des chemins dans le temps.
+- Branche source et HEAD rapportés identiques avant/après M141 ; aucun fichier ou état Git modifié, aucun transfert, test/build, signal ou nettoyage.
+- Cause possible : différence de méthode de capture ou évolution historique ; aucune n'est prouvée. Les commandes exactes et sorties brutes historiques sont nécessaires pour lever le blocage.
+- INFRA-010 inchangé : 15 zombies identiques avant/après, tous PPID 1 ; aucune intervention et aucune clôture.
+
+Aucune anomalie applicative n'est fermée ni reclassée sur la base de cette mission. Ne pas autoriser de transfert depuis le workspace source tant que la divergence n'est pas expliquée par des éléments primaires comparables.
