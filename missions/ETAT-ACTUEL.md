@@ -88,3 +88,15 @@ Ce registre évite les oublis, mais ne garantit pas un verrouillage atomique : d
 - Harness M111/M113 et suppléments M117 non inspectés.
 - **Le transfert depuis le workspace source reste BLOQUÉ** par la divergence M139/M140, non résolue par M141/M142. M143 ne lève pas ce blocage et ne vaut pas autorisation de transfert.
 - Aucune autre mission Mistral active n’est confirmée après réception du rapport final. Ne pas en attribuer une nouvelle sans nouvelle décision du propriétaire.
+
+## Addendum de gouvernance — clarification M139/M140 (27 décembre 2026)
+
+Une réponse ultérieure de Mistral, retrouvée par le propriétaire dans l'unique discussion conservant des traces, précise la chronologie : **M139 était terminée et RESOLVED avant le démarrage de M140**. M140 a relu le rapport et le manifeste M139 et contrôlé le worktree ; elle n'a pas réexécuté les 21 transferts. Les 21 archives de M139 restent donc validées dans le périmètre documenté par son rapport et son manifeste. La divergence de status découverte en M140 ne remet pas rétroactivement en cause ce transfert achevé.
+
+M140 a bien été exécutée en lecture seule et reste PARTIALLY_RESOLVED : inventaire, récupération de M112 depuis PR #64 et recensement des candidats, sans création ni transfert de fichiers. M141 a reproduit le status final M140, sans expliquer l'écart historique avec M139 ; M142 n'a pas retrouvé les sorties brutes originales. La cause de l'écart reste inconnue.
+
+**Portée corrigée de l'ancien blocage :** les formulations antérieures « aucun transfert depuis le workspace source tant que la divergence M139/M140 n'est pas expliquée » sont conservées comme décisions conservatoires prises à l'époque, mais ne doivent plus être interprétées comme une invalidation de M139 ni comme un verrou global sur toute collecte. M139 est close pour son transfert archivistique. Pour toute nouvelle copie depuis le workspace source, les contrôles propres aux fichiers concernés (présence, provenance, intégrité, sensibilité et état source) et une autorisation distincte du propriétaire restent nécessaires.
+
+M143 a vérifié neuf documents M111/M113/tools/README.md en lecture seule. Son rapport indique qu'ils sont présents, suivis, propres et concordants entre octets locaux, index et HEAD, mais les tableaux individuels tailles/SHA-256 transmis sont aplatis et ne permettent pas de reprendre les valeurs fichier par fichier. **Aucun transfert n'est autorisé par le présent addendum.** Une décision d'autorisation séparée sera demandée au propriétaire après présentation du périmètre et des limites.
+
+Aucune modification de main, PR, code applicatif, hébergement ou déploiement n'est autorisée par cette clarification. INFRA-010 reste ouvert ; aucune conclusion nouvelle sur les zombies n'est tirée.
