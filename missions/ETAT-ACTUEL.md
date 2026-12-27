@@ -28,3 +28,9 @@ Une seule mission Mistral active à la fois, sauf demande explicite du propriét
 
 ## Limite technique
 Ce registre évite les oublis, mais ne garantit pas un verrouillage atomique : deux intervenants pourraient modifier simultanément le document. Un verrou strict via issue GitHub ou workflow automatisé devra faire l'objet d'une étude distincte. Aucune automatisation ne doit lancer Mistral, modifier l'application, fusionner ou déployer sans autorisation explicite.
+
+## Prochaine collecte — M140
+- Fiche M140 créée : `missions/M140-COLLECTE-MISTRAL-ARCHIVES.md`.
+- Statut : proposée ; aucune mission Mistral active confirmée à la dernière vérification documentaire.
+- Périmètre envisagé : inventaire read-only des pièces manquantes dans l'environnement Mistral ; aucun transfert, écriture ou changement Git autorisé.
+- Ne déclarer M140 en cours qu'après confirmation de démarrage. Une seule mission Mistral active à la fois.
