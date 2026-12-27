@@ -1086,7 +1086,8 @@ function report(context){
   const typeLabel=add('label','Type de signalement');typeLabel.htmlFor='report-type';
   const type=add('select','');type.id='report-type';['Une erreur','Il manque quelque chose','Une idée'].forEach(v=>type.add(new Option(v,v)));
   const textLabel=add('label','Ta remarque');textLabel.htmlFor='report-text';
-  const text=add('textarea','');text.id='report-text';text.rows=4;text.maxLength=400;text.placeholder='Explique avec tes mots';
+  const privacyHint=add('p','N’écris pas ton nom, ton adresse ni d’autres informations personnelles.');privacyHint.id='report-privacy-hint';
+  const text=add('textarea','');text.id='report-text';text.rows=4;text.maxLength=400;text.placeholder='Explique avec tes mots';text.setAttribute('aria-describedby',privacyHint.id);
   const status=add('p','');status.setAttribute('aria-live','polite');
   const send=add('button','Envoyer'),close=add('button','Fermer'),id='signal'+Date.now();
   send.className='go';close.type='button';send.type='button';
