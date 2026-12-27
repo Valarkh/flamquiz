@@ -135,3 +135,12 @@ Pour le niveau d'un chapitre, chaque quiz distinct contribue avec le même poids
 Cette agrégation s'effectue après dédoublonnage des événements/tentatives synchronisés. Une retransmission idempotente ne crée jamais une évaluation supplémentaire. Plusieurs tentatives d'un même quiz sont traitées selon DEC-010 : historique conservé et meilleur résultat de référence pour ce quiz ; elles ne sont pas assimilées à plusieurs quiz distincts dans la moyenne du chapitre. Le meilleur score peut être affiché séparément de la moyenne.
 
 Les quiz incomplets, abandonnés, les changements majeurs de contenu, les barèmes non comparables et l'évolution du score de référence après une nouvelle tentative doivent être définis dans les critères d'acceptation avant implémentation.
+
+
+## Politique produit validée — tentatives incomplètes (DEC-012, 27/12/2026)
+
+Une tentative interrompue ou abandonnée reste consultable dans l'historique, mais ne participe pas à la moyenne du chapitre tant que le quiz n'est pas terminé. Elle doit être distinguée d'un quiz terminé localement dont la synchronisation distante est en attente (DEC-009). Seules les tentatives terminées et valides contribuent au résultat de référence du quiz et à la moyenne à poids égal définie par DEC-010/DEC-011.
+
+Si la reprise est proposée, elle doit continuer la même tentative sans dupliquer les réponses déjà enregistrées ni créer artificiellement une nouvelle évaluation. Les règles précises de reprise, d'abandon, d'expiration et de conservation restent à concevoir. La persistance locale d'une tentative incomplète ne doit jamais être confondue avec une validation distante.
+
+Voir [DEC-012](DECISIONS.md#dec-012--traitement-des-tentatives-de-quiz-incomplètes-27122026).
