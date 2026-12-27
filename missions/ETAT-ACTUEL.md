@@ -52,3 +52,14 @@ Ce registre évite les oublis, mais ne garantit pas un verrouillage atomique : d
 - M141 proposée : réconcilier en lecture seule la divergence des empreintes du status Git source M139/M140.
 - Aucun transfert depuis le workspace source tant que la divergence n'est pas expliquée. Aucun changement de workspace autorisé.
 - Ne déclarer M141 active qu'après confirmation de démarrage par Mistral ; une seule mission Mistral à la fois.
+
+
+## Résultat M141 — 27/12/2026
+
+- M141 PARTIALLY_RESOLVED : deux captures identiques et stables ; la dérivation sans en-tête reproduit exactement le status final M140 (24 626 octets, 393 lignes, SHA-256 `a8a86a21446a80ebe478f1c27e3aff07c678d754b0e8abdf3d30c4d425446317`).
+- L'en-tête actuel explique 47 octets et une ligne ; 116 octets et une ligne restent inexpliqués par rapport à M139.
+- Les commandes et sorties brutes historiques M139/M140 ne sont pas disponibles ; cause racine indéterminée. L'API publique n'a pas permis de revérifier le HEAD documentaire (HTTP 403) lors de M141.
+- Branche source et HEAD rapportés identiques avant/après ; 389 chemins non suivis et quatre modifications suivies identiques entre les deux répétitions M141.
+- Aucun fichier créé/modifié, aucune écriture Git, aucun transfert, aucun test/build, aucun signal ou nettoyage. 15 zombies identiques, tous PPID 1 ; INFRA-010 reste ouvert.
+- **Décision : transfert toujours bloqué.** Prochaine étape non destructive : retrouver les commandes exactes et sorties brutes M139/M140 dans les journaux de session ou auprès de leurs auteurs. Ne pas relancer une mission Mistral ni toucher au workspace source sans nouvel arbitrage.
+- Rapport : `reports/M141-RECONCILIATION-STATUS-20261227.md`.
