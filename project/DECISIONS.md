@@ -277,3 +277,16 @@ Les modalités de suppression complète, délais d'exécution, sauvegardes de s�
 - **Gouvernance :** aucune fusion, publication, déploiement, suppression de données, modification d'hébergement ou dépense sans autorisation explicite. Une seule mission Mistral active à la fois.
 - **Portée :** cette décision ne prétend pas résoudre INFRA-010 ni identifier la cause racine des zombies. Elle ne certifie pas encore la chaîne API GitHub ; elle ordonne de la qualifier pour débloquer le développement sans renouveler inutilement l'environnement.
 - **Statut :** adoptée.
+
+
+## DEC-030 — Navigation libre entre profils sans PIN et suppression parentale du PIN (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** en l'absence de PIN, les enfants peuvent librement passer d'un profil enfant à un autre au sein de leur famille. Ce parcours doit permettre à un enfant qui prend la relève devant le même écran d'ouvrir facilement son propre profil, sans intervention parentale.
+- **PIN facultatif :** chaque enfant peut choisir de protéger l'ouverture de son profil par un PIN ou de ne pas en utiliser. Le PIN est une protection d'usage, pas une authentification forte.
+- **Contrôle parental :** le parent peut supprimer à tout moment le PIN d'un profil depuis son espace authentifié, y compris si l'enfant a oublié son code. Cette suppression ne modifie ni ne réinitialise les données, résultats ou progressions du profil.
+- **Comportement avec PIN :** lorsqu'un PIN est actif, il est demandé pour ouvrir le profil concerné. Sans PIN, le profil s'ouvre directement depuis le sélecteur familial.
+- **Sécurité technique :** cette liberté d'accès entre profils de la même famille ne permet jamais d'accéder aux fonctions parentales ni aux données d'une autre famille. Les opérations restent explicitement rattachées au profil actif et les contrôles d'appartenance/autorisation sont imposés côté serveur. Le PIN ne remplace jamais ces contrôles.
+- **Portée :** DEC-030 clarifie et remplace les passages contradictoires de DEC-021/DEC-022 sur le contrôle du changement de profil et l'accès aux données d'un autre enfant. Les autres exigences de sécurité et d'isolation entre familles restent applicables.
+- **À préciser avant développement :** longueur du PIN, activation/modification par l'enfant, limitation des essais et récupération.
+- **Statut :** adoptée ; conception et implémentation à réaliser, aucune validation technique revendiquée.
