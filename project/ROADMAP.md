@@ -167,3 +167,16 @@ Référence : [analyse statique V5](../reports/ANALYSE-STATIQUE-V5-20261227.md).
 - [ ] Faire réaliser une revue de sécurité indépendante avant pilote familial.
 
 Détails : [analyse statique V5](../reports/ANALYSE-STATIQUE-V5-20261227.md). Le prototype local ne constitue pas un service public.
+
+
+## Reprise V6 — priorité technique
+
+- [x] Reconstituer le périmètre historique V6 à partir des informations de développement et des rapports disponibles.
+- [ ] Récupérer la branche locale `vibe/restore-v6-ab27fb` et le checkpoint complet ; préserver le working tree source.
+- [ ] Extraire et vérifier les fichiers V6 dans un worktree isolé, sans toucher à l'archive originale.
+- [ ] Auditer schéma/migrations D1, appareils, révisions, opérations, conflits, ACK, idempotence et outbox IndexedDB.
+- [ ] Rejouer les tests uniquement avec D1 locale jetable et fixtures fictives.
+- [ ] Comparer les garanties V6 aux anomalies DATA-001/002/003/004 et aux risques AUD-01/AUD-02.
+- [ ] Préparer l'intégration à l'interface réelle, l'identité familiale V5 et les adaptateurs de sortie Claude.
+
+Référence : [dossier de reprise V6](../reports/DOSSIER-REPRISE-V6-20261227.md). Les tests V6 rapportés historiquement ne sont pas encore considérés comme rejoués ou validés.
