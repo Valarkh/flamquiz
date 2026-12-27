@@ -1,7 +1,7 @@
 # Spécification technique — sélection du profil enfant et PIN
 
 > **Statut :** spécification technique de travail, dérivée de DEC-031 et du contrat fonctionnel.  
-> **État :** documenté uniquement ; non implémenté et non validé par des tests d'intégration.  
+> **État :** spécification technique mise à jour après validation des cinq arbitrages le 27/12/2026 ; non implémenté et non validé par des tests d'intégration.  
 > **Périmètre :** parcours de sélection du profil, ouverture avec PIN facultatif, changement de profil, gestion parentale du PIN et attribution des opérations.  
 > **Hors périmètre :** authentification parentale (M149/M151), moteur de fin de quiz M153, choix du fournisseur backend, intégration au HTML actif, migration et déploiement.
 
@@ -86,17 +86,11 @@ Les signatures sont indicatives et indépendantes du fournisseur.
 - `verifyPin(profileId, pin)` : retourne un résultat générique succès/échec ; ne retourne jamais le vérificateur ni des détails permettant de deviner le secret.
 - `removePinAsParent(profileId, parentSession, explicitConfirmation)` : action parentale authentifiée, contrôlée et auditée côté serveur.
 
-Ces contrats ne prescrivent pas encore si la vérification quotidienne est locale, distante ou hybride. Le choix doit garantir une UX acceptable hors ligne sans affaiblir les contrôles d'accès aux données serveur. En aucun cas un succès de vérification locale ne doit autoriser une requête inter-familles.
+**Décision validée — vérification hybride :** le serveur est la référence du PIN et de sa version. Les appareils familiaux autorisés conservent un matériel de vérification local protégé permettant l'ouverture hors ligne avec le dernier état synchronisé. Une vérification locale n'accorde aucun droit serveur et ne permet jamais une requête inter-familles. Les détails cryptographiques du vérificateur hors ligne (dérivation, protection contre l'extraction et limitation persistante des essais) restent à spécifier avec le backend ; aucun PIN brut ni vérificateur serveur ne doit être exposé au client.
 
 ## 5. Règles PIN et protection contre les essais
 
-À décider avant implémentation :
-- longueur et alphabet du PIN, adaptés à l'âge et à la saisie tactile ;
-- règles de confirmation à la création ;
-- délai progressif après échecs et comportement après redémarrage ;
-- éventuelle durée de déverrouillage avant nouvelle demande ;
-- comportement hors ligne et synchronisation du changement de PIN entre appareils ;
-- procédure si le PIN est oublié : suppression par le parent, sans effacement du profil.
+**Politique validée :** PIN numérique de 4 à 6 chiffres, choisi par l'enfant et confirmé à la création. Après cinq erreurs consécutives, blocage temporaire de 30 secondes ; les échecs répétés augmentent progressivement le délai. Aucun renouvellement périodique obligatoire. La limitation doit résister au rechargement et au redémarrage ; son mécanisme de persistance et sa coordination multi-appareils sont à définir techniquement. En cas d'oubli, le parent peut supprimer le PIN sans effacer le profil ni ses données.
 
 Exigences minimales :
 - aucune indication dans l'interface sur la partie correcte d'un PIN ;
@@ -115,11 +109,13 @@ Toutes les écritures ultérieures de cette activité utilisent cette valeur cap
 
 Lors d'un changement de profil :
 1. empêcher le démarrage de nouvelles opérations dans l'ancien contexte ;
-2. terminer ou mettre en pause l'activité selon ses règles métier ;
+2. mettre automatiquement en pause toute activité/quiz en cours et sauvegarder son état de reprise (questions, réponses déjà données, progression et identifiants de session) ;
 3. conserver les opérations locales en attente avec leur `childProfileId` d'origine ;
 4. invalider le contexte d'interface précédent ;
 5. demander le PIN si le profil cible en possède un ;
 6. ouvrir le nouveau contexte seulement après validation requise.
+
+La session mise en pause doit rester récupérable après fermeture ou redémarrage de l'application. Lorsque l'enfant revient sur son profil, l'application lui propose/restitue automatiquement la session interrompue. Cette reprise ne doit ni recommencer le quiz, ni perdre les réponses, ni créer une seconde tentative.
 
 Un résultat qui revient après un changement de profil doit être enregistré pour le profil d'origine, ou rejeté si son opération n'est plus valide ; il ne doit jamais être redirigé vers le nouveau profil. Les opérations hors ligne gardent leur rattachement lors de la synchronisation.
 
@@ -174,12 +170,22 @@ Les fonctions suivantes restent parentales : gestion des comptes et de la famill
 
 Aucun niveau au-delà de la documentation n'est revendiqué à ce stade.
 
-## 10. Points d'architecture à arbitrer avant développement
+## 10. Arbitrages d'architecture validés
 
-1. Vérification du PIN locale, distante ou hybride, et conséquence sur l'usage hors ligne.
-2. Politique exacte : longueur, caractères, confirmation, limitation des essais et délai de déverrouillage.
-3. Synchronisation du PIN entre appareils familiaux et comportement d'un appareil momentanément hors ligne.
-4. UX de l'espace parent : réauthentification éventuelle ou confirmation renforcée pour supprimer le PIN, en cohérence avec les capacités Identity réelles.
-5. Comportement d'une activité en cours lors d'un changement de profil : pause/reprise ou obligation de terminer, sans perdre les réponses.
+Les cinq arbitrages fonctionnels suivants ont été validés par le propriétaire du projet le 27/12/2026 :
 
-Ces arbitrages doivent être résolus avec les contrats Identity/Repository/SyncEngine et les capacités du backend retenu. Ils ne doivent pas être inventés dans le prototype d'interface.
+1. **Vérification hybride :** le serveur est la référence ; les appareils familiaux autorisés vérifient hors ligne le dernier PIN synchronisé au moyen d'un mécanisme local protégé.
+2. **Politique du PIN :** 4 à 6 chiffres, confirmation à la création, cinq erreurs consécutives déclenchent 30 secondes de blocage, puis délais progressifs en cas d'échecs répétés ; aucun renouvellement périodique obligatoire.
+3. **Synchronisation :** création/modification enregistrée sur le serveur et propagée automatiquement aux autres appareils familiaux à leur prochaine synchronisation. Un appareil hors ligne conserve le dernier état connu. La suppression parentale serveur prévaut dès reconnexion ; un état ancien hors ligne ne peut jamais écraser une version serveur plus récente. Un ancien PIN peut donc rester temporairement accepté sur un appareil isolé.
+4. **Suppression parentale :** réservée à l'espace parent connecté, avec confirmation explicite et réauthentification si la fraîcheur de session ou le niveau de risque l'exige. La suppression doit être confirmée par le serveur et ne modifie aucune donnée pédagogique. Hors ligne, elle n'est pas considérée comme effective.
+5. **Changement de profil :** tout quiz en cours est automatiquement mis en pause et son état durablement conservé ; il reste attribué au profil d'origine et reprend lorsque cet enfant revient, y compris après fermeture ou redémarrage.
+
+### Conséquences techniques à respecter
+
+- La synchronisation du PIN doit être versionnée et monotone : aucun appareil ne peut rétablir un état antérieur au serveur.
+- Le matériel local de vérification ne doit pas contenir le PIN brut ni le vérificateur serveur ; sa protection, sa rotation et la limitation locale des essais doivent être conçues avant implémentation.
+- Les délais d'essai doivent être persistants et résistants au rechargement ; la coordination entre appareils doit être définie sans rendre l'usage hors ligne impossible.
+- La suppression parentale est une mutation serveur autorisée par la session parentale et, si nécessaire, une preuve de réauthentification liée à l'action, selon le contrat Identity M151. Une simple confirmation UI ne constitue pas une preuve d'identité.
+- L'état de quiz mis en pause doit être durable, idempotent et restaurable ; le changement de profil ne doit jamais réattribuer ni dupliquer une tentative. Les garanties de transaction et de synchronisation restent coordonnées avec M153, sans élargir son périmètre.
+
+Ces décisions ferment les cinq arbitrages fonctionnels, mais ne constituent ni une implémentation ni une validation de sécurité/backend. Les détails cryptographiques, la persistance des délais, les versions de synchronisation et le format de reprise restent à traduire en contrats et tests.
