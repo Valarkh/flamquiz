@@ -117,3 +117,14 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Condition de livraison :** si les conflits ne peuvent pas être résolus de façon sûre et explicable, désactiver la restauration automatique et conserver les données en quarantaine jusqu'à arbitrage ; ne jamais sacrifier l'état existant pour forcer une récupération.
 - **À concevoir et tester :** format d'export versionné, chiffrement et gestion des clés, authentification/réautorisation, empreintes, import idempotent, aperçu/rollback, conflits multi-appareils, perte de l'ancien appareil et tests de restauration sur environnement isolé.
 - **Statut :** adoptée sous condition de faisabilité sûre ; aucun mécanisme n'est encore implémenté ni validé.
+
+
+## DEC-016 — Résolution simple d'un conflit de récupération (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** lorsqu'un conflit ne peut pas être résolu automatiquement de façon sûre, l'interface ne doit pas présenter au parent une série de choix techniques ni lui demander de fusionner manuellement des champs. Elle lui propose simplement de choisir quelle version il souhaite récupérer.
+- **Présentation :** identifier clairement les versions par leur appareil/source et, lorsque disponible, leur date ou période de données. Expliquer brièvement les conséquences du choix en termes compréhensibles.
+- **Préservation :** le choix du parent ne doit pas détruire immédiatement la version non retenue. La conserver en sauvegarde/quarantaine récupérable jusqu'à confirmation de la restauration et expiration d'une période de sécurité à définir.
+- **Portée :** cette règle concerne les conflits de récupération/restauration non résolus automatiquement. Les données indépendantes restent fusionnables automatiquement lorsqu'il est démontré que cela ne crée ni doublon ni contradiction. Ne pas fusionner des champs contradictoires en demandant au parent de les arbitrer un par un.
+- **Sécurité :** avant application, vérifier l'identité de la famille/profil, l'intégrité de la version choisie et la possibilité de retour arrière. Si ces garanties ne sont pas réunies, suspendre la restauration et préserver les deux versions.
+- **Statut :** adoptée comme règle UX et de résolution ; détails techniques et période de conservation à définir.
