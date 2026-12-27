@@ -1795,20 +1795,24 @@ function flammeVivante(svg,quiz){
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   function bouchevers(nom,ms=380){cancelAnimationFrame(raf);const A=bouche.a.map(p=>p.slice()),t0=bouche.teeth,l0=bouche.tongue,B=FL_BOUCHE[nom];
     if(RM.matches||ms===0){bouche={a:B.a.map(p=>p.slice()),teeth:B.teeth,tongue:B.tongue};dessiner();return}
-    const s=performance.now();(function pas(now){if(!vivant())return;const k=Math.min(1,(now-s)/ms),e=ease(k);bouche.a=A.map((p,i)=>[p[0]+(B.a[i][0]-p[0])*e,p[1]+(B.a[i][1]-p[1])*e]);bouche.teeth=t0+(B.teeth-t0)*e;bouche.tongue=l0+(B.tongue-l0)*e;dessiner();if(k<1)raf=requestAnimationFrame(pas)})(s)}
+    const s=performance.now();(function pas(now){if(!vivant())return;if(RM.matches){bouche={a:B.a.map(p=>p.slice()),teeth:B.teeth,tongue:B.tongue};dessiner();raf=0;return}const k=Math.min(1,(now-s)/ms),e=ease(k);bouche.a=A.map((p,i)=>[p[0]+(B.a[i][0]-p[0])*e,p[1]+(B.a[i][1]-p[1])*e]);bouche.teeth=t0+(B.teeth-t0)*e;bouche.tongue=l0+(B.tongue-l0)*e;dessiner();if(k<1)raf=requestAnimationFrame(pas)})(s)}
   const gaze=(x,y)=>{svg.style.setProperty('--gx',x*14+'px');svg.style.setProperty('--gy',y*12+'px')};
   function set(e){etat=e;svg.dataset.etat=e;bouchevers(FL_VERS[e]);if(e==='inquiet')gaze(0,-1);else if(e==='triste')gaze(0,.9);else if(e!=='ouvert')gaze(0,0)}
-  function blink(){if(etat==='joie'||!vivant())return;eyes.forEach(e=>e.animate([{transform:'scaleY(1)'},{transform:'scaleY(.1)',offset:.45},{transform:'scaleY(1)'}],{duration:170,easing:'ease-in-out'}))}
+  function blink(){if(RM.matches||etat==='joie'||!vivant())return;eyes.forEach(e=>e.animate([{transform:'scaleY(1)'},{transform:'scaleY(.1)',offset:.45},{transform:'scaleY(1)'}],{duration:170,easing:'ease-in-out'}))}
   function reagir(e,ms=1800){clearTimeout(retour);set(e);retour=setTimeout(()=>{if(vivant())set('ouvert')},ms)}
-  function salue(){if(!vivant())return;occupe=performance.now()+3900;const segs=[...svg.querySelectorAll('[id^=L-seg]')].sort((a,b)=>+a.id.slice(5)-+b.id.slice(5)),N=segs.length,T=RM.matches?1200:3800,t0=performance.now();
+  function salue(){if(RM.matches||!vivant())return;occupe=performance.now()+3900;const segs=[...svg.querySelectorAll('[id^=L-seg]')].sort((a,b)=>+a.id.slice(5)-+b.id.slice(5)),N=segs.length,T=RM.matches?1200:3800,t0=performance.now();
     clearTimeout(retour);set('joie');
     const env=k=>k<.14?k/.14:k>.84?(1-k)/.16:1,sm=x=>x*x*(3-2*x);
     const cum=(s,e,ms)=>e*(-41*Math.pow(s,1.3)+(RM.matches?0:14*Math.pow(s,1.5)*Math.sin(2*Math.PI*ms/950-2.6*s)));
-    (function pas(now){if(!vivant())return;const k=Math.min(1,(now-t0)/T),e=sm(Math.max(0,Math.min(1,env(k)))),ms=now-t0;
+    (function pas(now){if(!vivant())return;if(RM.matches){segs.forEach(g=>g.style.transform='');return}const k=Math.min(1,(now-t0)/T),e=sm(Math.max(0,Math.min(1,env(k)))),ms=now-t0;
       segs.forEach((g,i)=>{g.style.transform='rotate('+(cum((i+1)/N,e,ms)-cum(i/N,e,ms))+'deg)'});
       if(k<1)requestAnimationFrame(pas);else segs.forEach(g=>g.style.transform='')})(t0);
     retour=setTimeout(()=>{if(vivant())set('ouvert')},T+200)}
-  const boucle=(f,min,plage,k)=>{const l=()=>{if(!vivant())return;if(!document.hidden&&etat==='ouvert')f();setTimeout(l,min+Math.random()*plage)};setTimeout(l,min+Math.random()*plage)};
+  let idleTimers=[],idleLoopsActive=false,salueTimer=0;
+  const boucle=(f,min,plage)=>{let timer=null;const l=()=>{if(!vivant()||RM.matches){idleLoopsActive=false;return}if(!document.hidden&&etat==='ouvert')f();timer=setTimeout(l,min+Math.random()*plage)};timer=setTimeout(l,min+Math.random()*plage);idleTimers.push(()=>clearTimeout(timer))};
+  function startIdleLoops(){if(RM.matches||!vivant()||idleLoopsActive)return;idleLoopsActive=true;boucle(blink,quiz?3000:2600,quiz?3500:3600);if(!quiz){boucle(()=>gaze((Math.random()-.5)*1.4,(Math.random()-.5)*.8),1400,2800);if(!flSalue&&!salueTimer)salueTimer=setTimeout(()=>{salueTimer=0;if(!RM.matches&&vivant()){flSalue=true;salue()}},1500)}}
+  function stopIdleLoops(){idleTimers.forEach(clear=>clear());idleTimers=[];idleLoopsActive=false;clearTimeout(salueTimer);salueTimer=0;cancelAnimationFrame(raf);raf=0;eyes.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));svg.querySelectorAll('[id^=L-seg]').forEach(g=>g.style.transform='')};
+  if(typeof RM.addEventListener==='function')RM.addEventListener('change',()=>{if(RM.matches)stopIdleLoops();else startIdleLoops()});else if(typeof RM.addListener==='function')RM.addListener(()=>{if(RM.matches)stopIdleLoops();else startIdleLoops()});
   const cible=()=>svg.querySelector(':scope > svg')||svg;let occupe=0;
   function saut(px){if(!RM.matches)cible().animate([{transform:'translateY(0)'},{transform:'translateY(-'+px+'px)',offset:.4},{transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.2,.7,.3,1)'})}
   function touche(){const t=performance.now();if(t<occupe||!vivant())return;occupe=t+900;const e=['joie','surpris','sourire'][Math.floor(Math.random()*3)];clearTimeout(retour);set(e);saut(quiz?12:14);retour=setTimeout(()=>{if(vivant())set('ouvert')},1500)}
@@ -1819,7 +1823,7 @@ function flammeVivante(svg,quiz){
       const dx=Math.cos(a)*60,dy=Math.sin(a)*60-50;
       s.animate([{transform:'translate(0,0) scale(.6)',opacity:0},{transform:'translate('+(dx*.3)+'px,'+(dy*.3)+'px) scale(1.15)',opacity:1,offset:.25},{transform:'translate('+dx+'px,'+dy+'px) scale(.4)',opacity:0}],{duration:1600+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove()}}
   function agiterFlammes(ms=1000){if(RM.matches)return;const segs=[...svg.querySelectorAll('[id^=L-seg]')];if(!segs.length)return;const t0=performance.now();
-    (function pas(now){if(!vivant())return;const k=Math.min(1,(now-t0)/ms),env=Math.sin(k*Math.PI);
+    (function pas(now){if(!vivant())return;if(RM.matches){segs.forEach(g=>g.style.transform='');return}const k=Math.min(1,(now-t0)/ms),env=Math.sin(k*Math.PI);
       segs.forEach((g,i)=>{g.style.transform='rotate('+(Math.sin(now/95+i*1.7)*12*env).toFixed(2)+'deg)'});
       if(k<1)requestAnimationFrame(pas);else segs.forEach(g=>g.style.transform='')})(t0)}
   function reaction(ok){clearTimeout(retour);
@@ -1827,10 +1831,7 @@ function flammeVivante(svg,quiz){
       retour=setTimeout(()=>{if(vivant())set('ouvert')},1700)}
     else{set('triste');retour=setTimeout(()=>{if(vivant())set('sourire')},1800)}}
   dessiner();svg._fl={set,reagir,salue,blink,gaze,reaction,touche};
-  if(RM.matches){svg.classList.remove('ondule');return}
-  boucle(()=>{blink();if(!quiz&&Math.random()<.18)setTimeout(blink,260)},quiz?3000:2600,quiz?3500:3600);
-  if(!quiz){boucle(()=>gaze((Math.random()-.5)*1.4,(Math.random()-.5)*.8),1400,2800);
-    if(!flSalue){flSalue=true;setTimeout(salue,1500)}}
+  startIdleLoops();
 }
 function serieAnim(sc,serieEl,n){
   const vue=stars.serieVue;
