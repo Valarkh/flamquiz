@@ -45,3 +45,10 @@ Ce registre évite les oublis, mais ne garantit pas un verrouillage atomique : d
 - **Aucun transfert depuis le workspace source tant que la divergence de status Git initial/final n'est pas expliquée.**
 - 15 zombies identiques avant/après, tous PPID 1 ; incident INFRA-010 reste ouvert. Aucun nettoyage ou signal.
 - Prochaine action : réconcilier la méthode de capture du status en lecture seule, sans modifier le workspace ; puis arbitrer M112 et préparer une mission distincte de transfert limitée aux candidats validés.
+
+
+## Prochaine étape — M141
+- M140 terminée avec rapport PARTIALLY_RESOLVED ; aucun transfert effectué.
+- M141 proposée : réconcilier en lecture seule la divergence des empreintes du status Git source M139/M140.
+- Aucun transfert depuis le workspace source tant que la divergence n'est pas expliquée. Aucun changement de workspace autorisé.
+- Ne déclarer M141 active qu'après confirmation de démarrage par Mistral ; une seule mission Mistral à la fois.
