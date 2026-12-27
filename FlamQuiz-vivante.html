@@ -1077,20 +1077,39 @@ function levels(){
 }
 function report(context){
   if(document.querySelector('.tip'))return;
-  const veil=document.createElement('div'),box=document.createElement('div');veil.className='tip';veil.setAttribute('role','dialog');veil.setAttribute('aria-label','Signaler');
+  const previousFocus=document.activeElement;
+  const veil=document.createElement('div'),box=document.createElement('div');
+  veil.className='tip';veil.setAttribute('role','dialog');veil.setAttribute('aria-modal','true');
+  veil.setAttribute('aria-labelledby','report-title');
   const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;box.append(e);return e};
-  add('h2','🚩 Signaler');
-  const type=add('select','');['Une erreur','Il manque quelque chose','Une idée'].forEach(v=>type.add(new Option(v,v)));
-  const text=add('textarea','');text.rows=4;text.maxLength=400;text.placeholder='Explique avec tes mots';text.setAttribute('aria-label','Ta remarque');
-  const status=add('p',''),send=add('button','Envoyer'),close=add('button','Fermer'),id='signal'+Date.now();send.className='go';close.onclick=()=>veil.remove();
+  const heading=add('h2','🚩 Signaler');heading.id='report-title';
+  const typeLabel=add('label','Type de signalement');typeLabel.htmlFor='report-type';
+  const type=add('select','');type.id='report-type';['Une erreur','Il manque quelque chose','Une idée'].forEach(v=>type.add(new Option(v,v)));
+  const textLabel=add('label','Ta remarque');textLabel.htmlFor='report-text';
+  const text=add('textarea','');text.id='report-text';text.rows=4;text.maxLength=400;text.placeholder='Explique avec tes mots';
+  const status=add('p','');status.setAttribute('aria-live','polite');
+  const send=add('button','Envoyer'),close=add('button','Fermer'),id='signal'+Date.now();
+  send.className='go';close.type='button';send.type='button';
+  const restoreFocus=()=>{if(previousFocus&&previousFocus.isConnected&&typeof previousFocus.focus==='function')previousFocus.focus()};
+  const closeDialog=()=>{if(!veil.isConnected)return;veil.remove();restoreFocus()};
+  close.onclick=closeDialog;
+  veil.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();closeDialog();return}
+    if(e.key!=='Tab')return;
+    const focusable=[...box.querySelectorAll('button:not([disabled]),select:not([disabled]),textarea:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])')];
+    if(!focusable.length){e.preventDefault();return}
+    const first=focusable[0],last=focusable[focusable.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  });
   send.onclick=async()=>{
-    if(!text.value.trim()){status.textContent='Écris d’abord ta remarque.';return}
+    if(!text.value.trim()){status.textContent='Écris d’abord ta remarque.';text.focus();return}
     send.disabled=true;
     const ok=await store({id,type:type.value,text:text.value.trim(),context,date:new Date().toISOString()});
     if(ok){status.textContent='Merci, c’est synchronisé !';text.value=''}
     else{status.textContent=storeStatusMessage(id);send.disabled=false}
   };
-  veil.append(box);document.body.append(veil);
+  veil.append(box);document.body.append(veil);type.focus();
 }
 const SEC=[],BANK={'6e':THEMES,'Seconde':SEC};
 function levelInfo(level){return LEVELS.find(([id])=>id===level)||null}
