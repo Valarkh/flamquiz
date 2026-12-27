@@ -1,0 +1,15 @@
+{
+  "name": "flamquiz-m149-identity-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototype isole et fictif du contrat Identity Flam'Quiz - aucun service reel",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

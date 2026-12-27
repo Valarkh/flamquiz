@@ -1,0 +1,91 @@
+{
+  "prototype": "m149-identity",
+  "generated_at": "2026-12-27T20:56:56.944669+00:00",
+  "delivery_branch": "vibe/m149-identity-api-20261227",
+  "expected_parent": "7c66278daa1d6be77b0b0ef79eaebc4660657147",
+  "hash_algorithm": "SHA-256",
+  "self_exclusion": "MANIFEST.json is excluded from files to avoid recursive hashing; its hash is reported separately.",
+  "file_count": 16,
+  "files": [
+    {
+      "path": "CARTOGRAPHY.md",
+      "size": 2974,
+      "sha256": "8a49ae70d820d01154f4461a88f8f8e6df9e145b09ee07a193db56156a6da587"
+    },
+    {
+      "path": "CONTRACT.md",
+      "size": 9041,
+      "sha256": "3a2254178c778904665cb574813e39eb2090fba48c6ffd8a2d8c40c208342684"
+    },
+    {
+      "path": "README.md",
+      "size": 1929,
+      "sha256": "99057ab3dcce204faa3b9548f2405304b46bafea6418bdfcbb112df12b410a9d"
+    },
+    {
+      "path": "REPORT.md",
+      "size": 6205,
+      "sha256": "0546400e9a91885ddc4ff3d42008f1d0a1dc9df9d0ad62ae7a3341a8f4298d65"
+    },
+    {
+      "path": "TEST-REPORT.md",
+      "size": 4883,
+      "sha256": "cb785b37116a4c66fe859da2b61805cc8bd05cc40ca9aff6db010f277bd100b9"
+    },
+    {
+      "path": "package.json",
+      "size": 375,
+      "sha256": "cba366274f020f27cbf78173a833bf81ec5bf5f4f54e16ac8026bc6bdbfe518b"
+    },
+    {
+      "path": "src/contracts.d.ts",
+      "size": 2860,
+      "sha256": "05a67fc8c2722a5ab817a60b411aec7d40461154bf19f9f81897a0b79a1f3d4d"
+    },
+    {
+      "path": "src/contracts.js",
+      "size": 1393,
+      "sha256": "d1f6353b40fd50d1c238c05f6bf4abd1296a57bfd79e92c34abfc4c611a49acf"
+    },
+    {
+      "path": "src/errors.js",
+      "size": 457,
+      "sha256": "86262e83a849dbc8e8c2c9f72064f3b65d170b6d9a18b4a0236c17c1ef9d51d1"
+    },
+    {
+      "path": "src/google-oidc-adapter.js",
+      "size": 7112,
+      "sha256": "936e7099b4919fac4e4aef1ded45c9a12c6d8a13148ab19353044f63a4cf37da"
+    },
+    {
+      "path": "src/identity-service.js",
+      "size": 14904,
+      "sha256": "3a856db2f404e89f642f9ef8a25f8113d954ebe83befa9981787caeaed648e73"
+    },
+    {
+      "path": "src/simulated-adapters.js",
+      "size": 6998,
+      "sha256": "42541381377b36fc259d132259b394d5b6f7a9e1464ac28b5b3d2a9f5e375fda"
+    },
+    {
+      "path": "test/google-oidc-adapter.test.js",
+      "size": 6117,
+      "sha256": "528dd053efe3644061fe6cc54e207a9ab2c6fbe3f1287aabf86f6396637fed26"
+    },
+    {
+      "path": "test/helpers.js",
+      "size": 2588,
+      "sha256": "04f1af9fb1682f426cf5c6e403a9066df10c25583b69dfbbeaf21a3baba9a375"
+    },
+    {
+      "path": "test/identity-service.test.js",
+      "size": 13300,
+      "sha256": "d0d2fc0cdd58900f8d271ea9f56fe5ccc058739dc4a0ea3b97eabaf0bb6f48ab"
+    },
+    {
+      "path": "test/security-static.test.js",
+      "size": 2598,
+      "sha256": "1639b8a4680fd97956f5f8a4508e1a973d1dd31047d360079e9bb9436a8504d0"
+    }
+  ]
+}
