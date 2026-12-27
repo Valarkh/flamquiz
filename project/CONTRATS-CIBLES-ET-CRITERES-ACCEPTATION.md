@@ -26,11 +26,14 @@ Les signatures ci-dessous sont illustratives. Elles décrivent les responsabilit
 - `listProfiles(familyId)` → profils accessibles dans cette famille.
 - `currentProfile()` → profil enfant actif, avec vérification serveur de l'appartenance.
 - `switchProfile(profileId)` → changement explicite de profil et renouvellement du contexte d'autorisation.
+- `signIn(credentials)` sur un nouvel appareil → authentifie le parent puis recharge les données serveur de sa famille et ses profils autorisés, sans import manuel (DEC-026).
 
 Invariants :
 - Un compte adulte ne devient pas un profil enfant par simple changement d'identifiant côté client.
+- Une connexion sur un nouvel appareil ne remplace jamais l'état serveur par un cache local vide ou ancien ; l'état local non synchronisé d'un ancien appareil n'est récupérable que s'il existe encore une copie accessible.
 - Un profil enfant appartient à une seule famille ; aucun rattachement simultané à plusieurs familles n'est autorisé (DEC-025).
 - Le compte parent d'une famille peut ouvrir des sessions autorisées sur plusieurs appareils du foyer ; chaque appareil reste soumis à l'authentification et aux autorisations serveur.
+- La reconnexion du parent sur un nouvel appareil récupère les données serveur tant qu'aucune suppression complète n'a été exécutée (DEC-026).
 - Chaque endpoint vérifie le propriétaire de la famille et le lien profil/famille.
 - Aucun profil global codé en dur comme `p1` ne sert d'autorité d'accès.
 
@@ -104,6 +107,7 @@ Invariants :
 | P0-PHOTO-01 | Fichier dont l'extension annonce une image mais dont le contenu n'est pas une image, puis fichier trop volumineux | Refus côté serveur ; aucune transmission du fichier original en contournement | API de test + navigateur |
 | P0-PHOTO-02 | Annulation ou erreur pendant conversion/transfert | Aucune sauvegarde partielle ni photo résiduelle non prévue ; erreur visible | Tests API et navigateur |
 | P0-RESTORE-01 | Restauration interrompue ou rejouée | Cible cohérente, intégrité vérifiée, opération idempotente ou rollback complet | Environnement isolé |
+| P0-RESTORE-02 | Parent authentifié sur un nouvel appareil, puis connexion après suppression complète achevée | Avant suppression, les données serveur et profils autorisés sont récupérés sans écrasement par l'état local ; après purge achevée, les données supprimées ne sont pas restaurées par reconnexion | Backend de test, deux appareils synthétiques et vérification de purge |
 | P0-REPORT-01 | Enfant soumet un signalement depuis son profil | L'adulte autorisé de la famille peut le consulter ; les autres familles ne le voient pas | Deux familles synthétiques, vrai backend |
 
 Les scénarios P0-SYNC-01 et P0-SYNC-02 reprennent les situations AUD-01/AUD-02 rapportées par Claude. Leur reproduction dans une simulation isolée ne vaut pas validation réelle.
@@ -123,6 +127,7 @@ Une ligne de test ne peut pas être déclarée « validée » à un niveau supé
 
 - Modèle exact de famille : un seul compte parent responsable par famille est déjà décidé (DEC-020) ; invitations, transfert de propriété et récupération du compte restent à concevoir.
 - Appareils : plusieurs appareils du foyer peuvent utiliser le compte parent et accéder aux profils autorisés de la même famille (DEC-025). Enrôlement/révocation, sessions simultanées, déconnexion et récupération d'appareil restent à spécifier.
+- Suppression : la récupération par reconnexion cesse pour les données dont la suppression complète a été achevée. Délais/périmètre de suppression, purge des sauvegardes et rétention légale éventuelle restent à spécifier.
 - Modèle de synchronisation : document versionné, agrégat ou journal d'événements ; stratégie de fusion des progressions.
 - Données hors ligne : quelles données sont disponibles localement, durée de rétention, effacement à la déconnexion et traitement des appareils partagés.
 - Photos : transit direct ou stockage temporaire, région, durée, suppression, sous-traitants et consentement.
