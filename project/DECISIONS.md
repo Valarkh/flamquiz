@@ -34,3 +34,14 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Limites :** aucune garantie que le workspace ou les fichiers locaux persistent dans le nouvel environnement ; ne pas considérer une baisse du compteur comme preuve que les anciens zombies ont été supprimés ; aucun nettoyage arbitraire, kill ou signal PID 1.
 - **Portée :** cette décision ne lève pas le gel DEC-007 et n'autorise pas une reprise technique Mistral/Git tant que ce gel reste en vigueur.
 - **Statut :** adoptée.
+
+## DEC-009 — Fin de quiz avec sauvegarde distante en attente (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** adopter le comportement B. Lorsqu'un enfant termine un quiz alors que le serveur est indisponible, l'application doit enregistrer le résultat durablement en local et permettre à l'enfant de considérer le quiz comme terminé. Elle doit afficher clairement que la sauvegarde distante est **en attente**.
+- **Transparence obligatoire :** l'interface ne doit jamais présenter une opération locale comme confirmée par le serveur, ni laisser croire que les données sont déjà synchronisées sur les autres appareils.
+- **Conséquence technique :** distinguer au minimum l'état local durable, l'état en attente de synchronisation et l'état confirmé par le serveur. La reprise devra être idempotente et ne pas créer de doublons. L'accusé de réception serveur doit être fondé sur une confirmation réelle du backend, pas uniquement sur la résolution d'une promesse cliente.
+- **Protection :** si l'enregistrement local durable échoue, l'application ne doit pas afficher un succès de sauvegarde locale ; elle doit signaler l'échec et préserver autant que possible la réponse en cours.
+- **À concevoir avant implémentation :** affichage adapté à l'enfant et au parent, reprise après fermeture/crash, gestion des conflits, fin de quiz atomique (résultat, étoiles et progression), et comportement si l'appareil est perdu avant synchronisation.
+- **Alternatives écartées :** bloquer systématiquement la fin du quiz jusqu'au retour du serveur ; afficher le quiz comme entièrement synchronisé sans confirmation distante.
+- **Statut :** adoptée. Cette décision fixe le comportement produit attendu, pas encore l'architecture ni la solution technique.
