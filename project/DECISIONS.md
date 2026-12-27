@@ -159,3 +159,13 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Échecs et conflits :** une erreur de synchronisation, un identifiant manipulé, une requête concurrente ou un import ne doit pas permettre de franchir la frontière familiale. En cas de doute sur l'autorisation, refuser l'opération sans divulguer l'existence ni le contenu des données d'une autre famille.
 - **Validation avant ouverture :** exécuter des tests d'accès croisés avec plusieurs familles et profils, sur le vrai backend et ses règles d'autorisation, couvrant lectures, écritures, abonnements, exports, restaurations, conflits et accès directs par identifiants. Les tests simulés seuls ne suffisent pas.
 - **Statut :** exigence produit et sécurité adoptée ; isolation serveur réelle non encore démontrée ni validée.
+
+
+## DEC-020 — Un seul compte parent par famille (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** conserver un seul compte parent responsable pour chaque famille dans Flam'Quiz. Ce compte porte la gestion de la famille et, si une offre payante est proposée, l'abonnement et les droits associés.
+- **Conséquence :** ne pas créer de comptes adultes secondaires disposant de droits parentaux indépendants ou permettant de piloter séparément les fonctionnalités liées à l'abonnement. L'application doit éviter qu'un second compte puisse exercer des contrôles ou utiliser des fonctions payantes sans être autorisé par le compte titulaire.
+- **Profils enfants :** plusieurs profils enfants peuvent être rattachés au compte parent, tout en restant isolés les uns des autres dans leurs données et leur progression.
+- **Sécurité et facturation :** l'identité du compte parent et les droits d'abonnement doivent être vérifiés côté serveur. Les droits payants ne doivent jamais dépendre d'un simple état d'interface ou d'une valeur modifiable côté client.
+- **Statut :** règle produit adoptée ; modèle de compte, récupération du compte parent et vérification des droits d'abonnement à concevoir.
