@@ -521,3 +521,18 @@ Aucune anomalie applicative n'est fermée ou reclassée sur la seule base de M14
 - INFRA-010 inchangé : 15 zombies identiques avant/après, tous PPID 1 ; aucune intervention et aucune clôture.
 
 Aucune anomalie applicative n'est fermée ni reclassée sur la base de cette mission. Ne pas autoriser de transfert depuis le workspace source tant que la divergence n'est pas expliquée par des éléments primaires comparables.
+
+
+### 8.15 Résultat M143 — inspection M111/M113 et README outils — 27 décembre 2026
+
+**M143 RESOLVED pour l’inspection documentaire ; aucun transfert effectué.** Rapport détaillé : [M143 — vérification ciblée des candidats M111/M113](M143-VERIFICATION-CANDIDATS-M111-M113-20261227.md).
+
+- Neuf documents inspectés dans le workspace Mistral : sept rapports M111, un rapport M113 et `tools/README.md`. Tous sont rapportés présents, réguliers, lisibles, suivis et propres. Les blobs recalculés depuis les octets locaux correspondent à l’index et à HEAD ; status ciblé final vide.
+- La revue de sensibilité n’a pas identifié de credential ni de donnée réelle d’enfant selon le rapport, mais certains détails opérationnels sont à traiter avec prudence avant publication. La revue statique ne prouve pas une absence absolue d’informations sensibles.
+- Les nombres de tests historiques (13/13, 11/11, 7/7, 8/8, 39/39 et 60/60) restent des résultats déclarés dans les rapports ; aucun test n’a été rejoué en M143 et aucune validation navigateur, appareil, backend ou multi-appareils n’est acquise.
+- Les tableaux tailles/SHA-256 individuels et commits par chemin du rapport reçu étaient aplatis/désalignés ; aucune valeur individuelle ambiguë n’est recopiée. Récupérer une sortie brute structurée avant de publier les empreintes exactes.
+- Workspace source revalidé avant/après : branche `vibe/m115-mises-a-jour-transparentes-b6438e`, HEAD `c220474b60c64762441b8e0c368f0062a5e4be74`. PID 40/2357, 15 zombies identiques avant/après, tous PPID 1 ; aucun nouveau zombie, signal, kill ou nettoyage.
+- Aucun fichier source créé/modifié, aucune copie/transfert, aucun commit/push/changement de branche/PR, aucun test/build/installation/appel payant/déploiement. Harness M111/M113 et suppléments M117 non inspectés.
+- **Le blocage du transfert M139/M140 demeure actif.** M143 ne le lève pas ; M141/M142 ne l’ont pas résolu. Aucun transfert ne doit être effectué sans réconciliation et autorisation distincte du propriétaire.
+- **Aucune anomalie applicative n’est fermée, corrigée ou reclassée sur la seule base de M143.** INFRA-010 reste ouvert ; les 15 zombies sont inchangés durant cette inspection.
+
