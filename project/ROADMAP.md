@@ -145,3 +145,14 @@ V5 est une référence de conception, pas une version déployable. Voir le [rapp
 - [ ] Décliner les scénarios P0 en tests déterministes, puis navigateur et backend de test.
 
 Référence : [contrats cibles et critères d'acceptation](CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md). Le document est un brouillon ; aucune implémentation ni validation de test n'est revendiquée.
+
+
+## Complément d'audit V5 — 27/12/2026
+
+- [x] Lire la migration SQL V5, les routes Worker, le module famille et les fichiers de tests.
+- [x] Dénombrer 12 cas de test présents dans les sources, sans les déclarer exécutés.
+- [x] Documenter le modèle mono-propriétaire et l'association unique profil/famille comme décisions métier à arbitrer.
+- [ ] Définir si une famille peut avoir plusieurs adultes responsables et les règles de garde/partage avant d'adopter un modèle cible.
+- [ ] Ajouter des tests P0 pour CAS, conflits, ACK, snapshots hors ordre, fin de partie atomique et multi-appareils ; ces sujets ne sont pas couverts par les tests V5 examinés.
+
+Référence : [analyse statique V5](../reports/ANALYSE-STATIQUE-V5-20261227.md).
