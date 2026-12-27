@@ -251,3 +251,16 @@ Les modalités de suppression complète, délais d'exécution, sauvegardes de s�
 - **Portée :** cette décision lève le gel général des nouvelles opérations dans un environnement indépendant ; elle ne lève aucune interdiction ciblée ci-dessus et n'autorise pas de reprise dans M145/M144.
 - **Motif :** conserver les protections utiles sans transformer un incident localisé et non élucidé en blocage permanent de tout le projet.
 - **Statut :** adoptée.
+
+
+## DEC-028 — Connexion parent par e-mail/mot de passe et compte Google (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** proposer au compte parent deux méthodes : adresse e-mail et mot de passe ; connexion avec un compte Google via OAuth 2.0 / OpenID Connect.
+- **Identité unique :** les deux méthodes doivent conduire au même compte parent et à la même famille lorsqu'elles sont explicitement associées et vérifiées. Aucune création ou fusion silencieuse de comptes/familles sur la seule égalité d'une adresse déclarée.
+- **Récupération :** quelle que soit la méthode, la reconnexion sur un nouvel appareil recharge automatiquement les données serveur et les profils de la famille conformément à DEC-020/025/026. Google n'est pas un compte familial séparé.
+- **Architecture :** couche Identity indépendante du fournisseur, capable de gérer plusieurs méthodes, sessions multi-appareils, déconnexion/révocation et récupération de compte ; autorisations familiales vérifiées côté serveur (DEC-019).
+- **Déploiement progressif :** commencer l'implantation des interfaces, adaptateurs et tests locaux/simulés OAuth Google. Configuration réelle du client OAuth (console Google, identifiants, URI de redirection, domaines autorisés, secrets éventuels) et tests avec vrais comptes reportés à une phase ultérieure de tests réels.
+- **Sécurité :** ne jamais intégrer de secret client dans le navigateur ; prévoir Authorization Code + PKCE lorsque adapté, validation serveur des jetons/claims (signature, issuer, audience, expiration, nonce/state et e-mail vérifié), protections CSRF/rejeu et absence de jetons/secrets dans les journaux et Git.
+- **Limites :** ne choisit pas encore le fournisseur d'identité/backend, ne valide aucune configuration Google réelle et ne prouve aucune authentification opérationnelle. Aucun secret, compte réel, déploiement ou dépense autorisé.
+- **Statut :** adoptée pour le produit et l'orientation d'architecture ; intégration et validation à réaliser.
