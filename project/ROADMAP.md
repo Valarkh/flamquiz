@@ -135,3 +135,13 @@ Aucun test M137/M138 n'a été rejoué dans la session actuelle. Les rapports hi
 - [ ] Choisir une base technique seulement après cette comparaison et les tests P0.
 
 V5 est une référence de conception, pas une version déployable. Voir le [rapport d'audit](../reports/AUDIT-STATIQUE-M136-M138-20261227.md) et le [plan de sortie de Claude](PLAN-SORTIE-CLAUDE.md).
+
+
+## Contrats et critères d'acceptation — 27/12/2026
+
+- [x] Formaliser un premier brouillon neutre des contrats Identity, QuizGenerator, Repository, SyncEngine et ReportService.
+- [x] Transformer AUD-01/AUD-02 et les risques connus en scénarios P0 vérifiables, avec niveaux de preuve attendus.
+- [ ] Faire relire et arbitrer les choix métier ouverts avant toute implémentation.
+- [ ] Décliner les scénarios P0 en tests déterministes, puis navigateur et backend de test.
+
+Référence : [contrats cibles et critères d'acceptation](CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md). Le document est un brouillon ; aucune implémentation ni validation de test n'est revendiquée.
