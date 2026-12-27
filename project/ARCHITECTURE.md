@@ -51,3 +51,12 @@ Ces prototypes ne prouvent pas que ces composants sont intégrés dans le fichie
 ## Interdiction de déduire une garantie d'un prototype
 
 Un test local, une simulation, un mock, un README ou une déclaration de test ne prouve pas une intégration réelle. Chaque garantie doit citer le code concerné et un test adapté à son niveau.
+
+
+## Sortie de Claude — architecture cible indépendante (27/12/2026)
+
+Le plan détaillé est conservé dans [PLAN-SORTIE-CLAUDE.md](PLAN-SORTIE-CLAUDE.md). L'audit Claude source est archivé dans [AUDIT-CLAUDE-SORTIE-ENVIRONNEMENT-20261227.md](../reports/AUDIT-CLAUDE-SORTIE-ENVIRONNEMENT-20261227.md).
+
+L'architecture cible doit isoler l'interface de cinq contrats : Identity, QuizGenerator, Repository, SyncEngine et ReportService. Les SDK et services Claude ne doivent être appelés que derrière des adaptateurs temporaires, puis supprimés après migration et tests. L'API serveur devient l'autorité sur identité, autorisation, quotas, révisions et écritures ; le navigateur ne détient aucun secret privilégié.
+
+Les exigences P0 comprennent CAS/révision serveur, idempotence côté serveur, conservation des conflits, fin de partie atomique, isolation famille/profil et tests multi-comptes. AUD-01/AUD-02 sont des scénarios simulés rapportés par Claude et doivent devenir des tests bloquants, sans être considérés comme validation backend réelle.
