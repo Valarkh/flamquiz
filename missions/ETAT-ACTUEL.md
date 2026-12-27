@@ -75,11 +75,16 @@ Ce registre évite les oublis, mais ne garantit pas un verrouillage atomique : d
 - Rapport : `reports/M142-RECUPERATION-PREUVES-M139-M140-20261227.md`. Aucune mission suivante n'est lancée.
 
 
-## M143 — Vérification ciblée des candidats M111/M113 (27/12/2026)
+## Résultat M143 — vérification ciblée des candidats M111/M113 (27/12/2026)
 
-- Le propriétaire a approuvé la prochaine étape documentaire : commencer par les sept rapports M111, le rapport M113 et `tools/README.md`.
-- **M143 est proposée et autorisée pour inspection read-only uniquement** ; ne pas la déclarer en cours avant confirmation de démarrage par Mistral.
-- Périmètre : neuf chemins précisément listés dans `missions/M143-VERIFICATION-CANDIDATS-M111-M113.md`. Recalculer tailles et SHA-256 depuis les originaux, examiner provenance et sensibilité.
-- **Aucun transfert/copie, aucune écriture dans le workspace, aucun commit/push et aucune modification GitHub ne sont autorisés dans M143.** Le blocage de transfert consigné par M140/M141/M142 reste applicable.
-- Les harness M111/M113 et les suppléments M117 restent hors périmètre.
-- Mission Mistral précédente M142 terminée ; aucune autre mission Mistral active confirmée à la création de cette fiche.
+- **M143 terminée — RESOLVED pour l’inspection documentaire demandée.** Rapport archivé : `reports/M143-VERIFICATION-CANDIDATS-M111-M113-20261227.md`.
+- Workspace source revalidé avant/après : branche `vibe/m115-mises-a-jour-transparentes-b6438e`, HEAD `c220474b60c64762441b8e0c368f0062a5e4be74`.
+- Les neuf documents ciblés sont rapportés présents, réguliers, lisibles, suivis et propres ; les blobs locaux recalculés correspondent à l’index et à HEAD ; status ciblé final vide.
+- Revue de sensibilité effectuée. Aucun credential ni donnée réelle d’enfant identifié selon le rapport, avec réserve sur les détails opérationnels et l’impossibilité de prouver une absence absolue.
+- Les tableaux tailles/SHA-256 individuels et commits par chemin reçus dans la conversation sont aplatis/désalignés : les valeurs individuelles ne sont pas consignées ici. Le rapport Mistral affirme que les mesures étaient stables et concordantes ; récupérer les tableaux bruts structurés avant de publier les empreintes exactes.
+- Aucun test historique rejoué. Les nombres de tests mentionnés restent des déclarations des rapports historiques, pas des validations indépendantes M143.
+- Ressources stables : PID 40/2357, 15 zombies avant/après, tous PPID 1 ; aucun nouveau zombie, aucun signal/kill/nettoyage.
+- Aucun fichier source créé/modifié, aucune copie ou transfert, aucun commit/push par Mistral, aucune mutation de PR, aucun test/build/installation/appel payant/déploiement.
+- Harness M111/M113 et suppléments M117 non inspectés.
+- **Le transfert depuis le workspace source reste BLOQUÉ** par la divergence M139/M140, non résolue par M141/M142. M143 ne lève pas ce blocage et ne vaut pas autorisation de transfert.
+- Aucune autre mission Mistral active n’est confirmée après réception du rapport final. Ne pas en attribuer une nouvelle sans nouvelle décision du propriétaire.
