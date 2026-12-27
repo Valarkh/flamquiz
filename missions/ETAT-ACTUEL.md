@@ -133,3 +133,11 @@ L'exécution doit être faite depuis le workspace local Mistral, car la branche/
 3. Comparer les sources M111/M113 et V5/V6 avant de sélectionner la base de reprise.
 4. Concevoir les contrats indépendants de Claude et les tests P0, sans choisir de fournisseur ni migrer de données réelles.
 5. Reprendre M144 séparément uniquement après décision explicite sur les permissions GitHub ; les neuf fichiers préparés ne sont pas encore archivés.
+
+
+## Comparaison ciblée M136/M138 — M111 (27/12/2026)
+
+- Lecture GitHub des deux HTML et comparaison exacte de six fonctions/blocs : `syncLocalOperationLocked`, `acknowledgeSnapshot`, `markConflict + readSnapshot`, `shrink`, `saveStars + watchStore`, `report`. Les six sont strictement identiques.
+- M111 ajoute une registration inline de `sw.js` sur HTTPS après `load` ; M136/M138 charge `update-client.js`, absent des arbres Git consultés.
+- Les anomalies DATA-003/AUD-01/AUD-02, APP-004 et AUD-04 persistent dans les chemins comparés. Aucun test, merge ou changement de code.
+- Comparaison exhaustive encore à faire : UI, contenus, profils, CSS, dépendances et V5/V6. Rapport : `reports/AUDIT-STATIQUE-M136-M138-20261227.md`.
