@@ -3,6 +3,8 @@
 Ces règles s'appliquent à ChatGPT, Mistral et à tout autre intervenant.
 
 ## Avant toute mission
+
+Appliquer également `project/PROTOCOLE-DEMARRAGE.md` et consulter `missions/INDEX.md` ainsi que `missions/ETAT-ACTUEL.md`. Toute nouvelle mission doit utiliser `missions/TEMPLATE.md`.
 1. Lire `project/ETAT-PROJET.md`, `project/DECISIONS.md`, `project/ROADMAP.md` et le registre des anomalies.
 2. Lire la fiche de la mission précédente et vérifier qu'elle est terminée.
 3. Identifier la branche, le commit de départ et les fichiers concernés.
