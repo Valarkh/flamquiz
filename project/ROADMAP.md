@@ -130,8 +130,8 @@ Aucun test M137/M138 n'a été rejoué dans la session actuelle. Les rapports hi
 - [x] Confirmer la présence du prototype V5 dans la branche `backup/v5-v6-export-20261225` et relever son HEAD.
 - [x] Examiner ses adaptateurs, Worker, modèle familles/profils, migration SQL et tests locaux.
 - [x] Documenter les limites : loopback, données fictives, absence de synchronisation distante, absence de chiffrement local et validation production.
-- [ ] Extraire/inspecter l'archive V6 et comparer son contenu au rapport M139.
-- [ ] Comparer les contrats/adaptateurs V5/V6 avec le runtime M136/M138 et la cible indépendante.
+- [x] Extraire/inspecter l'archive V6 et comparer son contenu au rapport M139 (M152, niveau L0/L1).
+- [x] Comparer les contrats/adaptateurs V5/V6 avec le runtime M136/M138 et la cible indépendante (M152) ; référence HTML exacte encore à identifier.
 - [ ] Choisir une base technique seulement après cette comparaison et les tests P0.
 
 V5 est une référence de conception, pas une version déployable. Voir le [rapport d'audit](../reports/AUDIT-STATIQUE-M136-M138-20261227.md) et le [plan de sortie de Claude](PLAN-SORTIE-CLAUDE.md).
@@ -184,14 +184,15 @@ Rapport : [M145 — récupération V6](../reports/M145-RECUPERATION-V6-20261227.
 ## Reprise V6 — priorité technique
 
 - [x] Reconstituer le périmètre historique V6 à partir des informations de développement et des rapports disponibles.
-- [x] Identifier l'archive binaire source V6 et vérifier son blob, sa taille et son SHA-256 (M145, phase A).
-- [ ] Extraire et préserver les fichiers V6 sous `preserved/V6/` dans un environnement isolé ; M145 est BLOCKED avant cette étape. Toute reprise exige arbitrage de l'incident de ressources et nouvelle autorisation. Ne pas réutiliser le clone partiel.
-- [ ] Auditer schéma/migrations D1, appareils, révisions, opérations, conflits, ACK, idempotence et outbox IndexedDB.
-- [ ] Rejouer les tests uniquement avec D1 locale jetable et fixtures fictives.
-- [ ] Comparer les garanties V6 aux anomalies DATA-001/002/003/004 et aux risques AUD-01/AUD-02.
-- [ ] Préparer l'intégration à l'interface réelle, l'identité familiale V5 et les adaptateurs de sortie Claude.
+- [x] Identifier l'archive binaire source V6 et vérifier son blob, sa taille et son SHA-256.
+- [x] Extraire et préserver les fichiers V6 sous `preserved/V6/` dans un environnement isolé (M152), sans réutiliser le clone partiel.
+- [x] Auditer au niveau L0/L1 schéma/migrations, appareils, révisions, opérations, conflits, ACK, idempotence et outbox ; défauts P0 documentés.
+- [x] Exécuter 14 contrôles légers avec SQLite jetable et fetch/stockage fictifs : 8/8 serveur et 6/6 navigateur simulé.
+- [ ] Rejouer les quatre suites historiques avec Wrangler/D1 et Playwright : arbre complet, imports, lockfile et outillage absents de l’archive.
+- [x] Comparer les garanties V6 aux anomalies DATA-001/002/003/004 et aux risques AUD-01/AUD-02 dans la matrice M152.
+- [ ] Préparer l'intégration à l'interface réelle, l'identité familiale M149/M151 et les adaptateurs de sortie Claude ; aucune intégration commencée.
 
-Référence : [dossier de reprise V6](../reports/DOSSIER-REPRISE-V6-20261227.md). Les tests V6 rapportés historiquement ne sont pas encore considérés comme rejoués ou validés.
+Références : [dossier de reprise V6](../reports/DOSSIER-REPRISE-V6-20261227.md) et [rapport M152](../reports/M152-RECUPERATION-V6-20261227.md). Les tests historiques ne sont pas considérés comme rejoués. **V6 est candidate sous corrections P0, pas validée en l’état.**
 
 
 ## Résultat M146 — récupération du contexte après renouvellement Vibe (27/12/2026)
@@ -220,13 +221,14 @@ M146 est read-only. Quatre fichiers racine et trois documents `docs/` sont confi
 ## Identité parentale et récupération multi-appareils — DEC-028 (27/12/2026)
 
 - [x] Valider e-mail/mot de passe et compte Google (OAuth/OIDC) comme méthodes de connexion parent.
-- [ ] Définir l'adaptateur Identity indépendant du fournisseur et l'association vérifiée des méthodes à un compte parent unique.
-- [ ] Implanter le socle technique et les tests locaux/simulés des deux parcours, sans secret ni configuration réelle Google.
-- [ ] Vérifier la récupération automatique famille/profils/données après connexion, sans écrasement par cache vide ou ancien (DEC-026).
+- [x] Définir l'adaptateur Identity indépendant du fournisseur et l'association vérifiée des méthodes à un compte parent unique (M149/M151, L0/L1).
+- [x] Implanter le prototype isolé et les tests locaux/simulés des deux parcours, sans secret ni configuration réelle Google.
+- [x] Prototyper la récupération automatique famille/profils/données après connexion dans M149.
+- [ ] Valider cette récupération sur backend réel sans écrasement par cache vide ou ancien ; M152 a reproduit une ancienne outbox envoyée avant pull dans V6.
 - [ ] Préparer configuration OAuth réelle et tests avec comptes Google lors d'une phase dédiée de tests réels.
 - [ ] Valider sessions multi-appareils, révocation, récupération de compte et isolation serveur sur backend de test.
 
-Configuration Google réelle et tests avec comptes réels différés. Aucun secret, déploiement, dépense ou accès à des données réelles autorisé par cette étape.
+Configuration Google réelle et tests avec comptes réels différés. Google OAuth reste non opérationnel. Aucun secret, déploiement, dépense ou accès à des données réelles autorisé.
 
 
 ## Résultat M148 — DEC-028 non implantée (27/12/2026)
@@ -241,13 +243,23 @@ Configuration Google réelle et tests avec comptes réels différés. Aucun secr
 Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md).
 
 
-## Continuité du développement et reprise Identity — DEC-029 / M149
+## Résultats Identity M149–M151 — DEC-029 (27/12/2026)
 
-- [x] Confirmer que le renouvellement Vibe n'est pas automatique et reste un dernier recours.
-- [x] Qualifier la disponibilité des opérations GitHub API (branche, blobs, tree, commit, ref avec contrôle de concurrence).
-- [x] Créer par API la branche distante dédiée `vibe/m149-identity-api-20261227` depuis main `7c66278daa1d6be77b0b0ef79eaebc4660657147`.
-- [ ] Vérifier le workspace courant sans Git local et produire le prototype Identity isolé.
-- [ ] Livrer atomiquement le prototype par API, relire les fichiers et vérifier les SHA.
-- [ ] Exécuter les tests simulés et documenter les limites backend/OAuth réelles.
+- [x] Conserver l'environnement courant et qualifier la voie GitHub API sans Git local fragile.
+- [x] Produire le prototype Identity isolé M149 et le livrer par M150 : branche `vibe/m149-identity-api-20261227`, commit `52c8d8fadc2ced1649035035e7925472187d983b`, 18 ajouts relus.
+- [x] Exécuter les tests simulés : 47/47 M149 initial et en régression, 75/75 M151.
+- [x] Livrer M151 sur `vibe/m151-reauth-proof-7eb751`, commit `cbadbb1e401d3ac82723d227ba70b131b1fd1d27`, avec preuve de réauthentification liée et consommation anti-rejeu simulée.
+- [ ] Valider backend réel, atomicité distribuée, sessions réelles et configuration Google OAuth ; ces éléments restent hors périmètre accompli.
 
-M149 est préparée, non démarrée. Le code n'est pas encore livré. La branche distante créée n'est ni une PR ni une fusion. Voir [fiche M149](../missions/M149-IDENTITY-API-CONTINUITE.md).
+**M149, M150 et M151 sont terminées au niveau documenté L0/L1. Elles ne sont plus « préparées » ou « non livrées ».** Voir les fiches M149/M150/M151 et leurs rapports.
+
+
+## Résultat M152 — récupération et évaluation V6 (27/12/2026)
+
+- [x] Récupérer l’archive par GitHub API et vérifier commit, arbre, blob, taille et SHA-256.
+- [x] Préserver l’original et les sources sous `preserved/V6/`, avec manifeste, provenance, harnais et rapports.
+- [x] Livrer sur `vibe/m152-v6-preservation-7eb751`, commit `b101c47f7bc57ed9b887f5eea0b1dfc11381c1df` : 52 ajouts et 52/52 contenus relus identiques.
+- [x] Exécuter les contrôles L1 et formuler la décision : **V6 candidate sous corrections P0, pas exploitable en l’état**.
+- [ ] Valider par le propriétaire la référence HTML, la récupération de l’arbre complet et le premier incrément M153 « noyau de fin de quiz hors ligne idempotent ».
+
+[Rapport M152](../reports/M152-RECUPERATION-V6-20261227.md) · [Décision d’architecture](https://github.com/Valarkh/flamquiz/blob/b101c47f7bc57ed9b887f5eea0b1dfc11381c1df/preserved/V6/ARCHITECTURE-DECISION.md). Aucune mission suivante n’est commencée.

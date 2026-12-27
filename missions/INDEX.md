@@ -204,13 +204,11 @@ Les mentions antérieures du « gel DEC-007 » dans les entrées historiques dé
 - [Fiche M148](M148-SOCLE-IDENTITE-PARENTALE.md) · [Rapport final M148](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md) · [DEC-028](../project/DECISIONS.md) · [Contrats Identity](../project/CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md).
 
 
-### M149 — Reprise du socle Identity avec livraison GitHub API
+### M149 — état initial historique
 
-- **Statut : préparée — pas encore démarrée.**
-- Objectif : reprendre le prototype Identity dans l'environnement courant, sans Git local fragile, et livrer les fichiers via GitHub API après vérification du parent, des blobs, du tree, du commit et de la référence.
-- Branche distante dédiée créée via API : `vibe/m149-identity-api-20261227`, base `7c66278daa1d6be77b0b0ef79eaebc4660657147`. Aucun code n'y est encore livré.
-- Aucun renouvellement automatique de l'environnement ; DEC-027/029 et critères d'arrêt applicables.
-- [Fiche M149](M149-IDENTITY-API-CONTINUITE.md) · [DEC-029](../project/DECISIONS.md) · [Protocole Vibe v1.3](../project/PROTOCOLE-REPRISE-VIBE.md).
+- **Statut initial : préparée, puis terminée.** Cette section conserve uniquement l’état de préparation ; le résultat final est consigné dans la section suivante et dans la fiche M149.
+- La branche `vibe/m149-identity-api-20261227` avait été créée depuis `7c66278daa1d6be77b0b0ef79eaebc4660657147` avant le développement.
+- Ne plus utiliser le statut « pas encore démarrée » comme état courant.
 
 ### M149 — prototype Identity terminé et livré
 
@@ -227,3 +225,13 @@ Les mentions antérieures du « gel DEC-007 » dans les entrées historiques dé
 - **Statut : terminée au niveau L0/L1.** Branche `vibe/m151-reauth-proof-7eb751`, parent `52c8d8fadc2ced1649035035e7925472187d983b`, commit `cbadbb1e401d3ac82723d227ba70b131b1fd1d27`. Port backend, preuve liée et consommation anti-rejeu ; 75/75 tests M151 et 47/47 M149.
 - 19 fichiers relus conformes, exactement 19 ajouts sous `prototype-local/m151-identity/` ; M149 et `main` préservées. Backend réel non validé.
 - [Fiche M151](M151-REAUTHENTIFICATION-IDENTITY.md) · [Rapport M151](../reports/M151-REAUTHENTIFICATION-IDENTITY-20261227.md) · [Commit](https://github.com/Valarkh/flamquiz/commit/cbadbb1e401d3ac82723d227ba70b131b1fd1d27).
+
+
+### M152 — récupération, préservation et évaluation ciblée de V6
+
+- **Statut : terminée au niveau L0/L1.** Archive originale vérifiée et préservée ; évaluation statique et tests déterministes livrés, sans validation L2/L3/L4.
+- Branche `vibe/m152-v6-preservation-7eb751`, parent `7c66278daa1d6be77b0b0ef79eaebc4660657147`, commit `b101c47f7bc57ed9b887f5eea0b1dfc11381c1df`.
+- Archive de 126 408 octets, SHA-256 `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a` ; 52 fichiers livrés et relus identiques octet par octet, exactement 52 ajouts.
+- 8/8 contrôles serveur simulé et 6/6 navigateur simulé ; 6 mécanismes confirmés, 7 défauts reproduits et 1 limite métier. Quatre suites historiques et huit déclarations `test()` lues mais non exécutées.
+- **Décision : V6 candidate sous corrections P0, pas exploitable en l’état.** Premier incrément M153 proposé et soumis à validation du propriétaire.
+- [Fiche M152](M152-RECUPERATION-V6.md) · [Rapport M152](../reports/M152-RECUPERATION-V6-20261227.md) · [Commit](https://github.com/Valarkh/flamquiz/commit/b101c47f7bc57ed9b887f5eea0b1dfc11381c1df).

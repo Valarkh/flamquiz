@@ -187,9 +187,9 @@ Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUE
 
 Le propriétaire confirme que l'environnement Vibe ne doit pas être renouvelé à chaque difficulté : il faut débloquer et poursuivre le développement proprement tant que l'environnement reste exploitable. Le renouvellement est un dernier recours, après préservation vérifiée, lorsque les ressources ou la stabilité le justifient. Une hausse modérée des zombies ne bloque pas automatiquement le travail léger ; appliquer les seuils adaptatifs DEC-027.
 
-Pour éviter de répéter le blocage M148 dans le clone partiel, une voie de livraison GitHub API est en cours de qualification. La branche distante `vibe/m149-identity-api-20261227` a été créée via API depuis le HEAD main vérifié `7c66278daa1d6be77b0b0ef79eaebc4660657147`. Elle ne contient encore aucun code. La procédure doit vérifier le parent attendu, les contenus/SHA, le commit et la mise à jour concurrente de la référence ; aucune force update ni fusion automatique.
+Pour éviter de répéter le blocage M148 dans le clone partiel, une voie de livraison GitHub API est en cours de qualification. La branche distante `vibe/m149-identity-api-20261227` a été créée via API depuis le HEAD main vérifié `7c66278daa1d6be77b0b0ef79eaebc4660657147`. À cette étape, elle ne contenait encore aucun code. La procédure doit vérifier le parent attendu, les contenus/SHA, le commit et la mise à jour concurrente de la référence ; aucune force update ni fusion automatique.
 
-M149 est préparée mais pas démarrée. Elle doit reprendre le prototype Identity dans l'environnement courant, sans Git local, et fournir les fichiers pour livraison API. INFRA-010 reste ouverte ; DEC-029 ne prétend pas résoudre sa cause racine.
+À l’étape DEC-029, M149 était préparée mais pas démarrée. Les états finaux M149/M150/M151 sont consignés dans la section suivante. INFRA-010 reste ouverte ; DEC-029 ne prétend pas résoudre sa cause racine.
 
 Fiche : [M149](../missions/M149-IDENTITY-API-CONTINUITE.md).
 
@@ -202,3 +202,15 @@ Fiche : [M149](../missions/M149-IDENTITY-API-CONTINUITE.md).
 - Limites : simulations uniquement, Google OAuth non opérationnel, backend réel et atomicité distribuée non validés. Aucun merge, déploiement ou PR.
 
 Suivi : [index des missions](../missions/INDEX.md) · [rapport M151](../reports/M151-REAUTHENTIFICATION-IDENTITY-20261227.md) · [anomalie IDENTITY-M151-001](../reports/REGISTRE-ANOMALIES.md).
+
+
+## Mission M152 — préservation et évaluation V6 (27/12/2026)
+
+- **Statut : terminée au niveau L0/L1.** L’archive V6 originale est récupérée par API, vérifiée à 126 408 octets avec SHA-256 `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a`, inventoriée et extraite sous `preserved/V6/` sans écrasement.
+- Branche `vibe/m152-v6-preservation-7eb751`, commit `b101c47f7bc57ed9b887f5eea0b1dfc11381c1df`, parent `7c66278daa1d6be77b0b0ef79eaebc4660657147`, arbre `338499978d51c702510e48ac8e9b314b893fe78c`.
+- 52 ajouts et 52/52 contenus relus identiques ; archive distante et manifeste externe vérifiés. `main`, M149 et M151 restent inchangés.
+- 14 contrôles L1 exécutés : 6 mécanismes confirmés, 7 défauts reproduits et 1 limite métier. Les suites Wrangler/Playwright historiques ne sont pas exécutées car l’arbre source et les dépendances sont incomplets.
+- **Décision proposée : V6 base candidate sous corrections P0.** M153 « noyau de fin de quiz hors ligne idempotent » est proposé sans interface et attend l’autorisation du propriétaire.
+- INFRA-010 reste ouverte ; les zombies sont passés de 7 à 9 autour d’appels API sans cause racine démontrée. Aucun nettoyage ou renouvellement automatique.
+
+Suivi : [fiche M152](../missions/M152-RECUPERATION-V6.md) · [rapport M152](../reports/M152-RECUPERATION-V6-20261227.md) · [commit applicatif](https://github.com/Valarkh/flamquiz/commit/b101c47f7bc57ed9b887f5eea0b1dfc11381c1df).

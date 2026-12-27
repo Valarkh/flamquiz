@@ -286,11 +286,11 @@ Rapport détaillé : [M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
 - [Fiche M148](M148-SOCLE-IDENTITE-PARENTALE.md) · [Rapport final M148](../reports/M148-SOCLE-IDENTITE-BLOQUEE-20261227.md).
 
 
-## M149 — Reprise du socle Identity avec livraison GitHub API
+## M149 — état initial historique avant résultat final
 
-- **Statut : préparée — pas encore démarrée par Mistral.**
+- **Statut initial : préparée — état historique, ne plus utiliser comme état courant.**
 - L'environnement M147/M148 doit être conservé tant qu'il reste stable et exploitable ; aucun renouvellement automatique.
-- Branche distante dédiée créée par API : `vibe/m149-identity-api-20261227`, base main `7c66278daa1d6be77b0b0ef79eaebc4660657147`. Pas de checkout local, aucun code livré.
+- Branche distante dédiée créée par API : `vibe/m149-identity-api-20261227`, base main `7c66278daa1d6be77b0b0ef79eaebc4660657147`. À cette étape historique : pas de checkout local et aucun code livré.
 - Périmètre : prototype Identity isolé avec données fictives, tests locaux légers, transfert des fichiers et livraison par GitHub API avec vérification du parent et contrôle de concurrence.
 - Interdiction de répéter les opérations Git locales qui ont bloqué M148 dans ce clone partiel.
 - [Fiche M149](M149-IDENTITY-API-CONTINUITE.md) · [DEC-029](../project/DECISIONS.md).
@@ -315,3 +315,14 @@ Rapport détaillé : [M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
 - **75/75 tests M151** et **47/47 tests de régression M149** réussis ; 19 fichiers relus identiques et exactement 19 ajouts M151.
 - Branche M149 et `main` préservées. Backend réel, atomicité distribuée et production restent à valider dans une mission autorisée.
 - [Fiche M151](M151-REAUTHENTIFICATION-IDENTITY.md) · [Rapport M151](../reports/M151-REAUTHENTIFICATION-IDENTITY-20261227.md).
+
+
+## Résultat M152 — V6 préservée et évaluée au niveau L0/L1 (27/12/2026)
+
+- **Statut : terminée au niveau L0/L1 ; aucune autre mission Mistral active.** L’environnement courant a été conservé.
+- Archive source vérifiée : 126 408 octets, SHA-256 `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a` ; manifeste interne 29/29 et extraction sans écrasement.
+- Branche `vibe/m152-v6-preservation-7eb751`, commit `b101c47f7bc57ed9b887f5eea0b1dfc11381c1df`, parent `main` `7c66278daa1d6be77b0b0ef79eaebc4660657147`.
+- 52 ajouts sans modification/suppression ; 52/52 fichiers relus identiques octet par octet. `main`, M149 et M151 sont inchangés.
+- 8/8 contrôles serveur et 6/6 navigateur simulé ; défauts P0 reproduits. Les quatre suites historiques ne sont pas rejouées faute d’arbre complet et d’outillage.
+- **Décision : V6 candidate sous corrections, pas d’intégration immédiate.** M153 est seulement proposée ; attendre la validation du propriétaire et le choix de la référence HTML.
+- [Fiche M152](M152-RECUPERATION-V6.md) · [Rapport M152](../reports/M152-RECUPERATION-V6-20261227.md).

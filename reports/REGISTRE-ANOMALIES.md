@@ -722,3 +722,22 @@ Rapport : `reports/M151-REAUTHENTIFICATION-IDENTITY-20261227.md`.
 **INFRA-010 — toujours ouverte.** Les tests M151 sont restés à 6 zombies. Après les livraisons API, le contrôle final observe 7 zombies : nouveau `PID 6161`, commande `gh`, PPID 1, en plus des six processus historiques. `pids.current` passe de 32 à 33/2357 ; dernier relevé mémoire `223 014 912 / 4 236 247 040` octets, uptime 4 074,11 s.
 
 L’apparition est temporellement associée aux appels `gh api`, sans causalité démontrée. Une seule hausse est observée à ce stade, sans accélération répétée établie. Aucun kill, nettoyage, signal ou intervention sur PID 1 n’a été effectué. Aucun Git local n’a été utilisé. Surveillance non destructive à poursuivre lors de la prochaine mission.
+
+
+### 8.30 — M152 : préservation V6 et défauts P0 ciblés (27 décembre 2026)
+
+**V6-M152-001 — Confirmé (statique).** L’archive, authentique et strictement identique à la source, contient 16 sources mais pas l’arbre nécessaire au Worker et aux suites : 16 occurrences d’imports vers 9 fichiers absents, sans `node_modules`, lockfile ni HTML de test. Les quatre suites et huit déclarations `test()` sont lues mais non exécutées. Aucune réparation ou reconstitution de l’archive n’a été tentée.
+
+**V6-M152-002 — Reproduit (L1 simulé).** Le dédoublonnage de `sync.js` compare le JSON complet plutôt qu’un identifiant stable de tentative : le même `attemptId` avec une métadonnée différente produit deux logs/résultats et un double total. Un score 999 sur un quiz inexistant est accepté. Les règles DEC-010 à DEC-014 ne sont donc pas satisfaites dans le périmètre testé.
+
+**V6-M152-003 — Reproduit (L1 simulé).** Les snapshots 12 puis 10 régressent révision et cache ; une ancienne outbox part avant le pull ; un `sync_conflict` supprime la copie locale ; deux écritures localStorage concurrentes perdent une opération. IndexedDB natif et navigateurs réels restent non testés.
+
+**V6-M152-004 — Reproduit (L1) et confirmé (statique).** Un `id` d’opération fourni par le client peut collisionner et produire une erreur SQLite brute avec trou de révision. Le claim de révision est séparé du batch métier et le verrou est local au processus ; la concurrence inter-instances n’est pas démontrée.
+
+**V6-M152-005 — À vérifier (référence UI).** Le HTML local mesure 227 924 octets avec SHA-256 `1d307b26198b4d37a051655310cdbf035adbbe7ea12c4e475f493759f0b01da2`, tandis que la référence documentaire M136/M138 annonce 264 108 octets et SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`. Aucune conclusion sur la bonne version et aucune substitution ; identification requise par le propriétaire.
+
+**INFRA-010 — toujours ouverte.** M152 commence avec 7 zombies et termine la livraison applicative avec 9, dont les nouveaux PID 6871 et 7428 `gh`, PPID 1. `pids.current` passe de 33 à 38/2357 ; mémoire après livraison applicative 221 089 792 / 4 236 247 040 octets. Les tests et l’extraction restent stables. Association temporelle sans causalité démontrée ; aucun kill, nettoyage, signal ou intervention PID 1.
+
+**Statut global :** anomalies ouvertes dans le prototype, sans affirmation de vulnérabilité d’un service public. Aucune correction de production n’est déclarée. V6 est candidate sous corrections, pas validée en l’état. Preuves : branche `vibe/m152-v6-preservation-7eb751`, commit `b101c47f7bc57ed9b887f5eea0b1dfc11381c1df`, 52/52 fichiers relus identiques.
+
+Rapport : `reports/M152-RECUPERATION-V6-20261227.md`.
