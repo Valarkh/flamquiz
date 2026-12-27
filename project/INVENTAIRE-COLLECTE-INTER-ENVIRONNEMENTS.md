@@ -155,3 +155,17 @@ M143 a inspecté en lecture seule neuf documents : sept rapports M111, un rappor
 Le propriétaire a explicitement autorisé le transfert intact des sept rapports M111, du rapport M113-01 et de `tools/README.md`, vérifiés en lecture seule par M143. Destination : `preserved/M111-M113/` sur `docs/memoire-centrale-flamquiz-20261227`. Fiche : `missions/M144-TRANSFERT-M111-M113.md`.
 
 **État : autorisé, non exécuté.** La source est le workspace local Mistral. La référence attendue (branche `vibe/m115-mises-a-jour-transparentes-b6438e`, HEAD `c220474b60c64762441b8e0c368f0062a5e4be74`) doit être revérifiée par Mistral ; l'intégration GitHub ne retrouve pas cette référence comme branche distante/commit accessible, donc aucune copie directe depuis GitHub n'a été tentée. Avant transfert : tailles et SHA-256 recalculés directement deux fois, comparaison binaire aux blobs source, revue de sensibilité, contrôle de destination inexistante. Après transfert : manifeste, SHA-256 recalculés, comparaison binaire, relecture des neuf archives et du manifeste sur GitHub. Tout écart stoppe la mission. Aucun fichier hors liste, harness M111/M113 ou suppléments M117 ; aucun changement de main, PR, merge, code, hébergement ou déploiement.
+
+
+## Résultat M144 — préparation locale, publication bloquée (27/12/2026)
+
+Les neuf documents M111/M113 et le manifeste ont été copiés dans un worktree isolé Mistral et vérifiés localement selon le rapport final. **Ils ne sont pas archivés dans GitHub.**
+
+- Statut : **BLOCKED**. Refus HTTP 403 lors de la lecture des règles de protection de branche ; arrêt avant indexation, sans contournement.
+- Worktree à conserver : `/workspace/github__Valarkh__flamquiz-m144-transfer`.
+- Manifeste local : 10 673 octets, SHA-256 `603a339d850549130d992798edbbaf282abac45d76febfd5f70ee0c766a44ca2`, blob `30238e7e169a8810c2a4ee2fc58c5bde9ec8349e`.
+- Les neuf comparaisons binaires source/copie et les contrôles de tailles/SHA-256/blobs sont rapportés conformes. Les empreintes individuelles du tableau transmis étant aplaties, elles ne sont pas recopiées ici.
+- Aucun commit/push ni relecture post-push. HEAD distant rapporté inchangé : `16ba63e9411ca5f5a4da5f738e3593e59f39f0c7`.
+- Rapport : [M144 — rapport final de blocage](../reports/M144-BLOCAGE-TRANSFERT-M111-M113-20261227.md).
+
+**Point de reprise :** clarifier les permissions de l'intégration GitHub / lecture des règles de protection ; reprendre à partir du worktree existant après vérification du HEAD et des fichiers. Ne pas contourner les règles ni refaire les copies sans nécessité.
