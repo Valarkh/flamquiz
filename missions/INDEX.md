@@ -193,3 +193,11 @@ Le propriétaire avait autorisé le transfert des neuf fichiers vérifiés par M
 ### Clarification historique — DEC-007 remplacée par DEC-027 (27/12/2026)
 
 Les mentions antérieures du « gel DEC-007 » dans les entrées historiques décrivent l'état au moment de leur rédaction. Elles ne constituent plus la règle opérationnelle actuelle. DEC-027 a remplacé le gel général par une reprise conditionnelle dans un environnement Vibe indépendant. Les interdictions ciblées concernant le clone partiel M145, ses six packs, M144 et toute intervention arbitraire sur les processus/PID 1 restent applicables. Le résultat M147 confirme « PRÊT SOUS RÉSERVES » et clôt le diagnostic initial ; il n'autorise pas à lui seul une extraction V6, une synchronisation générale, une opération lourde, un merge ou un déploiement.
+
+
+### M148 — Socle d'identité parentale multi-méthode
+
+- **Statut : proposée — aucun démarrage confirmé.** Prototype isolé/réversible du contrat Identity avec e-mail/mot de passe et préparation Google OAuth/OIDC, tests locaux/simulés et récupération automatique de la famille.
+- Configuration Google réelle, identifiants/URI de redirection, secrets et tests avec comptes réels différés à une phase ultérieure.
+- Base de code non arbitrée : examiner les candidats et ne pas modifier arbitrairement le HTML racine. Contrôles DEC-027 obligatoires.
+- [Fiche M148](M148-SOCLE-IDENTITE-PARENTALE.md) · [DEC-028](../project/DECISIONS.md) · [Contrats Identity](../project/CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md).
