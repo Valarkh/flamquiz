@@ -127,3 +127,11 @@ La synchronisation doit distinguer l'identité d'un quiz de la matière ou du ch
 - **Vraie contradiction sur une même donnée :** appliquer la règle produit de version la plus récente, sous réserve d'un ordre fiable établi par le serveur ; ne pas se fier aveuglément à l'horloge de l'appareil. Conserver une trace récupérable des versions écartées lorsque c'est pertinent.
 
 La formule de moyenne, la pondération, les quiz incomplets, les versions de contenu et les effets sur étoiles/niveaux restent à spécifier avant implémentation. Voir [DEC-010](DECISIONS.md#dec-010--agrégation-des-résultats-par-chapitre-et-dédoublonnage-des-quiz-27122026).
+
+### Règle de moyenne à poids égal entre quiz (DEC-011)
+
+Pour le niveau d'un chapitre, chaque quiz distinct contribue avec le même poids, quel que soit son nombre de questions. Chaque résultat est converti en pourcentage (score obtenu / score maximal applicable), puis la moyenne arithmétique des pourcentages des quiz distincts est calculée. Ainsi, un quiz de 8 questions ne pèse pas moins qu'un quiz de 20 questions.
+
+Cette agrégation s'effectue après dédoublonnage des événements/tentatives synchronisés. Une retransmission idempotente ne crée jamais une évaluation supplémentaire. Plusieurs tentatives d'un même quiz sont traitées selon DEC-010 : historique conservé et meilleur résultat de référence pour ce quiz ; elles ne sont pas assimilées à plusieurs quiz distincts dans la moyenne du chapitre. Le meilleur score peut être affiché séparément de la moyenne.
+
+Les quiz incomplets, abandonnés, les changements majeurs de contenu, les barèmes non comparables et l'évolution du score de référence après une nouvelle tentative doivent être définis dans les critères d'acceptation avant implémentation.
