@@ -77,3 +77,13 @@ Les mentions historiques de « blocage du transfert » dans les entrées M140–
 ### M144 — transfert intact M111/M113 (AUTORISÉ, non exécuté)
 
 Le propriétaire a autorisé le transfert des neuf fichiers vérifiés par M143 vers `preserved/M111-M113/` sur la branche documentaire uniquement. Fiche : [M144-TRANSFERT-M111-M113.md](M144-TRANSFERT-M111-M113.md). Le transfert reste à exécuter par Mistral Vibe depuis son workspace local, après revalidation stricte de la branche/HEAD et du working tree. Aucun transfert n'est encore constaté. Aucun merge, PR, changement de main ou déploiement autorisé.
+
+
+### M144 — transfert M111/M113 bloqué (27/12/2026)
+
+- **Statut final : BLOCKED — aucune archive publiée sur GitHub.**
+- Préparation locale des neuf copies et du manifeste terminée dans le worktree isolé Mistral ; comparaisons binaires et empreintes locales rapportées concordantes.
+- Arrêt avant indexation après HTTP 403 lors de la lecture des règles de protection de branche. Aucun `git add`, commit, push ou contournement.
+- Worktree local à conserver : `/workspace/github__Valarkh__flamquiz-m144-transfer`. HEAD distant rapporté inchangé : `16ba63e9411ca5f5a4da5f738e3593e59f39f0c7`.
+- Rapport : [M144 — rapport final de blocage](../reports/M144-BLOCAGE-TRANSFERT-M111-M113-20261227.md). Fiche mise à jour : [M144](M144-TRANSFERT-M111-M113.md).
+- Prochaine action : clarifier les permissions GitHub, puis reprendre depuis le worktree conservé après vérification du HEAD. Pas de nouvelle mission Mistral avant arbitrage.
