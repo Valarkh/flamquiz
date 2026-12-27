@@ -140,3 +140,12 @@ M143 est **RESOLVED pour l’inspection documentaire**. Les neuf candidats ci-de
 
 **Aucun transfert depuis le workspace source n’est autorisé par M143.** Le blocage M139/M140 demeure actif ; M141/M142 ne l’ont pas levé. La collecte centrale peut archiver ce rapport d’inspection, mais ne doit pas copier les neuf candidats tant que le propriétaire n’a pas résolu le blocage et donné une autorisation distincte.
 
+## Addendum — portée de la divergence M139/M140 et statut des candidats M143 (27/12/2026)
+
+Le propriétaire a retrouvé une réponse de Mistral précisant la séquence réelle : M139 était déjà terminée et RESOLVED lorsque M140 a commencé. M140 a relu le rapport et le manifeste M139 et vérifié le worktree, sans réexécuter les 21 transferts. **Les 21 archives M139 restent donc considérées comme transférées et vérifiées selon les contrôles documentés dans M139.** La divergence du status Git observée pendant M140 ne remet pas en cause rétroactivement ces archives.
+
+M140 reste PARTIALLY_RESOLVED : inventaire read-only, récupération de M112 sur PR #64 et recensement de candidats, aucun fichier créé ni transféré. M141 a reproduit le status final M140 sans expliquer l'écart historique avec M139. M142 n'a pas retrouvé les commandes/sorties brutes originales. La cause racine de l'écart reste inconnue ; ne pas fabriquer de sorties ni présenter l'écart comme résolu.
+
+Les anciennes phrases imposant un blocage général de tout transfert depuis le workspace source sont des décisions conservatoires historiques désormais **remplacées dans leur portée** : elles ne s'appliquent pas à M139 déjà terminée et ne bloquent pas automatiquement toute collecte future. Chaque transfert ultérieur doit néanmoins disposer de ses propres vérifications (provenance, intégrité, sensibilité, état des sources) et d'une autorisation explicite du propriétaire.
+
+M143 a inspecté en lecture seule neuf documents : sept rapports M111, un rapport M113 et tools/README.md. Selon son rapport, ils sont présents, suivis, propres et concordants avec l'index et HEAD ; revue de sensibilité effectuée avec réserves. Les tableaux de tailles/SHA-256 individuels étant aplatis dans la transmission, aucune empreinte individuelle n'est considérée comme établie dans cette documentation. Les neuf fichiers ne sont pas encore archivés. **Cet addendum ne vaut pas autorisation de transfert** ; une demande d'autorisation distincte sera présentée au propriétaire. Les deux harness M111/M113 et les quatre suppléments M117 restent hors périmètre de M143.
