@@ -61,7 +61,7 @@ Pour chaque entrée : identifiant, références historiques, domaine, priorité,
 | DATA-009 | M57-06, M80-B2, M138 | P1 | Migration de schéma et compatibilité des versions non démontrées de bout en bout ; registre des types/documents et migrations initialement incomplet. | À vérifier | Établir matrice de versions et tests de migration/retour arrière sur copies fictives. |
 | DATA-010 | M80-A3, M80-A4, M92-04, M110 | P1 | Transitions d'état du registre et filtrage des secrets par nom de clé historiquement incomplets ; M92 a également relevé des risques de fuite stdout/stderr/fichiers. | À vérifier | Auditer implémentation actuelle, règles de redaction et tests négatifs sur clés sensibles ; aucun secret réel dans les tests. |
 | DATA-011 | M80-B1, M92-08, M92-11 | P2 | Canonicalisation fragile possible (objets spéciaux, tableaux clairsemés, JSON profond/corrompu, clés dupliquées). | À vérifier | Tests adversariaux de sérialisation/canonicalisation, profondeur, cycles et intégrité de signature. |
-| DATA-012 | M57-08, M115, M116, M138 | P1 | Reprise après fermeture/dernier onglet, pagehide, versions mixtes, éviction et synchronisation hors ligne non démontrées sur navigateurs réels. | À vérifier | Matrice Chrome/Android/Safari si supporté ; fermeture forcée, retour réseau, quota et mise à jour pendant opérations en attente. |
+| DATA-012 | M57-08, M113, M115, M116, M138 | P1 | Reprise après fermeture/dernier onglet, pagehide, versions mixtes, éviction et synchronisation hors ligne non démontrées sur navigateurs réels. M113 ajoute une file IndexedDB transactionnelle et des simulations de réouverture, mais aucun IndexedDB natif, navigateur, serveur distant, multi-onglets réel ou scénario d'éviction n'a été testé. | Corrigé dans une branche — non validé en réel | Vérifier sur navigateur/appareil réel, fermeture forcée, retour réseau, quota/éviction, Web Locks natif et mise à jour pendant opérations en attente ; conserver l'arbitrage des conflits comme décision adulte. |
 
 ### REG-APP — Produit, génération IA, pédagogie, interface et accessibilité
 
@@ -74,7 +74,7 @@ Pour chaque entrée : identifiant, références historiques, domaine, priorité,
 | APP-005 | Audit photo M111 | P2 | La vue de chargement affiche uniquement `files[0]` alors que le flux peut transmettre plusieurs images ; risque de retour visuel incomplet, sans preuve d'envoi incorrect. | Confirmé (statique, branche M111) | Afficher un aperçu cohérent de toutes les photos ou indiquer explicitement le lot envoyé ; test multi-photos. |
 | APP-006 | Audit photo M111 | P2 | Dans `create()`, `sauve=true` est fixé avant la fin de `await store(q)`, ce qui peut empêcher l'annulation pendant l'enregistrement. | Confirmé (statique, branche M111) | Définir les états annulation/génération/sauvegarde ; tester annulation avant et après réponse IA et échec de sauvegarde. |
 | APP-007 | M110, M111 | P2 | Le cycle de vie des URL objet, chargements, annulations et concurrence après réponse IA doit être vérifié ; les URL de preview/loading sont révoquées dans plusieurs chemins, mais l'exhaustivité n'est pas établie. | À vérifier | Audit complet de tous les chemins de sortie et tests répétitifs sans fuite mémoire. |
-| APP-008 | PR #66, M116 | P1 | Améliorations accessibilité annoncées (focus trap, Escape, restauration focus, aria-live, reduced motion) avec tests simulés ; lecteurs d'écran et appareils réels non validés. | Correction annoncée — non validée en réel | Revoir PR #66 et tester clavier, TalkBack/NVDA/VoiceOver selon plateformes, zoom, contraste et mouvement réduit. |
+| APP-008 | PR #66, M116 | P1 | PR #66 (`fix/a11y-report-dialog`, HEAD `ae405d6`) ajoute focus trap/Escape/restauration du focus, labels ARIA, aria-live, prévention de saisie de données personnelles et arrêt dynamique des animations `prefers-reduced-motion`. Tests simulés et syntaxe rapportés ; aucun lecteur d'écran, navigateur ou appareil réel. PR #66 est ouverte en brouillon et dépend de #63. | Corrigé dans une branche — non validé en réel | Revoir #66 après stabilisation de #63 ; tester clavier, TalkBack/NVDA/VoiceOver selon plateformes, zoom, contraste et changement réel de préférence de mouvement. |
 | APP-009 | M57-07, M110, M111 | P1 | Génération IA et photos ont été absentes ou simulées dans plusieurs campagnes de tests ; aucune preuve exhaustive en environnement réel. | À vérifier | Tests réels contrôlés, données synthétiques, gestion des erreurs, quotas et absence de conservation non souhaitée. |
 | APP-010 | M112 | P3 | Retour automatique GitHub→Vibe et notification Vibe→ChatGPT non démontrés ; collaboration encore principalement manuelle. | À vérifier | Ne pas dépendre d'automatismes non prouvés ; documenter les transferts manuels et leurs preuves. |
 
@@ -86,12 +86,12 @@ Pour chaque entrée : identifiant, références historiques, domaine, priorité,
 | INFRA-002 | M138 | P0 | Dépendance à `window.claude` observée dans le code M136 (utilisation de `sample`, `db`, `user`) ; injection, version, contrat, capacités et disponibilité hors Claude.ai non démontrés. | Confirmé (dépendance statique ; runtime inconnu) | Obtenir environnement/contrat non secret, documentation officielle et preuve d'exécution côté utilisateurs. Ne pas choisir une migration sur une simple probabilité. |
 | INFRA-003 | M138 | P0 | Fournisseur exact de stockage, base de données, région, sous-traitants, règles d'accès, transactions, CAS, limites et quotas non établis. | À vérifier / bloqueur architecture | Clarification du fournisseur et de ses garanties par Claude/plateforme ; aucune donnée familiale réelle pour les essais. |
 | INFRA-004 | M138, décisions confidentialité | P0 | Rétention, traitement, cache, suppression et éventuel usage des photos par le fournisseur IA ne sont pas prouvés techniquement et contractuellement. `cache:false` seul ne démontre pas la suppression. | À vérifier / bloqueur ouverture | Vérifier contrat, documentation, paramètres et preuves de suppression ; confirmer absence d'entraînement et d'exploitation commerciale des données personnelles. |
-| INFRA-005 | PR #65, audit branche M111 | P1 | `_headers` sur `feature/M111-fiabilite-produit` ne contient que `Cache-Control: no-cache` ; protections `nosniff` et `Referrer-Policy` annoncées dans PR #65 absentes de cette branche. Application effective de la configuration non prouvée. | Confirmé (statique, branche M111) | Comparer branches, vérifier fournisseur d'hébergement et en-têtes HTTP réellement servis avant correction. |
+| INFRA-005 | PR #65, `main`, branche M111 | P1 | `_headers` sur `main` et la base M111 ne contient que `Cache-Control: no-cache`. PR #65 ajoute `X-Content-Type-Options: nosniff` et `Referrer-Policy: strict-origin-when-cross-origin`, mais reste ouverte en brouillon ; application effective par l'hébergeur réellement retenu et présence sur les réponses HTTP non prouvées. | Correction proposée dans PR — non validée | Identifier l'hébergeur actif (Netlify étant annoncé déconnecté, Cloudflare restant à clarifier), vérifier les en-têtes HTTP de prévisualisation puis de l'environnement retenu avant toute fusion. |
 | INFRA-006 | M57-09, M115, M116 | P1 | Service worker : précache limité au HTML, navigation network-first/fallback ; suppression des anciens caches `flamquiz-*`. Hors ligne complet, éviction, mises à jour et compatibilité des versions non démontrés. | Confirmé (statique, branche M111) | Revoir stratégie cache et risques de suppression ; tests réels hors ligne, mise à jour, ressources et données. |
 | INFRA-007 | M138 | P0 | Isolation serveur par profil enfant, règles d'accès, relation entre `user.id()` et les profils et possibilité d'accès croisé non établies. | À vérifier / bloqueur ouverture | Preuves de règles serveur et tests négatifs entre utilisateurs/profils avec données fictives. |
 | INFRA-008 | M57-12, M110, décisions architecture | P1 | Espace parent, sauvegardes indépendantes, restauration et RPO/RTO : objectifs documentés mais réalisation effective non démontrée. | À vérifier | Inventaire infrastructure, preuve de sauvegardes indépendantes et exercice de restauration. |
 | INFRA-009 | M92-01, M92-02, M92-03, M92-05, M92-07, M92-08, M92-09, M92-10, M92-11, M92-12, M92-13 | P1 | Audit du pilote a relevé risques de validation de chemins/racines, autorisations forgeables, symlinks/races, fuites, gestion processus, rapports ambigus, récupération de fichiers temporaires, contamination concurrente et exceptions. Audit surtout statique ; corrections partielles ultérieures non toutes validées. | À vérifier | Réconcilier le pilote et les correctifs ; tests de sécurité dédiés avant toute exécution de missions sensibles. |
-| INFRA-010 | M92-14, M116, Mistral/Vibe | P2 | Gestion des processus zombies et capacité PID : incidents et accumulations historiques ; nécessité de surveiller `pids.current/pids.max` et les zombies avant/après commandes lourdes. | À surveiller en continu | Seuils d'alerte 70/80/90/95 %, suspendre les suites lourdes à 95 %, ne pas tuer arbitrairement ni perturber PID 1. |
+| INFRA-010 | M92-14, M112, M113, M116, Mistral/Vibe | P2 | Gestion des zombies : M112 rapporte 7→71 zombies (+64) après une énumération Git large dans un clone `blob:none` (timeout 60 s ; lien temporel établi, causalité exacte non prouvée). M113 rapporte ensuite 72→73 autour d'une édition puis 73→74 autour d'un commit. Les seuils PID/mémoire sont restés bas ; aucun kill ni signal. | À surveiller en continu — incident documenté | Éviter `git rev-list --all --objects` et les inventaires globaux sur clone partiel ; préférer API GitHub et lectures ciblées. Surveiller zombies et `pids.current/pids.max` avant/après opérations ; seuils 70/80/90/95 %, suspendre les suites lourdes à 95 %, ne pas perturber PID 1. |
 
 ### REG-DEV — Processus de développement, branches, tests et traçabilité
 
@@ -100,7 +100,7 @@ Pour chaque entrée : identifiant, références historiques, domaine, priorité,
 | DEV-001 | M1–M56 | P1 | Archives historiques M1–M56 non récupérées ; l'historique des anomalies de cette période ne peut pas être certifié. | Bloqué par archives manquantes | Récupérer anciens rapports/conversations/export ; intégrer sans inventer ni déclarer la période vierge. |
 | DEV-002 | M57-01, M80, M110–M138 | P1 | Écarts entre versions et branches : tests V6 sur copie V1 ; main ancien ; branche M111 améliorée mais non fusionnée ; branche locale M136/M138 non retrouvée dans GitHub. | Confirmé (écart de référentiel) | Récupérer l'environnement M136/M138, identifier source de vérité et comparer les changements avant toute correction. |
 | DEV-003 | M80.1–M80.4, M92, M111, M113, M115, M116, M138 | P1 | De nombreux résultats de tests sont simulés ou locaux ; tests backend réel, navigateurs/appareils réels, multi-appareils et production non démontrés. | Confirmé (limite de preuve) | Étiqueter systématiquement la nature des tests ; définir matrice de validation et ne pas assimiler simulation à validation réelle. |
-| DEV-004 | M112 | P2 | PR #63 et #64 ont été signalées en brouillon ; #63 n'est pas fusionnée selon l'inspection précédente. Statut courant à rafraîchir avant décision. | À vérifier | Vérifier statut PR/branches au moment de toute reprise ; aucune fusion sans accord distinct. |
+| DEV-004 | M112, M111, M113, PR #61–#66 | P1 | Au 27/12/2026, PR #61 (docs V3–V7), #62 (boîte aux lettres M96), #63 (code M111 + M113), #64 (rapport M112), #65 (en-têtes) et #66 (accessibilité) sont toutes ouvertes en brouillon et non fusionnées. #66 dépend de #63. La branche M111/M113 est divergente de `main` (6 commits en avance, 7 en retard) ; M136/M138 reste une base locale distincte non récupérée sur GitHub. | Confirmé (état GitHub consulté) | Ne fusionner ni substituer une branche sans décision explicite ; récupérer et comparer la base M136/M138 exacte avant toute correction. Vérifier les têtes et dépendances au moment de la reprise. |
 | DEV-005 | M116, M138 | P1 | Rapports détaillés M116/M138 absents de la branche consultée ; rapport M138 présent localement mais non publié selon le rapport Mistral. | Confirmé (traçabilité incomplète sur GitHub) | Récupérer et publier les rapports non sensibles autorisés ; conserver hashes, branche, commit, tests et limites. |
 | DEV-006 | Gouvernance projet | P1 | Risque de chevauchement de missions et de perte de contexte entre intervenants. Règle en place : ne pas lancer une nouvelle mission Mistral avant rapport final de la précédente, sauf demande explicite. | Mesure organisationnelle en vigueur — à appliquer | Chaque mission doit avoir identifiant, propriétaire, branche, fichiers, exclusions, critères et rapport final synthétique. |
 
@@ -139,6 +139,7 @@ Ne pas ouvrir à la famille ou au public tant que ne sont pas prouvés : runtime
 | Date | Mise à jour | Sources / limites |
 |---|---|---|
 | 2026-12-27 | Première consolidation cumulative ; 38 entrées normalisées dans quatre domaines ; M1–M56 explicitement marquées comme archives manquantes. | Échanges et rapports M57–M138 disponibles ; inspection GitHub de `main` et `feature/M111-fiabilite-produit` ; M136/M138 exact non récupéré. Aucun test fonctionnel réel effectué par cette consolidation. |
+| 2026-12-27 | Revue ciblée des branches/PR #61–#66, M112, M111/M113 et des contrôles CI ; précisions sur les dépendances, limites de validation, échecs Workers Builds et traces Netlify. | API GitHub en lecture seule ; rapports M111/M113/M112 ; aucun test ou changement applicatif exécuté. |
 
 ## 7. Modèle de clôture d'une anomalie
 
@@ -329,3 +330,49 @@ La chronologie Git visible ne montre pas de commit de code nommé V6. V6 n'est r
 Les jalons V0–V5 sont des commits de prototypes locaux, pas des numéros de missions M. Les messages Git et README ne remplacent pas les rapports de mission originaux ni les preuves d'exécution indépendantes.
 
 Source : https://github.com/Valarkh/flamquiz/commits/backup/v5-v6-export-20261225
+
+
+### 8.10 Revue complémentaire des branches et solutions M111–M113 — 27 décembre 2026
+
+Inspection en lecture seule des branches et PR GitHub. Aucun code, aucune branche et aucune PR n'ont été modifiés.
+
+#### État des PR
+
+| PR | Sujet | État observé | Conséquence |
+|---|---|---|---|
+| #61 | Révision documentaire V3–V7 | Ouverte, brouillon, vers `main` | Documentation proposée, non approuvée ni publiée sur `main`. |
+| #62 | Protocole de collaboration M96 | Ouverte, brouillon, vers `main` | Les fichiers MISSION/RESULTAT/DECISIONS indiquent explicitement `authorization_granted: false` et `NON_EXÉCUTÉ`. Aucun échange Vibe réel n'est prouvé. |
+| #63 | Fiabilisation M111 + persistance M113 | Ouverte, brouillon, vers `main` | Code et tests disponibles sur branche ; non intégrés à `main`. HEAD consulté : `6bcb1797ae7357b35c727a35d36566f27ec28508`. |
+| #64 | Rapport M112 environnement Vibe | Ouverte, brouillon, vers `main` | Rapport documentaire uniquement ; aucun test applicatif nouveau. |
+| #65 | En-têtes HTTP | Ouverte, brouillon, vers `main` | Ajoute `nosniff` et `Referrer-Policy` dans `_headers` ; application par l'hébergeur réel non vérifiée. |
+| #66 | Accessibilité et réduction des animations | Ouverte, brouillon, vers la branche M111 | Dépend de #63 ; focus dialog, ARIA, confidentialité du formulaire et arrêt dynamique des animations. Pas de validation navigateur/lecteur d'écran réel. |
+
+#### Solutions techniques trouvées
+
+- **M111 — sauvegardes :** résultats d'écriture propagés, sérialisation par document, déduplication, snapshots qui préservent les versions locales et conflits visibles ; 13/13 tests Node.
+- **M111 — quiz :** validateurs distincts pour génération et historique, refus des documents malformés et des choix équivalents ; 11/11 tests Node.
+- **M111 — pédagogie :** correction moyenne/médiane et notation scientifique, filtres de classes exacts ; 7/7 et 8/8 tests Node. Pas de validation humaine exhaustive.
+- **M113 — reprise durable :** IndexedDB transactionnel, versionné et séparé par utilisateur/profil, file d'opérations, SHA-256 canonique, reprise après réouverture simulée, Web Locks si disponible, conflits non écrasés ; 21/21 tests M113 et 39/39 régressions M111. Aucun navigateur, IndexedDB natif, backend, appareil ou multi-onglets réel testé ; éviction IndexedDB non testée. L'arbitrage des conflits et une sauvegarde indépendante restent à décider.
+- **PR #66 — accessibilité :** focus trap/Escape/restauration focus, labels ARIA, aria-live, avertissement de ne pas saisir de données personnelles, réduction dynamique des animations. Tests simulés uniquement ; pas de TalkBack/NVDA/VoiceOver ni de navigateur/appareil réel.
+- **PR #65 — en-têtes :** ajout de deux en-têtes simples, mais la configuration réellement active et les réponses HTTP restent à vérifier.
+
+#### CI et hébergement — constats de statut
+
+- Le contrôle `Workers Builds: flamquiz` est en échec sur les commits examinés de #63, #64, #65 et #66 ; des échecs sont aussi rapportés sur le commit de base M110. Les contrôles GitHub ne fournissent pas la cause racine ; les logs Cloudflare sont nécessaires. Aucun déploiement n'est rapporté. Ne pas attribuer ces échecs aux changements de chaque PR sans logs.
+- Des contrôles Netlify apparaissent encore dans les statuts de PR #64 (Header rules succès, Pages changed/Redirect rules neutres) et sont rapportés pour #63. Cela peut être un résidu historique ou une intégration encore active ; l'état réel après la déconnexion annoncée par le propriétaire doit être vérifié avant toute opération de nettoyage.
+- La PR #65 est une modification de configuration statique uniquement ; elle ne prouve pas que l'hébergeur la lit.
+
+#### Collaboration et archives
+
+- M112 confirme le mode opératoire manuel : mission autorisée par humain, session Vibe démarrée/reprise par humain, branche/PR et rapport ; aucun déclenchement GitHub→Vibe ou notification automatique Vibe→ChatGPT démontré.
+- M96 est un protocole préparatoire non exécuté. Le compte Pro navigateur ne prouve pas l'identité ni la source d'identifiants du CLI local ; vérifier `/whoami` localement avant toute invocation. Aucun appel payant ne doit être lancé.
+- Les rapports M90–M95 et M97–M108 et le code d'orchestrateur M90–M109 restent introuvables dans les sources consultées. M1–M56 et l'archive M31 restent incomplets. La branche d'archive V5/V6 n'a toujours pas été extraite ; V6 n'est pas confirmée dans l'arbre Git.
+
+#### Référence de version
+
+- `main` au moment de la revue : `bf7b2a7b0b3c5e9a0bbea0a70a229bb558802471`.
+- Branche M111/M113 : `feature/M111-fiabilite-produit`, HEAD `6bcb1797ae7357b35c727a35d36566f27ec28508`.
+- Branche PR #66 : `fix/a11y-report-dialog`, HEAD `ae405d6dbd0bc584702e9dcfafccc313d4c3e9d2`.
+- Branche PR #65 : `chore/security-headers-baseline`, HEAD `e6d55e3cb484f3817b444657e292f4b9f4966484`.
+
+Cette revue ne valide aucune correction dans la version de référence et ne lève aucun blocage d'ouverture familiale. La prochaine phase devra d'abord récupérer et comparer le working tree M136/M138 exact avant de choisir les corrections à porter.
