@@ -233,3 +233,14 @@ Chaque profil enfant est isolé : un enfant ne peut ni consulter, ni modifier, n
 Cette séparation doit être imposée côté serveur sur chaque lecture, écriture, synchronisation, sauvegarde et restauration. Masquer des éléments dans l'interface n'est pas une mesure de sécurité suffisante. Toute identité/profil invalide ou non autorisé entraîne un refus sûr. Avant ouverture, des tests réels sur le backend doivent tenter les accès croisés entre profils d'une même famille, y compris par identifiants directs ; les simulations seules ne suffisent pas.
 
 Voir [DEC-021](DECISIONS.md#dec-021--espace-enfant-simple-et-strictement-isolé-27122026).
+
+
+## Autonomie enfant et protection facultative du profil (DEC-022, 27/12/2026)
+
+L'enfant doit pouvoir réviser, faire ses exercices et quiz, puis consulter ses résultats et sa progression de manière autonome, sans intervention du parent à chaque utilisation.
+
+Pour les familles ayant plusieurs profils enfants, le parent peut activer individuellement un code simplifié (type PIN) sur un profil afin de limiter les ouvertures ou modifications accidentelles par un frère ou une sœur. Ce code est facultatif : lorsqu'il n'est pas activé, la navigation entre profils peut rester libre, sans étape de saisie supplémentaire.
+
+Le parent contrôle l'activation, la désactivation et la réinitialisation. Le code est une protection d'usage quotidienne, pas une authentification forte ni une frontière de sécurité. L'isolation des données entre profils doit toujours être garantie côté serveur, indépendamment du réglage du code (DEC-019 et DEC-021). L'interface enfant ne doit pas exposer les fonctions d'administration parentale.
+
+Voir [DEC-022](DECISIONS.md#dec-022--autonomie-enfant-et-protection-facultative-du-profil-27122026).
