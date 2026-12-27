@@ -169,3 +169,15 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Profils enfants :** plusieurs profils enfants peuvent être rattachés au compte parent, tout en restant isolés les uns des autres dans leurs données et leur progression.
 - **Sécurité et facturation :** l'identité du compte parent et les droits d'abonnement doivent être vérifiés côté serveur. Les droits payants ne doivent jamais dépendre d'un simple état d'interface ou d'une valeur modifiable côté client.
 - **Statut :** règle produit adoptée ; modèle de compte, récupération du compte parent et vérification des droits d'abonnement à concevoir.
+
+
+## DEC-021 — Espace enfant simple et strictement isolé (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** l'espace enfant doit rester simple, limité aux fonctions nécessaires à l'utilisation pédagogique et ludique de Flam'Quiz. Il ne constitue pas un espace d'administration.
+- **Fonctions exclues :** l'enfant ne peut pas gérer les comptes, les profils, les paramètres familiaux, les sauvegardes/restaurations, les droits ou l'abonnement. Il ne peut pas modifier les données d'un autre enfant.
+- **Isolation entre enfants :** chaque enfant ne peut consulter que son propre espace, ses quiz, ses résultats et sa progression. Il ne peut ni consulter, ni modifier, ni supprimer les données d'un autre profil de la famille, même en manipulant l'interface ou les identifiants.
+- **Changement de profil :** le passage d'un profil enfant à un autre est contrôlé par le compte parent ; aucun sélecteur libre ne doit permettre à un enfant d'ouvrir l'espace d'un frère ou d'une sœur.
+- **Contrôle :** les autorisations sont imposées côté serveur et vérifiées pour chaque opération. Masquer les commandes dans l'interface ne suffit pas. Les tentatives d'accès non autorisées doivent être refusées sans divulguer les données visées.
+- **Validation :** avant ouverture, tester sur le vrai backend l'isolation entre profils d'une même famille, y compris lectures, écritures, synchronisation, sauvegardes, restaurations et accès directs par identifiants. Les tests simulés seuls ne suffisent pas.
+- **Statut :** règle produit et sécurité adoptée ; implémentation et validation réelle non démontrées.
