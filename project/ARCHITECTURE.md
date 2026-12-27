@@ -222,3 +222,14 @@ Chaque famille dispose d'un seul compte parent responsable. Si un abonnement pay
 La récupération du compte parent et la vérification des droits d'abonnement restent à concevoir. Les droits payants ne doivent jamais reposer uniquement sur l'interface ou une valeur contrôlable côté client.
 
 Voir [DEC-020](DECISIONS.md#dec-020--un-seul-compte-parent-par-famille-27122026).
+
+
+## Espace enfant simple et isolé (DEC-021, 27/12/2026)
+
+L'espace enfant est une interface d'utilisation pédagogique et ludique, pas un espace d'administration. Il expose uniquement les fonctions nécessaires pour jouer, apprendre et consulter sa propre progression. La gestion des comptes, profils, paramètres familiaux, sauvegardes/restaurations, droits et abonnement reste réservée au compte parent.
+
+Chaque profil enfant est isolé : un enfant ne peut ni consulter, ni modifier, ni supprimer les quiz, résultats ou progressions d'un autre enfant de la même famille. Le changement de profil est contrôlé par le parent ; un enfant ne dispose pas d'un sélecteur libre lui permettant d'ouvrir l'espace d'un frère ou d'une sœur.
+
+Cette séparation doit être imposée côté serveur sur chaque lecture, écriture, synchronisation, sauvegarde et restauration. Masquer des éléments dans l'interface n'est pas une mesure de sécurité suffisante. Toute identité/profil invalide ou non autorisé entraîne un refus sûr. Avant ouverture, des tests réels sur le backend doivent tenter les accès croisés entre profils d'une même famille, y compris par identifiants directs ; les simulations seules ne suffisent pas.
+
+Voir [DEC-021](DECISIONS.md#dec-021--espace-enfant-simple-et-strictement-isolé-27122026).
