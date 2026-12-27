@@ -62,3 +62,8 @@ Ne jamais présenter une fiche reconstituée à partir d'un rapport secondaire c
 - Blob Git source et archive : `e4b0ea2ddc7eb3d3cd1a5b5bca0f288ef8390d2e` (identité vérifiée par relecture).
 - Commit d'archivage : `f727ed442270c331c226f8510f9f04492e118065`.
 - L'original a été copié sans modification ; PR #64 et `main` n'ont pas été modifiées.
+
+
+### M143 — Vérification ciblée des candidats M111/M113
+
+- **M143 — Vérification ciblée des rapports M111/M113 et de `tools/README.md`** : proposée, autorisée pour une inspection documentaire strictement read-only. Neuf chemins ciblés ; recalcul des tailles/SHA-256 et revue de sensibilité. **Aucun transfert ni changement du workspace source autorisé** tant que le blocage de réconciliation M139/M140 n'est pas levé. Les harness M111/M113 et les suppléments M117 sont exclus. [Fiche M143](M143-VERIFICATION-CANDIDATS-M111-M113.md).
