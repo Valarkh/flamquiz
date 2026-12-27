@@ -1,0 +1,65 @@
+# Inventaire de collecte inter-environnements — Flam’Quiz
+
+> Document de coordination vivant. Mis à jour le 27 décembre 2026 après M139. Il ne prouve pas qu'un fichier n'existe nulle part : il décrit uniquement les recherches et disponibilités explicitement rapportées.
+
+## Règle de collecte
+
+La base centrale se complète progressivement. Aucun intervenant ne doit attendre que tous les autres aient terminé leurs recherches.
+
+Pour chaque environnement (ChatGPT, Mistral Vibe, anciens workspaces, exports ou autres intervenants) :
+
+1. Lire le protocole de démarrage, l'état du projet, les décisions, l'index des missions, le registre d'anomalies et le présent inventaire.
+2. Examiner uniquement les fichiers et conversations auxquels l'environnement a effectivement accès. Ne jamais prétendre avoir inspecté un autre workspace.
+3. Distinguer strictement : original retrouvé, copie, export, synthèse secondaire, souvenir non vérifié, absent dans le périmètre inspecté, non recherché.
+4. Pour chaque pièce retrouvée, noter son chemin d'origine, son environnement, sa date, sa taille, son SHA-256, son contexte et les missions concernées.
+5. Signaler les doublons et conflits sans écraser une version déjà archivée. Deux versions différentes restent deux pièces distinctes jusqu'à arbitrage.
+6. Préparer l'ajout dans une branche dédiée et sous un répertoire de préservation, sans modifier les sources applicatives ni main. Vérifier les contenus et empreintes avant publication.
+7. Actualiser le présent inventaire, l'index, la fiche de mission et le registre d'anomalies lorsque pertinent.
+8. Ne jamais fabriquer un rapport original absent. Une reconstitution secondaire doit être étiquetée comme telle et citer ses sources.
+
+Les opérations de publication doivent rester circonscrites aux pièces documentaires identifiées. Toute opération sur code applicatif, hébergement, fusion, déploiement, suppression ou dépense exige une autorisation distincte.
+
+## Base centrale déjà constituée
+
+- Mission : M139 — RESOLVED pour le transfert archivistique.
+- Branche d'archives : [`vibe/m136-m138-base-centrale-20261227-b6438e`](https://github.com/Valarkh/flamquiz/tree/vibe/m136-m138-base-centrale-20261227-b6438e).
+- HEAD : `598350d7925c12ba5e5013e5d48de4e657783068`.
+- Répertoire : `preserved/M136-M138/`.
+- Contenu : 21 archives (13 core, 5 annexes, 3 adjacent) et manifeste.
+- Rapport : [M139 — Base centrale constituée](../reports/M139-BASE-CENTRALE-20261227.md).
+- Manifeste : [MANIFESTE-TRANSFERT.md](https://github.com/Valarkh/flamquiz/blob/598350d7925c12ba5e5013e5d48de4e657783068/preserved/M136-M138/MANIFESTE-TRANSFERT.md).
+- La branche d'archives reste séparée de main et de la branche documentaire. Elle n'est pas fusionnée.
+
+## File de collecte connue
+
+| Élément | État connu | Environnements / périmètre déjà inspectés | Action de collecte |
+|---|---|---|---|
+| `reports/M112/M112-01.md` | Manquant dans le workspace Mistral inspecté par le préflight M139 | Workspace `/workspace/github__Valarkh__flamquiz`, chemins `reports/M112*` ciblés | Rechercher dans les autres workspaces, exports et conversations ; archiver l'original si retrouvé. |
+| `tests/M135/` | Répertoire absent au préflight M136/M138 | Workspace Mistral, chemin attendu | Rechercher les preuves de test dans les autres environnements ; ne pas conclure à l'absence globale. |
+| `tests/M138-RUNTIME/` | Répertoire absent au préflight M136/M138 | Workspace Mistral, chemin attendu | Rechercher les preuves runtime dans les autres environnements ; documenter leur absence si aucune pièce retrouvée. |
+| M1–M30 | Rapports/prompts originaux non retrouvés dans les recherches historiques rapportées | Conversations et sources examinées jusqu'au 27/12/2026, couverture incomplète | Chaque environnement doit chercher ses conversations, exports et archives originales. |
+| M31 | Archive et rapport primaire non retrouvés ; empreinte partielle secondaire connue | Anciens chemins mentionnés dans le registre, contenu non récupéré | Rechercher l'archive originale et vérifier son empreinte complète avant toute extraction/import. |
+| M32 | Non documentée dans les sources retrouvées | Recherche historique rapportée, pas de preuve d'inexistence | Rechercher rapports et échanges originaux. |
+| M33–M37 | Fragments secondaires seulement | Conversations résumées ; rapports complets non établis | Retrouver les fils et rapports complets ; conserver les fragments comme secondaires. |
+| M38–M56 | Rapports/prompts originaux non retrouvés | Sources consultées jusqu'au 27/12/2026, couverture incomplète | Recherche par chaque environnement. |
+| M90–M95, M97–M109 | Rapports et/ou code d'orchestrateur signalés manquants dans les sources consultées | Recherche Mistral archives/historique | Rechercher les exports locaux et conversations correspondantes. |
+| M123–M134 | Exports primaires, journaux et rapports finaux incomplets ou non retrouvés | Recherche Mistral archives/historique ; fragments secondaires pour certaines missions | Chaque environnement recherche les sources originales et renseigne précisément la couverture. |
+| Journaux V6 | `v6-test-output-20261225T124436Z.txt` et `v6-resources-20261225T124436Z.jsonl` absents de l'archive V5/V6 consultée | Archive V5/V6 et rapport d'historique | Rechercher les journaux originaux dans les workspaces et exports ; ne pas assimiler les résultats rapportés à des logs. |
+
+## Règles de statut
+
+- **Retrouvé — original** : fichier primaire identifié, provenance et empreinte consignées.
+- **Retrouvé — copie** : copie dont le lien à l'original est documenté ; ne pas la présenter comme source native.
+- **Secondaire** : résumé, souvenir, extrait ou reconstruction qui ne remplace pas un original.
+- **Absent du périmètre inspecté** : aucune pièce trouvée dans les chemins/environnements explicitement examinés.
+- **Non recherché** : recherche non faite ou non exhaustive.
+- **Conflit** : plusieurs versions ou empreintes divergentes, arbitrage requis.
+- **Archivé et vérifié** : contenu publié dans GitHub et relu avec intégrité vérifiée.
+
+## Historique des contributions
+
+| Date | Environnement / intervenant | Apport | Référence |
+|---|---|---|---|
+| 27/12/2026 | Mistral Vibe | 21 fichiers M136/M138 et manifeste transférés ; M139 RESOLVED. | [Rapport M139](../reports/M139-BASE-CENTRALE-20261227.md) |
+
+Aucune entrée ne doit être ajoutée sans référence vérifiable. Une recherche infructueuse doit préciser les chemins, conversations ou sources effectivement examinés.
