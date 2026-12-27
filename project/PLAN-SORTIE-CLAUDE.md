@@ -160,3 +160,6 @@ Ne pas considérer la présence des assets dans la branche comme preuve de leur 
 - M136/M138 utilise IndexedDB pour les opérations locales. Aucune primitive de chiffrement applicatif n'a été repérée dans le HTML ; définir si un chiffrement local est requis et comment gérer les clés sans les exposer au client. Ne pas confondre absence de chiffrement applicatif visible et absence de chiffrement disque/OS.
 - Le verrouillage inter-onglets repose sur Web Locks lorsqu'il existe ; le fallback exécute directement le callback sans verrou. Le contrat cible doit prévoir une sérialisation correcte sur tous les navigateurs supportés, ou refuser explicitement un mode non sûr.
 - Ajouter aux tests bloquants : navigateur sans Web Locks, deux onglets concurrents, fermeture brutale et stockage local contenant des données fictives.
+
+
+Le chemin `update-client.js` n'a aucun commit dans l'historique GitHub consulté malgré sa référence dans le HTML. Il faut le rechercher dans les exports/workspaces locaux ou déterminer si la référence est obsolète. Les illustrations proviennent d'un commit Git historique d'extraction de 69 images (24/12/2026) et sont présentes sur la branche d'archives, mais doivent être comparées aux originaux M136/M138 avant d'être considérées comme une sauvegarde exacte.
