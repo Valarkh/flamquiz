@@ -51,11 +51,11 @@ Aucune étape n'est considérée terminée sur la seule base d'un rapport ou d'u
 
 ## Suivi transversal — incident ressources INFRA-010
 
-- [ ] Identifier la cause racine des créations de processus zombies observées pendant les missions antérieures et M139.
+- [ ] Identifier la cause racine des créations de processus zombies observées pendant les missions antérieures, M139 et M145.
 - [ ] Établir un protocole d'observation non destructif et reproductible, avec relevés avant/après et corrélation des processus enfants.
 - [ ] Valider une correction dans un environnement isolé avant toute reprise d'opérations Git lourdes.
 - [ ] Ne jamais tuer, signaler ou perturber PID 1 ; suspendre les suites lourdes à 95 % de saturation PID.
-- Statut au 27/12/2026 : incident toujours ouvert ; M139 a rapporté 11→15 zombies (+4), causalité non démontrée.
+- Statut au 27/12/2026 : incident toujours ouvert ; M139 a rapporté 11→15 (+4) et M145 15→47 (+32). M145 associe temporellement 28 nouveaux zombies à `ls-tree` et à l'écriture de six packs par fetch paresseux, sans cause racine démontrée. Ne pas relancer Git dans le clone partiel M145 ni supprimer ses packs ; arbitrage environnement requis.
 
 
 ## Phase 0 — Sortie de Claude et consolidation documentaire (mise à jour 27/12/2026)
@@ -172,8 +172,8 @@ Détails : [analyse statique V5](../reports/ANALYSE-STATIQUE-V5-20261227.md). Le
 ## Reprise V6 — priorité technique
 
 - [x] Reconstituer le périmètre historique V6 à partir des informations de développement et des rapports disponibles.
-- [ ] Récupérer la branche locale `vibe/restore-v6-ab27fb` et le checkpoint complet ; préserver le working tree source.
-- [ ] Extraire et vérifier les fichiers V6 dans un worktree isolé, sans toucher à l'archive originale.
+- [x] Identifier l'archive binaire source V6 et vérifier son blob, sa taille et son SHA-256 (M145, phase A).
+- [ ] Extraire et préserver les fichiers V6 sous `preserved/V6/` dans un environnement isolé ; M145 est BLOCKED avant cette étape. Toute reprise exige arbitrage de l'incident de ressources et nouvelle autorisation. Ne pas réutiliser le clone partiel.
 - [ ] Auditer schéma/migrations D1, appareils, révisions, opérations, conflits, ACK, idempotence et outbox IndexedDB.
 - [ ] Rejouer les tests uniquement avec D1 locale jetable et fixtures fictives.
 - [ ] Comparer les garanties V6 aux anomalies DATA-001/002/003/004 et aux risques AUD-01/AUD-02.
