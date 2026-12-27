@@ -115,3 +115,15 @@ Lorsqu'un quiz est terminé sans serveur disponible :
 - un échec de persistance locale ne doit pas être présenté comme un succès.
 
 Cette règle produit ne choisit pas encore le mécanisme de stockage ni le protocole réseau. La conception doit traiter ensemble résultat, étoiles et progression, ainsi que les conflits et la perte éventuelle de l'appareil avant synchronisation. Voir [DEC-009](DECISIONS.md#dec-009--fin-de-quiz-avec-sauvegarde-distante-en-attente-27122026).
+
+
+## Politique produit validée — résolution des résultats et niveau par chapitre (DEC-010, 27/12/2026)
+
+La synchronisation doit distinguer l'identité d'un quiz de la matière ou du chapitre auquel il appartient.
+
+- **Même quiz sur plusieurs appareils :** dédupliquer à partir d'un identifiant stable et de sa version/empreinte, pas du titre seul. Conserver l'historique des tentatives et retenir le meilleur score comme résultat de référence pour ce quiz. Une même tentative retransmise ne compte qu'une fois.
+- **Quiz différents du même chapitre :** conserver chaque évaluation séparément et calculer une moyenne au niveau du chapitre. Le meilleur score peut être affiché en complément pour valoriser les progrès, sans remplacer la moyenne.
+- **Données indépendantes :** les fusionner sans arbitrage lorsqu'elles ne se contredisent pas.
+- **Vraie contradiction sur une même donnée :** appliquer la règle produit de version la plus récente, sous réserve d'un ordre fiable établi par le serveur ; ne pas se fier aveuglément à l'horloge de l'appareil. Conserver une trace récupérable des versions écartées lorsque c'est pertinent.
+
+La formule de moyenne, la pondération, les quiz incomplets, les versions de contenu et les effets sur étoiles/niveaux restent à spécifier avant implémentation. Voir [DEC-010](DECISIONS.md#dec-010--agrégation-des-résultats-par-chapitre-et-dédoublonnage-des-quiz-27122026).
