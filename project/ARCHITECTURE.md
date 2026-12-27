@@ -144,3 +144,12 @@ Une tentative interrompue ou abandonnée reste consultable dans l'historique, ma
 Si la reprise est proposée, elle doit continuer la même tentative sans dupliquer les réponses déjà enregistrées ni créer artificiellement une nouvelle évaluation. Les règles précises de reprise, d'abandon, d'expiration et de conservation restent à concevoir. La persistance locale d'une tentative incomplète ne doit jamais être confondue avec une validation distante.
 
 Voir [DEC-012](DECISIONS.md#dec-012--traitement-des-tentatives-de-quiz-incomplètes-27122026).
+
+
+## Politique produit validée — préservation des récompenses (DEC-013, 27/12/2026)
+
+Les étoiles, badges et récompenses légitimement acquis par l'enfant ne doivent pas disparaître à la suite de la réception d'un snapshot ancien ou d'une synchronisation hors ordre. Le modèle cible doit préserver les attributions par événements stables et idempotents, conserver leur provenance et empêcher qu'une retransmission crée une récompense en double. Les projections d'affichage peuvent être recalculées, mais une donnée ancienne ne peut pas annuler silencieusement une attribution acquise.
+
+Cette règle n'autorise pas à fusionner aveuglément toutes les valeurs par maximum : préférences, états temporaires, corrections adultes et autres données réversibles doivent avoir leurs propres règles. Toute correction exceptionnelle d'une attribution erronée doit être autorisée, traçable et distincte d'une synchronisation ordinaire.
+
+Voir [DEC-013](DECISIONS.md#dec-013--préservation-des-récompenses-et-de-la-progression-acquises-27122026).
