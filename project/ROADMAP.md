@@ -268,7 +268,7 @@ Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUE
 
 - [x] Consolider les décisions déjà adoptées DEC-019 à DEC-026.
 - [x] Rédiger une conception fonctionnelle du compte parent, de la famille, des profils enfants, du tableau parental, des appareils et de la récupération automatique.
-- [ ] Arbitrer la divergence UX entre DEC-021 et DEC-022 concernant le passage d'un profil à l'autre sans PIN.
+- [x] Arbitrer la divergence UX entre DEC-021 et DEC-022 : navigation libre entre profils sans PIN ; PIN facultatif activable par l'enfant et supprimable à tout moment par le parent (DEC-030).
 - [ ] Préciser les parcours PIN, appareils/sessions, suppression et récupération de compte.
 - [ ] Décliner les règles validées en contrats de services et scénarios de tests ciblés.
 - [ ] Réaliser un prototype familial isolé, sans toucher au HTML actif ni au périmètre M153.
