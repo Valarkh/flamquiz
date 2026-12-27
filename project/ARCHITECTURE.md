@@ -191,3 +191,14 @@ Les versions/sauvegardes de récupération sont créées et conservées automati
 La rotation et la purge ne doivent jamais supprimer la seule copie récupérable. Durée de conservation, quotas, chiffrement et critères de purge restent à définir et à tester avant implémentation. Une sauvegarde ne peut être considérée comme récupérable qu'après vérification de son intégrité.
 
 Voir [DEC-017](DECISIONS.md#dec-017--sauvegardes-de-récupération-invisibles-par-défaut-27122026).
+
+
+## Sauvegardes après opérations importantes et périodiques (DEC-018, 27/12/2026)
+
+Déclencher une sauvegarde automatique après chaque opération importante modifiant les données de l'enfant, notamment fin de quiz, attribution de récompense et modification de progression. Ajouter des sauvegardes périodiques de sécurité pour créer des points de récupération même lorsqu'aucune opération importante récente n'a eu lieu.
+
+La sauvegarde d'une fin de quiz doit porter sur l'ensemble cohérent résultat + étoiles + progression (DEC-014). Une sauvegarde n'est valide qu'après persistance durable et vérification d'intégrité. Hors ligne, la copie locale durable précède la synchronisation distante ; l'état distant reste en attente jusqu'à confirmation serveur (DEC-009). Les sauvegardes automatiques restent invisibles en fonctionnement normal (DEC-017), et leur rotation ne doit jamais supprimer la seule copie récupérable.
+
+Le calendrier périodique, la rétention, les quotas, le chiffrement et les mécanismes de vérification restent à concevoir et tester.
+
+Voir [DEC-018](DECISIONS.md#dec-018--sauvegardes-après-opérations-importantes-et-périodiques-27122026).
