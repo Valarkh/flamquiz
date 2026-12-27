@@ -66,8 +66,10 @@ Ce registre évite les oublis, mais ne garantit pas un verrouillage atomique : d
 
 
 
-## Prochaine étape proposée — M142
-- Récupérer, si encore disponibles, les commandes exactes et sorties brutes originales des captures Git status M139/M140 depuis les historiques de session Vibe et journaux d'outils.
-- Fiche M142 : `missions/M142-RECUPERATION-PREUVES-M139-M140.md`.
-- Périmètre read-only ciblé sur les traces de session ; aucun accès au workspace source, aucun scan global, aucune création de fichier, aucun transfert.
-- M142 n'est pas déclarée active avant confirmation de démarrage par Mistral. Le transfert reste bloqué.
+## Résultat M142 — 27/12/2026
+- M142 est terminée, statut **BLOCKED** pour l'objectif de récupération : aucune sortie brute Git originale ni nouvelle commande historique retrouvée.
+- La conversation conserve la commande et les métriques imprimées de la capture finale M140. Le SHA brut annoncé (`82d308120e2af8c32c5d3b8b336dab4dda8e39ff9b31634f40a8a363f689305f`) n'a pas pu être recalculé depuis les octets originaux, absents du transcript. Le dérivé sans en-tête reproduit en M141 reste confirmé.
+- Les 18 JSON de résultats d'outils connus, journaux VibeFS et deux métadonnées de restauration ont été inspectés sans retrouver les traces. Les transcripts pré-compaction ne sont pas accessibles sous leur forme originale. Workspace source et worktree M139 non consultés ; aucun scan global.
+- Ressources stables avant/après : 40/2357 PID, 15 zombies identiques, tous PPID 1. Aucun fichier créé, commande Git, transfert, test, accès workspace ou action processus.
+- **Décision : transfert toujours bloqué.** Il faut obtenir les exports originaux des transcripts Vibe M139/M140 (argv, stdout, stderr, horodatages). Ne pas reconstruire les sorties à partir des rapports.
+- Rapport : `reports/M142-RECUPERATION-PREUVES-M139-M140-20261227.md`. Aucune mission suivante n'est lancée.
