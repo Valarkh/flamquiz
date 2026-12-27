@@ -245,3 +245,12 @@ Aucune synchronisation, écriture, extraction, commande Git, test ou build. M144
 Rapport détaillé : [M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
 
 **Suite prudente :** inventorier les 35 fichiers distants absents et préparer une récupération sélective dans un espace sûr, sans écraser les fichiers locaux différents. Les 82 fichiers non vérifiés ne doivent pas être réputés identiques sur la seule base de leur taille.
+
+
+## Mise à jour du verrou opérationnel — DEC-027 (27/12/2026)
+
+- Le gel général DEC-007 est remplacé : les missions Mistral peuvent reprendre dans un environnement Vibe indépendant après contrôle initial et préservation des travaux locaux utiles.
+- M144/M145 ne reprennent pas automatiquement. Le clone partiel M145, ses six packs et les opérations Git dans ce clone restent interdits ; aucun nettoyage arbitraire des processus/PID 1.
+- M146 est le dernier diagnostic read-only connu ; il ne suffit pas à lui seul à certifier l'état actuel d'un nouvel environnement. Effectuer les contrôles d'identité, ressources, branche/HEAD et état local au démarrage effectif.
+- Aucune mission n'est déclarée active par cette mise à jour documentaire. La prochaine mission devra avoir une fiche, un périmètre, des critères d'arrêt et une confirmation de démarrage. Une seule mission Mistral à la fois.
+- Référence : DEC-027 dans `project/DECISIONS.md` et version 1.2 de `project/PROTOCOLE-REPRISE-VIBE.md`.
