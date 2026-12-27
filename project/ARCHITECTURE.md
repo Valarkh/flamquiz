@@ -182,3 +182,12 @@ Si un conflit ne peut pas être résolu automatiquement de façon sûre, ne pas 
 La version non retenue doit rester préservée dans une sauvegarde/quarantaine récupérable ; le choix ne doit pas la détruire immédiatement. Les données indépendantes peuvent être fusionnées automatiquement uniquement lorsque leur indépendance et l'absence de doublon/contradiction sont établies. Si identité, intégrité ou retour arrière ne peuvent pas être garantis, suspendre la restauration et conserver les deux versions.
 
 Voir [DEC-016](DECISIONS.md#dec-016--résolution-simple-dun-conflit-de-récupération-27122026).
+
+
+## Sauvegardes de récupération invisibles par défaut (DEC-017, 27/12/2026)
+
+Les versions/sauvegardes de récupération sont créées et conservées automatiquement en arrière-plan. Le parent n'a pas à consulter un historique au quotidien. Elles ne deviennent visibles que lorsqu'un conflit, un échec de récupération ou une action parentale est nécessaire ; l'interface reste alors simple et suit DEC-016.
+
+La rotation et la purge ne doivent jamais supprimer la seule copie récupérable. Durée de conservation, quotas, chiffrement et critères de purge restent à définir et à tester avant implémentation. Une sauvegarde ne peut être considérée comme récupérable qu'après vérification de son intégrité.
+
+Voir [DEC-017](DECISIONS.md#dec-017--sauvegardes-de-récupération-invisibles-par-défaut-27122026).
