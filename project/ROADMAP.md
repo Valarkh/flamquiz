@@ -56,3 +56,22 @@ Aucune étape n'est considérée terminée sur la seule base d'un rapport ou d'u
 - [ ] Valider une correction dans un environnement isolé avant toute reprise d'opérations Git lourdes.
 - [ ] Ne jamais tuer, signaler ou perturber PID 1 ; suspendre les suites lourdes à 95 % de saturation PID.
 - Statut au 27/12/2026 : incident toujours ouvert ; M139 a rapporté 11→15 zombies (+4), causalité non démontrée.
+
+
+## Phase 0 — Sortie de Claude et consolidation documentaire (mise à jour 27/12/2026)
+
+- [x] Archiver le rapport complémentaire Claude comme source secondaire, avec limites de preuve.
+- [x] Établir un plan neutre vis-à-vis des fournisseurs pour sortir de Claude : [PLAN-SORTIE-CLAUDE.md](PLAN-SORTIE-CLAUDE.md).
+- [x] Confirmer dans le manifeste M139 que le HTML exact M136/M138 est bien archivé sous `preserved/M136-M138/core/FlamQuiz-vivante.html` (264 108 octets, SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`).
+- [ ] Débloquer M144 : copies locales préparées, mais aucun commit/push en raison du HTTP 403 sur la lecture des règles de protection GitHub. Conserver le worktree et reprendre après clarification des permissions.
+- [ ] Auditer statiquement le HTML M136/M138 archivé et produire une cartographie exhaustive des dépendances Claude, services, ressources, stockage et appels.
+- [ ] Reprendre les décisions de version de référence seulement après comparaison M136/M138, M111/M113 et V5/V6.
+
+## Phase 1 — Sortie technique indépendante
+
+- [ ] Définir les contrats Identity, QuizGenerator, Repository, SyncEngine et ReportService sans fournisseur imposé.
+- [ ] Faire des scénarios AUD-01/AUD-02 des tests P0 déterministes, puis navigateur/IndexedDB/backend réels.
+- [ ] Concevoir comptes adultes, familles et profils enfants avec autorisation serveur.
+- [ ] Concevoir révisions serveur, CAS, idempotence, conservation des conflits et fin de partie atomique.
+- [ ] Définir export/import versionné, sauvegardes chiffrées et restauration isolée avant toute migration réelle.
+- [ ] Vérifier les conditions Anthropic et les coûts/fournisseurs sur des sources officielles à jour.
