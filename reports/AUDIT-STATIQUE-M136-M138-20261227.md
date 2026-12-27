@@ -103,3 +103,10 @@ Le bloc d'initialisation vérifie `db&&user`, mais utilise ensuite `await user.i
 ### Limites
 
 Cette lecture reste statique. Les fichiers racine existants ne sont pas déclarés comme copies exactes M136/M138 ; le 404 de `update-client.js` n'exclut pas son existence dans un autre environnement. Aucun fichier ni paramètre n'a été modifié.
+
+
+## Addendum — stockage local et verrouillage multi-onglets
+
+- La fonction `withDocumentLock` (ligne 2257) utilise `navigator.locks?.request` si disponible, mais appelle directement le callback si Web Locks n'est pas disponible. La sérialisation entre onglets n'est donc pas garantie dans ce fallback. Cela précise DATA-012 ; aucun test navigateur multi-onglets n'a été exécuté.
+- Les opérations locales sont stockées dans IndexedDB via `persistenceTransaction` et les stores `operations`/`meta`. Aucune utilisation de `crypto.subtle`, `encrypt` ou `decrypt` n'a été trouvée dans le HTML. Il n'y a donc pas de chiffrement applicatif visible des données IndexedDB dans ce fichier. Cela ne permet pas de conclure sur le chiffrement éventuel du profil navigateur, du disque ou du système d'exploitation.
+- Aucune utilisation de `localStorage`, `sessionStorage`, `fetch`, `XMLHttpRequest` ou `BroadcastChannel` n'a été trouvée dans le HTML lors de cette recherche ciblée. Les accès réseau de l'application passent par les services du runtime Claude dans les chemins examinés.
