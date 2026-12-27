@@ -1974,7 +1974,7 @@ let creation=null;
 function erreurQuiz(e){
   const c=e&&e.code;
   if(c==='rate_limited')return['Flam’Quiz a beaucoup travaillé ! Attends un peu, puis réessaie. Si ça continue, demande à un adulte.',true];
-  if(c==='session_expired')return['Il faut se reconnecter à Claude. Demande à un adulte, puis réessaie.',true];
+  if(c==='session_expired')return['La session a expiré. Demande à un adulte de vérifier la connexion, puis réessaie.',true];
   if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','images_unavailable'].includes(c))return['La création de quiz n’est pas disponible ici. Demande à un adulte de t’aider.',false];
   if(c==='image_rejected')return['Une photo n’a pas pu être lue. Retourne à l’accueil, change-la (photo nette, pas trop grande), puis réessaie.',false];
   if(c==='refused'||c==='empty_completion')return['Je n’ai pas réussi à faire un quiz avec ces photos. Essaie avec une autre photo bien nette.',false];
