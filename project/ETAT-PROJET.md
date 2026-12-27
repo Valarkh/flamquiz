@@ -12,7 +12,9 @@
 - Protocole de démarrage : `project/PROTOCOLE-DEMARRAGE.md`.
 - Index des missions : `missions/INDEX.md` ; état/verrou documentaire : `missions/ETAT-ACTUEL.md` ; modèle : `missions/TEMPLATE.md`.
 - Mission Mistral active : aucune mission active confirmée après réception du rapport final « Archives et historique » du 27/12/2026. Vérifier l'état réel du workspace avant toute nouvelle mission.
-- Branche d'initialisation documentaire : `docs/memoire-centrale-flamquiz-20261227`.
+- Branche d'initialisation et d'adoption documentaire : `docs/memoire-centrale-flamquiz-20261227`.
+- Adoption Mistral : lecture intégrale déclarée au commit `b82e98cddaafbd4813bb662931c26916e2dc31a1`, accusé archivé dans `reports/DOC-001-ADOPTION-MISTRAL-20261227.md`. Le HEAD de la branche documentaire a depuis été actualisé ; consulter la référence courante avant reprise.
+- La reprise technique M136/M138 reste bloquée tant que le HTML exact et les rapports primaires ne sont pas archivés et vérifiés.
 
 ## État connu
 
