@@ -35,7 +35,7 @@ Centraliser l'état, les décisions, les missions, les anomalies et les preuves 
 
 ## Prochaines étapes
 1. Réconcilier les écarts documentaires relevés dans l'accusé Mistral : lectures obligatoires, conventions de nommage/statuts, liens de rapports, décisions et divergences du registre.
-2. Obtenir l'export exact M136/M138 avec SHA-256 vérifié, sans toucher à l'original.
+2. Exécuter le préflight en lecture seule décrit dans `missions/M136-M138-TRANSFERT-PREFLIGHT.md`, puis demander un accord distinct avant tout transfert exact M136/M138.
 3. Obtenir les rapports primaires manquants et les relier à leurs fiches, sans reconstituer artificiellement des originaux.
 4. Étudier un mécanisme de verrou atomique GitHub, sans lancer d'automatisation non autorisée.
 
