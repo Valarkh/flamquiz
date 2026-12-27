@@ -12,7 +12,7 @@
 - Protocole de démarrage : `project/PROTOCOLE-DEMARRAGE.md`.
 - Index des missions : `missions/INDEX.md` ; état/verrou documentaire : `missions/ETAT-ACTUEL.md` ; modèle : `missions/TEMPLATE.md`.
 - Inventaire de collecte inter-environnements : `project/INVENTAIRE-COLLECTE-INTER-ENVIRONNEMENTS.md` ; à consulter et compléter au fil des récupérations.
-- Mission Mistral : aucune mission active confirmée. **Gel DEC-007 en vigueur après M145** : aucune nouvelle opération locale Mistral/Git avant arbitrage de l'équipe responsable de l'environnement et nouvelle autorisation explicite. L'absence de mission active ne signifie pas que le workspace est sain ou disponible.
+- Mission Mistral : aucune mission active confirmée à la dernière vérification. **DEC-027 adoptée : reprise conditionnelle autorisée dans un environnement Vibe indépendant après contrôle initial et préservation des travaux locaux utiles.** Le clone partiel M145 et ses six packs restent interdits d'utilisation/manipulation ; M144/M145 ne reprennent pas automatiquement.
 - Branche d'initialisation et d'adoption documentaire : `docs/memoire-centrale-flamquiz-20261227`.
 - Adoption Mistral : lecture intégrale déclarée au commit `b82e98cddaafbd4813bb662931c26916e2dc31a1`, accusé archivé dans `reports/DOC-001-ADOPTION-MISTRAL-20261227.md`. Le HEAD de la branche documentaire a depuis été actualisé ; consulter la référence courante avant reprise.
 - Base d'archives M136/M138 : branche `vibe/m136-m138-base-centrale-20261227-b6438e`, HEAD `598350d7925c12ba5e5013e5d48de4e657783068` ; 21 archives et manifeste, contrôles d'intégrité vérifiés. Voir `reports/M139-BASE-CENTRALE-20261227.md` et `preserved/M136-M138/MANIFESTE-TRANSFERT.md` sur cette branche.
@@ -139,3 +139,15 @@ Rapport : [M146 — vérification du workspace](../reports/M146-VERIFICATION-WOR
 En cas d'accumulation critique, l'ouverture d'un nouvel environnement Vibe devient l'option privilégiée par rapport à un nettoyage risqué, sous conditions : préserver les travaux locaux non poussés, vérifier que ce renouvellement ne perturbe pas l'utilisation de l'application, puis contrôler l'identité du nouvel environnement et l'intégrité du workspace. Mistral doit relire le protocole permanent `project/PROTOCOLE-REPRISE-VIBE.md` pour retrouver sa méthode et le contexte partagé.
 
 Cette décision ne suppose pas que le workspace survive au renouvellement et ne prouve pas que les zombies précédents ont été nettoyés. Elle ne lève pas le gel DEC-007 : aucune reprise technique locale Mistral/Git n'est autorisée par DEC-008 seule.
+
+
+## Mise à jour opérationnelle — DEC-027 (27/12/2026)
+
+Le gel général des opérations locales est remplacé par une reprise conditionnelle dans un environnement Vibe indépendant. L'objectif est de ne pas bloquer le développement lorsque les risques propres à l'ancien environnement ne sont plus présents.
+
+- Interdiction maintenue : opérations Git dans le clone partiel M145, manipulation des six packs, intervention arbitraire sur les processus/PID 1 ; M144/M145 ne sont pas relancées automatiquement.
+- Avant toute mission technique : contrôler identité de l'environnement, branche/HEAD, état local et ressources ; préserver tout travail utile avant synchronisation ou remplacement.
+- Les tâches légères et le développement ciblé peuvent reprendre si l'environnement est stable. Les opérations lourdes sont graduées selon les seuils du protocole Vibe ; à 95 % PID, aucun nouveau travail lourd.
+- Une seule mission Mistral active à la fois, avec fiche, périmètre, critères d'arrêt et rapport final.
+- V6 pourra être récupérée par une mission distincte dans le nouvel environnement depuis l'archive vérifiée, jamais depuis le clone M145.
+- INFRA-010 reste ouvert : DEC-027 encadre le risque, elle ne prétend pas avoir identifié ni corrigé sa cause racine.
