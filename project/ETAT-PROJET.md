@@ -11,6 +11,7 @@
 - Mémoire centrale : dossier `project/` et registre `missions/`.
 - Protocole de démarrage : `project/PROTOCOLE-DEMARRAGE.md`.
 - Index des missions : `missions/INDEX.md` ; état/verrou documentaire : `missions/ETAT-ACTUEL.md` ; modèle : `missions/TEMPLATE.md`.
+- Inventaire de collecte inter-environnements : `project/INVENTAIRE-COLLECTE-INTER-ENVIRONNEMENTS.md` ; à consulter et compléter au fil des récupérations.
 - Mission Mistral active : aucune mission active confirmée après réception du rapport final « Archives et historique » du 27/12/2026. Vérifier l'état réel du workspace avant toute nouvelle mission.
 - Branche d'initialisation et d'adoption documentaire : `docs/memoire-centrale-flamquiz-20261227`.
 - Adoption Mistral : lecture intégrale déclarée au commit `b82e98cddaafbd4813bb662931c26916e2dc31a1`, accusé archivé dans `reports/DOC-001-ADOPTION-MISTRAL-20261227.md`. Le HEAD de la branche documentaire a depuis été actualisé ; consulter la référence courante avant reprise.
