@@ -268,7 +268,7 @@ Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUE
 
 - [x] Consolider les décisions déjà adoptées DEC-019 à DEC-026.
 - [x] Rédiger une conception fonctionnelle du compte parent, de la famille, des profils enfants, du tableau parental, des appareils et de la récupération automatique.
-- [x] Arbitrer la divergence UX entre DEC-021 et DEC-022 : navigation libre entre profils sans PIN ; PIN facultatif activable par l'enfant et supprimable à tout moment par le parent (DEC-030).
+- [x] Arbitrer la divergence UX entre DEC-021 et DEC-022 : navigation libre entre profils sans PIN ; PIN facultatif activable par l'enfant et supprimable à tout moment par le parent (DEC-031).
 - [ ] Préciser les parcours PIN, appareils/sessions, suppression et récupération de compte.
 - [ ] Décliner les règles validées en contrats de services et scénarios de tests ciblés.
 - [ ] Réaliser un prototype familial isolé, sans toucher au HTML actif ni au périmètre M153.
@@ -280,9 +280,11 @@ Référence : [CONCEPTION-FONCTIONNEMENT-FAMILIAL.md](CONCEPTION-FONCTIONNEMENT-
 
 - [x] Formaliser le modèle fonctionnel compte parent / famille / profils enfants.
 - [x] Arrêter la règle de navigation libre entre profils sans PIN et du PIN facultatif supprimable par le parent (DEC-031).
-- [ ] Définir les contrats de sélection du profil actif, d'attribution des opérations et de protection PIN, sans intégrer le moteur de fin de quiz M153.
-- [ ] Définir les parcours UX parent/enfant et les états de session sur appareil familial partagé.
-- [ ] Préparer un prototype isolé et ses tests déterministes, sans modifier le HTML actif.
-- [ ] Définir les tests backend réels d'isolation entre familles et de respect du profil actif avant tout pilote familial.
+- [x] Définir le contrat fonctionnel de sélection du profil, d'attribution des opérations et de protection PIN : [CONTRAT-SELECTION-PROFIL-ENFANT-PIN.md](CONTRAT-SELECTION-PROFIL-ENFANT-PIN.md).
+- [x] Formaliser la spécification technique neutre fournisseur : [SPEC-TECHNIQUE-SELECTION-PROFIL-PIN.md](SPEC-TECHNIQUE-SELECTION-PROFIL-PIN.md).
+- [x] Réaliser un prototype UX interactif dans la conversation et vérifier manuellement les parcours principaux (maquette uniquement, sans persistance ni intégration).
+- [ ] Arbitrer les cinq points d'architecture ouverts dans la spécification, en cohérence avec Identity, Repository, SyncEngine et le backend retenu.
+- [ ] Décliner les critères d'acceptation en tests déterministes puis navigateur/backend réels.
+- [ ] Intégrer le parcours dans l'application après stabilisation des contrats et validation des dépendances, sans modifier le périmètre M153.
 
-La conception fonctionnelle et DEC-031 sont documentées ; aucun écran ni comportement applicatif n'est encore implémenté ou validé.
+La conception, le contrat et la spécification sont documentés. Le prototype UX a fonctionné dans la maquette interactive ; aucun écran applicatif, PIN sécurisé, contrôle serveur ou test réel multi-appareils n'est encore implémenté ou validé.
