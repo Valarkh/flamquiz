@@ -141,3 +141,11 @@ L'exécution doit être faite depuis le workspace local Mistral, car la branche/
 - M111 ajoute une registration inline de `sw.js` sur HTTPS après `load` ; M136/M138 charge `update-client.js`, absent des arbres Git consultés.
 - Les anomalies DATA-003/AUD-01/AUD-02, APP-004 et AUD-04 persistent dans les chemins comparés. Aucun test, merge ou changement de code.
 - Comparaison exhaustive encore à faire : UI, contenus, profils, CSS, dépendances et V5/V6. Rapport : `reports/AUDIT-STATIQUE-M136-M138-20261227.md`.
+
+
+## Relecture des preuves M137-SYNC/M138 — 27/12/2026
+
+- M137-SYNC-01 et ses tests ont été relus directement dans les archives M139. Le rapport déclare 19/19 diagnostics : 18 simulations Node/VM + 1 vérification statique. Les tests reproduisent des défauts connus ; « pass » signifie que le diagnostic s'est déroulé, pas que le comportement est sûr.
+- M138-01 et `tests/M138/ACCEPTATION.md` ont été relus. Les scénarios T01–T15 sont un protocole, pas des tests exécutés. `verify_plan.py` 50/50 vérifie des références documentaires, des termes, des empreintes et des motifs de secrets ; aucun test fonctionnel, backend, navigateur ou appareil n'a été exécuté.
+- F-01 à F-12 du rapport M137 ont été rapprochés des anomalies DATA-001/002/003/004/012 et AUD-06. Les détails et niveaux de preuve figurent dans `reports/AUDIT-STATIQUE-M136-M138-20261227.md` et le registre.
+- Aucun test n'a été rejoué par ChatGPT ; aucune correction, fusion ou modification applicative n'a eu lieu.
