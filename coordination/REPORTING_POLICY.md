@@ -23,7 +23,7 @@ Chaque rapport précise au minimum : identifiant, objectif, statut, branche et c
 Pour toute mission de développement explicitement validée par le propriétaire, ChatGPT est autorisé, sans approbation commit par commit, à :
 - créer une branche dédiée à la mission ou à un chantier cohérent ;
 - lire et analyser le dépôt ;
-- créer, modifier et supprimer des fichiers dans le périmètre explicitement défini par la mission ;
+- créer et modifier des fichiers dans le périmètre explicitement défini par la mission ;
 - exécuter les tests et contrôles prévus par la mission ;
 - effectuer plusieurs commits successifs sur cette branche ;
 - pousser la branche sur GitHub ;
@@ -50,11 +50,12 @@ La présente délégation n'autorise PAS :
 - modifier directement le code applicatif sur `main` ;
 - déployer en production, publier l'application ou ouvrir un accès public ;
 - effectuer une migration ou une opération destructive sur des données ;
+- supprimer des fichiers applicatifs ou de documentation, sauf autorisation distincte explicite ;
 - engager une dépense, activer un abonnement ou lancer un appel payant ;
 - créer, lire, publier ou modifier des secrets, tokens, clés privées ou paramètres d'authentification ;
 - modifier les permissions du dépôt, les protections de branches, les règles CODEOWNERS ou les paramètres de sécurité GitHub ;
 - modifier ou fermer une PR existante hors du périmètre d'une mission explicitement validée. En particulier, la PR historique #62 reste intacte sans autorisation distincte ;
-- supprimer ou écraser des archives, rapports historiques ou données utilisateur ;
+- supprimer des fichiers, branches, archives, rapports historiques ou données utilisateur, ou écraser un historique ;
 - étendre une mission à des services externes, à des données réelles ou à des actions réseau non prévues.
 
 ## 4. Contenus interdits sur GitHub
