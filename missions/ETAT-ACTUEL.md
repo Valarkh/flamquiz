@@ -157,3 +157,11 @@ L'exécution doit être faite depuis le workspace local Mistral, car la branche/
 - V5 relu : Worker/D1 local loopback, adaptateurs de compatibilité `sample/db/user`, comptes adultes, familles/profils, autorisations, export/restauration et récupération idempotente.
 - Limites documentées : données fictives, aucune synchronisation distante ni résolution multi-appareils, pas de production, pas de chiffrement des données locales/exports. Les tests Chromium sont locaux et non rejoués dans cette passe.
 - V5 est une référence de conception, pas une base prête à publier. V6 reste à inspecter dans l'archive binaire. Aucune base finale sélectionnée.
+
+
+## Analyse statique V5 — rapport centralisé (27/12/2026)
+
+- Rapport : `reports/ANALYSE-STATIQUE-V5-20261227.md`.
+- Cinq fichiers V5 consultés directement sur la branche d'archive ; blobs et limites listés dans le rapport.
+- Confirmation : V5 loopback-only, données fictives, aucune sync distante/multi-appareils, pas de chiffrement local/exports. Les tests documentés ne sont pas rejoués.
+- Position inchangée : V5 = référence de conception, M136/M138 = référence UI à auditer, V6 = inspection nécessaire avant choix de base. Aucun test, changement applicatif, fusion ou déploiement.
