@@ -26,7 +26,7 @@ Ajouter une entrée uniquement avec des éléments vérifiables. Les rapports M1
 
 ### Disponibilité des rapports primaires
 
-Le préflight M136/M138 a retrouvé dans l'environnement Mistral les rapports primaires M135, M136, M137-SYNC, M138 et M138-RUNTIME, ainsi que des preuves de tests ciblées. La mission M139 a transféré 21 fichiers (13 core, 5 annexes, 3 adjacent) et leur manifeste dans la branche dédiée `vibe/m136-m138-base-centrale-20261227-b6438e`. Le transfert est vérifié : 21/21 comparaisons source/destination et 22/22 relectures GitHub conformes. Voir le [rapport final M139](../reports/M139-BASE-CENTRALE-20261227.md) et le [manifeste](https://github.com/Valarkh/flamquiz/blob/598350d7925c12ba5e5013e5d48de4e657783068/preserved/M136-M138/MANIFESTE-TRANSFERT.md). M112 reste manquant dans l'environnement inspecté ; les historiques M1–M56 et M123–M134 restent incomplets.
+Le préflight M136/M138 a retrouvé dans l'environnement Mistral les rapports primaires M135, M136, M137-SYNC, M138 et M138-RUNTIME, ainsi que des preuves de tests ciblées. La mission M139 a transféré 21 fichiers (13 core, 5 annexes, 3 adjacent) et leur manifeste dans la branche dédiée `vibe/m136-m138-base-centrale-20261227-b6438e`. Le transfert est vérifié : 21/21 comparaisons source/destination et 22/22 relectures GitHub conformes. Voir le [rapport final M139](../reports/M139-BASE-CENTRALE-20261227.md) et le [manifeste](https://github.com/Valarkh/flamquiz/blob/598350d7925c12ba5e5013e5d48de4e657783068/preserved/M136-M138/MANIFESTE-TRANSFERT.md). M112 a depuis été retrouvé dans la PR #64 et archivé intact dans `preserved/M112/M112-01.md` sur la branche documentaire (commit d'archive `f727ed442270c331c226f8510f9f04492e118065`, blob identique à la source). Les historiques M1–M56 et M123–M134 restent incomplets.
 
 
 ## État opérationnel — 27 décembre 2026
@@ -53,3 +53,12 @@ Ne jamais présenter une fiche reconstituée à partir d'un rapport secondaire c
 
 
 - **M142 — Récupération des preuves brutes M139/M140** : BLOCKED pour l'objectif de récupération ; inspection ciblée terminée, aucune sortie brute originale retrouvée. Le blocage du transfert demeure. [Fiche M142](M142-RECUPERATION-PREUVES-M139-M140.md) · [Rapport M142](../reports/M142-RECUPERATION-PREUVES-M139-M140-20261227.md).
+
+
+### Archive M112 — original préservé
+
+- Rapport primaire : [`preserved/M112/M112-01.md`](../preserved/M112/M112-01.md).
+- Source : `reports/M112/M112-01.md` sur la tête de PR #64, commit `bbecef53667ae98ee88c4bed7664c570836aeddb`.
+- Blob Git source et archive : `e4b0ea2ddc7eb3d3cd1a5b5bca0f288ef8390d2e` (identité vérifiée par relecture).
+- Commit d'archivage : `f727ed442270c331c226f8510f9f04492e118065`.
+- L'original a été copié sans modification ; PR #64 et `main` n'ont pas été modifiées.
