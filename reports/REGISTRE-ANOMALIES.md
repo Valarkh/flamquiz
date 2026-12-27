@@ -91,7 +91,7 @@ Pour chaque entrée : identifiant, références historiques, domaine, priorité,
 | INFRA-007 | M138 | P0 | Isolation serveur par profil enfant, règles d'accès, relation entre `user.id()` et les profils et possibilité d'accès croisé non établies. | À vérifier / bloqueur ouverture | Preuves de règles serveur et tests négatifs entre utilisateurs/profils avec données fictives. |
 | INFRA-008 | M57-12, M110, décisions architecture | P1 | Espace parent, sauvegardes indépendantes, restauration et RPO/RTO : objectifs documentés mais réalisation effective non démontrée. | À vérifier | Inventaire infrastructure, preuve de sauvegardes indépendantes et exercice de restauration. |
 | INFRA-009 | M92-01, M92-02, M92-03, M92-05, M92-07, M92-08, M92-09, M92-10, M92-11, M92-12, M92-13 | P1 | Audit du pilote a relevé risques de validation de chemins/racines, autorisations forgeables, symlinks/races, fuites, gestion processus, rapports ambigus, récupération de fichiers temporaires, contamination concurrente et exceptions. Audit surtout statique ; corrections partielles ultérieures non toutes validées. | À vérifier | Réconcilier le pilote et les correctifs ; tests de sécurité dédiés avant toute exécution de missions sensibles. |
-| INFRA-010 | M92-14, M112, M113, M116, Mistral/Vibe | P2 | Gestion des zombies : M112 rapporte 7→71 (+64) après énumération Git large ; M113 72→74 autour d'opérations d'édition/commit. Le rapport Mistral Archives du 27/12 relève 11 zombies au début et à la fin, dont 10 Git, tous PPID 1, sans augmentation ; PID 36/2357 (1,53 %) et mémoire 3,80→3,93 %. Ces valeurs sont des relevés historiques distincts, pas l'état actuel. Cause racine et correction non démontrées. | Présence reproduite ; cause racine non établie | Éviter les inventaires Git globaux sur clone partiel ; privilégier API GitHub et lectures ciblées. Surveiller zombies et `pids.current/pids.max` avant/après opérations ; seuils 70/80/90/95 %, suspendre les suites lourdes à 95 %, ne pas perturber PID 1. |
+| INFRA-010 | M92-14, M112, M113, M116, Mistral/Vibe, M139 | P2 | Gestion des zombies : M112 rapporte 7→71 (+64) après énumération Git large ; M113 72→74 autour d'opérations d'édition/commit. Le rapport Mistral Archives du 27/12 relève 11 zombies au début et à la fin, dont 10 Git, tous PPID 1, sans augmentation ; PID 36/2357 (1,53 %) et mémoire 3,80→3,93 %. M139 relève ensuite 11→15 (+4) zombies, les quatre nouveaux PPID 1 sans ligne de commande récupérable ; PID 36→40/2357 (1,53→1,70 %), mémoire 4,23→5,04 %. Associations temporelles avec `ls-remote`, `worktree add` et deux commits ; trailer de hook présent, causalité non démontrée. Ces relevés sont historiques, pas l'état courant. Aucune intervention sur les processus. | Présence reproduite et nouvelle augmentation observée ; cause racine et correction non établies | Éviter les inventaires Git globaux sur clone partiel ; privilégier API GitHub et lectures ciblées. Surveiller zombies et `pids.current/pids.max` avant/après opérations ; seuils 70/80/90/95 %, suspendre les suites lourdes à 95 %, ne pas perturber PID 1. |
 
 ### REG-DEV — Processus de développement, branches, tests et traçabilité
 
@@ -435,3 +435,50 @@ Inspection en lecture seule des branches et PR GitHub. Aucun code, aucune branch
 - Branche PR #65 : `chore/security-headers-baseline`, HEAD `e6d55e3cb484f3817b444657e292f4b9f4966484`.
 
 Cette revue ne valide aucune correction dans la version de référence et ne lève aucun blocage d'ouverture familiale. La prochaine phase devra d'abord récupérer et comparer le working tree M136/M138 exact avant de choisir les corrections à porter.
+
+
+### 8.12 Réconciliation du rapport final M139 — base centrale constituée — 27 décembre 2026
+
+**Statut : RESOLVED pour le transfert archivistique.** Cette résolution ne ferme pas l'incident INFRA-010 (zombies), qui reste ouvert et sans cause racine démontrée.
+
+#### Publication GitHub vérifiée
+
+- Dépôt : `Valarkh/flamquiz`.
+- Branche dédiée effective : [`vibe/m136-m138-base-centrale-20261227-b6438e`](https://github.com/Valarkh/flamquiz/tree/vibe/m136-m138-base-centrale-20261227-b6438e).
+- Base documentaire : `docs/memoire-centrale-flamquiz-20261227`, commit `281d85dc04064bd302afb39bf629879842a87fa0`.
+- Premier commit : [`2075dcef0893ecf9dc05508b5d7659e361d958a9`](https://github.com/Valarkh/flamquiz/commit/2075dcef0893ecf9dc05508b5d7659e361d958a9), 21 archives et manifeste initial.
+- Commit final / HEAD distant confirmé : [`598350d7925c12ba5e5013e5d48de4e657783068`](https://github.com/Valarkh/flamquiz/commit/598350d7925c12ba5e5013e5d48de4e657783068), modification du seul manifeste.
+- Manifeste : [`preserved/M136-M138/MANIFESTE-TRANSFERT.md`](https://github.com/Valarkh/flamquiz/blob/598350d7925c12ba5e5013e5d48de4e657783068/preserved/M136-M138/MANIFESTE-TRANSFERT.md), 34 637 octets, SHA-256 `b798f4b96e76c75519fba0df954db19a79fac2fcddf702b9b4666879c551d751`.
+- Comparaison de la branche d'archive à sa base documentaire : deux commits d'avance, aucun en retard ; 22 ajouts au premier commit, tous sous `preserved/M136-M138/`. Le commit final modifie le seul manifeste ; les 21 archives n'ont pas changé.
+- Répartition : 13 fichiers `core/`, 5 `annexes/`, 3 `adjacent/`, plus le manifeste.
+- Vérification rapportée par Mistral : 21/21 SHA-256 du préflight confirmés avant copie ; 21/21 comparaisons source/destination identiques (taille, SHA-256, comparaison binaire) ; 22/22 fichiers relus conformes depuis GitHub au premier commit, puis à nouveau au commit final.
+- Audit statique de sensibilité : aucun credential réel détecté selon le rapport ; cette analyse ne prouve pas l'absence absolue de données sensibles.
+
+#### Workspace source protégé
+
+- Branche source inchangée : `vibe/m115-mises-a-jour-transparentes-b6438e`.
+- HEAD source inchangé : `c220474b60c64762441b8e0c368f0062a5e4be74`.
+- Status initial/final identique, SHA-256 : `cb2564d6926b5dabd19c05e16e547a4323ce8c668b0b8203da21b603d8d6440b`.
+- HTML source inchangé : 264 108 octets, SHA-256 `1d5107cdc98c844007a241c8053df6f061990308c9b45d3752e0cdc68b6fbfde`.
+- Worktree d'archive isolé conservé : `/workspace/github__Valarkh__flamquiz-m139-base-centrale`.
+- Aucun test applicatif exécuté ; aucun PR, merge, release, suppression de branche, changement de `main` ou déploiement.
+
+#### Lacunes toujours ouvertes
+
+- `reports/M112/M112-01.md` : manquant dans l'environnement inspecté ; aucun substitut créé.
+- `tests/M135/` et `tests/M138-RUNTIME/` : absents au préflight ; recherche dans les autres environnements non exhaustive.
+- Historiques M1–M56 et M123–M134 toujours incomplets.
+- Les 389 chemins non suivis n'ont pas été transférés en bloc.
+- La base centrale doit être complétée progressivement par chaque environnement avec les pièces qu'il détient, en indiquant provenance, statut de preuve et empreintes. Ne jamais fabriquer un rapport original absent.
+
+#### Incident ressources — INFRA-010 reste ouvert
+
+- PID : 36/2357 (1,53 %) au début ; 40/2357 (1,70 %) à la fin.
+- Mémoire : 4,23 % au début ; 5,04 % à la fin.
+- Zombies : 11 au début ; 15 à la fin, soit +4.
+- Quatre zombies additionnels : PID 1963, 1984, 2084 et 2172 ; tous PPID 1, sans ligne de commande récupérable.
+- Associations temporelles rapportées avec `ls-remote`, `worktree add` et les deux commits. Le trailer de hook est présent, mais la causalité exacte n'est pas démontrée.
+- Aucun kill, signal, nettoyage ou contournement de hook effectué ; aucun seuil d'alerte atteint.
+- Conclusion : nouvelle augmentation observée, cause racine non établie, aucune correction validée. Conserver INFRA-010 ouvert et les mesures de précaution existantes.
+
+Source de cette réconciliation : rapport final M139 fourni par le propriétaire le 27/12/2026, plus vérification GitHub de la branche, du diff et du commit final effectuée par ChatGPT.
