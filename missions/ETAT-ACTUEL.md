@@ -227,3 +227,21 @@ Dossier consolidé : [DOSSIER-REPRISE-V6](../reports/DOSSIER-REPRISE-V6-20261227
 - M144 reste arrêtée/BLOCKED ; son worktree n'a pas été consulté.
 - Rapport final : `reports/M145-RECUPERATION-V6-20261227.md`.
 - **Consigne :** ne pas relancer de commande Git dans le clone partiel ni supprimer les packs. La prochaine récupération doit partir de l'archive vérifiée dans un environnement isolé, sans fetch paresseux, après arbitrage de l'incident et nouvelle autorisation.
+
+
+## Résultat M146 — vérification du workspace après renouvellement Vibe (27/12/2026)
+
+M146 est terminée en lecture seule. Le workspace `/workspace/github__Valarkh__flamquiz` est présent. Quatre fichiers racine applicatifs et trois documents `docs/` sont confirmés identiques à la mémoire centrale actuelle. Cela ne démontre pas l'identité complète du workspace ni l'absence de modifications locales non poussées.
+
+Constats importants :
+- Le HTML local (227 924 octets, SHA-256 `1d307b26198b4d37a051655310cdbf035adbbe7ea12c4e475f493759f0b01da2`) est différent du HTML historique M136/M138 (264 108 octets). Ne pas substituer.
+- Le registre local (56 061 octets) est différent de la version distante (91 137 octets). Ne pas l'écraser ; réconcilier avant remplacement.
+- 35 fichiers présents dans la mémoire centrale sont absents localement ; 82 fichiers locaux de taille concordante n'ont pas été vérifiés par SHA-256.
+- Archive V5/V6, sources exactes M136/M138 et rapports primaires M111/M113 absents du workspace.
+- Hostname, boot_id et namespace PID identiques au diagnostic précédent : M146 s'est déroulée dans le même environnement que ce diagnostic. Les zombies sont passés de 2 à 5 pendant M146 ; les trois nouveaux (gh/bash/find) sont apparus pendant les lectures/API, sans causalité démontrée. pids.current final 32/2357.
+
+Aucune synchronisation, écriture, extraction, commande Git, test ou build. M144/M145 ne sont pas reprises. INFRA-010 reste ouvert. La baisse historique 47→2 est compatible avec un renouvellement entre M145 et le premier diagnostic, mais ne prouve pas le sort individuel des zombies.
+
+Rapport détaillé : [M146](../reports/M146-VERIFICATION-WORKSPACE-20261227.md).
+
+**Suite prudente :** inventorier les 35 fichiers distants absents et préparer une récupération sélective dans un espace sûr, sans écraser les fichiers locaux différents. Les 82 fichiers non vérifiés ne doivent pas être réputés identiques sur la seule base de leur taille.
