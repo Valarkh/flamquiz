@@ -206,6 +206,18 @@ Dossier consolidé : [DOSSIER-REPRISE-V6](../reports/DOSSIER-REPRISE-V6-20261227
 - Ne déclarer M145 « en cours » qu'après confirmation de son démarrage par Mistral. Aucune mission Mistral supplémentaire avant le rapport final M145.
 
 
+
+
+## Gel des opérations après incident M145 — décision de prudence (27/12/2026)
+
+- **Aucune nouvelle mission Mistral n'est lancée pour le moment.** M145 est clôturée au statut BLOCKED ; M144 reste arrêtée/BLOCKED.
+- L'environnement Mistral source `/workspace/github__Valarkh__flamquiz` a connu une hausse rapportée de 15 à 47 zombies (+32) et l'ajout de six packs dans `.git/objects/pack/` pendant un fetch paresseux déclenché par `ls-tree`.
+- Le mécanisme de non-réapage et la cause racine ne sont pas établis. Le status final du workspace n'a pas été recapturé ; son état final complet est donc inconnu.
+- **Interdictions conservatoires :** ne pas exécuter de nouvelle commande Git dans ce clone partiel ; ne pas supprimer/renommer les six packs ; ne pas tuer, signaler ou nettoyer les zombies ; ne pas intervenir sur PID 1 ; ne pas ouvrir ni réutiliser le worktree M144.
+- Le propriétaire doit faire arbitrer l'incident par l'équipe responsable de l'environnement avant toute nouvelle opération locale. ChatGPT ne dispose pas d'un accès direct au processus Mistral ni au conteneur local pour diagnostiquer ou réparer cet incident.
+- La récupération V6 pourra être redéfinie dans une mission distincte, depuis l'archive binaire déjà vérifiée, dans un environnement isolé et contrôlé, avec stratégie empêchant les fetchs paresseux. Elle nécessitera une nouvelle validation explicite du propriétaire après arbitrage.
+- L'archive V6 n'est pas encore extraite ni lisible sous forme de sources dans GitHub. Les audits techniques et tests V6 restent en attente.
+
 ## Résultat M145 — récupération et provenance V6 (27/12/2026)
 
 - **M145 : BLOCKED, phases B/C non exécutées.** La phase A a localisé la source V6 et vérifié l'archive binaire.
