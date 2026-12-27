@@ -71,3 +71,10 @@ Les exigences P0 comprennent CAS/révision serveur, idempotence côté serveur, 
 - Les photos ne sont pas validées réellement par le filtre HTML `accept` ; si la conversion échoue, le fichier original peut être transmis.
 
 Ces constats sont statiques, archivés dans [le rapport d'audit](../reports/AUDIT-STATIQUE-M136-M138-20261227.md). Ils ne prouvent pas le comportement du runtime Claude, du navigateur ou du backend. Les contrats cibles doivent fournir CAS serveur, idempotence, ACK ciblé, conservation des conflits, stockage local maîtrisé et stratégie hors ligne explicitement testée.
+
+
+## Prototype indépendant V5 — référence, pas production
+
+La branche `backup/v5-v6-export-20261225` contient un prototype V5 local avec Worker/D1, adaptateurs de compatibilité `sample/db/user`, comptes adultes, familles/profils, autorisations, export/restauration et récupération idempotente. Le Worker refuse les hôtes non loopback et toutes les données sont fictives. Le prototype ne comprend pas de synchronisation distante multi-appareils ni de résolution de conflits ; IndexedDB et exports ne sont pas chiffrés. Le cookie parent est configuré pour HTTP loopback et ne doit pas être repris tel quel en HTTPS.
+
+V5 fournit des exemples de contrats et de tests locaux utiles à la sortie de Claude, mais aucune garantie de production. Le contenu V6 n'a pas encore été inspecté dans cette passe. Ne pas sélectionner V5 comme base finale avant comparaison V6 et M136/M138.
