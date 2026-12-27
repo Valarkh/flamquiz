@@ -116,3 +116,41 @@ Cette lecture reste statique. Les fichiers racine existants ne sont pas déclar�
 
 - L'API GitHub indique qu'aucun commit n'a été trouvé pour le chemin `update-client.js` (`commits?path=update-client.js` retourne une liste vide). Il n'est donc pas seulement absent des deux arbres consultés ; aucun historique GitHub de ce chemin n'a été retrouvé. Une copie locale non commitée ou un autre nom/emplacement restent possibles.
 - Les illustrations ont un historique Git. Le commit `76b2cc65672e135b103e77746851b45a58ff00c1` du 24/12/2026 indique l'extraction de 69 images base64 vers des fichiers WebP sous `illustrations/`. Les noms référencés par le HTML M136/M138 sont présents dans le dossier `illustrations/` de la branche M139 et de `main`. Le commit et la présence des fichiers ne remplacent toutefois pas une comparaison octet par octet avec le workspace M136/M138.
+
+
+## Addendum — outbox, conflits et fonctionnement hors ligne (lecture détaillée)
+
+### Outbox et persistance locale
+
+- `openPersistence()` ouvre une base IndexedDB nommée à partir du scope `[userId, profil]` et crée deux stores : `operations` et `meta` (compteur de révision locale).
+- `enqueueLocalOperation()` écrit chaque snapshot sous forme d'opération avec clé document+signature, révision locale monotone, statut `pending`, date et valeur complète. L'écriture et l'incrément du compteur sont dans une transaction IndexedDB `readwrite`.
+- `restorePersistence()` relit les opérations au démarrage, repasse les opérations `syncing` en `pending`, normalise les valeurs et reconstruit l'état local. Les enregistrements invalides sont comptés comme erreurs et ne sont pas supprimés dans le chemin consulté.
+- `store()` met d'abord à jour l'état mémoire puis attend l'écriture IndexedDB ; la synchronisation distante vient ensuite. Une erreur locale fait basculer l'état en erreur et n'annonce pas la modification comme conservée.
+- `flushPendingStores()` attend les opérations déjà en cours, puis ne retient que la dernière opération par document et la renvoie au serveur si son statut est `pending`.
+
+### Écrasement et conflits
+
+- `syncLocalOperationLocked()` (2260–2272) ne lit pas le document distant avant l'écriture. Quand la connexion revient, il appelle directement `col.doc(id).set(snapshot)`. Il n'existe dans ce chemin ni comparaison de révision distante, ni CAS, ni jeton de version, ni idempotency key serveur.
+- `readSnapshot()` (2330–2358) fusionne la dernière valeur locale dans la vue quand la signature distante diffère. Il ne crée un conflit durable que si l'opération locale est déjà `remoteConfirmed`. Une opération encore pending après une période hors ligne n'est donc pas protégée contre l'écrasement de la valeur distante.
+- `acknowledgeSnapshot()` (2314–2323) trouve l'opération correspondant à la signature reconnue, puis supprime toutes les opérations du même document dont la révision est inférieure ou égale à cette révision. Si une ancienne opération est marquée `conflict` et qu'une nouvelle opération du même document est ensuite écrite et acquittée, l'ancienne opération conflictuelle peut être supprimée avec les autres. Cela confirme le mécanisme de risque décrit par AUD-02.
+- `markConflict()` conserve une copie de la valeur distante et son empreinte dans l'opération locale, mais le mécanisme de sélection/résolution par un adulte n'est pas implémenté dans les fonctions consultées ; `retryStore()` refuse de réessayer si un conflit est présent.
+
+**Conclusion :** l'outbox protège contre une perte locale immédiate si IndexedDB fonctionne, mais elle ne garantit pas la cohérence multi-appareils. L'absence de CAS serveur et la suppression d'opérations conflictuelles lors d'un ACK plus récent rendent AUD-01/AUD-02 bloquants. Il faut remplacer ce protocole par un contrat serveur versionné, idempotent et atomique avant d'utiliser cette file en production.
+
+### Verrouillage et cycle de vie navigateur
+
+- `withDocumentLock()` utilise `navigator.locks.request` si disponible ; sinon, il exécute le callback sans verrou. Deux onglets peuvent donc entrer en concurrence dans le fallback.
+- `pagehide` appelle `preserveLocalOperations()`, qui lance des écritures IndexedDB asynchrones. Le code consulté n'attend pas cette promesse dans l'événement `pagehide`. Une fermeture immédiate pendant la fenêtre entre l'édition et la fin de l'écriture locale mérite un test navigateur ; risque candidat, pas incident reproduit.
+- `visibilitychange` lance également la préservation lorsque la page devient cachée ; `pageshow` restaure la base locale et relance le flush ; l'événement `online` relance le flush.
+- Les opérations locales ne sont pas chiffrées par une primitive applicative visible dans le HTML. Aucun chiffrement applicatif ne doit être présumé ; le chiffrement du profil navigateur ou du disque n'a pas été vérifié.
+
+### Service worker et portée réelle du mode hors ligne
+
+- `sw.js` existe sur `main` et la branche d'archives M139 avec le même blob `dc18eb4a3f09d22d38ad7ed3dce23a5f726bc05c`. Il précache uniquement `FlamQuiz-vivante.html`, puis applique une stratégie réseau d'abord/fallback cache uniquement aux requêtes de navigation. Il ne précache pas les illustrations, les polices, ni les autres ressources.
+- `index.html` redirige vers `FlamQuiz-vivante.html`. `_headers` ne définit que `Cache-Control: no-cache` pour `/*` et `/sw.js`.
+- Le HTML M136/M138 ne contient aucune référence à `navigator.serviceWorker` ou à `serviceWorker.register`. Il référence `update-client.js` (ligne 2925), mais ce fichier est absent de `main` et de la branche M139 (404) et aucun commit GitHub sur ce chemin n'a été retrouvé. La preuve d'enregistrement du service worker manque donc ; le fichier `sw.js` seul ne rend pas l'application hors ligne.
+- La génération est explicitement bloquée si `navigator.onLine===false` et dépend de `sample.json` fourni par Claude. Le chargement de l'interface et l'accès à des données locales peuvent fonctionner partiellement si la page et IndexedDB sont disponibles, mais les illustrations et Google Fonts ne sont pas garanties hors ligne.
+
+### Conséquences pour la sortie de Claude
+
+L'architecture cible doit séparer : (1) identité famille/adulte/enfant, (2) repository serveur avec révisions/CAS/ACK idempotents, (3) outbox locale résistante aux fermetures, (4) générateur IA côté serveur avec quotas et politique photo, (5) boîte de réception des signalements réservée aux adultes. Le mode hors ligne doit être défini comme un périmètre produit explicite, et non déduit de la présence d'IndexedDB ou de `sw.js`.
