@@ -1,6 +1,6 @@
 # M142 — Récupération des preuves brutes M139/M140
 
-- **Statut :** proposée — collecte ciblée strictement read-only.
+- **Statut final :** BLOCKED pour l'objectif de récupération ; inspection ciblée terminée (27/12/2026).
 - **Prérequis :** M141 terminée (PARTIALLY_RESOLVED) ; aucun transfert autorisé.
 - **Références :** rapports M139, M140 et M141 dans cette branche documentaire.
 - **Objectif :** retrouver les commandes exactes et, si elles existent encore, les sorties brutes originales des deux captures Git status M139 et M140.
@@ -52,3 +52,18 @@ Fournir :
 Ne créer ni fichier local ni fichier GitHub pendant la mission. Rapporter dans la conversation et s'arrêter.
 
 **Aucun transfert n'est autorisé par M142. La mission ne peut lever le blocage à elle seule : toute décision ultérieure nécessitera un nouvel arbitrage explicite.**
+
+
+## 6. Résultat final — 27 décembre 2026
+
+**BLOCKED.** Aucune sortie brute Git originale ni nouvelle commande historique n'a été retrouvée pour comparer les captures M139/M140.
+
+La conversation conserve la commande exacte de capture finale M140 et les métriques imprimées. La trace annonce une sortie brute de 24 673 octets / 394 lignes / SHA-256 `82d308120e2af8c32c5d3b8b336dab4dda8e39ff9b31634f40a8a363f689305f`, mais les octets originaux ne sont pas présents et cette empreinte n'a pas pu être recalculée. Le dérivé sans en-tête (24 626 octets / 393 lignes / SHA-256 `a8a86a21446a80ebe478f1c27e3aff07c678d754b0e8abdf3d30c4d425446317`) correspond au résultat M140 déjà reproduit en M141.
+
+Les 18 fichiers JSON du répertoire tool-results connu, les journaux VibeFS et deux métadonnées de restauration ont été inspectés sans retrouver les traces recherchées. Les transcripts pré-compaction ne sont pas accessibles sous leur forme originale. Le workspace source et le worktree M139 sont restés exclus ; aucun scan global n'a été fait.
+
+Les mesures de ressources sont restées à 40/2357 PID et 15 zombies identiques avant/après ; aucune action sur les processus. Aucun fichier temporaire, accès workspace, commande Git, transfert, test ou modification de source n'a été effectué.
+
+**Décision :** le blocage de transfert après M141 demeure inchangé. Pour le lever, il faut obtenir les exports originaux des transcripts Vibe M139/M140 (argv, stdout, stderr, horodatages). Ne jamais reconstruire les sorties manquantes à partir des rapports.
+
+Rapport détaillé : [M142 — récupération des preuves brutes](../reports/M142-RECUPERATION-PREUVES-M139-M140-20261227.md). M142 est arrêtée ; aucune mission suivante n'est lancée.
