@@ -303,3 +303,12 @@ Les modalités de suppression complète, délais d'exécution, sauvegardes de s�
 - **Conséquence UX :** le sélecteur de profils doit être accessible depuis l'espace enfant, présenter clairement les profils de la famille et permettre un changement immédiat si aucun PIN n'est requis. Il ne doit pas exposer les réglages parentaux.
 - **Conséquence technique :** la sélection d'un profil change le contexte d'attribution des opérations ; elle ne doit pas changer l'identité parentale ni la famille de la session. Les opérations restent liées à un identifiant de profil stable et validées côté serveur dans le périmètre familial autorisé. Les mécanismes de PIN, limitation des essais et récupération restent à concevoir et tester.
 - **Statut :** décision produit adoptée ; conception technique détaillée, implémentation et validation non réalisées.
+
+
+## DEC-032 — Arbitrages techniques sélection du profil et PIN (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** adopter les cinq arbitrages détaillés dans [la spécification technique sélection du profil et PIN](SPEC-TECHNIQUE-SELECTION-PROFIL-PIN.md) : vérification hybride (serveur de référence et vérification locale hors ligne sur appareils familiaux autorisés) ; PIN numérique de 4 à 6 chiffres avec confirmation, blocage de 30 secondes après cinq erreurs puis délais progressifs ; synchronisation automatique versionnée où le serveur prévaut et où un appareil hors ligne conserve le dernier état synchronisé ; suppression parentale depuis une session parentale connectée, avec confirmation et réauthentification si nécessaire, mutation confirmée par le serveur ; pause durable et reprise automatique d'un quiz lors d'un changement de profil, sans changer son attribution.
+- **Conséquences :** aucune donnée pédagogique n'est supprimée lors du retrait du PIN. Un appareil hors ligne peut temporairement accepter un ancien PIN jusqu'à sa reconnexion. La session de quiz interrompue doit survivre à la fermeture/redémarrage. Les mécanismes cryptographiques, la persistance/coordination des limites d'essais et les contrats de reprise restent à concevoir et tester.
+- **Limites de preuve :** décision produit/architecture documentée uniquement ; aucune fonctionnalité n'est déclarée implémentée, aucun test d'intégration, backend réel ou test multi-appareils n'est revendiqué.
+- **Statut :** adoptée.
