@@ -14,7 +14,7 @@ Cette conception applique les décisions DEC-019 à DEC-026 du journal central :
 - Les données, résultats, quiz, tentatives, récompenses et progressions sont rattachés au bon profil et restent isolés.
 - L'espace enfant reste simple et pédagogique ; il ne donne pas accès à l'administration familiale, aux sauvegardes, à la facturation ou aux réglages parentaux.
 - Le parent gère les profils, l'abonnement éventuel, la suppression d'un profil et consulte une vue de suivi informative. Il ne modifie pas les résultats, étoiles ou acquis pédagogiques.
-- La protection d'un profil par code enfant (PIN) est facultative et configurée par le parent. Ce code est une protection d'usage, pas une authentification forte.
+- La protection d'un profil par code enfant (PIN) est facultative. L'enfant peut choisir de l'activer ; le parent peut supprimer le PIN à tout moment. Ce code est une protection d'usage, pas une authentification forte.
 - Le compte parent peut être utilisé sur plusieurs appareils du foyer.
 - Lors d'une connexion sur un nouvel appareil, les données familiales déjà enregistrées sur le serveur sont récupérées automatiquement. Un état local vide ou ancien ne doit jamais écraser l'état serveur.
 - Les droits et l'isolation sont vérifiés côté serveur pour chaque opération ; le filtrage de l'interface ne suffit pas.
@@ -196,8 +196,8 @@ La conception sera considérée suffisamment stabilisée lorsque les scénarios 
 2. Le même parent ajoute plusieurs enfants ; chacun possède un identifiant stable et une progression distincte.
 3. Deux profils portant le même prénom restent correctement différenciés.
 4. Un enfant ne voit pas les informations de gestion parentale.
-5. Le parent peut activer, désactiver et réinitialiser le PIN d'un profil.
-6. Le comportement de changement de profil avec et sans PIN est cohérent avec l'arbitrage DEC-021/022.
+5. Un enfant peut activer un PIN pour son profil ; le parent peut le supprimer à tout moment, y compris en cas d'oubli.
+6. Sans PIN, un enfant peut librement ouvrir un autre profil de la famille ; avec PIN, l'ouverture du profil protégé demande ce code.
 7. Le parent peut consulter les indicateurs individuels sans classement familial ni modification des acquis.
 8. Le parent se connecte sur un nouvel appareil et retrouve les profils et les données serveur sans transfert manuel.
 9. Un appareil révoqué ne peut plus lire ni écrire les données familiales côté serveur.
@@ -209,7 +209,7 @@ Les scénarios 8 à 10 exigent à terme des tests sur un vrai backend et plusieu
 
 ## 10. Points restant à décider
 
-1. **Arbitrage DEC-021/022 :** niveau de liberté réel pour passer d'un profil à l'autre sans PIN.
+1. **PIN :** modalités précises de création/modification par l'enfant, de limitation des essais et de récupération parentale. La règle de navigation libre sans PIN et de suppression du PIN par le parent est désormais adoptée (DEC-030).
 2. **Création des profils :** champs obligatoires exacts et possibilité de créer plusieurs profils dès l'inscription ou plus tard.
 3. **PIN :** longueur, délai/limitation des essais, récupération, et possibilité d'un PIN différent par enfant.
 4. **Appareils :** politique de révocation, durée des sessions et affichage de la liste des appareils.
