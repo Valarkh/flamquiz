@@ -142,3 +142,14 @@ Aucune migration ni suppression de données Claude n'est autorisée par ce plan.
 ## 9. Décisions non prises
 
 Ce document ne choisit aucun fournisseur, ne sélectionne pas définitivement la base de code, ne valide aucune PR et n'autorise ni migration, ni publication, ni déploiement, ni ouverture familiale. Ces décisions devront être prises après audit de M136/M138 et preuves de tests adaptés.
+
+
+## Addendum — inventaire de ressources à préserver
+
+La première lecture statique du HTML révèle des dépendances relatives supplémentaires :
+- tous les noms d'illustrations extraits du HTML existent dans `illustrations/` sur la branche M139, mais ce dossier n'est pas inclus dans le manifeste M139 ; l'équivalence avec le workspace M136/M138 reste à prouver ;
+- le HTML charge `update-client.js`, introuvable à la racine de `main` et de la branche M139 (404) ; son rôle et sa source doivent être retrouvés ;
+- `sw.js`, `index.html` et `_headers` existent à la racine de ces branches, mais ne font pas partie des 21 fichiers M139 ; leur provenance M136/M138 doit être confirmée ;
+- aucune inscription explicite du service worker n'a été repérée dans le HTML ; vérifier si elle dépendait de `update-client.js`.
+
+Ne pas considérer la présence des assets dans la branche comme preuve de leur identité avec les originaux du workspace M136/M138. Récupérer et comparer les originaux avant reconstruction ou déploiement.
