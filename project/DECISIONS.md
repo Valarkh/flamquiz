@@ -11,8 +11,8 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 | DEC-005 | 2026-12-27 | Distinguer preuves statiques, tests simulés, tests navigateur/appareil, tests backend réel et validation production. | Adoptée |
 | DEC-006 | 2026-12-27 | La phase familiale privée gratuite précède toute ouverture publique, mais seulement après validation technique et sécurité. | Adoptée |
 
-| DEC-007 | 2026-12-27 | Après M145, suspendre toute nouvelle opération locale Mistral/Git jusqu'à arbitrage de l'incident des zombies et des packs ; aucune récupération V6 avant nouvel accord explicite. | Adoptée |
-| DEC-008 | 2026-12-27 | En cas d'accumulation critique de zombies/ressources, privilégier l'ouverture d'un nouvel environnement Vibe plutôt qu'un nettoyage risqué, uniquement après préservation des travaux locaux et vérification que cela ne perturbe pas l'usage de l'application. Au redémarrage, relire le protocole de reprise GitHub et vérifier l'environnement/workspace. | Adoptée — ne lève pas DEC-007 |
+| DEC-007 | 2026-12-27 | Gel général des opérations locales après M145. | Remplacée par DEC-027 ; les interdictions ciblées sur M145 restent applicables |
+| DEC-008 | 2026-12-27 | En cas d'accumulation critique de zombies/ressources, privilégier l'ouverture d'un nouvel environnement Vibe plutôt qu'un nettoyage risqué, uniquement après préservation des travaux locaux et vérification que cela ne perturbe pas l'usage de l'application. Au redémarrage, relire le protocole de reprise GitHub et vérifier l'environnement/workspace. | Adoptée ; appliquée avec DEC-027 |
 
 ## Format pour les nouvelles décisions
 
@@ -236,3 +236,18 @@ Cette récupération reste possible tant que le parent n'a pas demandé la suppr
 La connexion sur un nouvel appareil ne doit jamais écraser les données du serveur avec un état local ancien ou vide. Les éventuelles données locales non synchronisées sur l'ancien appareil constituent un cas distinct : elles ne peuvent être récupérées que si elles ont été préalablement sauvegardées ou restent accessibles sur cet appareil.
 
 Les modalités de suppression complète, délais d'exécution, sauvegardes de sécurité, rétention légale éventuelle et preuve de purge restent à spécifier. Aucune suppression ne doit être déclarée achevée tant que son périmètre et les copies concernées n'ont pas été vérifiés.
+
+
+## DEC-027 — Reprise conditionnelle du travail dans Vibe et fin du gel général (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Décision :** remplacer le gel général DEC-007 par une reprise conditionnelle dans un environnement Vibe indépendant. Le développement ne doit pas rester bloqué lorsque les conditions dangereuses propres à l'ancien environnement ne sont plus présentes.
+- **Ancien environnement M145 :** interdit de le réutiliser pour des opérations Git, de le réparer ou de manipuler ses six packs et ses processus. Ne pas intervenir sur PID 1 ni tenter de nettoyer arbitrairement les zombies. M144 et son worktree restent préservés, hors périmètre de reprise automatique.
+- **Nouvel environnement :** Mistral peut reprendre après un contrôle initial non destructif : confirmer l'identité de l'environnement (hostname, boot_id, namespace PID si accessibles), l'espace de travail, la branche et le HEAD ; relever zombies, pids.current/pids.max et mémoire ; vérifier les modifications locales, fichiers non suivis et commits non poussés avant toute synchronisation ou opération susceptible de les écraser.
+- **Préservation :** ne jamais abandonner un environnement contenant des travaux locaux utiles tant qu'ils ne sont pas sauvegardés ou préservés par une méthode vérifiée. Le nouvel environnement doit être construit à partir de références GitHub/archives vérifiées, sans réutiliser le clone partiel M145.
+- **Règles de travail adaptatives :** les seuils de ressources sont des garde-fous gradués. En situation normale, les tâches documentaires, audits ciblés et développement non lourd sont autorisés. En cas de hausse des zombies ou de pression sur les ressources, réduire le parallélisme et la charge ; suspendre uniquement les opérations lourdes lorsque les seuils l'exigent. À 95 % de saturation PID, aucun nouveau travail lourd. Une hausse inexpliquée ou persistante des zombies déclenche une pause des opérations susceptibles d'aggraver le phénomène et un diagnostic non destructif.
+- **Gouvernance inchangée :** une seule mission Mistral active à la fois ; attendre son rapport final avant d'en préparer une autre ; une mission doit avoir une fiche et des critères d'arrêt. Toute modification de code doit se faire sur une branche dédiée et être sauvegardée/relue sur GitHub. Pas de merge, publication, déploiement, suppression de données, changement d'hébergement ou dépense sans autorisation explicite.
+- **V6 :** son extraction depuis l'archive vérifiée peut être proposée comme mission distincte dans le nouvel environnement, après les contrôles de reprise et préservation ; elle n'est pas automatiquement exécutée par cette décision.
+- **Portée :** cette décision lève le gel général des nouvelles opérations dans un environnement indépendant ; elle ne lève aucune interdiction ciblée ci-dessus et n'autorise pas de reprise dans M145/M144.
+- **Motif :** conserver les protections utiles sans transformer un incident localisé et non élucidé en blocage permanent de tout le projet.
+- **Statut :** adoptée.
