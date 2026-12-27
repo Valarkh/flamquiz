@@ -245,3 +245,28 @@ Pour toute récupération ultérieure, prioriser :
 2. les rapports/prompt Mistral associés à la reconstruction V0–V6 ;
 3. les anciens fils ChatGPT et transferts de rapports M1–M56 ;
 4. les commits de l'historique reconstruit comme sources de code, en gardant séparées les missions, versions et corrections.
+
+
+### 8.7 Archive V5/V6 retrouvée dans GitHub — correspondance de l'empreinte confirmée
+
+La branche `backup/v5-v6-export-20261225` a été découverte et inspectée en lecture seule.
+
+Références vérifiées :
+- Branche : `backup/v5-v6-export-20261225`.
+- HEAD de la branche : `7d46a48361c7ec2d8c7ef393c0bff9f443b4110d`.
+- Commit parent : `1708bf88ba6bf8a995c5212ac42bfb34aa9daeb5`, message `chore: add V5/V6 backup archive`.
+- Commit HEAD : `fix: correct backup checksum filename`.
+- Archive : `backups/flamquiz-v5-v6-export-bndotz.tar.gz`, 126 408 octets, blob Git `bce115c2565424d8ae1b8d5caed4fefa44535709`.
+- Fichier checksum : `backups/flamquiz-v5-v6-export-bndotz.sha256`, blob Git `d95e2182c12fb2851332295f869a554bbea5af6e`.
+- SHA-256 déclaré dans le fichier compagnon : `ff591b9142ef590a6b5f8b40e89233838f3c59aab9fce7c920589c1d38a3229a`.
+
+**Correspondance importante :** cette empreinte complète est identique à celle rapportée précédemment pour l'archive de reconstruction V0–V6 du 25 décembre. La branche GitHub est donc une source traçable de cette archive, et non une simple piste de nom similaire.
+
+**Limite actuelle :** l'objet binaire est présent et son fichier checksum est lisible, mais son contenu n'a pas encore été extrait ni vérifié octet par octet dans l'environnement de travail. La valeur SHA-256 est donc, à ce stade, le checksum déclaré par le dépôt, pas une vérification indépendante du binaire téléchargé. La présence de cette archive ne récupère pas les rapports de missions M1–M56 et ne prouve pas qu'elle contient ces rapports.
+
+**Précaution :** branche et archive consultées uniquement en lecture. Aucun téléchargement/extraction local finalisé, aucune modification de branche, aucun commit ni déploiement.
+
+Liens de référence :
+- Branche : https://github.com/Valarkh/flamquiz/tree/backup/v5-v6-export-20261225
+- Commit ajoutant l'archive : https://github.com/Valarkh/flamquiz/commit/1708bf88ba6bf8a995c5212ac42bfb34aa9daeb5
+- Commit corrigeant le nom du fichier checksum : https://github.com/Valarkh/flamquiz/commit/7d46a48361c7ec2d8c7ef393c0bff9f443b4110d
