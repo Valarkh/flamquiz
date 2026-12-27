@@ -610,3 +610,11 @@ Aucune correction n'a été faite et aucun test d'accès multi-comptes, de soumi
 - **Protection des données locales :** aucune primitive de chiffrement applicatif (`crypto.subtle`, `encrypt`, `decrypt`) n'a été trouvée dans le HTML M136/M138 lors de la recherche. Les opérations IndexedDB semblent stockées comme objets de données ordinaires. Cela ne permet pas de conclure sur le chiffrement au niveau navigateur/OS ; l'exigence de protection locale doit être définie dans l'architecture cible.
 
 Aucun test multi-onglets, aucun audit du profil navigateur et aucune vérification du chiffrement au repos n'ont été effectués. Ne pas déclarer une vulnérabilité du disque ou du navigateur sur cette seule base.
+
+
+### 8.21 Historique des ressources statiques — complément (27 décembre 2026)
+
+- `update-client.js` : le fichier est référencé par le HTML M136/M138 (ligne 2925), mais renvoie 404 dans `main` et la branche M139 ; la liste GitHub des commits sur ce chemin est vide. Source locale non commitée ou renommage éventuel non recherchés exhaustivement.
+- `illustrations/` : commit historique `76b2cc65672e135b103e77746851b45a58ff00c1` (24/12/2026) décrivant l'extraction de 69 images base64 vers des WebP nommés. Les noms référencés par le HTML sont présents dans la branche M139 et dans `main`, mais leur identité avec les octets du workspace M136/M138 n'a pas été comparée.
+
+La reconstruction doit inventorier les ressources statiques et confirmer leur provenance avant d'utiliser l'arbre Git courant comme copie de référence. Aucun test visuel/navigateur ni aucune restauration n'a été effectué.
