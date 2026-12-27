@@ -166,6 +166,37 @@ Si un contrôle ne peut pas être effectué, le signaler et réduire le périmè
 - Tests lourds, builds et suites multi-processus sont gradués selon les ressources et les résultats observés.
 - Les règles de gouvernance, de sauvegarde GitHub, de rapport final et d'autorisation de merge/déploiement restent inchangées.
 
+## 9.1 Continuité de l'environnement et voie de livraison alternative — DEC-029
+
+Le renouvellement de l'environnement n'est pas une réponse automatique à un incident, à une mission bloquée ou à une difficulté Git. Conserver le workspace courant tant que son état, ses ressources et ses travaux utiles permettent une poursuite sûre.
+
+Dans un clone partiel présentant des erreurs d'objets promisor ou des opérations Git associées à une hausse répétée des zombies :
+- ne pas répéter à l'identique fetch/checkout/pull/push ;
+- ne pas nettoyer les packs, réinitialiser le dépôt, tuer des processus ou intervenir sur PID 1 ;
+- privilégier des tâches légères, ciblées et réversibles qui ne déclenchent pas ces opérations ;
+- poursuivre le diagnostic non destructif et adapter la charge selon DEC-027 ;
+- ne pas renouveler l'environnement uniquement parce que le compteur de zombies a augmenté.
+
+Une voie de livraison GitHub API peut être qualifiée pour éviter Git local. Elle doit au minimum garantir :
+1. un commit de base exact et vérifié ;
+2. une branche de travail dédiée, distincte de `main` ;
+3. des contenus de fichiers et blobs relus, avec SHA vérifiés ;
+4. un arbre/commit cohérent et traçable ;
+5. une mise à jour de référence protégée contre les changements concurrents (expected SHA/lease), sans force update ;
+6. une relecture après écriture et des preuves de contenu ;
+7. aucune fusion, publication ou mise en production implicite.
+
+La voie API n'est pas considérée comme validée tant qu'un premier flux complet et non destructif pour le produit n'a pas été vérifié. Éviter les commits partiels incohérents : privilégier un commit atomique via Git Data API lorsque plusieurs fichiers doivent être livrés ensemble. Si la méthode ne permet pas de vérifier la concurrence ou les contenus, s'arrêter et documenter la limite.
+
+Pour les modifications locales avant livraison :
+- travailler dans un répertoire prototype isolé et réversible ;
+- garder les sources de référence en lecture seule ;
+- inventorier les fichiers produits et leurs empreintes ;
+- transférer les contenus par un canal vérifiable ;
+- ne jamais déclarer une sauvegarde acquise avant relecture GitHub du contenu et confirmation des SHA.
+
+Le renouvellement d'environnement reste un dernier recours lorsque la capacité ou la stabilité est réellement pénalisée, ou lorsqu'un risque concret ne peut pas être maîtrisé dans le workspace courant. Avant tout renouvellement, préserver et vérifier les travaux locaux utiles. Les seuils DEC-027 restent applicables.
+
 ## 10. Format de transmission de fin de mission
 
 Chaque rapport final doit indiquer :
@@ -204,3 +235,4 @@ Ne jamais appliquer rétroactivement une nouvelle règle à une mission en cours
 | 1.0 | 2026-12-27 | Création : reprise indépendante de la conversation, gouvernance des missions, protection workspace/GitHub, surveillance PID/zombies, gel DEC-007 et mécanisme d'évolution contrôlée. |
 | 1.1 | 2026-12-27 | Ajout de DEC-008 : renouvellement Vibe comme option en cas d'accumulation critique, sous réserve de préserver le travail local, vérifier l'absence d'impact sur l'usage de l'application et contrôler le nouvel environnement. |
 | 1.2 | 2026-12-27 | Application de DEC-027 : remplacement du gel général par une reprise conditionnelle en environnement indépendant, interdictions ciblées M145/M144 et seuils adaptatifs qui ne bloquent pas les tâches légères. |
+| 1.3 | 2026-12-27 | Application de DEC-029 : continuité de l'environnement courant, renouvellement en dernier recours et qualification d'une voie GitHub API évitant Git local fragile. |
