@@ -192,3 +192,14 @@ Les décisions sont datées et conservées. Une décision remplacée n'est pas e
 - **Configuration :** l'activation, la désactivation et la réinitialisation du code relèvent du compte parent. Le mécanisme doit rester simple et adapté à l'usage enfant ; ne pas le présenter comme une authentification forte.
 - **Limite de sécurité :** le code facultatif sert à protéger l'accès courant au profil contre les changements accidentels ou les intrusions entre enfants dans l'usage quotidien. Il ne remplace jamais l'isolation réelle des données côté serveur exigée par DEC-019 et DEC-021. Chaque enfant reste techniquement limité à ses propres données, que le code soit activé ou non.
 - **Statut :** règle produit adoptée ; expérience, règles de code, récupération et protections contre les essais abusifs à concevoir et tester.
+
+
+## DEC-023 — Rôle limité du parent et liberté pédagogique de l'enfant (27/12/2026)
+
+- **Demandeur :** propriétaire du projet.
+- **Rôle parent :** le compte parent sert principalement à gérer l'abonnement, supprimer un profil enfant et consulter une vue de l'utilisation et des résultats des enfants. Il encadre l'usage sans administrer la pédagogie au quotidien.
+- **Pas d'interférence sur les acquis :** le parent ne dispose pas de commande permettant de modifier, corriger artificiellement ou remettre à zéro les résultats, étoiles, récompenses, niveaux acquis ou progression pédagogique de l'enfant. Une suppression de profil est une opération distincte, clairement avertie et protégée contre les erreurs ; elle ne doit pas servir de réinitialisation ordinaire.
+- **Liberté de révision :** l'enfant peut choisir librement des cours, exercices et quiz de niveaux inférieurs pour revoir les bases, ou de niveaux supérieurs pour prendre de l'avance, sans être bloqué par son niveau scolaire déclaré ni par ses résultats précédents.
+- **Séparation des notions :** le niveau scolaire/profil, le niveau de difficulté choisi pour une activité et la progression/résultats acquis sont des notions distinctes. Choisir un contenu d'un autre niveau ne modifie pas automatiquement le niveau scolaire du profil ni les résultats historiques.
+- **Intégrité de l'historique :** les résultats et événements de progression sont conservés selon les règles de traçabilité et de synchronisation ; aucune remise à zéro parentale ou enfantine ordinaire ne doit effacer l'historique. Toute suppression de profil doit suivre une procédure dédiée, explicite et sécurisée, avec information claire sur ses conséquences.
+- **Statut :** règle produit adoptée ; périmètre exact de la vue parentale, création initiale des profils et procédure de suppression/rétention à préciser avant implémentation.
