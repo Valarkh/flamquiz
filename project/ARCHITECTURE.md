@@ -95,3 +95,10 @@ Les cinq fichiers de tests V5 contiennent 12 cas nommés autour des sessions, fa
 ## Complément V5 — authentification adulte et restauration
 
 Le module V5 propose PBKDF2, verrouillage des tentatives et sessions parent, mais le prototype est strictement loopback. La création de compte adulte est exposée sans session préalable et aucune vérification e-mail, invitation ou récupération de compte adulte n'a été identifiée dans les fichiers consultés. Le cookie parent est HttpOnly/SameSite=Strict mais sans Secure pour HTTP local. L'export/restauration n'apporte pas de chiffrement ni de signature cryptographique démontrée. Ces points sont documentés dans [l'analyse V5](../reports/ANALYSE-STATIQUE-V5-20261227.md) et doivent être traités avant un service public.
+
+
+## V6 — moteur de synchronisation multi-appareils à reprendre en priorité
+
+Les travaux V6 antérieurs ne se limitent pas à un simple essai : ils rapportent un moteur en couches V6→V5→V4→V3→V2→V1→V0, avec appareils, révisions, opérations, conflits, idempotence, synchronisation quiz/documents, outbox IndexedDB et reprise/résilience. Les tests annoncés couvrent navigateur, conflits, résilience et sync. Cependant, le code exact n'a pas encore été relu dans cette session et les tests n'ont pas été rejoués. L'intégration à l'interface réelle `FlamQuiz-vivante.html` utilisant `window.claude` restait incomplète ; UI de conflit, espace parent, IA photo réelle, R2 et migration restaient à faire. Les routes de lecture V6 pouvaient écrire/projeter l'état : aucune consultation de données réelles ne doit être tentée.
+
+Voir le [dossier de reprise V6](../reports/DOSSIER-REPRISE-V6-20261227.md). V6 est désormais la piste prioritaire à récupérer et auditer, en conservant V5 comme référence famille/profil et M136/M138 comme référence produit.
