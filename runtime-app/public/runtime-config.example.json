@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "api": { "baseUrl": "http://127.0.0.1:8787" },
+  "supabase": {
+    "url": "http://localhost:54321",
+    "anonKey": "sb_publishable_replace_in_local_environment"
+  },
+  "ai": { "provider": "unconfigured" }
+}
