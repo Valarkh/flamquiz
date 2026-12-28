@@ -124,15 +124,18 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey }) {
       }
 
       if (method === 'POST' && path === '/sessions/logout') {
+        await readJson(req);
         return sendJson(res, 200, { ok: true, ...(await authenticator.revokeSessions(req, false)) });
       }
 
       if (method === 'POST' && path === '/sessions/revoke-all') {
+        await readJson(req);
         return sendJson(res, 200, { ok: true, ...(await authenticator.revokeSessions(req, true)) });
       }
 
       const revokeDeviceMatch = /^\/devices\/([0-9a-f-]{36})\/revoke$/.exec(path);
       if (method === 'POST' && revokeDeviceMatch) {
+        await readJson(req);
         return sendJson(res, 200, { ok: true, ...(await authenticator.revokeDevice(req, revokeDeviceMatch[1])) });
       }
 
