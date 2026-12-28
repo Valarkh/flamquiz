@@ -68,6 +68,18 @@ export function errorResponse(error) {
       }
     };
   }
+  if (error?.code === '23505' || error?.code === '23503') {
+    return {
+      status: 409,
+      body: { ok: false, code: 'RESOURCE_CONFLICT', message: 'resource conflicts with an existing record', retryable: false }
+    };
+  }
+  if (error?.code === '40001' || error?.code === '40P01') {
+    return {
+      status: 503,
+      body: { ok: false, code: 'TRANSACTION_RETRY', message: 'transaction must be retried', retryable: true }
+    };
+  }
   if (error?.code === 'INVALID_OPERATION' || error?.name === 'M153Error') {
     return {
       status: 400,
