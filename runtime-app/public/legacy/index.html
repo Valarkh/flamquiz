@@ -1958,8 +1958,11 @@ function questionValide(x,generated=false){
   const choices=Array.from(x.choices,texteQuiz),question=texteQuiz(x.q),why=texteQuiz(x.why),tip=texteQuiz(x.tip),answer=x.answer;
   if(!question||!why||(generated&&!tip)||choices.some(v=>!v)||!Number.isInteger(answer)||answer<0||answer>=choices.length)return null;
   if(x.tip!=null&&typeof x.tip!=='string'&&(typeof x.tip!=='number'||!Number.isFinite(x.tip)))return null;
+  if(x.choiceIds!==undefined&&!Array.isArray(x.choiceIds))return null;
+  const choiceIds=Array.isArray(x.choiceIds)?Array.from(x.choiceIds,v=>typeof v==='string'?v:''):null;
+  if(choiceIds&&(choiceIds.length!==choices.length||choiceIds.some(v=>!/^[A-Za-z0-9._:-]{1,128}$/.test(v))||new Set(choiceIds).size!==choiceIds.length))return null;
   for(let i=0;i<choices.length;i++)for(let j=i+1;j<choices.length;j++)if(choixEquivalents(choices[i],choices[j]))return null;
-  return{q:question,choices,answer,why,tip};
+  return{q:question,choices,answer,why,tip,...(choiceIds?{choiceIds}:{})};
 }
 function questionsValides(q,generated=false){
   if(!q||typeof q!=='object'||Array.isArray(q)||!Array.isArray(q.questions))return null;
@@ -1981,13 +1984,21 @@ function trierQuizDocuments(documents){
 function preparer(q){
   const title=texteQuiz(q?.title),questions=questionsValides(q,true);
   if(!title||!questions)return null;
-  for(const x of questions){
+  for(let index=0;index<questions.length;index++){
+    const x=questions[index];
     const fixe=/(r[ée]ponse|proposition|choix) ([A-D]|[1-4])(?![\wÀ-ÿ'’])|(premi[èe]re|deuxi[èe]me|troisi[èe]me|derni[èe]re) (r[ée]ponse|proposition)|ci-dess(us|ous)/i.test([x.why,x.tip,...x.choices].join(' '));
     const order=[...x.choices.keys()],choices=x.choices;
+    const choiceIds=x.choiceIds||choices.map((_choice,choiceIndex)=>'q'+(index+1)+'-c'+(choiceIndex+1));
     if(!fixe)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-    x.choices=order.map(i=>choices[i]);x.answer=order.indexOf(x.answer);
+    x.choices=order.map(i=>choices[i]);x.choiceIds=order.map(i=>choiceIds[i]);x.answer=order.indexOf(x.answer);
   }
-  return{title,subject:['Maths','Français','Histoire','Géographie','Sciences','Anglais'].includes(q.subject)?q.subject:'Autres',questions};
+  return{
+    title,subject:['Maths','Français','Histoire','Géographie','Sciences','Anglais'].includes(q.subject)?q.subject:'Autres',
+    questions,
+    ...(typeof q.quizId==='string'&&typeof q.quizVersion==='string'?{quizId:q.quizId,quizVersion:q.quizVersion}:{}),
+    ...(typeof q.level==='string'?{level:q.level}:{}),
+    ...(typeof q.chapterId==='string'?{chapterId:q.chapterId}:{})
+  };
 }
 
 let creation=null;
