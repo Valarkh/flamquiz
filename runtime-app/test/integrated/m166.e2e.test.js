@@ -229,6 +229,18 @@ async function leaveChildSpace(page) {
   }
 }
 
+// Point de départ déterministe pour les tests parentaux : rechargement complet puis, si la
+// session n'a pas été restaurée, nouvelle connexion par le vrai formulaire. Évite toute
+// dépendance à l'écran laissé par le test précédent.
+async function backToFamilyHome(page, email) {
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelector('#profile-form') || document.querySelector('#auth-form'), undefined, { timeout: 40000 });
+  if (await page.locator('#auth-form').count()) {
+    await loginViaUi(page, email);
+  }
+  await page.locator('#profile-form').waitFor({ timeout: 40000 });
+}
+
 async function gameFrame(page, entry) {
   const frame = page.frameLocator('iframe.game-frame');
   try {
@@ -528,12 +540,9 @@ test('M166 E2E-2 : changement de niveau par UI parentale, révisions profil + fa
   const app1 = state.contexts.find(c => c.label === 'appareil-1');
   const page = app1.page;
 
-  // Retour à l'espace parental par le vrai parcours (sélecteur -> portail parental -> mot de passe).
-  await leaveChildSpace(page);
-  await page.locator('#parent-gate').click();
-  await page.locator('#parent-gate-form input[name=password]').fill(PARENT_PASSWORD);
-  await page.locator('#parent-gate-form button[type=submit]').click();
-  await page.locator('#profile-form').waitFor({ timeout: 40000 });
+  // Retour à l'espace parental par un rechargement complet (chemin réel : la session parent
+  // persistée rouvre l'espace familial ; sinon nouvelle connexion par le formulaire).
+  await backToFamilyHome(page, state.emailA);
 
   const before = await state.sql`
     select (select revision from flamquiz.profile_aggregates where profile_id = ${state.aliceId}) as profile_revision,
@@ -605,7 +614,7 @@ test('M166 E2E-4 : hors ligne réel (réseau coupé) puis resynchronisation back
   const page = app1.page;
   const context = app1.context;
 
-  await leaveChildSpace(page);
+  await backToFamilyHome(page, state.emailA);
   await openChildSpace(page, state.bobId);
   const frame = await gameFrame(page, app1);
   await startQuiz(frame, QUIZ_BOB_OFFLINE.document.title);
