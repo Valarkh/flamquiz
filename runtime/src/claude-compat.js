@@ -252,7 +252,8 @@ export function createClaudeCompatibility({
         earnedPoints: history.earnedPoints,
         maxScore: history.maxScore,
         percent: history.percent,
-        stars: reward?.stars ?? 0
+        stars: reward?.stars ?? 0,
+        newRecord: history.newRecord === true
       } : null,
       snapshot,
       sync,
