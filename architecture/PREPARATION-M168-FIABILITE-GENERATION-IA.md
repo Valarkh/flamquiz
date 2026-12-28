@@ -164,3 +164,5 @@ Le travail déterministe, les tests simulés et la préparation du corpus peuven
 - `architecture/M168-PROTOCOLE-MESURE-COUTS-IA.md` : protocole de mesure reproductible des tokens, coûts exacts/estimés, qualité et latence, scénarios d'usage et dimensionnement des quotas. Il interdit tout essai fournisseur réel sans fournisseur/modèle, plafond de dépense et nombre d'appels explicitement autorisés ; aucune mesure réelle ni aucun quota Premium n'est prétendu.
 
 - `architecture/M168-CONFIDENTIALITE-PHOTOS-IA.md` : cycle de vie des photos, éléments confirmés/non établis dans le code M166, exigences de minimisation, logs, fournisseur, suppression et tests de confidentialité. Ne prétend pas garantir l'effacement mémoire, la rétention fournisseur ou la conformité juridique ; inventaire à compléter après M167.
+
+- `architecture/M168-RESILIENCE-DEGRADATION-IA.md` : disponibilité du service IA, maintien des quiz existants et des parcours offline, retries bornés, coupe-circuit, limites de concurrence, observabilité et tests de panne. Cible préparatoire uniquement ; aucun mécanisme n'est déclaré implémenté.
