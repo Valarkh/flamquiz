@@ -253,7 +253,7 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
       completion('op-1', 'attempt-other', 'quiz-a', 1, 'c4')
     );
     assert.equal(operationCollision.status, 409);
-    assert.equal(operationCollision.json.code, 'OPERATION_COLLISION');
+    assert.equal(operationCollision.json.code, 'OPERATION_ID_CONFLICT');
 
     const staleBody = completion('op-stale', 'attempt-stale', 'quiz-a', 0);
     const stale = await api(base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', staleBody);
