@@ -90,7 +90,10 @@ export function createFlamQuizRuntime({
     },
     async revokeAllDevices() {
       await requireSession();
-      return api.request("/sessions/revoke-all", { method: "POST", body: {} });
+      const result = await api.request("/sessions/revoke-all", { method: "POST", body: {} });
+      await auth.signOut();
+      await deviceStorage.set(null);
+      return result;
     },
     async generateQuiz({ prompt, images, signal, onProgress }) {
       await requireSession();

@@ -25,6 +25,12 @@ test("runtime config rejects service-role secrets recursively", () => {
   assert.throws(() => parseRuntimeConfig({ ...configInput, supabase: { ...configInput.supabase, serviceRoleKey: "secret" } }), /forbidden/);
 });
 
+test("runtime config rejects service-role JWTs even when the role is base64 encoded", () => {
+  const payload = Buffer.from(JSON.stringify({ role: "service_role" })).toString("base64url");
+  const token = "eyJhbGciOiJIUzI1NiJ9." + payload + ".signature";
+  assert.throws(() => parseRuntimeConfig({ ...configInput, supabase: { ...configInput.supabase, anonKey: token } }), /anon role/);
+});
+
 test("runtime config rejects non-HTTPS remote endpoints and embedded credentials", () => {
   assert.throws(() => parseRuntimeConfig({ ...configInput, api: { baseUrl: "http://api.example.test" } }), /HTTPS/);
   assert.throws(() => parseRuntimeConfig({ ...configInput, supabase: { ...configInput.supabase, url: "https://user:pass@project.supabase.co" } }), /credentials/);

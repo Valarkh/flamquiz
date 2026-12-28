@@ -40,7 +40,15 @@ export function parseRuntimeConfig(input) {
   const supabaseUrl = assertPublicUrl(input.supabase.url, "supabase.url");
   const anonKey = input.supabase.anonKey;
   assert(typeof anonKey === "string" && anonKey.length >= 20 && anonKey.length <= 4096, "supabase.anonKey must be a public anon/publishable key");
-  assert(!/service[_-]?role|secret|private/i.test(anonKey), "supabase.anonKey must not be a service-role or secret key");
+  assert(!/^sb_secret_/i.test(anonKey), "supabase.anonKey must not be a secret key");
+  if (anonKey.startsWith("eyJ")) {
+    let claims;
+    try { claims = JSON.parse(atob(anonKey.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); }
+    catch { throw new TypeError("supabase.anonKey JWT is malformed"); }
+    assert(claims.role === "anon", "supabase.anonKey JWT must have the anon role");
+  } else {
+    assert(anonKey.startsWith("sb_publishable_") || anonKey.startsWith("public-"), "supabase.anonKey must be a publishable/anon key");
+  }
   const ai = input.ai ?? { provider: "unconfigured" };
   assert(isPlainObject(ai), "ai configuration must be an object");
   const provider = ai.provider ?? "unconfigured";
