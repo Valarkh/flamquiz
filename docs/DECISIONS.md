@@ -1,5 +1,7 @@
 # DECISIONS.md — Registre des décisions Flam’Quiz
 
+> **Repère documentaire :** ce fichier est une synthèse thématique historique du projet, pas le registre canonique des décisions numérotées. Pour toute question portant sur une DEC-NNN, consulter désormais `project/DECISIONS.md` et vérifier le commit de référence. En cas de divergence, ne pas déduire une nouvelle décision de cette synthèse : signaler la contradiction et appliquer le registre adopté après réconciliation documentaire.
+
 > **Statut :** version de travail reconstituée à partir des décisions conservées dans les échanges et des audits disponibles.  
 > **Dernière consolidation :** 25 décembre 2026.  
 > **Décisionnaire final :** propriétaire du projet.
