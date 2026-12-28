@@ -275,6 +275,7 @@ function openProfile(profile) {
     familyId,
     profileId: profile.profileId
   });
+  void window.__FLAMQUIZ_COMPAT__.syncPendingCompletions().catch(() => {});
   shell(`<section class="game-shell">
     <header class="game-toolbar">
       <button class="secondary" id="back-family" type="button">← Espace familial</button>
