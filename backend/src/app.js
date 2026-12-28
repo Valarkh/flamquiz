@@ -5,9 +5,11 @@ import { revisionFromClient, revisionFromDatabase } from './db.js';
 import { assert, errorResponse, readJson, sendJson } from './http.js';
 import { buildFamilySnapshot } from './snapshots.js';
 import { listProfileDocuments, putProfileDocument } from './documents.js';
+import { createQuizGenerator } from './ai.js';
 
-export function createApp({ sql, supabaseUrl, serviceRoleKey }) {
+export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl }) {
   const authenticator = createAuthenticator({ sql, supabaseUrl, serviceRoleKey });
+  const generateQuiz = createQuizGenerator({ ...aiConfig, fetchImpl });
   const metrics = { requests: 0, completions: 0, errors: 0 };
 
   async function handle(req, res) {
@@ -112,6 +114,14 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey }) {
         const principal = await authenticator.authorize(req, documentMatch[1]);
         const document = await putProfileDocument(sql, principal, documentMatch[2], body);
         return sendJson(res, 200, { ok: true, document });
+      }
+
+      const aiMatch = /^\\/profiles\\/([0-9a-f-]{36})\\/ai\\/quiz$/.exec(path);
+      if (method === 'POST' && aiMatch) {
+        const body = await readJson(req, 18 * 1024 * 1024);
+        const principal = await authenticator.authorize(req, aiMatch[1]);
+        const quiz = await generateQuiz({ prompt: body.prompt, images: body.images });
+        return sendJson(res, 200, { ok: true, quiz });
       }
 
       const snapshotMatch = /^\/profiles\/([0-9a-f-]{36})\/snapshot$/.exec(path);
