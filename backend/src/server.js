@@ -11,6 +11,7 @@ const { server } = createApp({
   sql,
   supabaseUrl: process.env.SUPABASE_URL,
   serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  allowedOrigins: (process.env.CORS_ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean),
   aiConfig: {
     provider: process.env.AI_PROVIDER,
     apiKey: process.env.AI_API_KEY,
