@@ -146,8 +146,9 @@ const state = {
 
 async function newAppContext(label) {
   const context = await state.browser.newContext();
-  // Trace temporaire de diagnostic M166 : enregistre les messages postMessage échangés
-  // entre le conteneur parent et l'iframe du jeu (toutes frames, dès leur création).
+  // Trace PASSIVE de diagnostic M166 : écoute les messages postMessage sans jamais modifier
+  // postMessage (un wrap casserait event.source et ferait rejeter les messages du jeu par
+  // acceptParentSessionMessage — observé en CI, ne pas réintroduire).
   await context.addInitScript(() => {
     try {
       window.__msgTrace = [];
@@ -161,17 +162,6 @@ async function newAppContext(label) {
           });
         } catch { /* trace best-effort */ }
       }, true);
-      const original = window.postMessage.bind(window);
-      window.postMessage = (message, targetOrigin, transfer) => {
-        try {
-          const data = message || {};
-          window.__msgTrace.push({
-            dir: 'send', type: data.type, profileId: data.profileId,
-            questionIndex: data.state?.questionIndex, quizId: data.state?.quizId || data.state?.quiz?.quizId
-          });
-        } catch { /* trace best-effort */ }
-        return original(message, targetOrigin, transfer);
-      };
     } catch { /* trace best-effort */ }
   });
   const page = await context.newPage();
