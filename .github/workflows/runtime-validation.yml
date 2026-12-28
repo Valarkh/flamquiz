@@ -6,7 +6,11 @@ on:
       - feature/runtime-independent-20261228
     paths:
       - "runtime/**"
+      - "runtime-app/**"
+      - "backend/**"
+      - "tests/l3/**"
       - ".github/workflows/runtime-validation.yml"
+      - ".github/workflows/m159-l3-reconstruction.yml"
   workflow_dispatch:
 
 permissions:
@@ -17,16 +21,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  runtime:
+  runtime-and-app:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Syntax checks
+      - name: Runtime syntax checks
         working-directory: runtime
         run: npm run check
       - name: Runtime unit tests
         working-directory: runtime
         run: npm test
+      - name: Backend dependency install
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Backend syntax checks
+        working-directory: backend
+        run: npm run check
+      - name: Backend unit tests
+        working-directory: backend
+        run: npm run test:unit
+      - name: Install app dependencies
+        working-directory: runtime-app
+        run: npm install --no-audit --no-fund
+      - name: Build browser application
+        working-directory: runtime-app
+        run: npm run build
