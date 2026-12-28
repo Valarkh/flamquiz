@@ -4,7 +4,7 @@ import {
   normalizeCompletion,
   rebuildProjection
 } from '../../prototype-local/m153-quiz-completion/src/model.js';
-import { revisionFromClient } from './db.js';
+import { revisionFromClient, revisionFromDatabase } from './db.js';
 import { HttpError, assert } from './http.js';
 import { buildProfileRows, buildProfileSnapshots } from './snapshots.js';
 
@@ -23,7 +23,7 @@ function mapReceipt(row) {
     operationId: row.operation_id,
     attemptId: row.attempt_id,
     status: row.status,
-    revision: revisionFromClient(Number(row.revision)),
+    revision: revisionFromDatabase(row.revision),
     payloadHash: row.payload_hash,
     operationFingerprint: row.operation_fingerprint,
     createdAt: row.created_at
@@ -36,8 +36,8 @@ function mapConflict(row) {
     operationId: row.operation_id,
     attemptId: row.attempt_id,
     reason: row.reason,
-    baseRevision: Number(row.base_revision),
-    serverRevision: Number(row.server_revision),
+    baseRevision: revisionFromDatabase(row.base_revision),
+    serverRevision: revisionFromDatabase(row.server_revision),
     payloadHash: row.payload_hash,
     createdAt: row.created_at
   };
@@ -78,7 +78,7 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
           for update
         `;
         assert(aggregateRows[0], 404, 'PROFILE_NOT_FOUND', 'profile aggregate not found');
-        const currentRevision = Number(aggregateRows[0].revision);
+        const currentRevision = revisionFromDatabase(aggregateRows[0].revision);
         revisionFromClient(currentRevision);
 
         const priorOperations = await tx`
@@ -120,7 +120,9 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
         }
 
         const priorAttempts = await tx`
-          select a.attempt_id, a.operation_id, a.payload_hash, r.*
+          select r.receipt_id, r.family_id, r.profile_id, r.operation_id, r.attempt_id,
+                 r.status, r.revision, r.payload_hash, r.operation_fingerprint, r.created_at,
+                 a.payload_hash as attempt_payload_hash
           from flamquiz.attempts a
           join flamquiz.receipts r
             on r.family_id = a.family_id and r.profile_id = a.profile_id and r.operation_id = a.operation_id
@@ -130,7 +132,7 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
         `;
         if (priorAttempts[0]) {
           const prior = priorAttempts[0];
-          assert(prior.payload_hash === payloadHash, 409, 'ATTEMPT_COLLISION', 'attemptId was already used with different answers');
+          assert(prior.attempt_payload_hash === payloadHash, 409, 'ATTEMPT_COLLISION', 'attemptId was already used with different answers');
           return {
             status: 'applied',
             duplicateAttempt: true,
@@ -302,7 +304,7 @@ export async function attemptResult(sql, principal, attemptId) {
     quizVersion: rows[0].quiz_version,
     payloadHash: rows[0].payload_hash,
     outcome: rows[0].outcome,
-    revision: Number(rows[0].revision),
+    revision: revisionFromDatabase(rows[0].revision),
     status: rows[0].receipt_status,
     createdAt: rows[0].created_at
   };
