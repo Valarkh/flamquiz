@@ -77,12 +77,12 @@ jobs:
         run: |
           mkdir -p reports
           LOCK_SHA=$(sha256sum backend/package-lock.json | cut -d ' ' -f 1)
-          cat > reports/M159-L3-LOCAL-20261228.md <<EOF
+          cat > reports/M159-L3-LOCAL-20261228.md <<'EOF'
           # M159 — validation L3 locale
 
           - Branche : `recovery/m159-independent-20261228`
-          - Commit testé : `$GITHUB_SHA`
-          - Workflow GitHub Actions : `$GITHUB_RUN_ID`
+          - Commit testé : `__COMMIT_SHA__`
+          - Workflow GitHub Actions : `__RUN_ID__`
           - Base de reconstruction : M157 `35056b6e5a705c2c123970f2cee309776c57377c`
           - Node.js 22.24.0 / npm 10.9.9
           - Supabase CLI 3.8.0 ; Auth et PostgreSQL locaux réels, isolés au runner.
@@ -96,7 +96,7 @@ jobs:
           - Régression M153 L1 : 53/53.
           - Suite L3 Auth/PostgreSQL : 2 tests TAP, 2 réussis, 0 échec, 0 ignoré.
           - Arrêt de la stack Supabase : réussi.
-          - SHA-256 du nouveau `backend/package-lock.json` : `$LOCK_SHA`.
+          - SHA-256 du nouveau `backend/package-lock.json` : `__LOCK_SHA__`.
 
           ## Couverture L3
 
@@ -110,6 +110,7 @@ jobs:
 
           La première exécution de la régression M157 L2 a réussi 15/15 contrôles Chromium. Une seconde exécution a révélé une assertion non déterministe dans le test historique 06 ; aucun fichier M157 n'a été modifié. Ce test n'est pas relancé par le workflow M159 courant. Aucun PR, merge ou déploiement n'a été effectué.
           EOF
+          sed -i "s/__COMMIT_SHA__/$GITHUB_SHA/; s/__RUN_ID__/$GITHUB_RUN_ID/; s/__LOCK_SHA__/$LOCK_SHA/" reports/M159-L3-LOCAL-20261228.md
           git add backend/package-lock.json reports/M159-L3-LOCAL-20261228.md
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
