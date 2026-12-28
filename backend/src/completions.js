@@ -164,11 +164,15 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
             )
             returning conflict_id, operation_id, attempt_id, reason, base_revision, server_revision, payload_hash, created_at
           `;
-          await tx`
+          const cas = await tx`
             update flamquiz.profile_aggregates
             set revision = ${collisionRevision}
-            where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+            where family_id = ${principal.familyId}
+              and profile_id = ${principal.profileId}
+              and revision = ${currentRevision}
+            returning revision
           `;
+          assert(cas.length === 1, 409, 'REVISION_CAS_FAILED', 'profile revision changed during collision persistence');
           return {
             status: 'conflict',
             duplicateOperation: false,
