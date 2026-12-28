@@ -127,6 +127,10 @@ export function createClaudeCompatibility({
       quizId,
       chapterId,
       questions,
+      title: typeof quiz.title === "string" ? quiz.title : quizId,
+      subject: typeof quiz.subject === "string" ? quiz.subject : typeof quiz.matiere === "string" ? quiz.matiere : "Autres",
+      level: typeof quiz.level === "string" ? quiz.level : null,
+      quizType: quiz.train ? "training" : quiz.rev ? "revision" : quiz.bonus ? "bonus" : "photo",
       bonus: quiz.bonus === true
     });
     const published = response.quiz;
