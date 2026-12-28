@@ -258,17 +258,19 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     const staleBody = completion('op-stale', 'attempt-stale', 'quiz-a', 0);
     const stale = await api(base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', staleBody);
     assert.equal(stale.status, 409);
+    assert.equal(stale.json.code, 'REVISION_CONFLICT');
     assert.equal(stale.json.conflict.reason, 'STALE_REVISION');
     assert.equal(stale.json.snapshots.dec035.revision, 2);
 
     const staleReplay = await api(base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', staleBody);
     assert.equal(staleReplay.status, 409);
+    assert.equal(staleReplay.json.code, 'REVISION_CONFLICT');
     assert.equal(staleReplay.json.duplicateOperation, true);
     assert.equal(staleReplay.json.snapshots.dec035.revision, 2);
 
     const rebased = await api(
       base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST',
-      completion('op-rebased', 'attempt-stale', 'quiz-a', 2)
+      completion('op-stale', 'attempt-stale', 'quiz-a', 2)
     );
     assert.equal(rebased.status, 200, JSON.stringify(rebased.json));
     assert.equal(rebased.json.receipt.revision, 3);
@@ -362,8 +364,9 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
       base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', attemptCollisionBody
     );
     assert.equal(attemptCollision.status, 409);
-    assert.equal(attemptCollision.json.code, 'ATTEMPT_COLLISION');
+    assert.equal(attemptCollision.json.code, 'ATTEMPT_ID_CONFLICT');
     assert.equal(attemptCollision.json.conflict.reason, 'ATTEMPT_COLLISION');
+    assert.equal(attemptCollision.json.conflict.code, 'ATTEMPT_ID_CONFLICT');
     assert.equal(attemptCollision.json.snapshots.dec035.revision, 7);
 
     const attemptCollisionReplay = await api(
