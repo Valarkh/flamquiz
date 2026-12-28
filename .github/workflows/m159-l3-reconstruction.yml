@@ -4,13 +4,25 @@ on:
   push:
     branches:
       - recovery/m159-independent-20261228
+    paths:
+      - "backend/**"
+      - "tests/l3/**"
+      - "prototype-local/m153-quiz-completion/**"
+      - ".github/workflows/m159-l3-reconstruction.yml"
   workflow_dispatch:
 
+# Évite de consommer un runner pour chaque push rapproché.
+# Le dernier commit de la branche est celui qui doit être validé.
+concurrency:
+  group: m159-l3-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   l3:
+    name: Backend checks, L1 regression and real local L3
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -21,14 +33,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22.24.0
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
-      - name: Generate a new dependency lock for this reconstruction
+      - name: Verify committed reconstruction lockfile
         working-directory: backend
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-
-      - name: Install backend dependencies
-        working-directory: backend
-        run: npm ci --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Validate Supabase local config
         working-directory: backend
@@ -50,7 +60,7 @@ jobs:
         working-directory: backend
         run: npm run test:unit
 
-      - name: Re-run historical M153 L1 regression
+      - name: Run historical M153 L1 regression
         run: node --test --test-concurrency=1 prototype-local/m153-quiz-completion/test/*.test.js
 
       - name: Run real local Auth and PostgreSQL L3 tests
@@ -62,59 +72,25 @@ jobs:
         working-directory: backend
         run: npx supabase stop --no-backup || true
 
-      - name: Upload L3 evidence and generated dependency lock
+      - name: Upload L3 evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: m159-l3-evidence
+          name: m159-l3-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             tests/l3/artifacts/
-            prototype-local/m153-l2/artifacts/
             backend/package-lock.json
           if-no-files-found: warn
-      - name: Commit generated lock and L3 report
-        if: success()
+          retention-days: 14
+
+      - name: Summarize validation
+        if: always()
         run: |
-          mkdir -p reports
-          LOCK_SHA=$(sha256sum backend/package-lock.json | cut -d ' ' -f 1)
-          cat > reports/M159-L3-LOCAL-20261228.md <<'EOF'
-          # M159 — validation L3 locale
-
-          - Branche : `recovery/m159-independent-20261228`
-          - Commit testé : `__COMMIT_SHA__`
-          - Workflow GitHub Actions : `__RUN_ID__`
-          - Base de reconstruction : M157 `35056b6e5a705c2c123970f2cee309776c57377c`
-          - Node.js 22.24.0 / npm 10.9.9
-          - Supabase CLI 3.8.0 ; Auth et PostgreSQL locaux réels, isolés au runner.
-
-          ## Résultats
-
-          - Validation `supabase config validate` : réussie.
-          - Migration `supabase db reset --local --yes` : réussie.
-          - Vérification syntaxique backend : réussie.
-          - Tests unitaires backend : réussis.
-          - Régression M153 L1 : 53/53.
-          - Suite L3 Auth/PostgreSQL : 2 tests TAP, 2 réussis, 0 échec, 0 ignoré.
-          - Arrêt de la stack Supabase : réussi.
-          - SHA-256 du nouveau `backend/package-lock.json` : `__LOCK_SHA__`.
-
-          ## Couverture L3
-
-          Authentification email/mot de passe réelle, deux familles isolées, profils et révisions familiales, registre de sessions/appareils, vérification des permissions et de l'exposition PostgREST, calcul serveur, refus des scores client, idempotence, collisions d'identifiants, conflit de révision et rebase avec le même operationId, concurrence entre sessions Auth distinctes, rollback après insertion du reçu, snapshots M153/DEC-035, restauration locale et rejet de snapshots étrangers, immutabilité des quiz, révocation d'appareil, déconnexion locale et révocation globale.
-
-          ## Limites et provenance
-
-          Ce rapport concerne uniquement un backend de test local exécuté dans GitHub Actions. Il ne valide ni production, ni OAuth Google, ni PIN, ni intégration HTML M136/M138, ni migration de données réelles, ni appareils réels, ni déploiement. Aucun compte familial réel n'a été utilisé.
-
-          Le `package-lock.json` commité ici est un **nouveau verrou généré pour cette reconstruction** ; il ne s'agit pas de l'original M159, qui reste introuvable. Les copies originales récupérables et les modifications ultérieures sont conservées séparément sous `recovery/m159-originals/` et `backend/RECONSTRUCTION.md`.
-
-          La première exécution de la régression M157 L2 a réussi 15/15 contrôles Chromium. Une seconde exécution a révélé une assertion non déterministe dans le test historique 06 ; aucun fichier M157 n'a été modifié. Ce test n'est pas relancé par le workflow M159 courant. Aucun PR, merge ou déploiement n'a été effectué.
-          EOF
-          sed -i "s/__COMMIT_SHA__/$GITHUB_SHA/; s/__RUN_ID__/$GITHUB_RUN_ID/; s/__LOCK_SHA__/$LOCK_SHA/" reports/M159-L3-LOCAL-20261228.md
-          git add backend/package-lock.json reports/M159-L3-LOCAL-20261228.md
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "build(m159): preserve generated lock and L3 evidence"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
+          {
+            echo "## M159 reconstruction validation"
+            echo
+            echo "- Commit: `$GITHUB_SHA`"
+            echo "- Workflow run: $GITHUB_RUN_ID (attempt $GITHUB_RUN_ATTEMPT)"
+            echo "- Lockfile: committed and installed with `npm ci` (no regeneration or CI push)"
+            echo "- This workflow validates a local test stack only; it does not deploy."
+          } >> "$GITHUB_STEP_SUMMARY"
