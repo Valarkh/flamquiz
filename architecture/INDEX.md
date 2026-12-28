@@ -25,6 +25,7 @@ Index du projet : https://github.com/Valarkh/flamquiz/blob/docs/decisions-centra
 | [Supervision, diagnostic et résilience](SUPERVISION-DIAGNOSTIC-RESILIENCE.md) | Logs redacted, santé, alertes et reprise |
 | [Validation E2E et non-régression](STRATEGIE-VALIDATION-E2E-NON-REGRESSION.md) | Niveaux L0-L4, parcours P0/P1/P2, preuves |
 | [Modèle de menaces et frontières de sécurité](MODELE-MENACES-FRONTIERES-SECURITE.md) | Actifs, frontières, menaces et contrôles |
+| [Contrats d'intégration transversaux](CONTRATS-INTEGRATION-TRANSVERSAUX.md) | Identifiants, autorité des données, commandes, progression, sync et compatibilité |
 
 ## Règles d'état
 
