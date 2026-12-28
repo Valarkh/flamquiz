@@ -353,9 +353,15 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
             (
               select max((a.outcome->>'earnedPoints')::integer)
               from flamquiz.attempts a
+              join flamquiz.quiz_versions q
+                on q.family_id = a.family_id
+                and q.profile_id = a.profile_id
+                and q.quiz_id = a.quiz_id
+                and q.quiz_version = a.quiz_version
               where a.family_id = ${principal.familyId}
                 and a.profile_id = ${principal.profileId}
                 and a.quiz_id = ${operation.quizId}
+                and coalesce((q.reward->>'bonus')::boolean, false) = false
             ) as previous_best_earned_points
         `;
         const reward = calculateRewardStars({
