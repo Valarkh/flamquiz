@@ -7,7 +7,7 @@ test('first eligible quiz attempt awards one daily star and the 75 percent bonus
     percent: 100,
     earnedPoints: 8,
     previousBestEarnedPoints: null
-  }), { stars: 2, recordBonus: false });
+  }), { stars: 2, recordBonus: false, newRecord: false });
 });
 
 test('a second attempt for the same quiz on the same reward day awards no additional stars', () => {
@@ -16,7 +16,7 @@ test('a second attempt for the same quiz on the same reward day awards no additi
     earnedPoints: 8,
     previousBestEarnedPoints: 6,
     dailyRewardAlreadyGranted: true
-  }), { stars: 0, recordBonus: false });
+  }), { stars: 0, recordBonus: false, newRecord: true });
 });
 
 test('a new record on a later reward day earns the record bonus', () => {
@@ -24,7 +24,7 @@ test('a new record on a later reward day earns the record bonus', () => {
     percent: 90,
     earnedPoints: 9,
     previousBestEarnedPoints: 8
-  }), { stars: 3, recordBonus: true });
+  }), { stars: 3, recordBonus: true, newRecord: true });
 });
 
 test('a non-record score at or above 75 percent earns only the daily and threshold stars', () => {
@@ -32,7 +32,7 @@ test('a non-record score at or above 75 percent earns only the daily and thresho
     percent: 80,
     earnedPoints: 8,
     previousBestEarnedPoints: 9
-  }), { stars: 2, recordBonus: false });
+  }), { stars: 2, recordBonus: false, newRecord: false });
 });
 
 test('a new record below 75 percent earns the daily and record stars', () => {
@@ -40,7 +40,7 @@ test('a new record below 75 percent earns the daily and record stars', () => {
     percent: 50,
     earnedPoints: 5,
     previousBestEarnedPoints: 4
-  }), { stars: 2, recordBonus: true });
+  }), { stars: 2, recordBonus: true, newRecord: true });
 });
 
 test('bonus quizzes never award stars or record bonuses', () => {
@@ -49,5 +49,5 @@ test('bonus quizzes never award stars or record bonuses', () => {
     percent: 100,
     earnedPoints: 8,
     previousBestEarnedPoints: 2
-  }), { stars: 0, recordBonus: false });
+  }), { stars: 0, recordBonus: false, newRecord: false });
 });
