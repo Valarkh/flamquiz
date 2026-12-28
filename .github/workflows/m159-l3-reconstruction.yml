@@ -107,8 +107,8 @@ jobs:
           {
             echo "## M159 reconstruction validation"
             echo
-            echo "- Commit: `$GITHUB_SHA`"
+            echo "- Commit: $GITHUB_SHA"
             echo "- Workflow run: $GITHUB_RUN_ID (attempt $GITHUB_RUN_ATTEMPT)"
-            echo "- Lockfile: committed and installed with `npm ci` (no regeneration or CI push)"
+            echo "- Lockfile: committed and installed with npm ci (no regeneration or CI push)"
             echo "- This workflow validates a local test stack only; it does not deploy."
           } >> "$GITHUB_STEP_SUMMARY"
