@@ -5,6 +5,7 @@ import {
   rebuildProjection
 } from '../../prototype-local/m153-quiz-completion/src/model.js';
 import { revisionFromClient, revisionFromDatabase } from './db.js';
+import { lockActiveSession } from './auth.js';
 import { HttpError, assert } from './http.js';
 import { buildProfileRows, buildProfileSnapshots } from './snapshots.js';
 
@@ -71,6 +72,7 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       return await sql.begin(async (tx) => {
+        await lockActiveSession(tx, principal);
         const aggregateRows = await tx`
           select revision, projection
           from flamquiz.profile_aggregates
