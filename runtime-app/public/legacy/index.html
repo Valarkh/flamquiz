@@ -621,7 +621,7 @@ function explored(){
   const best=t=>stars.done?.[t[2]]||0,ok=TH().filter(t=>best(t)>=4);
   return {explored:ok.length,maths:ok.filter(t=>t[0]==='Maths').length,fr:ok.filter(t=>t[0]==='Français').length,mastered:TH().filter(t=>best(t)>=6).length};
 }
-function stats(){const l=stars.log;return {quiz:l.length,days:new Set(l.map(r=>new Date(r.t).toDateString())).size,perfect:l.filter(r=>r.ok===r.n).length,up:l.filter(r=>r.u).length,stars:stars.total,rev:stars.rev||0,...explored()}}
+function stats(){const l=stars.log.filter(r=>r.pending!==true);return {quiz:l.length,days:new Set(l.map(r=>new Date(r.t).toDateString())).size,perfect:l.filter(r=>r.ok===r.n).length,up:l.filter(r=>r.u).length,stars:stars.total,rev:stars.rev||0,...explored()}}
 function unlock(){
   const s=stats(),had=stars.badges||[],fresh=BADGES.filter(b=>!had.includes(b[0])&&s[b[4]]>=b[5]);
   stars.badges=[...had,...fresh.map(b=>b[0])];return fresh;
@@ -1446,8 +1446,8 @@ function periods(){
   return [['Aujourd’hui',D(m,d),D(m,d+1),2,'day'],['Hier',D(m,d-1),D(m,d),2,'day'],['Cette semaine',D(m,mon),D(m,mon+7),8,'week'],['Semaine dernière',D(m,mon-7),D(m,mon),8,'week'],['Ce mois-ci',D(m,1),D(m+1,1),30,'month'],['Le mois dernier',D(m-1,1),D(m,1),30,'month']];
 }
 function between(from,to){return mylog().filter(r=>r.t>=from&&r.t<to)}
-function mylog(){const act=currentLevel();return stars.log.filter(r=>recordLevel(r)===act)}
-function unclassedResults(){return stars.log.filter(r=>!levelInfo(r.c)).length}
+function mylog(){const act=currentLevel();return stars.log.filter(r=>r.pending!==true&&recordLevel(r)===act)}
+function unclassedResults(){return stars.log.filter(r=>r.pending!==true&&!levelInfo(r.c)).length}
 function sum(list,k){return list.reduce((a,r)=>a+r[k],0)}
 function results(){
   app.textContent='';app.className='prog';scrollTo(0,0);
