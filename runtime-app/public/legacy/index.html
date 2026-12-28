@@ -621,7 +621,7 @@ function explored(){
   const best=t=>stars.done?.[t[2]]||0,ok=TH().filter(t=>best(t)>=4);
   return {explored:ok.length,maths:ok.filter(t=>t[0]==='Maths').length,fr:ok.filter(t=>t[0]==='Français').length,mastered:TH().filter(t=>best(t)>=6).length};
 }
-function stats(){const l=stars.log.filter(r=>r.pending!==true&&r.quizType!=='training'&&r.quizType!=='bonus');return {quiz:l.length,days:new Set(l.map(r=>new Date(r.t).toDateString())).size,perfect:l.filter(r=>r.ok===r.n).length,up:l.filter(r=>r.u).length,stars:stars.total,rev:stars.rev||0,...explored()}}
+function stats(){const l=stars.log.filter(r=>r.pending!==true&&(!r.quizType||r.quizType==='photo'));return {quiz:l.length,days:new Set(l.map(r=>new Date(r.t).toDateString())).size,perfect:l.filter(r=>r.ok===r.n).length,up:l.filter(r=>r.u).length,stars:stars.total,rev:stars.rev||0,...explored()}}
 function unlock(){
   const s=stats(),had=stars.badges||[],fresh=BADGES.filter(b=>!had.includes(b[0])&&s[b[4]]>=b[5]);
   stars.badges=[...had,...fresh.map(b=>b[0])];return fresh;
@@ -1501,7 +1501,7 @@ function results(){
       if(p){g.strokeStyle=cols[s]||'#4cc9ff';g.shadowColor=cols[s]||'#4cc9ff';g.shadowBlur=14;g.beginPath();g.arc(115,120,72,-Math.PI/2,-Math.PI/2+p/100*k*Math.PI*2);g.stroke();g.shadowBlur=0}
       g.fillStyle='#fff';g.textAlign='center';g.font='900 50px '+FN;g.fillText(p+'%',115,138);g.font='800 38px '+FN;g.fillStyle=cols[s]||'#fff';g.fillText(s,115,262)};
     animer(c,draw);document.fonts?.load('900 50px Nunito').then(()=>draw());rings.append(c)});
-  const photo=log.filter(r=>r.quizType!=='training'&&r.quizType!=='bonus'&&r.m&&r.i&&!String(r.i).startsWith('lecon:')&&(r.p||PROFIL)===PROFIL);
+  const photo=log.filter(r=>(!r.quizType||r.quizType==='photo')&&r.m&&r.i&&!String(r.i).startsWith('lecon:')&&(r.p||PROFIL)===PROFIL);
   el('h2','Mes quiz',{className:'ph2'});
   if(!photo.length)el('p','Termine un quiz photographié pour voir ici tes bonnes réponses, matière par matière !',{className:'pcomp'});
   else{
