@@ -1,0 +1,54 @@
+# Flam’Quiz — application indépendante
+
+Cette application web sert de nouvelle enveloppe d'exécution de Flam’Quiz. Elle utilise le backend M159, Supabase Auth et le pont de compatibilité isolé pour réutiliser temporairement l'expérience M136/M138 sans restaurer ni exécuter l'ancien runtime Claude.
+
+## Configuration publique du navigateur
+
+Copier `public/runtime-config.example.json` vers `public/runtime-config.json`, puis renseigner :
+- l'URL HTTPS publique du backend (HTTP accepté uniquement en local) ;
+- l'URL Supabase ;
+- la clé Supabase anon/publishable publique.
+
+Ce fichier local est ignoré par Git. Il ne doit jamais contenir de clé service_role, de secret fournisseur IA ou de mot de passe.
+
+Le port d'API local par défaut est `43229`.
+
+## Démarrage local
+
+1. Démarrer Supabase localement avec le projet `backend/supabase`.
+2. Appliquer les migrations avec `supabase db reset`.
+3. Démarrer l'API backend avec `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` et, pour le navigateur Vite, `CORS_ALLOWED_ORIGINS=http://127.0.0.1:5173`.
+4. Copier la configuration publique et renseigner les valeurs locales.
+5. Installer les dépendances puis lancer `npm run dev -- --host 127.0.0.1`.
+
+## Génération IA
+
+La génération est désactivée par défaut. Pour l'activer, configurer uniquement côté serveur :
+- `AI_PROVIDER=anthropic` ou `AI_PROVIDER=openai` ;
+- `AI_API_KEY` ;
+- `AI_MODEL` ;
+- facultativement `AI_BASE_URL` pour un endpoint compatible.
+
+La clé n'est jamais transmise au navigateur. Le contrat de sortie est validé par le backend : 8 questions, 3 ou 4 choix, indice de réponse, explication et astuce. L'interface publique ne choisit que `ai.provider=server` lorsque le backend est configuré.
+
+## Pont M136/M138
+
+La copie dérivée se trouve dans `public/legacy/index.html`, avec ses 74 illustrations WebP. Les sources historiques conservées ailleurs dans le dépôt ne sont pas modifiées.
+
+Le pont fournit uniquement les trois ressources nécessaires au code existant :
+- `sample` : génération serveur des quiz ;
+- `db` : lecture et écriture des documents par famille/profil avec CAS ;
+- `user` : identifiant de famille.
+
+Les documents sont isolés par famille et profil, limités à 48 Kio, sans images ni données d'authentification. Un conflit de révision est remonté au centre de synchronisation de l'ancienne interface ; il n'est pas écrasé silencieusement.
+
+## Limites actuelles
+
+Ce jalon ne constitue pas encore une version prête pour des familles externes :
+- aucune clé IA ni aucun hébergement distant n'est configuré ;
+- le PIN enfant et les flux de synchronisation multi-appareils doivent encore être raccordés ;
+- Google OAuth n'est pas activé ;
+- tests appareils physiques, migrations réelles, sauvegarde/restauration et revue de sécurité préproduction restent à faire ;
+- le pont M136/M138 est une couche transitoire, à remplacer progressivement par des appels natifs au runtime.
+
+Aucun déploiement n'est effectué par ce dépôt.
