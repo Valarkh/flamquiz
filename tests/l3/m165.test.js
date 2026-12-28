@@ -201,7 +201,7 @@ test('L3 progression certifiée : lessonId immuable, moteur alimenté serveur, p
   assert.equal(progression2.lessons.find(item => item.lessonId === LESSON_ID).currentBest, 8, 'la leçon connue est inchangée');
 
   // 5. Quiz photo semé en SQL (contour documenté M163) : badges photo réels (q1, p1).
-  const photoQuestions = trainingQuestions(2);
+  const photoQuestions = trainingQuestions(2).map(question => ({ ...question, points: 1 }));
   await sql`
     insert into flamquiz.quiz_versions(
       family_id, profile_id, quiz_id, quiz_version, title, subject, level, quiz_type,
