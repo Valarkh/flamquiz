@@ -22,7 +22,7 @@ function normalizeQuiz(principal, body) {
     return { id, points: 1, choices, correctChoiceId };
   });
   assert(new Set(questions.map(question => question.id)).size === questions.length, 400, 'INVALID_QUIZ', 'question ids must be unique');
-  const reward = body.bonus === true ? { thresholds: [] } : { thresholds: [{ minPercent: 0, stars: 1 }, { minPercent: 75, stars: 2 }] };
+  const reward = { bonus: body.bonus === true, thresholds: [] };
   const versionPayload = { chapterId, questions, reward };
   const quizVersion = 'v-' + createHash('sha256').update(canonicalize(versionPayload), 'utf8').digest('hex');
   const quiz = { id: quizId, version: quizVersion, familyId: principal.familyId, profileId: principal.profileId, chapterId, questions, reward };
