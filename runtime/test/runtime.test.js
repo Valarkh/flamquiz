@@ -1,0 +1,190 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parseRuntimeConfig } from "../src/config.js";
+import { createApiClient, RuntimeApiError } from "../src/api-client.js";
+import { createSupabaseAuth } from "../src/supabase-auth.js";
+import { createFlamQuizRuntime } from "../src/runtime.js";
+
+const configInput = {
+  schemaVersion: 1,
+  api: { baseUrl: "https://api.example.test" },
+  supabase: { url: "https://project.supabase.co", anonKey: "public-anon-key-123456789012345" },
+  ai: { provider: "unconfigured" }
+};
+
+test("runtime config accepts public Supabase configuration and freezes it", () => {
+  const config = parseRuntimeConfig(configInput);
+  assert.equal(config.api.baseUrl, "https://api.example.test");
+  assert.equal(config.ai.provider, "unconfigured");
+  assert.equal(Object.isFrozen(config), true);
+  assert.equal(Object.isFrozen(config.supabase), true);
+});
+
+test("runtime config rejects service-role secrets recursively", () => {
+  assert.throws(() => parseRuntimeConfig({ ...configInput, backend: { service_role: "secret" } }), /forbidden/);
+  assert.throws(() => parseRuntimeConfig({ ...configInput, supabase: { ...configInput.supabase, serviceRoleKey: "secret" } }), /forbidden/);
+});
+
+test("runtime config rejects non-HTTPS remote endpoints and embedded credentials", () => {
+  assert.throws(() => parseRuntimeConfig({ ...configInput, api: { baseUrl: "http://api.example.test" } }), /HTTPS/);
+  assert.throws(() => parseRuntimeConfig({ ...configInput, supabase: { ...configInput.supabase, url: "https://user:pass@project.supabase.co" } }), /credentials/);
+});
+
+test("runtime config allows local HTTP endpoints only for local development", () => {
+  const config = parseRuntimeConfig({
+    ...configInput, api: { baseUrl: "http://127.0.0.1:54321" },
+    supabase: { ...configInput.supabase, url: "http://localhost:54321" }
+  });
+  assert.equal(config.api.baseUrl, "http://127.0.0.1:54321");
+});
+
+test("runtime config rejects unsupported AI providers rather than silently selecting one", () => {
+  assert.throws(() => parseRuntimeConfig({ ...configInput, ai: { provider: "openai" } }), /server-side/);
+});
+
+test("API client sends bearer and enrolled device headers for protected requests", async () => {
+  let captured;
+  const api = createApiClient({
+    baseUrl: "https://api.example.test",
+    getAccessToken: async () => "jwt.test.token",
+    getDeviceId: async () => "device-uuid",
+    fetchImpl: async (url, init) => {
+      captured = { url: String(url), init };
+      return new Response(JSON.stringify({ ok: true, snapshot: { revision: 3 } }), { status: 200 });
+    }
+  });
+  const result = await api.request("/family/snapshot");
+  assert.equal(result.snapshot.revision, 3);
+  assert.equal(captured.init.headers.get("authorization"), "Bearer jwt.test.token");
+  assert.equal(captured.init.headers.get("x-device-id"), "device-uuid");
+  assert.equal(captured.init.credentials, "omit");
+  assert.equal(captured.init.cache, "no-store");
+});
+
+test("API client omits device header only for the enrollment endpoint", async () => {
+  let headers;
+  const api = createApiClient({
+    baseUrl: "https://api.example.test",
+    getAccessToken: async () => "jwt",
+    getDeviceId: async () => null,
+    fetchImpl: async (_url, init) => { headers = init.headers; return new Response('{"ok":true,"deviceId":"d"}'); }
+  });
+  const result = await api.request("/devices/enroll", { method: "POST", body: { name: "Phone" }, requireDevice: false });
+  assert.equal(result.deviceId, "d");
+  assert.equal(headers.has("x-device-id"), false);
+});
+
+test("API client refuses protected requests before parent sign-in", async () => {
+  const api = createApiClient({
+    baseUrl: "https://api.example.test", getAccessToken: async () => null,
+    getDeviceId: async () => "d", fetchImpl: async () => { throw new Error("must not fetch"); }
+  });
+  await assert.rejects(api.request("/family/snapshot"), error => error.code === "SESSION_REQUIRED");
+});
+
+test("API errors are typed and never include bearer credentials", async () => {
+  const api = createApiClient({
+    baseUrl: "https://api.example.test", getAccessToken: async () => "secret-token",
+    getDeviceId: async () => "d",
+    fetchImpl: async () => new Response(JSON.stringify({ ok: false, code: "FAMILY_NOT_FOUND", message: "family not found", retryable: false }), { status: 403 })
+  });
+  await assert.rejects(api.request("/family/snapshot"), error => {
+    assert.ok(error instanceof RuntimeApiError);
+    assert.equal(error.code, "FAMILY_NOT_FOUND");
+    assert.equal(error.message.includes("secret-token"), false);
+    return true;
+  });
+});
+
+test("API client converts network failures into retryable typed errors", async () => {
+  const api = createApiClient({
+    baseUrl: "https://api.example.test", getAccessToken: async () => "jwt",
+    getDeviceId: async () => "d", fetchImpl: async () => { throw new Error("socket reset"); }
+  });
+  await assert.rejects(api.request("/family/snapshot"), error => error.code === "NETWORK_UNAVAILABLE" && error.retryable);
+});
+
+test("API client validates relative API paths", async () => {
+  const api = createApiClient({
+    baseUrl: "https://api.example.test", getAccessToken: async () => "jwt",
+    getDeviceId: async () => "d", fetchImpl: async () => new Response('{"ok":true}')
+  });
+  await assert.rejects(api.request("//evil.example/path"), /absolute-path relative/);
+});
+
+test("Supabase auth wrapper persists sessions and delegates password auth", async () => {
+  const calls = [];
+  const client = { auth: {
+    signUp: async input => { calls.push(["signUp", input]); return { data: { user: { id: "u" }, session: null }, error: null }; },
+    signInWithPassword: async input => { calls.push(["signIn", input]); return { data: { user: { id: "u" }, session: { access_token: "jwt" } }, error: null }; },
+    signOut: async () => ({ data: {}, error: null }),
+    getSession: async () => ({ data: { session: { access_token: "jwt", user: { id: "u" } } }, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+  }};
+  let options;
+  const auth = createSupabaseAuth({
+    createClient: (_url, _key, opts) => { options = opts; return client; },
+    config: { url: "https://project.supabase.co", anonKey: "public-anon" }
+  });
+  await auth.signIn(" parent@example.test ", "long-enough-password");
+  assert.equal(calls[0][1].email, "parent@example.test");
+  assert.equal(options.auth.persistSession, true);
+  assert.equal(options.auth.autoRefreshToken, true);
+  assert.equal((await auth.getSession()).access_token, "jwt");
+});
+
+test("Supabase auth wrapper refuses weak passwords before provider calls", async () => {
+  let called = false;
+  const auth = createSupabaseAuth({
+    createClient: () => ({ auth: { signUp: async () => { called = true; return { data: {}, error: null }; } } }),
+    config: { url: "https://project.supabase.co", anonKey: "public-anon" }
+  });
+  await assert.rejects(auth.signUp("parent@example.test", "weak"), /12 characters/);
+  assert.equal(called, false);
+});
+
+test("runtime enrolls device without device header and then requires it for family creation", async () => {
+  let session = { access_token: "jwt", user: { id: "parent-id" } };
+  const requests = [];
+  const client = { auth: {
+    signUp: async () => ({ data: {}, error: null }),
+    signInWithPassword: async () => ({ data: {}, error: null }),
+    signOut: async () => ({ data: {}, error: null }),
+    getSession: async () => ({ data: { session }, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+  }};
+  let device = null;
+  const runtime = createFlamQuizRuntime({
+    config: parseRuntimeConfig(configInput),
+    createSupabaseClient: () => client,
+    deviceStorage: { get: async () => device, set: async value => { device = value; } },
+    fetchImpl: async (url, init) => {
+      requests.push({ path: new URL(url).pathname, headers: init.headers });
+      if (new URL(url).pathname === "/devices/enroll") return new Response('{"ok":true,"deviceId":"device-1"}', { status: 201 });
+      return new Response('{"ok":true,"family":{"family_id":"f-1"}}', { status: 201 });
+    }
+  });
+  await runtime.enrollDevice("Android");
+  await runtime.createFamily("Famille");
+  assert.equal(device, "device-1");
+  assert.equal(requests[0].headers.has("x-device-id"), false);
+  assert.equal(requests[1].headers.get("x-device-id"), "device-1");
+});
+
+test("runtime does not call protected API without an authenticated session", async () => {
+  const client = { auth: {
+    signUp: async () => ({ data: {}, error: null }),
+    signInWithPassword: async () => ({ data: {}, error: null }),
+    signOut: async () => ({ data: {}, error: null }),
+    getSession: async () => ({ data: { session: null }, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+  }};
+  let fetched = false;
+  const runtime = createFlamQuizRuntime({
+    config: parseRuntimeConfig(configInput), createSupabaseClient: () => client,
+    deviceStorage: { get: async () => null, set: async () => {} },
+    fetchImpl: async () => { fetched = true; return new Response("{}"); }
+  });
+  await assert.rejects(runtime.createFamily("Family"), error => error.code === "SESSION_REQUIRED");
+  assert.equal(fetched, false);
+});

@@ -1,0 +1,129 @@
+import { createApiClient } from "./api-client.js";
+import { createSupabaseAuth } from "./supabase-auth.js";
+
+function assert(condition, message) {
+  if (!condition) throw new TypeError(message);
+}
+
+export function createFlamQuizRuntime({
+  config,
+  createSupabaseClient,
+  fetchImpl = globalThis.fetch,
+  deviceStorage,
+  deviceName = "Navigateur"
+}) {
+  assert(config?.api?.baseUrl, "validated runtime config is required");
+  assert(config?.supabase?.url && config?.supabase?.anonKey, "validated Supabase config is required");
+  assert(deviceStorage && typeof deviceStorage.get === "function" && typeof deviceStorage.set === "function", "deviceStorage adapter is required");
+
+  const auth = createSupabaseAuth({
+    createClient: createSupabaseClient,
+    config: config.supabase
+  });
+  const api = createApiClient({
+    baseUrl: config.api.baseUrl,
+    getAccessToken: async () => (await auth.getSession())?.access_token ?? null,
+    getDeviceId: async () => deviceStorage.get(),
+    fetchImpl
+  });
+
+  async function requireSession() {
+    const session = await auth.getSession();
+    if (!session?.access_token || !session?.user?.id) {
+      const error = new Error("Parent sign-in is required");
+      error.code = "SESSION_REQUIRED";
+      throw error;
+    }
+    return session;
+  }
+
+  return Object.freeze({
+    auth,
+    async getSession() { return auth.getSession(); },
+    async signUp(email, password) { return auth.signUp(email, password); },
+    async signIn(email, password) { return auth.signIn(email, password); },
+    async signOut() {
+      const session = await auth.getSession();
+      if (session?.access_token && await deviceStorage.get()) {
+        await api.request("/sessions/logout", { method: "POST", body: {} });
+      }
+      await auth.signOut();
+      await deviceStorage.set(null);
+    },
+    async enrollDevice(name = deviceName) {
+      await requireSession();
+      const existing = await deviceStorage.get();
+      if (existing) return { deviceId: existing, duplicate: true };
+      const result = await api.request("/devices/enroll", {
+        method: "POST", body: { name }, requireDevice: false
+      });
+      assert(typeof result.deviceId === "string" && result.deviceId.length > 0, "server did not return a device id");
+      await deviceStorage.set(result.deviceId);
+      return result;
+    },
+    async createFamily(name) {
+      await requireSession();
+      await this.enrollDevice();
+      return api.request("/family", { method: "POST", body: { name } });
+    },
+    async getFamilySnapshot() {
+      await requireSession();
+      return api.request("/family/snapshot");
+    },
+    async createProfile(displayName, baseRevision) {
+      await requireSession();
+      return api.request("/profiles", { method: "POST", body: { displayName, baseRevision } });
+    },
+    async getProfileSnapshot(profileId, format = "dec035") {
+      await requireSession();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/snapshot?format=" + encodeURIComponent(format));
+    },
+    async completeQuiz(profileId, completion) {
+      await requireSession();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/completions", {
+        method: "POST", body: completion
+      });
+    },
+    async getAttempt(profileId, attemptId) {
+      await requireSession();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/attempts/" + encodeURIComponent(attemptId));
+    },
+    async revokeAllDevices() {
+      await requireSession();
+      return api.request("/sessions/revoke-all", { method: "POST", body: {} });
+    },
+    async generateQuiz({ prompt, images, signal, onProgress }) {
+      await requireSession();
+      if (config.ai.provider !== "server") {
+        const error = new Error("Quiz generation is not configured yet");
+        error.code = "AI_PROVIDER_NOT_CONFIGURED";
+        throw error;
+      }
+      return api.request("/ai/quiz", {
+        method: "POST", body: { prompt, images }, signal
+      }).then(result => {
+        if (typeof onProgress === "function") onProgress(result.status || "completed");
+        return result.quiz;
+      });
+    }
+  });
+}
+
+export function createBrowserDeviceStorage(storage = globalThis.localStorage) {
+  const key = "flamquiz.device-id.v1";
+  return {
+    async get() {
+      try { return storage?.getItem(key) ?? null; } catch { return null; }
+    },
+    async set(value) {
+      try {
+        if (value == null) storage?.removeItem(key);
+        else storage?.setItem(key, String(value));
+      } catch {
+        const error = new Error("This browser cannot persist the device registration");
+        error.code = "DEVICE_STORAGE_UNAVAILABLE";
+        throw error;
+      }
+    }
+  };
+}

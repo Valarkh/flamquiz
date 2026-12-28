@@ -1,0 +1,64 @@
+const SECRET_KEYS = new Set([
+  "service_role", "service_role_key", "serviceRoleKey",
+  "secret", "secret_key", "api_secret", "private_key"
+]);
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function assert(condition, message) {
+  if (!condition) throw new TypeError(message);
+}
+
+function assertPublicUrl(value, label) {
+  assert(typeof value === "string" && value.length <= 2048, label + " must be a URL");
+  let url;
+  try { url = new URL(value); } catch { throw new TypeError(label + " must be a valid URL"); }
+  const local = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
+  assert(url.protocol === "https:" || (local && url.protocol === "http:"), label + " must use HTTPS outside local development");
+  assert(!url.username && !url.password, label + " must not contain embedded credentials");
+  assert(!url.search && !url.hash, label + " must not contain query parameters or fragments");
+  return url.origin;
+}
+
+function rejectSecrets(value, path = "config") {
+  if (!isPlainObject(value)) return;
+  for (const [key, child] of Object.entries(value)) {
+    assert(!SECRET_KEYS.has(key), path + "." + key + " is forbidden in public runtime configuration");
+    if (isPlainObject(child)) rejectSecrets(child, path + "." + key);
+  }
+}
+
+export function parseRuntimeConfig(input) {
+  assert(isPlainObject(input), "runtime configuration must be an object");
+  rejectSecrets(input);
+  assert(input.schemaVersion === 1, "unsupported runtime configuration schemaVersion");
+  assert(isPlainObject(input.api), "api configuration is required");
+  assert(isPlainObject(input.supabase), "supabase configuration is required");
+  const apiBaseUrl = assertPublicUrl(input.api.baseUrl, "api.baseUrl").replace(/\/$/, "");
+  const supabaseUrl = assertPublicUrl(input.supabase.url, "supabase.url");
+  const anonKey = input.supabase.anonKey;
+  assert(typeof anonKey === "string" && anonKey.length >= 20 && anonKey.length <= 4096, "supabase.anonKey must be a public anon/publishable key");
+  assert(!/service[_-]?role|secret|private/i.test(anonKey), "supabase.anonKey must not be a service-role or secret key");
+  const ai = input.ai ?? { provider: "unconfigured" };
+  assert(isPlainObject(ai), "ai configuration must be an object");
+  const provider = ai.provider ?? "unconfigured";
+  assert(["unconfigured", "server"].includes(provider), "AI provider must be selected and implemented server-side");
+  return Object.freeze({
+    schemaVersion: 1,
+    api: Object.freeze({ baseUrl: apiBaseUrl }),
+    supabase: Object.freeze({ url: supabaseUrl, anonKey }),
+    ai: Object.freeze({ provider })
+  });
+}
+
+export async function loadRuntimeConfig({
+  fetchImpl = globalThis.fetch,
+  url = "/runtime-config.json"
+} = {}) {
+  assert(typeof fetchImpl === "function", "fetch is unavailable");
+  const response = await fetchImpl(url, { method: "GET", cache: "no-store", credentials: "omit" });
+  if (!response.ok) throw new Error("runtime configuration could not be loaded (" + response.status + ")");
+  return parseRuntimeConfig(await response.json());
+}
