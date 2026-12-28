@@ -114,10 +114,18 @@ export function createClaudeCompatibility({
       if (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= choices.length) {
         throw new TypeError("quiz answer index is invalid");
       }
+      const choiceIds = Array.isArray(question.choiceIds)
+        ? question.choiceIds
+        : choices.map((_choice, choiceIndex) => questionId + "-c" + (choiceIndex + 1));
+      if (choiceIds.length !== choices.length
+        || choiceIds.some(id => typeof id !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(id))
+        || new Set(choiceIds).size !== choiceIds.length) {
+        throw new TypeError("quiz choice identifiers are invalid");
+      }
       return {
         id: questionId,
-        choices: choices.map((_choice, choiceIndex) => ({ id: questionId + "-c" + (choiceIndex + 1) })),
-        correctChoiceId: questionId + "-c" + (answerIndex + 1)
+        choices: choiceIds.map(id => ({ id })),
+        correctChoiceId: choiceIds[answerIndex]
       };
     });
     if (!publish && typeof quiz.quizId === "string" && typeof quiz.quizVersion === "string") {
