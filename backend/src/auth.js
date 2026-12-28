@@ -114,7 +114,7 @@ export function createAuthenticator({ sql, supabaseUrl, serviceRoleKey }) {
   }
 
   async function revokeDevice(req, targetDeviceId) {
-    const principal = await authorize(req);
+    const principal = await authorize(req, undefined, { familyRequired: false });
     assert(UUID.test(targetDeviceId), 404, 'DEVICE_NOT_FOUND', 'device not found');
     return await sql.begin(async (tx) => {
       await lockActiveSession(tx, principal);
@@ -131,7 +131,7 @@ export function createAuthenticator({ sql, supabaseUrl, serviceRoleKey }) {
   }
 
   async function revokeSessions(req, global) {
-    const principal = await authorize(req);
+    const principal = await authorize(req, undefined, { familyRequired: false });
     await sql.begin(async (tx) => {
       await lockActiveSession(tx, principal);
       if (global) {
