@@ -5,15 +5,26 @@ import assert from 'node:assert/strict';
 import { createApp } from '../../backend/src/app.js';
 import { createDatabase } from '../../backend/src/db.js';
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.API_URL || '').replace(/\/$/, '');
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SERVICE_ROLE_KEY || '';
-const DATABASE_URL = process.env.DATABASE_URL || '';
+function envValue(...names) {
+  for (const name of names) {
+    const raw = process.env[name];
+    if (raw) return raw.trim().replace(/^['"]|['"]$/g, '');
+  }
+  return '';
+}
+
+// supabase status -o env peut émettre des valeurs entre guillemets : on les retire.
+const SUPABASE_URL = envValue('SUPABASE_URL', 'API_URL').replace(/\/$/, '');
+const SERVICE_KEY = envValue('SUPABASE_SERVICE_ROLE_KEY', 'SERVICE_ROLE_KEY', 'SECRET_KEY');
+const DATABASE_URL = envValue('DATABASE_URL', 'DB_URL');
 const PEPPER = process.env.PIN_PEPPER || 'm160-local-test-pepper-0123456789';
 const PARENT_PASSWORD = 'parent-pass-123';
 
-for (const [name, value] of [['SUPABASE_URL', SUPABASE_URL], ['SERVICE_KEY', SERVICE_KEY], ['DATABASE_URL', DATABASE_URL]]) {
-  assert.ok(value, `${name} manquant`);
-  if (name !== 'DATABASE_URL') assert.ok(/^https?:\/\/(127\.0\.0\.1|localhost|\[?::1)/.test(value), `${name} doit être loopback`);
+assert.ok(SUPABASE_URL, 'SUPABASE_URL/API_URL manquant');
+assert.ok(SERVICE_KEY, 'clé service manquante');
+assert.ok(DATABASE_URL, 'DATABASE_URL/DB_URL manquant');
+for (const [name, value] of [['SUPABASE_URL', SUPABASE_URL], ['DATABASE_URL', DATABASE_URL]]) {
+  assert.ok(/127\.0\.0\.1|localhost|::1/.test(value), `${name} doit être loopback`);
 }
 
 async function authAdmin(path, body) {
