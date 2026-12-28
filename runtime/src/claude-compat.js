@@ -1,3 +1,20 @@
+async function imageBlobToDataUrl(image) {
+  if (typeof image === "string" && /^data:image\/(?:jpeg|png|webp);base64,/i.test(image)) return image;
+  if (!image || typeof image.arrayBuffer !== "function" || typeof image.type !== "string") {
+    throw new TypeError("lesson image must be a JPEG, PNG or WebP Blob");
+  }
+  if (!["image/jpeg", "image/png", "image/webp"].includes(image.type)) {
+    throw new TypeError("lesson image format is not supported");
+  }
+  const bytes = new Uint8Array(await image.arrayBuffer());
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return "data:" + image.type + ";base64," + btoa(binary);
+}
+
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
@@ -24,9 +41,12 @@ export function createClaudeCompatibility({ runtime, familyId, profileId, pollIn
   const sample = Object.freeze({
     async json(prompt, options = {}) {
       if (typeof prompt !== "string" || !prompt.trim()) throw new TypeError("quiz prompt is required");
+      const sourceImages = Array.isArray(options.images) ? options.images : [];
+      const images = await Promise.all(sourceImages.map(imageBlobToDataUrl));
       const quiz = await runtime.generateQuiz({
+        profileId,
         prompt,
-        images: Array.isArray(options.images) ? options.images : [],
+        images,
         signal: options.signal,
         onProgress: options.onText
       });
