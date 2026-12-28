@@ -31,15 +31,22 @@ function mapReceipt(row) {
   };
 }
 
+function conflictCode(reason) {
+  return reason === 'STALE_REVISION' ? 'REVISION_CONFLICT' : 'ATTEMPT_ID_CONFLICT';
+}
+
 function mapConflict(row) {
   return {
     conflictId: row.conflict_id,
     operationId: row.operation_id,
     attemptId: row.attempt_id,
     reason: row.reason,
+    code: conflictCode(row.reason),
     baseRevision: revisionFromDatabase(row.base_revision),
     serverRevision: revisionFromDatabase(row.server_revision),
+    revision: revisionFromDatabase(row.revision),
     payloadHash: row.payload_hash,
+    operationFingerprint: row.operation_fingerprint,
     createdAt: row.created_at
   };
 }
@@ -65,11 +72,11 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
     { server: true }
   );
   const payloadHash = await hashCanonical(hashPort, operation.business);
+  // This is the exact M153 fingerprint contract. baseRevision is intentionally
+  // excluded so the same pending operation can be rebased and retried.
   const operationFingerprint = await hashCanonical(hashPort, {
     operationId: operation.operationId,
-    attemptId: operation.attemptId,
-    business: operation.business,
-    baseRevision: operation.baseRevision
+    business: operation.business
   });
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -87,41 +94,51 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
         revisionFromClient(currentRevision);
 
         const priorOperations = await tx`
-          select operation_id, attempt_id, payload_hash, operation_fingerprint, status, revision
+          select operation_id, attempt_id, payload_hash, operation_fingerprint,
+                 status, conflict_code, revision
           from flamquiz.operations
           where family_id = ${principal.familyId}
             and profile_id = ${principal.profileId}
             and operation_id = ${operation.operationId}
         `;
+        let rebasing = false;
         if (priorOperations[0]) {
           const prior = priorOperations[0];
-          assert(prior.operation_fingerprint === operationFingerprint, 409, 'OPERATION_COLLISION', 'operationId was already used with a different payload');
+          assert(prior.operation_fingerprint === operationFingerprint, 409, 'OPERATION_ID_CONFLICT', 'operationId was already used with a different payload');
           if (prior.status === 'conflict') {
             const conflictRows = await tx`
-              select conflict_id, operation_id, attempt_id, reason, base_revision, server_revision, payload_hash, created_at
+              select conflict_id, operation_id, attempt_id, reason, base_revision,
+                     server_revision, revision, payload_hash, operation_fingerprint, created_at
               from flamquiz.conflicts
               where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
                 and operation_id = ${operation.operationId}
+              order by revision desc, created_at desc
+              limit 1
             `;
+            assert(conflictRows[0], 500, 'CONFLICT_RECORD_MISSING', 'conflicted operation has no conflict record');
+            if (prior.conflict_code !== 'REVISION_CONFLICT' || operation.baseRevision !== currentRevision) {
+              return {
+                status: 'conflict',
+                duplicateOperation: true,
+                conflict: mapConflict(conflictRows[0]),
+                snapshots: await currentSnapshot(tx, principal.familyId, principal.profileId)
+              };
+            }
+            rebasing = true;
+          } else {
+            const receiptRows = await tx`
+              select * from flamquiz.receipts
+              where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+                and operation_id = ${operation.operationId}
+            `;
+            assert(receiptRows[0], 500, 'RECEIPT_MISSING', 'applied operation has no durable receipt');
             return {
-              status: 'conflict',
+              status: 'applied',
               duplicateOperation: true,
-              conflict: conflictRows[0] ? mapConflict(conflictRows[0]) : null,
+              receipt: mapReceipt(receiptRows[0]),
               snapshots: await currentSnapshot(tx, principal.familyId, principal.profileId)
             };
           }
-          const receiptRows = await tx`
-            select * from flamquiz.receipts
-            where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
-              and operation_id = ${operation.operationId}
-          `;
-          assert(receiptRows[0], 500, 'RECEIPT_MISSING', 'applied operation has no durable receipt');
-          return {
-            status: 'applied',
-            duplicateOperation: true,
-            receipt: mapReceipt(receiptRows[0]),
-            snapshots: await currentSnapshot(tx, principal.familyId, principal.profileId)
-          };
         }
 
         const priorAttempts = await tx`
@@ -147,25 +164,39 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
           }
           const collisionRevision = currentRevision + 1;
           assert(Number.isSafeInteger(collisionRevision), 507, 'REVISION_EXHAUSTED', 'profile revision limit reached');
-          await tx`
-            insert into flamquiz.operations(
-              family_id, profile_id, operation_id, attempt_id, payload_hash,
-              operation_fingerprint, status, revision
-            ) values (
-              ${principal.familyId}, ${principal.profileId}, ${operation.operationId},
-              ${operation.attemptId}, ${payloadHash}, ${operationFingerprint}, 'conflict', ${collisionRevision}
-            )
-          `;
+          if (rebasing) {
+            const updated = await tx`
+              update flamquiz.operations
+              set conflict_code = 'ATTEMPT_ID_CONFLICT', revision = ${collisionRevision}
+              where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+                and operation_id = ${operation.operationId}
+                and status = 'conflict' and conflict_code = 'REVISION_CONFLICT'
+              returning operation_id
+            `;
+            assert(updated.length === 1, 409, 'OPERATION_REBASE_CONFLICT', 'operation could not be converted to an attempt conflict');
+          } else {
+            await tx`
+              insert into flamquiz.operations(
+                family_id, profile_id, operation_id, attempt_id, payload_hash,
+                operation_fingerprint, status, conflict_code, revision
+              ) values (
+                ${principal.familyId}, ${principal.profileId}, ${operation.operationId},
+                ${operation.attemptId}, ${payloadHash}, ${operationFingerprint},
+                'conflict', 'ATTEMPT_ID_CONFLICT', ${collisionRevision}
+              )
+            `;
+          }
           const conflicts = await tx`
             insert into flamquiz.conflicts(
               family_id, profile_id, operation_id, attempt_id, reason,
-              base_revision, server_revision, payload_hash
+              base_revision, server_revision, revision, payload_hash, operation_fingerprint
             ) values (
               ${principal.familyId}, ${principal.profileId}, ${operation.operationId},
               ${operation.attemptId}, 'ATTEMPT_COLLISION', ${operation.baseRevision},
-              ${currentRevision}, ${payloadHash}
+              ${currentRevision}, ${collisionRevision}, ${payloadHash}, ${operationFingerprint}
             )
-            returning conflict_id, operation_id, attempt_id, reason, base_revision, server_revision, payload_hash, created_at
+            returning conflict_id, operation_id, attempt_id, reason, base_revision,
+                      server_revision, revision, payload_hash, operation_fingerprint, created_at
           `;
           const cas = await tx`
             update flamquiz.profile_aggregates
@@ -191,22 +222,24 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
           await tx`
             insert into flamquiz.operations(
               family_id, profile_id, operation_id, attempt_id, payload_hash,
-              operation_fingerprint, status, revision
+              operation_fingerprint, status, conflict_code, revision
             ) values (
               ${principal.familyId}, ${principal.profileId}, ${operation.operationId},
-              ${operation.attemptId}, ${payloadHash}, ${operationFingerprint}, 'conflict', ${nextRevision}
+              ${operation.attemptId}, ${payloadHash}, ${operationFingerprint},
+              'conflict', 'REVISION_CONFLICT', ${nextRevision}
             )
           `;
           const conflicts = await tx`
             insert into flamquiz.conflicts(
               family_id, profile_id, operation_id, attempt_id, reason,
-              base_revision, server_revision, payload_hash
+              base_revision, server_revision, revision, payload_hash, operation_fingerprint
             ) values (
               ${principal.familyId}, ${principal.profileId}, ${operation.operationId},
               ${operation.attemptId}, 'STALE_REVISION', ${operation.baseRevision},
-              ${currentRevision}, ${payloadHash}
+              ${currentRevision}, ${nextRevision}, ${payloadHash}, ${operationFingerprint}
             )
-            returning conflict_id, operation_id, attempt_id, reason, base_revision, server_revision, payload_hash, created_at
+            returning conflict_id, operation_id, attempt_id, reason, base_revision,
+                      server_revision, revision, payload_hash, operation_fingerprint, created_at
           `;
           const cas = await tx`
             update flamquiz.profile_aggregates
@@ -245,15 +278,28 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
           reward: quizRow.reward
         }, operation.business);
 
-        await tx`
-          insert into flamquiz.operations(
-            family_id, profile_id, operation_id, attempt_id, payload_hash,
-            operation_fingerprint, status, revision
-          ) values (
-            ${principal.familyId}, ${principal.profileId}, ${operation.operationId},
-            ${operation.attemptId}, ${payloadHash}, ${operationFingerprint}, 'applied', ${nextRevision}
-          )
-        `;
+        if (rebasing) {
+          const updated = await tx`
+            update flamquiz.operations
+            set status = 'applied', conflict_code = null, revision = ${nextRevision}
+            where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+              and operation_id = ${operation.operationId}
+              and status = 'conflict' and conflict_code = 'REVISION_CONFLICT'
+            returning operation_id
+          `;
+          assert(updated.length === 1, 409, 'OPERATION_REBASE_CONFLICT', 'operation could not be applied after rebase');
+        } else {
+          await tx`
+            insert into flamquiz.operations(
+              family_id, profile_id, operation_id, attempt_id, payload_hash,
+              operation_fingerprint, status, conflict_code, revision
+            ) values (
+              ${principal.familyId}, ${principal.profileId}, ${operation.operationId},
+              ${operation.attemptId}, ${payloadHash}, ${operationFingerprint},
+              'applied', null, ${nextRevision}
+            )
+          `;
+        }
         await tx`
           insert into flamquiz.attempts(
             family_id, profile_id, attempt_id, operation_id, quiz_id,
