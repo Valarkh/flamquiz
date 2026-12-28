@@ -40,13 +40,13 @@ Le pont fournit uniquement les trois ressources nécessaires au code existant :
 - `db` : lecture et écriture des documents par famille/profil avec CAS ;
 - `user` : identifiant de famille.
 
-Les documents sont isolés par famille et profil, limités à 48 Kio, sans images ni données d'authentification. Un conflit de révision est remonté au centre de synchronisation de l'ancienne interface ; il n'est pas écrasé silencieusement.
+Les documents sont isolés par famille et profil : 48 Kio par document ordinaire, 200 Kio pour le document de progression `etoiles`, 256 Kio au total par profil. Les images et données d'authentification sont refusées. Un conflit de révision est remonté au centre de synchronisation de l'ancienne interface ; il n'est pas écrasé silencieusement.
 
 ## Fin de quiz et récompenses
 
 Les quiz publiés reçoivent une version immuable côté serveur. À la fin d'une partie, le runtime persiste d'abord la tentative dans l'outbox IndexedDB M153, puis restaure le snapshot serveur et synchronise avec les mêmes identifiants en cas de rejeu. Une perte de connexion conserve l'opération localement ; elle ne confère pas d'étoiles faisant autorité.
 
-Le serveur calcule le score et les récompenses : une récompense quotidienne par quiz, +1 étoile de base, +1 à partir de 75 %, +1 en cas de nouveau record, aucune étoile pour les quiz bonus. Le total d'étoiles et le meilleur score sont dérivés des tentatives serveur et ne peuvent pas être imposés par les documents client. Le fuseau de récompense par défaut est `Europe/Paris`, configurable avec `REWARD_TIME_ZONE`.
+Le serveur calcule le score et les récompenses : une récompense quotidienne par quiz, +1 étoile de base, +1 à partir de 75 %, +1 en cas de nouveau record, aucune étoile pour les quiz bonus. Le total d'étoiles et le meilleur score sont dérivés des tentatives serveur et ne peuvent pas être imposés par les documents client. Le journal des nouvelles tentatives est lui aussi reconstruit depuis les tentatives et métadonnées immuables serveur ; les anciennes entrées sans identifiant de tentative restent préservées comme historique legacy non vérifié. Le fuseau de récompense par défaut est `Europe/Paris`, configurable avec `REWARD_TIME_ZONE`.
 
 ## Limites actuelles
 
