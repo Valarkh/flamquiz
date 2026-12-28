@@ -54,17 +54,20 @@ create table if not exists flamquiz.devices (
   name text not null check (length(btrim(name)) between 1 and 100),
   status text not null default 'active' check (status in ('active', 'revoked')),
   created_at timestamptz not null default now(),
-  revoked_at timestamptz
+  revoked_at timestamptz,
+  unique (device_id, account_id)
 );
 
 create table if not exists flamquiz.session_devices (
   session_id uuid primary key,
   account_id uuid not null references auth.users(id) on delete cascade,
-  device_id uuid not null references flamquiz.devices(device_id) on delete cascade,
+  device_id uuid not null,
   status text not null default 'active' check (status in ('active', 'revoked')),
   created_at timestamptz not null default now(),
   revoked_at timestamptz,
-  unique (session_id, account_id, device_id)
+  unique (session_id, account_id, device_id),
+  foreign key (device_id, account_id)
+    references flamquiz.devices(device_id, account_id) on delete cascade
 );
 
 create index if not exists session_devices_account_status_idx
