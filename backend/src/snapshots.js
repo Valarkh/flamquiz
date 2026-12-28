@@ -117,7 +117,7 @@ export async function buildProfileRows(sql, familyId, profileId) {
     order by a.created_at, a.attempt_id
   `;
   const rewardRows = await sql`
-    select r.attempt_id, r.stars, r.created_at, a.operation_id, a.quiz_id,
+    select r.attempt_id, r.stars, r.record_bonus, r.new_record, r.created_at, a.operation_id, a.quiz_id,
            o.revision as operation_revision
     from flamquiz.reward_events r
     join flamquiz.attempts a
@@ -146,6 +146,7 @@ export async function buildProfileRows(sql, familyId, profileId) {
     percent: Number(row.outcome.percent),
     earnedPoints: Number(row.outcome.earnedPoints),
     maxScore: Number(row.outcome.maxScore),
+    newRecord: row.outcome.newRecord === true,
     payloadHash: row.payload_hash,
     revision: revisionFromDatabase(row.operation_revision),
     createdAt: isoTimestamp(row.created_at)
@@ -158,6 +159,8 @@ export async function buildProfileRows(sql, familyId, profileId) {
     operationId: row.operation_id,
     quizId: row.quiz_id,
     stars: Number(row.stars),
+    recordBonus: row.record_bonus === true,
+    newRecord: row.new_record === true,
     revision: revisionFromDatabase(row.operation_revision),
     createdAt: isoTimestamp(row.created_at)
   }));
