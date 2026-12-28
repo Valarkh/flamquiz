@@ -87,6 +87,7 @@ export function createAuthenticator({ sql, supabaseUrl, serviceRoleKey }) {
     const identity = await authenticate(req);
     assert(typeof body.name === 'string' && body.name.trim().length >= 1 && body.name.length <= 100, 400, 'INVALID_OPERATION', 'device name is invalid');
     return await sql.begin(async (tx) => {
+      await tx`select pg_advisory_xact_lock(hashtextextended(${identity.sessionId}, 0))`;
       const existing = await tx`
         select sd.device_id, d.name, d.status, sd.status as session_status
         from flamquiz.session_devices sd
