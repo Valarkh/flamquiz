@@ -133,7 +133,7 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         return sendJson(res, 200, { ok: true, document });
       }
 
-      const aiMatch = /^\\/profiles\\/([0-9a-f-]{36})\\/ai\\/quiz$/.exec(path);
+      const aiMatch = /^\/profiles\/([0-9a-f-]{36})\/ai\/quiz$/.exec(path);
       if (method === 'POST' && aiMatch) {
         const body = await readJson(req, 18 * 1024 * 1024);
         const principal = await authenticator.authorize(req, aiMatch[1]);
