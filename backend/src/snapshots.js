@@ -97,30 +97,28 @@ export async function buildFamilySnapshot(sql, familyId) {
 }
 
 export async function buildProfileRows(sql, familyId, profileId) {
-  const [aggregateRows, attemptRows, rewardRows, conflictRows] = await Promise.all([
-    sql`
-      select revision, projection from flamquiz.profile_aggregates
-      where family_id = ${familyId} and profile_id = ${profileId}
-    `,
-    sql`
-      select attempt_id, operation_id, quiz_id, quiz_version, payload_hash, outcome, status, created_at
-      from flamquiz.attempts
-      where family_id = ${familyId} and profile_id = ${profileId}
-      order by created_at, attempt_id
-    `,
-    sql`
-      select attempt_id, stars, created_at
-      from flamquiz.reward_events
-      where family_id = ${familyId} and profile_id = ${profileId}
-      order by created_at, reward_event_id
-    `,
-    sql`
-      select conflict_id, operation_id, attempt_id, reason, base_revision, server_revision, payload_hash, created_at
-      from flamquiz.conflicts
-      where family_id = ${familyId} and profile_id = ${profileId}
-      order by created_at, conflict_id
-    `
-  ]);
+  const aggregateRows = await sql`
+    select revision, projection from flamquiz.profile_aggregates
+    where family_id = ${familyId} and profile_id = ${profileId}
+  `;
+  const attemptRows = await sql`
+    select attempt_id, operation_id, quiz_id, quiz_version, payload_hash, outcome, status, created_at
+    from flamquiz.attempts
+    where family_id = ${familyId} and profile_id = ${profileId}
+    order by created_at, attempt_id
+  `;
+  const rewardRows = await sql`
+    select attempt_id, stars, created_at
+    from flamquiz.reward_events
+    where family_id = ${familyId} and profile_id = ${profileId}
+    order by created_at, reward_event_id
+  `;
+  const conflictRows = await sql`
+    select conflict_id, operation_id, attempt_id, reason, base_revision, server_revision, payload_hash, created_at
+    from flamquiz.conflicts
+    where family_id = ${familyId} and profile_id = ${profileId}
+    order by created_at, conflict_id
+  `;
   assert(aggregateRows[0], 404, 'PROFILE_NOT_FOUND', 'profile aggregate not found');
   const history = attemptRows.map((row) => ({
     attemptId: row.attempt_id,
