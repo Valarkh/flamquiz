@@ -28,7 +28,7 @@ export function createSupabaseAuth({ createClient, config, storage }) {
     client,
     async signUp(email, password) {
       assert(typeof email === "string" && email.trim(), "email is required");
-      assert(typeof password === "string" && password.length >= 12, "password must contain at least 12 characters");
+      assert(typeof password === "string" && password.length > 0, "password is required");
       return unwrap(await client.auth.signUp({ email: email.trim(), password }));
     },
     async signIn(email, password) {

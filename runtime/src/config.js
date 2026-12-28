@@ -47,7 +47,7 @@ export function parseRuntimeConfig(input) {
     catch { throw new TypeError("supabase.anonKey JWT is malformed"); }
     assert(claims.role === "anon", "supabase.anonKey JWT must have the anon role");
   } else {
-    assert(anonKey.startsWith("sb_publishable_") || anonKey.startsWith("public-"), "supabase.anonKey must be a publishable/anon key");
+    assert(anonKey.startsWith("sb_publishable_"), "supabase.anonKey must be a publishable/anon key or a legacy anon JWT");
   }
   const ai = input.ai ?? { provider: "unconfigured" };
   assert(isPlainObject(ai), "ai configuration must be an object");

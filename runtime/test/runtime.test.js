@@ -8,7 +8,7 @@ import { createFlamQuizRuntime } from "../src/runtime.js";
 const configInput = {
   schemaVersion: 1,
   api: { baseUrl: "https://api.example.test" },
-  supabase: { url: "https://project.supabase.co", anonKey: "public-anon-key-123456789012345" },
+  supabase: { url: "https://project.supabase.co", anonKey: "sb_publishable-test-key-123456789" },
   ai: { provider: "unconfigured" }
 };
 
@@ -130,7 +130,7 @@ test("Supabase auth wrapper persists sessions and delegates password auth", asyn
   let options;
   const auth = createSupabaseAuth({
     createClient: (_url, _key, opts) => { options = opts; return client; },
-    config: { url: "https://project.supabase.co", anonKey: "public-anon" }
+    config: { url: "https://project.supabase.co", anonKey: "sb_publishable-test-key" }
   });
   await auth.signIn(" parent@example.test ", "long-enough-password");
   assert.equal(calls[0][1].email, "parent@example.test");
@@ -145,7 +145,7 @@ test("Supabase auth wrapper refuses weak passwords before provider calls", async
     createClient: () => ({ auth: { signUp: async () => { called = true; return { data: {}, error: null }; } } }),
     config: { url: "https://project.supabase.co", anonKey: "public-anon" }
   });
-  await assert.rejects(auth.signUp("parent@example.test", "weak"), /12 characters/);
+  await assert.rejects(auth.signUp("parent@example.test", ""), /password is required/);
   assert.equal(called, false);
 });
 

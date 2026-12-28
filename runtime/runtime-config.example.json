@@ -3,7 +3,7 @@
   "api": { "baseUrl": "http://127.0.0.1:8787" },
   "supabase": {
     "url": "http://127.0.0.1:54321",
-    "anonKey": "public-anon-key-replace-in-local-environment"
+    "anonKey": "sb_publishable-replace-in-local-environment"
   },
   "ai": { "provider": "unconfigured" }
 }
