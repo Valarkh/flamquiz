@@ -264,3 +264,18 @@ test("legacy compatibility adapter emits snapshots and surfaces remote document 
     return true;
   });
 });
+
+
+test("legacy compatibility adapter converts browser image blobs and sends active profile scope", async () => {
+  let input;
+  const runtime = {
+    generateQuiz: async value => { input = value; return { title: "Test", questions: [] }; },
+    getProfileDocuments: async () => ({ documents: [] }),
+    putProfileDocument: async () => ({ document: { revision: 1 } })
+  };
+  const compat = createClaudeCompatibility({ runtime, familyId: "family-1", profileId: "profile-9" });
+  const image = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: "image/jpeg" });
+  await compat.use("sample").json("Créer un quiz", { images: [image] });
+  assert.equal(input.profileId, "profile-9");
+  assert.match(input.images[0], /^data:image\/jpeg;base64,/);
+});
