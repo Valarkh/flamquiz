@@ -120,7 +120,7 @@ export async function buildProfileRows(sql, familyId, profileId) {
     order by created_at, reward_event_id
   `;
   const conflictRows = await sql`
-    select conflict_id, operation_id, attempt_id, reason, base_revision, server_revision, payload_hash, created_at
+    select conflict_id, operation_id, attempt_id, reason, base_revision, server_revision, revision, payload_hash, operation_fingerprint, created_at
     from flamquiz.conflicts
     where family_id = ${familyId} and profile_id = ${profileId}
     order by created_at, conflict_id
