@@ -347,7 +347,7 @@ test("compatibility completion is durable locally before sync and replays after 
     }]
   };
 
-  const queued = await compat.completeQuiz(quiz, [0]);
+  const queued = await compat.completeQuiz(quiz, [1]);
   assert.equal(queued.localDurable, true);
   assert.equal(queued.remoteStatus, "pending");
   assert.equal(queued.outcome, null);
