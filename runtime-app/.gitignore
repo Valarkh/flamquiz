@@ -1,0 +1,6 @@
+node_modules/
+dist/
+public/runtime-config.json
+.env
+.env.*
+!.env.example
