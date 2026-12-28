@@ -201,11 +201,15 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
             )
             returning conflict_id, operation_id, attempt_id, reason, base_revision, server_revision, payload_hash, created_at
           `;
-          await tx`
+          const cas = await tx`
             update flamquiz.profile_aggregates
             set revision = ${nextRevision}
-            where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+            where family_id = ${principal.familyId}
+              and profile_id = ${principal.profileId}
+              and revision = ${currentRevision}
+            returning revision
           `;
+          assert(cas.length === 1, 409, 'REVISION_CAS_FAILED', 'profile revision changed during conflict persistence');
           return {
             status: 'conflict',
             duplicateOperation: false,
@@ -271,11 +275,15 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
           projection: rowsBeforeProjection.projection
         };
         const projection = rebuildProjection(projectionState);
-        await tx`
+        const cas = await tx`
           update flamquiz.profile_aggregates
           set revision = ${nextRevision}, projection = ${JSON.stringify(projection)}::jsonb
-          where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+          where family_id = ${principal.familyId}
+            and profile_id = ${principal.profileId}
+            and revision = ${currentRevision}
+          returning revision
         `;
+        assert(cas.length === 1, 409, 'REVISION_CAS_FAILED', 'profile revision changed during completion');
 
         const receipts = await tx`
           insert into flamquiz.receipts(
