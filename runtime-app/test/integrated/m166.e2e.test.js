@@ -217,7 +217,12 @@ async function createProfileViaUi(page, displayName, level = '6e') {
   await page.locator('#profile-form input[name=displayName]').fill(displayName);
   await page.locator('#profile-form select[name=level]').selectOption(level);
   await page.locator('#profile-form button[type=submit]').click();
-  await page.waitForFunction(() => (document.querySelector('[data-status]')?.textContent || '').includes('Profil ajouté'), undefined, { timeout: 30000 });
+  // Attendre le profil DANS LA LISTE (le status « Profil ajouté » du profil précédent peut
+  // encore être affiché : une attente sur le status créerait une course).
+  await page.waitForFunction(name => {
+    const list = document.querySelector('#profiles');
+    return !!list && list.textContent.includes(name);
+  }, displayName, { timeout: 30000 });
 }
 
 async function openChildSpace(page, profileId) {
@@ -461,9 +466,11 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
   await openChildSpace(page, state.aliceId);
   await page.locator('[data-paused-quiz]').waitFor({ timeout: 40000 });
   await page.locator('#resume-quiz').click();
-  frame = await gameFrame(page, app1);
+  // Après « Reprendre », le jeu affiche le QUIZ repris (pas l'accueil) : on attend directement
+  // la question attendue dans l'iframe, sans repasser par l'accueil.
+  frame = page.frameLocator('iframe.game-frame');
   // Preuve de reprise fidèle : on retrouve la question 2, pas un nouveau quiz ni la question 1.
-  await frame.locator('canvas[aria-label*="3 plus 3"]').waitFor({ timeout: 30000 });
+  await frame.locator('canvas[aria-label*="3 plus 3"]').waitFor({ timeout: 40000 });
   assert.equal(await frame.locator('canvas[aria-label*="2 plus 2"]').count(), 0, 'la question 1 n est pas rejouée');
 
   // 4. Fin du quiz dans l'interface réelle : complétion via le pont réel -> backend réel.
@@ -527,6 +534,7 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
 });
 
 test('M166 E2E-2 : changement de niveau par UI parentale, révisions profil + famille atomiques (M165.1.1)', async () => {
+  assert.ok(state.aliceId && state.bobId && state.quizVersionAlice, 'E2E-1 doit avoir initialisé les profils et fixtures (sinon échec en cascade)');
   const app1 = state.contexts.find(c => c.label === 'appareil-1');
   const page = app1.page;
 
@@ -571,6 +579,7 @@ test('M166 E2E-2 : changement de niveau par UI parentale, révisions profil + fa
 });
 
 test('M166 E2E-3 : second appareil (second contexte Chromium réel) synchronisé sans conflit', async () => {
+  assert.ok(state.aliceId && state.bobId && state.quizVersionAlice, 'E2E-1 doit avoir initialisé les profils et fixtures (sinon échec en cascade)');
   const app2 = await newAppContext('appareil-2');
   const page = app2.page;
   await loginViaUi(page, state.emailA);
@@ -601,6 +610,7 @@ test('M166 E2E-3 : second appareil (second contexte Chromium réel) synchronisé
 });
 
 test('M166 E2E-4 : hors ligne réel (réseau coupé) puis resynchronisation backend réelle', async () => {
+  assert.ok(state.aliceId && state.bobId && state.quizVersionAlice, 'E2E-1 doit avoir initialisé les profils et fixtures (sinon échec en cascade)');
   const app1 = state.contexts.find(c => c.label === 'appareil-1');
   const page = app1.page;
   const context = app1.context;
@@ -647,6 +657,7 @@ test('M166 E2E-4 : hors ligne réel (réseau coupé) puis resynchronisation back
 });
 
 test('M166 E2E-5 : idempotence du backend réel — rejeu de la même opération sans doublon', async () => {
+  assert.ok(state.aliceId && state.bobId && state.quizVersionAlice, 'E2E-1 doit avoir initialisé les profils et fixtures (sinon échec en cascade)');
   const snapshot = await state.nodeA.getProfileSnapshot(state.bobId, 'm153');
   const baseRevision = snapshot.snapshot.revision;
   const input = {
@@ -684,6 +695,7 @@ test('M166 E2E-5 : idempotence du backend réel — rejeu de la même opération
 });
 
 test('M166 E2E-6 : isolation inter-familles réelle et anti-falsification côté serveur', async () => {
+  assert.ok(state.aliceId && state.bobId && state.quizVersionAlice, 'E2E-1 doit avoir initialisé les profils et fixtures (sinon échec en cascade)');
   // Preuve navigateur : un autre compte/famille ne voit aucun quiz de la famille A.
   const appB = await newAppContext('famille-b');
   const page = appB.page;
