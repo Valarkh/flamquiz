@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
-const require = createRequire(new URL('../../backend/package.json', import.meta.url));
-const { createClient } = require('@supabase/supabase-js');
 import { createDatabase, revisionFromDatabase } from '../../backend/src/db.js';
 import { createApp } from '../../backend/src/app.js';
 import { completeQuiz } from '../../backend/src/completions.js';
 import { validateDec035Snapshot, validateHistoricalSnapshot } from '../../backend/src/snapshots.js';
+
+const require = createRequire(new URL('../../backend/package.json', import.meta.url));
+const { createClient } = require('@supabase/supabase-js');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
