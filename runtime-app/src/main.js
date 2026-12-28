@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { createBrowserDeviceStorage, createFlamQuizRuntime, loadRuntimeConfig } from "../../runtime/src/index.js";
+import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig } from "../../runtime/src/index.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -114,6 +114,32 @@ function renderSignUp() {
   app.querySelector("#back-login").addEventListener("click", () => renderAuth());
 }
 
+function renderPasswordReset() {
+  shell(`${brand()}
+    <section class="panel">
+      <h2>Choisir un nouveau mot de passe</h2>
+      <p class="muted">Choisis un mot de passe que seul le parent connaît.</p>
+      <form class="form" id="reset-form">
+        <label>Nouveau mot de passe<input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="256"></label>
+        <label>Confirmer le mot de passe<input name="confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="256"></label>
+        <button class="primary" type="submit">Enregistrer le mot de passe</button>
+      </form>
+      <p class="status" data-status role="status"></p>
+    </section>`);
+  app.querySelector("#reset-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const password = String(data.get("password"));
+    if (password !== String(data.get("confirm"))) return status("Les deux mots de passe ne correspondent pas.", "error");
+    try {
+      await state.runtime.auth.updatePassword(password);
+      status("Mot de passe modifié. Reconnecte-toi.", "success");
+      await state.runtime.signOut();
+      renderAuth("Mot de passe modifié. Tu peux te connecter.");
+    } catch (error) { status(errorMessage(error), "error"); }
+  });
+}
+
 function renderRecovery() {
   shell(`${brand()}
     <section class="panel">
@@ -207,6 +233,14 @@ function renderFamily() {
     badge.className = "small muted";
     badge.textContent = profile.status === "active" ? "Prêt" : "Désactivé";
     row.append(name, badge);
+    if (profile.status === "active") {
+      const launch = document.createElement("button");
+      launch.type = "button";
+      launch.className = "secondary small";
+      launch.textContent = "Ouvrir Flam’Quiz";
+      launch.addEventListener("click", () => openProfile(profile));
+      row.append(launch);
+    }
     list.append(row);
   }
   app.querySelector("#profile-form").addEventListener("submit", async event => {
@@ -230,6 +264,30 @@ function renderFamily() {
   app.querySelector("#signout").addEventListener("click", signOut);
 }
 
+function openProfile(profile) {
+  const familyId = state.familySnapshot?.data?.familyId;
+  if (!familyId || !profile?.profileId || profile.status !== "active") {
+    status("Ce profil n’est pas disponible.", "error");
+    return;
+  }
+  window.__FLAMQUIZ_COMPAT__ = createClaudeCompatibility({
+    runtime: state.runtime,
+    familyId,
+    profileId: profile.profileId
+  });
+  shell(`<section class="game-shell">
+    <header class="game-toolbar">
+      <button class="secondary" id="back-family" type="button">← Espace familial</button>
+      <span class="game-profile">${escapeText(profile.displayName)}</span>
+    </header>
+    <iframe class="game-frame" title="Flam’Quiz pour ${escapeText(profile.displayName)}" src="/legacy/index.html?profileId=${encodeURIComponent(profile.profileId)}" referrerpolicy="no-referrer"></iframe>
+  </section>`);
+  app.querySelector("#back-family").addEventListener("click", () => {
+    delete window.__FLAMQUIZ_COMPAT__;
+    renderFamily();
+  });
+}
+
 async function signOut() {
   try {
     await state.runtime.signOut();
@@ -248,7 +306,11 @@ async function boot() {
       createSupabaseClient: createClient,
       deviceStorage: createBrowserDeviceStorage()
     });
-    state.runtime.auth.onChange((_event, session) => {
+    state.runtime.auth.onChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" && session) {
+        renderPasswordReset();
+        return;
+      }
       if (!session) {
         state.familySnapshot = null;
         renderAuth();
