@@ -55,12 +55,30 @@ function retryableTransactionError(error) {
   return ['40001', '40P01'].includes(error?.code);
 }
 
+export function calculateRewardStars({
+  bonus = false,
+  dailyRewardAlreadyGranted = false,
+  percent,
+  earnedPoints,
+  previousBestEarnedPoints = null
+}) {
+  assert(Number.isFinite(percent) && percent >= 0 && percent <= 100, 400, 'INVALID_REWARD_INPUT', 'percent is invalid');
+  assert(Number.isSafeInteger(earnedPoints) && earnedPoints >= 0, 400, 'INVALID_REWARD_INPUT', 'earnedPoints is invalid');
+  assert(previousBestEarnedPoints === null || (Number.isSafeInteger(previousBestEarnedPoints) && previousBestEarnedPoints >= 0), 400, 'INVALID_REWARD_INPUT', 'previous best score is invalid');
+  if (bonus || dailyRewardAlreadyGranted) return { stars: 0, recordBonus: false };
+  const recordBonus = previousBestEarnedPoints !== null && earnedPoints > previousBestEarnedPoints;
+  return {
+    stars: 1 + (percent >= 75 ? 1 : 0) + (recordBonus ? 1 : 0),
+    recordBonus
+  };
+}
+
 async function currentSnapshot(tx, familyId, profileId) {
   const { snapshots } = await buildProfileSnapshots(tx, familyId, profileId);
   return snapshots;
 }
 
-export async function completeQuiz(sql, principal, input, { failAfterReceipt = false } = {}) {
+export async function completeQuiz(sql, principal, input, { failAfterReceipt = false, rewardTimeZone = 'Europe/Paris' } = {}) {
   assert(input && typeof input === 'object' && !Array.isArray(input), 400, 'INVALID_OPERATION', 'completion body must be an object');
   if (Object.hasOwn(input, 'sessionToken')) {
     assert(input.sessionToken === principal.token, 401, 'SESSION_INVALID', 'body sessionToken does not match authenticated bearer token');
@@ -309,6 +327,46 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
           reward: quizRow.reward
         }, operation.business);
 
+        let timeZoneValid = true;
+        try {
+          new Intl.DateTimeFormat('en-US', { timeZone: rewardTimeZone }).format(new Date());
+        } catch {
+          timeZoneValid = false;
+        }
+        assert(timeZoneValid, 500, 'REWARD_TIME_ZONE_INVALID', 'server reward time zone is invalid');
+        const rewardDayRows = await tx`
+          select (now() at time zone ${rewardTimeZone})::date as reward_day
+        `;
+        const rewardDay = rewardDayRows[0].reward_day;
+        const rewardStateRows = await tx`
+          select
+            exists(
+              select 1 from flamquiz.reward_events
+              where family_id = ${principal.familyId}
+                and profile_id = ${principal.profileId}
+                and quiz_id = ${operation.quizId}
+                and reward_day = ${rewardDay}
+                and stars > 0
+            ) as daily_reward_already_granted,
+            (
+              select max((a.outcome->>'earnedPoints')::integer)
+              from flamquiz.attempts a
+              where a.family_id = ${principal.familyId}
+                and a.profile_id = ${principal.profileId}
+                and a.quiz_id = ${operation.quizId}
+            ) as previous_best_earned_points
+        `;
+        const reward = calculateRewardStars({
+          bonus: quizRow.reward?.bonus === true,
+          dailyRewardAlreadyGranted: rewardStateRows[0].daily_reward_already_granted === true,
+          percent: outcome.percent,
+          earnedPoints: outcome.earnedPoints,
+          previousBestEarnedPoints: rewardStateRows[0].previous_best_earned_points === null
+            ? null
+            : Number(rewardStateRows[0].previous_best_earned_points)
+        });
+        outcome.stars = reward.stars;
+
         if (rebasing) {
           const updated = await tx`
             update flamquiz.operations
@@ -341,12 +399,14 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
             ${payloadHash}, ${tx.json(outcome)}::jsonb, 'completed'
           )
         `;
-        if (outcome.stars > 0) {
-          await tx`
-            insert into flamquiz.reward_events(family_id, profile_id, attempt_id, stars)
-            values (${principal.familyId}, ${principal.profileId}, ${operation.attemptId}, ${outcome.stars})
-          `;
-        }
+        await tx`
+          insert into flamquiz.reward_events(
+            family_id, profile_id, attempt_id, quiz_id, reward_day, stars, record_bonus
+          ) values (
+            ${principal.familyId}, ${principal.profileId}, ${operation.attemptId},
+            ${operation.quizId}, ${rewardDay}, ${outcome.stars}, ${reward.recordBonus}
+          )
+        `;
 
         const rowsBeforeProjection = await buildProfileRows(tx, principal.familyId, principal.profileId);
         const projectionState = {
