@@ -5,7 +5,8 @@ import { lockActiveSession } from './auth.js';
 
 const ID = /^[A-Za-z0-9_-]{1,128}$/;
 const MAX_DOCUMENT_BYTES = 48 * 1024;
-const MAX_PROFILE_DOCUMENT_BYTES = 200 * 1024;
+const MAX_STARS_DOCUMENT_BYTES = 200 * 1024;
+const MAX_PROFILE_DOCUMENT_BYTES = 256 * 1024;
 
 function canonical(value) {
   if (value === null || typeof value !== 'object') return value;
@@ -39,12 +40,89 @@ function normalizeDocument(documentId, data) {
   assert(String(data.id) === documentId, 400, 'DOCUMENT_ID_MISMATCH', 'document id does not match payload');
   inspect(data);
   const json = JSON.stringify(canonical(data));
-  assert(Buffer.byteLength(json, 'utf8') <= MAX_DOCUMENT_BYTES, 413, 'DOCUMENT_TOO_LARGE', 'profile document exceeds size limit');
+  const limit = documentId === 'etoiles' ? MAX_STARS_DOCUMENT_BYTES : MAX_DOCUMENT_BYTES;
+  assert(Buffer.byteLength(json, 'utf8') <= limit, 413, 'DOCUMENT_TOO_LARGE', 'profile document exceeds size limit');
   return { payload: JSON.parse(json), hash: createHash('sha256').update(json).digest('hex') };
 }
 
+function serverProgressLog(rows, profileId) {
+  return rows.map(row => ({
+    t: row.created_at instanceof Date ? row.created_at.getTime() : new Date(row.created_at).getTime(),
+    s: Number(row.stars || 0),
+    ok: Number(row.outcome.earnedPoints),
+    n: Number(row.outcome.maxScore),
+    u: row.record_bonus === true ? 1 : 0,
+    c: row.level || '',
+    p: profileId,
+    ti: row.title || row.quiz_id,
+    i: row.quiz_id,
+    ch: row.chapter_id || '',
+    m: row.subject || 'Autres',
+    a: row.attempt_id,
+    o: row.operation_id,
+    pending: false,
+    confirmed: true
+  }));
+}
+
+function mergeProgressLog(localLog, authoritativeLog) {
+  const byAttempt = new Map(authoritativeLog.map(entry => [entry.a, entry]));
+  const merged = [];
+  for (const entry of Array.isArray(localLog) ? localLog : []) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    if (typeof entry.a === 'string') {
+      const authoritative = byAttempt.get(entry.a);
+      if (authoritative) {
+        merged.push({
+          ...entry,
+          ...authoritative,
+          ti: authoritative.ti || entry.ti,
+          m: authoritative.m || entry.m,
+          c: authoritative.c || entry.c,
+          ch: authoritative.ch || entry.ch
+        });
+        byAttempt.delete(entry.a);
+      } else if (entry.pending === true) {
+        merged.push(entry);
+      }
+    } else {
+      merged.push(entry);
+    }
+  }
+  merged.push(...byAttempt.values());
+  merged.sort((left, right) => Number(left.t || 0) - Number(right.t || 0));
+  let bounded = merged.slice(-1500);
+  while (bounded.length > 1 && Buffer.byteLength(JSON.stringify(bounded), 'utf8') > MAX_STARS_DOCUMENT_BYTES) {
+    bounded = bounded.slice(1);
+  }
+  return bounded;
+}
+
+async function loadServerProgress(sql, principal) {
+  const rows = await sql`
+    select
+      a.attempt_id, a.operation_id, a.quiz_id, a.outcome, a.created_at,
+      q.title, q.subject, q.level, q.chapter_id,
+      coalesce(r.stars, 0) as stars,
+      coalesce(r.record_bonus, false) as record_bonus
+    from flamquiz.attempts a
+    join flamquiz.quiz_versions q
+      on q.family_id = a.family_id
+      and q.profile_id = a.profile_id
+      and q.quiz_id = a.quiz_id
+      and q.quiz_version = a.quiz_version
+    left join flamquiz.reward_events r
+      on r.family_id = a.family_id
+      and r.profile_id = a.profile_id
+      and r.attempt_id = a.attempt_id
+    where a.family_id = ${principal.familyId} and a.profile_id = ${principal.profileId}
+    order by a.created_at, a.attempt_id
+  `;
+  return serverProgressLog(rows, principal.profileId);
+}
+
 export async function listProfileDocuments(sql, principal) {
-  const [rows, aggregateRows, bestRows] = await Promise.all([
+  const [rows, aggregateRows, bestRows, authoritativeLog] = await Promise.all([
     sql`
       select document_id, revision, payload, payload_hash, updated_at
       from flamquiz.profile_documents
@@ -60,14 +138,19 @@ export async function listProfileDocuments(sql, principal) {
       from flamquiz.attempts
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
       group by quiz_id
-    `
+    `,
+    loadServerProgress(sql, principal)
   ]);
   const starsTotal = Number(aggregateRows[0]?.projection?.starsTotal ?? 0);
   const bestByQuiz = new Map(bestRows.map(row => [row.quiz_id, row.best === null ? null : Number(row.best)]));
-  return rows.map(row => {
+  const documents = rows.map(row => {
     let payload = row.payload;
     if (row.document_id === 'etoiles') {
-      payload = { ...payload, total: starsTotal };
+      payload = {
+        ...payload,
+        total: starsTotal,
+        log: mergeProgressLog(payload.log, authoritativeLog)
+      };
     } else if (Array.isArray(payload?.questions) && Object.hasOwn(payload, 'best')) {
       const quizId = typeof payload.quizId === 'string' ? payload.quizId : row.document_id;
       payload = { ...payload, best: bestByQuiz.get(quizId) ?? null };
@@ -80,6 +163,17 @@ export async function listProfileDocuments(sql, principal) {
       updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : new Date(row.updated_at).toISOString()
     };
   });
+  if (authoritativeLog.length && !documents.some(document => document.id === 'etoiles')) {
+    const payload = { id: 'etoiles', total: starsTotal, log: authoritativeLog };
+    documents.push({
+      id: 'etoiles',
+      revision: 0,
+      payload,
+      payloadHash: createHash('sha256').update(JSON.stringify(canonical(payload))).digest('hex'),
+      updatedAt: new Date(authoritativeLog[authoritativeLog.length - 1].t).toISOString()
+    });
+  }
+  return documents;
 }
 
 export async function putProfileDocument(sql, principal, documentId, body) {
@@ -95,7 +189,12 @@ export async function putProfileDocument(sql, principal, documentId, body) {
     `;
     assert(aggregateRows[0], 404, 'PROFILE_NOT_FOUND', 'profile aggregate not found');
     if (documentId === 'etoiles') {
-      payload = { ...payload, total: Number(aggregateRows[0].projection?.starsTotal ?? 0) };
+      const authoritativeLog = await loadServerProgress(tx, principal);
+      payload = {
+        ...payload,
+        total: Number(aggregateRows[0].projection?.starsTotal ?? 0),
+        log: mergeProgressLog(payload.log, authoritativeLog)
+      };
     } else if (Array.isArray(payload.questions) && Object.hasOwn(payload, 'best')) {
       const quizId = typeof payload.quizId === 'string' ? payload.quizId : documentId;
       const bestRows = await tx`
@@ -108,7 +207,8 @@ export async function putProfileDocument(sql, principal, documentId, body) {
       payload = { ...payload, best: bestRows[0].best === null ? null : Number(bestRows[0].best) };
     }
     const canonicalJson = JSON.stringify(canonical(payload));
-    assert(Buffer.byteLength(canonicalJson, 'utf8') <= MAX_DOCUMENT_BYTES, 413, 'DOCUMENT_TOO_LARGE', 'profile document exceeds size limit');
+    const documentLimit = documentId === 'etoiles' ? MAX_STARS_DOCUMENT_BYTES : MAX_DOCUMENT_BYTES;
+    assert(Buffer.byteLength(canonicalJson, 'utf8') <= documentLimit, 413, 'DOCUMENT_TOO_LARGE', 'profile document exceeds size limit');
     hash = createHash('sha256').update(canonicalJson).digest('hex');
     const currentRows = await tx`
       select revision, payload_hash, octet_length(payload::text) as payload_bytes from flamquiz.profile_documents
