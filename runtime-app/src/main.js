@@ -1,9 +1,15 @@
 import { createClient } from "@supabase/supabase-js";
-import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig } from "../../runtime/src/index.js";
+import { scrypt } from "@noble/hashes/scrypt";
+import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig, createPinClient, createBrowserPinStorage } from "../../runtime/src/index.js";
+import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
-const state = { runtime: null, familySnapshot: null, selectedProfileId: null, busy: false };
+const state = {
+  runtime: null, familySnapshot: null, selectedProfileId: null, busy: false,
+  parentEmail: null, activeProfileId: null, pinClients: new Map(),
+  quizSession: null, currentQuizState: null, activeBridge: null
+};
 
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -18,9 +24,7 @@ function status(message = "", kind = "") {
   node.className = "status" + (kind ? " " + kind : "");
 }
 
-function shell(content) {
-  app.innerHTML = content;
-}
+function shell(content) { app.innerHTML = content; }
 
 function brand() {
   return `<header class="brand">
@@ -37,9 +41,57 @@ function errorMessage(error) {
     FAMILY_ALREADY_EXISTS: "Cette famille existe déjà.",
     DEVICE_REVOKED: "Cet appareil n’est plus autorisé. Reconnecte le compte parent.",
     NETWORK_UNAVAILABLE: "Connexion impossible. Vérifie internet puis réessaie.",
-    AI_PROVIDER_NOT_CONFIGURED: "La création de quiz sera disponible après configuration du service IA."
+    AI_PROVIDER_NOT_CONFIGURED: "La création de quiz sera disponible après configuration du service IA.",
+    PIN_INCORRECT: "Code incorrect. Réessaie.",
+    PIN_LOCKED: "Trop d’essais. Patiente avant de réessayer.",
+    PIN_ONLINE_REQUIRED: "Une connexion est nécessaire pour ouvrir ce profil.",
+    PIN_POLICY_INVALID: "Le code doit contenir 4 à 6 chiffres.",
+    PIN_CONFIRMATION_MISMATCH: "Les deux codes ne correspondent pas.",
+    PIN_CURRENT_REQUIRED: "Le code actuel est nécessaire.",
+    PIN_REVISION_CONFLICT: "Le profil a changé sur un autre appareil. Recharge puis réessaie.",
+    REAUTH_FAILED: "Mot de passe parental incorrect.",
+    PIN_CONFIRMATION_REQUIRED: "Confirmation parentale requise."
   };
   return known[error?.code] || "Une difficulté est survenue. Réessaie ou demande à un adulte.";
+}
+
+function hexToBytes(hex) {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i += 1) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return bytes;
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+// Port scrypt navigateur : bibliothèque éprouvée (@noble/hashes), paramètres alignés sur le backend.
+async function browserScryptPort(pin, saltHex) {
+  const derived = scrypt(String(pin), hexToBytes(saltHex), { N: 16384, r: 8, p: 1, dklen: 64, maxmem: 64 * 1024 * 1024 });
+  return bytesToHex(derived);
+}
+
+function pinClientFor(profileId) {
+  if (!state.pinClients.has(profileId)) {
+    state.pinClients.set(profileId, createPinClient({
+      runtime: state.runtime,
+      profileId,
+      storage: createBrowserPinStorage(),
+      scryptPort: browserScryptPort
+    }));
+  }
+  return state.pinClients.get(profileId);
+}
+
+async function profileBaseRevision(profileId) {
+  const response = await state.runtime.getProfileSnapshot(profileId);
+  return response.snapshot.revision;
+}
+
+async function refreshFamily() {
+  const response = await state.runtime.getFamilySnapshot();
+  state.familySnapshot = response.snapshot;
+  return state.familySnapshot;
 }
 
 function renderAuth(message = "") {
@@ -67,7 +119,8 @@ function renderAuth(message = "") {
     status("Connexion en cours…");
     const data = new FormData(event.currentTarget);
     try {
-      await state.runtime.signIn(String(data.get("email")), String(data.get("password")));
+      state.parentEmail = String(data.get("email"));
+      await state.runtime.signIn(state.parentEmail, String(data.get("password")));
       await loadFamily();
     } catch (error) {
       status(errorMessage(error), "error");
@@ -168,12 +221,10 @@ function renderRecovery() {
 async function loadFamily() {
   shell(`${brand()}<section class="panel"><p>Chargement de l’espace familial…</p></section>`);
   try {
-    const response = await state.runtime.getFamilySnapshot();
-    state.familySnapshot = response.snapshot;
+    await refreshFamily();
     renderFamily();
   } catch (error) {
     if (error?.code === "FAMILY_NOT_FOUND") renderCreateFamily();
-    else if (error?.code === "SESSION_REQUIRED" || error?.code === "DEVICE_REVOKED") renderAuth(errorMessage(error));
     else renderAuth(errorMessage(error));
   }
 }
@@ -212,6 +263,7 @@ function renderFamily() {
       <div class="topline"><span class="pill">Compte parent connecté</span><button class="link-button small" id="signout" type="button">Déconnexion</button></div>
       <h2>${escapeText(familyName)}</h2>
       <p class="muted">Les profils enfants sont gérés ici par le parent.</p>
+      <div class="actions"><button class="secondary" id="child-picker" type="button">Espace enfants (sélecteur de profils)</button></div>
       <div class="profile-list" id="profiles"></div>
       <div class="divider"></div>
       <h2>Ajouter un profil enfant</h2>
@@ -232,17 +284,31 @@ function renderFamily() {
     const badge = document.createElement("span");
     badge.className = "small muted";
     badge.textContent = profile.status === "active" ? "Prêt" : "Désactivé";
-    row.append(name, badge);
+    const pinBadge = document.createElement("span");
+    pinBadge.className = "small muted";
+    pinBadge.dataset.pinBadge = profile.profileId;
+    pinBadge.textContent = profile.pinEnabled ? "PIN actif" : "Sans PIN";
+    row.append(name, badge, pinBadge);
     if (profile.status === "active") {
       const launch = document.createElement("button");
       launch.type = "button";
       launch.className = "secondary small";
       launch.textContent = "Ouvrir Flam’Quiz";
-      launch.addEventListener("click", () => openProfile(profile));
+      launch.addEventListener("click", () => openProfileFlow(profile));
       row.append(launch);
+      if (profile.pinEnabled) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "link-button small";
+        remove.textContent = "Supprimer le PIN";
+        remove.dataset.parentalRemove = profile.profileId;
+        remove.addEventListener("click", () => renderParentalRemove(profile));
+        row.append(remove);
+      }
     }
     list.append(row);
   }
+  app.querySelector("#child-picker").addEventListener("click", () => renderProfilePicker());
   app.querySelector("#profile-form").addEventListener("submit", async event => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -264,29 +330,258 @@ function renderFamily() {
   app.querySelector("#signout").addEventListener("click", signOut);
 }
 
-function openProfile(profile) {
+// --- M160 : sélecteur familial enfant (DEC-030/031) ---
+
+function renderProfilePicker(message = "") {
+  const profiles = (state.familySnapshot?.data?.profiles || []).filter(profile => profile.status === "active");
+  shell(`${brand()}
+    <section class="panel" data-screen="profile-picker">
+      <h2>Qui utilise Flam’Quiz ?</h2>
+      <p class="muted">Choisis ton profil. Un code peut être demandé pour certains profils.</p>
+      <div class="profile-list" id="picker-profiles"></div>
+      <div class="actions">
+        <button class="link-button" id="parent-gate" type="button">Espace parental</button>
+        <button class="link-button" id="signout" type="button">Déconnexion</button>
+      </div>
+      <p class="status" data-status role="status">${escapeText(message)}</p>
+    </section>`);
+  const list = app.querySelector("#picker-profiles");
+  if (!profiles.length) list.innerHTML = '<p class="muted small">Aucun profil actif.</p>';
+  for (const profile of profiles) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary profile-choice";
+    button.dataset.profileChoice = profile.profileId;
+    button.textContent = (profile.pinEnabled ? "🔒 " : "") + profile.displayName;
+    button.addEventListener("click", () => openProfileFlow(profile));
+    list.append(button);
+  }
+  app.querySelector("#parent-gate").addEventListener("click", () => renderParentGate());
+  app.querySelector("#signout").addEventListener("click", signOut);
+}
+
+async function openProfileFlow(profile) {
+  const pinClient = pinClientFor(profile.profileId);
+  try {
+    await pinClient.syncFromFamilySnapshot(state.familySnapshot);
+    const pinState = await pinClient.getState();
+    if (pinState.pinEnabled) {
+      renderPinEntry(profile, pinClient);
+      return;
+    }
+    await enterChildSpace(profile, pinClient);
+  } catch (error) {
+    status(errorMessage(error), "error");
+  }
+}
+
+function renderPinEntry(profile, pinClient, message = "") {
+  pinClient.getState().then(pinState => {
+    shell(`${brand()}
+      <section class="panel" data-screen="pin-entry">
+        <h2>Code de ${escapeText(profile.displayName)}</h2>
+        <p class="muted">Ce profil est protégé. Demande de l’aide à un adulte si tu as oublié.</p>
+        <form class="form" id="pin-form">
+          <label>Code secret<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" autocomplete="off" required maxlength="6" data-pin-input></label>
+          <button class="primary" type="submit" id="pin-submit" ${pinState.locked ? "disabled" : ""}>Ouvrir mon profil</button>
+        </form>
+        <button class="link-button" id="pin-cancel" type="button">Annuler</button>
+        <p class="status" data-status role="status">${escapeText(message || (pinState.locked ? `Trop d’essais. Réessaie dans ${pinState.retryAfter} s.` : ""))}</p>
+      </section>`);
+    app.querySelector("#pin-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const button = app.querySelector("#pin-submit");
+      button.disabled = true;
+      try {
+        await pinClient.unlock(String(data.get("pin")));
+        await enterChildSpace(profile, pinClient);
+      } catch (error) {
+        if (error?.code === "PIN_LOCKED") {
+          const pinState = await pinClient.getState();
+          status(`Trop d’essais. Réessaie dans ${pinState.retryAfter} s.`, "error");
+          renderPinEntry(profile, pinClient, `Trop d’essais. Réessaie dans ${pinState.retryAfter} s.`);
+          return;
+        }
+        status(errorMessage(error), "error");
+        button.disabled = false;
+      }
+    });
+    app.querySelector("#pin-cancel").addEventListener("click", () => renderProfilePicker());
+  });
+}
+
+async function enterChildSpace(profile, pinClient) {
   const familyId = state.familySnapshot?.data?.familyId;
   if (!familyId || !profile?.profileId || profile.status !== "active") {
     status("Ce profil n’est pas disponible.", "error");
     return;
   }
-  window.__FLAMQUIZ_COMPAT__ = createClaudeCompatibility({
-    runtime: state.runtime,
-    familyId,
-    profileId: profile.profileId
-  });
+  state.activeProfileId = profile.profileId;
+  state.activeBridge = createClaudeCompatibility({ runtime: state.runtime, familyId, profileId: profile.profileId });
+  window.__FLAMQUIZ_COMPAT__ = state.activeBridge;
   void window.__FLAMQUIZ_COMPAT__.syncPendingCompletions().catch(() => {});
-  shell(`<section class="game-shell">
+  state.quizSession = createQuizSessionStore({ runtime: state.runtime, profileId: profile.profileId, storage: createBrowserPinStorage() });
+  let paused = null;
+  try { paused = await state.quizSession.resume(); } catch { paused = null; }
+  shell(`<section class="game-shell" data-screen="child-space" data-active-profile="${escapeText(profile.profileId)}">
     <header class="game-toolbar">
-      <button class="secondary" id="back-family" type="button">← Espace familial</button>
+      <button class="secondary" id="switch-profile" type="button">← Changer de profil</button>
       <span class="game-profile">${escapeText(profile.displayName)}</span>
+      <button class="link-button small" id="pin-settings" type="button">Code PIN</button>
     </header>
+    ${paused ? `<div class="panel" data-paused-quiz="${escapeText(paused.quizId || "quiz")}">
+      <p>Quiz en pause restauré : <strong>${escapeText(paused.title || paused.quizId || "quiz")}</strong></p>
+      <div class="actions">
+        <button class="primary" id="resume-quiz" type="button">Reprendre</button>
+        <button class="link-button" id="abandon-quiz" type="button">Abandonner</button>
+      </div>
+    </div>` : ""}
     <iframe class="game-frame" title="Flam’Quiz pour ${escapeText(profile.displayName)}" src="/legacy/index.html?profileId=${encodeURIComponent(profile.profileId)}" referrerpolicy="no-referrer"></iframe>
   </section>`);
-  app.querySelector("#back-family").addEventListener("click", () => {
-    window.__FLAMQUIZ_COMPAT__?.dispose();
-    delete window.__FLAMQUIZ_COMPAT__;
-    renderFamily();
+  app.querySelector("#switch-profile").addEventListener("click", () => switchProfile(profile, pinClient));
+  app.querySelector("#pin-settings").addEventListener("click", () => renderPinSettings(profile, pinClient));
+  const resume = app.querySelector("#resume-quiz");
+  if (resume) resume.addEventListener("click", () => {
+    state.currentQuizState = paused;
+    status("Quiz repris.", "success");
+  });
+  const abandon = app.querySelector("#abandon-quiz");
+  if (abandon) abandon.addEventListener("click", async () => {
+    await state.quizSession.clear();
+    state.currentQuizState = null;
+    await enterChildSpace(profile, pinClient);
+  });
+}
+
+async function switchProfile(profile, pinClient) {
+  // Pause durable du quiz en cours, attribuée au profil d'origine (DEC-032, arbitrage 5).
+  if (state.quizSession && state.currentQuizState) {
+    try { await state.quizSession.pause(state.currentQuizState); } catch { /* la copie locale reste */ }
+  }
+  state.currentQuizState = null;
+  pinClient.switchContext();
+  state.activeBridge?.dispose?.();
+  state.activeBridge = null;
+  delete window.__FLAMQUIZ_COMPAT__;
+  state.activeProfileId = null;
+  state.quizSession = null;
+  try { await refreshFamily(); } catch { /* sélecteur avec le dernier état connu */ }
+  renderProfilePicker();
+}
+
+function renderPinSettings(profile, pinClient, message = "") {
+  pinClient.getState().then(pinState => {
+    shell(`${brand()}
+      <section class="panel" data-screen="pin-settings">
+        <h2>Code PIN de ${escapeText(profile.displayName)}</h2>
+        ${pinState.pinEnabled ? `
+          <form class="form" id="pin-change-form">
+            <label>Code actuel<input name="currentPin" type="password" inputmode="numeric" required maxlength="6"></label>
+            <label>Nouveau code (4 à 6 chiffres)<input name="newPin" type="password" inputmode="numeric" required maxlength="6"></label>
+            <label>Confirmer le nouveau code<input name="confirmNewPin" type="password" inputmode="numeric" required maxlength="6"></label>
+            <button class="primary" type="submit">Modifier le code</button>
+          </form>
+          <form class="form" id="pin-remove-form">
+            <label>Code actuel pour retirer la protection<input name="currentPin" type="password" inputmode="numeric" required maxlength="6"></label>
+            <button class="secondary" type="submit">Retirer le code PIN</button>
+          </form>` : `
+          <form class="form" id="pin-activate-form">
+            <label>Nouveau code (4 à 6 chiffres)<input name="newPin" type="password" inputmode="numeric" required maxlength="6"></label>
+            <label>Confirmer le code<input name="confirmNewPin" type="password" inputmode="numeric" required maxlength="6"></label>
+            <button class="primary" type="submit">Activer le code PIN</button>
+          </form>`}
+        <button class="link-button" id="back-child" type="button">Retour à mon espace</button>
+        <p class="status" data-status role="status">${escapeText(message)}</p>
+      </section>`);
+    app.querySelector("#back-child").addEventListener("click", () => enterChildSpace(profile, pinClient));
+    const activate = app.querySelector("#pin-activate-form");
+    if (activate) activate.addEventListener("submit", async event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      try {
+        const baseRevision = await profileBaseRevision(profile.profileId);
+        await pinClient.setOwnPin({ newPin: String(data.get("newPin")), confirmNewPin: String(data.get("confirmNewPin")), baseRevision });
+        await refreshFamily();
+        renderPinSettings(profile, pinClient, "Code PIN activé.");
+      } catch (error) { status(errorMessage(error), "error"); }
+    });
+    const change = app.querySelector("#pin-change-form");
+    if (change) change.addEventListener("submit", async event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      try {
+        const baseRevision = await profileBaseRevision(profile.profileId);
+        await pinClient.setOwnPin({ currentPin: String(data.get("currentPin")), newPin: String(data.get("newPin")), confirmNewPin: String(data.get("confirmNewPin")), baseRevision });
+        await refreshFamily();
+        renderPinSettings(profile, pinClient, "Code PIN modifié.");
+      } catch (error) { status(errorMessage(error), "error"); }
+    });
+    const remove = app.querySelector("#pin-remove-form");
+    if (remove) remove.addEventListener("submit", async event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      try {
+        const baseRevision = await profileBaseRevision(profile.profileId);
+        await pinClient.removeOwnPin({ currentPin: String(data.get("currentPin")), baseRevision });
+        await refreshFamily();
+        renderPinSettings(profile, pinClient, "Protection PIN retirée.");
+      } catch (error) { status(errorMessage(error), "error"); }
+    });
+  });
+}
+
+function renderParentalRemove(profile) {
+  shell(`${brand()}
+    <section class="panel" data-screen="parental-remove">
+      <h2>Supprimer le PIN de ${escapeText(profile.displayName)}</h2>
+      <p class="muted">Action parentale : elle ne modifie aucune donnée pédagogique. Une réauthentification du compte parent est exigée.</p>
+      <form class="form" id="parental-remove-form">
+        <label>Tape CONFIRM-SUPPRESSION-PIN pour confirmer<input name="confirmation" required maxlength="64" autocomplete="off"></label>
+        <label>Mot de passe du compte parent<input name="reauthPassword" type="password" required maxlength="256" autocomplete="current-password"></label>
+        <button class="primary" type="submit">Supprimer le PIN</button>
+      </form>
+      <button class="link-button" id="back-family" type="button">Retour à l’espace familial</button>
+      <p class="status" data-status role="status"></p>
+    </section>`);
+  app.querySelector("#back-family").addEventListener("click", () => renderFamily());
+  app.querySelector("#parental-remove-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    try {
+      await pinClientFor(profile.profileId).removeParentalPin({
+        confirmation: String(data.get("confirmation")),
+        reauthPassword: String(data.get("reauthPassword"))
+      });
+      await refreshFamily();
+      renderFamily();
+      status("PIN supprimé. Aucune donnée pédagogique n’a été modifiée.", "success");
+    } catch (error) { status(errorMessage(error), "error"); }
+  });
+}
+
+function renderParentGate() {
+  shell(`${brand()}
+    <section class="panel" data-screen="parent-gate">
+      <h2>Espace parental</h2>
+      <p class="muted">Cet espace est réservé au parent. Confirme le mot de passe du compte parent.</p>
+      <form class="form" id="parent-gate-form">
+        <label>Mot de passe du compte parent<input name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
+        <button class="primary" type="submit">Confirmer</button>
+      </form>
+      <button class="link-button" id="back-picker" type="button">Retour au sélecteur</button>
+      <p class="status" data-status role="status"></p>
+    </section>`);
+  app.querySelector("#back-picker").addEventListener("click", () => renderProfilePicker());
+  app.querySelector("#parent-gate-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    try {
+      const session = await state.runtime.getSession();
+      const email = state.parentEmail || session?.user?.email;
+      await state.runtime.auth.signIn(email, String(data.get("password")));
+      await loadFamily();
+    } catch { status("Mot de passe parental incorrect.", "error"); }
   });
 }
 
@@ -294,6 +589,7 @@ async function signOut() {
   try {
     await state.runtime.signOut();
     state.familySnapshot = null;
+    state.pinClients.clear();
     renderAuth("Déconnexion effectuée.");
   } catch (error) {
     status(errorMessage(error), "error");
@@ -319,8 +615,10 @@ async function boot() {
       }
     });
     const session = await state.runtime.getSession();
-    if (session) await loadFamily();
-    else renderAuth();
+    if (session) {
+      state.parentEmail = state.parentEmail || session.user?.email || null;
+      await loadFamily();
+    } else renderAuth();
   } catch {
     shell(`${brand()}
       <section class="panel">

@@ -1,0 +1,31 @@
+name: M160 child PIN — L3 réel (Auth + PostgreSQL)
+
+on:
+  push:
+    branches: [feature/m160-child-pin-20261228]
+  workflow_dispatch:
+
+jobs:
+  l3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installation backend épinglée
+        working-directory: backend
+        run: npm ci
+      - name: Stack Supabase locale (Docker du runner CI)
+        working-directory: backend
+        run: npx supabase start
+      - name: Migrations dont M160 PIN
+        working-directory: backend
+        run: npx supabase db reset --local --yes
+      - name: Variables locales loopback (jamais affichées)
+        working-directory: backend
+        run: npx supabase status -o env >> "$GITHUB_ENV"
+      - name: Tests L3 M160 (Auth + PostgreSQL réels)
+        run: node --test --test-concurrency=1 tests/l3/m160.test.js
+        env:
+          PIN_PEPPER: m160-ci-test-pepper-0123456789
