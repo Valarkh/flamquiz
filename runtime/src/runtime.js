@@ -86,6 +86,18 @@ export function createFlamQuizRuntime({
       await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/snapshot?format=" + encodeURIComponent(format));
     },
+    async getProfileDocuments(profileId) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/documents");
+    },
+    async putProfileDocument(profileId, documentId, data, baseRevision) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/documents/" + encodeURIComponent(documentId), {
+        method: "PUT", body: { data, baseRevision }
+      });
+    },
     async completeQuiz(profileId, completion) {
       await requireSession();
       await ensureDevice();
