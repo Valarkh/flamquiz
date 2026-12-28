@@ -150,7 +150,11 @@ async function newAppContext(label) {
   page.setDefaultTimeout(30000);
   const violations = [];
   const pageErrors = [];
+  const consoleErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 600));
+  });
   page.on('request', request => {
     try {
       const host = new URL(request.url()).hostname;
@@ -159,7 +163,7 @@ async function newAppContext(label) {
   });
   // Seul blocage réseau : Google Fonts (hors flux applicatif, déterminisme sans Internet).
   await page.route(url => PUBLIC_FONT_HOSTS.has(new URL(url).hostname), route => route.abort());
-  const entry = { label, context, page, violations, pageErrors };
+  const entry = { label, context, page, violations, pageErrors, consoleErrors };
   state.contexts.push(entry);
   return entry;
 }
@@ -198,9 +202,25 @@ async function leaveChildSpace(page) {
   }
 }
 
-async function gameFrame(page) {
+async function gameFrame(page, entry) {
   const frame = page.frameLocator('iframe.game-frame');
-  await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
+  try {
+    await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
+  } catch (error) {
+    const game = page.frames().find(f => f.url().includes('/legacy/index.html'));
+    const url = game ? game.url() : 'iframe absente';
+    const bodyText = game
+      ? await game.evaluate(() => (document.body?.innerText || '').slice(0, 1500)).catch(e => 'lecture impossible: ' + e.message)
+      : 'N/A';
+    const claudeType = game
+      ? await game.evaluate(() => typeof window.claude).catch(() => 'N/A')
+      : 'N/A';
+    throw new Error(
+      `jeu non affiché — url=${url} — typeof window.claude=${claudeType} — ` +
+      `texte=${JSON.stringify(bodyText)} — pageErrors=${JSON.stringify(entry?.pageErrors || [])} — ` +
+      `consoleErrors=${JSON.stringify(entry?.consoleErrors || [])} — cause=${error.message}`
+    );
+  }
   return frame;
 }
 
@@ -339,7 +359,7 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
 
   // 3. Ouverture du profil enfant et lancement du quiz dans la vraie iframe du jeu.
   await openChildSpace(page, state.aliceId);
-  let frame = await gameFrame(page);
+  let frame = await gameFrame(page, app1);
   await startQuiz(frame, QUIZ_ALICE.document.title);
   await answerQuestion(frame, '2 plus 2', '4');
   // Passage à la question 2 puis rechargement complet : la session M164 doit être reprise.
@@ -359,7 +379,7 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
   await openChildSpace(page, state.aliceId);
   await page.locator('[data-paused-quiz]').waitFor({ timeout: 40000 });
   await page.locator('#resume-quiz').click();
-  frame = await gameFrame(page);
+  frame = await gameFrame(page, app1);
   // Preuve de reprise fidèle : on retrouve la question 2, pas un nouveau quiz ni la question 1.
   await frame.locator('canvas[aria-label*="3 plus 3"]').waitFor({ timeout: 30000 });
   assert.equal(await frame.locator('canvas[aria-label*="2 plus 2"]').count(), 0, 'la question 1 n est pas rejouée');
@@ -487,7 +507,7 @@ test('M166 E2E-3 : second appareil (second contexte Chromium réel) synchronisé
   await panel.waitFor({ state: 'visible', timeout: 40000 });
   assert.match(await panel.locator('[data-progression-stars]').textContent(), /2 étoiles/,
     'projection certifiée identique sur le second appareil');
-  const frame = await gameFrame(page);
+  const frame = await gameFrame(page, app2);
   await frame.getByText('Mes derniers quiz').waitFor({ timeout: 30000 });
   assert.ok(await frame.locator('button', { hasText: QUIZ_ALICE.document.title }).count() >= 1,
     'le quiz synchronisé est visible sur le second appareil');
@@ -505,7 +525,7 @@ test('M166 E2E-4 : hors ligne réel (réseau coupé) puis resynchronisation back
 
   await leaveChildSpace(page);
   await openChildSpace(page, state.bobId);
-  const frame = await gameFrame(page);
+  const frame = await gameFrame(page, app1);
   await startQuiz(frame, QUIZ_BOB_OFFLINE.document.title);
   // Toutes les réponses sont données EN LIGNE ; seule l'action de fin est jouée hors ligne.
   await answerQuestion(frame, '1 plus 1', '2');
@@ -589,7 +609,7 @@ test('M166 E2E-6 : isolation inter-familles réelle et anti-falsification côté
   await page.locator('#profile-form').waitFor({ timeout: 40000 });
   assert.match(await page.locator('#profiles').textContent(), /Chloé M166/);
   await openChildSpace(page, state.chloeId);
-  const frame = await gameFrame(page);
+  const frame = await gameFrame(page, appB);
   // « Mes derniers quiz » n est rendu que si des quiz existent : on attend l accueil complet
   // (« Mes matières », toujours rendu) puis le premier poll de documents du pont.
   await frame.getByText('Mes matières').waitFor({ timeout: 30000 });
