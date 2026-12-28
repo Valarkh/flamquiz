@@ -1,0 +1,28 @@
+{
+  "mission": "M157",
+  "baseCommit": "80f2ca744c4239aa9dabd8185555ff74ac42b09d",
+  "branch": "vibe/m153-l2-indexeddb-653001",
+  "node": "v22.24.0",
+  "playwright": "1.66.1",
+  "playwrightResolvedLocally": true,
+  "chromium": "161.0.8219.4",
+  "chromiumExecutableSource": "CHROMIUM_EXECUTABLE",
+  "origin": "http://127.0.0.1:43231",
+  "loopbackOnly": true,
+  "platform": {
+    "name": "linux",
+    "release": "6.18.62",
+    "arch": "x64"
+  },
+  "capabilities": {
+    "isSecureContext": true,
+    "indexedDBOpenType": "function",
+    "locksRequestType": "function",
+    "serviceWorkerType": "function",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
+    "origin": "http://127.0.0.1:43231",
+    "browserVersion": "161.0.8219.4"
+  },
+  "startedAt": "2026-12-28T00:58:55.579Z",
+  "finishedAt": "2026-12-28T00:58:58.598Z"
+}

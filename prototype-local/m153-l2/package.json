@@ -1,0 +1,19 @@
+{
+  "name": "flamquiz-m153-l2-indexeddb",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Adaptateur IndexedDB natif et preuves Chromium pour le noyau M153",
+  "scripts": {
+    "check": "node --check src/indexeddb-store.js && node --check harness/fixtures.js && node --check harness/server-harness.js && node --check harness/browser-api.js && node --check tests/l2.spec.mjs && node --check run-l1.mjs && node --check run-l2.mjs",
+    "test:l1": "node run-l1.mjs",
+    "test:l2": "node run-l2.mjs",
+    "test": "npm run test:l1 && npm run test:l2"
+  },
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

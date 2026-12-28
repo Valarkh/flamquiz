@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "mission": "M157",
+  "baseCommit": "80f2ca744c4239aa9dabd8185555ff74ac42b09d",
+  "branch": "vibe/m153-l2-indexeddb-653001",
+  "proof": "L2 Chromium réel pour IndexedDB ; serveur simulé L1 ; L3/L4 non réalisés",
+  "startedAt": "2026-12-28T00:58:55.579Z",
+  "finishedAt": "2026-12-28T00:58:58.598Z",
+  "origin": "http://127.0.0.1:43231",
+  "loopbackOnly": true,
+  "browserVersion": "161.0.8219.4",
+  "playwrightVersion": "1.66.1",
+  "playwrightResolvedLocally": true,
+  "node": "v22.24.0",
+  "platform": {
+    "name": "linux",
+    "release": "6.18.62",
+    "arch": "x64"
+  },
+  "capabilities": {
+    "isSecureContext": true,
+    "indexedDBOpenType": "function",
+    "locksRequestType": "function",
+    "serviceWorkerType": "function",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
+    "origin": "http://127.0.0.1:43231",
+    "browserVersion": "161.0.8219.4"
+  },
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "number": 1,
+      "name": "Origine loopback sécurisée et API IndexedDB réelle",
+      "status": "passed",
+      "durationMs": 53,
+      "details": {
+        "isSecureContext": true,
+        "indexedDBOpenType": "function",
+        "locksRequestType": "function",
+        "serviceWorkerType": "function",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
+        "origin": "http://127.0.0.1:43231",
+        "browserVersion": "161.0.8219.4"
+      }
+    },
+    {
+      "number": 2,
+      "name": "01 — Atomicité et rollback de transactions readwrite",
+      "status": "passed",
+      "durationMs": 66,
+      "details": {
+        "rollback": "aucun état partiel après callback et après écritures",
+        "finalOutbox": 1,
+        "nextSequence": 2,
+        "transaction": {
+          "mode": "readwrite",
+          "storeNames": [
+            "meta",
+            "outbox",
+            "receipts",
+            "cacheSnapshot",
+            "conflicts",
+            "quarantine"
+          ]
+        }
+      }
+    },
+    {
+      "number": 3,
+      "name": "02 — Fermeture puis réouverture de la base",
+      "status": "passed",
+      "durationMs": 24,
+      "details": {
+        "preservedOperations": 1,
+        "duplicate": true
+      }
+    },
+    {
+      "number": 4,
+      "name": "03 — Conservation après fermeture et redémarrage du navigateur",
+      "status": "passed",
+      "durationMs": 1384,
+      "details": {
+        "browserVersion": "161.0.8219.4",
+        "preservedPendingOperations": 1,
+        "preservedReceipts": 1,
+        "preservedCacheRevision": 1,
+        "restarts": 2
+      }
+    },
+    {
+      "number": 5,
+      "name": "04 — Deux onglets concurrents sur la même base",
+      "status": "passed",
+      "durationMs": 101,
+      "details": {
+        "operationIds": [
+          "op-tab-a",
+          "op-tab-b"
+        ],
+        "sequences": [
+          1,
+          2
+        ],
+        "pages": 2
+      }
+    },
+    {
+      "number": 6,
+      "name": "05 — Enqueue simultané et prévention des doublons",
+      "status": "passed",
+      "durationMs": 91,
+      "details": {
+        "results": [
+          {
+            "duplicate": false,
+            "sequence": 1
+          },
+          {
+            "duplicate": true
+          }
+        ],
+        "outbox": 1,
+        "nextSequence": 2
+      }
+    },
+    {
+      "number": 7,
+      "name": "06 — Collision d’identifiants et détection des incohérences",
+      "status": "passed",
+      "durationMs": 86,
+      "details": {
+        "collision": "OPERATION_ID_CONFLICT",
+        "attemptCollision": "ATTEMPT_ID_CONFLICT",
+        "preservedOperation": "op-shared",
+        "preservedAnswers": [
+          {
+            "questionId": "q1",
+            "choiceId": "a"
+          },
+          {
+            "questionId": "q2",
+            "choiceId": "x"
+          }
+        ]
+      }
+    },
+    {
+      "number": 8,
+      "name": "07 — Restauration serveur avant replay local et rebase initial",
+      "status": "passed",
+      "durationMs": 34,
+      "details": {
+        "calls": [
+          {
+            "type": "restore"
+          },
+          {
+            "type": "send",
+            "operationId": "op-local-1",
+            "baseRevision": 1
+          }
+        ],
+        "restoredRevision": 1,
+        "cacheRevision": 2,
+        "serverHistory": 2
+      }
+    },
+    {
+      "number": 9,
+      "name": "08 — Conflit de révision puis rebase contrôlé après état plus récent",
+      "status": "passed",
+      "durationMs": 43,
+      "details": {
+        "calls": [
+          {
+            "type": "restore"
+          },
+          {
+            "type": "send",
+            "operationId": "op-local-1",
+            "baseRevision": 0
+          },
+          {
+            "type": "restore"
+          },
+          {
+            "type": "send",
+            "operationId": "op-local-1",
+            "baseRevision": 2
+          }
+        ],
+        "preservedConflicts": 1,
+        "serverRevision": 3,
+        "serverHistory": 2
+      }
+    },
+    {
+      "number": 10,
+      "name": "09A — Conservation des conflits sans retry automatique",
+      "status": "passed",
+      "durationMs": 35,
+      "details": {
+        "sendCount": 1,
+        "status": "conflict",
+        "preservedConflicts": 1,
+        "answers": [
+          {
+            "questionId": "q1",
+            "choiceId": "a"
+          },
+          {
+            "questionId": "q2",
+            "choiceId": "y"
+          }
+        ]
+      }
+    },
+    {
+      "number": 11,
+      "name": "09B — Snapshot de même révision avec hash différent mis en quarantaine",
+      "status": "passed",
+      "durationMs": 24,
+      "details": {
+        "sendCount": 0,
+        "cacheMarker": "local",
+        "quarantine": 1,
+        "outboxStatus": "pending"
+      }
+    },
+    {
+      "number": 12,
+      "name": "10 — ACK ciblé et reçu incohérent sans suppression collatérale",
+      "status": "passed",
+      "durationMs": 42,
+      "details": {
+        "acknowledged": "op-a",
+        "preservedOutbox": [
+          {
+            "operationId": "op-b",
+            "status": "conflict"
+          },
+          {
+            "operationId": "op-c",
+            "status": "pending"
+          }
+        ],
+        "receipts": [
+          "op-a"
+        ],
+        "mismatchedReceipt": "RECEIPT_MISMATCH"
+      }
+    },
+    {
+      "number": 13,
+      "name": "11 — Changement de profil sans mélange des bases ni des données",
+      "status": "passed",
+      "durationMs": 59,
+      "details": {
+        "distinctDatabases": true,
+        "aliceProfile": "profile-alice",
+        "bobProfile": "profile-bob",
+        "aliceOutbox": 0,
+        "bobOutbox": 0
+      }
+    },
+    {
+      "number": 14,
+      "name": "12 — Prévention du double effet après perte de réponse et rejeu",
+      "status": "passed",
+      "durationMs": 50,
+      "details": {
+        "serverRevision": 1,
+        "history": 1,
+        "rewardEvents": 1,
+        "localReceipts": 1,
+        "duplicateAttempt": true
+      }
+    },
+    {
+      "number": 15,
+      "name": "13 — Quota injecté, corruption, base bloquée, versionchange et interruption",
+      "status": "passed",
+      "durationMs": 176,
+      "details": {
+        "quota": {
+          "code": "STORAGE_QUOTA_EXCEEDED",
+          "outbox": 0,
+          "injected": true
+        },
+        "corruption": {
+          "code": "STORAGE_CORRUPT",
+          "preservedRawOutbox": 1,
+          "repaired": true
+        },
+        "blocked": {
+          "code": "STORAGE_BLOCKED",
+          "originalClosedReason": "versionchange",
+          "versionTwoClosedReason": "versionchange",
+          "preservedAfterV3": 1
+        }
+      }
+    }
+  ]
+}

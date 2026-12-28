@@ -1,0 +1,17 @@
+{
+  "1-Origine loopback sécurisée et API IndexedDB réelle": "81df61393ff1211458146e951925ec343ec346927f2cdf7fbba35d148310d481",
+  "2-01 — Atomicité et rollback de transactions readwrite": "2e9b4b3b6646542755f68afcb5de30dc520b78bf33ffe1a78b52477c2eae19cb",
+  "3-02 — Fermeture puis réouverture de la base": "176092bd93ce0682db39e52a43ba0a94a3db0fa69fdf37de5b6d23b5569acebf",
+  "4-03 — Conservation après fermeture et redémarrage du navigateur": "e2b222442865fc426b4666cd7ee4511a52fbfe75fd25b7ab1a7749ab6e900c42",
+  "5-04 — Deux onglets concurrents sur la même base": "dfb67e8ea904eeacd524464cdd273099c03912b1468c9ab7e2f40d84a397273b",
+  "6-05 — Enqueue simultané et prévention des doublons": "4a29044f4a06c425e6898d56524a6a849630dfb2100e9e9dfae3e44458820d49",
+  "7-06 — Collision d’identifiants et détection des incohérences": "6b3647c8ea0284021cc579366ca81e6700e58a844969be348e467a93448b7126",
+  "8-07 — Restauration serveur avant replay local et rebase initial": "bb0b6ed1d50bfb6402bff11e7111f9775ae83246c6c6ae88ce9e27c15d593295",
+  "9-08 — Conflit de révision puis rebase contrôlé après état plus récent": "d21725f9aaa41540c400c64939cb2185e950d95b586fbcc41e0e0c98e4b0fe32",
+  "10-09A — Conservation des conflits sans retry automatique": "b7fedc733c85ec6c8d646c6862fec667e28bdcf1c9b579cb13d5c1c6bafd251b",
+  "11-09B — Snapshot de même révision avec hash différent mis en quarantaine": "e3c823b39a728b4ca64d846ba2426a31eae3b2511b0c74cc5742c6386cfc7d4e",
+  "12-10 — ACK ciblé et reçu incohérent sans suppression collatérale": "ee20094f41b02d2f0932886403299dfac1e3059837391f07ccca3f02d905602a",
+  "13-11 — Changement de profil sans mélange des bases ni des données": "9f608902075262b0d8d15a04d3448ec8934d160de544fe108f46430568df271d",
+  "14-12 — Prévention du double effet après perte de réponse et rejeu": "0d88df2cba352fb1e378082042df9b1cf3abab1e62fb9ea10a578e71133f9209",
+  "15-13 — Quota injecté, corruption, base bloquée, versionchange et interruption": "0b7a62769b3641353d933b34c5a0716fc1afc8fe84dcafe8a986b2dd4a101823"
+}

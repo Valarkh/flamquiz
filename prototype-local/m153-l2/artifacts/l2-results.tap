@@ -1,0 +1,17 @@
+TAP version 13
+1..15
+ok 1 - Origine loopback sécurisée et API IndexedDB réelle # 53ms
+ok 2 - 01 — Atomicité et rollback de transactions readwrite # 66ms
+ok 3 - 02 — Fermeture puis réouverture de la base # 24ms
+ok 4 - 03 — Conservation après fermeture et redémarrage du navigateur # 1384ms
+ok 5 - 04 — Deux onglets concurrents sur la même base # 101ms
+ok 6 - 05 — Enqueue simultané et prévention des doublons # 91ms
+ok 7 - 06 — Collision d’identifiants et détection des incohérences # 86ms
+ok 8 - 07 — Restauration serveur avant replay local et rebase initial # 34ms
+ok 9 - 08 — Conflit de révision puis rebase contrôlé après état plus récent # 43ms
+ok 10 - 09A — Conservation des conflits sans retry automatique # 35ms
+ok 11 - 09B — Snapshot de même révision avec hash différent mis en quarantaine # 24ms
+ok 12 - 10 — ACK ciblé et reçu incohérent sans suppression collatérale # 42ms
+ok 13 - 11 — Changement de profil sans mélange des bases ni des données # 59ms
+ok 14 - 12 — Prévention du double effet après perte de réponse et rejeu # 50ms
+ok 15 - 13 — Quota injecté, corruption, base bloquée, versionchange et interruption # 176ms
