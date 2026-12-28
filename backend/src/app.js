@@ -7,7 +7,7 @@ import { buildFamilySnapshot } from './snapshots.js';
 import { listProfileDocuments, putProfileDocument } from './documents.js';
 import { createQuizGenerator } from './ai.js';
 
-export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl }) {
+export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [] }) {
   const authenticator = createAuthenticator({ sql, supabaseUrl, serviceRoleKey });
   const generateQuiz = createQuizGenerator({ ...aiConfig, fetchImpl });
   const metrics = { requests: 0, completions: 0, errors: 0 };
@@ -17,6 +17,23 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     const path = url.pathname;
     const method = req.method || 'GET';
+    const origin = req.headers.origin;
+    const originAllowed = typeof origin === 'string' && allowedOrigins.includes(origin);
+    if (origin && originAllowed) {
+      res.setHeader('access-control-allow-origin', origin);
+      res.setHeader('vary', 'Origin');
+      res.setHeader('access-control-allow-methods', 'GET, POST, PUT, OPTIONS');
+      res.setHeader('access-control-allow-headers', 'authorization, content-type, x-device-id');
+      res.setHeader('access-control-max-age', '600');
+    }
+    if (method === 'OPTIONS') {
+      if (!originAllowed) return sendJson(res, 403, { ok: false, code: 'ORIGIN_NOT_ALLOWED', message: 'origin is not allowed' });
+      res.writeHead(204, { 'cache-control': 'no-store' });
+      return res.end();
+    }
+    if (origin && !originAllowed) {
+      return sendJson(res, 403, { ok: false, code: 'ORIGIN_NOT_ALLOWED', message: 'origin is not allowed' });
+    }
 
     try {
       if (method === 'GET' && path === '/health') {
