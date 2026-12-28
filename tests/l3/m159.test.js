@@ -158,6 +158,40 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     assert.equal(familySnapshotA.json.snapshot.data.profiles.length, 1);
     assert.equal(familySnapshotB.json.snapshot.data.profiles.length, 1);
 
+    const documentPath = `/profiles/${profileA}/documents/quiz-one`;
+    const quizDocument = { id: 'quiz-one', title: 'Fractions', subject: 'Maths', questions: [{ q: '1/2 + 1/2 ?', choices: ['1', '2'], answer: 0 }] };
+    const firstDocument = await api(base, documentPath, parentA.session, deviceA, 'PUT', {
+      baseRevision: 0, data: quizDocument
+    });
+    assert.equal(firstDocument.status, 200, JSON.stringify(firstDocument.json));
+    assert.equal(firstDocument.json.document.revision, 1);
+    const listedDocuments = await api(base, `/profiles/${profileA}/documents`, parentA.session, deviceA);
+    assert.equal(listedDocuments.status, 200);
+    assert.equal(listedDocuments.json.documents.length, 1);
+    assert.deepEqual(listedDocuments.json.documents[0].payload, quizDocument);
+    const staleDocument = await api(base, documentPath, parentA.session, deviceA, 'PUT', {
+      baseRevision: 0, data: { ...quizDocument, title: 'Stale overwrite' }
+    });
+    assert.equal(staleDocument.status, 409);
+    assert.equal(staleDocument.json.code, 'DOCUMENT_REVISION_CONFLICT');
+    const foreignDocument = await api(base, `/profiles/${profileB}/documents`, parentA.session, deviceA);
+    assert.equal(foreignDocument.status, 403);
+    const updateDocument = await api(base, documentPath, parentA.session, deviceA, 'PUT', {
+      baseRevision: 1, data: { ...quizDocument, title: 'Fractions et nombres' }
+    });
+    assert.equal(updateDocument.status, 200);
+    assert.equal(updateDocument.json.document.revision, 2);
+    const sensitiveDocument = await api(base, `/profiles/${profileA}/documents/sensitive`, parentA.session, deviceA, 'PUT', {
+      baseRevision: 0, data: { id: 'sensitive', accessToken: 'must-not-persist' }
+    });
+    assert.equal(sensitiveDocument.status, 400);
+    assert.equal(sensitiveDocument.json.code, 'DOCUMENT_SENSITIVE_FIELD');
+    const imageDocument = await api(base, `/profiles/${profileA}/documents/image`, parentA.session, deviceA, 'PUT', {
+      baseRevision: 0, data: { id: 'image', image: 'data:image/jpeg;base64,AAAA' }
+    });
+    assert.equal(imageDocument.status, 400);
+    assert.equal(imageDocument.json.code, 'DOCUMENT_IMAGE_FORBIDDEN');
+
     await seedQuiz(familyA, profileA, 'quiz-a');
     await seedQuiz(familyB, profileB, 'quiz-b');
 
@@ -186,8 +220,8 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
       join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'flamquiz' and c.relkind = 'r'
     `;
-    assert.equal(securityRows[0].table_count, 13);
-    assert.equal(securityRows[0].rls_count, 13);
+    assert.equal(securityRows[0].table_count, 14);
+    assert.equal(securityRows[0].rls_count, 14);
     assert.equal(securityRows[0].anon_schema_usage, false);
     assert.equal(securityRows[0].authenticated_schema_usage, false);
     assert.equal(securityRows[0].anon_table_select, false);
