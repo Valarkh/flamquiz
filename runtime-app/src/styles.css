@@ -81,3 +81,37 @@ input:focus { border-color: #7bc8ff; box-shadow: 0 0 0 3px rgba(82, 174, 245, .2
 .loading-card { text-align: center; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+
+.game-shell {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #f7f5ef;
+}
+.game-toolbar {
+  min-height: 58px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+  border-bottom: 1px solid #e8e4dc;
+}
+.game-profile {
+  font-weight: 700;
+  color: #27304a;
+}
+.game-frame {
+  display: block;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: calc(100dvh - 58px);
+  border: 0;
+  background: #fff;
+}
+.profile-item .secondary.small {
+  margin-left: auto;
+}
