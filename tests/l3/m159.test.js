@@ -7,6 +7,7 @@ import { createDatabase, revisionFromDatabase } from '../../backend/src/db.js';
 import { createApp } from '../../backend/src/app.js';
 import { completeQuiz } from '../../backend/src/completions.js';
 import { validateDec035Snapshot, validateHistoricalSnapshot } from '../../backend/src/snapshots.js';
+import { applySnapshotToLocal } from '../../prototype-local/m153-quiz-completion/src/model.js';
 
 const require = createRequire(new URL('../../backend/package.json', import.meta.url));
 const { createClient } = require('@supabase/supabase-js');
@@ -323,6 +324,32 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     await validateHistoricalSnapshot(m153Snapshot.json.snapshot, {
       familyId: familyA, profileId: profileA
     });
+
+    const localRestoreState = { cache: null, quarantine: [] };
+    assert.equal(applySnapshotToLocal(localRestoreState, m153Snapshot.json.snapshot), 'applied');
+    assert.equal(localRestoreState.cache.revision, 6);
+    assert.equal(applySnapshotToLocal(localRestoreState, m153Snapshot.json.snapshot), 'unchanged');
+    const conflictingEqualRevision = structuredClone(m153Snapshot.json.snapshot);
+    conflictingEqualRevision.payloadHash = '0'.repeat(64);
+    assert.equal(applySnapshotToLocal(localRestoreState, conflictingEqualRevision), 'conflict');
+    assert.equal(localRestoreState.quarantine.length, 1);
+
+    const foreignDec035 = structuredClone(decSnapshot.json.snapshot);
+    foreignDec035.scope.familyId = familyB;
+    await assert.rejects(
+      () => validateDec035Snapshot(foreignDec035, {
+        type: 'profile', familyId: familyA, profileId: profileA
+      }),
+      (error) => error.code === 'SNAPSHOT_FOREIGN'
+    );
+    const foreignM153 = structuredClone(m153Snapshot.json.snapshot);
+    foreignM153.familyId = familyB;
+    foreignM153.data.familyId = familyB;
+    await assert.rejects(
+      () => validateHistoricalSnapshot(foreignM153, {
+        familyId: familyA, profileId: profileA
+      })
+    );
 
     const attemptRead = await api(
       base, `/profiles/${profileA}/attempts/attempt-rollback`, parentA.session, deviceA
