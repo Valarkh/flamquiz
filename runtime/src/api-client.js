@@ -1,11 +1,13 @@
 export class RuntimeApiError extends Error {
-  constructor(status, code, message, retryable = false, details = undefined) {
+  constructor(status, code, message, retryable = false, details = undefined, snapshot = undefined, conflictId = undefined) {
     super(message || "Flam'Quiz service request failed");
     this.name = "RuntimeApiError";
     this.status = status;
     this.code = code || "API_ERROR";
     this.retryable = retryable === true;
     if (details !== undefined) this.details = details;
+    if (snapshot !== undefined) this.snapshot = snapshot;
+    if (conflictId !== undefined) this.conflictId = conflictId;
   }
 }
 
@@ -45,7 +47,7 @@ export function createApiClient({ baseUrl, getAccessToken, getDeviceId, fetchImp
     if (!response.ok || payload?.ok === false) {
       throw new RuntimeApiError(
         response.status, payload?.code, payload?.message,
-        payload?.retryable === true, payload?.details
+        payload?.retryable === true, payload?.details, payload?.snapshot, payload?.conflictId
       );
     }
     return payload;
