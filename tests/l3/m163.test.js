@@ -130,9 +130,10 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
   const profileId = profile.profile.profile_id;
 
   // Quiz photo immuable semé en SQL (contour documenté, publication photo interdite au client).
+  // Format identique à normalizeQuiz (backend/src/quizzes.js) : points: 1 par question.
   const serverQuestions = [
-    { id: 'q1', choices: [{ id: 'q1-c1' }, { id: 'q1-c2' }, { id: 'q1-c3' }], correctChoiceId: 'q1-c2' },
-    { id: 'q2', choices: [{ id: 'q2-c1' }, { id: 'q2-c2' }], correctChoiceId: 'q2-c1' }
+    { id: 'q1', points: 1, choices: [{ id: 'q1-c1' }, { id: 'q1-c2' }, { id: 'q1-c3' }], correctChoiceId: 'q1-c2' },
+    { id: 'q2', points: 1, choices: [{ id: 'q2-c1' }, { id: 'q2-c2' }], correctChoiceId: 'q2-c1' }
   ];
   await sql`
     insert into flamquiz.quiz_versions(
