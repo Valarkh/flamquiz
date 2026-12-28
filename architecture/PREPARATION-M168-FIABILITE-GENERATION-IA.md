@@ -166,3 +166,5 @@ Le travail déterministe, les tests simulés et la préparation du corpus peuven
 - `architecture/M168-CONFIDENTIALITE-PHOTOS-IA.md` : cycle de vie des photos, éléments confirmés/non établis dans le code M166, exigences de minimisation, logs, fournisseur, suppression et tests de confidentialité. Ne prétend pas garantir l'effacement mémoire, la rétention fournisseur ou la conformité juridique ; inventaire à compléter après M167.
 
 - `architecture/M168-RESILIENCE-DEGRADATION-IA.md` : disponibilité du service IA, maintien des quiz existants et des parcours offline, retries bornés, coupe-circuit, limites de concurrence, observabilité et tests de panne. Cible préparatoire uniquement ; aucun mécanisme n'est déclaré implémenté.
+
+- `architecture/M168-CONTRATS-TRANSVERSAUX-ET-ARBITRAGES.md` : revue croisée des sept documents M168, machine à états canonique, séparation quota/coût, règles de reprise, codes d'erreur, confidentialité et points à vérifier après M167. Document d'harmonisation préparatoire, non normatif vis-à-vis des décisions produit déjà validées.
