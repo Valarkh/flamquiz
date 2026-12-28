@@ -13,6 +13,7 @@ const { server } = createApp({
   serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
   allowedOrigins: (process.env.CORS_ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean),
   rewardTimeZone: process.env.REWARD_TIME_ZONE || 'Europe/Paris',
+  pinPepper: process.env.PIN_PEPPER || '',
   aiConfig: {
     provider: process.env.AI_PROVIDER,
     apiKey: process.env.AI_API_KEY,

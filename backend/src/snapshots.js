@@ -83,10 +83,13 @@ export async function buildFamilySnapshot(sql, familyId) {
   assert(aggregates[0], 404, 'FAMILY_NOT_FOUND', 'family aggregate not found');
   const revision = revisionFromDatabase(aggregates[0].revision);
   const profiles = await sql`
-    select profile_id, display_name, status, created_at
-    from flamquiz.profiles
-    where family_id = ${familyId}
-    order by created_at, profile_id
+    select p.profile_id, p.display_name, p.status, p.created_at,
+           c.pin_enabled, c.pin_revision
+    from flamquiz.profiles p
+    left join flamquiz.profile_pin_credentials c
+      on c.family_id = p.family_id and c.profile_id = p.profile_id
+    where p.family_id = ${familyId}
+    order by p.created_at, p.profile_id
   `;
   const scope = { type: 'family', familyId };
   const data = {
@@ -95,7 +98,9 @@ export async function buildFamilySnapshot(sql, familyId) {
       profileId: profile.profile_id,
       displayName: profile.display_name,
       status: profile.status,
-      createdAt: isoTimestamp(profile.created_at)
+      createdAt: isoTimestamp(profile.created_at),
+      pinEnabled: profile.pin_enabled === true,
+      pinRevision: revisionFromDatabase(profile.pin_revision ?? 0)
     }))
   };
   const payloadHash = await hashCanonical(hashPort, { scope, revision, data });

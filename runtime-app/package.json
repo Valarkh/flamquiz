@@ -10,10 +10,11 @@
     "test:e2e": "node --test test/*.test.js"
   },
   "dependencies": {
+    "@noble/hashes": "1.8.0",
     "@supabase/supabase-js": "2.121.0"
   },
   "devDependencies": {
-    "vite": "7.2.2",
-    "playwright": "1.66.1"
+    "playwright": "1.66.1",
+    "vite": "7.2.2"
   }
 }

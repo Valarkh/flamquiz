@@ -1,0 +1,206 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { scrypt as scryptCallback, randomBytes } from "node:crypto";
+import { promisify } from "node:util";
+import { createPinClient, createMemoryPinStorage, checkPinPolicy, lockDurationMs } from "../src/pin.js";
+
+const scrypt = promisify(scryptCallback);
+const SCRYPT_OPTIONS = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+
+// Port scrypt identique au matériel appareil du backend (sel appareil, sans pepper).
+async function scryptPort(pin, saltHex) {
+  const derived = await scrypt(String(pin), Buffer.from(saltHex, "hex"), 64, SCRYPT_OPTIONS);
+  return Buffer.from(derived).toString("hex");
+}
+
+function makeHarness({ pin = "1234", revision = 1 } = {}) {
+  let now = 1_000_000;
+  const storage = createMemoryPinStorage();
+  const server = { pin, pinEnabled: true, revision, failures: 0, lockedUntil: 0, online: true, deviceSalt: null, deviceHash: null };
+
+  async function issueMaterial() {
+    server.deviceSalt = randomBytes(16).toString("hex");
+    server.deviceHash = await scryptPort(server.pin, server.deviceSalt);
+    return { deviceSalt: server.deviceSalt, verifierHash: server.deviceHash, pinRevision: server.revision, credentialVersion: 1 };
+  }
+
+  const runtime = {
+    async verifyProfilePin(_profileId, candidate) {
+      if (!server.online) { const e = new Error("offline"); e.code = "NETWORK_UNAVAILABLE"; throw e; }
+      if (!server.pinEnabled) return { ok: true, pinEnabled: false, pinRevision: server.revision };
+      if (server.lockedUntil > now) {
+        const e = new Error("locked"); e.code = "PIN_LOCKED";
+        e.details = { retryAfter: Math.ceil((server.lockedUntil - now) / 1000) };
+        throw e;
+      }
+      if (candidate !== server.pin) {
+        server.failures += 1;
+        if (server.failures >= 5) {
+          const duration = Math.min(30_000 * 2 ** (server.failures - 5), 900_000);
+          server.lockedUntil = now + duration;
+          const e = new Error("locked"); e.code = "PIN_LOCKED";
+          e.details = { retryAfter: Math.ceil(duration / 1000) };
+          throw e;
+        }
+        const e = new Error("wrong"); e.code = "PIN_INCORRECT";
+        throw e;
+      }
+      server.failures = 0;
+      server.lockedUntil = 0;
+      return { ok: true, pinEnabled: true, pinRevision: server.revision, deviceVerifier: await issueMaterial() };
+    },
+    async setProfilePin(_profileId, body) {
+      if (body.baseRevision !== server.revision) { const e = new Error("stale"); e.code = "PIN_REVISION_CONFLICT"; throw e; }
+      server.pin = body.newPin;
+      server.pinEnabled = true;
+      server.revision += 1;
+      return { ok: true, pinEnabled: true, pinRevision: server.revision, deviceVerifier: await issueMaterial() };
+    },
+    async removeProfilePin(_profileId, _body) {
+      server.pinEnabled = false;
+      server.revision += 1;
+      return { ok: true, pinEnabled: false, pinRevision: server.revision };
+    }
+  };
+
+  const makeClient = (storageOverride = storage) => createPinClient({
+    runtime, profileId: "profile-A", storage: storageOverride, scryptPort, now: () => now
+  });
+
+  return { server, runtime, storage, makeClient, advance: ms => { now += ms; } };
+}
+
+test("politique PIN 4-6 chiffres", () => {
+  assert.doesNotThrow(() => checkPinPolicy("1234"));
+  assert.doesNotThrow(() => checkPinPolicy("123456"));
+  assert.throws(() => checkPinPolicy("123"), /4 to 6 digits/);
+  assert.throws(() => checkPinPolicy("1234567"), /4 to 6 digits/);
+  assert.throws(() => checkPinPolicy("12a4"), /4 to 6 digits/);
+});
+
+test("échelle de verrouillage : 30 s puis progressive plafonnée à 15 min", () => {
+  assert.equal(lockDurationMs(4), 0);
+  assert.equal(lockDurationMs(5), 30_000);
+  assert.equal(lockDurationMs(6), 60_000);
+  assert.equal(lockDurationMs(10), 900_000);
+  assert.equal(lockDurationMs(40), 900_000);
+});
+
+test("déverrouillage en ligne puis repli hors ligne avec matériel synchronisé", async () => {
+  const h = makeHarness();
+  const client = h.makeClient();
+  const online = await client.unlock("1234");
+  assert.equal(online.opened, true);
+  assert.equal((await client.getState()).hasOfflineVerifier, true);
+
+  h.server.online = false;
+  const offline = await client.unlock("1234");
+  assert.equal(offline.offline, true);
+  await assert.rejects(() => client.unlock("9999"), error => error.code === "PIN_INCORRECT");
+});
+
+test("verrouillage local persistant : 5 échecs hors ligne, 30 s puis progressif, résistant au redémarrage", async () => {
+  const h = makeHarness();
+  const client = h.makeClient();
+  await client.unlock("1234");
+  h.server.online = false;
+
+  for (let i = 0; i < 4; i += 1) {
+    await assert.rejects(() => client.unlock("0000"), error => error.code === "PIN_INCORRECT");
+  }
+  await assert.rejects(() => client.unlock("0000"), error => error.code === "PIN_LOCKED" && error.retryAfter === 30);
+
+  // Redémarrage simulé : nouveau client, même stockage → verrouillage conservé.
+  const restarted = h.makeClient();
+  assert.equal((await restarted.getState()).locked, true);
+  await assert.rejects(() => restarted.unlock("1234"), error => error.code === "PIN_LOCKED");
+
+  h.advance(30_000);
+  await assert.rejects(() => restarted.unlock("0000"), error => error.code === "PIN_LOCKED" && error.retryAfter === 60);
+  assert.equal((await restarted.getState()).retryAfter <= 60, true);
+});
+
+test("verrouillage serveur miroir, jamais réinitialisable par effacement local", async () => {
+  const h = makeHarness();
+  const client = h.makeClient();
+  for (let i = 0; i < 5; i += 1) {
+    await assert.rejects(() => client.unlock("0000"), error => ["PIN_INCORRECT", "PIN_LOCKED"].includes(error.code));
+  }
+  assert.equal(h.server.lockedUntil > 0, true);
+
+  // Stockage local entièrement effacé : le serveur reste l'autorité.
+  const freshClient = h.makeClient(createMemoryPinStorage());
+  await assert.rejects(() => freshClient.unlock("1234"), error => error.code === "PIN_LOCKED");
+});
+
+test("synchronisation monotone : ancien état ignoré, suppression récente prévalante", async () => {
+  const h = makeHarness({ revision: 7 });
+  const client = h.makeClient();
+  await client.unlock("1234");
+  assert.equal((await client.getState()).hasOfflineVerifier, true);
+
+  const older = await client.syncFromFamilySnapshot({ data: { profiles: [{ profileId: "profile-A", pinEnabled: false, pinRevision: 6 }] } });
+  assert.equal(older.applied, false);
+  assert.equal((await client.getState()).hasOfflineVerifier, true);
+
+  const newer = await client.syncFromFamilySnapshot({ data: { profiles: [{ profileId: "profile-A", pinEnabled: false, pinRevision: 8 }] } });
+  assert.equal(newer.applied, true);
+  assert.equal(newer.pinEnabled, false);
+  assert.equal((await client.getState()).hasOfflineVerifier, false);
+});
+
+test("un état local obsolète ne peut jamais écraser une version serveur plus récente", async () => {
+  const h = makeHarness({ revision: 3 });
+  const client = h.makeClient();
+  await assert.rejects(
+    () => client.setOwnPin({ newPin: "5678", confirmNewPin: "5678", baseRevision: 2 }),
+    error => error.code === "PIN_REVISION_CONFLICT"
+  );
+  assert.equal((await client.getState()).pinRevision, 0);
+
+  const result = await client.setOwnPin({ newPin: "5678", confirmNewPin: "5678", baseRevision: 3 });
+  assert.equal(result.pinRevision, 4);
+  assert.equal((await client.getState()).pinRevision, 4);
+});
+
+test("rotation du matériel après changement de PIN : ancien PIN invalide hors ligne", async () => {
+  const h = makeHarness();
+  const client = h.makeClient();
+  await client.unlock("1234");
+  await client.setOwnPin({ currentPin: "1234", newPin: "5678", confirmNewPin: "5678", baseRevision: 1 });
+
+  h.server.online = false;
+  const opened = await client.unlock("5678");
+  assert.equal(opened.offline, true);
+  await assert.rejects(() => client.unlock("1234"), error => error.code === "PIN_INCORRECT");
+});
+
+test("suppression du PIN : plus de matériel local, réouverture sans PIN", async () => {
+  const h = makeHarness();
+  const client = h.makeClient();
+  await client.unlock("1234");
+  await client.removeOwnPin({ currentPin: "1234", baseRevision: 1 });
+  assert.equal((await client.getState()).hasOfflineVerifier, false);
+  assert.equal((await client.getState()).pinEnabled, false);
+
+  const result = await client.unlock("1234");
+  // En ligne, le serveur confirme l'absence de PIN : le profil s'ouvre sans code.
+  assert.equal(result.pinEnabled, false);
+
+  h.server.online = false;
+  // Sans matériel local et sans réseau, une revérification en ligne est exigée.
+  await assert.rejects(() => client.unlock("1234"), error => error.code === "PIN_ONLINE_REQUIRED");
+});
+
+test("attribution des opérations : le profil d'origine est capturé et stable", async () => {
+  const h = makeHarness();
+  const client = h.makeClient();
+  const context = client.captureOperationContext();
+  assert.equal(context.profileId, "profile-A");
+  const version = context.profileContextVersion;
+  client.switchContext();
+  const after = client.captureOperationContext();
+  assert.equal(after.profileId, "profile-A");
+  assert.equal(after.profileContextVersion, version + 1);
+  assert.equal(context.profileId, "profile-A");
+});

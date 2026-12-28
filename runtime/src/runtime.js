@@ -136,6 +136,26 @@ export function createFlamQuizRuntime({
       await deviceStorage.set(null);
       return result;
     },
+    async setProfilePin(profileId, body) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/pin/set", { method: "POST", body });
+    },
+    async verifyProfilePin(profileId, pin) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/pin/verify", { method: "POST", body: { pin } });
+    },
+    async removeProfilePin(profileId, body) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/pin/remove", { method: "POST", body });
+    },
+    async getProfilePinDevice(profileId) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/pin/device");
+    },
     async generateQuiz({ profileId, prompt, images, level, chapterId, signal, onProgress }) {
       await requireSession();
       await ensureDevice();

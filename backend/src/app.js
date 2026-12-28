@@ -8,6 +8,7 @@ import { buildFamilySnapshot } from './snapshots.js';
 import { listProfileDocuments, putProfileDocument } from './documents.js';
 import { createQuizGenerator } from './ai.js';
 import { publishQuizVersion, updateQuizMetadata } from './quizzes.js';
+import { createPinService } from './pin.js';
 
 function slugIdentifier(value) {
   const slug = String(value || 'sans-chapitre')
@@ -20,9 +21,21 @@ function slugIdentifier(value) {
   return slug || 'sans-chapitre';
 }
 
-export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride }) {
+export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride, pinPepper = '', reauthParent = null }) {
   const authenticator = createAuthenticator({ sql, supabaseUrl, serviceRoleKey });
   const generateQuiz = generateQuizOverride || createQuizGenerator({ ...aiConfig, fetchImpl });
+  const pinService = createPinService({
+    sql,
+    pepper: pinPepper,
+    reauthParent: reauthParent || (async (principal, password) => {
+      if (typeof password !== 'string' || password.length === 0) return false;
+      const { data, error } = await authenticator.admin.auth.admin.getUserById(principal.accountId);
+      const email = data?.user?.email;
+      if (error || !email) return false;
+      const { error: signInError } = await authenticator.admin.auth.signInWithPassword({ email, password });
+      return !signInError;
+    })
+  });
   const metrics = { requests: 0, completions: 0, errors: 0 };
 
   async function handle(req, res) {
@@ -162,6 +175,33 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         const principal = await authenticator.authorize(req, documentMatch[1]);
         const document = await putProfileDocument(sql, principal, documentMatch[2], body);
         return sendJson(res, 200, { ok: true, document });
+      }
+
+      const pinSetMatch = /^\/profiles\/([0-9a-f-]{36})\/pin\/set$/.exec(path);
+      if (method === 'POST' && pinSetMatch) {
+        const body = await readJson(req);
+        const principal = await authenticator.authorize(req, pinSetMatch[1]);
+        return sendJson(res, 200, await pinService.setOwnPin(principal, body));
+      }
+
+      const pinVerifyMatch = /^\/profiles\/([0-9a-f-]{36})\/pin\/verify$/.exec(path);
+      if (method === 'POST' && pinVerifyMatch) {
+        const body = await readJson(req);
+        const principal = await authenticator.authorize(req, pinVerifyMatch[1]);
+        return sendJson(res, 200, await pinService.verifyOnline(principal, body));
+      }
+
+      const pinRemoveMatch = /^\/profiles\/([0-9a-f-]{36})\/pin\/remove$/.exec(path);
+      if (method === 'POST' && pinRemoveMatch) {
+        const body = await readJson(req);
+        const principal = await authenticator.authorize(req, pinRemoveMatch[1]);
+        return sendJson(res, 200, await pinService.removePin(principal, body));
+      }
+
+      const pinDeviceMatch = /^\/profiles\/([0-9a-f-]{36})\/pin\/device$/.exec(path);
+      if (method === 'GET' && pinDeviceMatch) {
+        const principal = await authenticator.authorize(req, pinDeviceMatch[1]);
+        return sendJson(res, 200, await pinService.getDeviceVerifier(principal));
       }
 
       const aiMatch = /^\/profiles\/([0-9a-f-]{36})\/ai\/quiz$/.exec(path);
