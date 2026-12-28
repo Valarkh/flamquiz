@@ -151,9 +151,13 @@ async function newAppContext(label) {
   const violations = [];
   const pageErrors = [];
   const consoleErrors = [];
+  const httpErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('console', message => {
     if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 600));
+  });
+  page.on('response', response => {
+    if (response.status() >= 400) httpErrors.push(response.status() + ' ' + response.request().method() + ' ' + response.url().slice(0, 300));
   });
   page.on('request', request => {
     try {
@@ -163,7 +167,7 @@ async function newAppContext(label) {
   });
   // Seul blocage réseau : Google Fonts (hors flux applicatif, déterminisme sans Internet).
   await page.route(url => PUBLIC_FONT_HOSTS.has(new URL(url).hostname), route => route.abort());
-  const entry = { label, context, page, violations, pageErrors, consoleErrors };
+  const entry = { label, context, page, violations, pageErrors, consoleErrors, httpErrors };
   state.contexts.push(entry);
   return entry;
 }
@@ -210,7 +214,7 @@ async function gameFrame(page, entry) {
     const game = page.frames().find(f => f.url().includes('/legacy/index.html'));
     const url = game ? game.url() : 'iframe absente';
     const bodyText = game
-      ? await game.evaluate(() => (document.body?.innerText || '').slice(0, 1500)).catch(e => 'lecture impossible: ' + e.message)
+      ? await game.evaluate(() => (document.body?.innerText || '').slice(0, 4000)).catch(e => 'lecture impossible: ' + e.message)
       : 'N/A';
     const claudeType = game
       ? await game.evaluate(() => typeof window.claude).catch(() => 'N/A')
@@ -218,7 +222,7 @@ async function gameFrame(page, entry) {
     throw new Error(
       `jeu non affiché — url=${url} — typeof window.claude=${claudeType} — ` +
       `texte=${JSON.stringify(bodyText)} — pageErrors=${JSON.stringify(entry?.pageErrors || [])} — ` +
-      `consoleErrors=${JSON.stringify(entry?.consoleErrors || [])} — cause=${error.message}`
+      `consoleErrors=${JSON.stringify(entry?.consoleErrors || [])} — httpErrors=${JSON.stringify(entry?.httpErrors || [])} — cause=${error.message}`
     );
   }
   return frame;
