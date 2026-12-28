@@ -1,0 +1,237 @@
+// M165 — preuves L3 réelles : projection pédagogique certifiée (moteur alimenté par les tentatives
+// vérifiées et les récompenses serveur), métadonnées lessonId des versions immuables, non-casse de
+// la projection historique, refus des lessonId forgés hors catalogue, isolation inter-familles.
+// Chaîne réelle : runtime + pont claude-compat + backend + GoTrue + PostgreSQL (CI Docker).
+// Seul le storage local est en mémoire (déclaré) ; le quiz photo est semé en SQL (contour documenté M163).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { createApp } from '../../backend/src/app.js';
+import { createDatabase } from '../../backend/src/db.js';
+import { parseRuntimeConfig, createFlamQuizRuntime, createClaudeCompatibility } from '../../runtime/src/index.js';
+import { createLocalStore } from '../../prototype-local/m153-quiz-completion/src/simulated-adapters.js';
+
+const require = createRequire(new URL('../../backend/package.json', import.meta.url));
+const { createClient } = require('@supabase/supabase-js');
+
+function envValue(...names) {
+  for (const name of names) {
+    const raw = process.env[name];
+    if (raw) return raw.trim().replace(/^['"]|['"]$/g, '');
+  }
+  return '';
+}
+
+const SUPABASE_URL = envValue('SUPABASE_URL', 'API_URL').replace(/\/$/, '');
+const SERVICE_KEY = envValue('SUPABASE_SERVICE_ROLE_KEY', 'SERVICE_ROLE_KEY', 'SECRET_KEY');
+const ANON_KEY = envValue('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'ANON_KEY');
+const DATABASE_URL = envValue('DATABASE_URL', 'DB_URL');
+const PEPPER = process.env.PIN_PEPPER || 'm160-local-test-pepper-0123456789';
+const PARENT_PASSWORD = 'parent-pass-123';
+const LESSON_ID = '6e.maths.nombres-et-calculs.calcul';
+
+assert.ok(SUPABASE_URL && SERVICE_KEY && ANON_KEY && DATABASE_URL, 'environnement L3 incomplet');
+for (const [name, value] of [['SUPABASE_URL', SUPABASE_URL], ['DATABASE_URL', DATABASE_URL]]) {
+  assert.ok(/127\.0\.0\.1|localhost|::1/.test(value), `${name} doit être loopback`);
+}
+
+async function authAdmin(path, body) {
+  const response = await fetch(SUPABASE_URL + '/auth/v1' + path, {
+    method: 'POST',
+    headers: { apikey: SERVICE_KEY, authorization: `Bearer ${SERVICE_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const payload = await response.json().catch(() => ({}));
+  return { status: response.status, payload };
+}
+
+async function createParent(email) {
+  const created = await authAdmin('/admin/users', { email, password: PARENT_PASSWORD, email_confirm: true });
+  assert.ok([200, 201].includes(created.status), `création ${email}: ${JSON.stringify(created.payload)}`);
+}
+
+const sql = createDatabase(DATABASE_URL);
+let server;
+let baseUrl;
+
+test.before(async () => {
+  const app = createApp({ sql, supabaseUrl: SUPABASE_URL, serviceRoleKey: SERVICE_KEY, pinPepper: PEPPER, allowedOrigins: [] });
+  server = app.server;
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+});
+
+test.after(async () => {
+  await new Promise(resolve => server.close(resolve));
+  await sql.end();
+});
+
+function memoryStorage() {
+  const map = new Map();
+  return {
+    getItem: key => (map.has(key) ? map.get(key) : null),
+    setItem: (key, value) => { map.set(key, String(value)); },
+    removeItem: key => { map.delete(key); }
+  };
+}
+
+function memoryDeviceStorage() {
+  let deviceId = null;
+  return { get: async () => deviceId, set: async value => { deviceId = value ?? null; } };
+}
+
+function makeRuntime({ storage, deviceStorage, fetchImpl = globalThis.fetch }) {
+  const config = parseRuntimeConfig({
+    schemaVersion: 1,
+    api: { baseUrl },
+    supabase: { url: SUPABASE_URL, anonKey: ANON_KEY }
+  });
+  return createFlamQuizRuntime({
+    config,
+    deviceStorage,
+    fetchImpl,
+    createSupabaseClient: (url, key, options) => createClient(url, key, {
+      ...options,
+      auth: { ...options.auth, storage, autoRefreshToken: false, detectSessionInUrl: false }
+    })
+  });
+}
+
+function trainingQuestions(count) {
+  return Array.from({ length: count }, (_, index) => ({
+    id: `q${index + 1}`,
+    choices: [{ id: `q${index + 1}-c1` }, { id: `q${index + 1}-c2` }],
+    correctChoiceId: `q${index + 1}-c1`
+  }));
+}
+
+function clientQuiz(quizId, quizVersion, lessonId, count) {
+  return {
+    quizId,
+    quizVersion,
+    lessonId,
+    train: true,
+    title: 'Calcul',
+    subject: 'Maths',
+    level: '6e',
+    chapitre: 'Nombres et calculs',
+    questions: Array.from({ length: count }, (_, index) => ({
+      q: `Question ${index + 1} ?`,
+      choices: ['a', 'b'],
+      answer: 0,
+      choiceIds: [`q${index + 1}-c1`, `q${index + 1}-c2`],
+      why: 'parce que'
+    }))
+  };
+}
+
+test('L3 progression certifiée : lessonId immuable, moteur alimenté serveur, projection historique intacte, forgés refusés', async () => {
+  const suffix = Date.now();
+  const email1 = `m165-p1-${suffix}@example.test`;
+  await createParent(email1);
+  const runtime1 = makeRuntime({ storage: memoryStorage(), deviceStorage: memoryDeviceStorage() });
+  await runtime1.signIn(email1, PARENT_PASSWORD);
+  await runtime1.enrollDevice('l3-m165-appareil-1');
+  const family = await runtime1.createFamily('Famille M165');
+  const familyId = family.family.family_id;
+  const profile = await runtime1.createProfile('Alice', family.snapshot.revision);
+  const profileId = profile.profile.profile_id;
+  const compat = createClaudeCompatibility({
+    runtime: runtime1, familyId, profileId, createLocalStore: () => createLocalStore()
+  });
+
+  // 1. Quiz d'entraînement publié avec son lessonId stable (version immuable).
+  const published = await runtime1.publishQuizVersion(profileId, {
+    quizId: 'training-calcul',
+    chapterId: 'nombres-et-calculs',
+    title: 'Calcul',
+    subject: 'Maths',
+    level: '6e',
+    lessonId: LESSON_ID,
+    quizType: 'training',
+    questions: trainingQuestions(8)
+  });
+  assert.ok(published.quizVersion, 'version immuable publiée');
+  const stored = await sql`select lesson_id, quiz_type from flamquiz.quiz_versions where family_id = ${familyId} and profile_id = ${profileId} and quiz_id = 'training-calcul'`;
+  assert.equal(stored[0].lesson_id, LESSON_ID, 'lesson_id persisté dans la version immuable');
+  assert.equal(stored[0].quiz_type, 'training');
+
+  // 2. Complétion réelle via le pont : 8/8 à l'entraînement.
+  const result = await compat.completeQuiz(clientQuiz('training-calcul', published.quizVersion, LESSON_ID, 8), [0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.equal(result.remoteStatus, 'confirmed', JSON.stringify(result.sync ?? result.syncError));
+
+  // 3. Projection certifiée : leçon comptée, projection historique intacte.
+  const snapshot = await runtime1.getProfileSnapshot(profileId, 'm153');
+  const progression = snapshot.snapshot.data.progression;
+  assert.ok(progression, 'progression certifiée présente dans le snapshot');
+  const lesson = progression.lessons.find(item => item.lessonId === LESSON_ID);
+  assert.ok(lesson, 'leçon du catalogue présente');
+  assert.equal(lesson.currentBest, 8);
+  assert.equal(lesson.explored, true, 'seuil historique 4 atteint');
+  assert.equal(lesson.mastered, true, 'seuil 6 atteint');
+  assert.equal(progression.metrics.explored, 1);
+  assert.equal(progression.metrics.maths, 1);
+  assert.equal(progression.metrics.quiz, 0, "l'entraînement n'est pas un quiz photo (historique)");
+  assert.ok(!progression.badges.includes('q1'), 'pas de badge quiz pour un entraînement');
+  // Projection historique inchangée dans les mêmes snapshots.
+  assert.deepEqual(snapshot.snapshot.data.projection.completedQuizIds, ['training-calcul']);
+  assert.equal(snapshot.snapshot.data.projection.bestPercentByQuiz['training-calcul'], 100);
+  assert.equal(typeof snapshot.snapshot.data.projection.chapterAverages, 'object');
+  assert.equal(typeof snapshot.snapshot.data.projection.starsTotal, 'number');
+  assert.ok(snapshot.snapshot.data.history.some(entry => entry.quizId === 'training-calcul'));
+
+  // 4. lessonId forgé hors catalogue : publié (format valide) mais ignoré par le moteur.
+  const forged = await runtime1.publishQuizVersion(profileId, {
+    quizId: 'training-forge',
+    chapterId: 'nombres-et-calculs',
+    title: 'Calcul forgé',
+    subject: 'Maths',
+    level: '6e',
+    lessonId: '6e.maths.nombres-et-calculs.inconnu',
+    quizType: 'training',
+    questions: trainingQuestions(8)
+  });
+  await compat.completeQuiz(clientQuiz('training-forge', forged.quizVersion, '6e.maths.nombres-et-calculs.inconnu', 8), [0, 0, 0, 0, 0, 0, 0, 0]);
+  const snapshot2 = await runtime1.getProfileSnapshot(profileId, 'm153');
+  const progression2 = snapshot2.snapshot.data.progression;
+  assert.equal(progression2.lessons.some(item => item.lessonId === '6e.maths.nombres-et-calculs.inconnu'), false,
+    'un lessonId hors catalogue ne crée aucune progression de leçon');
+  assert.equal(progression2.metrics.explored, 1, 'les compteurs leçons ne bougent pas');
+  assert.equal(progression2.lessons.find(item => item.lessonId === LESSON_ID).currentBest, 8, 'la leçon connue est inchangée');
+
+  // 5. Quiz photo semé en SQL (contour documenté M163) : badges photo réels (q1, p1).
+  const photoQuestions = trainingQuestions(2);
+  await sql`
+    insert into flamquiz.quiz_versions(
+      family_id, profile_id, quiz_id, quiz_version, title, subject, level, quiz_type,
+      chapter_id, questions, reward
+    ) values (
+      ${familyId}, ${profileId}, 'quiz-photo-m165', 'v1', 'Quiz photo M165', 'Maths', '6e', 'photo',
+      'maths', ${sql.json(photoQuestions)}::jsonb, ${sql.json({ bonus: false, thresholds: [] })}::jsonb
+    )`;
+  const photoResult = await compat.completeQuiz({
+    quizId: 'quiz-photo-m165', quizVersion: 'v1', title: 'Quiz photo M165', subject: 'Maths', level: '6e', chapitre: 'maths',
+    questions: [
+      { q: 'Q1 ?', choices: ['a', 'b'], answer: 0, choiceIds: ['q1-c1', 'q1-c2'], why: 'w' },
+      { q: 'Q2 ?', choices: ['a', 'b'], answer: 0, choiceIds: ['q2-c1', 'q2-c2'], why: 'w' }
+    ]
+  }, [0, 0]);
+  assert.equal(photoResult.remoteStatus, 'confirmed');
+  const snapshot3 = await runtime1.getProfileSnapshot(profileId, 'm153');
+  const progression3 = snapshot3.snapshot.data.progression;
+  assert.equal(progression3.metrics.quiz, 1);
+  assert.equal(progression3.metrics.perfect, 1);
+  assert.ok(progression3.badges.includes('q1'), 'badge q1 certifié serveur');
+  assert.ok(progression3.badges.includes('p1'), 'badge p1 certifié serveur');
+  assert.equal(progression3.metrics.stars, photoResult.outcome.stars, 'étoiles = récompenses serveur');
+  assert.equal(snapshot3.snapshot.data.projection.starsTotal, photoResult.outcome.stars, 'starsTotal historique cohérent');
+
+  // 6. Isolation inter-familles sur la projection.
+  const email2 = `m165-p2-${suffix}@example.test`;
+  await createParent(email2);
+  const runtime2 = makeRuntime({ storage: memoryStorage(), deviceStorage: memoryDeviceStorage() });
+  await runtime2.signIn(email2, PARENT_PASSWORD);
+  await runtime2.enrollDevice('l3-m165-appareil-2');
+  await runtime2.createFamily('Famille M165 bis');
+  await assert.rejects(() => runtime2.getProfileSnapshot(profileId, 'm153'), error => error?.status === 403);
+});

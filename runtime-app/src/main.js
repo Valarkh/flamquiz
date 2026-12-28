@@ -443,8 +443,25 @@ async function enterChildSpace(profile, pinClient) {
         <button class="link-button" id="abandon-quiz" type="button">Abandonner</button>
       </div>
     </div>` : ""}
+    <div class="panel" data-progression-certified hidden>
+      <p>Progression certifiée par le serveur : <strong data-progression-badges></strong> · <span data-progression-stars></span> · <span data-progression-flame></span></p>
+      <p class="small" data-progression-lessons></p>
+    </div>
     <iframe class="game-frame" title="Flam’Quiz pour ${escapeText(profile.displayName)}" src="/legacy/index.html?profileId=${encodeURIComponent(profile.profileId)}" referrerpolicy="no-referrer"></iframe>
   </section>`);
+  // M165 — la progression affichée ici provient exclusivement de la projection serveur
+  // (tentatives vérifiées + récompenses calculées serveur) ; aucune valeur locale client.
+  void state.runtime.getProfileSnapshot(profile.profileId, "m153").then(response => {
+    const progression = response?.snapshot?.data?.progression;
+    const panel = app.querySelector("[data-progression-certified]");
+    if (!progression || !panel || state.activeProfileId !== profile.profileId) return;
+    panel.hidden = false;
+    panel.querySelector("[data-progression-badges]").textContent = `${progression.badges.length} / 19 badges`;
+    panel.querySelector("[data-progression-stars]").textContent = `${progression.metrics.stars} étoiles`;
+    panel.querySelector("[data-progression-flame]").textContent = `flamme ${progression.flame.currentStreak}`;
+    panel.querySelector("[data-progression-lessons]").textContent =
+      `${progression.currentProgress.explored} leçons explorées, ${progression.currentProgress.mastered} maîtrisées (meilleurs scores courants)`;
+  }).catch(() => { /* panneau masqué si la projection est indisponible */ });
   const iframe = app.querySelector("iframe.game-frame");
   let helloReceived = false;
   let pendingResume = null;

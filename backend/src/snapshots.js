@@ -3,6 +3,8 @@ import { canonicalize, hashCanonical } from '../../prototype-local/m153-quiz-com
 import { createSnapshot, validateSnapshot as validateM153Snapshot } from '../../prototype-local/m153-quiz-completion/src/model.js';
 import { revisionFromClient, revisionFromDatabase } from './db.js';
 import { HttpError, assert } from './http.js';
+import { buildProgressionProjection } from './progression.js';
+import { LESSON_CATALOGUE } from './lesson-catalogue.js';
 
 function isoTimestamp(value) {
   const date = value instanceof Date ? value : new Date(value);
@@ -27,7 +29,8 @@ export function historicalState(scope, revision, rows) {
     conflicts: rows.conflicts,
     history: rows.history,
     rewardEvents: rows.rewardEvents,
-    projection: rows.projection
+    projection: rows.projection,
+    progression: rows.progression
   };
 }
 
@@ -114,10 +117,14 @@ export async function buildProfileRows(sql, familyId, profileId) {
   `;
   const attemptRows = await sql`
     select a.attempt_id, a.operation_id, a.quiz_id, a.quiz_version, a.payload_hash,
-           a.outcome, a.status, a.created_at, o.revision as operation_revision
+           a.outcome, a.status, a.created_at, o.revision as operation_revision,
+           q.lesson_id, q.quiz_type, q.subject, q.chapter_id
     from flamquiz.attempts a
     join flamquiz.operations o
       on o.family_id = a.family_id and o.profile_id = a.profile_id and o.operation_id = a.operation_id
+    left join flamquiz.quiz_versions q
+      on q.family_id = a.family_id and q.profile_id = a.profile_id
+     and q.quiz_id = a.quiz_id and q.quiz_version = a.quiz_version
     where a.family_id = ${familyId} and a.profile_id = ${profileId}
     order by a.created_at, a.attempt_id
   `;
@@ -184,9 +191,32 @@ export async function buildProfileRows(sql, familyId, profileId) {
     operationFingerprint: row.operation_fingerprint,
     createdAt: isoTimestamp(row.created_at)
   }));
+  // M165 — projection pédagogique recalculée à chaque lecture, exclusivement à partir des
+  // tentatives vérifiées (attempts joined to operations), des versions immuables (quiz_versions)
+  // et des récompenses calculées par le serveur (reward_events). Aucune valeur client n'intervient.
+  const starsByAttempt = new Map(rewardEvents.map(event => [event.attemptId, event.stars]));
+  const progression = buildProgressionProjection({
+    attempts: attemptRows.map(row => ({
+      attemptId: row.attempt_id,
+      quizId: row.quiz_id,
+      quizType: typeof row.quiz_type === 'string' ? row.quiz_type : 'photo',
+      lessonId: typeof row.lesson_id === 'string' ? row.lesson_id : null,
+      subjectId: typeof row.subject === 'string' ? row.subject : '',
+      chapterId: typeof row.chapter_id === 'string' ? row.chapter_id : '',
+      createdAt: isoTimestamp(row.created_at),
+      outcome: {
+        earnedPoints: Number(row.outcome.earnedPoints),
+        maxScore: Number(row.outcome.maxScore)
+      },
+      stars: starsByAttempt.get(row.attempt_id) ?? 0,
+      newRecord: row.outcome.newRecord === true
+    })),
+    lessonCatalogue: LESSON_CATALOGUE
+  });
   return {
     revision: revisionFromDatabase(aggregateRows[0].revision),
     projection: aggregateRows[0].projection,
+    progression,
     history,
     rewardEvents,
     conflicts

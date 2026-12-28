@@ -2534,6 +2534,9 @@ function play(quiz,reprise){
   })();
   async function end(){
     if(fini)return;fini=true;sessionCurrentSignal=null;sessionPost('end',{outcome:'finished'});playSound('win');if(elMains){elMains.remove();elMains=null}
+    // M165 — les quiz d'entraînement portent l'identifiant stable de leur leçon (catalogue TH()),
+    // indépendant des questions générées ; jamais deviné par le serveur à partir du titre.
+    if(quiz.train&&!quiz.lessonId){const entry=TH().find(t=>t[2]===quiz.title);if(entry){quiz.lessonId=makeLessonId(currentLevel(),entry[0],entry[1],entry[2]);quiz.subject=entry[0];quiz.chapitre=entry[1]}}
     let completion=null,completionError=null,won=0;
     try{
       if(!window.claude||typeof window.claude.completeQuiz!=='function')throw new Error('Service de fin de quiz indisponible');
@@ -2963,6 +2966,15 @@ window.addEventListener('pagehide',()=>{preserveLocalOperations()});
 // M164 — protocole de session de quiz avec le conteneur parent (version 1, same-origin).
 // L'iframe n'accepte que les messages de son parent, de sa propre origine et pour SON profil.
 // Une session "finished"/"abandoned"/"cleared" n'est jamais relancée comme active.
+// M165 — miroir de runtime/src/lesson-id.js : identifiants stables de leçons (test L1 de non-dérive).
+function slugifyLessonPart(value){
+  const slug=String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+  return slug||"sans-nom";
+}
+function makeLessonId(level,subjectId,chapterId,title){
+  const identifier=[level,subjectId,chapterId,title].map(slugifyLessonPart).join(".");
+  return identifier.slice(0,128).replace(/[.-]+$/,"");
+}
 var sessionCurrentSignal=null;
 var sessionResumeEnCours=false;
 const SESSION_V=1;

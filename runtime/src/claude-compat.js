@@ -135,7 +135,9 @@ export function createClaudeCompatibility({
       chapterId,
       title: typeof quiz.title === "string" ? quiz.title : quizId,
       subject: typeof quiz.subject === "string" ? quiz.subject : typeof quiz.matiere === "string" ? quiz.matiere : "Autres",
-      level: typeof quiz.level === "string" ? quiz.level : null
+      level: typeof quiz.level === "string" ? quiz.level : null,
+      // M165 — identifiant stable de leçon pour les quiz d'entraînement (null sinon).
+      lessonId: typeof quiz.lessonId === "string" && quiz.lessonId ? quiz.lessonId : null
     };
     const response = typeof quiz.quizId === "string" && typeof quiz.quizVersion === "string"
       ? await runtime.updateQuizMetadata(profileId, quiz.quizId, { ...metadata, quizVersion: quiz.quizVersion })

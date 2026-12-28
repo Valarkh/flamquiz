@@ -12,6 +12,10 @@ function normalizeQuiz(principal, body) {
   const subjects = new Set(['Maths', 'Français', 'Histoire', 'Géographie', 'Sciences', 'Anglais', 'Autres']);
   const subject = subjects.has(body.subject) ? body.subject : 'Autres';
   const level = typeof body.level === 'string' && body.level.trim() ? body.level.trim().slice(0, 40) : null;
+  // M165 — identifiant stable de leçon (optionnel) : métadonnée pédagogique de la version immuable.
+  // Jamais déduit du titre côté serveur ; les tentative sans lessonId connu du catalogue sont
+  // exclues de la progression des leçons par le moteur.
+  const lessonId = body.lessonId === undefined || body.lessonId === null ? null : identifier(body.lessonId, 'lessonId');
   const requestedQuizType = ['photo', 'training', 'revision', 'bonus'].includes(body.quizType) ? body.quizType : 'photo';
   const quizType = body.bonus === true && requestedQuizType === 'photo' ? 'bonus' : requestedQuizType;
   assert(Array.isArray(body.questions) && body.questions.length > 0 && body.questions.length <= 100, 400, 'INVALID_QUIZ', 'quiz must contain between 1 and 100 questions');
@@ -29,9 +33,9 @@ function normalizeQuiz(principal, body) {
   });
   assert(new Set(questions.map(question => question.id)).size === questions.length, 400, 'INVALID_QUIZ', 'question ids must be unique');
   const reward = { bonus: body.bonus === true || quizType === 'bonus' || quizType === 'training', thresholds: [] };
-  const versionPayload = { title, subject, level, quizType, chapterId, questions, reward };
+  const versionPayload = { title, subject, level, quizType, chapterId, lessonId, questions, reward };
   const quizVersion = 'v-' + createHash('sha256').update(canonicalize(versionPayload), 'utf8').digest('hex');
-  const quiz = { id: quizId, version: quizVersion, familyId: principal.familyId, profileId: principal.profileId, title, subject, level, quizType, chapterId, questions, reward };
+  const quiz = { id: quizId, version: quizVersion, familyId: principal.familyId, profileId: principal.profileId, title, subject, level, quizType, chapterId, lessonId, questions, reward };
   computeQuizOutcome(quiz, {
     familyId: principal.familyId,
     profileId: principal.profileId,
@@ -52,7 +56,7 @@ export async function publishQuizVersion(sql, principal, body) {
       for update
     `;
     const existing = await tx`
-      select title, subject, level, quiz_type, chapter_id, questions, reward
+      select title, subject, level, quiz_type, chapter_id, lesson_id, questions, reward
       from flamquiz.quiz_versions
       where family_id = ${principal.familyId}
         and profile_id = ${principal.profileId}
@@ -67,6 +71,7 @@ export async function publishQuizVersion(sql, principal, body) {
           level: existing[0].level,
           quizType: existing[0].quiz_type,
           chapterId: existing[0].chapter_id,
+          lessonId: existing[0].lesson_id ?? null,
           questions: existing[0].questions,
           reward: existing[0].reward
         }) === canonicalize(versionPayload),
@@ -77,11 +82,11 @@ export async function publishQuizVersion(sql, principal, body) {
     await tx`
       insert into flamquiz.quiz_versions(
         family_id, profile_id, quiz_id, quiz_version, title, subject, level, quiz_type,
-        chapter_id, questions, reward
+        chapter_id, lesson_id, questions, reward
       ) values (
         ${principal.familyId}, ${principal.profileId}, ${quiz.id}, ${quiz.version},
         ${quiz.title}, ${quiz.subject}, ${quiz.level}, ${quiz.quizType},
-        ${quiz.chapterId}, ${tx.json(quiz.questions)}::jsonb, ${tx.json(quiz.reward)}::jsonb
+        ${quiz.chapterId}, ${quiz.lessonId}, ${tx.json(quiz.questions)}::jsonb, ${tx.json(quiz.reward)}::jsonb
       )
     `;
     return { quizId: quiz.id, quizVersion: quiz.version, chapterId: quiz.chapterId, questionCount: quiz.questions.length, duplicate: false };
@@ -93,7 +98,7 @@ export async function updateQuizMetadata(sql, principal, quizIdValue, body) {
   const quizId = identifier(quizIdValue, 'quizId');
   const sourceVersion = identifier(body.quizVersion, 'quizVersion');
   const sourceRows = await sql`
-    select title, subject, level, quiz_type, chapter_id, questions, reward
+    select title, subject, level, quiz_type, chapter_id, lesson_id, questions, reward
     from flamquiz.quiz_versions
     where family_id = ${principal.familyId}
       and profile_id = ${principal.profileId}
@@ -108,6 +113,7 @@ export async function updateQuizMetadata(sql, principal, quizIdValue, body) {
     title: body.title ?? source.title ?? quizId,
     subject: body.subject ?? source.subject ?? 'Autres',
     level: body.level ?? source.level ?? null,
+    lessonId: body.lessonId ?? source.lesson_id ?? null,
     quizType: source.quiz_type,
     bonus: source.reward?.bonus === true,
     questions: source.questions

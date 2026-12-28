@@ -226,7 +226,10 @@ export async function createSnapshot(hashPort, state, scope) {
     history: clone(state.history),
     rewardEvents: clone(state.rewardEvents),
     projection: clone(state.projection),
-    conflicts: clone(state.conflicts)
+    conflicts: clone(state.conflicts),
+    // M165 — projection pédagogique certifiée serveur (badges, leçons, flamme).
+    // Additive : absente des snapshots produits sans elle, les 4 champs historiques sont inchangés.
+    ...(state.progression !== undefined ? { progression: clone(state.progression) } : {})
   };
   const payloadHash = await hashCanonical(hashPort, {
     familyId: scope.familyId,
