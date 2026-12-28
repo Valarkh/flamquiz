@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { chromium } from "playwright";
 
 const ORIGIN = "http://127.0.0.1:4173";
@@ -64,16 +65,26 @@ async function openApp(t, world) {
   await page.route("**/devices/enroll", route => route.fulfill({
     status: 201, contentType: "application/json", body: JSON.stringify({ ok: true, deviceId: "dev-1", duplicate: false })
   }));
-  await page.route("**/family/snapshot", route => route.fulfill({
-    status: 200, contentType: "application/json",
-    body: JSON.stringify({
-      ok: true,
-      snapshot: {
-        source: "server", scope: { type: "family", familyId: FAMILY_ID }, revision: 1, payloadHash: "00",
-        data: { familyId: FAMILY_ID, name: "Famille Test", profiles: Object.values(world.profiles) }
-      }
-    })
-  }));
+  // M165.1.1 — mock fidèle à DEC-035 : payloadHash calculé sur le contenu et révision
+  // monotone à chaque changement (un hash constant avec contenu changeant est invalide).
+  let familyRevision = 1;
+  let lastFamilyHash = "";
+  await page.route("**/family/snapshot", route => {
+    const data = { familyId: FAMILY_ID, name: "Famille Test", profiles: Object.values(world.profiles) };
+    const payloadHash = createHash("sha256").update(JSON.stringify(data)).digest("hex");
+    if (lastFamilyHash && payloadHash !== lastFamilyHash) familyRevision += 1;
+    lastFamilyHash = payloadHash;
+    return route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        snapshot: {
+          source: "server", scope: { type: "family", familyId: FAMILY_ID }, revision: familyRevision, payloadHash,
+          data
+        }
+      })
+    });
+  });
   await page.route("**/profiles/*/snapshot**", route => route.fulfill({
     status: 200, contentType: "application/json",
     body: JSON.stringify({ ok: true, snapshot: { source: "server", scope: { type: "profile" }, revision: 5, data: {}, payloadHash: "00" } })

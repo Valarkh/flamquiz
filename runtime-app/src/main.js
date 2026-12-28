@@ -3,6 +3,7 @@ import { scrypt } from "@noble/hashes/scrypt";
 import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig, createPinClient, createBrowserPinStorage } from "../../runtime/src/index.js";
 import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
 import { createSessionMessage, acceptParentSessionMessage, SESSION_MESSAGE_TYPES } from "../../runtime/src/session-protocol.js";
+import { resolveSnapshotApplication, snapshotGuardError } from "../../runtime/src/snapshot-guard.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -92,7 +93,11 @@ async function profileBaseRevision(profileId) {
 
 async function refreshFamily() {
   const response = await state.runtime.getFamilySnapshot();
-  state.familySnapshot = response.snapshot;
+  // M165.1.1 — un snapshot de famille plus ancien ne remplace jamais un plus récent ;
+  // à révision identique, seul un contenu identique est acceptable (DEC-035).
+  const decision = resolveSnapshotApplication(state.familySnapshot, response.snapshot);
+  if (decision.reason === "conflict") throw snapshotGuardError(decision);
+  if (decision.apply) state.familySnapshot = response.snapshot;
   return state.familySnapshot;
 }
 

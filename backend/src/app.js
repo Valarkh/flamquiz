@@ -172,8 +172,29 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
           assert(baseRevision === currentRevision, 409, 'PROFILE_REVISION_CONFLICT', 'profile snapshot is stale', {
             details: { baseRevision, currentRevision }
           });
+          // M165.1.1 — profiles.level appartient aux données canoniques du snapshot de famille :
+          // la révision de famille est verrouillée puis incrémentée dans la MÊME transaction.
+          const familyRows = await tx`
+            select revision from flamquiz.family_aggregates
+            where family_id = ${principal.familyId}
+            for update
+          `;
+          assert(familyRows[0], 404, 'FAMILY_NOT_FOUND', 'family aggregate not found');
+          const familyRevision = revisionFromDatabase(familyRows[0].revision);
+          const currentRows = await tx`
+            select level from flamquiz.profiles
+            where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+            for update
+          `;
+          assert(currentRows[0], 404, 'PROFILE_NOT_FOUND', 'profile not found');
+          // Même niveau demandé : aucune mutation, aucune incrémentation (comportement défini,
+          // cohérent DEC-035) ; le CAS profil ci-dessus reste obligatoire dans tous les cas.
+          if (currentRows[0].level === body.level) {
+            return { level: currentRows[0].level, revision: currentRevision, familyRevision, unchanged: true };
+          }
           const nextRevision = currentRevision + 1;
-          assert(Number.isSafeInteger(nextRevision), 507, 'REVISION_EXHAUSTED', 'profile revision limit reached');
+          const nextFamilyRevision = familyRevision + 1;
+          assert(Number.isSafeInteger(nextRevision) && Number.isSafeInteger(nextFamilyRevision), 507, 'REVISION_EXHAUSTED', 'revision limit reached');
           const updated = await tx`
             update flamquiz.profiles set level = ${body.level}
             where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
@@ -186,7 +207,13 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
             returning revision
           `;
           assert(cas.length === 1, 409, 'REVISION_CAS_FAILED', 'profile revision changed during level change');
-          return { level: updated[0].level, revision: nextRevision };
+          const familyCas = await tx`
+            update flamquiz.family_aggregates set revision = ${nextFamilyRevision}
+            where family_id = ${principal.familyId} and revision = ${familyRevision}
+            returning revision
+          `;
+          assert(familyCas.length === 1, 409, 'REVISION_CAS_FAILED', 'family revision changed during level change');
+          return { level: updated[0].level, revision: nextRevision, familyRevision: nextFamilyRevision, unchanged: false };
         });
         return sendJson(res, 200, { ok: true, ...result, familySnapshot: await buildFamilySnapshot(sql, principal.familyId) });
       }

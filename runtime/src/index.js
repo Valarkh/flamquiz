@@ -11,3 +11,4 @@ export {
   isValidSessionState, parseSessionMessage, acceptParentSessionMessage, acceptGameSessionMessage,
   sessionStamp, isClearedSession
 } from "./session-protocol.js";
+export { resolveSnapshotApplication, snapshotGuardError } from "./snapshot-guard.js";

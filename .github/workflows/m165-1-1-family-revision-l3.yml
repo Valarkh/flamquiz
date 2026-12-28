@@ -1,0 +1,31 @@
+name: M165.1.1 révisions famille — L3 réel (Auth + PostgreSQL)
+
+on:
+  push:
+    branches: [fix/m165-1-1-family-revision-20261228]
+  workflow_dispatch:
+
+jobs:
+  l3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installation backend épinglée
+        working-directory: backend
+        run: npm ci
+      - name: Stack Supabase locale (Docker du runner CI)
+        working-directory: backend
+        run: npx supabase start
+      - name: Migrations dont M165.1 niveau profil et badges acquis
+        working-directory: backend
+        run: npx supabase db reset --local --yes
+      - name: Variables locales loopback (jamais affichées)
+        working-directory: backend
+        run: npx supabase status -o env >> "$GITHUB_ENV"
+      - name: Tests L3 non-régression M160/M163/M164/M165/M165.1 et correctif M165.1.1
+        run: node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js
+        env:
+          PIN_PEPPER: m160-ci-test-pepper-0123456789
