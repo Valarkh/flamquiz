@@ -151,13 +151,14 @@ test('L3 progression certifiée : lessonId immuable, moteur alimenté serveur, p
     quizType: 'training',
     questions: trainingQuestions(8)
   });
-  assert.ok(published.quizVersion, 'version immuable publiée');
+  const publishedVersion = published.quiz?.quizVersion;
+  assert.ok(publishedVersion, 'version immuable publiée');
   const stored = await sql`select lesson_id, quiz_type from flamquiz.quiz_versions where family_id = ${familyId} and profile_id = ${profileId} and quiz_id = 'training-calcul'`;
   assert.equal(stored[0].lesson_id, LESSON_ID, 'lesson_id persisté dans la version immuable');
   assert.equal(stored[0].quiz_type, 'training');
 
   // 2. Complétion réelle via le pont : 8/8 à l'entraînement.
-  const result = await compat.completeQuiz(clientQuiz('training-calcul', published.quizVersion, LESSON_ID, 8), [0, 0, 0, 0, 0, 0, 0, 0]);
+  const result = await compat.completeQuiz(clientQuiz('training-calcul', publishedVersion, LESSON_ID, 8), [0, 0, 0, 0, 0, 0, 0, 0]);
   assert.equal(result.remoteStatus, 'confirmed', JSON.stringify(result.sync ?? result.syncError));
 
   // 3. Projection certifiée : leçon comptée, projection historique intacte.
@@ -191,7 +192,7 @@ test('L3 progression certifiée : lessonId immuable, moteur alimenté serveur, p
     quizType: 'training',
     questions: trainingQuestions(8)
   });
-  await compat.completeQuiz(clientQuiz('training-forge', forged.quizVersion, '6e.maths.nombres-et-calculs.inconnu', 8), [0, 0, 0, 0, 0, 0, 0, 0]);
+  await compat.completeQuiz(clientQuiz('training-forge', forged.quiz?.quizVersion, '6e.maths.nombres-et-calculs.inconnu', 8), [0, 0, 0, 0, 0, 0, 0, 0]);
   const snapshot2 = await runtime1.getProfileSnapshot(profileId, 'm153');
   const progression2 = snapshot2.snapshot.data.progression;
   assert.equal(progression2.lessons.some(item => item.lessonId === '6e.maths.nombres-et-calculs.inconnu'), false,
