@@ -38,7 +38,7 @@ jobs:
 
       - name: Verify committed reconstruction lockfile
         working-directory: backend
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Validate Supabase local config
         working-directory: backend
