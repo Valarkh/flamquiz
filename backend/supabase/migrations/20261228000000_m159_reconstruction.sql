@@ -163,12 +163,15 @@ create table if not exists flamquiz.conflicts (
   base_revision bigint not null check (base_revision between 0 and 9007199254740991),
   server_revision bigint not null check (server_revision between 0 and 9007199254740991),
   revision bigint not null check (revision between 1 and 9007199254740991),
-  payload_hash text not null check (payload_hash ~ '^[a-f0-9]{64}
+  payload_hash text not null check (payload_hash ~ '^[a-f0-9]{64}$'),
+  operation_fingerprint text not null check (operation_fingerprint ~ '^[a-f0-9]{64}$'),
+  created_at timestamptz not null default now(),
   foreign key (family_id, profile_id, operation_id)
     references flamquiz.operations(family_id, profile_id, operation_id)
 );
 
-create or replace function flamquiz.reject_immutable_mutation()
+create index if not exists conflicts_scope_revision_idx
+  on flamquiz.conflicts(family_id, profile_id, revision desc);n()
 returns trigger
 language plpgsql
 as $$
