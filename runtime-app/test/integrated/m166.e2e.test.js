@@ -593,14 +593,39 @@ test('M166 E2E-3 : second appareil (second contexte Chromium réel) synchronisé
   await openChildSpace(page, state.aliceId);
   assert.equal(await page.locator('[data-paused-quiz]').count(), 0,
     'une session terminée ne ressuscite pas comme active sur un autre appareil');
+  // M165.1 — la projection certifiée ne porte QUE sur le niveau COURANT : après le passage en
+  // Seconde, aucun quiz n'a été joué à ce niveau, donc 0 étoile courante ; les badges acquis
+  // restent permanents et l'historique 6e est conservé (vérifié en SQL ci-dessous).
   const panel = page.locator('[data-progression-certified]');
   await panel.waitFor({ state: 'visible', timeout: 40000 });
-  assert.match(await panel.locator('[data-progression-stars]').textContent(), /2 étoiles/,
-    'projection certifiée identique sur le second appareil');
+  assert.match(await panel.locator('[data-progression-stars]').textContent(), /0 étoiles/,
+    'compteurs du niveau courant (Seconde) isolés de ceux de 6e');
+  assert.match(await panel.locator('[data-progression-badges]').textContent(), /[1-9]\d* \/ 19 badges/,
+    'badges acquis conservés définitivement après changement de niveau');
   const frame = await gameFrame(page, app2);
   await frame.getByText('Mes derniers quiz').waitFor({ timeout: 30000 });
   assert.ok(await frame.locator('button', { hasText: QUIZ_ALICE.document.title }).count() >= 1,
     'le quiz synchronisé est visible sur le second appareil');
+
+  // Preuve API réelle : le snapshot du second appareil porte la projection du niveau courant.
+  const snapshotDevice2 = await state.nodeA.getProfileSnapshot(state.aliceId, 'm153');
+  const dataDevice2 = snapshotDevice2.snapshot.data || {};
+  assert.equal(Number(dataDevice2.progression?.metrics?.stars), 0,
+    'projection serveur limitée au niveau courant');
+  assert.ok((dataDevice2.progression?.badges || []).includes('q1'),
+    'badge q1 acquis conservé dans la projection');
+  const familyDevice2 = await state.nodeA.getFamilySnapshot();
+  assert.equal(familyDevice2.snapshot.data.profiles.find(p => p.profileId === state.aliceId).level, 'Seconde',
+    'niveau courant récupéré par le second appareil');
+
+  // Preuve SQL : l'historique de l'ancien niveau est conservé (étoiles globales, tentatives).
+  const history = await state.sql`
+    select (select projection->>'starsTotal' from flamquiz.profile_aggregates where profile_id = ${state.aliceId}) as stars_total,
+           (select count(*) from flamquiz.attempts where profile_id = ${state.aliceId}) as attempts,
+           (select count(*) from flamquiz.profile_badges where profile_id = ${state.aliceId} and badge_id = 'q1') as badge_q1`;
+  assert.equal(Number(history[0].stars_total), 2, 'starsTotal global (tous niveaux) conservé');
+  assert.ok(Number(history[0].attempts) >= 1, 'tentatives de l ancien niveau conservées');
+  assert.equal(Number(history[0].badge_q1), 1, 'badge acquis persisté en base');
 
   const familyRevisionAfter = await state.sql`
     select revision from flamquiz.family_aggregates where family_id = ${state.familyA}`;
