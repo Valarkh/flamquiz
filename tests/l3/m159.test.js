@@ -211,6 +211,20 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
       type: 'profile', familyId: familyA, profileId: profileA
     });
 
+    const forgedReward = await api(
+      base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST',
+      { ...completion('op-forged-reward', 'attempt-forged-reward', 'quiz-a', 0), percent: 100, stars: 100 }
+    );
+    assert.equal(forgedReward.status, 400);
+    assert.equal(forgedReward.json.code, 'CLIENT_REWARD_FORBIDDEN');
+
+    const forgedScope = await api(
+      base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST',
+      { ...completion('op-forged-scope', 'attempt-forged-scope', 'quiz-a', 0), familyId: familyB }
+    );
+    assert.equal(forgedScope.status, 403);
+    assert.equal(forgedScope.json.code, 'FORBIDDEN');
+
     const firstBody = completion('op-1', 'attempt-1', 'quiz-a', 0);
     const first = await api(base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', firstBody);
     assert.equal(first.status, 200, JSON.stringify(first.json));
