@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: acceptation serveur calcule résultat, étoiles, progression, révision et reçu ensemble
+ok 1 - acceptation serveur calcule résultat, étoiles, progression, révision et reçu ensemble
+  ---
+  duration_ms: 16.825525
+  type: 'test'
+  ...
+# Subtest: rejeu strictement identique retourne le même reçu sans double écriture
+ok 2 - rejeu strictement identique retourne le même reçu sans double écriture
+  ---
+  duration_ms: 0.754564
+  type: 'test'
+  ...
+# Subtest: même attemptId et contenu avec autre operationId dédoublonne par identité métier
+ok 3 - même attemptId et contenu avec autre operationId dédoublonne par identité métier
+  ---
+  duration_ms: 0.638593
+  type: 'test'
+  ...
+# Subtest: même attemptId avec contenu différent produit un conflit persistant sans double résultat
+ok 4 - même attemptId avec contenu différent produit un conflit persistant sans double résultat
+  ---
+  duration_ms: 2.239851
+  type: 'test'
+  ...
+# Subtest: collision operationId est typée et ne crée ni trou de révision ni erreur brute
+ok 5 - collision operationId est typée et ne crée ni trou de révision ni erreur brute
+  ---
+  duration_ms: 0.713794
+  type: 'test'
+  ...
+# Subtest: score 999 et récompenses déclarées par le client sont refusés sans écriture
+ok 6 - score 999 et récompenses déclarées par le client sont refusés sans écriture
+  ---
+  duration_ms: 0.59025
+  type: 'test'
+  ...
+# Subtest: quiz inexistant est refusé sans révision ni résultat
+ok 7 - quiz inexistant est refusé sans révision ni résultat
+  ---
+  duration_ms: 0.341097
+  type: 'test'
+  ...
+# Subtest: réponses dupliquées, inconnues ou incomplètes sont refusées
+ok 8 - réponses dupliquées, inconnues ou incomplètes sont refusées
+  ---
+  duration_ms: 0.590709
+  type: 'test'
+  ...
+# Subtest: session étrangère et familyId falsifié sont refusés sans divulgation ni écriture
+ok 9 - session étrangère et familyId falsifié sont refusés sans divulgation ni écriture
+  ---
+  duration_ms: 0.561167
+  type: 'test'
+  ...
+# Subtest: mêmes identifiants de quiz et tentative dans deux profils restent isolés
+ok 10 - mêmes identifiants de quiz et tentative dans deux profils restent isolés
+  ---
+  duration_ms: 1.037692
+  type: 'test'
+  ...
+# Subtest: conflit de révision rejoué avec le même ID puis opération acceptée après rebase
+ok 11 - conflit de révision rejoué avec le même ID puis opération acceptée après rebase
+  ---
+  duration_ms: 1.087539
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection before-validation
+ok 12 - rollback complet après injection before-validation
+  ---
+  duration_ms: 0.371975
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-history
+ok 13 - rollback complet après injection after-history
+  ---
+  duration_ms: 0.366755
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-rewards
+ok 14 - rollback complet après injection after-rewards
+  ---
+  duration_ms: 0.425015
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-projection
+ok 15 - rollback complet après injection after-projection
+  ---
+  duration_ms: 0.544241
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-revision
+ok 16 - rollback complet après injection after-revision
+  ---
+  duration_ms: 0.311019
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-receipt
+ok 17 - rollback complet après injection after-receipt
+  ---
+  duration_ms: 0.748759
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-snapshot
+ok 18 - rollback complet après injection after-snapshot
+  ---
+  duration_ms: 0.267804
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection before-commit
+ok 19 - rollback complet après injection before-commit
+  ---
+  duration_ms: 0.20495
+  type: 'test'
+  ...
+# Subtest: projection respecte meilleur quiz, poids égal, historique et exclusion des incomplètes
+ok 20 - projection respecte meilleur quiz, poids égal, historique et exclusion des incomplètes
+  ---
+  duration_ms: 1.075052
+  type: 'test'
+  ...
+# Subtest: restauration est read-only, valide et ne divulgue pas les réponses correctes
+ok 21 - restauration est read-only, valide et ne divulgue pas les réponses correctes
+  ---
+  duration_ms: 0.896254
+  type: 'test'
+  ...
+# Subtest: session révoquée est refusée pour restauration et opération
+ok 22 - session révoquée est refusée pour restauration et opération
+  ---
+  duration_ms: 0.260181
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 185.215564

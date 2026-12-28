@@ -1,0 +1,14 @@
+{
+  "name": "flamquiz-m153-quiz-completion",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototype isolé L0/L1 de fin de quiz hors ligne idempotent",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "check": "node --check src/errors.js && node --check src/canonical.js && node --check src/model.js && node --check src/simulated-adapters.js && node --check src/server-service.js && node --check src/offline-core.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

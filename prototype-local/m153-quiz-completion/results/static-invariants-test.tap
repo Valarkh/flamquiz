@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: HTML actif reste identique à la référence validée par le propriétaire
+ok 1 - HTML actif reste identique à la référence validée par le propriétaire
+  ---
+  duration_ms: 2.002715
+  type: 'test'
+  ...
+# Subtest: noyau sans appel réseau ni API de stockage navigateur
+ok 2 - noyau sans appel réseau ni API de stockage navigateur
+  ---
+  duration_ms: 0.616949
+  type: 'test'
+  ...
+# Subtest: aucune dépendance externe et aucune clé de réponse dans le noyau local
+ok 3 - aucune dépendance externe et aucune clé de réponse dans le noyau local
+  ---
+  duration_ms: 0.373289
+  type: 'test'
+  ...
+# Subtest: aucun format de secret réel dans les sources et fixtures
+ok 4 - aucun format de secret réel dans les sources et fixtures
+  ---
+  duration_ms: 1.76188
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131.631549

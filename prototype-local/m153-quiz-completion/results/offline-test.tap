@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: fin hors ligne est durable et explicitement en attente, sans effet serveur
+ok 1 - fin hors ligne est durable et explicitement en attente, sans effet serveur
+  ---
+  duration_ms: 12.732779
+  type: 'test'
+  ...
+# Subtest: échec local after-enqueue ne retourne aucun succès et ne laisse aucun état partiel
+ok 2 - échec local after-enqueue ne retourne aucun succès et ne laisse aucun état partiel
+  ---
+  duration_ms: 0.634623
+  type: 'test'
+  ...
+# Subtest: échec local before-commit ne retourne aucun succès et ne laisse aucun état partiel
+ok 3 - échec local before-commit ne retourne aucun succès et ne laisse aucun état partiel
+  ---
+  duration_ms: 0.361194
+  type: 'test'
+  ...
+# Subtest: doublons locaux par opération et tentative sont dédupliqués sans écrasement
+ok 4 - doublons locaux par opération et tentative sont dédupliqués sans écrasement
+  ---
+  duration_ms: 1.699698
+  type: 'test'
+  ...
+# Subtest: redémarrage avant synchronisation conserve outbox et restaure avant envoi
+ok 5 - redémarrage avant synchronisation conserve outbox et restaure avant envoi
+  ---
+  duration_ms: 4.750209
+  type: 'test'
+  ...
+# Subtest: perte de réponse après commit puis rejeu ne crée aucun double effet
+ok 6 - perte de réponse après commit puis rejeu ne crée aucun double effet
+  ---
+  duration_ms: 1.565418
+  type: 'test'
+  ...
+# Subtest: snapshots 12 puis 10 ne font jamais régresser la projection locale
+ok 7 - snapshots 12 puis 10 ne font jamais régresser la projection locale
+  ---
+  duration_ms: 0.346113
+  type: 'test'
+  ...
+# Subtest: ancienne outbox est rebasée après restauration et ne remplace pas le serveur
+ok 8 - ancienne outbox est rebasée après restauration et ne remplace pas le serveur
+  ---
+  duration_ms: 1.517144
+  type: 'test'
+  ...
+# Subtest: nouvel appareil au cache vide restauré serveur sans aucun envoi
+ok 9 - nouvel appareil au cache vide restauré serveur sans aucun envoi
+  ---
+  duration_ms: 1.292805
+  type: 'test'
+  ...
+# Subtest: conflit attemptId conserve la copie locale et ne retente pas automatiquement
+ok 10 - conflit attemptId conserve la copie locale et ne retente pas automatiquement
+  ---
+  duration_ms: 2.736193
+  type: 'test'
+  ...
+# Subtest: conflit de révision conserve la copie puis rebase et rejoue avec succès
+ok 11 - conflit de révision conserve la copie puis rebase et rejoue avec succès
+  ---
+  duration_ms: 2.197613
+  type: 'test'
+  ...
+# Subtest: ACK ciblé ne supprime ni opération plus récente ni conflit existant
+ok 12 - ACK ciblé ne supprime ni opération plus récente ni conflit existant
+  ---
+  duration_ms: 1.076385
+  type: 'test'
+  ...
+# Subtest: snapshot serveur incohérent ne produit aucun ACK et conserve pending
+ok 13 - snapshot serveur incohérent ne produit aucun ACK et conserve pending
+  ---
+  duration_ms: 1.144518
+  type: 'test'
+  ...
+# Subtest: reçu incohérent est refusé et rollback aussi le snapshot associé
+ok 14 - reçu incohérent est refusé et rollback aussi le snapshot associé
+  ---
+  duration_ms: 1.579652
+  type: 'test'
+  ...
+# Subtest: cache local plus récent que le serveur bloque tout envoi sans écrasement
+ok 15 - cache local plus récent que le serveur bloque tout envoi sans écrasement
+  ---
+  duration_ms: 0.357495
+  type: 'test'
+  ...
+# Subtest: rejet métier conserve la copie locale avec son statut
+ok 16 - rejet métier conserve la copie locale avec son statut
+  ---
+  duration_ms: 0.557161
+  type: 'test'
+  ...
+# Subtest: stockage local non atomique est refusé par le contrat
+ok 17 - stockage local non atomique est refusé par le contrat
+  ---
+  duration_ms: 0.257353
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.71327

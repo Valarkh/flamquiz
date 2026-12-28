@@ -1,0 +1,177 @@
+{
+  "prototype": "m153-quiz-completion",
+  "generated_at": "2026-12-27T22:08:13.852Z",
+  "delivery_branch": "vibe/m153-quiz-completion-7eb751",
+  "expected_parent": "7c66278daa1d6be77b0b0ef79eaebc4660657147",
+  "base_tree": "c1db575f313ead0a1a98604ce6a60ca58fc49135",
+  "documentation_ref": "b71f4569616c39bb9d32efe10b1ebc5defcc5fb8",
+  "proof_level": "L0/L1",
+  "tests": {
+    "total": 53,
+    "passed": 53,
+    "failed": 0,
+    "behavioral_L1": 49,
+    "static_L0": 4,
+    "syntax_L0": "6/6"
+  },
+  "active_html": {
+    "path": "FlamQuiz-vivante.html",
+    "size": 227924,
+    "sha256": "1d307b26198b4d37a051655310cdbf035adbbe7ea12c4e475f493759f0b01da2"
+  },
+  "hash_algorithm": "SHA-256",
+  "self_exclusion": "MANIFEST.json is excluded from files to avoid recursive hashing; its hash is reported separately.",
+  "file_count": 25,
+  "files": [
+    {
+      "path": "CONTRACT.md",
+      "size": 13324,
+      "sha256": "020f844937edd96ccdcb07ee0ae3d77c0207a5e991916803f124ab517a29c060",
+      "gitBlobSha": "1c4b7c486a9a69a0f3b94278d451d6a934983bcf"
+    },
+    {
+      "path": "README.md",
+      "size": 3150,
+      "sha256": "44c963bbb9fe744e798fde4f0637816ade4076ff3f1689bd1d39c20e8601519c",
+      "gitBlobSha": "b4544012ed864d0f82d5e8bc05db954c694d2d8e"
+    },
+    {
+      "path": "REPORT.md",
+      "size": 5708,
+      "sha256": "78682a5f8673057e361d9c8544a8168ac15590d599032d1abb3bb9df73df1c49",
+      "gitBlobSha": "da135bf25ed80cf49a9963fae9d4a01178adc426"
+    },
+    {
+      "path": "TEST-REPORT.md",
+      "size": 4517,
+      "sha256": "639d56e747f1f700b77e47912bc9b852141923fbd08dfa3cfd60eb15662130b5",
+      "gitBlobSha": "ff1ac19bc5faa6b8460feb55694213f5426c6d66"
+    },
+    {
+      "path": "package.json",
+      "size": 529,
+      "sha256": "77436dfbd6a544b106afddcdcb956824e2c05f9e3483256a00a1feba68e5fc30",
+      "gitBlobSha": "d9a53cdc832934409d935c0be16f89476f807d73"
+    },
+    {
+      "path": "results/additional-test.tap",
+      "size": 1100,
+      "sha256": "5bff6fa4cf817d1968eacfc32766c7be3bdabd64e3f17424769947dfb18fa079",
+      "gitBlobSha": "286847e1ae8e74347f744642a052630fe894710d"
+    },
+    {
+      "path": "results/concurrency-test.tap",
+      "size": 1524,
+      "sha256": "a6f36b4c76744006166c6491ad80028b68c7e66de1efdb77e7555426888ffb31",
+      "gitBlobSha": "fab32f9021f61ba9695685a4413d7ccf1fc12feb"
+    },
+    {
+      "path": "results/full-test.tap",
+      "size": 11836,
+      "sha256": "26f734c240cc8de1ca01e7d814a0144f77b9b1f717d82212516c62153532a54b",
+      "gitBlobSha": "2315294812bdd6c50b0990e1a0535b59287fe835"
+    },
+    {
+      "path": "results/offline-test.tap",
+      "size": 3765,
+      "sha256": "3b1e07903fe79bad956d8682fa08a6d8cb3ad1b3ed7ad35054ea01dffe49b6a0",
+      "gitBlobSha": "59c9e965fef30fd1397f0b3efb58dfacd0823739"
+    },
+    {
+      "path": "results/server-test.tap",
+      "size": 4642,
+      "sha256": "904de08bc7f8700124b9a66f93c0cad90ed91501a8302600933e8075dfb0c534",
+      "gitBlobSha": "e41627a676c64413ac0f29af64b33b2f86a8d17e"
+    },
+    {
+      "path": "results/static-invariants-test.tap",
+      "size": 918,
+      "sha256": "4a666ac26223ffb939190fec03ab20506a2af9128468a1d187131e0ed9553b1f",
+      "gitBlobSha": "467021385b0c1930abeed6d922db75b6a82075d4"
+    },
+    {
+      "path": "results/syntax-check.tap",
+      "size": 253,
+      "sha256": "c8aad9fb6990ab2d165c5297037346c8d3924ac87f298f1f9bc3ccdacac39531",
+      "gitBlobSha": "5bd838dd17b664f6c0412bd2ef75c7a4e3f1f9dd"
+    },
+    {
+      "path": "src/canonical.js",
+      "size": 1735,
+      "sha256": "8faaa660e802fc17a3897eb66748ce303c900bbe55506c97ffde848e138aefdb",
+      "gitBlobSha": "046530852798f246673407fa7f5205211c2204fd"
+    },
+    {
+      "path": "src/contracts.d.ts",
+      "size": 4211,
+      "sha256": "8f488f95009fb3caf3669c5a2017ad8f0b04b441269df5bfad59d64e61348bcb",
+      "gitBlobSha": "9ffb0414f96db2603f67044176aff583c35c080a"
+    },
+    {
+      "path": "src/errors.js",
+      "size": 701,
+      "sha256": "4974a6cd2070ba41ecaed68da091c84ab5d5842940bcf9a259654076bdfce0d8",
+      "gitBlobSha": "ec0f0697bc58db4be3f762b6ebac0a862972429f"
+    },
+    {
+      "path": "src/model.js",
+      "size": 14535,
+      "sha256": "c83d61faeaa442b65be672844d60d8d126622f7a3b84af86e925fdd5b749c5a2",
+      "gitBlobSha": "4676a083eafaa8f2b801d6f974f42982e3c90938"
+    },
+    {
+      "path": "src/offline-core.js",
+      "size": 12046,
+      "sha256": "8966721621cdc9edc0e53339ae555b4b5a15ed136f6216b7f9ec1232f9adfa98",
+      "gitBlobSha": "0b357e6d0991c3d8c755c95512899f3a320b8adb"
+    },
+    {
+      "path": "src/server-service.js",
+      "size": 9091,
+      "sha256": "b99a2fe86261d5787db4e049fa7b4b1b1fcb0bf140e237136dde5bd6fe6607c8",
+      "gitBlobSha": "9f49ec74966ac65f2dbe60496b03aa43110c9d8d"
+    },
+    {
+      "path": "src/simulated-adapters.js",
+      "size": 5580,
+      "sha256": "bd8cb2502f79c0187e557f750a6e64b149e0cedc30eea152fa404e61b556ccff",
+      "gitBlobSha": "72d0547914f94e185e989b126642df10041c587d"
+    },
+    {
+      "path": "test/additional.test.js",
+      "size": 5921,
+      "sha256": "e88a9d8a72866da94d981637e0caf1f0b02ba0ceda4a35e4fe4b85aa35ef5a89",
+      "gitBlobSha": "10caa99433e61318e44e61e5b10361db26e24c81"
+    },
+    {
+      "path": "test/concurrency.test.js",
+      "size": 7418,
+      "sha256": "07b0af620a4b3db17b9334a49777c9f2680a216b5413063620afadabb5922bef",
+      "gitBlobSha": "21262ee9c98b7a0e8bcda832371aab59e3eb723f"
+    },
+    {
+      "path": "test/helpers.js",
+      "size": 4934,
+      "sha256": "c5523842edfec6961e01e91720afc60ae3864a98b2006fced8382b3f8fb4e0f1",
+      "gitBlobSha": "d0e3909e7c81ad824a47529ee624ebb37ff6abab"
+    },
+    {
+      "path": "test/offline.test.js",
+      "size": 14323,
+      "sha256": "361384ec394bfb6f42f8f50940fffbafebde55b97607dcd0bb7ce99f235d672e",
+      "gitBlobSha": "41e2d4022834986eb7e17a9ac386fbd4694af783"
+    },
+    {
+      "path": "test/server.test.js",
+      "size": 11988,
+      "sha256": "ec69ae6a5a60e2924147b60c1a0770be36cfa3bfca9f3f5ba79402bc2e7f6e59",
+      "gitBlobSha": "c35273028a9642b5848397f1f8b010857893df77"
+    },
+    {
+      "path": "test/static-invariants.test.js",
+      "size": 2185,
+      "sha256": "a034e98e5d3bbb47b6de77e58edd95a0eef2fb936fe3df5ce048fb432655fa7d",
+      "gitBlobSha": "38ed2e1ea5640c54239450d02e7d19ba91e086fc"
+    }
+  ]
+}

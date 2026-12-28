@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: deux onglets simulés partageant le stockage préservent leurs deux opérations
+ok 1 - deux onglets simulés partageant le stockage préservent leurs deux opérations
+  ---
+  duration_ms: 13.942885
+  type: 'test'
+  ...
+# Subtest: deux onglets avec le même operationId et des contenus différents ne perdent pas l’original
+ok 2 - deux onglets avec le même operationId et des contenus différents ne perdent pas l’original
+  ---
+  duration_ms: 0.674343
+  type: 'test'
+  ...
+# Subtest: deux instances serveur avec le même operationId ne créent ni double effet ni erreur brute
+ok 3 - deux instances serveur avec le même operationId ne créent ni double effet ni erreur brute
+  ---
+  duration_ms: 3.055599
+  type: 'test'
+  ...
+# Subtest: rejeu concurrent strictement identique reste idempotent
+ok 4 - rejeu concurrent strictement identique reste idempotent
+  ---
+  duration_ms: 0.620052
+  type: 'test'
+  ...
+# Subtest: deux appareils restaurent puis envoient en concurrence sans perte ni double comptage
+ok 5 - deux appareils restaurent puis envoient en concurrence sans perte ni double comptage
+  ---
+  duration_ms: 4.289435
+  type: 'test'
+  ...
+# Subtest: deux opérations du même appareil sont rejouées dans l’ordre avec la révision ACK
+ok 6 - deux opérations du même appareil sont rejouées dans l’ordre avec la révision ACK
+  ---
+  duration_ms: 1.830024
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157.430096

@@ -1,0 +1,4 @@
+
+> flamquiz-m153-quiz-completion@1.0.0 check
+> node --check src/errors.js && node --check src/canonical.js && node --check src/model.js && node --check src/simulated-adapters.js && node --check src/server-service.js && node --check src/offline-core.js
+

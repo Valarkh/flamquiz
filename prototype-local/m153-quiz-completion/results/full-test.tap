@@ -1,0 +1,336 @@
+
+> flamquiz-m153-quiz-completion@1.0.0 check
+> node --check src/errors.js && node --check src/canonical.js && node --check src/model.js && node --check src/simulated-adapters.js && node --check src/server-service.js && node --check src/offline-core.js
+
+
+> flamquiz-m153-quiz-completion@1.0.0 test
+> node --test --test-concurrency=1 test/*.test.js
+
+TAP version 13
+# Subtest: duplicateAttempt est acquitté sur un second appareil sans double effet puis rejoué localement
+ok 1 - duplicateAttempt est acquitté sur un second appareil sans double effet puis rejoué localement
+  ---
+  duration_ms: 17.470129
+  type: 'test'
+  ...
+# Subtest: deux snapshots différents à la même révision sont quarantainés sans écrasement
+ok 2 - deux snapshots différents à la même révision sont quarantainés sans écrasement
+  ---
+  duration_ms: 0.37546
+  type: 'test'
+  ...
+# Subtest: réponse d’erreur avec snapshot ancien est refusée sans changer pending
+ok 3 - réponse d’erreur avec snapshot ancien est refusée sans changer pending
+  ---
+  duration_ms: 1.565737
+  type: 'test'
+  ...
+# Subtest: changement de profil sur installation partagée conserve le profil origine de chaque opération
+ok 4 - changement de profil sur installation partagée conserve le profil origine de chaque opération
+  ---
+  duration_ms: 1.580939
+  type: 'test'
+  ...
+# Subtest: deux onglets simulés partageant le stockage préservent leurs deux opérations
+ok 5 - deux onglets simulés partageant le stockage préservent leurs deux opérations
+  ---
+  duration_ms: 12.388341
+  type: 'test'
+  ...
+# Subtest: deux onglets avec le même operationId et des contenus différents ne perdent pas l’original
+ok 6 - deux onglets avec le même operationId et des contenus différents ne perdent pas l’original
+  ---
+  duration_ms: 0.812591
+  type: 'test'
+  ...
+# Subtest: deux instances serveur avec le même operationId ne créent ni double effet ni erreur brute
+ok 7 - deux instances serveur avec le même operationId ne créent ni double effet ni erreur brute
+  ---
+  duration_ms: 2.883534
+  type: 'test'
+  ...
+# Subtest: rejeu concurrent strictement identique reste idempotent
+ok 8 - rejeu concurrent strictement identique reste idempotent
+  ---
+  duration_ms: 0.683217
+  type: 'test'
+  ...
+# Subtest: deux appareils restaurent puis envoient en concurrence sans perte ni double comptage
+ok 9 - deux appareils restaurent puis envoient en concurrence sans perte ni double comptage
+  ---
+  duration_ms: 4.105874
+  type: 'test'
+  ...
+# Subtest: deux opérations du même appareil sont rejouées dans l’ordre avec la révision ACK
+ok 10 - deux opérations du même appareil sont rejouées dans l’ordre avec la révision ACK
+  ---
+  duration_ms: 1.984261
+  type: 'test'
+  ...
+# Subtest: fin hors ligne est durable et explicitement en attente, sans effet serveur
+ok 11 - fin hors ligne est durable et explicitement en attente, sans effet serveur
+  ---
+  duration_ms: 12.700823
+  type: 'test'
+  ...
+# Subtest: échec local after-enqueue ne retourne aucun succès et ne laisse aucun état partiel
+ok 12 - échec local after-enqueue ne retourne aucun succès et ne laisse aucun état partiel
+  ---
+  duration_ms: 0.644146
+  type: 'test'
+  ...
+# Subtest: échec local before-commit ne retourne aucun succès et ne laisse aucun état partiel
+ok 13 - échec local before-commit ne retourne aucun succès et ne laisse aucun état partiel
+  ---
+  duration_ms: 0.292493
+  type: 'test'
+  ...
+# Subtest: doublons locaux par opération et tentative sont dédupliqués sans écrasement
+ok 14 - doublons locaux par opération et tentative sont dédupliqués sans écrasement
+  ---
+  duration_ms: 1.757605
+  type: 'test'
+  ...
+# Subtest: redémarrage avant synchronisation conserve outbox et restaure avant envoi
+ok 15 - redémarrage avant synchronisation conserve outbox et restaure avant envoi
+  ---
+  duration_ms: 4.544967
+  type: 'test'
+  ...
+# Subtest: perte de réponse après commit puis rejeu ne crée aucun double effet
+ok 16 - perte de réponse après commit puis rejeu ne crée aucun double effet
+  ---
+  duration_ms: 1.390903
+  type: 'test'
+  ...
+# Subtest: snapshots 12 puis 10 ne font jamais régresser la projection locale
+ok 17 - snapshots 12 puis 10 ne font jamais régresser la projection locale
+  ---
+  duration_ms: 0.324233
+  type: 'test'
+  ...
+# Subtest: ancienne outbox est rebasée après restauration et ne remplace pas le serveur
+ok 18 - ancienne outbox est rebasée après restauration et ne remplace pas le serveur
+  ---
+  duration_ms: 1.482169
+  type: 'test'
+  ...
+# Subtest: nouvel appareil au cache vide restauré serveur sans aucun envoi
+ok 19 - nouvel appareil au cache vide restauré serveur sans aucun envoi
+  ---
+  duration_ms: 1.254036
+  type: 'test'
+  ...
+# Subtest: conflit attemptId conserve la copie locale et ne retente pas automatiquement
+ok 20 - conflit attemptId conserve la copie locale et ne retente pas automatiquement
+  ---
+  duration_ms: 2.680941
+  type: 'test'
+  ...
+# Subtest: conflit de révision conserve la copie puis rebase et rejoue avec succès
+ok 21 - conflit de révision conserve la copie puis rebase et rejoue avec succès
+  ---
+  duration_ms: 1.960121
+  type: 'test'
+  ...
+# Subtest: ACK ciblé ne supprime ni opération plus récente ni conflit existant
+ok 22 - ACK ciblé ne supprime ni opération plus récente ni conflit existant
+  ---
+  duration_ms: 1.134401
+  type: 'test'
+  ...
+# Subtest: snapshot serveur incohérent ne produit aucun ACK et conserve pending
+ok 23 - snapshot serveur incohérent ne produit aucun ACK et conserve pending
+  ---
+  duration_ms: 1.07229
+  type: 'test'
+  ...
+# Subtest: reçu incohérent est refusé et rollback aussi le snapshot associé
+ok 24 - reçu incohérent est refusé et rollback aussi le snapshot associé
+  ---
+  duration_ms: 1.488671
+  type: 'test'
+  ...
+# Subtest: cache local plus récent que le serveur bloque tout envoi sans écrasement
+ok 25 - cache local plus récent que le serveur bloque tout envoi sans écrasement
+  ---
+  duration_ms: 0.341137
+  type: 'test'
+  ...
+# Subtest: rejet métier conserve la copie locale avec son statut
+ok 26 - rejet métier conserve la copie locale avec son statut
+  ---
+  duration_ms: 0.520212
+  type: 'test'
+  ...
+# Subtest: stockage local non atomique est refusé par le contrat
+ok 27 - stockage local non atomique est refusé par le contrat
+  ---
+  duration_ms: 0.239586
+  type: 'test'
+  ...
+# Subtest: acceptation serveur calcule résultat, étoiles, progression, révision et reçu ensemble
+ok 28 - acceptation serveur calcule résultat, étoiles, progression, révision et reçu ensemble
+  ---
+  duration_ms: 15.559847
+  type: 'test'
+  ...
+# Subtest: rejeu strictement identique retourne le même reçu sans double écriture
+ok 29 - rejeu strictement identique retourne le même reçu sans double écriture
+  ---
+  duration_ms: 0.6976
+  type: 'test'
+  ...
+# Subtest: même attemptId et contenu avec autre operationId dédoublonne par identité métier
+ok 30 - même attemptId et contenu avec autre operationId dédoublonne par identité métier
+  ---
+  duration_ms: 0.719779
+  type: 'test'
+  ...
+# Subtest: même attemptId avec contenu différent produit un conflit persistant sans double résultat
+ok 31 - même attemptId avec contenu différent produit un conflit persistant sans double résultat
+  ---
+  duration_ms: 1.671301
+  type: 'test'
+  ...
+# Subtest: collision operationId est typée et ne crée ni trou de révision ni erreur brute
+ok 32 - collision operationId est typée et ne crée ni trou de révision ni erreur brute
+  ---
+  duration_ms: 0.65809
+  type: 'test'
+  ...
+# Subtest: score 999 et récompenses déclarées par le client sont refusés sans écriture
+ok 33 - score 999 et récompenses déclarées par le client sont refusés sans écriture
+  ---
+  duration_ms: 0.51612
+  type: 'test'
+  ...
+# Subtest: quiz inexistant est refusé sans révision ni résultat
+ok 34 - quiz inexistant est refusé sans révision ni résultat
+  ---
+  duration_ms: 0.319299
+  type: 'test'
+  ...
+# Subtest: réponses dupliquées, inconnues ou incomplètes sont refusées
+ok 35 - réponses dupliquées, inconnues ou incomplètes sont refusées
+  ---
+  duration_ms: 0.593192
+  type: 'test'
+  ...
+# Subtest: session étrangère et familyId falsifié sont refusés sans divulgation ni écriture
+ok 36 - session étrangère et familyId falsifié sont refusés sans divulgation ni écriture
+  ---
+  duration_ms: 0.505478
+  type: 'test'
+  ...
+# Subtest: mêmes identifiants de quiz et tentative dans deux profils restent isolés
+ok 37 - mêmes identifiants de quiz et tentative dans deux profils restent isolés
+  ---
+  duration_ms: 0.961496
+  type: 'test'
+  ...
+# Subtest: conflit de révision rejoué avec le même ID puis opération acceptée après rebase
+ok 38 - conflit de révision rejoué avec le même ID puis opération acceptée après rebase
+  ---
+  duration_ms: 1.004194
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection before-validation
+ok 39 - rollback complet après injection before-validation
+  ---
+  duration_ms: 0.301784
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-history
+ok 40 - rollback complet après injection after-history
+  ---
+  duration_ms: 0.262964
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-rewards
+ok 41 - rollback complet après injection after-rewards
+  ---
+  duration_ms: 0.408264
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-projection
+ok 42 - rollback complet après injection after-projection
+  ---
+  duration_ms: 0.397317
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-revision
+ok 43 - rollback complet après injection after-revision
+  ---
+  duration_ms: 0.264533
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-receipt
+ok 44 - rollback complet après injection after-receipt
+  ---
+  duration_ms: 0.67056
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection after-snapshot
+ok 45 - rollback complet après injection after-snapshot
+  ---
+  duration_ms: 0.304375
+  type: 'test'
+  ...
+# Subtest: rollback complet après injection before-commit
+ok 46 - rollback complet après injection before-commit
+  ---
+  duration_ms: 0.221498
+  type: 'test'
+  ...
+# Subtest: projection respecte meilleur quiz, poids égal, historique et exclusion des incomplètes
+ok 47 - projection respecte meilleur quiz, poids égal, historique et exclusion des incomplètes
+  ---
+  duration_ms: 1.048395
+  type: 'test'
+  ...
+# Subtest: restauration est read-only, valide et ne divulgue pas les réponses correctes
+ok 48 - restauration est read-only, valide et ne divulgue pas les réponses correctes
+  ---
+  duration_ms: 0.817571
+  type: 'test'
+  ...
+# Subtest: session révoquée est refusée pour restauration et opération
+ok 49 - session révoquée est refusée pour restauration et opération
+  ---
+  duration_ms: 0.265638
+  type: 'test'
+  ...
+# Subtest: HTML actif reste identique à la référence validée par le propriétaire
+ok 50 - HTML actif reste identique à la référence validée par le propriétaire
+  ---
+  duration_ms: 2.03914
+  type: 'test'
+  ...
+# Subtest: noyau sans appel réseau ni API de stockage navigateur
+ok 51 - noyau sans appel réseau ni API de stockage navigateur
+  ---
+  duration_ms: 0.596289
+  type: 'test'
+  ...
+# Subtest: aucune dépendance externe et aucune clé de réponse dans le noyau local
+ok 52 - aucune dépendance externe et aucune clé de réponse dans le noyau local
+  ---
+  duration_ms: 0.373428
+  type: 'test'
+  ...
+# Subtest: aucun format de secret réel dans les sources et fixtures
+ok 53 - aucun format de secret réel dans les sources et fixtures
+  ---
+  duration_ms: 1.23166
+  type: 'test'
+  ...
+1..53
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 738.306588
