@@ -180,7 +180,7 @@ begin
      and old.status = 'conflict'
      and old.conflict_code = 'REVISION_CONFLICT'
      and new.status in ('applied', 'conflict')
-     and new.conflict_code in (null, 'ATTEMPT_ID_CONFLICT')
+     and (new.conflict_code is null or new.conflict_code = 'ATTEMPT_ID_CONFLICT')
      and new.family_id = old.family_id
      and new.profile_id = old.profile_id
      and new.operation_id = old.operation_id
