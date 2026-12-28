@@ -154,3 +154,5 @@ Le travail déterministe, les tests simulés et la préparation du corpus peuven
 ## 10. Documents préparatoires complémentaires
 
 - `architecture/M168-CORPUS-EVALUATION-PEDAGOGIQUE.md` : corpus minimal de 24 cas, fiches de référence, grille de notation, indicateurs, protocole reproductible et seuils initiaux. Ce document est une spécification de préparation ; il ne constitue ni une évaluation exécutée ni une validation de la qualité d'un modèle.
+
+- `architecture/M168-CONTRAT-ERREURS-TIMEOUT-IDEMPOTENCE.md` : traçage photo→API→fournisseur→publication, limites d'annulation, risque de résultat publié mais perdu, contrat d'idempotence et matrice de tests déterministes. Constats basés sur M166, à revalider après M167.
