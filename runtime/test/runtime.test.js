@@ -5,6 +5,11 @@ import { createApiClient, RuntimeApiError } from "../src/api-client.js";
 import { createSupabaseAuth } from "../src/supabase-auth.js";
 import { createFlamQuizRuntime } from "../src/runtime.js";
 import { createClaudeCompatibility } from "../src/claude-compat.js";
+import { QuizCompletionServer } from "../../prototype-local/m153-quiz-completion/src/server-service.js";
+import {
+  createAuthorizationPort, createClock, createHashPort, createIdPort,
+  createLocalStore, createQuizCatalog, createServerStore
+} from "../../prototype-local/m153-quiz-completion/src/simulated-adapters.js";
 
 const configInput = {
   schemaVersion: 1,
@@ -278,4 +283,81 @@ test("legacy compatibility adapter converts browser image blobs and sends active
   await compat.use("sample").json("Créer un quiz", { images: [image] });
   assert.equal(input.profileId, "profile-9");
   assert.match(input.images[0], /^data:image\/jpeg;base64,/);
+});
+
+
+test("compatibility completion is durable locally before sync and replays after connectivity returns", async () => {
+  const familyId = "family-1";
+  const profileId = "profile-1";
+  const deviceId = "device-1";
+  const sessionToken = "session-token";
+  const hash = createHashPort();
+  const scope = { familyId, profileId };
+  const server = new QuizCompletionServer({
+    authorization: createAuthorizationPort([{
+      sessionToken, status: "active", accountId: "account-1", familyId,
+      profileIds: [profileId], sessionId: "session-1", deviceId
+    }]),
+    catalog: createQuizCatalog([{
+      id: "quiz-1", version: "v1", familyId, profileId, chapterId: "fractions",
+      questions: [{
+        id: "q1", points: 1,
+        choices: [{ id: "q1-c1" }, { id: "q1-c2" }],
+        correctChoiceId: "q1-c1"
+      }],
+      reward: { thresholds: [{ minPercent: 0, stars: 2 }] }
+    }]),
+    store: createServerStore(),
+    hash,
+    clock: createClock(),
+    ids: createIdPort()
+  });
+  const localStore = createLocalStore();
+  let online = false;
+  const runtime = {
+    generateQuiz: async () => ({}),
+    getDeviceId: async () => deviceId,
+    getSession: async () => ({ access_token: sessionToken }),
+    publishQuizVersion: async (_profile, body) => ({
+      quiz: { quizId: body.quizId, quizVersion: "v1" }
+    }),
+    getProfileSnapshot: async () => {
+      if (!online) {
+        const error = new Error("offline");
+        error.code = "NETWORK_UNAVAILABLE";
+        error.retryable = true;
+        throw error;
+      }
+      return { snapshot: await server.restore({ sessionToken, profileId }) };
+    },
+    completeQuiz: async (_profile, input) => await server.apply(input)
+  };
+  const compat = createClaudeCompatibility({
+    runtime, familyId, profileId,
+    createLocalStore: () => localStore,
+    hashPort: hash
+  });
+  const quiz = {
+    id: "quiz-1", chapitre: "Fractions",
+    questions: [{ choices: ["1/2", "1"], answer: 0 }]
+  };
+
+  const queued = await compat.completeQuiz(quiz, [0]);
+  assert.equal(queued.localDurable, true);
+  assert.equal(queued.remoteStatus, "pending");
+  assert.equal(queued.outcome, null);
+  const pendingState = await localStore.inspect({ installationId: deviceId, familyId, profileId });
+  assert.equal(pendingState.outbox.length, 1);
+  const operationId = pendingState.outbox[0].operationId;
+  const attemptId = pendingState.outbox[0].attemptId;
+
+  online = true;
+  const synchronized = await compat.syncPendingCompletions();
+  assert.deepEqual(synchronized.acknowledged, [operationId]);
+  const finalState = await localStore.inspect({ installationId: deviceId, familyId, profileId });
+  assert.equal(finalState.outbox.length, 0);
+  assert.ok(finalState.receipts[operationId]);
+  assert.equal(finalState.receipts[operationId].attemptId, attemptId);
+  assert.equal(finalState.cache.revision, 1);
+  compat.dispose();
 });
