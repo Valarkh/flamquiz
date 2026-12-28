@@ -61,7 +61,8 @@ function serverProgressLog(rows, profileId) {
     a: row.attempt_id,
     o: row.operation_id,
     pending: false,
-    confirmed: true
+    confirmed: true,
+    quizType: row.quiz_type || 'photo'
   }));
 }
 
@@ -102,7 +103,7 @@ async function loadServerProgress(sql, principal) {
   const rows = await sql`
     select
       a.attempt_id, a.operation_id, a.quiz_id, a.outcome, a.created_at,
-      q.title, q.subject, q.level, q.chapter_id,
+      q.title, q.subject, q.level, q.chapter_id, q.quiz_type,
       coalesce(r.stars, 0) as stars,
       coalesce(r.new_record, false) as new_record
     from flamquiz.attempts a
