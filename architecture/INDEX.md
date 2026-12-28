@@ -23,6 +23,7 @@ Index du projet : https://github.com/Valarkh/flamquiz/blob/docs/decisions-centra
 | [Progression pédagogique et identité des leçons](PROGRESSION-PEDAGOGIQUE-SERVEUR-IDENTITE-LECONS.md) | Badges, flamme, révisions, catalogue stable |
 | [Règles historiques badges, flamme et révisions](REGLES-HISTORIQUES-BADGES-FLAMME-REVISION.md) | Extraction exacte des 19 badges et règles historiques observées dans M136/M138 |
 | [Migration des historiques et progression legacy](MIGRATION-HISTORIQUES-ET-PROGRESSION-LEGACY.md) | Dry-run, provenance, migration idempotente et bascule progressive sans certifier les anciens logs |
+| [Génération IA : qualité, sécurité et coûts](GENERATION-IA-QUALITE-SECURITE-COUTS.md) | Pipeline fournisseur-neutre, validation pédagogique, quotas, confidentialité, résilience et tests |
 | [Export et suppression des données](DONNEES-PERSONNELLES-EXPORT-SUPPRESSION.md) | Export parent, suppression profil/famille, tombstones |
 | [Supervision, diagnostic et résilience](SUPERVISION-DIAGNOSTIC-RESILIENCE.md) | Logs redacted, santé, alertes et reprise |
 | [Validation E2E et non-régression](STRATEGIE-VALIDATION-E2E-NON-REGRESSION.md) | Niveaux L0-L4, parcours P0/P1/P2, preuves |
