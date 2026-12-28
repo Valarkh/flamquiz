@@ -1,7 +1,7 @@
 # Contrats techniques cibles et critères d'acceptation — brouillon neutre
 
 - **Date :** 27/12/2026
-- **Statut :** proposition de travail, non implémentée, non validée.
+- **Statut :** cadre neutre partiellement arbitré : DEC-035 est adoptée pour les révisions et snapshots ; le reste demeure une proposition non implémentée et non validée.
 - **But :** transformer les défauts observés M136/M138, les limites de V5 et les scénarios AUD-01/AUD-02 en contrats indépendants de tout fournisseur.
 - **Interdiction :** ce document ne choisit ni framework, ni base, ni hébergeur, ni fournisseur IA, ni base de code. Il n'autorise aucun test sur les données réelles ni aucune migration.
 
@@ -90,6 +90,17 @@ Invariants :
 - Le mode hors ligne indique clairement ce qui est local, en attente, confirmé ou en conflit.
 - Le comportement sans Web Locks, avec deux onglets et après fermeture brutale est défini et testé.
 
+### Règle commune de révision et de snapshot — DEC-035
+
+Les signatures ci-dessus restent illustratives. Pour toute révision ou tout snapshot, l'arbitrage commun adopté est [DEC-035](DECISIONS.md#dec-035--contrat-commun-de-révision-et-de-snapshot-28122026) :
+
+- `revision: number`, entier sûr et non négatif, attribué exclusivement par le serveur ; valeur initiale `0` ; comparaison numérique et monotonie stricte par agrégat.
+- Portées explicites : famille `(familyId)` et profil `(familyId, profileId)`. `installationId` est local uniquement et ne définit pas une portée serveur.
+- Lecture, restauration et replay idempotent : aucun incrément. Mutation durable visible ou conflit/rejet persisté selon le contrat : exactement un incrément dans l'agrégat concerné.
+- CAS transactionnel, contraintes d'unicité et reçu écrits dans une transaction atomique côté serveur. Cette garantie reste à implémenter et à prouver au niveau L3 ; elle n'est pas acquise par les simulations M149/M151/M153.
+- Snapshot composé de `scope`, `revision`, données canoniques et `payloadHash`. Révision inférieure ignorée ; même révision/même hash sans changement ; même révision/hash différent en quarantaine ; révision supérieure valide appliquée. Un cache local plus récent que le serveur bloque l'envoi.
+- Aucune conversion silencieuse entre chaînes et nombres. Le `revision: number` de M153 et le `ServerSnapshot.revision: string` de M149/M151 sont ainsi arbitrés pour les contrats cibles ; l'union chaîne/entier acceptée historiquement par le service simulé M151 n'est pas une règle cible. Les codes historiques ne sont pas réécrits par cet arbitrage documentaire.
+
 ### ReportService
 
 - `submit(report)` → reçu et statut.
@@ -138,7 +149,7 @@ Une ligne de test ne peut pas être déclarée « validée » à un niveau supé
 - Modèle exact de famille : un seul compte parent responsable par famille (DEC-020). E-mail/mot de passe et Google doivent rejoindre le même compte après association vérifiée ; récupération du compte et traitement des doublons restent à spécifier.
 - Appareils : plusieurs appareils du foyer peuvent utiliser le compte parent et accéder aux profils autorisés de la même famille (DEC-025). Enrôlement/révocation, sessions simultanées, déconnexion et récupération d'appareil restent à spécifier.
 - Suppression : la récupération par reconnexion cesse pour les données dont la suppression complète a été achevée. Délais/périmètre de suppression, purge des sauvegardes et rétention légale éventuelle restent à spécifier.
-- Modèle de synchronisation : document versionné, agrégat ou journal d'événements ; stratégie de fusion des progressions.
+- Modèle de synchronisation : document versionné, agrégat ou journal d'événements et stratégie de fusion des progressions ; le type, les portées et la sémantique de révision sont déjà fixés par DEC-035.
 - Données hors ligne : quelles données sont disponibles localement, durée de rétention, effacement à la déconnexion et traitement des appareils partagés.
 - Photos : transit direct ou stockage temporaire, région, durée, suppression, sous-traitants et consentement.
 - Signalements : accès adulte, historique, modération et rétention.

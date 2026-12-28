@@ -288,3 +288,13 @@ Cette récupération reste disponible tant qu'une demande de suppression complè
 Les données non synchronisées qui n'existent que sur l'ancien appareil ne peuvent pas être garanties récupérables par une connexion sur un nouvel appareil. Elles doivent être signalées comme un état distinct et ne peuvent être récupérées que si une copie accessible existe.
 
 Cette décision ne choisit pas encore la procédure technique de suppression ni les durées de rétention ; elle ne vaut pas preuve d'implémentation.
+
+
+## Contrat commun de révision — DEC-035 (28/12/2026)
+
+DEC-035 fixe désormais la règle cible commune aux prototypes et aux futurs adaptateurs : `revision` est un `number`, entier sûr et non négatif, attribué seulement par le serveur. La monotonie stricte et la comparaison numérique sont définies par agrégat famille `(familyId)` ou profil `(familyId, profileId)` ; `installationId` reste local. Un snapshot porte `scope`, `revision`, les données canoniques et `payloadHash`.
+
+Le CAS, les contraintes d'unicité et le reçu doivent être atomiques côté serveur. Les lectures, restaurations et replays idempotents n'incrémentent pas ; une mutation durable visible ou un conflit/rejet persisté entraîne exactement un incrément. Les snapshots inférieurs sont ignorés, les égalités de révision sont distinguées par `payloadHash` et un cache local plus récent bloque l'envoi. Aucune conversion silencieuse entre chaînes et nombres n'est acceptée.
+
+Cette section ne crée pas un contrat concurrent : elle renvoie à [DEC-035](DECISIONS.md#dec-035--contrat-commun-de-révision-et-de-snapshot-28122026) et au complément opérationnel des [contrats cibles](CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md#règle-commune-de-révision-et-de-snapshot--dec-035). Il s'agit d'une décision de conception, pas d'une preuve de CAS distribué, de backend réel ou de synchronisation multi-appareils. DEC-031 et DEC-032 sont inchangées.
+

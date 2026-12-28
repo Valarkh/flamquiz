@@ -2,7 +2,18 @@
 
 > Registre documentaire de coordination. Ce fichier n'est pas un verrou transactionnel atomique : vérifier le HEAD et les modifications récentes avant toute mise à jour.
 
-## État connu au 27 décembre 2026
+## État courant au 28 décembre 2026
+
+- **M156 : terminée — livraison documentaire uniquement.** Branche dédiée `vibe/m156-arbitrages-m155-653001`, créée depuis `80985af3cd5638bb1fe74cd5c202758e77887e1b` ; le commit final et sa relecture sont consignés dans le rapport final de conversation. Aucune PR, fusion ou publication sur `main`.
+- **M153 initial : livré et réconcilié.** Branche `vibe/m153-restore-653001`, commit `80f2ca744c4239aa9dabd8185555ff74ac42b09d`, parent `7c66278daa1d6be77b0b0ef79eaebc4660657147` ; 26 ajouts, 0 modification, 0 suppression, 26/26 empreintes distantes vérifiées lors de la livraison. Tests historiques 53/53 et syntaxe 6/6, niveau L0/L1 uniquement. [Fiche](M153-RESTAURATION-INITIALE.md) · [rapport](../reports/M153-RESTAURATION-LIVRAISON-20261228.md).
+- **Distinction obligatoire :** la reconstruction V0–V6 `56bc7b4494f3811a2ad432c19fdfd06623390b4d` sur `vibe/m153-quiz-completion-7eb751` est préservée comme travail distinct ; elle n'est ni le M153 initial ni une base fusionnée.
+- **Arbitrages enregistrés :** DEC-033 baseline candidate M136/M138 avec `main` legacy et packaging préalable ; DEC-034 récupération prioritaire des sources M115 ; DEC-035 révision `number` sûr/non négatif, serveur, monotone par agrégat et snapshot avec `payloadHash` ; DEC-036 autorisation de M153 L2. DEC-031/DEC-032 restent inchangées.
+- **M153 L2 : autorisée mais non commencée.** Aucune branche L2, aucun adaptateur, aucun harness applicatif et aucun test L2 n'ont été produits dans M156. Les prérequis et critères de sortie sont dans le [rapport M156](../reports/M156-ARBITRAGES-M155-RUNTIME-M115-20261228.md).
+- **M115 : sources originales non retrouvées dans les emplacements inspectés.** Cela ne prouve pas leur disparition définitive ; DEC-034 impose de continuer à privilégier leur récupération et interdit tout remplacement silencieux.
+- **Questions métier ouvertes :** plusieurs adultes autorisés, partage des quiz, seuils de récompenses et arbitrage UX des conflits. Pour les adultes, distinguer le partage du compte unique DEC-020 de plusieurs comptes adultes ; aucun arbitrage nouveau n'est enregistré.
+- **INFRA-010 : ouverte.** Les zombies ont augmenté pendant les contrôles, sans cause racine établie. Aucun kill, signal, nettoyage, renouvellement automatique ou traitement de PID 1 ; appliquer DEC-027 et les seuils adaptatifs.
+
+## État historique au 27 décembre 2026
 - Mission Mistral « Archives et historique Flam’Quiz » : rapport final reçu, statut PARTIALLY_RESOLVED ; transmission considérée terminée.
 - Mission Mistral : aucune mission active confirmée après clôture de M147. **DEC-027 remplace le gel général DEC-007** : reprise conditionnelle possible dans un environnement Vibe indépendant après diagnostic initial, préservation des travaux utiles et application des seuils adaptatifs. Les interdictions ciblées M144/M145 restent en vigueur.
 - Préservation M136/M138 : mission M139 terminée — RESOLVED. 21 archives et manifeste publiés sur `vibe/m136-m138-base-centrale-20261227-b6438e`, HEAD `598350d7925c12ba5e5013e5d48de4e657783068`. 21/21 comparaisons source/destination et 22/22 relectures GitHub conformes. Workspace source préservé. Aucun PR, merge, déploiement ou changement de `main`. Rapport : `reports/M139-BASE-CENTRALE-20261227.md` ; manifeste sous `preserved/M136-M138/` sur la branche d'archives.

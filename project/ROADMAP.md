@@ -260,9 +260,14 @@ Rapport : [M148 — rapport final bloqué](../reports/M148-SOCLE-IDENTITE-BLOQUE
 - [x] Préserver l’original et les sources sous `preserved/V6/`, avec manifeste, provenance, harnais et rapports.
 - [x] Livrer sur `vibe/m152-v6-preservation-7eb751`, commit `b101c47f7bc57ed9b887f5eea0b1dfc11381c1df` : 52 ajouts et 52/52 contenus relus identiques.
 - [x] Exécuter les contrôles L1 et formuler la décision : **V6 candidate sous corrections P0, pas exploitable en l’état**.
-- [ ] Valider par le propriétaire la référence HTML, la récupération de l’arbre complet et le premier incrément M153 « noyau de fin de quiz hors ligne idempotent ».
+- [x] Arbitrer la référence HTML : M136/M138 baseline candidate de développement et `main` référence legacy (DEC-033), sans écrasement.
+- [ ] Reconstituer un packaging cohérent de la baseline candidate avant intégration ou déploiement.
+- [ ] Achever la revue de l’arbre V0–V6 complet : la reconstruction `56bc7b4494f3811a2ad432c19fdfd06623390b4d` est préservée séparément et n’est pas validée comme M153 initial.
+- [x] Restaurer et livrer le premier incrément M153 initial : `80f2ca744c4239aa9dabd8185555ff74ac42b09d`, 26 ajouts, niveau L0/L1.
+- [x] Autoriser M153 L2 IndexedDB natif et son harness navigateur réel (DEC-036).
+- [ ] Exécuter M153 L2 dans une mission distincte et obtenir les preuves navigateur réel ; non commencée à la clôture de M156.
 
-[Rapport M152](../reports/M152-RECUPERATION-V6-20261227.md) · [Décision d’architecture](https://github.com/Valarkh/flamquiz/blob/b101c47f7bc57ed9b887f5eea0b1dfc11381c1df/preserved/V6/ARCHITECTURE-DECISION.md). Aucune mission suivante n’est commencée.
+[Rapport M152](../reports/M152-RECUPERATION-V6-20261227.md) · [Décision d’architecture](https://github.com/Valarkh/flamquiz/blob/b101c47f7bc57ed9b887f5eea0b1dfc11381c1df/preserved/V6/ARCHITECTURE-DECISION.md). À la clôture de M152, aucune mission suivante n’était commencée ; l’état courant figure dans la section finale M153/M156.
 
 ## Chantier produit — fonctionnement familial et multi-enfants (27/12/2026)
 
@@ -299,3 +304,20 @@ La conception, le contrat et la spécification sont documentés. Le prototype UX
 - [ ] Développer dans une mission dédiée et valider successivement en tests isolés, navigateur, backend de test et appareils réels.
 
 **État exact :** les cinq arbitrages sont validés et documentés (niveau spécification L0). Aucun code de l'application active ou du backend n'a été modifié ; aucune fonctionnalité PIN ou reprise de quiz n'est encore déclarée développée ou testée. La suite doit rester distincte du périmètre M153 sauf décision explicite de coordination.
+
+
+## M153 initial et arbitrages M155/M156 — 28/12/2026
+
+- [x] Restaurer et livrer le M153 initial sur `vibe/m153-restore-653001`, commit `80f2ca744c4239aa9dabd8185555ff74ac42b09d` : 26 ajouts, 0 modification, 0 suppression, 26/26 empreintes distantes vérifiées ; tests historiques 53/53 et syntaxe 6/6, niveau L0/L1.
+- [x] Préserver distinctement la reconstruction V0–V6 `56bc7b4494f3811a2ad432c19fdfd06623390b4d`, sans la confondre avec M153 initial ni la fusionner.
+- [x] Effectuer M154/M155 en lecture seule et faire valider les quatre arbitrages par le propriétaire ; leurs rapports de conversation restent des sources secondaires, non des rapports primaires nouvellement archivés.
+- [x] Enregistrer DEC-033 à DEC-036, sans modifier DEC-031/DEC-032.
+- [x] Rechercher les sources M115 dans les branches, commits, arbres, archives et emplacements locaux accessibles : non retrouvées, sans conclure à une disparition définitive.
+- [x] Inventorier les prérequis L2 et effectuer un smoke test Chromium/Playwright, sans exécuter de test applicatif L2.
+- [ ] Valider le rapport M156 et arbitrer la reproductibilité du runner, l'origine loopback isolée et l'acceptation initiale Chromium-only ou multi-moteurs.
+- [ ] Démarrer puis terminer M153 L2 sur une branche dédiée depuis `80f2ca744c4239aa9dabd8185555ff74ac42b09d`, avec les scénarios navigateur réel et artefacts exigés par M155.
+- [ ] Reconstituer le packaging cohérent de la baseline candidate M136/M138 (DEC-033), sans écraser `main` ni le HTML actif.
+- [ ] Poursuivre la récupération des sources originales M115 auprès des archives/workspaces du propriétaire (DEC-034) ; ne décider un remplacement maîtrisé que si leur indisponibilité définitive est établie et explicitement arbitrée.
+- [ ] Trancher séparément les questions métier ouvertes : plusieurs adultes autorisés, partage des quiz, seuils de récompenses et arbitrage UX des conflits.
+
+[Rapport M153](../reports/M153-RESTAURATION-LIVRAISON-20261228.md) · [Rapport M156](../reports/M156-ARBITRAGES-M155-RUNTIME-M115-20261228.md) · [Décisions](DECISIONS.md). Aucune branche L2, aucun code L2, aucune PR, aucun merge et aucun déploiement n'ont été créés dans M156.

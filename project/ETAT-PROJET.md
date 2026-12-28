@@ -1,7 +1,8 @@
 # État opérationnel de Flam’Quiz
 
-> Document de pilotage partagé. Mis à jour le 27 décembre 2026.
+> Document de pilotage partagé. Mis à jour le 28 décembre 2026.
 > La première base d'archives M136/M138 est désormais publiée sur une branche dédiée et vérifiée ; elle n'est pas fusionnée dans `main`.
+> État courant : M153 initial livré en L0/L1, DEC-033 à DEC-036 adoptées et M153 L2 autorisée mais non commencée. Voir la section finale M153/M156.
 
 ## Source de vérité
 
@@ -30,12 +31,12 @@
 
 ## Priorités de fiabilisation
 
-1. Préserver la référence M136/M138 et rendre son contenu disponible dans GitHub sans altération.
-2. Comparer les changements M111/M113 et V6 à cette référence avant toute réutilisation.
-3. Établir les garanties réelles de persistance, synchronisation, isolation des profils et résolution des conflits.
-4. Auditer les traitements photo, la confidentialité et les dépendances runtime.
-5. Mettre en place des tests réels progressifs : navigateur, appareils, backend.
-6. Maintenir le blocage des tests familiaux/publics tant que les garanties essentielles ne sont pas démontrées.
+1. Faire valider le rapport M156, lever les prérequis matériels puis exécuter M153 L2 selon DEC-036, sans raccordement HTML ni backend réel.
+2. Reconstituer le packaging cohérent de la baseline candidate M136/M138 selon DEC-033, sans écraser `main` ni les fonctionnalités existantes.
+3. Récupérer les sources originales du runtime M115 selon DEC-034 ; ne jamais les remplacer silencieusement.
+4. Appliquer le contrat commun DEC-035 et établir les garanties réelles de persistance, synchronisation, isolation des profils et résolution des conflits.
+5. Trancher séparément les questions métier ouvertes avant les fonctionnalités concernées, sans modifier DEC-020/DEC-031/DEC-032 silencieusement.
+6. Mettre en place des tests réels progressifs : navigateur, appareils, backend, et maintenir le blocage familial/public tant que les garanties essentielles ne sont pas démontrées.
 
 ## État de validation
 
@@ -214,3 +215,17 @@ Suivi : [index des missions](../missions/INDEX.md) · [rapport M151](../reports/
 - INFRA-010 reste ouverte ; les zombies sont passés de 7 à 9 autour d’appels API sans cause racine démontrée. Aucun nettoyage ou renouvellement automatique.
 
 Suivi : [fiche M152](../missions/M152-RECUPERATION-V6.md) · [rapport M152](../reports/M152-RECUPERATION-V6-20261227.md) · [commit applicatif](https://github.com/Valarkh/flamquiz/commit/b101c47f7bc57ed9b887f5eea0b1dfc11381c1df).
+
+
+## M153 initial, arbitrages M155 et clôture M156 — 28 décembre 2026
+
+- **M153 initial livré :** branche `vibe/m153-restore-653001`, commit `80f2ca744c4239aa9dabd8185555ff74ac42b09d`, parent `7c66278daa1d6be77b0b0ef79eaebc4660657147`. Exactement 26 ajouts sous `prototype-local/m153-quiz-completion/`, zéro modification/suppression et 26/26 empreintes distantes vérifiées lors de la livraison. Tests historiques 53/53 et syntaxe 6/6 ; niveau L0/L1 uniquement. Voir la [fiche M153](../missions/M153-RESTAURATION-INITIALE.md) et le [rapport de livraison](../reports/M153-RESTAURATION-LIVRAISON-20261228.md).
+- **Travaux distincts :** la reconstruction V0–V6 `56bc7b4494f3811a2ad432c19fdfd06623390b4d` sur `vibe/m153-quiz-completion-7eb751` compte 105 fichiers et reste préservée pour revue séparée. Elle n'est pas le M153 initial et n'est pas fusionnée.
+- **DEC-033 :** M136/M138 est la baseline candidate de développement ; `main` demeure la référence legacy. Aucun écrasement global : le packaging cohérent de la candidate reste à reconstituer avant intégration ou déploiement. Le HTML actif n'a pas été modifié.
+- **DEC-034 :** la récupération des sources originales M115 reste prioritaire. M156 ne les a pas retrouvées dans les emplacements inspectés, sans preuve de disparition définitive ; aucun remplacement silencieux n'est autorisé.
+- **DEC-035 :** le contrat commun impose `revision: number`, entier sûr/non négatif attribué par le serveur, monotonie stricte et comparaison numérique par agrégat famille/profil, CAS/unicité/reçu atomiques et snapshot avec `scope`, `revision`, données canoniques et `payloadHash`. Le détail est dans [DECISIONS](DECISIONS.md) et les [contrats cibles](CONTRATS-CIBLES-ET-CRITERES-ACCEPTATION.md).
+- **DEC-036 :** M153 L2 IndexedDB natif et son harness navigateur réel sont autorisés depuis `80f2ca744c4239aa9dabd8185555ff74ac42b09d`, sur une future branche dédiée. Aucun développement L2, raccordement HTML, backend réel, OAuth, PIN, migration ou déploiement n'a été commencé dans M156.
+- **Environnement L2 :** Chromium 161 et Playwright 1.66.1 ont passé un smoke test de lancement ; IndexedDB est exposé sur `about:blank`. Ceci n'est pas un test applicatif L2. Runner reproductible, origine loopback isolée, Web Locks/service workers sur origine sécurisée et acceptation Chromium-only restent à traiter.
+- **Livraison M156 :** branche documentaire dédiée `vibe/m156-arbitrages-m155-653001` depuis `80985af3cd5638bb1fe74cd5c202758e77887e1b`. Le commit final et sa relecture distante sont consignés dans le rapport de conversation. Aucune PR, fusion ou modification de `main`.
+- **Questions métier ouvertes :** plusieurs adultes autorisés, partage des quiz, seuils de récompenses et arbitrage UX des conflits. DEC-020 (un seul compte parent) et DEC-031/DEC-032 restent inchangées ; la question des adultes doit distinguer partage d'un compte et plusieurs comptes.
+- **Prochaine étape recommandée :** après validation du [rapport M156](../reports/M156-ARBITRAGES-M155-RUNTIME-M115-20261228.md), lever les prérequis matériels puis démarrer M153 L2 dans une mission distincte. INFRA-010 reste ouverte et DEC-027 continue de s'appliquer.

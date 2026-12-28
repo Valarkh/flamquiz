@@ -235,3 +235,20 @@ Les mentions antérieures du « gel DEC-007 » dans les entrées historiques dé
 - 8/8 contrôles serveur simulé et 6/6 navigateur simulé ; 6 mécanismes confirmés, 7 défauts reproduits et 1 limite métier. Quatre suites historiques et huit déclarations `test()` lues mais non exécutées.
 - **Décision : V6 candidate sous corrections P0, pas exploitable en l’état.** Premier incrément M153 proposé et soumis à validation du propriétaire.
 - [Fiche M152](M152-RECUPERATION-V6.md) · [Rapport M152](../reports/M152-RECUPERATION-V6-20261227.md) · [Commit](https://github.com/Valarkh/flamquiz/commit/b101c47f7bc57ed9b887f5eea0b1dfc11381c1df).
+
+
+### M153 — restauration et livraison du prototype initial (28/12/2026)
+
+- **Statut : terminée au niveau L0/L1.** Branche `vibe/m153-restore-653001`, commit `80f2ca744c4239aa9dabd8185555ff74ac42b09d`, parent `7c66278daa1d6be77b0b0ef79eaebc4660657147`.
+- Exactement 26 ajouts sous `prototype-local/m153-quiz-completion/`, zéro modification et zéro suppression ; 26/26 empreintes distantes vérifiées lors de la livraison. Taille cumulée 152 228 octets. Tests historiques 53/53 et syntaxe 6/6 ; aucune preuve L2/L3/L4.
+- La reconstruction V0–V6 `56bc7b4494f3811a2ad432c19fdfd06623390b4d` sur `vibe/m153-quiz-completion-7eb751` est un travail distinct de 105 fichiers, préservé pour revue séparée ; elle n'est pas le M153 initial et n'est pas fusionnée.
+- [Fiche M153](M153-RESTAURATION-INITIALE.md) · [Rapport de restauration/livraison](../reports/M153-RESTAURATION-LIVRAISON-20261228.md) · [Commit](https://github.com/Valarkh/flamquiz/commit/80f2ca744c4239aa9dabd8185555ff74ac42b09d).
+
+
+### M156 — arbitrages M155, réconciliation M153 et recherche M115 (28/12/2026)
+
+- **Statut : terminée — livraison documentaire sur branche dédiée, sans développement L2.** Base documentaire `80985af3cd5638bb1fe74cd5c202758e77887e1b`, branche `vibe/m156-arbitrages-m155-653001` ; le commit final est le HEAD de cette branche et son identifiant complet est transmis dans le rapport de conversation.
+- DEC-033 à DEC-036 enregistrées ; DEC-031/DEC-032 inchangées. M136/M138 est la baseline candidate de développement, `main` reste la référence legacy et le packaging reste à reconstituer.
+- Mémoire M153 réconciliée sans modifier les 26 fichiers originaux ni les rapports M152. Sources M115 non retrouvées dans les emplacements inspectés, sans conclure à une disparition définitive. Chromium/Playwright disponibles pour préparer L2 ; runner reproductible, origine isolée et acceptation multi-moteurs restent à arbitrer ou documenter.
+- M154 et M155 ont été menées en lecture seule dans la conversation ; leurs rapports de conversation sont des sources secondaires pour M156, pas des rapports primaires nouvellement archivés par cette mission.
+- [Fiche M156](M156-ARBITRAGES-M155-RUNTIME-M115.md) · [Rapport M156](../reports/M156-ARBITRAGES-M155-RUNTIME-M115-20261228.md) · [Décisions](../project/DECISIONS.md).
