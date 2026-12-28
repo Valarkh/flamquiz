@@ -194,7 +194,7 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
   // Idempotence : le même POST rejoué ne crée ni tentative ni reward supplémentaires.
   assert.ok(recordedCompletions.length >= 1, 'POST de complétion capturé');
   const replay = await runtime1.completeQuiz(profileId, recordedCompletions[0]);
-  assert.equal(replay.duplicateOperation === true || replay.duplicateAttempt === true, true, JSON.stringify(replay));
+  assert.equal(replay.duplicate === true || replay.duplicateAttempt === true, true, JSON.stringify(replay));
   const attemptsAfterReplay = await sql`
     select count(*)::int as n from flamquiz.attempts
     where family_id = ${familyId} and profile_id = ${profileId}`;
