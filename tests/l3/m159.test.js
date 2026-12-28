@@ -212,8 +212,9 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     assert.equal(generatedQuiz.status, 200, JSON.stringify(generatedQuiz.json));
     assert.match(generatedQuiz.json.quiz.quizId, /^ai-/);
     assert.ok(generatedQuiz.json.quiz.quizVersion);
+    assert.deepEqual(generatedQuiz.json.quiz.questions[0].choiceIds, ['q1-c1', 'q1-c2', 'q1-c3']);
     const generatedRow = await sql`
-      select title, subject, level, quiz_type, reward
+      select title, subject, level, quiz_type, reward, questions
       from flamquiz.quiz_versions
       where family_id = ${familyA} and profile_id = ${profileA}
         and quiz_id = ${generatedQuiz.json.quiz.quizId}
@@ -224,6 +225,8 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     assert.equal(generatedRow[0].level, '6e');
     assert.equal(generatedRow[0].quiz_type, 'photo');
     assert.equal(generatedRow[0].reward.bonus, false);
+    assert.equal(generatedRow[0].questions[0].correctChoiceId, 'q1-c1');
+    assert.deepEqual(generatedRow[0].questions[0].choices.map(choice => choice.id), ['q1-c1', 'q1-c2', 'q1-c3']);
     const sensitiveDocument = await api(base, `/profiles/${profileA}/documents/sensitive`, parentA.session, deviceA, 'PUT', {
       baseRevision: 0, data: { id: 'sensitive', accessToken: 'must-not-persist' }
     });
