@@ -145,9 +145,10 @@ Le travail déterministe, les tests simulés et la préparation du corpus peuven
 
 ## 7. Garde-fous de gouvernance
 
-- M166 reste la mission active jusqu'à son rapport final.
-- M167 visuel est préparé séparément et vient après validation M166.
-- M168 ne commence qu'après M167, sauf décision contraire motivée par un blocage découvert.
+- M166 a été validée et clôturée ; sa branche reste une référence non fusionnée.
+- M167 harmonisation visuelle est actuellement la mission active chez Vibe.
+- M168 reste une préparation documentaire indépendante ; aucune mission Vibe M168 n'est lancée.
+- Revalider les contrats et constats M168 sur le HEAD M167 accepté avant de préparer son lancement.
 - Une seule mission Vibe active ; branche dédiée depuis le HEAD réellement validé.
 - Aucun appel IA payant, secret réel, dépense, merge ou déploiement sans autorisation explicite.
 - Distinguer strictement PREPARED, REVIEWED, IMPLEMENTED, TESTED et ACCEPTED.
@@ -157,3 +158,5 @@ Le travail déterministe, les tests simulés et la préparation du corpus peuven
 
 - `architecture/M168-CONTRAT-ERREURS-TIMEOUT-IDEMPOTENCE.md` : traçage photo→API→fournisseur→publication, limites d'annulation, risque de résultat publié mais perdu, contrat d'idempotence et matrice de tests déterministes. Constats basés sur M166, à revalider après M167.
 - `architecture/M168-MATRICE-INTEGRATION-ERREURS-IA.md` : correspondance des codes backend/runtime avec les messages enfant, responsabilité par couche et matrice E2E fournisseur simulé. Le mapping actuel laisse les codes IA backend en majuscules dans le fallback générique de l'interface historique ; constat à revalider après M167.
+
+- `architecture/M168-QUOTAS-ET-MAITRISE-COUTS-IA.md` : séparation quota pédagogique, anti-abus et plafond financier ; contrat de réservation/idempotence, modèle de données proposé, cas de tests et mesures nécessaires avant de fixer les nombres. Les trois générations invitées et le quota par profil reprennent les décisions existantes ; les quotas Premium et plafonds monétaires restent à mesurer et décider.
