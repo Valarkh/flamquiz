@@ -5,6 +5,7 @@ on:
     branches:
       - recovery/m159-independent-20261228
       - recovery/m159-l2-stability-20261228
+      - feature/runtime-independent-20261228
     paths:
       - "backend/src/**"
       - "backend/test/**"
