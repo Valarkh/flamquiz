@@ -58,7 +58,7 @@ Ces résultats démontrent L0/L1, L2 Chromium et L3 local. Ils ne constituent pa
 
 ## Limites restantes
 
-- Le journal de progression historique, les badges, la flamme et certains états d'entraînement restent encore partiellement issus des documents de compatibilité ; leur réconciliation complète avec l'historique serveur reste à terminer.
+- Les nouvelles entrées du journal de progression sont reconstruites depuis les tentatives serveur (titre, matière, classe, score, étoiles et record). Les anciennes entrées sans identifiant de tentative sont préservées comme historique legacy non vérifié. Les badges, la flamme et certains états d'entraînement restent encore partiellement issus des documents de compatibilité.
 - Les données historiques Claude ne sont pas encore exportées, vérifiées et importées.
 - Les quiz existants sans version serveur doivent être publiés avant leur première complétion hors ligne.
 - Le PIN enfant n'est pas raccordé.
