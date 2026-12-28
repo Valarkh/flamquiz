@@ -68,7 +68,7 @@ export async function listProfileDocuments(sql, principal) {
     let payload = row.payload;
     if (row.document_id === 'etoiles') {
       payload = { ...payload, total: starsTotal };
-    } else if (Array.isArray(payload?.questions)) {
+    } else if (Array.isArray(payload?.questions) && Object.hasOwn(payload, 'best')) {
       const quizId = typeof payload.quizId === 'string' ? payload.quizId : row.document_id;
       payload = { ...payload, best: bestByQuiz.get(quizId) ?? null };
     }
@@ -76,7 +76,7 @@ export async function listProfileDocuments(sql, principal) {
       id: row.document_id,
       revision: revisionFromDatabase(row.revision),
       payload,
-      payloadHash: row.payload_hash,
+      payloadHash: createHash('sha256').update(JSON.stringify(canonical(payload))).digest('hex'),
       updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : new Date(row.updated_at).toISOString()
     };
   });
@@ -96,7 +96,7 @@ export async function putProfileDocument(sql, principal, documentId, body) {
     assert(aggregateRows[0], 404, 'PROFILE_NOT_FOUND', 'profile aggregate not found');
     if (documentId === 'etoiles') {
       payload = { ...payload, total: Number(aggregateRows[0].projection?.starsTotal ?? 0) };
-    } else if (Array.isArray(payload.questions)) {
+    } else if (Array.isArray(payload.questions) && Object.hasOwn(payload, 'best')) {
       const quizId = typeof payload.quizId === 'string' ? payload.quizId : documentId;
       const bestRows = await tx`
         select max((outcome->>'earnedPoints')::integer) as best
