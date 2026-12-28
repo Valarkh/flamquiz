@@ -12,7 +12,7 @@ permissions:
 jobs:
   l3:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout reconstruction branch
         uses: actions/checkout@v4
@@ -53,6 +53,26 @@ jobs:
       - name: Re-run historical M153 L1 regression
         run: node --test --test-concurrency=1 prototype-local/m153-quiz-completion/test/*.test.js
 
+      - name: Install M157 L2 regression dependencies
+        working-directory: prototype-local/m153-l2
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium and Linux browser dependencies
+        working-directory: prototype-local/m153-l2
+        run: npx playwright install --with-deps chromium
+
+      - name: Re-run M157 L2 syntax checks
+        working-directory: prototype-local/m153-l2
+        run: npm run check
+
+      - name: Re-run M157 L1 regression
+        working-directory: prototype-local/m153-l2
+        run: npm run test:l1
+
+      - name: Re-run M157 L2 Chromium regression
+        working-directory: prototype-local/m153-l2
+        run: npm run test:l2
+
       - name: Run real local Auth and PostgreSQL L3 tests
         working-directory: backend
         run: npm run test:l3
@@ -69,5 +89,6 @@ jobs:
           name: m159-l3-evidence
           path: |
             tests/l3/artifacts/
+            prototype-local/m153-l2/artifacts/
             backend/package-lock.json
           if-no-files-found: warn
