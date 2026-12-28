@@ -181,6 +181,12 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     });
     assert.equal(updateDocument.status, 200);
     assert.equal(updateDocument.json.document.revision, 2);
+    const aiUnconfigured = await api(base, `/profiles/${profileA}/ai/quiz`, parentA.session, deviceA, 'POST', {
+      prompt: 'Créer un quiz à partir de cette leçon',
+      images: ['data:image/jpeg;base64,/9j/2Q==']
+    });
+    assert.equal(aiUnconfigured.status, 503);
+    assert.equal(aiUnconfigured.json.code, 'AI_PROVIDER_NOT_CONFIGURED');
     const sensitiveDocument = await api(base, `/profiles/${profileA}/documents/sensitive`, parentA.session, deviceA, 'PUT', {
       baseRevision: 0, data: { id: 'sensitive', accessToken: 'must-not-persist' }
     });
