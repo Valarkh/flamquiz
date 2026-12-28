@@ -314,13 +314,15 @@ test("compatibility completion is durable locally before sync and replays after 
   });
   const localStore = createLocalStore();
   let online = false;
+  let publishCalls = 0;
   const runtime = {
     generateQuiz: async () => ({}),
     getDeviceId: async () => deviceId,
     getSession: async () => ({ access_token: sessionToken }),
-    publishQuizVersion: async (_profile, body) => ({
-      quiz: { quizId: body.quizId, quizVersion: "v1" }
-    }),
+    publishQuizVersion: async (_profile, body) => {
+      publishCalls++;
+      return { quiz: { quizId: body.quizId, quizVersion: "v1" } };
+    },
     getProfileSnapshot: async () => {
       if (!online) {
         const error = new Error("offline");
@@ -338,8 +340,11 @@ test("compatibility completion is durable locally before sync and replays after 
     hashPort: hash
   });
   const quiz = {
-    id: "quiz-1", chapitre: "Fractions",
-    questions: [{ choices: ["1/2", "1"], answer: 0 }]
+    id: "quiz-1", quizId: "quiz-1", quizVersion: "v1", chapitre: "Fractions",
+    questions: [{
+      choices: ["1", "1/2"], answer: 1,
+      choiceIds: ["q1-c2", "q1-c1"]
+    }]
   };
 
   const queued = await compat.completeQuiz(quiz, [0]);
@@ -359,5 +364,8 @@ test("compatibility completion is durable locally before sync and replays after 
   assert.ok(finalState.receipts[operationId]);
   assert.equal(finalState.receipts[operationId].attemptId, attemptId);
   assert.equal(finalState.cache.revision, 1);
+  assert.equal(finalState.cache.data.history[0].earnedPoints, 1,
+    "shuffled display order must still submit the server-owned correct choice id");
+  assert.equal(publishCalls, 0, "server-issued quiz versions must not be republished by the client");
   compat.dispose();
 });
