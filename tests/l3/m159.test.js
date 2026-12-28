@@ -286,6 +286,20 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     assert.ok(firstReward[0].reward_day);
     assert.equal(firstReward[0].stars, 2);
     assert.equal(firstReward[0].record_bonus, false);
+
+    const forgedStars = await api(base, `/profiles/${profileA}/documents/etoiles`, parentA.session, deviceA, 'PUT', {
+      baseRevision: 0, data: { id: 'etoiles', total: 999, log: [] }
+    });
+    assert.equal(forgedStars.status, 200);
+    const forgedBest = await api(base, `/profiles/${profileA}/documents/quiz-a`, parentA.session, deviceA, 'PUT', {
+      baseRevision: 0, data: { id: 'quiz-a', quizId: 'quiz-a', best: 999, questions: [{ q: 'fictitious' }] }
+    });
+    assert.equal(forgedBest.status, 200);
+    const authoritativeDocuments = await api(base, `/profiles/${profileA}/documents`, parentA.session, deviceA);
+    const authoritativeStars = authoritativeDocuments.json.documents.find(document => document.id === 'etoiles');
+    const authoritativeQuiz = authoritativeDocuments.json.documents.find(document => document.id === 'quiz-a');
+    assert.equal(authoritativeStars.payload.total, 2, 'client must not override server star total');
+    assert.equal(authoritativeQuiz.payload.best, 4, 'client must not override server best quiz score');
     assert.equal(first.json.snapshots.dec035.revision, 1);
 
     const replay = await api(base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', firstBody);
