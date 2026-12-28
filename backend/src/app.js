@@ -112,7 +112,7 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey }) {
         const principal = await authenticator.authorize(req, completionMatch[1]);
         const result = await completeQuiz(sql, principal, body);
         if (result.status === 'conflict') {
-          const code = result.conflict?.reason === 'ATTEMPT_COLLISION' ? 'ATTEMPT_COLLISION' : 'STALE_REVISION';
+          const code = result.conflict?.code || 'REVISION_CONFLICT';
           return sendJson(res, 409, { ok: false, code, ...result });
         }
         metrics.completions += 1;
