@@ -108,16 +108,24 @@ export async function buildProfileRows(sql, familyId, profileId) {
     where family_id = ${familyId} and profile_id = ${profileId}
   `;
   const attemptRows = await sql`
-    select attempt_id, operation_id, quiz_id, quiz_version, payload_hash, outcome, status, created_at
-    from flamquiz.attempts
-    where family_id = ${familyId} and profile_id = ${profileId}
-    order by created_at, attempt_id
+    select a.attempt_id, a.operation_id, a.quiz_id, a.quiz_version, a.payload_hash,
+           a.outcome, a.status, a.created_at, o.revision as operation_revision
+    from flamquiz.attempts a
+    join flamquiz.operations o
+      on o.family_id = a.family_id and o.profile_id = a.profile_id and o.operation_id = a.operation_id
+    where a.family_id = ${familyId} and a.profile_id = ${profileId}
+    order by a.created_at, a.attempt_id
   `;
   const rewardRows = await sql`
-    select attempt_id, stars, created_at
-    from flamquiz.reward_events
-    where family_id = ${familyId} and profile_id = ${profileId}
-    order by created_at, reward_event_id
+    select r.attempt_id, r.stars, r.created_at, a.operation_id, a.quiz_id,
+           o.revision as operation_revision
+    from flamquiz.reward_events r
+    join flamquiz.attempts a
+      on a.family_id = r.family_id and a.profile_id = r.profile_id and a.attempt_id = r.attempt_id
+    join flamquiz.operations o
+      on o.family_id = a.family_id and o.profile_id = a.profile_id and o.operation_id = a.operation_id
+    where r.family_id = ${familyId} and r.profile_id = ${profileId}
+    order by r.created_at, r.reward_event_id
   `;
   const conflictRows = await sql`
     select conflict_id, operation_id, attempt_id, reason, base_revision, server_revision, revision, payload_hash, operation_fingerprint, created_at
@@ -127,6 +135,8 @@ export async function buildProfileRows(sql, familyId, profileId) {
   `;
   assert(aggregateRows[0], 404, 'PROFILE_NOT_FOUND', 'profile aggregate not found');
   const history = attemptRows.map((row) => ({
+    familyId,
+    profileId,
     attemptId: row.attempt_id,
     operationId: row.operation_id,
     quizId: row.quiz_id,
@@ -137,14 +147,23 @@ export async function buildProfileRows(sql, familyId, profileId) {
     earnedPoints: Number(row.outcome.earnedPoints),
     maxScore: Number(row.outcome.maxScore),
     payloadHash: row.payload_hash,
+    revision: revisionFromDatabase(row.operation_revision),
     createdAt: isoTimestamp(row.created_at)
   }));
   const rewardEvents = rewardRows.map((row) => ({
+    familyId,
+    profileId,
+    eventKey: `quiz-completion:${row.attempt_id}`,
     attemptId: row.attempt_id,
+    operationId: row.operation_id,
+    quizId: row.quiz_id,
     stars: Number(row.stars),
+    revision: revisionFromDatabase(row.operation_revision),
     createdAt: isoTimestamp(row.created_at)
   }));
   const conflicts = conflictRows.map((row) => ({
+    familyId,
+    profileId,
     conflictId: row.conflict_id,
     operationId: row.operation_id,
     attemptId: row.attempt_id,
