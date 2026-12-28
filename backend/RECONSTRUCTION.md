@@ -68,10 +68,10 @@ Ces notes ne constituent pas les fichiers originaux ni des patchs complets.
 ### Preuves obtenues
 
 - L0 : inspection statique et revue de la provenance.
-- L1 : M153, 53/53 tests réussis dans le runner GitHub Actions de cette branche.
-- L2 : premier rejeu Chromium M157, 15/15 contrôles réussis (Playwright 1.66.1, Chromium 161.0.8219.4). Un second rejeu a exposé une assertion non déterministe dans le test historique 06 : après la course concurrente, le test réutilise toujours `mixedAnswers`, qui peut être identique au payload gagnant. Aucun fichier M157 n'a été modifié. Le workflow M159 ne relance plus cette suite flaky à chaque passage.
-- L3 : réussi sur le workflow GitHub Actions `52279393991`, commit testé `4f322614ef322620d5ad3d4cd3f0e91b70cd5aa7`. Supabase CLI 3.8.0, Auth local réel et PostgreSQL local réel, Node.js 22.24.0, npm 10.9.9. Migration, validation de configuration, syntaxe, tests unitaires, L1 et suite L3 : succès. La suite L3 rapporte 2 tests TAP réussis, 0 échec et 0 ignoré.
-- Rapport détaillé : `reports/M159-L3-LOCAL-20261228.md`.
+- L1 : M153, 53/53 tests réussis dans le runner GitHub Actions.
+- L2 : stabilisation réalisée sur une branche dédiée, sans modifier la branche historique M157. Le test 06 est maintenant séquentiel : le test 05 conserve la concurrence réelle entre deux onglets et le test 06 vérifie séparément les collisions d'identifiants. Sur GitHub Actions `52281714230`, commit testé `3d94f9d9fcf89bd2f7456832c80a34ae8dec98ab`, les 15 contrôles Chromium ont réussi deux fois consécutivement (30 exécutions de contrôles), Playwright 1.66.1, Chromium 161.0.8219.4.
+- L3 : réussi sur le même run GitHub Actions `52281714230`, avec Supabase CLI 3.8.0, Auth local réel et PostgreSQL local réel, Node.js 22.24.0 et npm 10.9.9. Configuration, migration, syntaxe, tests unitaires, L1 et L3 : succès. La suite L3 rapporte 2 tests TAP réussis, 0 échec et 0 ignoré.
+- Rapport détaillé actualisé : `reports/M159-L2-L3-VALIDATION-20261228.md`.
 - Le nouveau lock généré est `backend/package-lock.json`, lockfileVersion 3, avec `@supabase/supabase-js 2.121.0`, `postgres 4.4.0` et `supabase 3.8.0`. Son SHA-256 est `b041a6c6119c8f9c368c4546f1c4f46196bdc52ec87319f677a4342f9b33019b`.
 
 ### Contrat M153 conservé par l'adaptateur HTTP
