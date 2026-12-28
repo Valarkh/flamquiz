@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
 import { createAuthenticator, lockActiveSession } from './auth.js';
 import { completeQuiz, profileSnapshot, attemptResult } from './completions.js';
 import { revisionFromClient, revisionFromDatabase } from './db.js';
@@ -6,11 +7,22 @@ import { assert, errorResponse, readJson, sendJson } from './http.js';
 import { buildFamilySnapshot } from './snapshots.js';
 import { listProfileDocuments, putProfileDocument } from './documents.js';
 import { createQuizGenerator } from './ai.js';
-import { publishQuizVersion } from './quizzes.js';
+import { publishQuizVersion, updateQuizMetadata } from './quizzes.js';
 
-export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris' }) {
+function slugIdentifier(value) {
+  const slug = String(value || 'sans-chapitre')
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9._:-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 128);
+  return slug || 'sans-chapitre';
+}
+
+export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride }) {
   const authenticator = createAuthenticator({ sql, supabaseUrl, serviceRoleKey });
-  const generateQuiz = createQuizGenerator({ ...aiConfig, fetchImpl });
+  const generateQuiz = generateQuizOverride || createQuizGenerator({ ...aiConfig, fetchImpl });
   const metrics = { requests: 0, completions: 0, errors: 0 };
 
   async function handle(req, res) {
@@ -120,10 +132,20 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         });
       }
 
-      const quizzesMatch = /^\/profiles\/([0-9a-f-]{36})\/quizzes$/.exec(path);
+      const quizMetadataMatch = /^\\/profiles\\/([0-9a-f-]{36})\\/quizzes\\/([A-Za-z0-9._:-]{1,128})\\/metadata$/.exec(path);
+      if (method === 'POST' && quizMetadataMatch) {
+        const body = await readJson(req);
+        const principal = await authenticator.authorize(req, quizMetadataMatch[1]);
+        const quiz = await updateQuizMetadata(sql, principal, decodeURIComponent(quizMetadataMatch[2]), body);
+        return sendJson(res, 201, { ok: true, quiz });
+      }
+
+      const quizzesMatch = /^\\/profiles\\/([0-9a-f-]{36})\\/quizzes$/.exec(path);
       if (method === 'POST' && quizzesMatch) {
         const body = await readJson(req);
         const principal = await authenticator.authorize(req, quizzesMatch[1]);
+        assert(body.bonus === true || body.quizType === 'training' || body.quizType === 'bonus',
+          403, 'QUIZ_PUBLICATION_FORBIDDEN', 'client publication is restricted to no-reward training or bonus quizzes');
         const quiz = await publishQuizVersion(sql, principal, body);
         return sendJson(res, 201, { ok: true, quiz });
       }
@@ -146,7 +168,29 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       if (method === 'POST' && aiMatch) {
         const body = await readJson(req, 18 * 1024 * 1024);
         const principal = await authenticator.authorize(req, aiMatch[1]);
-        const quiz = await generateQuiz({ prompt: body.prompt, images: body.images });
+        const generated = await generateQuiz({ prompt: body.prompt, images: body.images });
+        if (!Array.isArray(generated.questions) || generated.questions.length === 0) {
+          return sendJson(res, 200, { ok: true, quiz: generated });
+        }
+        const quizId = 'ai-' + randomUUID();
+        const chapterId = slugIdentifier(body.chapterId || generated.title);
+        const questions = generated.questions.map((question, index) => {
+          const questionId = 'q' + (index + 1);
+          return {
+            id: questionId,
+            choices: question.choices.map((_choice, choiceIndex) => ({ id: questionId + '-c' + (choiceIndex + 1) })),
+            correctChoiceId: questionId + '-c' + (question.answer + 1)
+          };
+        });
+        const published = await publishQuizVersion(sql, principal, {
+          quizId, chapterId, title: generated.title, subject: generated.subject,
+          level: typeof body.level === 'string' ? body.level : null,
+          quizType: 'photo', bonus: false, questions
+        });
+        const quiz = {
+          ...generated, id: quizId, quizId, quizVersion: published.quizVersion,
+          chapterId, level: typeof body.level === 'string' ? body.level : null
+        };
         return sendJson(res, 200, { ok: true, quiz });
       }
 
