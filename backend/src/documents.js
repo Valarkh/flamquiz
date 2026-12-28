@@ -44,32 +44,72 @@ function normalizeDocument(documentId, data) {
 }
 
 export async function listProfileDocuments(sql, principal) {
-  const rows = await sql`
-    select document_id, revision, payload, payload_hash, updated_at
-    from flamquiz.profile_documents
-    where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
-    order by document_id
-  `;
-  return rows.map(row => ({
-    id: row.document_id,
-    revision: revisionFromDatabase(row.revision),
-    payload: row.payload,
-    payloadHash: row.payload_hash,
-    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : new Date(row.updated_at).toISOString()
-  }));
+  const [rows, aggregateRows, bestRows] = await Promise.all([
+    sql`
+      select document_id, revision, payload, payload_hash, updated_at
+      from flamquiz.profile_documents
+      where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+      order by document_id
+    `,
+    sql`
+      select projection from flamquiz.profile_aggregates
+      where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+    `,
+    sql`
+      select quiz_id, max((outcome->>'earnedPoints')::integer) as best
+      from flamquiz.attempts
+      where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+      group by quiz_id
+    `
+  ]);
+  const starsTotal = Number(aggregateRows[0]?.projection?.starsTotal ?? 0);
+  const bestByQuiz = new Map(bestRows.map(row => [row.quiz_id, row.best === null ? null : Number(row.best)]));
+  return rows.map(row => {
+    let payload = row.payload;
+    if (row.document_id === 'etoiles') {
+      payload = { ...payload, total: starsTotal };
+    } else if (Array.isArray(payload?.questions)) {
+      const quizId = typeof payload.quizId === 'string' ? payload.quizId : row.document_id;
+      payload = { ...payload, best: bestByQuiz.get(quizId) ?? null };
+    }
+    return {
+      id: row.document_id,
+      revision: revisionFromDatabase(row.revision),
+      payload,
+      payloadHash: row.payload_hash,
+      updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : new Date(row.updated_at).toISOString()
+    };
+  });
 }
 
 export async function putProfileDocument(sql, principal, documentId, body) {
   assert(body && typeof body === 'object' && !Array.isArray(body), 400, 'INVALID_OPERATION', 'request body is invalid');
   const baseRevision = revisionFromClient(body.baseRevision);
-  const { payload, hash } = normalizeDocument(documentId, body.data);
+  let { payload, hash } = normalizeDocument(documentId, body.data);
   return await sql.begin(async tx => {
     await lockActiveSession(tx, principal);
-    await tx`
-      select profile_id from flamquiz.profile_aggregates
+    const aggregateRows = await tx`
+      select profile_id, projection from flamquiz.profile_aggregates
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
       for update
     `;
+    assert(aggregateRows[0], 404, 'PROFILE_NOT_FOUND', 'profile aggregate not found');
+    if (documentId === 'etoiles') {
+      payload = { ...payload, total: Number(aggregateRows[0].projection?.starsTotal ?? 0) };
+    } else if (Array.isArray(payload.questions)) {
+      const quizId = typeof payload.quizId === 'string' ? payload.quizId : documentId;
+      const bestRows = await tx`
+        select max((outcome->>'earnedPoints')::integer) as best
+        from flamquiz.attempts
+        where family_id = ${principal.familyId}
+          and profile_id = ${principal.profileId}
+          and quiz_id = ${quizId}
+      `;
+      payload = { ...payload, best: bestRows[0].best === null ? null : Number(bestRows[0].best) };
+    }
+    const canonicalJson = JSON.stringify(canonical(payload));
+    assert(Buffer.byteLength(canonicalJson, 'utf8') <= MAX_DOCUMENT_BYTES, 413, 'DOCUMENT_TOO_LARGE', 'profile document exceeds size limit');
+    hash = createHash('sha256').update(canonicalJson).digest('hex');
     const currentRows = await tx`
       select revision, payload_hash, octet_length(payload::text) as payload_bytes from flamquiz.profile_documents
       where family_id = ${principal.familyId}
@@ -85,7 +125,7 @@ export async function putProfileDocument(sql, principal, documentId, body) {
     `;
     const totalBytes = Number(totalRows[0]?.total_bytes || 0);
     const previousBytes = Number(currentRows[0]?.payload_bytes || 0);
-    const nextBytes = Buffer.byteLength(JSON.stringify(payload), 'utf8');
+    const nextBytes = Buffer.byteLength(canonicalJson, 'utf8');
     assert(totalBytes - previousBytes + nextBytes <= MAX_PROFILE_DOCUMENT_BYTES, 413, 'PROFILE_STORAGE_LIMIT', 'profile document storage limit reached');
     if (current !== baseRevision) {
       throw new HttpError(409, 'DOCUMENT_REVISION_CONFLICT', 'profile document changed on another device', {
