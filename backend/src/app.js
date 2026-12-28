@@ -112,11 +112,28 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey }) {
         const principal = await authenticator.authorize(req, completionMatch[1]);
         const result = await completeQuiz(sql, principal, body);
         if (result.status === 'conflict') {
-          const code = result.conflict?.code || 'REVISION_CONFLICT';
-          return sendJson(res, 409, { ok: false, code, ...result });
+          return sendJson(res, 409, {
+            ok: false,
+            code: result.code || result.conflict?.code || 'REVISION_CONFLICT',
+            retryable: result.retryable === true,
+            duplicate: result.duplicateOperation === true,
+            conflictId: result.conflictId || result.conflict?.conflictId || null,
+            ...(result.conflict ? { conflict: result.conflict } : {}),
+            snapshot: result.snapshots.m153,
+            snapshots: result.snapshots
+          });
         }
         metrics.completions += 1;
-        return sendJson(res, 200, { ok: true, ...result });
+        return sendJson(res, 200, {
+          ok: true,
+          status: 'applied',
+          duplicate: result.duplicateOperation === true || result.duplicateAttempt === true,
+          duplicateAttempt: result.duplicateAttempt === true,
+          ...(result.outcome ? { outcome: result.outcome } : {}),
+          ...(result.receipt ? { receipt: result.receipt } : {}),
+          snapshot: result.snapshots.m153,
+          snapshots: result.snapshots
+        });
       }
 
       const attemptMatch = /^\/profiles\/([0-9a-f-]{36})\/attempts\/([^/]+)$/.exec(path);
