@@ -181,20 +181,21 @@ begin
   if tg_op = 'DELETE' and current_setting('flamquiz.allow_purge', true) = 'on' then
     return old;
   end if;
-  if tg_op = 'UPDATE' and tg_table_name = 'operations'
-     and old.status = 'conflict'
-     and old.conflict_code = 'REVISION_CONFLICT'
-     and new.status in ('applied', 'conflict')
-     and (new.conflict_code is null or new.conflict_code = 'ATTEMPT_ID_CONFLICT')
-     and new.family_id = old.family_id
-     and new.profile_id = old.profile_id
-     and new.operation_id = old.operation_id
-     and new.attempt_id = old.attempt_id
-     and new.payload_hash = old.payload_hash
-     and new.operation_fingerprint = old.operation_fingerprint
-     and new.created_at = old.created_at
-     and new.revision > old.revision then
-    return new;
+  if tg_op = 'UPDATE' and tg_table_name = 'operations' then
+    if old.status = 'conflict'
+       and old.conflict_code = 'REVISION_CONFLICT'
+       and new.status in ('applied', 'conflict')
+       and (new.conflict_code is null or new.conflict_code = 'ATTEMPT_ID_CONFLICT')
+       and new.family_id = old.family_id
+       and new.profile_id = old.profile_id
+       and new.operation_id = old.operation_id
+       and new.attempt_id = old.attempt_id
+       and new.payload_hash = old.payload_hash
+       and new.operation_fingerprint = old.operation_fingerprint
+       and new.created_at = old.created_at
+       and new.revision > old.revision then
+      return new;
+    end if;
   end if;
   raise exception 'immutable table % does not allow %', tg_table_name, tg_op
     using errcode = '55000';
