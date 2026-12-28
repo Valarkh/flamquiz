@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
-import { createClient } from '@supabase/supabase-js';
+import { createRequire } from 'node:module';
+const require = createRequire(new URL('../../backend/package.json', import.meta.url));
+const { createClient } = require('@supabase/supabase-js');
 import { createDatabase, revisionFromDatabase } from '../../backend/src/db.js';
 import { createApp } from '../../backend/src/app.js';
 import { completeQuiz } from '../../backend/src/completions.js';
@@ -309,7 +311,7 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     await t.test('both families have independent family aggregates', async () => {
       const rows = await sql`
         select family_id, revision from flamquiz.family_aggregates
-        where family_id in (${sql.array([familyA, familyB])})
+        where family_id = ${familyA} or family_id = ${familyB}
         order by family_id
       `;
       assert.equal(rows.length, 2);
