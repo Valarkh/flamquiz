@@ -1,0 +1,72 @@
+import { createHash } from 'node:crypto';
+import { canonicalize } from '../../prototype-local/m153-quiz-completion/src/canonical.js';
+import { computeQuizOutcome, identifier } from '../../prototype-local/m153-quiz-completion/src/model.js';
+import { lockActiveSession } from './auth.js';
+import { assert } from './http.js';
+
+function normalizeQuiz(principal, body) {
+  assert(body && typeof body === 'object' && !Array.isArray(body), 400, 'INVALID_QUIZ', 'quiz body must be an object');
+  const quizId = identifier(body.quizId, 'quizId');
+  const chapterId = identifier(body.chapterId, 'chapterId');
+  assert(Array.isArray(body.questions) && body.questions.length > 0 && body.questions.length <= 100, 400, 'INVALID_QUIZ', 'quiz must contain between 1 and 100 questions');
+  const questions = body.questions.map(question => {
+    assert(question && typeof question === 'object' && !Array.isArray(question), 400, 'INVALID_QUIZ', 'question is invalid');
+    const id = identifier(question.id, 'question id');
+    assert(Array.isArray(question.choices) && question.choices.length >= 2 && question.choices.length <= 4, 400, 'INVALID_QUIZ', 'question choices are invalid');
+    const choices = question.choices.map(choice => {
+      assert(choice && typeof choice === 'object' && !Array.isArray(choice), 400, 'INVALID_QUIZ', 'choice is invalid');
+      return { id: identifier(choice.id, 'choice id') };
+    });
+    const correctChoiceId = identifier(question.correctChoiceId, 'correctChoiceId');
+    assert(choices.some(choice => choice.id === correctChoiceId), 400, 'INVALID_QUIZ', 'correct choice is not in the choices');
+    return { id, points: 1, choices, correctChoiceId };
+  });
+  assert(new Set(questions.map(question => question.id)).size === questions.length, 400, 'INVALID_QUIZ', 'question ids must be unique');
+  const reward = body.bonus === true ? { thresholds: [] } : { thresholds: [{ minPercent: 0, stars: 1 }, { minPercent: 75, stars: 2 }] };
+  const versionPayload = { chapterId, questions, reward };
+  const quizVersion = 'v-' + createHash('sha256').update(canonicalize(versionPayload), 'utf8').digest('hex');
+  const quiz = { id: quizId, version: quizVersion, familyId: principal.familyId, profileId: principal.profileId, chapterId, questions, reward };
+  computeQuizOutcome(quiz, {
+    familyId: principal.familyId,
+    profileId: principal.profileId,
+    quizId,
+    quizVersion,
+    answers: questions.map(question => ({ questionId: question.id, choiceId: question.correctChoiceId }))
+  });
+  return { quiz, versionPayload };
+}
+
+export async function publishQuizVersion(sql, principal, body) {
+  const { quiz, versionPayload } = normalizeQuiz(principal, body);
+  return await sql.begin(async tx => {
+    await lockActiveSession(tx, principal);
+    await tx\`
+      select profile_id from flamquiz.profile_aggregates
+      where family_id = \${principal.familyId} and profile_id = \${principal.profileId}
+      for update
+    \`;
+    const existing = await tx\`
+      select chapter_id, questions, reward
+      from flamquiz.quiz_versions
+      where family_id = \${principal.familyId}
+        and profile_id = \${principal.profileId}
+        and quiz_id = \${quiz.id}
+        and quiz_version = \${quiz.version}
+    \`;
+    if (existing[0]) {
+      assert(
+        canonicalize({ chapterId: existing[0].chapter_id, questions: existing[0].questions, reward: existing[0].reward }) === canonicalize(versionPayload),
+        409, 'QUIZ_VERSION_CONFLICT', 'immutable quiz version already exists with different content'
+      );
+      return { quizId: quiz.id, quizVersion: quiz.version, chapterId: quiz.chapterId, questionCount: quiz.questions.length, duplicate: true };
+    }
+    await tx\`
+      insert into flamquiz.quiz_versions(family_id, profile_id, quiz_id, quiz_version, chapter_id, questions, reward)
+      values (
+        \${principal.familyId}, \${principal.profileId}, \${quiz.id}, \${quiz.version},
+        \${quiz.chapterId}, \${tx.json(quiz.questions)}::jsonb, \${tx.json(quiz.reward)}::jsonb
+      )
+    \`;
+    return { quizId: quiz.id, quizVersion: quiz.version, chapterId: quiz.chapterId, questionCount: quiz.questions.length, duplicate: false };
+  });
+}
