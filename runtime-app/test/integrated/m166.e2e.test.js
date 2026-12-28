@@ -209,6 +209,17 @@ async function leaveChildSpace(page) {
 async function gameFrame(page, entry) {
   const frame = page.frameLocator('iframe.game-frame');
   try {
+    // Première utilisation RÉELLE d'un profil : le jeu affiche la modale « L'astuce du jour »
+    // (absente des mocks L2 qui fournissaient un document etoiles à jour). On l'attend puis on
+    // la ferme avant de attendre l'accueil, sinon la tuile « Mes révisions » reste masquée.
+    await Promise.race([
+      frame.getByText('Mes révisions').waitFor({ timeout: 40000 }).then(() => 'home').catch(() => null),
+      frame.getByText(/astuce du jour/).waitFor({ timeout: 40000 }).then(() => 'tip').catch(() => null)
+    ]);
+    const tipButton = frame.getByText(/compris/);
+    if (await tipButton.count() && await tipButton.first().isVisible().catch(() => false)) {
+      await tipButton.first().dispatchEvent('click');
+    }
     await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
   } catch (error) {
     const game = page.frames().find(f => f.url().includes('/legacy/index.html'));
