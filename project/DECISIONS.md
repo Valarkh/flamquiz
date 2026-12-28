@@ -312,3 +312,50 @@ Les modalités de suppression complète, délais d'exécution, sauvegardes de s�
 - **Conséquences :** aucune donnée pédagogique n'est supprimée lors du retrait du PIN. Un appareil hors ligne peut temporairement accepter un ancien PIN jusqu'à sa reconnexion. La session de quiz interrompue doit survivre à la fermeture/redémarrage. Les mécanismes cryptographiques, la persistance/coordination des limites d'essais et les contrats de reprise restent à concevoir et tester.
 - **Limites de preuve :** décision produit/architecture documentée uniquement ; aucune fonctionnalité n'est déclarée implémentée, aucun test d'intégration, backend réel ou test multi-appareils n'est revendiqué.
 - **Statut :** adoptée.
+
+
+## DEC-033 — Baseline produit candidate M136/M138 et préservation de `main` (28/12/2026)
+
+- **Demandeur :** propriétaire du projet, à la suite des arbitrages M155.
+- **Décision :** M136/M138 devient la **baseline candidate de développement**. `main` reste préservée comme référence legacy.
+- **Préservation :** aucun écrasement, remplacement global ou fusion automatique n'est autorisé par cette décision. Les fonctionnalités existantes doivent être conservées, corrigées et complétées progressivement ; les apports de chaque version sont examinés sans effacer ceux de l'autre.
+- **Packaging préalable :** la baseline candidate doit être reconstituée dans un packaging cohérent avant toute intégration ou tout déploiement. Le fichier archivé sous `preserved/M136-M138/core/FlamQuiz-vivante.html` n'est pas, à lui seul, une application directement servable : ses ressources relatives doivent notamment être résolues et vérifiées.
+- **État de preuve :** arbitrage produit/documentaire adopté. Aucun HTML n'a été modifié par DEC-033, aucun packaging complet n'est encore validé et aucun déploiement n'est autorisé.
+- **Statut :** adoptée.
+
+
+## DEC-034 — Récupération prioritaire du runtime de mise à jour M115 (28/12/2026)
+
+- **Demandeur :** propriétaire du projet, à la suite des arbitrages M155.
+- **Décision :** donner la priorité à la récupération des sources originales M115, notamment `update-client.js`, `sw.template.js` et le générateur de service worker associé.
+- **Interdiction :** aucun remplacement silencieux et aucune reconstruction improvisée à partir des petits `sw.js` existants ou du mécanisme inline M111.
+- **Si les sources sont définitivement indisponibles :** un remplacement maîtrisé nécessitera une décision explicite et distincte du propriétaire, avec périmètre, contraintes et preuves attendues.
+- **Limite de la recherche M156 :** les sources n'ont pas été retrouvées dans les emplacements inspectés, mais cette recherche ne démontre pas leur disparition définitive. Une archive ou un workspace détenu par le propriétaire reste possible.
+- **Statut :** adoptée ; runtime actuel inchangé et sources originales non récupérées à la clôture de M156.
+
+
+## DEC-035 — Contrat commun de révision et de snapshot (28/12/2026)
+
+- **Demandeur :** propriétaire du projet, à la suite des arbitrages M155.
+- **Type :** `revision` est un `number`, entier sûr et non négatif. Son attribution est exclusivement serveur. Aucune conversion silencieuse entre chaînes et nombres n'est permise.
+- **Ordre et portée :** la monotonie est stricte par agrégat et les comparaisons sont numériques, jamais lexicographiques. Les portées explicites sont l'agrégat famille `(familyId)` et l'agrégat profil `(familyId, profileId)`. `installationId` est une donnée locale et ne définit pas une portée de révision serveur.
+- **Incrémentation :** la valeur initiale est `0`. Une lecture, une restauration ou un replay idempotent n'incrémente pas la révision. Une mutation durable visible, ou un conflit/rejet persisté selon le contrat, entraîne exactement un incrément dans son agrégat.
+- **Atomicité serveur :** le CAS transactionnel, les contraintes d'unicité et l'écriture du reçu doivent appartenir à une même transaction atomique. Cette exigence n'est pas démontrée par les prototypes ou simulations existantes.
+- **Snapshot :** il comprend explicitement `scope`, `revision`, les données canoniques et `payloadHash`.
+- **Application des snapshots :** une révision inférieure est ignorée ; à même révision et même hash, il n'y a aucun changement ; à même révision mais hash différent, l'état est placé en quarantaine ; une révision supérieure valide est appliquée. Un cache local plus récent que le serveur bloque l'envoi afin d'éviter une régression.
+- **Harmonisation :** cette règle arbitre l'incompatibilité entre `revision: number` dans M153 et `ServerSnapshot.revision: string` dans M149/M151 pour les contrats cibles. L'acceptation historique d'une chaîne non vide ou d'un entier par le service simulé M151 n'est pas le contrat cible. Les prototypes historiques ne sont pas modifiés rétroactivement par cette décision documentaire.
+- **Portée :** DEC-031 et DEC-032 restent inchangées. DEC-035 ne tranche pas les questions métier ouvertes et ne valide ni backend réel, ni CAS distribué, ni synchronisation multi-appareils.
+- **Statut :** adoptée comme contrat commun cible ; implémentation et validation réelle à réaliser.
+
+
+## DEC-036 — Autorisation du chantier M153 L2 IndexedDB natif (28/12/2026)
+
+- **Demandeur :** propriétaire du projet, à la suite des arbitrages M155.
+- **Décision :** autoriser le développement d'un adaptateur IndexedDB natif et de son harness de tests dans un navigateur réel.
+- **Base :** commit M153 initial restauré `80f2ca744c4239aa9dabd8185555ff74ac42b09d`, sur une branche dédiée créée au démarrage du chantier.
+- **Exclusions :** aucun raccordement HTML, backend réel, migration, OAuth, PIN ou déploiement dans cette mission L2. Le serveur scriptable simulé ne devient pas une preuve backend réel du seul fait que les tests s'exécutent dans un navigateur.
+- **Séparation des preuves :** le harness L2 doit être distinct des tests L1 existants sans affaiblir leurs invariants statiques. Les 53 tests L1 historiques doivent rester verts et les nouveaux scénarios L2 doivent être réellement exécutés, sans skip.
+- **État à la clôture de M156 :** autorisation adoptée, préparation des prérequis documentée, mais aucun développement L2, aucune branche L2 et aucun test applicatif L2 commencés dans M156.
+- **Statut :** adoptée ; réalisation autorisée dans une mission L2 distincte, sous réserve de lever les prérequis matériels documentés dans le rapport M156.
+
+Les questions métier suivantes restent ouvertes et ne sont pas tranchées par DEC-033 à DEC-036 : plusieurs adultes autorisés, partage des quiz, seuils de récompenses et arbitrage UX des conflits. Concernant les adultes, toute discussion doit distinguer le partage d'un même compte parent, régi par DEC-020, de l'hypothèse de plusieurs comptes adultes ; aucune de ces hypothèses n'est validée ici.
