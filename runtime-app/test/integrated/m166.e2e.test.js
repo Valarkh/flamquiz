@@ -146,6 +146,34 @@ const state = {
 
 async function newAppContext(label) {
   const context = await state.browser.newContext();
+  // Trace temporaire de diagnostic M166 : enregistre les messages postMessage échangés
+  // entre le conteneur parent et l'iframe du jeu (toutes frames, dès leur création).
+  await context.addInitScript(() => {
+    try {
+      window.__msgTrace = [];
+      window.addEventListener('message', event => {
+        try {
+          const data = event.data || {};
+          window.__msgTrace.push({
+            dir: 'recv', type: data.type, profileId: data.profileId,
+            questionIndex: data.state?.questionIndex, quizId: data.state?.quizId || data.state?.quiz?.quizId,
+            origin: event.origin, sourceIsParent: event.source === window.parent
+          });
+        } catch { /* trace best-effort */ }
+      }, true);
+      const original = window.postMessage.bind(window);
+      window.postMessage = (message, targetOrigin, transfer) => {
+        try {
+          const data = message || {};
+          window.__msgTrace.push({
+            dir: 'send', type: data.type, profileId: data.profileId,
+            questionIndex: data.state?.questionIndex, quizId: data.state?.quizId || data.state?.quiz?.quizId
+          });
+        } catch { /* trace best-effort */ }
+        return original(message, targetOrigin, transfer);
+      };
+    } catch { /* trace best-effort */ }
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
   const violations = [];
@@ -237,9 +265,15 @@ async function gameFrame(page, entry) {
     const claudeType = game
       ? await game.evaluate(() => typeof window.claude).catch(() => 'N/A')
       : 'N/A';
+    const msgTraceGame = game
+      ? await game.evaluate(() => (window.__msgTrace || []).slice(-25)).catch(() => 'N/A')
+      : 'N/A';
+    const msgTraceParent = await page.evaluate(() => (window.__msgTrace || []).slice(-25)).catch(() => 'N/A');
     throw new Error(
       `jeu non affiché — url=${url} — typeof window.claude=${claudeType} — ` +
-      `texte=${JSON.stringify(bodyText)} — appState=${JSON.stringify(appState)} — pageErrors=${JSON.stringify(entry?.pageErrors || [])} — ` +
+      `texte=${JSON.stringify(bodyText)} — appState=${JSON.stringify(appState)} — ` +
+      `msgTraceGame=${JSON.stringify(msgTraceGame)} — msgTraceParent=${JSON.stringify(msgTraceParent)} — ` +
+      `pageErrors=${JSON.stringify(entry?.pageErrors || [])} — ` +
       `consoleErrors=${JSON.stringify(entry?.consoleErrors || [])} — httpErrors=${JSON.stringify(entry?.httpErrors || [])} — cause=${error.message}`
     );
   }
