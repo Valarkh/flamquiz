@@ -86,3 +86,29 @@ export async function publishQuizVersion(sql, principal, body) {
     return { quizId: quiz.id, quizVersion: quiz.version, chapterId: quiz.chapterId, questionCount: quiz.questions.length, duplicate: false };
   });
 }
+
+
+export async function updateQuizMetadata(sql, principal, quizIdValue, body) {
+  const quizId = identifier(quizIdValue, 'quizId');
+  const sourceVersion = identifier(body.quizVersion, 'quizVersion');
+  const sourceRows = await sql`
+    select title, subject, level, quiz_type, chapter_id, questions, reward
+    from flamquiz.quiz_versions
+    where family_id = ${principal.familyId}
+      and profile_id = ${principal.profileId}
+      and quiz_id = ${quizId}
+      and quiz_version = ${sourceVersion}
+  `;
+  assert(sourceRows[0], 404, 'QUIZ_VERSION_NOT_FOUND', 'source quiz version was not found');
+  const source = sourceRows[0];
+  return publishQuizVersion(sql, principal, {
+    quizId,
+    chapterId: body.chapterId,
+    title: body.title ?? source.title ?? quizId,
+    subject: body.subject ?? source.subject ?? 'Autres',
+    level: body.level ?? source.level ?? null,
+    quizType: source.quiz_type,
+    bonus: source.reward?.bonus === true,
+    questions: source.questions
+  });
+}
