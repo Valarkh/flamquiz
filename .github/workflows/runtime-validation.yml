@@ -1,0 +1,32 @@
+name: Runtime independent validation
+
+on:
+  push:
+    branches:
+      - feature/runtime-independent-20261228
+    paths:
+      - "runtime/**"
+      - ".github/workflows/runtime-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-independent-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax checks
+        working-directory: runtime
+        run: npm run check
+      - name: Runtime unit tests
+        working-directory: runtime
+        run: npm test
