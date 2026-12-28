@@ -118,18 +118,19 @@ export function createFlamQuizRuntime({
       await deviceStorage.set(null);
       return result;
     },
-    async generateQuiz({ prompt, images, signal, onProgress }) {
+    async generateQuiz({ profileId, prompt, images, signal, onProgress }) {
       await requireSession();
       await ensureDevice();
+      assert(typeof profileId === "string" && profileId.length > 0, "profileId is required for quiz generation");
       if (config.ai.provider !== "server") {
         const error = new Error("Quiz generation is not configured yet");
         error.code = "AI_PROVIDER_NOT_CONFIGURED";
         throw error;
       }
-      const result = await api.request("/ai/quiz", {
+      const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quiz", {
         method: "POST", body: { prompt, images }, signal
       });
-      if (typeof onProgress === "function") onProgress(result.status || "completed");
+      if (typeof onProgress === "function") onProgress("completed");
       return result.quiz;
     }
   });
