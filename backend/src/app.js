@@ -6,6 +6,7 @@ import { assert, errorResponse, readJson, sendJson } from './http.js';
 import { buildFamilySnapshot } from './snapshots.js';
 import { listProfileDocuments, putProfileDocument } from './documents.js';
 import { createQuizGenerator } from './ai.js';
+import { publishQuizVersion } from './quizzes.js';
 
 export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [] }) {
   const authenticator = createAuthenticator({ sql, supabaseUrl, serviceRoleKey });
@@ -117,6 +118,14 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
           profile,
           familySnapshot: await buildFamilySnapshot(sql, principal.familyId)
         });
+      }
+
+      const quizzesMatch = /^\/profiles\/([0-9a-f-]{36})\/quizzes$/.exec(path);
+      if (method === 'POST' && quizzesMatch) {
+        const body = await readJson(req);
+        const principal = await authenticator.authorize(req, quizzesMatch[1]);
+        const quiz = await publishQuizVersion(sql, principal, body);
+        return sendJson(res, 201, { ok: true, quiz });
       }
 
       const documentsMatch = /^\/profiles\/([0-9a-f-]{36})\/documents$/.exec(path);
