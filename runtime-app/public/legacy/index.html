@@ -1501,7 +1501,7 @@ function results(){
       if(p){g.strokeStyle=cols[s]||'#4cc9ff';g.shadowColor=cols[s]||'#4cc9ff';g.shadowBlur=14;g.beginPath();g.arc(115,120,72,-Math.PI/2,-Math.PI/2+p/100*k*Math.PI*2);g.stroke();g.shadowBlur=0}
       g.fillStyle='#fff';g.textAlign='center';g.font='900 50px '+FN;g.fillText(p+'%',115,138);g.font='800 38px '+FN;g.fillStyle=cols[s]||'#fff';g.fillText(s,115,262)};
     animer(c,draw);document.fonts?.load('900 50px Nunito').then(()=>draw());rings.append(c)});
-  const photo=log.filter(r=>r.m&&r.i&&!String(r.i).startsWith('lecon:')&&(r.p||PROFIL)===PROFIL);
+  const photo=log.filter(r=>r.quizType!=='training'&&r.quizType!=='bonus'&&r.m&&r.i&&!String(r.i).startsWith('lecon:')&&(r.p||PROFIL)===PROFIL);
   el('h2','Mes quiz',{className:'ph2'});
   if(!photo.length)el('p','Termine un quiz photographié pour voir ici tes bonnes réponses, matière par matière !',{className:'pcomp'});
   else{
