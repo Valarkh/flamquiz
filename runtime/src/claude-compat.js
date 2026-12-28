@@ -26,12 +26,14 @@ export function createClaudeCompatibility({ runtime, familyId, profileId, pollIn
 
   const revisions = new Map();
   let documentsLoaded = false;
+  const subscriptions = new Set();
 
   async function loadDocuments() {
     const response = await runtime.getProfileDocuments(profileId);
     const documents = response.documents || [];
-    revisions.clear();
-    for (const document of documents) revisions.set(document.id, document.revision);
+    for (const document of documents) {
+      revisions.set(document.id, Math.max(revisions.get(document.id) || 0, document.revision));
+    }
     documentsLoaded = true;
     return documents;
   }
@@ -109,17 +111,23 @@ export function createClaudeCompatibility({ runtime, familyId, profileId, pollIn
               if (active) timer = setTimeout(poll, pollIntervalMs);
             }
           };
-          void poll();
-          return () => {
+          const unsubscribe = () => {
             active = false;
             if (timer !== null) clearTimeout(timer);
+            subscriptions.delete(unsubscribe);
           };
+          subscriptions.add(unsubscribe);
+          void poll();
+          return unsubscribe;
         }
       });
     }
   });
 
   return Object.freeze({
+    dispose() {
+      for (const unsubscribe of [...subscriptions]) unsubscribe();
+    },
     use(name) {
       if (name === "sample") return sample;
       if (name === "db") return db;
