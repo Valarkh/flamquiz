@@ -232,12 +232,13 @@ test("legacy compatibility adapter scopes documents to one family and profile", 
   };
   const compat = createClaudeCompatibility({ runtime, familyId: "family-1", profileId: "profile-1" });
   assert.equal(await (await compat.use("user")).id(), "family-1");
-  const collection = (await compat.use("db")).collection("data/users/family-1");
+  const db = compat.use("db");
+  const collection = db.collection("data/users/family-1");
   await collection.doc("quiz-1").set({ id: "quiz-1", title: "Updated" });
   assert.deepEqual(calls.at(-1), ["put", "profile-1", "quiz-1", { id: "quiz-1", title: "Updated" }, 4]);
   const quiz = await (await compat.use("sample")).json("make 8 questions", { images: [] });
   assert.equal(quiz.title, "Quiz");
-  assert.throws(() => (await compat.use("db")).collection("data/users/family-2"), /FAMILY_SCOPE_MISMATCH/);
+  assert.throws(() => db.collection("data/users/family-2"), /FAMILY_SCOPE_MISMATCH/);
 });
 
 test("legacy compatibility adapter emits snapshots and surfaces remote document conflicts", async () => {
