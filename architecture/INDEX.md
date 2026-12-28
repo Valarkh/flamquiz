@@ -7,7 +7,7 @@ Branche documentaire : `architecture/preparation-20261228`
 ## Point de départ
 
 1. Lire `project/INDEX.md` et `project/DECISIONS.md` sur la branche de décisions centralisées.
-2. Lire la carte d'intégration ci-dessous.
+2. Lire la carte d'intégration et les contrats transversaux.
 3. Ne pas interrompre ni élargir M163. Les autres chantiers attendent son rapport final.
 4. Pour une mission future, revalider les sources et hashes sur la branche runtime la plus récente ; les constats de ces documents peuvent être dépassés.
 
@@ -21,6 +21,7 @@ Index du projet : https://github.com/Valarkh/flamquiz/blob/docs/decisions-centra
 | [Carte d'intégration et ordre des chantiers](CARTE-INTEGRATION-ET-ORDRE-CHANTIERS.md) | Vue d'ensemble, dépendances, séquence, statut |
 | [Architectures préparatoires M164/M165/offline](ARCHITECTURES-PREPARATOIRES-M164-M165-OFFLINE.md) | Identité/appareils, sauvegarde/restauration, bootstrap offline |
 | [Progression pédagogique et identité des leçons](PROGRESSION-PEDAGOGIQUE-SERVEUR-IDENTITE-LECONS.md) | Badges, flamme, révisions, catalogue stable |
+| [Règles historiques badges, flamme et révisions](REGLES-HISTORIQUES-BADGES-FLAMME-REVISION.md) | Extraction exacte des 19 badges et règles historiques observées dans M136/M138 |
 | [Export et suppression des données](DONNEES-PERSONNELLES-EXPORT-SUPPRESSION.md) | Export parent, suppression profil/famille, tombstones |
 | [Supervision, diagnostic et résilience](SUPERVISION-DIAGNOSTIC-RESILIENCE.md) | Logs redacted, santé, alertes et reprise |
 | [Validation E2E et non-régression](STRATEGIE-VALIDATION-E2E-NON-REGRESSION.md) | Niveaux L0-L4, parcours P0/P1/P2, preuves |
