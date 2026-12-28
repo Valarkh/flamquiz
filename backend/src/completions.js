@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { hashCanonical } from '../../prototype-local/m153-quiz-completion/src/canonical.js';
 import {
   computeQuizOutcome,
@@ -11,7 +12,6 @@ import { buildProfileRows, buildProfileSnapshots } from './snapshots.js';
 
 const hashPort = {
   async sha256(value) {
-    const { createHash } = await import('node:crypto');
     return createHash('sha256').update(value, 'utf8').digest('hex');
   }
 };
