@@ -160,6 +160,34 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     await seedQuiz(familyA, profileA, 'quiz-a');
     await seedQuiz(familyB, profileB, 'quiz-b');
 
+    const securityRows = await sql`
+      select
+        count(*)::int as table_count,
+        count(*) filter (where c.relrowsecurity)::int as rls_count,
+        has_schema_privilege('anon', 'flamquiz', 'USAGE') as anon_schema_usage,
+        has_schema_privilege('authenticated', 'flamquiz', 'USAGE') as authenticated_schema_usage,
+        has_table_privilege('anon', 'flamquiz.profiles', 'SELECT') as anon_table_select,
+        has_table_privilege('authenticated', 'flamquiz.profiles', 'SELECT') as authenticated_table_select
+      from pg_class c
+      join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'flamquiz' and c.relkind = 'r'
+    `;
+    assert.equal(securityRows[0].table_count, 13);
+    assert.equal(securityRows[0].rls_count, 13);
+    assert.equal(securityRows[0].anon_schema_usage, false);
+    assert.equal(securityRows[0].authenticated_schema_usage, false);
+    assert.equal(securityRows[0].anon_table_select, false);
+    assert.equal(securityRows[0].authenticated_table_select, false);
+
+    const postgrestExposure = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*`, {
+      headers: {
+        apikey: PUBLISHABLE_KEY,
+        authorization: `Bearer ${parentA.session.access_token}`,
+        'accept-profile': 'flamquiz'
+      }
+    });
+    assert.equal(postgrestExposure.status, 406, 'private flamquiz schema must not be exposed through PostgREST');
+
     const foreign = await api(base, `/profiles/${profileB}/snapshot`, parentA.session, deviceA);
     assert.equal(foreign.status, 403, 'family A must not read family B profile');
 
