@@ -167,14 +167,31 @@ autorisation, fiches d'annotation humaines à constituer). Aucune seconde passe 
   duplicate idempotent, une seule version immuable. Tests locaux rejoués : backend 54/54,
   runtime 64/64, L2 24/24.
 - **Run 52389476937** (code `4f5316745fd824f705d71ad4d1027a25a25d1741`) : **SUCCESS** —
-  - job l1-l2 : runtime **64/64**, backend **54/54**, L2 Chromium **24/24** ;
-  - job l3-e2e : tests L3 réels **21/21** (M160/M163/M164/M165/M165.1/M165.1.1 + les **13
-    scénarios M168** : publication atomique, idempotence, conflit de clé, concurrence,
-    source inutilisable, 429+reprise, 5xx/timeout, perte de réponse, réconciliation,
-    isolation, quota, validation d'entrées, confidentialité) ; E2E M166 **6/6** ;
-    E2E M168 **7/7** (6 scénarios + test parent : photo valide bout en bout avec preuves
-    SQL, rechargement sans régénération, erreur retryable + réessai, source inutilisable,
-    hors ligne, isolation inter-familles).
-- **HEAD final livrée** : commit rapport suivant ce correctif (branche
-  `feature/m168-ai-reliability-20261228`, parent M167 `4bf42f48173725ec19259583e4eeb07b5c51435b`).
-- Aucun autre défaut rencontré en CI. aucune exigence de test réduite pour obtenir ce vert.
+  job l1-l2 : runtime **64/64**, backend **54/54**, L2 Chromium **24/24** ; job l3-e2e :
+  tests L3 réels **21/21** (M160/M163/M164/M165/M165.1/M165.1.1 + les **13 scénarios M168**),
+  E2E M166 **6/6**, E2E M168 **7/7** (6 scénarios + test parent).
+- **Run 52390595238** (HEAD `a75e227726717442b08498d9d14f01fb66ccc9f0`, code identique au run
+  vert, seul le rapport changeait) : l1-l2 success ; l3-e2e **failure** sur **M166 E2E-3**
+  (test de non-régression existant, pas un test M168 — `bash -e` a interrompu avant les tests
+  M168). Analyse complète : course **préexistante** M164/M166 — la fin de quiz lance
+  `session.clear()` en tâche de fond (`void`, handler END) et E2E-3 supposait le marqueur
+  `cleared` déjà synchronisé serveur. Preuves de non-régression M168 : `runtime/src/quiz-session.js`
+  et le handler END de `main.js` sont **strictement inchangés** par cette branche (diff vide).
+  Correctif de déterminisme (même nature que le correctif M164 « abandon » accepté en M167) :
+  E2E-1 attend désormais bornément la synchronisation du marqueur `cleared` avant de se
+  terminer ; **l'assertion métier d'E2E-3 est strictement inchangée**, aucun test affaibli
+  (commit `dc227a4d6a6b0a0e953f4b087493db066aa998d5`).
+- **Run 52391910811** (HEAD `dc227a4d6a6b0a0e953f4b087493db066aa998d5`) : **SUCCESS** —
+  job l1-l2 : runtime **64/64**, backend **54/54**, L2 Chromium **24/24** ; job l3-e2e :
+  tests L3 réels **21/21** (dont les **13 scénarios M168** tous verts : publication atomique,
+  idempotence, conflit de clé, concurrence, source inutilisable, 429+reprise, 5xx/timeout,
+  perte de réponse, réconciliation, isolation, quota, validation d'entrées, confidentialité) ;
+  E2E M166 **6/6** ; E2E M168 **7/7** (photo valide bout en bout avec preuves SQL,
+  rechargement sans régénération, erreur retryable + réessai, source inutilisable,
+  hors ligne, isolation inter-familles).
+- **HEAD final livrée** : branche `feature/m168-ai-reliability-20261228`, parent M167
+  `4bf42f48173725ec19259583e4eeb07b5c51435b` ; commits : code `da76186`, correctif chapitre
+  `4f53167`, rapport `a75e227`, déterminisme E2E-1 `dc227a4`, rapport final (ce commit).
+  Le code applicatif est identique entre les runs verts 52389476937 et 52391910811.
+- Aucune exigence de test réduite pour obtenir un vert ; les deux défauts CI ont été analysés
+  et corrigés à la cause (version parasite ; déterminisme inter-tests documenté).
