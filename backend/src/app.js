@@ -8,7 +8,7 @@ import { listProfileDocuments, putProfileDocument } from './documents.js';
 import { createQuizGenerator } from './ai.js';
 import { publishQuizVersion } from './quizzes.js';
 
-export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [] }) {
+export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris' }) {
   const authenticator = createAuthenticator({ sql, supabaseUrl, serviceRoleKey });
   const generateQuiz = createQuizGenerator({ ...aiConfig, fetchImpl });
   const metrics = { requests: 0, completions: 0, errors: 0 };
@@ -161,7 +161,7 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       if (method === 'POST' && completionMatch) {
         const body = await readJson(req);
         const principal = await authenticator.authorize(req, completionMatch[1]);
-        const result = await completeQuiz(sql, principal, body);
+        const result = await completeQuiz(sql, principal, body, { rewardTimeZone });
         if (result.status === 'conflict') {
           return sendJson(res, 409, {
             ok: false,
