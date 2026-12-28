@@ -40,19 +40,19 @@ export async function publishQuizVersion(sql, principal, body) {
   const { quiz, versionPayload } = normalizeQuiz(principal, body);
   return await sql.begin(async tx => {
     await lockActiveSession(tx, principal);
-    await tx\`
+    await tx`
       select profile_id from flamquiz.profile_aggregates
-      where family_id = \${principal.familyId} and profile_id = \${principal.profileId}
+      where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
       for update
-    \`;
-    const existing = await tx\`
+    `;
+    const existing = await tx`
       select chapter_id, questions, reward
       from flamquiz.quiz_versions
-      where family_id = \${principal.familyId}
-        and profile_id = \${principal.profileId}
-        and quiz_id = \${quiz.id}
-        and quiz_version = \${quiz.version}
-    \`;
+      where family_id = ${principal.familyId}
+        and profile_id = ${principal.profileId}
+        and quiz_id = ${quiz.id}
+        and quiz_version = ${quiz.version}
+    `;
     if (existing[0]) {
       assert(
         canonicalize({ chapterId: existing[0].chapter_id, questions: existing[0].questions, reward: existing[0].reward }) === canonicalize(versionPayload),
@@ -60,13 +60,13 @@ export async function publishQuizVersion(sql, principal, body) {
       );
       return { quizId: quiz.id, quizVersion: quiz.version, chapterId: quiz.chapterId, questionCount: quiz.questions.length, duplicate: true };
     }
-    await tx\`
+    await tx`
       insert into flamquiz.quiz_versions(family_id, profile_id, quiz_id, quiz_version, chapter_id, questions, reward)
       values (
-        \${principal.familyId}, \${principal.profileId}, \${quiz.id}, \${quiz.version},
-        \${quiz.chapterId}, \${tx.json(quiz.questions)}::jsonb, \${tx.json(quiz.reward)}::jsonb
+        ${principal.familyId}, ${principal.profileId}, ${quiz.id}, ${quiz.version},
+        ${quiz.chapterId}, ${tx.json(quiz.questions)}::jsonb, ${tx.json(quiz.reward)}::jsonb
       )
-    \`;
+    `;
     return { quizId: quiz.id, quizVersion: quiz.version, chapterId: quiz.chapterId, questionCount: quiz.questions.length, duplicate: false };
   });
 }
