@@ -83,11 +83,13 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey }) {
             insert into flamquiz.profile_aggregates(family_id, profile_id, revision)
             values (${principal.familyId}, ${created.profile_id}, 0)
           `;
-          await tx`
+          const cas = await tx`
             update flamquiz.family_aggregates
             set revision = ${nextRevision}
-            where family_id = ${principal.familyId}
+            where family_id = ${principal.familyId} and revision = ${currentRevision}
+            returning revision
           `;
+          assert(cas.length === 1, 409, 'FAMILY_REVISION_CAS_FAILED', 'family revision changed during profile creation');
           return created;
         });
         return sendJson(res, 201, {
