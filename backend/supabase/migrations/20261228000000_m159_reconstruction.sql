@@ -96,7 +96,6 @@ create table if not exists flamquiz.operations (
   revision bigint not null check (revision between 0 and 9007199254740991),
   created_at timestamptz not null default now(),
   primary key (family_id, profile_id, operation_id),
-  unique (family_id, profile_id, attempt_id),
   foreign key (family_id, profile_id)
     references flamquiz.profiles(family_id, profile_id) on delete cascade
 );
