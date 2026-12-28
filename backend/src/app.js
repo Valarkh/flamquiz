@@ -187,8 +187,13 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
           level: typeof body.level === 'string' ? body.level : null,
           quizType: 'photo', bonus: false, questions
         });
+        const displayQuestions = generated.questions.map((question, index) => ({
+          ...question,
+          choiceIds: questions[index].choices.map(choice => choice.id)
+        }));
         const quiz = {
-          ...generated, id: quizId, quizId, quizVersion: published.quizVersion,
+          ...generated, questions: displayQuestions,
+          id: quizId, quizId, quizVersion: published.quizVersion,
           chapterId, level: typeof body.level === 'string' ? body.level : null
         };
         return sendJson(res, 200, { ok: true, quiz });
