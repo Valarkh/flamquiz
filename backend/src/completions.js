@@ -134,11 +134,45 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
         `;
         if (priorAttempts[0]) {
           const prior = priorAttempts[0];
-          assert(prior.attempt_payload_hash === payloadHash, 409, 'ATTEMPT_COLLISION', 'attemptId was already used with different answers');
+          if (prior.attempt_payload_hash === payloadHash) {
+            return {
+              status: 'applied',
+              duplicateAttempt: true,
+              receipt: mapReceipt(prior),
+              snapshots: await currentSnapshot(tx, principal.familyId, principal.profileId)
+            };
+          }
+          const collisionRevision = currentRevision + 1;
+          assert(Number.isSafeInteger(collisionRevision), 507, 'REVISION_EXHAUSTED', 'profile revision limit reached');
+          await tx`
+            insert into flamquiz.operations(
+              family_id, profile_id, operation_id, attempt_id, payload_hash,
+              operation_fingerprint, status, revision
+            ) values (
+              ${principal.familyId}, ${principal.profileId}, ${operation.operationId},
+              ${operation.attemptId}, ${payloadHash}, ${operationFingerprint}, 'conflict', ${collisionRevision}
+            )
+          `;
+          const conflicts = await tx`
+            insert into flamquiz.conflicts(
+              family_id, profile_id, operation_id, attempt_id, reason,
+              base_revision, server_revision, payload_hash
+            ) values (
+              ${principal.familyId}, ${principal.profileId}, ${operation.operationId},
+              ${operation.attemptId}, 'ATTEMPT_COLLISION', ${operation.baseRevision},
+              ${currentRevision}, ${payloadHash}
+            )
+            returning conflict_id, operation_id, attempt_id, reason, base_revision, server_revision, payload_hash, created_at
+          `;
+          await tx`
+            update flamquiz.profile_aggregates
+            set revision = ${collisionRevision}
+            where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+          `;
           return {
-            status: 'applied',
-            duplicateAttempt: true,
-            receipt: mapReceipt(prior),
+            status: 'conflict',
+            duplicateOperation: false,
+            conflict: mapConflict(conflicts[0]),
             snapshots: await currentSnapshot(tx, principal.familyId, principal.profileId)
           };
         }
