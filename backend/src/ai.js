@@ -1,7 +1,7 @@
 import { HttpError, assert } from './http.js';
 const SUBJECTS = new Set(['Maths', 'Français', 'Histoire', 'Géographie', 'Sciences', 'Anglais', 'Autres']);
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
 function parseImage(value) {
   assert(typeof value === 'string', 400, 'AI_IMAGE_INVALID', 'image must be a data URL');
