@@ -200,31 +200,31 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
     where family_id = ${familyId} and profile_id = ${profileId}`;
   assert.equal(attemptsAfterReplay[0].n, 1);
 
-  // Simulation documentée du passage du temps : la récompense de A date d'hier.
-  // (Donnée de test jetable en CI ; aucun impact produit.)
-  await sql`
-    update flamquiz.reward_events set reward_day = reward_day - 1
-    where family_id = ${familyId} and profile_id = ${profileId} and attempt_id = ${resultA.attemptId}`;
-
   // Tentative B depuis un SECOND appareil simulé (nouveau store local) : 100 %.
-  // Le meilleur score précédent (1 point, hier) est battu → record + étoiles du jour.
+  // Le meilleur score précédent (1 point) est battu → newRecord vrai côté serveur.
+  // Mais la récompense quotidienne de ce quiz a déjà été accordée (tentative A) :
+  // aucune étoile supplémentaire (règle métier, cf. backend/test/rewards.test.js).
+  // Le cas « record un jour ultérieur → 3 étoiles » est couvert en L1 unitaire ;
+  // il n'est pas simulé ici car flamquiz.reward_events est immuable (trigger vérifié en CI :
+  // toute tentative d'UPDATE est refusée) — protection conservée, pas de contournement.
   const localStore2 = createLocalStore();
   const compat2 = createClaudeCompatibility({ runtime: runtime1, familyId, profileId, createLocalStore: () => localStore2 });
   const resultB = await compat2.completeQuiz(quiz, [1, 0]);
   assert.equal(resultB.remoteStatus, 'confirmed', JSON.stringify(resultB.sync ?? resultB.syncError));
   assert.equal(resultB.outcome.percent, 100);
   assert.equal(resultB.outcome.earnedPoints, 2);
-  assert.equal(resultB.outcome.newRecord, true, 'le score de la veille est battu');
-  assert.equal(resultB.outcome.stars, 3, '1 participation + 1 seuil 75 % + 1 record');
+  assert.equal(resultB.outcome.maxScore, 2);
+  assert.equal(resultB.outcome.newRecord, true, 'le score précédent est battu, détecté par le serveur');
+  assert.equal(resultB.outcome.stars, 0, 'récompense quotidienne déjà accordée pour ce quiz');
   const rewardsB = await sql`
     select stars, record_bonus, new_record from flamquiz.reward_events
     where family_id = ${familyId} and profile_id = ${profileId} and attempt_id = ${resultB.attemptId}`;
   assert.equal(rewardsB.length, 1);
-  assert.equal(Number(rewardsB[0].stars), 3);
-  assert.equal(rewardsB[0].record_bonus, true);
+  assert.equal(Number(rewardsB[0].stars), 0);
+  assert.equal(rewardsB[0].record_bonus, false);
   assert.equal(rewardsB[0].new_record, true);
   const snapshotB = await runtime1.getProfileSnapshot(profileId, 'm153');
-  assert.equal(Number(snapshotB.snapshot.data.projection.starsTotal), 4, '1 (veille) + 3 (aujourd’hui)');
+  assert.equal(Number(snapshotB.snapshot.data.projection.starsTotal), 1, 'aucun cumul d’étoiles le même jour');
 
   // Perte réseau : complétion enregistrée localement, en attente, aucune écriture serveur.
   const offlineRuntime = makeRuntime({
