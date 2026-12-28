@@ -66,6 +66,10 @@ export function createFlamQuizRuntime({
       await deviceStorage.set(null);
     },
     enrollDevice,
+    async getDeviceId() {
+      await requireSession();
+      return ensureDevice();
+    },
     async createFamily(name) {
       await requireSession();
       await ensureDevice();
