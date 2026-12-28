@@ -5,6 +5,7 @@ import { lockActiveSession } from './auth.js';
 
 const ID = /^[A-Za-z0-9_-]{1,128}$/;
 const MAX_DOCUMENT_BYTES = 48 * 1024;
+const MAX_PROFILE_DOCUMENT_BYTES = 200 * 1024;
 
 function canonical(value) {
   if (value === null || typeof value !== 'object') return value;
@@ -64,14 +65,28 @@ export async function putProfileDocument(sql, principal, documentId, body) {
   const { payload, hash } = normalizeDocument(documentId, body.data);
   return await sql.begin(async tx => {
     await lockActiveSession(tx, principal);
+    await tx`
+      select profile_id from flamquiz.profile_aggregates
+      where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+      for update
+    `;
     const currentRows = await tx`
-      select revision, payload_hash from flamquiz.profile_documents
+      select revision, payload_hash, octet_length(payload::text) as payload_bytes from flamquiz.profile_documents
       where family_id = ${principal.familyId}
         and profile_id = ${principal.profileId}
         and document_id = ${documentId}
       for update
     `;
     const current = currentRows[0] ? revisionFromDatabase(currentRows[0].revision) : 0;
+    const totalRows = await tx`
+      select coalesce(sum(octet_length(payload::text)), 0) as total_bytes
+      from flamquiz.profile_documents
+      where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+    `;
+    const totalBytes = Number(totalRows[0]?.total_bytes || 0);
+    const previousBytes = Number(currentRows[0]?.payload_bytes || 0);
+    const nextBytes = Buffer.byteLength(JSON.stringify(payload), 'utf8');
+    assert(totalBytes - previousBytes + nextBytes <= MAX_PROFILE_DOCUMENT_BYTES, 413, 'PROFILE_STORAGE_LIMIT', 'profile document storage limit reached');
     if (current !== baseRevision) {
       throw new HttpError(409, 'DOCUMENT_REVISION_CONFLICT', 'profile document changed on another device', {
         details: { documentId, baseRevision, currentRevision: current }
