@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { createAuthenticator } from './auth.js';
+import { createAuthenticator, lockActiveSession } from './auth.js';
 import { completeQuiz, profileSnapshot, attemptResult } from './completions.js';
 import { revisionFromClient, revisionFromDatabase } from './db.js';
 import { assert, errorResponse, readJson, sendJson } from './http.js';
@@ -32,6 +32,7 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey }) {
         assert(!principal.familyId, 409, 'FAMILY_ALREADY_EXISTS', 'authenticated account already owns a family');
         assert(typeof body.name === 'string' && body.name.trim().length >= 1 && body.name.trim().length <= 100, 400, 'INVALID_OPERATION', 'family name is invalid');
         const result = await sql.begin(async (tx) => {
+          await lockActiveSession(tx, principal);
           const existing = await tx`
             select family_id from flamquiz.families where owner_account_id = ${principal.accountId} for update
           `;
@@ -59,6 +60,7 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey }) {
         assert(typeof body.displayName === 'string' && body.displayName.trim().length >= 1 && body.displayName.trim().length <= 80, 400, 'INVALID_OPERATION', 'profile displayName is invalid');
         const baseRevision = revisionFromClient(body.baseRevision);
         const profile = await sql.begin(async (tx) => {
+          await lockActiveSession(tx, principal);
           const aggregateRows = await tx`
             select revision from flamquiz.family_aggregates
             where family_id = ${principal.familyId}
