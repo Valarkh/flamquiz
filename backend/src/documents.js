@@ -79,7 +79,7 @@ function mergeProgressLog(localLog, authoritativeLog) {
           ti: authoritative.ti || entry.ti,
           m: authoritative.m || entry.m,
           c: authoritative.c || entry.c,
-          ch: authoritative.ch || entry.ch
+          ch: entry.ch || authoritative.ch
         });
         byAttempt.delete(entry.a);
       } else if (entry.pending === true) {
