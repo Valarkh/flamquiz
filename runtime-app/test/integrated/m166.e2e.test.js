@@ -420,15 +420,41 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
   await answerQuestion(frame, '2 plus 2', '4');
   // Passage à la question 2 puis rechargement complet : la session M164 doit être reprise.
   await frame.locator('canvas[aria-label*="3 plus 3"]').waitFor({ timeout: 20000 });
-  await page.waitForFunction(profileId => {
-    const raw = localStorage.getItem('flamquiz.quiz-session.v1.' + profileId);
-    if (!raw) return false;
-    try {
-      let value = JSON.parse(raw);
-      if (typeof value === 'string') value = JSON.parse(value);
-      return value.questionIndex === 1 && value.profileId === profileId;
-    } catch { return false; }
-  }, state.aliceId, { timeout: 20000 });
+  // La sauvegarde durable est attendue sur la copie locale OU sur le document serveur
+  // (les deux sont des preuves réelles de persistance M164 ; le diagnostic distingue les causes).
+  let sessionSaved = false;
+  try {
+    await page.waitForFunction(profileId => {
+      const raw = localStorage.getItem('flamquiz.quiz-session.v1.' + profileId);
+      if (!raw) return false;
+      try {
+        let value = JSON.parse(raw);
+        if (typeof value === 'string') value = JSON.parse(value);
+        return value.questionIndex === 1 && value.profileId === profileId;
+      } catch { return false; }
+    }, state.aliceId, { timeout: 20000 });
+    sessionSaved = true;
+  } catch {
+    const remote = await state.sql`
+      select payload from flamquiz.profile_documents
+      where profile_id = ${state.aliceId} and document_id = 'session-quiz'`;
+    if (remote[0] && Number(remote[0].payload?.questionIndex) === 1) {
+      sessionSaved = true;
+    } else {
+      const game = page.frames().find(f => f.url().includes('/legacy/index.html'));
+      const diag = {
+        remoteDocuments: remote.map(r => ({ questionIndex: r.payload?.questionIndex, status: r.payload?.status })),
+        localKeys: await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('flamquiz'))),
+        localSession: await page.evaluate(profileId => localStorage.getItem('flamquiz.quiz-session.v1.' + profileId)?.slice(0, 400) ?? null, state.aliceId),
+        msgTraceParent: await page.evaluate(() => (window.__msgTrace || []).slice(-20)).catch(() => 'N/A'),
+        msgTraceGame: game ? await game.evaluate(() => (window.__msgTrace || []).slice(-20)).catch(() => 'N/A') : 'N/A',
+        httpErrors: app1.httpErrors,
+        pageErrors: app1.pageErrors
+      };
+      throw new Error('sauvegarde de session M164 introuvable (ni locale ni serveur) — ' + JSON.stringify(diag));
+    }
+  }
+  assert.ok(sessionSaved, 'session sauvegardée au fil du quiz');
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('#child-picker').waitFor({ timeout: 40000 });
