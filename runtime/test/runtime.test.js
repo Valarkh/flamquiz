@@ -4,6 +4,7 @@ import { parseRuntimeConfig } from "../src/config.js";
 import { createApiClient, RuntimeApiError } from "../src/api-client.js";
 import { createSupabaseAuth } from "../src/supabase-auth.js";
 import { createFlamQuizRuntime } from "../src/runtime.js";
+import { createClaudeCompatibility } from "../src/claude-compat.js";
 
 const configInput = {
   schemaVersion: 1,
@@ -212,4 +213,53 @@ test("Supabase auth wrapper delegates password recovery and password reset", asy
     ["recovery", "parent@example.test", { redirectTo: "https://app.example.test/reset" }],
     ["update", { password: "a-new-password" }]
   ]);
+});
+
+
+test("legacy compatibility adapter scopes documents to one family and profile", async () => {
+  const calls = [];
+  let remote = [{ id: "quiz-1", revision: 4, payload: { id: "quiz-1", title: "Initial" } }];
+  const runtime = {
+    generateQuiz: async input => { calls.push(["generate", input]); return { title: "Quiz", questions: [] }; },
+    getProfileDocuments: async profileId => {
+      calls.push(["list", profileId]);
+      return { documents: remote };
+    },
+    putProfileDocument: async (profileId, id, data, baseRevision) => {
+      calls.push(["put", profileId, id, data, baseRevision]);
+      return { document: { id, revision: baseRevision + 1 } };
+    }
+  };
+  const compat = createClaudeCompatibility({ runtime, familyId: "family-1", profileId: "profile-1" });
+  assert.equal(await (await compat.use("user")).id(), "family-1");
+  const collection = (await compat.use("db")).collection("data/users/family-1");
+  await collection.doc("quiz-1").set({ id: "quiz-1", title: "Updated" });
+  assert.deepEqual(calls.at(-1), ["put", "profile-1", "quiz-1", { id: "quiz-1", title: "Updated" }, 4]);
+  const quiz = await (await compat.use("sample")).json("make 8 questions", { images: [] });
+  assert.equal(quiz.title, "Quiz");
+  assert.throws(() => (await compat.use("db")).collection("data/users/family-2"), /FAMILY_SCOPE_MISMATCH/);
+});
+
+test("legacy compatibility adapter emits snapshots and surfaces remote document conflicts", async () => {
+  let remote = [{ id: "quiz-2", revision: 7, payload: { id: "quiz-2", title: "Remote" } }];
+  const runtime = {
+    generateQuiz: async () => ({}),
+    getProfileDocuments: async () => ({ documents: remote }),
+    putProfileDocument: async () => {
+      const error = new Error("conflict");
+      error.code = "DOCUMENT_REVISION_CONFLICT";
+      throw error;
+    }
+  };
+  const compat = createClaudeCompatibility({ runtime, familyId: "family-1", profileId: "profile-1", pollIntervalMs: 100000 });
+  const collection = (await compat.use("db")).collection("data/users/family-1");
+  const snapshot = await new Promise((resolve, reject) => {
+    const stop = collection.onSnapshot(value => { stop(); resolve(value); }, reject);
+  });
+  assert.equal(snapshot.docs[0].id, "quiz-2");
+  await assert.rejects(collection.doc("quiz-2").set({ id: "quiz-2", title: "Local" }), error => {
+    assert.equal(error.code, "DOCUMENT_REVISION_CONFLICT");
+    assert.deepEqual(error.remoteDocument, { id: "quiz-2", title: "Remote" });
+    return true;
+  });
 });
