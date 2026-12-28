@@ -91,6 +91,13 @@ export function createFlamQuizRuntime({
       await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/documents");
     },
+    async publishQuizVersion(profileId, quiz) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/quizzes", {
+        method: "POST", body: quiz
+      });
+    },
     async putProfileDocument(profileId, documentId, data, baseRevision) {
       await requireSession();
       await ensureDevice();
