@@ -12,7 +12,7 @@ import { publishQuizVersion, updateQuizMetadata } from './quizzes.js';
 function slugIdentifier(value) {
   const slug = String(value || 'sans-chapitre')
     .normalize('NFD')
-    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9._:-]+/g, '-')
     .replace(/^-+|-+$/g, '')
@@ -132,7 +132,7 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         });
       }
 
-      const quizMetadataMatch = /^\\/profiles\\/([0-9a-f-]{36})\\/quizzes\\/([A-Za-z0-9._:-]{1,128})\\/metadata$/.exec(path);
+      const quizMetadataMatch = /^\/profiles\/([0-9a-f-]{36})\/quizzes\/([A-Za-z0-9._:-]{1,128})\/metadata$/.exec(path);
       if (method === 'POST' && quizMetadataMatch) {
         const body = await readJson(req);
         const principal = await authenticator.authorize(req, quizMetadataMatch[1]);
@@ -140,7 +140,7 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         return sendJson(res, 201, { ok: true, quiz });
       }
 
-      const quizzesMatch = /^\\/profiles\\/([0-9a-f-]{36})\\/quizzes$/.exec(path);
+      const quizzesMatch = /^\/profiles\/([0-9a-f-]{36})\/quizzes$/.exec(path);
       if (method === 'POST' && quizzesMatch) {
         const body = await readJson(req);
         const principal = await authenticator.authorize(req, quizzesMatch[1]);
