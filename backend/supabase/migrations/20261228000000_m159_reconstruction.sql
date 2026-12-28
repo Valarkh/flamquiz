@@ -172,6 +172,9 @@ returns trigger
 language plpgsql
 as $$
 begin
+  if tg_op = 'DELETE' and current_setting('flamquiz.allow_purge', true) = 'on' then
+    return old;
+  end if;
   raise exception 'immutable table % does not allow %', tg_table_name, tg_op
     using errcode = '55000';
 end;
