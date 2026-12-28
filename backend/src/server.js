@@ -10,7 +10,13 @@ const sql = createDatabase(process.env.DATABASE_URL);
 const { server } = createApp({
   sql,
   supabaseUrl: process.env.SUPABASE_URL,
-  serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY
+  serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  aiConfig: {
+    provider: process.env.AI_PROVIDER,
+    apiKey: process.env.AI_API_KEY,
+    model: process.env.AI_MODEL,
+    baseUrl: process.env.AI_BASE_URL
+  }
 });
 const port = Number(process.env.PORT || 43229);
 if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('PORT is invalid');
