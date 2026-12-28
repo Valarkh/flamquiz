@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import { createDatabase, revisionFromDatabase } from '../../backend/src/db.js';
 import { createApp } from '../../backend/src/app.js';
+import { HttpError } from '../../backend/src/http.js';
 import { completeQuiz } from '../../backend/src/completions.js';
 import { validateDec035Snapshot, validateHistoricalSnapshot } from '../../backend/src/snapshots.js';
 import { applySnapshotToLocal } from '../../prototype-local/m153-quiz-completion/src/model.js';
@@ -29,10 +30,25 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
   const admin = createClient(SUPABASE_URL, SERVICE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
   });
+  let fakeAiEnabled = false;
   const { server, authenticator } = createApp({
     sql,
     supabaseUrl: SUPABASE_URL,
-    serviceRoleKey: SERVICE_KEY
+    serviceRoleKey: SERVICE_KEY,
+    generateQuiz: async () => {
+      if (!fakeAiEnabled) throw new HttpError(503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider is not configured');
+      return {
+        title: 'Les fractions',
+        subject: 'Maths',
+        questions: Array.from({ length: 8 }, (_unused, index) => ({
+          q: 'Question ' + (index + 1),
+          choices: ['A', 'B', 'C'],
+          answer: 0,
+          why: 'Explication ' + (index + 1),
+          tip: 'Astuce ' + (index + 1)
+        }))
+      };
+    }
   });
   const userIds = [];
   const clients = [];
@@ -188,6 +204,26 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     });
     assert.equal(aiUnconfigured.status, 503);
     assert.equal(aiUnconfigured.json.code, 'AI_PROVIDER_NOT_CONFIGURED');
+
+    fakeAiEnabled = true;
+    const generatedQuiz = await api(base, `/profiles/${profileA}/ai/quiz`, parentA.session, deviceA, 'POST', {
+      prompt: 'Leçon sur les fractions', images: ['test-image'], level: '6e'
+    });
+    assert.equal(generatedQuiz.status, 200, JSON.stringify(generatedQuiz.json));
+    assert.match(generatedQuiz.json.quiz.quizId, /^ai-/);
+    assert.ok(generatedQuiz.json.quiz.quizVersion);
+    const generatedRow = await sql`
+      select title, subject, level, quiz_type, reward
+      from flamquiz.quiz_versions
+      where family_id = ${familyA} and profile_id = ${profileA}
+        and quiz_id = ${generatedQuiz.json.quiz.quizId}
+        and quiz_version = ${generatedQuiz.json.quiz.quizVersion}
+    `;
+    assert.equal(generatedRow[0].title, 'Les fractions');
+    assert.equal(generatedRow[0].subject, 'Maths');
+    assert.equal(generatedRow[0].level, '6e');
+    assert.equal(generatedRow[0].quiz_type, 'photo');
+    assert.equal(generatedRow[0].reward.bonus, false);
     const sensitiveDocument = await api(base, `/profiles/${profileA}/documents/sensitive`, parentA.session, deviceA, 'PUT', {
       baseRevision: 0, data: { id: 'sensitive', accessToken: 'must-not-persist' }
     });
@@ -202,9 +238,18 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     await seedQuiz(familyA, profileA, 'quiz-a');
     await seedQuiz(familyB, profileB, 'quiz-b');
 
+    const blockedPhotoPublication = await api(
+      base, `/profiles/${profileA}/quizzes`, parentA.session, deviceA, 'POST',
+      { quizId: 'quiz-client-photo', chapterId: 'fractions', title: 'Client quiz',
+        subject: 'Maths', level: '6e', quizType: 'photo', bonus: false,
+        questions: [{ id: 'q1', choices: [{ id: 'c1' }, { id: 'c2' }], correctChoiceId: 'c1' }] }
+    );
+    assert.equal(blockedPhotoPublication.status, 403);
+    assert.equal(blockedPhotoPublication.json.code, 'QUIZ_PUBLICATION_FORBIDDEN');
+
     const metadataQuizBody = {
       quizId: 'quiz-meta', chapterId: 'fractions', title: 'Les fractions',
-      subject: 'Maths', level: '6e', quizType: 'photo', bonus: false,
+      subject: 'Maths', level: '6e', quizType: 'training', bonus: false,
       questions: [{
         id: 'q1',
         choices: [{ id: 'q1-c1' }, { id: 'q1-c2' }],
@@ -228,7 +273,7 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
         and quiz_id = 'quiz-meta' and quiz_version = ${metadataQuiz.json.quiz.quizVersion}
     `;
     assert.deepEqual(metadataQuizRow[0], {
-      title: 'Les fractions', subject: 'Maths', level: '6e', quiz_type: 'photo'
+      title: 'Les fractions', subject: 'Maths', level: '6e', quiz_type: 'training'
     });
 
     const trainingQuiz = await api(
@@ -242,6 +287,27 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
         and quiz_id = 'quiz-training' and quiz_version = ${trainingQuiz.json.quiz.quizVersion}
     `;
     assert.equal(trainingReward[0].reward.bonus, true, 'training quizzes must never earn stars');
+    const metadataUpdate = await api(
+      base, `/profiles/${profileA}/quizzes/quiz-meta/metadata`, parentA.session, deviceA, 'POST',
+      {
+        quizVersion: metadataQuiz.json.quiz.quizVersion,
+        title: 'Fractions - chapitre 1', chapterId: 'fractions-chapitre-1',
+        subject: 'Maths', level: '6e',
+        questions: [{ id: 'q1', choices: [{ id: 'c1' }, { id: 'c2' }], correctChoiceId: 'c2' }]
+      }
+    );
+    assert.equal(metadataUpdate.status, 201, JSON.stringify(metadataUpdate.json));
+    const updatedMetadataRow = await sql`
+      select title, chapter_id, questions, reward
+      from flamquiz.quiz_versions
+      where family_id = ${familyA} and profile_id = ${profileA}
+        and quiz_id = 'quiz-meta' and quiz_version = ${metadataUpdate.json.quiz.quizVersion}
+    `;
+    assert.equal(updatedMetadataRow[0].title, 'Fractions - chapitre 1');
+    assert.equal(updatedMetadataRow[0].chapter_id, 'fractions-chapitre-1');
+    assert.equal(updatedMetadataRow[0].questions[0].correctChoiceId, 'q1-c1',
+      'metadata updates must preserve server-owned answer keys');
+    assert.equal(updatedMetadataRow[0].reward.bonus, true);
 
     const secondSessionClient = createClient(SUPABASE_URL, PUBLISHABLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
