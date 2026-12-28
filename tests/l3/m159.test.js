@@ -111,10 +111,11 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     ];
     await sql`
       insert into flamquiz.quiz_versions(
-        family_id, profile_id, quiz_id, quiz_version, chapter_id, questions, reward
+        family_id, profile_id, quiz_id, quiz_version, title, subject, level, quiz_type,
+        chapter_id, questions, reward
       ) values (
-        ${familyId}, ${profileId}, ${quizId}, 'v1', 'chapter-1',
-        ${sql.json(questions)}::jsonb,
+        ${familyId}, ${profileId}, ${quizId}, 'v1', 'Fractions', 'Maths', '6e', 'photo',
+        'chapter-1', ${sql.json(questions)}::jsonb,
         ${sql.json({ thresholds: [{ minPercent: 0, stars: 1 }] })}::jsonb
       )
     `;
@@ -300,6 +301,16 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     const authoritativeQuiz = authoritativeDocuments.json.documents.find(document => document.id === 'quiz-a');
     assert.equal(authoritativeStars.payload.total, 2, 'client must not override server star total');
     assert.equal(authoritativeQuiz.payload.best, 4, 'client must not override server best quiz score');
+    const authoritativeAttempt = authoritativeStars.payload.log.find(entry => entry.a === 'attempt-1');
+    assert.ok(authoritativeAttempt);
+    assert.equal(authoritativeAttempt.ok, 4, 'client must not override server earned points');
+    assert.equal(authoritativeAttempt.n, 4);
+    assert.equal(authoritativeAttempt.s, 2, 'client must not override server reward');
+    assert.equal(authoritativeAttempt.u, 0);
+    assert.equal(authoritativeAttempt.ti, 'Fractions');
+    assert.equal(authoritativeAttempt.m, 'Maths');
+    assert.equal(authoritativeAttempt.c, '6e');
+    assert.equal(authoritativeAttempt.pending, false);
     assert.equal(first.json.snapshots.dec035.revision, 1);
 
     const replay = await api(base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', firstBody);
