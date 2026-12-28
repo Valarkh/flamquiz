@@ -533,6 +533,16 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
   assert.match(await panel.locator('[data-progression-stars]').textContent(), /2 étoiles/);
   assert.match(await panel.locator('[data-progression-badges]').textContent(), /[1-9]\d* \/ 19 badges/);
   assertCleanBrowser(app1);
+
+  // Déterminisme inter-tests (course observée en CI, run M168 52390595238) : la fin de quiz
+  // déclenche session.clear() en tâche de fond (void, handler END inchangé depuis M164) ; E2E-3
+  // vérifie sur un second appareil qu'une session terminée ne ressuscite pas. On attend ici que
+  // le marqueur « cleared » soit synchronisé serveur, sans quoi E2E-3 pourrait lire l'ancienne
+  // session active pour une raison de timing sans rapport avec le comportement testé.
+  // L'assertion métier d'E2E-3 est strictement inchangée.
+  await waitForSql('session terminée synchronisée (marqueur cleared)',
+    () => state.sql`select payload from flamquiz.profile_documents where profile_id = ${state.aliceId} and document_id = 'session-quiz'`,
+    rows => rows[0]?.payload?.status === 'cleared');
 });
 
 test('M166 E2E-2 : changement de niveau par UI parentale, révisions profil + famille atomiques (M165.1.1)', async () => {
