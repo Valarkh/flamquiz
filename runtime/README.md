@@ -1,37 +1,70 @@
-# Runtime indépendant Flam’Quiz — tranche 1
+# Runtime indépendant Flam’Quiz
 
-Cette tranche introduit le socle runtime indépendant, sans modifier le HTML M136/M138 ni les sources M153/M157. Elle n'est pas encore l'application intégrée ni une version déployable.
+État au 28 décembre 2026. Cette branche est un chantier de remplacement autonome ; elle ne modifie pas `main`, ne fusionne aucune PR et ne déploie rien.
 
-## Responsabilités
+## Architecture actuelle
 
-- `config.js` : charge et valide une configuration publique versionnée ; seules les URL et la clé Supabase anon/publishable sont admises.
-- `supabase-auth.js` : enveloppe le client Supabase injecté par l'application hôte ; l'e-mail/mot de passe et la persistance de session sont délégués au SDK officiel.
-- `api-client.js` : ajoute le bearer Supabase et l'identifiant d'appareil enrôlé aux appels API, interdit les credentials implicites et normalise les erreurs.
-- `runtime.js` : expose les opérations de famille, profils, snapshots, complétions, appareils et le contrat IA côté serveur.
+- `runtime/src/config.js` : configuration publique versionnée ; seules les URL et la clé Supabase anon/publishable sont admises.
+- `runtime/src/supabase-auth.js` : authentification parent e-mail/mot de passe déléguée au SDK Supabase officiel.
+- `runtime/src/api-client.js` : bearer Supabase, identifiant d'appareil, erreurs typées ; les snapshots de conflit de complétion sont conservés.
+- `runtime/src/runtime.js` : opérations Auth, famille, profils, documents, snapshots, publication de quiz, complétions et génération IA côté serveur.
+- `runtime/src/claude-compat.js` : pont transitoire pour les trois capacités historiques `sample`, `db` et `user`. Aucun accès à un runtime Claude n'est restauré.
+- `runtime-app/` : enveloppe web parent, sélection du profil et chargement de la copie M136/M138.
+- `runtime-app/public/legacy/index.html` : copie dérivée de l'interface M136/M138, 74 illustrations WebP ; les sources historiques restent intactes.
+- `backend/` : API Node, Supabase Auth et PostgreSQL privé.
 
-## Configuration publique
+## Complétion et synchronisation des quiz
 
-Copier `runtime-config.example.json` vers `runtime-config.json` pour un environnement local. Le fichier réel ne doit contenir que :
-- URL de l'API ;
-- URL Supabase ;
-- clé publique anon/publishable ;
-- mode IA `unconfigured` ou `server`.
+1. Chaque quiz est publié sous une version immuable liée à la famille et au profil.
+2. À la fin du quiz, les réponses sont enregistrées dans un outbox IndexedDB transactionnel avant tout envoi.
+3. Le noyau M153 restaure d'abord le snapshot serveur, rebase si nécessaire, puis envoie les opérations séquentiellement.
+4. Les identifiants d'opération et de tentative restent durables ; un rejeu après réponse perdue ne double pas la tentative ni la récompense.
+5. Le serveur calcule le score, les étoiles, le total et le meilleur score. Le client ne peut pas imposer `etoiles.total` ni `quiz.best` par une écriture de document.
+6. L'interface affiche les étoiles seulement après confirmation serveur ; une opération hors ligne reste en attente et n'accorde pas de récompense locale faisant autorité.
 
-Ne jamais mettre de `service_role`, secret API, clé privée ou mot de passe dans le client, le dépôt ou ce fichier. La clé publique anon n'est pas un secret ; les politiques et vérifications serveur restent obligatoires.
+Règles de récompense conservées depuis l'application historique :
+- une récompense quotidienne par quiz et profil ;
+- +1 étoile de base ;
+- +1 si le score atteint au moins 75 % ;
+- +1 si le score bat un meilleur score précédent ;
+- aucune étoile pour les quiz bonus.
+Le jour de récompense utilise `Europe/Paris` par défaut, configurable côté serveur par `REWARD_TIME_ZONE`.
 
-## Contrat IA
+## Génération IA et secrets
 
-Le navigateur n'appelle jamais directement un fournisseur IA et ne reçoit aucune clé fournisseur. `generateQuiz()` utilise uniquement `POST /ai/quiz` quand `ai.provider = "server"`. Cette route et son adaptateur serveur restent à implémenter ; tant qu'ils ne le sont pas, la génération doit rester désactivée. Aucun fournisseur n'est présélectionné.
+La génération IA est désactivée par défaut. Le navigateur appelle uniquement le backend. Le fournisseur et le modèle restent configurables côté serveur (`AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`). Aucune clé fournisseur n'est transmise au client. Aucun fournisseur ni hébergement distant n'est choisi.
 
-## Ordre d'intégration
+## Configuration locale
 
-1. Terminer les routes backend nécessaires au catalogue immuable de quiz et au flux de complétion.
-2. Ajouter la route IA serveur avec un port fournisseur et un mode explicitement non configuré par défaut.
-3. Construire l'écran d'auth parent, création/reprise de famille et choix du profil.
-4. Brancher la persistance locale M138 et son outbox sur les contrats M153/M157 et les reçus serveur.
-5. Intégrer le HTML préservé dans un build reproductible, en remplaçant seulement les appels de capacités runtime.
-6. Valider par tests unitaires, Chromium, Supabase local et plusieurs appareils avant toute ouverture privée.
+Copier `runtime-app/public/runtime-config.example.json` vers `runtime-app/public/runtime-config.json`, puis renseigner l'URL de l'API, l'URL Supabase et la clé publique anon/publishable. Le fichier réel est ignoré par Git. Ne jamais y placer de `service_role`, secret IA ou mot de passe.
 
-## État de preuve
+Le backend local utilise le port API `43229`. Supabase local est démarré depuis `backend/supabase`.
 
-Tranche 1 : code runtime et tests unitaires. Aucun test navigateur, aucune intégration au HTML, aucun compte réel, aucun backend distant et aucun déploiement.
+## Preuves obtenues sur cette branche
+
+Run Runtime independent validation [#52291557889](https://github.com/Valarkh/flamquiz/actions/runs/52291557889), commit testé `28ae8ff5d7af9a6dd7d572371ff526981eff9444` :
+- runtime : 21/21 tests ;
+- backend : 12/12 tests ;
+- build Vite : succès ;
+- Chromium : 2/2 tests smoke.
+
+Run M159 independent reconstruction — L3 [#52291558010](https://github.com/Valarkh/flamquiz/actions/runs/52291558010), même commit :
+- M153 L1 : 53/53 ;
+- M157 IndexedDB L2 : 15/15 deux fois consécutivement ;
+- Supabase Auth local réel + PostgreSQL local réel : 2/2 tests TAP ;
+- migration, arrêt de Supabase et dépôt de l'artefact de preuves : succès.
+
+Ces résultats démontrent L0/L1, L2 Chromium et L3 local. Ils ne constituent pas une validation de production.
+
+## Limites restantes
+
+- Le journal de progression historique, les badges, la flamme et certains états d'entraînement restent encore partiellement issus des documents de compatibilité ; leur réconciliation complète avec l'historique serveur reste à terminer.
+- Les données historiques Claude ne sont pas encore exportées, vérifiées et importées.
+- Les quiz existants sans version serveur doivent être publiés avant leur première complétion hors ligne.
+- Le PIN enfant n'est pas raccordé.
+- Google OAuth reste désactivé conformément au périmètre M159.
+- Pas de configuration IA réelle, de secrets, de fournisseur ni d'hébergement distant.
+- Pas de test multi-appareils réels, appareils physiques, migration de données réelles, sauvegarde/restauration de production ni revue sécurité préproduction.
+- Le pont de compatibilité reste transitoire ; son remplacement progressif par des appels natifs est à poursuivre.
+
+Aucun compte familial réel, aucune donnée Claude réelle, aucun déploiement, merge ou PR n'a été utilisé dans ces validations.
