@@ -62,7 +62,9 @@ async function currentSnapshot(tx, familyId, profileId) {
 
 export async function completeQuiz(sql, principal, input, { failAfterReceipt = false } = {}) {
   assert(input && typeof input === 'object' && !Array.isArray(input), 400, 'INVALID_OPERATION', 'completion body must be an object');
-  assert(!Object.hasOwn(input, 'sessionToken'), 400, 'INVALID_OPERATION', 'sessionToken is server supplied');
+  if (Object.hasOwn(input, 'sessionToken')) {
+    assert(input.sessionToken === principal.token, 401, 'SESSION_INVALID', 'body sessionToken does not match authenticated bearer token');
+  }
   // M153's legacy validator accepts a bounded marker, not a live JWT. Supabase
   // Auth has already verified the real bearer token and the transaction below
   // re-locks the server-side session/device registry before any mutation.
@@ -104,7 +106,24 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
         let rebasing = false;
         if (priorOperations[0]) {
           const prior = priorOperations[0];
-          assert(prior.operation_fingerprint === operationFingerprint, 409, 'OPERATION_ID_CONFLICT', 'operationId was already used with a different payload');
+          if (prior.operation_fingerprint !== operationFingerprint) {
+            const conflictRows = await tx`
+              select conflict_id
+              from flamquiz.conflicts
+              where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+                and operation_id = ${operation.operationId}
+              order by revision desc, created_at desc
+              limit 1
+            `;
+            return {
+              status: 'conflict',
+              code: 'OPERATION_ID_CONFLICT',
+              retryable: false,
+              duplicateOperation: false,
+              conflictId: conflictRows[0]?.conflict_id || null,
+              snapshots: await currentSnapshot(tx, principal.familyId, principal.profileId)
+            };
+          }
           if (prior.status === 'conflict') {
             const conflictRows = await tx`
               select conflict_id, operation_id, attempt_id, reason, base_revision,
@@ -117,10 +136,14 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
             `;
             assert(conflictRows[0], 500, 'CONFLICT_RECORD_MISSING', 'conflicted operation has no conflict record');
             if (prior.conflict_code !== 'REVISION_CONFLICT' || operation.baseRevision !== currentRevision) {
+              const conflict = mapConflict(conflictRows[0]);
               return {
                 status: 'conflict',
+                code: conflict.code,
+                retryable: prior.conflict_code === 'REVISION_CONFLICT',
                 duplicateOperation: true,
-                conflict: mapConflict(conflictRows[0]),
+                conflictId: conflict.conflictId,
+                conflict,
                 snapshots: await currentSnapshot(tx, principal.familyId, principal.profileId)
               };
             }
@@ -207,10 +230,14 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
             returning revision
           `;
           assert(cas.length === 1, 409, 'REVISION_CAS_FAILED', 'profile revision changed during collision persistence');
+          const conflict = mapConflict(conflicts[0]);
           return {
             status: 'conflict',
+            code: conflict.code,
+            retryable: false,
             duplicateOperation: false,
-            conflict: mapConflict(conflicts[0]),
+            conflictId: conflict.conflictId,
+            conflict,
             snapshots: await currentSnapshot(tx, principal.familyId, principal.profileId)
           };
         }
@@ -250,10 +277,14 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
             returning revision
           `;
           assert(cas.length === 1, 409, 'REVISION_CAS_FAILED', 'profile revision changed during conflict persistence');
+          const conflict = mapConflict(conflicts[0]);
           return {
             status: 'conflict',
+            code: conflict.code,
+            retryable: true,
             duplicateOperation: false,
-            conflict: mapConflict(conflicts[0]),
+            conflictId: conflict.conflictId,
+            conflict,
             snapshots: await currentSnapshot(tx, principal.familyId, principal.profileId)
           };
         }
