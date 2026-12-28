@@ -114,8 +114,8 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
         family_id, profile_id, quiz_id, quiz_version, chapter_id, questions, reward
       ) values (
         ${familyId}, ${profileId}, ${quizId}, 'v1', 'chapter-1',
-        ${JSON.stringify(questions)}::jsonb,
-        ${JSON.stringify({ thresholds: [{ minPercent: 0, stars: 1 }] })}::jsonb
+        ${sql.json(questions)}::jsonb,
+        ${sql.json({ thresholds: [{ minPercent: 0, stars: 1 }] })}::jsonb
       )
     `;
   }
