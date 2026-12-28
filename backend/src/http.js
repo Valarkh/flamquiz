@@ -81,8 +81,9 @@ export function errorResponse(error) {
     };
   }
   if (error?.code === 'INVALID_OPERATION' || error?.name === 'M153Error') {
+    const status = error.code === 'FORBIDDEN' ? 403 : error.code === 'QUIZ_VERSION_CONFLICT' ? 409 : 400;
     return {
-      status: 400,
+      status,
       body: { ok: false, code: error.code || 'INVALID_OPERATION', message: error.message, retryable: false }
     };
   }
