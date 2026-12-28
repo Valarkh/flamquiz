@@ -1,94 +1,200 @@
+/* M167 — Système visuel partagé Flam’Quiz.
+   Tokens alignés sur l’univers historique M136/M138 (nuit étoilée, cartes bleu nuit,
+   encre claire, bleu vif, doré des récompenses, relief des boutons, Nunito 600/800/900).
+   Tous les hooks DOM utilisés par les parcours et les tests M160→M166 sont préservés :
+   cette feuille ne change que la présentation, jamais les contrats fonctionnels. */
+
 :root {
   color-scheme: dark;
+  /* Palette historique (miroir des variables du jeu legacy, thème nuit) */
+  --fq-night: #0c1731;
+  --fq-night-2: #101f3f;
+  --fq-card: #17264a;
+  --fq-card-2: #1d3057;
+  --fq-ink: #f2f6ff;
+  --fq-muted: #c5d5f1;
+  --fq-line: #2d4272;
+  --fq-blue: #2f9bff;
+  --fq-blue-soft: #7cc4ff;
+  --fq-gold: #ffd23f;
+  --fq-gold-soft: #ffe27a;
+  --fq-gold-deep: #f0b429;
+  --fq-gold-ink: #17233f;
+  --fq-green: #58cc02;
+  --fq-ok: #a9edc3;
+  --fq-ko: #ffb8bd;
+  --fq-flame: #ffb082;
+  --fq-radius-lg: 22px;
+  --fq-radius-md: 18px;
+  --fq-radius-sm: 14px;
+  --fq-shadow: 0 18px 50px rgba(2, 8, 23, .45);
+  --fq-focus: 0 0 0 3px rgba(47, 155, 255, .35);
   font-family: Nunito, system-ui, sans-serif;
-  background: #101b3c;
-  color: #f7f9ff;
+  background: var(--fq-night);
+  color: var(--fq-ink);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
 * { box-sizing: border-box; }
+html { background: var(--fq-night); }
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  /* Nuit étoilée sobre, statique (aucune animation de flottement, aucune particule) :
+     dégradé profond + étoiles discrètes en radial-gradients, décor purement CSS. */
   background:
-    radial-gradient(ellipse at 50% -15%, rgba(52, 121, 177, .48), transparent 58%),
-    linear-gradient(160deg, #0d1732 0%, #101d42 55%, #0c2e45 100%);
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, .55), transparent 60%),
+    radial-gradient(1px 1px at 32% 8%, rgba(255, 255, 255, .4), transparent 60%),
+    radial-gradient(1.5px 1.5px at 55% 22%, rgba(255, 255, 255, .5), transparent 60%),
+    radial-gradient(1px 1px at 74% 12%, rgba(255, 255, 255, .35), transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 26%, rgba(255, 255, 255, .5), transparent 60%),
+    radial-gradient(1px 1px at 8% 42%, rgba(255, 255, 255, .3), transparent 60%),
+    radial-gradient(1.5px 1.5px at 92% 48%, rgba(255, 255, 255, .4), transparent 60%),
+    radial-gradient(1px 1px at 42% 38%, rgba(255, 255, 255, .3), transparent 60%),
+    radial-gradient(ellipse at 50% -15%, rgba(52, 121, 177, .42), transparent 58%),
+    linear-gradient(165deg, #0a1428 0%, var(--fq-night) 52%, #0a1e38 100%);
+  background-attachment: fixed;
 }
-button, input { font: inherit; }
+button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .55; }
+img { max-width: 100%; }
 .app {
   width: min(100% - 32px, 560px);
   min-height: 100svh;
   margin: 0 auto;
   padding: max(28px, env(safe-area-inset-top)) 0 max(36px, env(safe-area-inset-bottom));
   display: grid;
+  /* M167 — correctif responsive : une piste grid dimensionnée au contenu débordait
+     sur téléphone étroit (scrollWidth 708px pour 360px). minmax(0, 1fr) + min-width: 0
+     sur les enfants empêchent tout débordement horizontal. */
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
   align-content: center;
 }
+.app > * { min-width: 0; }
 .panel, .loading-card {
-  border: 1px solid rgba(201, 222, 255, .16);
-  border-radius: 28px;
+  border: 1px solid var(--fq-line);
+  border-radius: var(--fq-radius-lg);
   padding: clamp(22px, 5vw, 36px);
-  background: rgba(15, 29, 65, .82);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
-  backdrop-filter: blur(18px);
+  background: linear-gradient(180deg, var(--fq-card-2), var(--fq-card));
+  box-shadow: var(--fq-shadow);
 }
 .brand { text-align: center; margin-bottom: 26px; }
 .logo { display: block; width: 96px; height: 96px; object-fit: contain; margin: 0 auto 10px; }
 h1 { margin: 0; font-size: clamp(1.8rem, 7vw, 2.35rem); line-height: 1.08; font-weight: 900; }
-.subtitle { margin: 10px 0 0; color: #c5d5f1; font-weight: 600; }
+.subtitle { margin: 10px 0 0; color: var(--fq-muted); font-weight: 600; }
 h2 { margin: 0 0 8px; font-size: 1.35rem; font-weight: 900; }
 p { line-height: 1.5; }
-.muted { color: #c5d5f1; }
+.muted { color: var(--fq-muted); }
 .form { display: grid; gap: 14px; margin-top: 22px; }
-label { display: grid; gap: 7px; color: #e5edff; font-weight: 800; font-size: .94rem; }
-input {
+label { display: grid; gap: 7px; color: var(--fq-ink); font-weight: 800; font-size: .94rem; }
+input, select {
   width: 100%;
-  border: 1px solid rgba(195, 216, 255, .28);
-  border-radius: 15px;
-  padding: 14px 15px;
+  max-width: 100%;
+  border: 2px solid var(--fq-line);
+  border-radius: var(--fq-radius-sm);
+  padding: 13px 15px;
   color: #101b3c;
   background: #f7f9ff;
   outline: none;
 }
-input:focus { border-color: #7bc8ff; box-shadow: 0 0 0 3px rgba(82, 174, 245, .22); }
+select { color: var(--fq-ink); background: var(--fq-night-2); }
+input:focus, select:focus { border-color: var(--fq-blue); box-shadow: var(--fq-focus); }
 .primary, .secondary, .link-button {
   min-height: 48px;
-  border: 0;
-  border-radius: 15px;
+  border-radius: var(--fq-radius-md);
   padding: 12px 17px;
   font-weight: 900;
 }
-.primary { color: #102044; background: linear-gradient(180deg, #ffe27a, #ffb82e); box-shadow: 0 5px 0 #c9781a; }
-.secondary { color: #f4f7ff; background: rgba(118, 163, 226, .18); border: 1px solid rgba(195, 216, 255, .22); }
-.link-button { color: #a9dcff; background: transparent; padding: 8px; }
-.actions { display: grid; gap: 10px; margin-top: 18px; }
-.status { min-height: 24px; margin: 14px 0 0; color: #c9ddf7; font-weight: 700; }
-.status.error { color: #ffb8bd; }
-.status.success { color: #a9edc3; }
-.profile-list { display: grid; gap: 10px; margin: 20px 0; }
-.profile-item {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  padding: 13px 15px; border-radius: 16px; background: rgba(117, 163, 225, .13);
-  border: 1px solid rgba(195, 216, 255, .16);
+/* Relief historique du jeu : bordure inférieure épaisse plutôt qu’ombre flottante. */
+.primary {
+  color: var(--fq-gold-ink);
+  background: linear-gradient(180deg, var(--fq-gold-soft), #ffb82e);
+  border: 2px solid #e8a52a;
+  border-bottom: 5px solid #c9781a;
 }
+.secondary {
+  color: var(--fq-ink);
+  background: rgba(47, 155, 255, .14);
+  border: 2px solid var(--fq-line);
+  border-bottom: 5px solid rgba(3, 10, 26, .55);
+}
+.link-button { color: var(--fq-blue-soft); background: transparent; padding: 8px; border: 0; }
+.primary:focus-visible, .secondary:focus-visible, .link-button:focus-visible,
+button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--fq-blue);
+  outline-offset: 2px;
+}
+.actions { display: grid; gap: 10px; margin-top: 18px; }
+.status { min-height: 24px; margin: 14px 0 0; color: var(--fq-muted); font-weight: 700; }
+.status.error { color: var(--fq-ko); }
+.status.success { color: var(--fq-ok); }
+.profile-list { display: grid; gap: 10px; margin: 20px 0; min-width: 0; }
+.profile-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 13px 15px; border-radius: var(--fq-radius-md);
+  background: rgba(47, 155, 255, .08);
+  border: 1px solid var(--fq-line);
+}
+.profile-item > * { min-width: 0; }
 .profile-name { font-weight: 900; }
 .small { font-size: .86rem; }
-.divider { height: 1px; background: rgba(195, 216, 255, .16); margin: 22px 0; }
-.topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-.pill { display: inline-flex; border-radius: 99px; padding: 5px 10px; background: rgba(91, 207, 151, .15); color: #9af0c1; font-weight: 900; font-size: .76rem; }
+.divider { height: 1px; background: var(--fq-line); margin: 22px 0; }
+.topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.pill { display: inline-flex; border-radius: 99px; padding: 5px 10px; background: rgba(88, 204, 2, .14); color: var(--fq-ok); font-weight: 900; font-size: .76rem; }
 .loading-card { text-align: center; }
 [hidden] { display: none !important; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
+/* M167 — Sélecteur de profils : pastilles de couleur de l’univers (purement décoratif,
+   déterministe par position, aucune donnée inventée) et relief historique. */
+.profile-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 2px solid var(--fq-line);
+  border-bottom: 5px solid rgba(3, 10, 26, .55);
+  background: linear-gradient(180deg, var(--fq-card-2), var(--fq-card));
+}
+.profile-choice::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--fq-gold-soft), var(--fq-gold-deep));
+  box-shadow: inset 0 -3px 0 rgba(23, 35, 63, .25);
+}
+.profile-choice:nth-child(3n+2)::before {
+  background: radial-gradient(circle at 35% 30%, #9be7ff, var(--fq-blue));
+}
+.profile-choice:nth-child(3n+3)::before {
+  background: radial-gradient(circle at 35% 30%, #c9f7d4, #2f9e62);
+}
+.profile-choice:hover { border-color: var(--fq-blue); }
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* M167 — Espace enfant : continuité visuelle avec le jeu historique (nuit étoilée).
+   La toolbar ne porte que les fonctions de session (changer de profil, code PIN) ;
+   la navigation pédagogique reste celle du jeu, sans duplication. */
 .game-shell {
   width: 100%;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: #f7f5ef;
+  background: var(--fq-night);
+  color: var(--fq-ink);
 }
 .game-toolbar {
   min-height: 58px;
@@ -97,21 +203,50 @@ input:focus { border-color: #7bc8ff; box-shadow: 0 0 0 3px rgba(82, 174, 245, .2
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #fff;
-  border-bottom: 1px solid #e8e4dc;
+  flex-wrap: wrap;
+  background: var(--fq-night-2);
+  border-bottom: 1px solid var(--fq-line);
+}
+.game-toolbar .secondary {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: .92rem;
+  /* Fond opaque : contraste texte/fond garanti (WCAG AA) quelle que soit la scène du jeu. */
+  background: var(--fq-card-2);
 }
 .game-profile {
-  font-weight: 700;
-  color: #27304a;
+  font-weight: 900;
+  color: var(--fq-ink);
 }
+.game-toolbar .link-button { color: var(--fq-blue-soft); }
 .game-frame {
   display: block;
   width: 100%;
   flex: 1 1 auto;
   min-height: calc(100dvh - 58px);
   border: 0;
-  background: #fff;
+  background: var(--fq-night);
 }
+/* Panneau de reprise de quiz (M164) : carte de l’univers, boutons inchangés. */
+.game-shell [data-paused-quiz] {
+  margin: 14px 16px 0;
+  border-color: var(--fq-gold-deep);
+}
+.game-shell [data-paused-quiz] strong { color: var(--fq-gold); }
+/* Progression certifiée : même source de vérité serveur qu’avant M167, seule la
+   présentation est harmonisée (carte nuit, accents doré/cyan/flamme du jeu). */
+.game-shell [data-progression-certified] {
+  margin: 14px 16px 0;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, var(--fq-card-2), var(--fq-card));
+  border: 1px solid var(--fq-line);
+}
+.game-shell [data-progression-certified] p { margin: 4px 0; }
+.game-shell [data-progression-certified] strong,
+.game-shell [data-progression-stars] { color: var(--fq-gold); }
+.game-shell [data-progression-badges] { color: var(--fq-blue-soft); }
+.game-shell [data-progression-flame] { color: var(--fq-flame); }
+.game-shell [data-progression-lessons] { color: var(--fq-muted); }
 .profile-item .secondary.small {
   margin-left: auto;
 }

@@ -1,0 +1,146 @@
+name: M167 harmonisation visuelle — L1/L2/L3 et parcours intégré M166
+
+on:
+  push:
+    branches: [feature/m167-visual-integration-20261228]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m167-visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  l1-l2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Runtime — vérifications et tests unitaires L1
+        working-directory: runtime
+        run: npm run check && npm test
+      - name: Backend — installation, vérifications et tests unitaires L1
+        working-directory: backend
+        run: npm ci --no-audit --no-fund && npm run check && npm run test:unit
+      - name: Application — installation et Chromium réel
+        working-directory: runtime-app
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Build de l'application
+        working-directory: runtime-app
+        run: npm run build
+      - name: Démarrage de Vite preview sur 127.0.0.1:4173
+        working-directory: runtime-app
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m167-vite-l2.log 2>&1 &
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/m167-vite-l2.log
+          exit 1
+      - name: Tests L2 Chromium complets (M160→M166 + visuels M167)
+        working-directory: runtime-app
+        run: npm run test:e2e
+
+  l3-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installation backend épinglée
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Stack Supabase locale (Docker du runner CI)
+        working-directory: backend
+        run: npx supabase start
+      - name: Migrations PostgreSQL réelles
+        working-directory: backend
+        run: npx supabase db reset --local --yes
+      - name: Variables locales loopback (jamais affichées)
+        working-directory: backend
+        run: npx supabase status -o env >> "$GITHUB_ENV"
+      - name: Mapping des alias de variables (guillemets nettoyés)
+        run: |
+          strip_quotes() {
+            local value="$1"
+            value="${value%\"}"; value="${value#\"}"
+            value="${value%\'}"; value="${value#\'}"
+            printf '%s' "$value"
+          }
+          {
+            echo "SUPABASE_URL=$(strip_quotes "${API_URL:-$SUPABASE_URL}")"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SUPABASE_SERVICE_ROLE_KEY:-${SERVICE_ROLE_KEY:-$SECRET_KEY}}")"
+            echo "DATABASE_URL=$(strip_quotes "${DATABASE_URL:-$DB_URL}")"
+            echo "SUPABASE_ANON_KEY=$(strip_quotes "${SUPABASE_ANON_KEY:-${SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY:-$PUBLISHABLE_KEY}}}")"
+            echo "API_BASE_URL=http://127.0.0.1:43229"
+            echo "APP_ORIGIN=http://127.0.0.1:4173"
+          } >> "$GITHUB_ENV"
+      - name: Tests L3 réels de non-régression M160/M163/M164/M165/M165.1/M165.1.1
+        run: node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js
+        env:
+          PIN_PEPPER: m167-ci-test-pepper-0123456789
+      - name: Installation application et Chromium réel
+        working-directory: runtime-app
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Configuration runtime temporaire (URL loopback + clé anon uniquement)
+        working-directory: runtime-app
+        run: node scripts/write-runtime-config.mjs
+      - name: Build de l'application réelle
+        working-directory: runtime-app
+        run: npm run build
+      - name: Démarrage du backend HTTP réel sur 127.0.0.1:43229
+        working-directory: backend
+        env:
+          PORT: '43229'
+          CORS_ALLOWED_ORIGINS: 'http://127.0.0.1:4173'
+          PIN_PEPPER: m167-ci-test-pepper-0123456789
+        run: |
+          node src/server.js > /tmp/m167-backend.log 2>&1 &
+          echo $! > /tmp/m167-backend.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:43229/health > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/m167-backend.log
+          exit 1
+      - name: Démarrage de Vite preview sur 127.0.0.1:4173
+        working-directory: runtime-app
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m167-vite.log 2>&1 &
+          echo $! > /tmp/m167-vite.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/m167-vite.log
+          exit 1
+      - name: Parcours E2E intégré M166 rejoué sur la branche M167
+        working-directory: runtime-app
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m167-e2e.tap
+      - name: Nettoyage garanti et artefacts
+        if: always()
+        working-directory: backend
+        run: |
+          for pidfile in /tmp/m167-backend.pid /tmp/m167-vite.pid; do
+            if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
+          done
+          npx supabase stop || true
+          rm -f ../runtime-app/public/runtime-config.json
+          mkdir -p /tmp/m167-artifacts
+          cp /tmp/m167-e2e.tap /tmp/m167-artifacts/e2e.tap 2>/dev/null || true
+          cp /tmp/m167-backend.log /tmp/m167-artifacts/backend.log 2>/dev/null || true
+          cp /tmp/m167-vite.log /tmp/m167-artifacts/vite.log 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m167-visual-logs
+          path: /tmp/m167-artifacts/
+          if-no-files-found: ignore
