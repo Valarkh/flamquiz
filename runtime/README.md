@@ -15,12 +15,13 @@
 
 ## Complétion et synchronisation des quiz
 
-1. Chaque quiz est publié sous une version immuable liée à la famille et au profil.
+1. Les quiz photo générés par l'IA sont publiés côté serveur avant d'être remis au client, sous une version immuable liée à la famille et au profil. Le client ne peut publier directement que des quiz d'entraînement/bonus sans récompense.
 2. À la fin du quiz, les réponses sont enregistrées dans un outbox IndexedDB transactionnel avant tout envoi.
 3. Le noyau M153 restaure d'abord le snapshot serveur, rebase si nécessaire, puis envoie les opérations séquentiellement.
 4. Les identifiants d'opération et de tentative restent durables ; un rejeu après réponse perdue ne double pas la tentative ni la récompense.
-5. Le serveur calcule le score, les étoiles, le total et le meilleur score. Le client ne peut pas imposer `etoiles.total` ni `quiz.best` par une écriture de document.
-6. L'interface affiche les étoiles seulement après confirmation serveur ; une opération hors ligne reste en attente et n'accorde pas de récompense locale faisant autorité.
+5. Le serveur calcule le score, les étoiles, le total, le meilleur score et les nouvelles performances. Le client ne peut pas imposer `etoiles.total`, `quiz.best` ni le journal des tentatives confirmées par une écriture de document.
+6. Les mises à jour de titre/matière/classe/chapitre créent une nouvelle version en recopiant les questions et réponses depuis la version serveur ; elles ne peuvent pas modifier la clé de correction. Les identifiants de choix sont conservés pendant le mélange aléatoire des réponses.
+7. L'interface affiche les étoiles seulement après confirmation serveur ; une opération hors ligne reste en attente et n'accorde pas de récompense locale faisant autorité.
 
 Règles de récompense conservées depuis l'application historique :
 - une récompense quotidienne par quiz et profil ;
@@ -42,13 +43,13 @@ Le backend local utilise le port API `43229`. Supabase local est démarré depui
 
 ## Preuves obtenues sur cette branche
 
-Run Runtime independent validation [#52291557889](https://github.com/Valarkh/flamquiz/actions/runs/52291557889), commit testé `28ae8ff5d7af9a6dd7d572371ff526981eff9444` :
+Run Runtime independent validation [#52295029283](https://github.com/Valarkh/flamquiz/actions/runs/52295029283), commit testé `6b253b83985a307fe46e6a53b07656cd64b8670c` :
 - runtime : 21/21 tests ;
 - backend : 12/12 tests ;
 - build Vite : succès ;
 - Chromium : 2/2 tests smoke.
 
-Run M159 independent reconstruction — L3 [#52291558010](https://github.com/Valarkh/flamquiz/actions/runs/52291558010), même commit :
+Run M159 independent reconstruction — L3 [#52295029225](https://github.com/Valarkh/flamquiz/actions/runs/52295029225), même commit :
 - M153 L1 : 53/53 ;
 - M157 IndexedDB L2 : 15/15 deux fois consécutivement ;
 - Supabase Auth local réel + PostgreSQL local réel : 2/2 tests TAP ;
