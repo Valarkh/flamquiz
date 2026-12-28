@@ -329,6 +329,11 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     assert.equal(firstReward[0].stars, 2);
     assert.equal(firstReward[0].record_bonus, false);
     assert.equal(firstReward[0].new_record, false);
+    const firstHistoryEntry = first.json.snapshot.data.history.find(entry => entry.attemptId === 'attempt-1');
+    const firstRewardEntry = first.json.snapshot.data.rewardEvents.find(entry => entry.attemptId === 'attempt-1');
+    assert.equal(firstHistoryEntry.newRecord, false);
+    assert.equal(firstRewardEntry.recordBonus, false);
+    assert.equal(firstRewardEntry.newRecord, false);
 
     const forgedStars = await api(base, `/profiles/${profileA}/documents/etoiles`, parentA.session, deviceA, 'PUT', {
       baseRevision: 0, data: { id: 'etoiles', total: 999, log: [{ a: 'attempt-1', o: 'op-1', t: 1, s: 99, ok: 0, n: 1, u: 1, c: 'Fake', p: profileA, ti: 'Forged title', i: 'quiz-a', ch: 'fake', m: 'Fake' }] }
