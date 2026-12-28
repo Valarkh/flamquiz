@@ -202,6 +202,35 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     await seedQuiz(familyA, profileA, 'quiz-a');
     await seedQuiz(familyB, profileB, 'quiz-b');
 
+    const metadataQuizBody = {
+      quizId: 'quiz-meta', chapterId: 'fractions', title: 'Les fractions',
+      subject: 'Maths', level: '6e', quizType: 'photo', bonus: false,
+      questions: [{
+        id: 'q1',
+        choices: [{ id: 'q1-c1' }, { id: 'q1-c2' }],
+        correctChoiceId: 'q1-c1'
+      }]
+    };
+    const metadataQuiz = await api(
+      base, `/profiles/${profileA}/quizzes`, parentA.session, deviceA, 'POST', metadataQuizBody
+    );
+    assert.equal(metadataQuiz.status, 201, JSON.stringify(metadataQuiz.json));
+    assert.equal(metadataQuiz.json.quiz.quizId, 'quiz-meta');
+    const duplicateMetadataQuiz = await api(
+      base, `/profiles/${profileA}/quizzes`, parentA.session, deviceA, 'POST', metadataQuizBody
+    );
+    assert.equal(duplicateMetadataQuiz.status, 201);
+    assert.equal(duplicateMetadataQuiz.json.quiz.duplicate, true);
+    const metadataQuizRow = await sql`
+      select title, subject, level, quiz_type
+      from flamquiz.quiz_versions
+      where family_id = ${familyA} and profile_id = ${profileA}
+        and quiz_id = 'quiz-meta' and quiz_version = ${metadataQuiz.json.quiz.quizVersion}
+    `;
+    assert.deepEqual(metadataQuizRow[0], {
+      title: 'Les fractions', subject: 'Maths', level: '6e', quiz_type: 'photo'
+    });
+
     const secondSessionClient = createClient(SUPABASE_URL, PUBLISHABLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
     });
