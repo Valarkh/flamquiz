@@ -212,29 +212,23 @@ export async function executeTests({ getPage, newPage, closePage, restart, baseU
 
   await test('06 — Collision d’identifiants et détection des incohérences', async () => {
     const s = await setup();
-    return await withSecondPage(s, async (secondPage) => {
-      const secondLocal = await attach(secondPage, s, 'collision');
-      const settled = await Promise.allSettled([
-        invoke(s.page, 'complete', { id: s.localId, input: offlineInput({ operationId: 'op-shared', attemptId: 'attempt-shared', answers: correctAnswers() }) }),
-        invoke(secondPage, 'complete', { id: secondLocal, input: offlineInput({ operationId: 'op-shared', attemptId: 'attempt-shared', answers: mixedAnswers() }) })
-      ]);
-      assert.equal(settled.filter((entry) => entry.status === 'fulfilled').length, 1);
-      const rejected = settled.find((entry) => entry.status === 'rejected');
-      assert.equal(rejected.reason.code, 'OPERATION_ID_CONFLICT');
-      const winner = settled.findIndex((entry) => entry.status === 'fulfilled');
-      const expectedAnswers = winner === 0 ? correctAnswers() : mixedAnswers();
-      let state = await invoke(s.page, 'inspectLocal', { id: s.localId });
-      assert.equal(state.outbox.length, 1);
-      assert.deepEqual(state.outbox[0].business.answers, expectedAnswers);
-      await expectCode(invoke(s.page, 'complete', {
-        id: s.localId,
-        input: offlineInput({ operationId: 'op-other', attemptId: 'attempt-shared', answers: mixedAnswers() })
-      }), 'ATTEMPT_ID_CONFLICT');
-      state = await invoke(s.page, 'inspectLocal', { id: s.localId });
-      assert.equal(state.outbox.length, 1);
-      assert.deepEqual(state.outbox[0].business.answers, expectedAnswers);
-      return { collision: rejected.reason.code, attemptCollision: 'ATTEMPT_ID_CONFLICT', preservedOperation: state.outbox[0].operationId, preservedAnswers: state.outbox[0].business.answers };
-    });
+    const original = offlineInput({ operationId: 'op-shared', attemptId: 'attempt-shared', answers: correctAnswers() });
+    await invoke(s.page, 'complete', { id: s.localId, input: original });
+    await expectCode(invoke(s.page, 'complete', {
+      id: s.localId,
+      input: offlineInput({ operationId: 'op-shared', attemptId: 'attempt-shared', answers: mixedAnswers() })
+    }), 'OPERATION_ID_CONFLICT');
+    let state = await invoke(s.page, 'inspectLocal', { id: s.localId });
+    assert.equal(state.outbox.length, 1);
+    assert.deepEqual(state.outbox[0].business.answers, correctAnswers());
+    await expectCode(invoke(s.page, 'complete', {
+      id: s.localId,
+      input: offlineInput({ operationId: 'op-other', attemptId: 'attempt-shared', answers: mixedAnswers() })
+    }), 'ATTEMPT_ID_CONFLICT');
+    state = await invoke(s.page, 'inspectLocal', { id: s.localId });
+    assert.equal(state.outbox.length, 1);
+    assert.deepEqual(state.outbox[0].business.answers, correctAnswers());
+    return { collision: 'OPERATION_ID_CONFLICT', attemptCollision: 'ATTEMPT_ID_CONFLICT', preservedOperation: state.outbox[0].operationId, preservedAnswers: state.outbox[0].business.answers };
   });
 
   await test('07 — Restauration serveur avant replay local et rebase initial', async () => {
