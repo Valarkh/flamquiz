@@ -2460,7 +2460,7 @@ addEventListener('resize',majMains);
 new MutationObserver(()=>{if(elMains&&!document.querySelector('.qcard')){elMains.remove();elMains=null}}).observe(app,{childList:true});
 function play(quiz){
   if(!estQuizValide(quiz)){home('Ce quiz est incomplet ou illisible. Il n’a pas été modifié. Choisis-en un autre.');return false}
-  let i=0,score=0,fini=false;
+  let i=0,score=0,fini=false;const answers=Array(quiz.questions.length).fill(null);
   (function ask(){
     const x=quiz.questions[i],total=quiz.questions.length;
     app.textContent='';app.className='quiz';scrollTo(0,0);
@@ -2500,7 +2500,7 @@ function play(quiz){
       majMains();
     };
     x.choices.forEach((c,n)=>{const b=document.createElement('button');b.className='hit';b.setAttribute('aria-label',c);b.onclick=()=>{
-      if(picked>=0)return;picked=n;const isCorrect=(n===x.answer);if(isCorrect)score++;hits.forEach(h2=>h2.disabled=true);
+      if(picked>=0)return;picked=n;answers[i]=n;const isCorrect=(n===x.answer);if(isCorrect)score++;hits.forEach(h2=>h2.disabled=true);
       const comboCount=updateCombo(isCorrect);playSound(isCorrect?'correct':'wrong');
       if(isCorrect&&comboCount>=3)showComboAnimation(comboCount);
       if(flq._fl)flq._fl.reaction(isCorrect);
@@ -2512,9 +2512,19 @@ function play(quiz){
   })();
   async function end(){
     if(fini)return;fini=true;playSound('win');if(elMains){elMains.remove();elMains=null}
-    const today=new Date().toDateString();let won=0;
-    if(!quiz.bonus&&quiz.day!==today){won=1+(score>=quiz.questions.length*.75)+(quiz.best!=null&&score>quiz.best);quiz.day=today}
-    stars.total+=won;const rec={t:Date.now(),s:won,ok:score,n:quiz.questions.length,u:quiz.best!=null&&score>quiz.best?1:0,c:quiz.level||(quiz.id?'':currentLevel()),p:PROFIL,ti:String(quiz.title||'').slice(0,40)},rid=quiz.id||(quiz.train?'lecon:'+quiz.title:''),sj=quiz.id?quiz.subject:quiz.train?TH().find(t=>t[2]===quiz.title)?.[0]:'';if(rid)rec.i=rid;if(quiz.id&&quiz.chapitre)rec.ch=String(quiz.chapitre).slice(0,40);if(sj)rec.m=sj;let L=[...stars.log,rec].slice(-1500);while(L.length>200&&JSON.stringify(L).length>200000)L=L.slice(50);stars.log=L;let gift=false;if(quiz.rev&&stars.revLast!==dayNum()){stars.rev=(stars.rev||0)+1;stars.revLast=dayNum();gift=[...AVATARS.map(a=>a[1]),...COLORS.map(c=>c[2])].includes(stars.rev);if(gift)stars.news=true}if(quiz.train){const t=quiz.title;stars.done={...stars.done,[t]:age(t)>=30?score:Math.max(score,stars.done?.[t]||0)};stars.seen={...stars.seen,[t]:Date.now()}}feed(quiz.bonus&&!quiz.rev&&!quiz.train&&score*2>=quiz.questions.length);if(quiz.id)stars.lastQuiz=quiz.id;const fresh=unlock();
+    let completion=null,completionError=null,won=0;
+    try{
+      if(!window.claude||typeof window.claude.completeQuiz!=='function')throw new Error('Service de fin de quiz indisponible');
+      completion=await window.claude.completeQuiz(quiz,answers);
+    }catch(error){completionError=error}
+    if(completion?.outcome){
+      score=completion.outcome.earnedPoints;
+      won=completion.outcome.stars;
+    }
+    const serverStars=completion?.snapshot?.data?.projection?.starsTotal;
+    if(Number.isFinite(serverStars)&&serverStars>=0)stars.total=serverStars;
+    const today=new Date().toDateString();
+    const rec={t:Date.now(),s:won,ok:score,n:quiz.questions.length,u:quiz.best!=null&&score>quiz.best?1:0,c:quiz.level||(quiz.id?'':currentLevel()),p:PROFIL,ti:String(quiz.title||'').slice(0,40)},rid=quiz.id||(quiz.train?'lecon:'+quiz.title:''),sj=quiz.id?quiz.subject:quiz.train?TH().find(t=>t[2]===quiz.title)?.[0]:'';if(rid)rec.i=rid;if(quiz.id&&quiz.chapitre)rec.ch=String(quiz.chapitre).slice(0,40);if(sj)rec.m=sj;let L=[...stars.log,rec].slice(-1500);while(L.length>200&&JSON.stringify(L).length>200000)L=L.slice(50);stars.log=L;let gift=false;if(quiz.rev&&stars.revLast!==dayNum()){stars.rev=(stars.rev||0)+1;stars.revLast=dayNum();gift=[...AVATARS.map(a=>a[1]),...COLORS.map(c=>c[2])].includes(stars.rev);if(gift)stars.news=true}if(quiz.train){const t=quiz.title;stars.done={...stars.done,[t]:age(t)>=30?score:Math.max(score,stars.done?.[t]||0)};stars.seen={...stars.seen,[t]:Date.now()}}feed(quiz.bonus&&!quiz.rev&&!quiz.train&&score*2>=quiz.questions.length);if(quiz.id)stars.lastQuiz=quiz.id;const fresh=unlock();
     const starsSaved=await saveStars();
     let quizSaved=true;
     if(!quiz.bonus){quiz.best=Math.max(score,quiz.best||0);quizSaved=await store(quiz)}
@@ -2524,6 +2534,10 @@ function play(quiz){
     const news=saveOk?fresh.map(b=>b[1]+' Nouveau badge : '+b[2]):[];
     if(gift&&saveOk){AVATARS.filter(a=>a[1]===stars.rev).forEach(a=>news.push('🎁 Nouvel avatar : '+a[0]));COLORS.filter(c=>c[2]===stars.rev).forEach(c=>news.push('🎁 Nouvelle couleur de menu : '+c[0]))}
     if(!saveOk)news.push(storeStatusMessage(starsSaved?quiz.id:'etoiles'));
+    if(completion?.remoteStatus==='pending')news.push('Résultat enregistré sur cet appareil, en attente de synchronisation.');
+    if(completion?.remoteStatus==='conflict')news.push('Résultat conservé, mais un conflit de synchronisation doit être vérifié par un adulte.');
+    if(completionError)news.push('Résultat non confirmé par le serveur. Demande à un adulte de vérifier la connexion.');
+
     notify(news);
     const cf=el('canvas','',{className:'confetti'});cf.width=360;cf.height=640;cf.setAttribute('aria-hidden','true');
     animConfetti(cf);
