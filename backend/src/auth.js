@@ -16,6 +16,20 @@ function sessionIdFromToken(token) {
   }
 }
 
+export async function lockActiveSession(tx, principal) {
+  const rows = await tx`
+    select sd.status as session_status, d.status as device_status
+    from flamquiz.session_devices sd
+    join flamquiz.devices d on d.device_id = sd.device_id
+    where sd.session_id = ${principal.sessionId}
+      and sd.account_id = ${principal.accountId}
+      and sd.device_id = ${principal.deviceId}
+    for update of sd, d
+  `;
+  assert(rows[0], 401, 'SESSION_INVALID', 'session device is not enrolled');
+  assert(rows[0].session_status === 'active' && rows[0].device_status === 'active', 401, 'DEVICE_REVOKED', 'session or device is revoked');
+}
+
 export function createAuthenticator({ sql, supabaseUrl, serviceRoleKey }) {
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
@@ -102,6 +116,7 @@ export function createAuthenticator({ sql, supabaseUrl, serviceRoleKey }) {
     const principal = await authorize(req);
     assert(UUID.test(targetDeviceId), 404, 'DEVICE_NOT_FOUND', 'device not found');
     return await sql.begin(async (tx) => {
+      await lockActiveSession(tx, principal);
       const devices = await tx`
         select device_id from flamquiz.devices
         where device_id = ${targetDeviceId} and account_id = ${principal.accountId}
@@ -117,6 +132,7 @@ export function createAuthenticator({ sql, supabaseUrl, serviceRoleKey }) {
   async function revokeSessions(req, global) {
     const principal = await authorize(req);
     await sql.begin(async (tx) => {
+      await lockActiveSession(tx, principal);
       if (global) {
         await tx`update flamquiz.session_devices set status = 'revoked', revoked_at = now() where account_id = ${principal.accountId} and status = 'active'`;
         await tx`update flamquiz.devices set status = 'revoked', revoked_at = now() where account_id = ${principal.accountId} and status = 'active'`;
