@@ -170,3 +170,29 @@ Le travail déterministe, les tests simulés et la préparation du corpus peuven
 - `architecture/M168-CONTRATS-TRANSVERSAUX-ET-ARBITRAGES.md` : revue croisée des sept documents M168, machine à états canonique, séparation quota/coût, règles de reprise, codes d'erreur, confidentialité et points à vérifier après M167. Document d'harmonisation préparatoire, non normatif vis-à-vis des décisions produit déjà validées.
 
 - `architecture/M168-STRATEGIE-TESTS-ET-CRITERES-ACCEPTATION.md` : pyramide L0-L4, réutilisation M166, tests L1/L2/L3 ciblés, parcours IA intégrés avec fournisseur simulé, corpus pédagogique séparé, critères d'acceptation et rapport final attendu. Plan uniquement ; aucun test M168 exécuté.
+
+
+## Addendum de revalidation après M167 — 2026-12-28
+
+La base de travail M168 est désormais le HEAD final M167 :
+- branche applicative : `feature/m167-visual-integration-20261228` ;
+- HEAD : `4bf42f48173725ec19259583e4eeb07b5c51435b` ;
+- parent M166 : `608a273d394f72923bbf3b2a1b57ad05e5881a63` ;
+- CI finale : run `52384277734`, succès sur le HEAD final ; L1 runtime 58/58, backend 33/33, L2 Chromium 24/24, L3 7/7 et parcours intégré M166 6/6.
+
+Le compare M166→M167 confirme que les seuls fichiers modifiés/ajoutés sont le CSS du shell, les tests M164/M167, le workflow et le rapport/captures. Aucun fichier backend IA, runtime IA, client API ou jeu historique n'a changé. Les constats de code M168 issus de M166 restent donc à revalider directement sur ce HEAD, mais M167 ne les a pas modifiés.
+
+### Conséquences de M167 pour M168
+- Le parcours enfant visuel et le shell ont été harmonisés, mais aucun changement fonctionnel de DOM/JS ni de contrat de création IA n'a été livré.
+- Les captures M167 couvrent login, famille, sélecteur, accueil enfant, question et résultat ; elles ne démontrent pas le parcours photo complet ni les erreurs IA.
+- Le jeu historique et son flux photo restent dans `runtime-app/public/legacy/index.html` inchangé. Toute adaptation UX des états IA doit donc être strictement ciblée et testée dans l'iframe ; ne pas étendre M168 à une refonte esthétique générale.
+- M167 n'a pas résolu les points de génération IA : source inutilisable, timeout fournisseur, résultat incertain après perte de réponse, idempotence génération, quotas/anti-abus, confidentialité des images et qualité pédagogique.
+
+### Règles de lancement
+- Branche de préparation post-M167 : `prep/m168-after-m167-20261228`, créée depuis le HEAD exact M167 `4bf42f48173725ec19259583e4eeb07b5c51435b`.
+- Les documents M168 préparatoires y sont recopiés pour que Vibe travaille depuis la baseline M167 ; ils restent des propositions, pas des contrats normatifs adoptés.
+- La mission de développement doit commencer par un audit ciblé du flux IA et du parcours invité sur le HEAD M167, puis implémenter uniquement les défauts confirmés et couverts par tests déterministes.
+- Ne pas choisir fournisseur/modèle, configurer de secret, déclencher un appel payant, fixer un budget monétaire ou tester un fournisseur réel sans arbitrage explicite.
+- Aucune migration destructive, fusion, PR, déploiement ou modification de `main`.
+
+État de cet addendum : **REVALIDATION DOCUMENTAIRE EFFECTUÉE**. Les fonctionnalités M168 restent non implémentées et non testées.
