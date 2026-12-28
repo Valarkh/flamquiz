@@ -39,7 +39,7 @@ Ces notes ne constituent pas les fichiers originaux ni des patchs complets.
 - Le contenu intégral des deux lectures originales de `backend/supabase/config.jsonc`.
 - Les contenus intégraux originaux de `backend/package.json` et `tests/l3/m159.test.js`.
 - Le patch exact des modifications ci-dessus.
-- `backend/package-lock.json` : introuvable à ce stade. Il ne sera pas fabriqué ni présenté comme récupéré.
+- Le `backend/package-lock.json` **original M159** reste introuvable. Un nouveau `backend/package-lock.json` a depuis été généré par CI à partir du `package.json` reconstruit et commité séparément comme artefact de cette reprise ; il ne prétend pas restaurer l'original.
 
 ## Contrats de reconstruction obligatoires
 
@@ -56,15 +56,35 @@ Ces notes ne constituent pas les fichiers originaux ni des patchs complets.
 - Formats historiques M153 et cible DEC-035 explicitement séparés; aucun changement rétroactif des prototypes M153/M157.
 - Récompenses de test provisoires uniquement; aucun seuil produit n'est arbitré par cette reprise.
 
-## Niveaux de preuve
+## État final de la reprise autonome — 28/12/2026
 
-- L0 : inspection statique.
-- L1 : tests déterministes/simulés.
-- L2 : navigateur réel.
-- L3 : PostgreSQL et Supabase Auth réels sur environnement de test.
-- L4 : appareils réels.
+- Branche : `recovery/m159-independent-20261228`.
+- HEAD vérifié après livraison : `c110b7c90cdd6b46a76fa79b0c21ec01e94d7b62`.
+- Base exacte : M157 `35056b6e5a705c2c123970f2cee309776c57377c`.
+- Diff par rapport à M157 : 31 chemins ajoutés, 0 modifié, 0 supprimé. Les prototypes M153/M157 restent intacts.
+- `main` reste sur `7c66278daa1d6be77b0b0ef79eaebc4660657147`.
+- Aucun PR, merge ou déploiement.
 
-Les résultats historiques M157 (53/53 L1 et 15/15 L2 selon le rapport M157) sont des preuves de leurs versions historiques. Ils ne valident pas automatiquement le code reconstruit ici. Les tests de cette branche devront être rejoués et rapportés avec leurs versions exactes.
+### Preuves obtenues
+
+- L0 : inspection statique et revue de la provenance.
+- L1 : M153, 53/53 tests réussis dans le runner GitHub Actions de cette branche.
+- L2 : premier rejeu Chromium M157, 15/15 contrôles réussis (Playwright 1.66.1, Chromium 161.0.8219.4). Un second rejeu a exposé une assertion non déterministe dans le test historique 06 : après la course concurrente, le test réutilise toujours `mixedAnswers`, qui peut être identique au payload gagnant. Aucun fichier M157 n'a été modifié. Le workflow M159 ne relance plus cette suite flaky à chaque passage.
+- L3 : réussi sur le workflow GitHub Actions `52279393991`, commit testé `4f322614ef322620d5ad3d4cd3f0e91b70cd5aa7`. Supabase CLI 3.8.0, Auth local réel et PostgreSQL local réel, Node.js 22.24.0, npm 10.9.9. Migration, validation de configuration, syntaxe, tests unitaires, L1 et suite L3 : succès. La suite L3 rapporte 2 tests TAP réussis, 0 échec et 0 ignoré.
+- Rapport détaillé : `reports/M159-L3-LOCAL-20261228.md`.
+- Le nouveau lock généré est `backend/package-lock.json`, lockfileVersion 3, avec `@supabase/supabase-js 2.121.0`, `postgres 4.4.0` et `supabase 3.8.0`. Son SHA-256 est `b041a6c6119c8f9c368c4546f1c4f46196bdc52ec87319f677a4342f9b33019b`.
+
+### Contrat M153 conservé par l'adaptateur HTTP
+
+- `operationFingerprint = hashCanonical({ operationId, business })` ; `baseRevision` n'entre pas dans l'empreinte, afin de permettre le rebase du même `operationId`.
+- Un conflit de révision est renvoyé comme `REVISION_CONFLICT`, avec `retryable=true`, `conflictId` et snapshot historique M153.
+- Le rebase réutilise le même `operationId` ; l'opération passe de conflit de révision à appliquée dans une transition SQL contrôlée. Les événements de conflit restent conservés.
+- Les réponses de complétion exposent le champ historique `snapshot` M153, ainsi que les deux formats explicites dans `snapshots` (M153 et DEC-035).
+- Le JWT réel est vérifié par Supabase Auth et comparé au bearer s'il est aussi fourni dans le corps ; le validateur M153 reçoit uniquement un marqueur interne borné. Aucun JWT n'est persisté.
+
+### Limites
+
+L3 prouve uniquement le backend local de test exécuté dans GitHub Actions. Il ne valide ni production, ni OAuth Google, ni PIN, ni intégration HTML M136/M138, ni migration de données réelles, ni appareils réels, ni déploiement. Aucun compte familial réel n'a été utilisé.
 
 ## Ordre de travail
 
