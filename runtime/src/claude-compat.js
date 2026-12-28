@@ -341,12 +341,21 @@ export function createClaudeCompatibility({
             try {
               const documents = await loadDocuments();
               if (!active) return;
+              // M165.1 — la projection pédagogique certifiée serveur accompagne le snapshot ;
+              // hors ligne, le jeu conserve la dernière projection synchronisée.
+              let progression = null;
+              try {
+                const snapshotResponse = await runtime.getProfileSnapshot(profileId, "m153");
+                progression = snapshotResponse?.snapshot?.data?.progression ?? null;
+              } catch { /* projection indisponible : pas de valeur locale de substitution */ }
+              if (!active) return;
               callback({
                 docs: documents.map(item => ({
                   id: item.id,
                   data: () => clone(item.payload)
                 })),
-                metadata: { fromCache: false, hasPendingWrites: false }
+                metadata: { fromCache: false, hasPendingWrites: false },
+                ...(progression ? { progression } : {})
               });
             } catch (error) {
               if (active) onError(error);

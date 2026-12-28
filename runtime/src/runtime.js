@@ -80,10 +80,21 @@ export function createFlamQuizRuntime({
       await ensureDevice();
       return api.request("/family/snapshot");
     },
-    async createProfile(displayName, baseRevision) {
+    async createProfile(displayName, baseRevision, level) {
       await requireSession();
       await ensureDevice();
-      return api.request("/profiles", { method: "POST", body: { displayName, baseRevision } });
+      return api.request("/profiles", {
+        method: "POST",
+        body: { displayName, baseRevision, ...(typeof level === "string" && level ? { level } : {}) }
+      });
+    },
+    // M165.1 — changement de niveau contrôlé serveur (liste blanche + CAS de révision).
+    async setProfileLevel(profileId, level, baseRevision) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/level", {
+        method: "POST", body: { level, baseRevision }
+      });
     },
     async getProfileSnapshot(profileId, format = "dec035") {
       await requireSession();

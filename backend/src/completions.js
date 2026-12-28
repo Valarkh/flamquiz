@@ -428,6 +428,20 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
           projection: rowsBeforeProjection.projection
         };
         const projection = rebuildProjection(projectionState);
+        // M165.1 — acquisition PERMANENTE des badges éligibles (base current), dans la même
+        // transaction que la complétion. Un badge acquis n'est jamais retiré, même si la
+        // progression courante repasse sous le seuil ; rien n'est attribué rétroactivement
+        // sur la seule base du meilleur score de tous les temps.
+        const progressionRows = rowsBeforeProjection.progression;
+        const alreadyAcquired = new Set(progressionRows.acquiredBadges);
+        for (const badgeId of progressionRows.eligibleBadges) {
+          if (alreadyAcquired.has(badgeId)) continue;
+          await tx`
+            insert into flamquiz.profile_badges(family_id, profile_id, badge_id, attempt_id)
+            values (${principal.familyId}, ${principal.profileId}, ${badgeId}, ${operation.attemptId})
+            on conflict do nothing
+          `;
+        }
         const cas = await tx`
           update flamquiz.profile_aggregates
           set revision = ${nextRevision}, projection = ${tx.json(projection)}::jsonb

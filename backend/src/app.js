@@ -10,6 +10,9 @@ import { createQuizGenerator } from './ai.js';
 import { publishQuizVersion, updateQuizMetadata } from './quizzes.js';
 import { createPinService } from './pin.js';
 
+// M165.1 — liste blanche des niveaux de profil (miroir de la contrainte SQL profiles.level).
+const PROFILE_LEVELS = new Set(['6e', 'Seconde']);
+
 function slugIdentifier(value) {
   const slug = String(value || 'sans-chapitre')
     .normalize('NFD')
@@ -104,6 +107,9 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         const body = await readJson(req);
         const principal = await authenticator.authorize(req);
         assert(typeof body.displayName === 'string' && body.displayName.trim().length >= 1 && body.displayName.trim().length <= 80, 400, 'INVALID_OPERATION', 'profile displayName is invalid');
+        // M165.1 — niveau choisi par le parent parmi la liste blanche serveur (jamais libre).
+        const level = body.level === undefined ? '6e' : body.level;
+        assert(PROFILE_LEVELS.has(level), 400, 'INVALID_OPERATION', 'profile level is invalid');
         const baseRevision = revisionFromClient(body.baseRevision);
         const profile = await sql.begin(async (tx) => {
           await lockActiveSession(tx, principal);
@@ -120,9 +126,9 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
           const nextRevision = currentRevision + 1;
           assert(Number.isSafeInteger(nextRevision), 507, 'REVISION_EXHAUSTED', 'family revision limit reached');
           const rows = await tx`
-            insert into flamquiz.profiles(family_id, display_name)
-            values (${principal.familyId}, ${body.displayName.trim()})
-            returning profile_id, family_id, display_name, status, created_at
+            insert into flamquiz.profiles(family_id, display_name, level)
+            values (${principal.familyId}, ${body.displayName.trim()}, ${level})
+            returning profile_id, family_id, display_name, status, level, created_at
           `;
           const created = rows[0];
           await tx`
@@ -143,6 +149,46 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
           profile,
           familySnapshot: await buildFamilySnapshot(sql, principal.familyId)
         });
+      }
+
+      // M165.1 — changement de niveau du profil, contrôlé serveur et CAS (DEC-035).
+      // Les compteurs de progression portent désormais sur le nouveau niveau ; l'historique
+      // des anciens niveaux est conservé (history/rewardEvents inchangés).
+      const profileLevelMatch = /^\/profiles\/([0-9a-f-]{36})\/level$/.exec(path);
+      if (method === 'POST' && profileLevelMatch) {
+        const body = await readJson(req);
+        const principal = await authenticator.authorize(req, profileLevelMatch[1]);
+        assert(PROFILE_LEVELS.has(body.level), 400, 'INVALID_OPERATION', 'profile level is invalid');
+        const baseRevision = revisionFromClient(body.baseRevision);
+        const result = await sql.begin(async (tx) => {
+          await lockActiveSession(tx, principal);
+          const aggregateRows = await tx`
+            select revision from flamquiz.profile_aggregates
+            where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+            for update
+          `;
+          assert(aggregateRows[0], 404, 'PROFILE_NOT_FOUND', 'profile aggregate not found');
+          const currentRevision = revisionFromDatabase(aggregateRows[0].revision);
+          assert(baseRevision === currentRevision, 409, 'PROFILE_REVISION_CONFLICT', 'profile snapshot is stale', {
+            details: { baseRevision, currentRevision }
+          });
+          const nextRevision = currentRevision + 1;
+          assert(Number.isSafeInteger(nextRevision), 507, 'REVISION_EXHAUSTED', 'profile revision limit reached');
+          const updated = await tx`
+            update flamquiz.profiles set level = ${body.level}
+            where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+            returning level
+          `;
+          assert(updated[0], 404, 'PROFILE_NOT_FOUND', 'profile not found');
+          const cas = await tx`
+            update flamquiz.profile_aggregates set revision = ${nextRevision}
+            where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and revision = ${currentRevision}
+            returning revision
+          `;
+          assert(cas.length === 1, 409, 'REVISION_CAS_FAILED', 'profile revision changed during level change');
+          return { level: updated[0].level, revision: nextRevision };
+        });
+        return sendJson(res, 200, { ok: true, ...result, familySnapshot: await buildFamilySnapshot(sql, principal.familyId) });
       }
 
       const quizMetadataMatch = /^\/profiles\/([0-9a-f-]{36})\/quizzes\/([A-Za-z0-9._:-]{1,128})\/metadata$/.exec(path);

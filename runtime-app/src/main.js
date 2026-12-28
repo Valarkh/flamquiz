@@ -271,6 +271,7 @@ function renderFamily() {
       <h2>Ajouter un profil enfant</h2>
       <form class="form" id="profile-form">
         <label>Prénom ou pseudonyme<input name="displayName" required maxlength="80" placeholder="Prénom de l’enfant"></label>
+        <label>Niveau (contrôlé par le serveur)<select name="level"><option value="6e">6e</option><option value="Seconde">Seconde</option></select></label>
         <button class="primary" type="submit">Ajouter le profil</button>
       </form>
       <p class="status" data-status role="status"></p>
@@ -290,7 +291,39 @@ function renderFamily() {
     pinBadge.className = "small muted";
     pinBadge.dataset.pinBadge = profile.profileId;
     pinBadge.textContent = profile.pinEnabled ? "PIN actif" : "Sans PIN";
-    row.append(name, badge, pinBadge);
+    const levelBadge = document.createElement("span");
+    levelBadge.className = "small muted";
+    levelBadge.dataset.levelBadge = profile.profileId;
+    levelBadge.textContent = "Niveau " + (profile.level || "6e");
+    row.append(name, badge, pinBadge, levelBadge);
+    // M165.1 — changement de niveau contrôlé serveur (liste blanche + CAS de révision profil).
+    const levelSelect = document.createElement("select");
+    levelSelect.dataset.levelSelect = profile.profileId;
+    for (const level of ["6e", "Seconde"]) {
+      const option = document.createElement("option");
+      option.value = level;
+      option.textContent = level;
+      if ((profile.level || "6e") === level) option.selected = true;
+      levelSelect.append(option);
+    }
+    const levelButton = document.createElement("button");
+    levelButton.type = "button";
+    levelButton.className = "link-button small";
+    levelButton.textContent = "Changer le niveau";
+    levelButton.addEventListener("click", async () => {
+      levelButton.disabled = true;
+      try {
+        const profileSnapshot = await state.runtime.getProfileSnapshot(profile.profileId, "dec035");
+        const result = await state.runtime.setProfileLevel(profile.profileId, levelSelect.value, profileSnapshot.snapshot.revision);
+        state.familySnapshot = result.familySnapshot;
+        renderFamily();
+        status("Niveau mis à jour : " + result.level + ". Les compteurs de progression portent désormais sur ce niveau.", "success");
+      } catch (error) {
+        status(errorMessage(error), "error");
+        levelButton.disabled = false;
+      }
+    });
+    row.append(levelSelect, levelButton);
     if (profile.status === "active") {
       const launch = document.createElement("button");
       launch.type = "button";
@@ -317,7 +350,7 @@ function renderFamily() {
     const button = event.currentTarget.querySelector("button");
     button.disabled = true;
     try {
-      const result = await state.runtime.createProfile(String(data.get("displayName")), snapshot.revision);
+      const result = await state.runtime.createProfile(String(data.get("displayName")), snapshot.revision, String(data.get("level") || "6e"));
       state.familySnapshot = result.familySnapshot;
       renderFamily();
       status("Profil ajouté.", "success");

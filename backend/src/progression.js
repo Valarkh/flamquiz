@@ -178,16 +178,23 @@ function buildFlame(attempts, nowDay) {
  *   stars.done, i.e. the current best reset when a lesson is replayed after 30 days.
  *   "ever" uses the all-time best (prepared engine behaviour); switching the default
  *   to "ever" is a PRODUCT decision requiring owner arbitration (M165 report).
+ * @param {Array<string>} [input.acquiredBadges] Badge ids permanently acquired server-side
+ *   (flamquiz.profile_badges). M165.1 arbitration: an acquired badge is NEVER withdrawn,
+ *   even when the current progression resets; no badge is granted retroactively from
+ *   everBest alone. Projected badges = acquired (persistent) ∪ currently eligible.
  */
 export function buildProgressionProjection({
   attempts,
   lessonCatalogue,
   timeZone = DEFAULT_TIME_ZONE,
   now = new Date(),
-  badgeBasis = "current"
+  badgeBasis = "current",
+  acquiredBadges = []
 }) {
   assert(Array.isArray(attempts), "attempts must be an array");
   assert(badgeBasis === "current" || badgeBasis === "ever", "badgeBasis must be \"current\" or \"ever\"");
+  assert(Array.isArray(acquiredBadges), "acquiredBadges must be an array");
+  const acquired = new Set(acquiredBadges.filter(id => BADGE_IDS.includes(id)));
   // Validate the timezone up front rather than silently falling back to host time.
   new Intl.DateTimeFormat("en", { timeZone }).format(new Date(0));
   const catalogue = lessonCatalogIndex(lessonCatalogue);
@@ -240,8 +247,11 @@ export function buildProgressionProjection({
     ["e3", "explored", 3], ["em", "maths", 10], ["ef", "fr", 7],
     ["ea", "explored", 33], ["ex", "mastered", 33]
   ];
-  const badges = thresholds.filter(([, metric, threshold]) => metrics[metric] >= threshold)
+  const eligibleBadges = thresholds.filter(([, metric, threshold]) => metrics[metric] >= threshold)
     .map(([id]) => id);
+  // M165.1 — badges projetés : acquis persistants (permanents) ∪ éligibles courants.
+  // L Acquisition est persistée à chaque complétion (completions.js), dans la même transaction.
+  const badges = BADGE_IDS.filter(id => acquired.has(id) || eligibleBadges.includes(id));
 
   return {
     schemaVersion: 1,
@@ -249,6 +259,8 @@ export function buildProgressionProjection({
     asOfDay: nowDay,
     badgeBasis,
     metrics,
+    eligibleBadges,
+    acquiredBadges: BADGE_IDS.filter(id => acquired.has(id)),
     currentProgress: {
       explored: currentlyExplored.length,
       maths: currentlyExplored.filter(lesson => lesson.subjectId === "Maths").length,

@@ -4,14 +4,16 @@ import { computeQuizOutcome, identifier } from '../../prototype-local/m153-quiz-
 import { lockActiveSession } from './auth.js';
 import { assert } from './http.js';
 
-function normalizeQuiz(principal, body) {
+function normalizeQuiz(principal, body, profileLevel) {
   assert(body && typeof body === 'object' && !Array.isArray(body), 400, 'INVALID_QUIZ', 'quiz body must be an object');
   const quizId = identifier(body.quizId, 'quizId');
   const chapterId = identifier(body.chapterId, 'chapterId');
   const title = typeof body.title === 'string' && body.title.trim() ? body.title.trim().slice(0, 120) : quizId;
   const subjects = new Set(['Maths', 'Français', 'Histoire', 'Géographie', 'Sciences', 'Anglais', 'Autres']);
   const subject = subjects.has(body.subject) ? body.subject : 'Autres';
-  const level = typeof body.level === 'string' && body.level.trim() ? body.level.trim().slice(0, 40) : null;
+  // M165.1 — le niveau est imposed par le SERVER (colonne profiles.level), jamais cru sur
+  // une valeur fournie librement par le client : body.level est ignoré pour certifier.
+  const level = typeof profileLevel === 'string' && profileLevel ? profileLevel : null;
   // M165 — identifiant stable de leçon (optionnel) : métadonnée pédagogique de la version immuable.
   // Jamais déduit du titre côté serveur ; les tentative sans lessonId connu du catalogue sont
   // exclues de la progression des leçons par le moteur.
@@ -46,8 +48,15 @@ function normalizeQuiz(principal, body) {
   return { quiz, versionPayload };
 }
 
-export async function publishQuizVersion(sql, principal, body) {
-  const { quiz, versionPayload } = normalizeQuiz(principal, body);
+export async function publishQuizVersion(sql, principal, body, { levelOverride } = {}) {
+  // M165.1 — niveau lu côté serveur ; levelOverride est réservé aux republications serveur
+  // (updateQuizMetadata) qui préservent le niveau d'origine de la version source.
+  const levelRows = await sql`
+    select level from flamquiz.profiles where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+  `;
+  assert(levelRows[0], 404, 'PROFILE_NOT_FOUND', 'profile not found');
+  const profileLevel = levelOverride ?? (typeof levelRows[0].level === 'string' ? levelRows[0].level : '6e');
+  const { quiz, versionPayload } = normalizeQuiz(principal, body, profileLevel);
   return await sql.begin(async tx => {
     await lockActiveSession(tx, principal);
     await tx`
@@ -117,5 +126,5 @@ export async function updateQuizMetadata(sql, principal, quizIdValue, body) {
     quizType: source.quiz_type,
     bonus: source.reward?.bonus === true,
     questions: source.questions
-  });
+  }, { levelOverride: typeof source.level === 'string' ? source.level : null });
 }

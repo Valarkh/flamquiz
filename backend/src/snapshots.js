@@ -86,7 +86,7 @@ export async function buildFamilySnapshot(sql, familyId) {
   assert(aggregates[0], 404, 'FAMILY_NOT_FOUND', 'family aggregate not found');
   const revision = revisionFromDatabase(aggregates[0].revision);
   const profiles = await sql`
-    select p.profile_id, p.display_name, p.status, p.created_at,
+    select p.profile_id, p.display_name, p.status, p.created_at, p.level,
            c.pin_enabled, c.pin_revision
     from flamquiz.profiles p
     left join flamquiz.profile_pin_credentials c
@@ -102,6 +102,7 @@ export async function buildFamilySnapshot(sql, familyId) {
       displayName: profile.display_name,
       status: profile.status,
       createdAt: isoTimestamp(profile.created_at),
+      level: typeof profile.level === 'string' ? profile.level : '6e',
       pinEnabled: profile.pin_enabled === true,
       pinRevision: revisionFromDatabase(profile.pin_revision ?? 0)
     }))
@@ -118,15 +119,23 @@ export async function buildProfileRows(sql, familyId, profileId) {
   const attemptRows = await sql`
     select a.attempt_id, a.operation_id, a.quiz_id, a.quiz_version, a.payload_hash,
            a.outcome, a.status, a.created_at, o.revision as operation_revision,
-           q.lesson_id, q.quiz_type, q.subject, q.chapter_id
+           q.lesson_id, q.quiz_type, q.subject, q.chapter_id, q.level as quiz_level
     from flamquiz.attempts a
     join flamquiz.operations o
-      on o.family_id = a.family_id and o.profile_id = a.profile_id and o.operation_id = a.operation_id
+      on o.family_id = a.family_id and a.profile_id = a.profile_id and o.operation_id = a.operation_id
     left join flamquiz.quiz_versions q
       on q.family_id = a.family_id and q.profile_id = a.profile_id
      and q.quiz_id = a.quiz_id and q.quiz_version = a.quiz_version
     where a.family_id = ${familyId} and a.profile_id = ${profileId}
     order by a.created_at, a.attempt_id
+  `;
+  // M165.1 — niveau courant contrôlé serveur et badges acquis persistants.
+  const profileRows = await sql`
+    select level from flamquiz.profiles where family_id = ${familyId} and profile_id = ${profileId}
+  `;
+  const badgeRows = await sql`
+    select badge_id from flamquiz.profile_badges where family_id = ${familyId} and profile_id = ${profileId}
+    order by badge_id
   `;
   const rewardRows = await sql`
     select r.attempt_id, r.stars, r.record_bonus, r.new_record, r.created_at, a.operation_id, a.quiz_id,
@@ -194,9 +203,12 @@ export async function buildProfileRows(sql, familyId, profileId) {
   // M165 — projection pédagogique recalculée à chaque lecture, exclusivement à partir des
   // tentatives vérifiées (attempts joined to operations), des versions immuables (quiz_versions)
   // et des récompenses calculées par le serveur (reward_events). Aucune valeur client n'intervient.
+  // M165.1 — les compteurs portent uniquement sur le NIVEAU COURANT du profil (colonne serveur) :
+  // un changement de niveau isole les compteurs sans effacer l'historique des anciens niveaux.
+  const profileLevel = typeof profileRows[0]?.level === 'string' ? profileRows[0].level : '6e';
   const starsByAttempt = new Map(rewardEvents.map(event => [event.attemptId, event.stars]));
   const progression = buildProgressionProjection({
-    attempts: attemptRows.map(row => ({
+    attempts: attemptRows.filter(row => row.quiz_level === profileLevel).map(row => ({
       attemptId: row.attempt_id,
       quizId: row.quiz_id,
       quizType: typeof row.quiz_type === 'string' ? row.quiz_type : 'photo',
@@ -211,12 +223,14 @@ export async function buildProfileRows(sql, familyId, profileId) {
       stars: starsByAttempt.get(row.attempt_id) ?? 0,
       newRecord: row.outcome.newRecord === true
     })),
-    lessonCatalogue: LESSON_CATALOGUE
+    lessonCatalogue: LESSON_CATALOGUE.filter(lesson => lesson.level === profileLevel),
+    acquiredBadges: badgeRows.map(row => row.badge_id)
   });
   return {
     revision: revisionFromDatabase(aggregateRows[0].revision),
     projection: aggregateRows[0].projection,
     progression,
+    level: profileLevel,
     history,
     rewardEvents,
     conflicts

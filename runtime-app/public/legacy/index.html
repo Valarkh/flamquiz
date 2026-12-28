@@ -618,18 +618,37 @@ const BADGES=[
   ['r1','🔁','Mémoire en éveil','Faire 1 révision du jour','rev',1],['r10','🧠','Super mémoire','Faire 10 révisions du jour','rev',10],['r30','👑','Maître des révisions','Faire 30 révisions du jour','rev',30],
   ['e3','🧭','Curieux','Réussir 3 leçons d’entraînement','explored',3],['em','🔢','As des maths','Réussir les 10 leçons de maths','maths',10],['ef','📖','Plume d’or','Réussir les 7 leçons de français','fr',7],['ea','🎓','Tour complet','Réussir les 33 leçons','explored',33],['ex','🏅','Expert','Avoir 6 sur 8 dans les 33 leçons','mastered',33]];
 function explored(){
+  // M165.1 — projection certifiée serveur d'abord ; repli local uniquement hors ligne sans projection.
+  const certified=certifiedProgression();
+  if(certified&&certified.currentProgress)return {explored:certified.currentProgress.explored,maths:certified.currentProgress.maths,fr:certified.currentProgress.fr,mastered:certified.currentProgress.mastered};
   const best=t=>stars.done?.[t[2]]||0,ok=TH().filter(t=>best(t)>=4);
   return {explored:ok.length,maths:ok.filter(t=>t[0]==='Maths').length,fr:ok.filter(t=>t[0]==='Français').length,mastered:TH().filter(t=>best(t)>=6).length};
 }
-function stats(){const l=stars.log.filter(r=>r.pending!==true&&(!r.quizType||r.quizType==='photo'));return {quiz:l.length,days:new Set(l.map(r=>new Date(r.t).toDateString())).size,perfect:l.filter(r=>r.ok===r.n).length,up:l.filter(r=>r.u).length,stars:stars.total,rev:stars.rev||0,...explored()}}
+function stats(){
+  const certified=certifiedProgression();
+  if(certified&&certified.metrics)return {quiz:certified.metrics.quiz,days:certified.metrics.days,perfect:certified.metrics.perfect,up:certified.metrics.up,stars:certified.metrics.stars,rev:certified.metrics.rev,...explored()};
+  const l=stars.log.filter(r=>r.pending!==true&&(!r.quizType||r.quizType==='photo'));return {quiz:l.length,days:new Set(l.map(r=>new Date(r.t).toDateString())).size,perfect:l.filter(r=>r.ok===r.n).length,up:l.filter(r=>r.u).length,stars:stars.total,rev:stars.rev||0,...explored()};
+}
 function unlock(){
-  const s=stats(),had=stars.badges||[],fresh=BADGES.filter(b=>!had.includes(b[0])&&s[b[4]]>=b[5]);
-  stars.badges=[...had,...fresh.map(b=>b[0])];return fresh;
+  // M165.1 — plus aucune acquisition locale de badges : la projection certifiée serveur fait foi
+  // (acquis persistants ∪ éligibles courants). Sans projection synchronisée, on n'attribue rien :
+  // une récompense locale en attente n'est jamais présentée comme certifiée.
+  const certified=certifiedProgression();
+  if(certified&&Array.isArray(certified.badges))stars.badges=[...certified.badges];
+  return [];
 }
 function badges(){
   const fresh=unlock();if(fresh.length)watchStore(saveStars());const s=stats();
   clear('Mes badges',0,'Profil',1);
   el('p','Badges collectés : '+stars.badges.length+' sur '+BADGES.length);
+  // M165.1 — fraîcheur de la projection et opérations en attente, sans jamais présenter
+  // une récompense locale en attente comme certifiée.
+  const certifiedNow=certifiedProgression();
+  if(certifiedNow){
+    el('p','Projection certifiée serveur'+(certifiedProgressionAt?' — dernière synchronisation : '+new Date(certifiedProgressionAt).toLocaleString():'')+'.',{className:'pcomp'});
+    const pendingCount=syncCounts().pending+syncCounts().localPending;
+    if(pendingCount>0)el('p',pendingCount+' opération(s) en attente de confirmation serveur : les récompenses correspondantes ne sont pas encore certifiées.',{className:'pcomp'});
+  }else el('p','Aucune projection certifiée synchronisée : les valeurs affichées sont locales et non certifiées.',{className:'pcomp'});
   const grid=el('div','',{className:'grid'});
   BADGES.forEach(([id,icon,name,how,k,goal])=>{
     const got=stars.badges.includes(id),card=document.createElement('div');card.className=got?'card':'card lock';
@@ -2393,6 +2412,8 @@ function localSnapshot(){
   return{docs:documents.map(data=>({data:()=>data})),metadata:{fromCache:true}};
 }
 function applySnapshot(snap){
+  // M165.1 — la projection certifiée serveur accompagne le snapshot (pont claude-compat).
+  if(snap.progression)setCertifiedProgression(snap.progression);
   const all=readSnapshot(snap),currentStars=all.find(document=>document.id==='etoiles');
   if(currentStars)Object.assign(stars,currentStars);
   if(!snap.metadata?.fromCache)loaded=true;
@@ -2537,6 +2558,8 @@ function play(quiz,reprise){
     // M165 — les quiz d'entraînement portent l'identifiant stable de leur leçon (catalogue TH()),
     // indépendant des questions générées ; jamais deviné par le serveur à partir du titre.
     if(quiz.train&&!quiz.lessonId){const entry=TH().find(t=>t[2]===quiz.title);if(entry){quiz.lessonId=makeLessonId(currentLevel(),entry[0],entry[1],entry[2]);quiz.subject=entry[0];quiz.chapitre=entry[1]}}
+    // M165.1 — nouveaux badges = différence de la projection CERTIFIÉE avant/après complétion.
+    const badgesBefore=new Set((certifiedProgression()?.badges)||[]);
     let completion=null,completionError=null,won=0;
     try{
       if(!window.claude||typeof window.claude.completeQuiz!=='function')throw new Error('Service de fin de quiz indisponible');
@@ -2549,7 +2572,7 @@ function play(quiz,reprise){
     const serverStars=completion?.snapshot?.data?.projection?.starsTotal;
     if(Number.isFinite(serverStars)&&serverStars>=0)stars.total=serverStars;
     const recordBonus=completion?.outcome?.newRecord?1:0;
-    const rec={t:Date.now(),s:won,ok:score,n:quiz.questions.length,u:recordBonus,quizType:quiz.train?'training':quiz.rev?'revision':quiz.bonus?'bonus':'photo',c:quiz.level||(quiz.id?'':currentLevel()),p:PROFIL,ti:String(quiz.title||'').slice(0,40)},rid=quiz.id||(quiz.train?'lecon:'+quiz.title:''),sj=quiz.id?quiz.subject:quiz.train?TH().find(t=>t[2]===quiz.title)?.[0]:'';if(rid)rec.i=rid;if(quiz.id&&quiz.chapitre)rec.ch=String(quiz.chapitre).slice(0,40);if(sj)rec.m=sj;if(completion?.localDurable){rec.a=completion.attemptId;rec.o=completion.operationId;rec.pending=completion.remoteStatus!=='confirmed'}let L=[...stars.log,...(completion?.localDurable?[rec]:[])].slice(-1500);while(L.length>200&&JSON.stringify(L).length>200000)L=L.slice(50);stars.log=L;let gift=false;if(quiz.rev&&stars.revLast!==dayNum()){stars.rev=(stars.rev||0)+1;stars.revLast=dayNum();gift=[...AVATARS.map(a=>a[1]),...COLORS.map(c=>c[2])].includes(stars.rev);if(gift)stars.news=true}if(quiz.train){const t=quiz.title;stars.done={...stars.done,[t]:age(t)>=30?score:Math.max(score,stars.done?.[t]||0)};stars.seen={...stars.seen,[t]:Date.now()}}feed(quiz.bonus&&!quiz.rev&&!quiz.train&&score*2>=quiz.questions.length);if(quiz.id)stars.lastQuiz=quiz.id;const fresh=unlock();
+    const rec={t:Date.now(),s:won,ok:score,n:quiz.questions.length,u:recordBonus,quizType:quiz.train?'training':quiz.rev?'revision':quiz.bonus?'bonus':'photo',c:quiz.level||(quiz.id?'':currentLevel()),p:PROFIL,ti:String(quiz.title||'').slice(0,40)},rid=quiz.id||(quiz.train?'lecon:'+quiz.title:''),sj=quiz.id?quiz.subject:quiz.train?TH().find(t=>t[2]===quiz.title)?.[0]:'';if(rid)rec.i=rid;if(quiz.id&&quiz.chapitre)rec.ch=String(quiz.chapitre).slice(0,40);if(sj)rec.m=sj;if(completion?.localDurable){rec.a=completion.attemptId;rec.o=completion.operationId;rec.pending=completion.remoteStatus!=='confirmed'}let L=[...stars.log,...(completion?.localDurable?[rec]:[])].slice(-1500);while(L.length>200&&JSON.stringify(L).length>200000)L=L.slice(50);stars.log=L;let gift=false;if(quiz.rev&&stars.revLast!==dayNum()){stars.rev=(stars.rev||0)+1;stars.revLast=dayNum();gift=[...AVATARS.map(a=>a[1]),...COLORS.map(c=>c[2])].includes(stars.rev);if(gift)stars.news=true}if(quiz.train){const t=quiz.title;stars.done={...stars.done,[t]:age(t)>=30?score:Math.max(score,stars.done?.[t]||0)};stars.seen={...stars.seen,[t]:Date.now()}}feed(quiz.bonus&&!quiz.rev&&!quiz.train&&score*2>=quiz.questions.length);if(quiz.id)stars.lastQuiz=quiz.id;if(completion?.snapshot?.data?.progression)setCertifiedProgression(completion.snapshot.data.progression);unlock();const fresh=(certifiedProgression()?.badges||[]).filter(id=>!badgesBefore.has(id)).map(id=>BADGES.find(b=>b[0]===id)).filter(Boolean);
     const starsSaved=await saveStars();
     let quizSaved=true;
     if(!quiz.bonus){quiz.best=Math.max(score,quiz.best||0);quizSaved=await store(quiz)}
@@ -2977,6 +3000,25 @@ function makeLessonId(level,subjectId,chapterId,title){
 }
 var sessionCurrentSignal=null;
 var sessionResumeEnCours=false;
+// M165.1 — dernière projection pédagogique CERTIFIÉE serveur reçue (badges, leçons, flamme).
+// Mise en cache local pour l'affichage hors ligne ; jamais une source de certification.
+var certifiedProgressionCache=null;
+var certifiedProgressionAt=0;
+function certifiedProgression(){
+  if(certifiedProgressionCache)return certifiedProgressionCache;
+  try{
+    const raw=localStorage.getItem('flamquiz.certified-progression.'+PROFIL);
+    if(raw){const parsed=JSON.parse(raw);if(parsed&&parsed.progression){certifiedProgressionCache=parsed.progression;certifiedProgressionAt=parsed.at||0}}
+  }catch(e){}
+  return certifiedProgressionCache;
+}
+function setCertifiedProgression(progression){
+  if(!progression||typeof progression!=='object')return;
+  certifiedProgressionCache=progression;
+  certifiedProgressionAt=Date.now();
+  if(Array.isArray(progression.badges))stars.badges=[...progression.badges];
+  try{localStorage.setItem('flamquiz.certified-progression.'+PROFIL,JSON.stringify({at:certifiedProgressionAt,progression}))}catch(e){}
+}
 const SESSION_V=1;
 function sessionPost(type,extra){
   try{
