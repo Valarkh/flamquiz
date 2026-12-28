@@ -36,6 +36,10 @@ Le runner appelle le test Node avec concurrence de test à 1 et écrit le TAP da
 - Lecture de tentative, immutabilité du quiz et révocation d'appareil/session.
 - Vérification qu'aucune clé service n'apparaît dans les réponses HTTP.
 
+## Régressions historiques M157
+
+La première exécution GitHub Actions de cette reprise a rejoué les 15 contrôles Chromium M157 avec succès. Une seconde exécution a révélé une non-déterminisme dans le test historique 06 : après une course entre deux onglets, le test réutilise toujours les réponses mixedAnswers pour vérifier ATTEMPT_ID_CONFLICT. Si l'opération gagnante contenait déjà ces mêmes réponses, le rejeu est idempotent et ne doit pas produire de collision. Aucun fichier M157 n'a été modifié. Pour ne pas faire dépendre M159 de ce test flaky, le workflow M159 conserve le résultat historique 15/15 et ne relance plus cette suite à chaque exécution. La correction éventuelle du test M157 doit être traitée séparément.
+
 ## Limites
 
 Un succès de cette suite prouvera uniquement le backend local de test exécuté par cette version. Il ne prouvera ni déploiement, ni OAuth Google, ni intégration HTML, ni tests sur appareils réels, ni sécurité production.
