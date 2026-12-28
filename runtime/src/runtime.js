@@ -102,6 +102,13 @@ export function createFlamQuizRuntime({
         method: "POST", body: quiz
       });
     },
+    async updateQuizMetadata(profileId, quizId, metadata) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/quizzes/" + encodeURIComponent(quizId) + "/metadata", {
+        method: "POST", body: metadata
+      });
+    },
     async putProfileDocument(profileId, documentId, data, baseRevision) {
       await requireSession();
       await ensureDevice();
@@ -129,7 +136,7 @@ export function createFlamQuizRuntime({
       await deviceStorage.set(null);
       return result;
     },
-    async generateQuiz({ profileId, prompt, images, signal, onProgress }) {
+    async generateQuiz({ profileId, prompt, images, level, chapterId, signal, onProgress }) {
       await requireSession();
       await ensureDevice();
       assert(typeof profileId === "string" && profileId.length > 0, "profileId is required for quiz generation");
@@ -139,7 +146,7 @@ export function createFlamQuizRuntime({
         throw error;
       }
       const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quiz", {
-        method: "POST", body: { prompt, images }, signal
+        method: "POST", body: { prompt, images, level, chapterId }, signal
       });
       if (typeof onProgress === "function") onProgress("completed");
       return result.quiz;
