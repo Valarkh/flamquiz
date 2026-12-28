@@ -149,9 +149,12 @@ export async function buildProfileRows(sql, familyId, profileId) {
     operationId: row.operation_id,
     attemptId: row.attempt_id,
     reason: row.reason,
+    code: row.reason === 'STALE_REVISION' ? 'REVISION_CONFLICT' : 'ATTEMPT_ID_CONFLICT',
     baseRevision: revisionFromDatabase(row.base_revision),
     serverRevision: revisionFromDatabase(row.server_revision),
+    revision: revisionFromDatabase(row.revision),
     payloadHash: row.payload_hash,
+    operationFingerprint: row.operation_fingerprint,
     createdAt: isoTimestamp(row.created_at)
   }));
   return {
