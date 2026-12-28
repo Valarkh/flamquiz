@@ -15,8 +15,11 @@
 // Limites assumées (documentées dans le rapport M166) :
 // - deux contextes Chromium distincts simulent deux appareils mais ne sont pas deux appareils
 //   physiques (preuve L4 non couverte) ;
-// - les fixtures de quiz sont publiées via l'API réelle par un runtime Node de test (hors
-//   navigateur), sans fournisseur IA : aucune publication « photo » n'est simulée dans Chromium.
+// - les fixtures de quiz « photo » sont seedées directement en SQL (pattern des tests L3
+//   M163/M164/M165) car le backend interdit VOLONTAIREMENT la publication client de quiz photo
+//   avec récompenses (QUIZ_PUBLICATION_FORBIDDEN) : aucune publication n'est simulée dans
+//   Chromium et aucun fournisseur IA n'est utilisé. Les documents profil sont écrits via
+//   l'API réelle.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -89,24 +92,19 @@ function makeNodeRuntime() {
 }
 
 // Fixture de quiz : une seule source de vérité pour le document profil (lu par le jeu) et la
-// version immuable publiée via l'API réelle. Les identifiants q<i>-c<j> sont ceux que le jeu
-// et le pont dérivent nativement pour un document sans choiceIds explicites.
+// version immuable seedée en SQL. Les identifiants q<i>-c<j> sont ceux que le jeu et le pont
+// dérivent nativement pour un document sans choiceIds explicites. La quiz_version est un
+// identifiant de fixture libre : document et seed SQL portent la même valeur.
 function fixtureQuiz(quizId, title, questions) {
   return {
-    document: { id: quizId, quizId, title, subject: 'Maths', level: '6e', best: null, questions },
-    publish: {
-      quizId,
-      chapterId: 'maths-m166',
-      title,
-      subject: 'Maths',
-      quizType: 'photo',
-      bonus: false,
-      questions: questions.map((question, index) => ({
-        id: 'q' + (index + 1),
-        choices: question.choices.map((_choice, choiceIndex) => ({ id: 'q' + (index + 1) + '-c' + (choiceIndex + 1) })),
-        correctChoiceId: 'q' + (index + 1) + '-c' + (question.answer + 1)
-      }))
-    },
+    quizVersion: 'v1',
+    document: { id: quizId, quizId, quizVersion: 'v1', title, subject: 'Maths', level: '6e', best: null, questions },
+    serverQuestions: questions.map((question, index) => ({
+      id: 'q' + (index + 1),
+      points: 1,
+      choices: question.choices.map((_choice, choiceIndex) => ({ id: 'q' + (index + 1) + '-c' + (choiceIndex + 1) })),
+      correctChoiceId: 'q' + (index + 1) + '-c' + (question.answer + 1)
+    })),
     correctAnswers: questions.map((question, index) => ({
       questionId: 'q' + (index + 1),
       choiceId: 'q' + (index + 1) + '-c' + (question.answer + 1)
@@ -259,11 +257,21 @@ async function pendingOutboxCount(page) {
   });
 }
 
-async function publishFixture(runtime, profileId, fixture) {
-  const published = await runtime.publishQuizVersion(profileId, fixture.publish);
-  const quizVersion = published.quiz?.quizVersion;
-  assert.equal(typeof quizVersion, 'string', 'quizVersion retournée par le backend réel');
-  return quizVersion;
+// Seed d'une fixture de quiz « photo » : INSERT SQL direct (fixture explicite, comme les tests
+// L3 M163/M164/M165 — la publication client de quiz photo avec récompenses est interdite par
+// le backend) + document profil écrit via l'API réelle pour que le jeu liste le quiz.
+async function seedFixture(runtime, profileId, familyId, fixture) {
+  await state.sql`
+    insert into flamquiz.quiz_versions(
+      family_id, profile_id, quiz_id, quiz_version, title, subject, level, quiz_type,
+      chapter_id, questions, reward
+    ) values (
+      ${familyId}, ${profileId}, ${fixture.document.quizId}, ${fixture.quizVersion},
+      ${fixture.document.title}, 'Maths', '6e', 'photo',
+      'maths-m166', ${state.sql.json(fixture.serverQuestions)}::jsonb,
+      ${state.sql.json({ bonus: false, thresholds: [] })}::jsonb
+    )`;
+  await runtime.putProfileDocument(profileId, fixture.document.id, fixture.document, 0);
 }
 
 test.before(async () => {
@@ -320,15 +328,14 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
   state.bobId = profiles.find(p => p.display_name === 'Bob M166').profile_id;
   assert.ok(profiles.every(p => p.family_id === state.familyA && p.level === '6e'));
 
-  // 2. Fixtures de quiz publiées via l'API réelle par le runtime Node (aucun fournisseur IA,
-  //    aucune publication simulée dans le navigateur) + documents profil pour le jeu.
-  state.quizVersionAlice = await publishFixture(state.nodeA, state.aliceId, QUIZ_ALICE);
-  await state.nodeA.putProfileDocument(state.aliceId, QUIZ_ALICE.document.id,
-    { ...QUIZ_ALICE.document, quizVersion: state.quizVersionAlice }, 0);
-  state.quizVersionBobOffline = await publishFixture(state.nodeA, state.bobId, QUIZ_BOB_OFFLINE);
-  await state.nodeA.putProfileDocument(state.bobId, QUIZ_BOB_OFFLINE.document.id,
-    { ...QUIZ_BOB_OFFLINE.document, quizVersion: state.quizVersionBobOffline }, 0);
-  state.quizVersionBobIdem = await publishFixture(state.nodeA, state.bobId, QUIZ_BOB_IDEM);
+  // 2. Fixtures de quiz seedées en SQL (fixture explicite, publication photo client interdite
+  //    par le backend) + documents profil via l'API réelle pour que le jeu les liste.
+  await seedFixture(state.nodeA, state.aliceId, state.familyA, QUIZ_ALICE);
+  await seedFixture(state.nodeA, state.bobId, state.familyA, QUIZ_BOB_OFFLINE);
+  await seedFixture(state.nodeA, state.bobId, state.familyA, QUIZ_BOB_IDEM);
+  state.quizVersionAlice = QUIZ_ALICE.quizVersion;
+  state.quizVersionBobOffline = QUIZ_BOB_OFFLINE.quizVersion;
+  state.quizVersionBobIdem = QUIZ_BOB_IDEM.quizVersion;
 
   // 3. Ouverture du profil enfant et lancement du quiz dans la vraie iframe du jeu.
   await openChildSpace(page, state.aliceId);
@@ -627,12 +634,16 @@ test('M166 E2E-6 : isolation inter-familles réelle et anti-falsification côté
     'les compteurs et récompenses envoyés par le client sont refusés'
   );
 
-  // Anti-falsification 2 : le niveau d un quiz publié est imposé par le serveur (body.level ignoré).
+  // Anti-falsification 2 : le niveau d un quiz publié via l API (training, seul type autorisé
+  // pour un client) est imposé par le serveur — body.level est ignoré pour certifier.
   await state.nodeA.publishQuizVersion(state.bobId, {
-    ...QUIZ_BOB_IDEM.publish,
     quizId: 'quiz-m166-bob-level',
+    chapterId: 'maths-m166',
     title: 'Quiz M166 Bob niveau',
-    level: 'Doctorat'
+    subject: 'Maths',
+    quizType: 'training',
+    level: 'Doctorat',
+    questions: QUIZ_BOB_IDEM.serverQuestions.map(q => ({ id: q.id, choices: q.choices, correctChoiceId: q.correctChoiceId }))
   });
   const storedLevel = await state.sql`
     select level from flamquiz.quiz_versions where profile_id = ${state.bobId} and quiz_id = 'quiz-m166-bob-level'`;
