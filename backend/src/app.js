@@ -1,0 +1,145 @@
+import { createServer } from 'node:http';
+import { createAuthenticator } from './auth.js';
+import { completeQuiz, profileSnapshot, attemptResult } from './completions.js';
+import { revisionFromClient, revisionFromDatabase } from './db.js';
+import { assert, errorResponse, readJson, sendJson } from './http.js';
+import { buildFamilySnapshot } from './snapshots.js';
+
+export function createApp({ sql, supabaseUrl, serviceRoleKey }) {
+  const authenticator = createAuthenticator({ sql, supabaseUrl, serviceRoleKey });
+  const metrics = { requests: 0, completions: 0, errors: 0 };
+
+  async function handle(req, res) {
+    metrics.requests += 1;
+    const url = new URL(req.url || '/', 'http://127.0.0.1');
+    const path = url.pathname;
+    const method = req.method || 'GET';
+
+    try {
+      if (method === 'GET' && path === '/health') {
+        return sendJson(res, 200, { ok: true, service: 'flamquiz-m159-reconstruction', metrics });
+      }
+
+      if (method === 'POST' && path === '/devices/enroll') {
+        const body = await readJson(req);
+        const result = await authenticator.enroll(req, body);
+        return sendJson(res, 201, { ok: true, ...result });
+      }
+
+      if (method === 'POST' && path === '/family') {
+        const body = await readJson(req);
+        const principal = await authenticator.authorize(req, undefined, { familyRequired: false });
+        assert(!principal.familyId, 409, 'FAMILY_ALREADY_EXISTS', 'authenticated account already owns a family');
+        assert(typeof body.name === 'string' && body.name.trim().length >= 1 && body.name.trim().length <= 100, 400, 'INVALID_OPERATION', 'family name is invalid');
+        const result = await sql.begin(async (tx) => {
+          const existing = await tx`
+            select family_id from flamquiz.families where owner_account_id = ${principal.accountId} for update
+          `;
+          assert(!existing[0], 409, 'FAMILY_ALREADY_EXISTS', 'authenticated account already owns a family');
+          const families = await tx`
+            insert into flamquiz.families(owner_account_id, name)
+            values (${principal.accountId}, ${body.name.trim()})
+            returning family_id, name, created_at
+          `;
+          const family = families[0];
+          await tx`insert into flamquiz.family_aggregates(family_id, revision) values (${family.family_id}, 0)`;
+          return family;
+        });
+        return sendJson(res, 201, { ok: true, family: result, snapshot: await buildFamilySnapshot(sql, result.family_id) });
+      }
+
+      if (method === 'GET' && path === '/family/snapshot') {
+        const principal = await authenticator.authorize(req);
+        return sendJson(res, 200, { ok: true, snapshot: await buildFamilySnapshot(sql, principal.familyId) });
+      }
+
+      if (method === 'POST' && path === '/profiles') {
+        const body = await readJson(req);
+        const principal = await authenticator.authorize(req);
+        assert(typeof body.displayName === 'string' && body.displayName.trim().length >= 1 && body.displayName.trim().length <= 80, 400, 'INVALID_OPERATION', 'profile displayName is invalid');
+        const baseRevision = revisionFromClient(body.baseRevision);
+        const profile = await sql.begin(async (tx) => {
+          const aggregateRows = await tx`
+            select revision from flamquiz.family_aggregates
+            where family_id = ${principal.familyId}
+            for update
+          `;
+          assert(aggregateRows[0], 404, 'FAMILY_NOT_FOUND', 'family aggregate not found');
+          const currentRevision = revisionFromDatabase(aggregateRows[0].revision);
+          assert(baseRevision === currentRevision, 409, 'FAMILY_REVISION_CONFLICT', 'family snapshot is stale', {
+            details: { baseRevision, currentRevision }
+          });
+          const nextRevision = currentRevision + 1;
+          assert(Number.isSafeInteger(nextRevision), 507, 'REVISION_EXHAUSTED', 'family revision limit reached');
+          const rows = await tx`
+            insert into flamquiz.profiles(family_id, display_name)
+            values (${principal.familyId}, ${body.displayName.trim()})
+            returning profile_id, family_id, display_name, status, created_at
+          `;
+          const created = rows[0];
+          await tx`
+            insert into flamquiz.profile_aggregates(family_id, profile_id, revision)
+            values (${principal.familyId}, ${created.profile_id}, 0)
+          `;
+          await tx`
+            update flamquiz.family_aggregates
+            set revision = ${nextRevision}
+            where family_id = ${principal.familyId}
+          `;
+          return created;
+        });
+        return sendJson(res, 201, {
+          ok: true,
+          profile,
+          familySnapshot: await buildFamilySnapshot(sql, principal.familyId)
+        });
+      }
+
+      const snapshotMatch = /^\/profiles\/([0-9a-f-]{36})\/snapshot$/.exec(path);
+      if (method === 'GET' && snapshotMatch) {
+        const principal = await authenticator.authorize(req, snapshotMatch[1]);
+        const format = url.searchParams.get('format') || 'dec035';
+        return sendJson(res, 200, { ok: true, snapshot: await profileSnapshot(sql, principal, format) });
+      }
+
+      const completionMatch = /^\/profiles\/([0-9a-f-]{36})\/completions$/.exec(path);
+      if (method === 'POST' && completionMatch) {
+        const body = await readJson(req);
+        const principal = await authenticator.authorize(req, completionMatch[1]);
+        const result = await completeQuiz(sql, principal, body);
+        if (result.status === 'conflict') {
+          return sendJson(res, 409, { ok: false, code: 'STALE_REVISION', ...result });
+        }
+        metrics.completions += 1;
+        return sendJson(res, 200, { ok: true, ...result });
+      }
+
+      const attemptMatch = /^\/profiles\/([0-9a-f-]{36})\/attempts\/([^/]+)$/.exec(path);
+      if (method === 'GET' && attemptMatch) {
+        const principal = await authenticator.authorize(req, attemptMatch[1]);
+        return sendJson(res, 200, { ok: true, attempt: await attemptResult(sql, principal, decodeURIComponent(attemptMatch[2])) });
+      }
+
+      if (method === 'POST' && path === '/sessions/logout') {
+        return sendJson(res, 200, { ok: true, ...(await authenticator.revokeSessions(req, false)) });
+      }
+
+      if (method === 'POST' && path === '/sessions/revoke-all') {
+        return sendJson(res, 200, { ok: true, ...(await authenticator.revokeSessions(req, true)) });
+      }
+
+      const revokeDeviceMatch = /^\/devices\/([0-9a-f-]{36})\/revoke$/.exec(path);
+      if (method === 'POST' && revokeDeviceMatch) {
+        return sendJson(res, 200, { ok: true, ...(await authenticator.revokeDevice(req, revokeDeviceMatch[1])) });
+      }
+
+      return sendJson(res, 404, { ok: false, code: 'NOT_FOUND', message: 'route not found' });
+    } catch (error) {
+      metrics.errors += 1;
+      const response = errorResponse(error);
+      return sendJson(res, response.status, response.body);
+    }
+  }
+
+  return { server: createServer(handle), metrics, authenticator };
+}
