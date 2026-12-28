@@ -144,7 +144,7 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
       'maths', ${sql.json(serverQuestions)}::jsonb, ${sql.json({ bonus: false, thresholds: [] })}::jsonb
     )`;
 
-  // Pont réel + store local SIMULÉ partagé (déclaré en tête de fichier).
+  // Pont réel + store local SIMULÉ (déclaré en tête de fichier).
   const localStore = createLocalStore();
   const compat = createClaudeCompatibility({ runtime: runtime1, familyId, profileId, createLocalStore: () => localStore });
   const quiz = {
@@ -155,38 +155,41 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
       { q: 'Combien font 3+3 ?', choices: ['6', '5'], answer: 0, choiceIds: ['q2-c1', 'q2-c2'], why: '3+3=6' }
     ]
   };
-  const result = await compat.completeQuiz(quiz, [1, 0]);
-  assert.equal(result.remoteStatus, 'confirmed', JSON.stringify(result.sync ?? result.syncError));
-  assert.equal(result.localDurable, true, 'enregistrement local durable');
-  assert.ok(result.outcome, 'outcome calculé par le serveur attendu');
-  assert.equal(result.outcome.percent, 100);
-  assert.equal(result.outcome.earnedPoints, result.outcome.maxScore);
-  assert.ok(result.outcome.stars >= 1, 'étoiles attribuées par le serveur');
-  assert.equal(result.outcome.newRecord, true);
+
+  // Tentative A : 1 bonne réponse sur 2 → 50 %, 1 étoile de participation, pas de record (premier score).
+  const resultA = await compat.completeQuiz(quiz, [1, 1]);
+  assert.equal(resultA.remoteStatus, 'confirmed', JSON.stringify(resultA.sync ?? resultA.syncError));
+  assert.equal(resultA.localDurable, true, 'enregistrement local durable');
+  assert.ok(resultA.outcome, 'outcome calculé par le serveur attendu');
+  assert.equal(resultA.outcome.percent, 50);
+  assert.equal(resultA.outcome.earnedPoints, 1);
+  assert.equal(resultA.outcome.maxScore, 2);
+  assert.equal(resultA.outcome.stars, 1);
+  assert.equal(resultA.outcome.newRecord, false, 'un premier score ne bat aucun record');
 
   // Preuves PostgreSQL réelles : tentative, reçu durable, reward event.
   const attempts = await sql`
     select attempt_id, operation_id, outcome from flamquiz.attempts
     where family_id = ${familyId} and profile_id = ${profileId}`;
   assert.equal(attempts.length, 1);
-  assert.equal(attempts[0].attempt_id, result.attemptId);
-  assert.equal(attempts[0].operation_id, result.operationId);
-  assert.equal(Number(attempts[0].outcome.percent), 100);
+  assert.equal(attempts[0].attempt_id, resultA.attemptId);
+  assert.equal(attempts[0].operation_id, resultA.operationId);
+  assert.equal(Number(attempts[0].outcome.percent), 50);
   const receipts = await sql`
     select operation_id from flamquiz.receipts
-    where family_id = ${familyId} and profile_id = ${profileId} and operation_id = ${result.operationId}`;
+    where family_id = ${familyId} and profile_id = ${profileId} and operation_id = ${resultA.operationId}`;
   assert.equal(receipts.length, 1, 'reçu durable côté serveur');
-  const rewards = await sql`
+  const rewardsA = await sql`
     select stars, new_record from flamquiz.reward_events
-    where family_id = ${familyId} and profile_id = ${profileId} and attempt_id = ${result.attemptId}`;
-  assert.equal(rewards.length, 1);
-  assert.equal(Number(rewards[0].stars), result.outcome.stars);
+    where family_id = ${familyId} and profile_id = ${profileId} and attempt_id = ${resultA.attemptId}`;
+  assert.equal(rewardsA.length, 1);
+  assert.equal(Number(rewardsA[0].stars), 1);
 
-  // Projection lue par le jeu historique (format m153).
+  // Projection lue par le jeu historique (format m153) : starsTotal = somme des étoiles.
   const snapshot = await runtime1.getProfileSnapshot(profileId, 'm153');
-  assert.ok(snapshot.snapshot.data.history.some(entry => entry.attemptId === result.attemptId));
-  assert.ok(snapshot.snapshot.data.rewardEvents.some(entry => entry.attemptId === result.attemptId));
-  assert.equal(Number(snapshot.snapshot.data.projection.starsTotal), result.outcome.stars);
+  assert.ok(snapshot.snapshot.data.history.some(entry => entry.attemptId === resultA.attemptId));
+  assert.ok(snapshot.snapshot.data.rewardEvents.some(entry => entry.attemptId === resultA.attemptId));
+  assert.equal(Number(snapshot.snapshot.data.projection.starsTotal), 1);
 
   // Idempotence : le même POST rejoué ne crée ni tentative ni reward supplémentaires.
   assert.ok(recordedCompletions.length >= 1, 'POST de complétion capturé');
@@ -197,29 +200,55 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
     where family_id = ${familyId} and profile_id = ${profileId}`;
   assert.equal(attemptsAfterReplay[0].n, 1);
 
+  // Simulation documentée du passage du temps : la récompense de A date d'hier.
+  // (Donnée de test jetable en CI ; aucun impact produit.)
+  await sql`
+    update flamquiz.reward_events set reward_day = reward_day - 1
+    where family_id = ${familyId} and profile_id = ${profileId} and attempt_id = ${resultA.attemptId}`;
+
+  // Tentative B depuis un SECOND appareil simulé (nouveau store local) : 100 %.
+  // Le meilleur score précédent (1 point, hier) est battu → record + étoiles du jour.
+  const localStore2 = createLocalStore();
+  const compat2 = createClaudeCompatibility({ runtime: runtime1, familyId, profileId, createLocalStore: () => localStore2 });
+  const resultB = await compat2.completeQuiz(quiz, [1, 0]);
+  assert.equal(resultB.remoteStatus, 'confirmed', JSON.stringify(resultB.sync ?? resultB.syncError));
+  assert.equal(resultB.outcome.percent, 100);
+  assert.equal(resultB.outcome.earnedPoints, 2);
+  assert.equal(resultB.outcome.newRecord, true, 'le score de la veille est battu');
+  assert.equal(resultB.outcome.stars, 3, '1 participation + 1 seuil 75 % + 1 record');
+  const rewardsB = await sql`
+    select stars, record_bonus, new_record from flamquiz.reward_events
+    where family_id = ${familyId} and profile_id = ${profileId} and attempt_id = ${resultB.attemptId}`;
+  assert.equal(rewardsB.length, 1);
+  assert.equal(Number(rewardsB[0].stars), 3);
+  assert.equal(rewardsB[0].record_bonus, true);
+  assert.equal(rewardsB[0].new_record, true);
+  const snapshotB = await runtime1.getProfileSnapshot(profileId, 'm153');
+  assert.equal(Number(snapshotB.snapshot.data.projection.starsTotal), 4, '1 (veille) + 3 (aujourd’hui)');
+
   // Perte réseau : complétion enregistrée localement, en attente, aucune écriture serveur.
   const offlineRuntime = makeRuntime({
     storage: storage1,
     deviceStorage: deviceBox1,
     fetchImpl: async () => { throw new TypeError('fetch failed'); }
   });
-  const compatOffline = createClaudeCompatibility({ runtime: offlineRuntime, familyId, profileId, createLocalStore: () => localStore });
-  const offlineResult = await compatOffline.completeQuiz(quiz, [1, 1]);
+  const compatOffline = createClaudeCompatibility({ runtime: offlineRuntime, familyId, profileId, createLocalStore: () => localStore2 });
+  const offlineResult = await compatOffline.completeQuiz(quiz, [0, 0]);
   assert.equal(offlineResult.remoteStatus, 'pending');
   assert.equal(offlineResult.syncError, 'NETWORK_UNAVAILABLE');
   assert.equal(offlineResult.localDurable, true);
   const attemptsDuringOutage = await sql`
     select count(*)::int as n from flamquiz.attempts
     where family_id = ${familyId} and profile_id = ${profileId}`;
-  assert.equal(attemptsDuringOutage[0].n, 1, 'aucune écriture serveur pendant la coupure');
+  assert.equal(attemptsDuringOutage[0].n, 2, 'aucune écriture serveur pendant la coupure');
 
   // « Rechargement » : nouveau pont, vrai runtime, même store local → opération rejouée et confirmée.
-  const compatResume = createClaudeCompatibility({ runtime: runtime1, familyId, profileId, createLocalStore: () => localStore });
+  const compatResume = createClaudeCompatibility({ runtime: runtime1, familyId, profileId, createLocalStore: () => localStore2 });
   await compatResume.syncPendingCompletions();
   const attemptsAfterResume = await sql`
     select attempt_id from flamquiz.attempts
     where family_id = ${familyId} and profile_id = ${profileId}`;
-  assert.equal(attemptsAfterResume.length, 2);
+  assert.equal(attemptsAfterResume.length, 3);
   assert.ok(
     attemptsAfterResume.some(row => row.attempt_id === offlineResult.attemptId),
     'tentative hors ligne rejouée et confirmée après reconnexion'
@@ -238,14 +267,14 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
     () => runtime2.getProfileSnapshot(profileId, 'm153'),
     error => error?.status === 403
   );
-  const compat2 = createClaudeCompatibility({
+  const compatForeign = createClaudeCompatibility({
     runtime: runtime2,
     familyId: family2.family.family_id,
     profileId,
     createLocalStore: () => createLocalStore()
   });
   await assert.rejects(
-    () => compat2.completeQuiz(quiz, [1, 0]),
+    () => compatForeign.completeQuiz(quiz, [1, 0]),
     error => error?.status === 403 || error?.code === 'PROFILE_FORBIDDEN'
   );
   const foreignAttempts = await sql`
