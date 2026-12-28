@@ -8,6 +8,11 @@ function normalizeQuiz(principal, body) {
   assert(body && typeof body === 'object' && !Array.isArray(body), 400, 'INVALID_QUIZ', 'quiz body must be an object');
   const quizId = identifier(body.quizId, 'quizId');
   const chapterId = identifier(body.chapterId, 'chapterId');
+  const title = typeof body.title === 'string' && body.title.trim() ? body.title.trim().slice(0, 120) : quizId;
+  const subjects = new Set(['Maths', 'Français', 'Histoire', 'Géographie', 'Sciences', 'Anglais', 'Autres']);
+  const subject = subjects.has(body.subject) ? body.subject : 'Autres';
+  const level = typeof body.level === 'string' && body.level.trim() ? body.level.trim().slice(0, 40) : null;
+  const quizType = ['photo', 'training', 'revision', 'bonus'].includes(body.quizType) ? body.quizType : 'photo';
   assert(Array.isArray(body.questions) && body.questions.length > 0 && body.questions.length <= 100, 400, 'INVALID_QUIZ', 'quiz must contain between 1 and 100 questions');
   const questions = body.questions.map(question => {
     assert(question && typeof question === 'object' && !Array.isArray(question), 400, 'INVALID_QUIZ', 'question is invalid');
@@ -23,9 +28,9 @@ function normalizeQuiz(principal, body) {
   });
   assert(new Set(questions.map(question => question.id)).size === questions.length, 400, 'INVALID_QUIZ', 'question ids must be unique');
   const reward = { bonus: body.bonus === true, thresholds: [] };
-  const versionPayload = { chapterId, questions, reward };
+  const versionPayload = { title, subject, level, quizType, chapterId, questions, reward };
   const quizVersion = 'v-' + createHash('sha256').update(canonicalize(versionPayload), 'utf8').digest('hex');
-  const quiz = { id: quizId, version: quizVersion, familyId: principal.familyId, profileId: principal.profileId, chapterId, questions, reward };
+  const quiz = { id: quizId, version: quizVersion, familyId: principal.familyId, profileId: principal.profileId, title, subject, level, quizType, chapterId, questions, reward };
   computeQuizOutcome(quiz, {
     familyId: principal.familyId,
     profileId: principal.profileId,
@@ -46,7 +51,7 @@ export async function publishQuizVersion(sql, principal, body) {
       for update
     `;
     const existing = await tx`
-      select chapter_id, questions, reward
+      select title, subject, level, quiz_type, chapter_id, questions, reward
       from flamquiz.quiz_versions
       where family_id = ${principal.familyId}
         and profile_id = ${principal.profileId}
@@ -55,15 +60,26 @@ export async function publishQuizVersion(sql, principal, body) {
     `;
     if (existing[0]) {
       assert(
-        canonicalize({ chapterId: existing[0].chapter_id, questions: existing[0].questions, reward: existing[0].reward }) === canonicalize(versionPayload),
+        canonicalize({
+          title: existing[0].title,
+          subject: existing[0].subject,
+          level: existing[0].level,
+          quizType: existing[0].quiz_type,
+          chapterId: existing[0].chapter_id,
+          questions: existing[0].questions,
+          reward: existing[0].reward
+        }) === canonicalize(versionPayload),
         409, 'QUIZ_VERSION_CONFLICT', 'immutable quiz version already exists with different content'
       );
       return { quizId: quiz.id, quizVersion: quiz.version, chapterId: quiz.chapterId, questionCount: quiz.questions.length, duplicate: true };
     }
     await tx`
-      insert into flamquiz.quiz_versions(family_id, profile_id, quiz_id, quiz_version, chapter_id, questions, reward)
-      values (
+      insert into flamquiz.quiz_versions(
+        family_id, profile_id, quiz_id, quiz_version, title, subject, level, quiz_type,
+        chapter_id, questions, reward
+      ) values (
         ${principal.familyId}, ${principal.profileId}, ${quiz.id}, ${quiz.version},
+        ${quiz.title}, ${quiz.subject}, ${quiz.level}, ${quiz.quizType},
         ${quiz.chapterId}, ${tx.json(quiz.questions)}::jsonb, ${tx.json(quiz.reward)}::jsonb
       )
     `;
