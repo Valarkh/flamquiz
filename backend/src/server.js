@@ -7,7 +7,15 @@ for (const name of required) {
 }
 
 const sql = createDatabase(process.env.DATABASE_URL);
-const { server } = createApp({
+// M168 — la VALEUR du quota pédagogique est une décision produit : lue depuis la configuration,
+// jamais codée en dur. Sans AI_QUOTA_LIMIT, les compteurs sont tenus mais aucun blocage
+// n'est appliqué (comportement antérieur préservé).
+const quotaLimitRaw = process.env.AI_QUOTA_LIMIT;
+const quotaLimit = quotaLimitRaw === undefined || quotaLimitRaw === '' ? null : Number(quotaLimitRaw);
+if (quotaLimit !== null && (!Number.isSafeInteger(quotaLimit) || quotaLimit <= 0)) throw new Error('AI_QUOTA_LIMIT is invalid');
+const maxConcurrentRaw = Number(process.env.AI_MAX_CONCURRENT || '1');
+if (!Number.isSafeInteger(maxConcurrentRaw) || maxConcurrentRaw <= 0) throw new Error('AI_MAX_CONCURRENT is invalid');
+const { server, reconcileAiGenerations } = createApp({
   sql,
   supabaseUrl: process.env.SUPABASE_URL,
   serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -18,9 +26,16 @@ const { server } = createApp({
     provider: process.env.AI_PROVIDER,
     apiKey: process.env.AI_API_KEY,
     model: process.env.AI_MODEL,
-    baseUrl: process.env.AI_BASE_URL
+    baseUrl: process.env.AI_BASE_URL,
+    quotaLimit,
+    quotaPeriod: process.env.AI_QUOTA_PERIOD || 'all',
+    maxConcurrent: maxConcurrentRaw
   }
 });
+// M168 — réconciliation des générations orphelines AVANT d'accepter du trafic : jamais de
+// relance aveugle d'un appel fournisseur interrompu par un redémarrage.
+const reconciliation = await reconcileAiGenerations();
+console.log(JSON.stringify({ ok: true, event: 'ai-generations-reconciled', reconciled: reconciliation.reconciled }));
 const port = Number(process.env.PORT || 43229);
 if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('PORT is invalid');
 

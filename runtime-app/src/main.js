@@ -451,6 +451,44 @@ function renderPinEntry(profile, pinClient, message = "") {
   });
 }
 
+// M168 — récupération d'une génération IA dont la réponse a été perdue (coupure, rechargement,
+// changement de profil) : le pending local est réconcilié avec le registre serveur scopé au
+// profil. Un quiz completed est déjà persisté côté serveur : il apparaîtra dans « Mes derniers
+// quiz » au chargement du jeu. Jamais de republication ni de nouvel appel fournisseur ici.
+async function reconcilePendingAiGeneration(profileId) {
+  const key = "flamquiz.ai-pending." + profileId;
+  let pending = null;
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) pending = JSON.parse(raw);
+  } catch { pending = null; }
+  if (!pending || typeof pending.generationId !== "string") return;
+  let result;
+  try {
+    result = await state.runtime.getAiGeneration(profileId, pending.generationId);
+  } catch {
+    return;
+  }
+  if (state.activeProfileId !== profileId) return;
+  const generationStatus = result?.generation?.status;
+  const banner = app.querySelector("[data-ai-recovery]");
+  if (generationStatus === "completed" && result.quiz) {
+    try { localStorage.removeItem(key); } catch { /* stockage indisponible */ }
+    if (banner) {
+      banner.hidden = false;
+      banner.textContent = `Ton quiz « ${result.quiz.title || "sans titre"} » est prêt : retrouve-le dans « Mes derniers quiz ».`;
+    }
+  } else if (generationStatus === "unusable_source" || generationStatus === "failed_final" || generationStatus === "outcome_unknown") {
+    try { localStorage.removeItem(key); } catch { /* stockage indisponible */ }
+    if (banner) {
+      banner.hidden = false;
+      banner.textContent = "La dernière création de quiz n’a pas abouti. Tu peux réessayer avec une nouvelle photo, ou demander à un adulte.";
+    }
+  }
+  // failed_retryable, accepted, running : le pending est conservé (réessai de la même
+  // intention ou génération encore en cours sur un autre appareil).
+}
+
 async function enterChildSpace(profile, pinClient) {
   const familyId = state.familySnapshot?.data?.familyId;
   if (!familyId || !profile?.profileId || profile.status !== "active") {
@@ -462,6 +500,7 @@ async function enterChildSpace(profile, pinClient) {
   state.activeBridge = createClaudeCompatibility({ runtime: state.runtime, familyId, profileId: profile.profileId });
   window.__FLAMQUIZ_COMPAT__ = state.activeBridge;
   void window.__FLAMQUIZ_COMPAT__.syncPendingCompletions().catch(() => {});
+  void reconcilePendingAiGeneration(profile.profileId);
   const session = createQuizSessionStore({ runtime: state.runtime, profileId: profile.profileId, storage: createBrowserPinStorage() });
   state.quizSession = session;
   state.currentQuizState = null;
@@ -481,6 +520,7 @@ async function enterChildSpace(profile, pinClient) {
         <button class="link-button" id="abandon-quiz" type="button">Abandonner</button>
       </div>
     </div>` : ""}
+    <div class="panel" data-ai-recovery hidden></div>
     <div class="panel" data-progression-certified hidden>
       <p>Progression certifiée par le serveur : <strong data-progression-badges></strong> · <span data-progression-stars></span> · <span data-progression-flame></span></p>
       <p class="small" data-progression-lessons></p>

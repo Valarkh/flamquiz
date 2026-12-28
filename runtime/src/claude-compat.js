@@ -276,21 +276,78 @@ export function createClaudeCompatibility({
     };
   }
 
+  // M168 — intention de génération durable : une même intention (même prompt + mêmes images)
+  // conserve son generationId à travers les erreurs réseau et les rechargements, ce qui permet
+  // au serveur de restituer le résultat sans nouvel appel fournisseur. Un contenu différent est
+  // une nouvelle intention (nouveau generationId) : aucun conflit de clé n'est subi silencieusement.
+  const pendingKey = "flamquiz.ai-pending." + profileId;
+  function readPendingGeneration() {
+    try {
+      const raw = globalThis.localStorage?.getItem(pendingKey);
+      if (!raw) return null;
+      const value = JSON.parse(raw);
+      if (!value || typeof value.generationId !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(value.generationId)) return null;
+      return value;
+    } catch { return null; }
+  }
+  function writePendingGeneration(value) {
+    try {
+      if (value) globalThis.localStorage?.setItem(pendingKey, JSON.stringify(value));
+      else globalThis.localStorage?.removeItem(pendingKey);
+    } catch { /* stockage indisponible : la génération reste possible, sans reprise durable */ }
+  }
+
   const sample = Object.freeze({
     async json(prompt, options = {}) {
       if (typeof prompt !== "string" || !prompt.trim()) throw new TypeError("quiz prompt is required");
       const sourceImages = Array.isArray(options.images) ? options.images : [];
       const images = await Promise.all(sourceImages.map(imageBlobToDataUrl));
-      const quiz = await runtime.generateQuiz({
-        profileId,
-        prompt,
-        images,
-        level: options.level,
-        chapterId: options.chapterId,
-        signal: options.signal,
-        onProgress: options.onText
-      });
-      return quiz;
+      const fingerprint = await hashPort.sha256(prompt + "\n" + images.join("\n"));
+      let pending = readPendingGeneration();
+      if (!pending || pending.fingerprint !== fingerprint) {
+        pending = {
+          generationId: typeof options.generationId === "string" && options.generationId ? options.generationId : createOperationId("gen"),
+          fingerprint,
+          createdAt: new Date().toISOString()
+        };
+        writePendingGeneration(pending);
+      }
+      let generated;
+      try {
+        generated = await runtime.generateQuiz({
+          profileId,
+          prompt,
+          images,
+          level: options.level,
+          chapterId: options.chapterId,
+          generationId: pending.generationId,
+          signal: options.signal,
+          onProgress: options.onText
+        });
+      } catch (error) {
+        // Échec définitif : l'intention est close. Erreur temporaire, réseau ou annulation :
+        // le pending est conservé pour permettre récupération ou réessai de la même intention.
+        const keep = error?.retryable === true || error?.code === "AI_GENERATION_IN_PROGRESS"
+          || error?.code === "NETWORK_UNAVAILABLE" || !error?.code;
+        if (!keep) writePendingGeneration(null);
+        throw error;
+      }
+      writePendingGeneration(null);
+      // Tolérance envers les runtimes qui retournent le quiz directement (format historique).
+      const isEnvelope = generated && typeof generated === "object" && generated.quiz && typeof generated.quiz === "object";
+      const quiz = isEnvelope ? generated.quiz : generated;
+      if (!isEnvelope || !quiz || typeof quiz !== "object") return quiz;
+      // M168 — documentRevision signale que le serveur a déjà publié ET persisté le document
+      // affichable : le jeu ne doit ni re-mélanger ni re-storer ce quiz (pas de doublon).
+      return {
+        ...quiz,
+        ...(generated.documentRevision !== null && generated.documentRevision !== undefined ? { documentRevision: generated.documentRevision } : {}),
+        ...(generated.generation ? { generationId: generated.generation.generationId, generationStatus: generated.generation.status } : {})
+      };
+    },
+    async getGeneration(generationId) {
+      if (typeof runtime.getAiGeneration !== "function") throw new TypeError("generation recovery is not available");
+      return runtime.getAiGeneration(profileId, generationId);
     }
   });
 

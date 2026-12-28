@@ -2023,6 +2023,17 @@ function preparer(q){
 let creation=null;
 function erreurQuiz(e){
   const c=e&&e.code;
+  // M168 — codes canoniques du backend indépendant (traduit en messages enfant rassurants).
+  if(c==='AI_SOURCE_UNUSABLE')return['Je n’ai pas pu lire la leçon. Reprends la photo bien à plat, avec de la lumière.',false];
+  if(c==='AI_PROVIDER_RATE_LIMITED')return['Flam’Quiz a beaucoup travaillé ! Attends un peu, puis réessaie. Si ça continue, demande à un adulte.',true];
+  if(c==='AI_QUOTA_EXCEEDED')return['Tu as utilisé tous les quiz photo disponibles pour le moment. Demande à un adulte.',false];
+  if(c==='AI_PROVIDER_TIMEOUT'||c==='AI_PROVIDER_UNAVAILABLE'||c==='NETWORK_UNAVAILABLE')return['Le service de création ne répond pas. Attends un peu, puis réessaie, ou demande à un adulte.',true];
+  if(c==='AI_RESPONSE_INVALID'||c==='AI_QUIZ_INVALID')return['Je n’ai pas réussi à faire un quiz avec ces photos. Essaie avec une autre photo bien nette.',false];
+  if(c==='AI_IMAGE_INVALID'||c==='AI_IMAGE_TOO_LARGE'||c==='AI_IMAGES_INVALID')return['Une photo n’a pas pu être lue. Retourne à l’accueil, change-la (photo nette, pas trop grande), puis réessaie.',false];
+  if(c==='AI_PROVIDER_NOT_CONFIGURED')return['La création de quiz n’est pas disponible ici. Demande à un adulte de t’aider.',false];
+  if(c==='AI_GENERATION_IN_PROGRESS')return['Une création est déjà en cours. Attends sa fin, puis réessaie.',true];
+  if(c==='AI_GENERATION_OUTCOME_UNKNOWN')return['Le résultat de la dernière création est incertain. Demande à un adulte avant de relancer.',false];
+  if(c==='AI_GENERATION_KEY_CONFLICT'||c==='AI_GENERATION_ID_INVALID')return['Un problème est survenu avec cette création. Demande à un adulte de t’aider.',false];
   if(c==='rate_limited')return['Flam’Quiz a beaucoup travaillé ! Attends un peu, puis réessaie. Si ça continue, demande à un adulte.',true];
   if(c==='session_expired')return['Il faut se reconnecter à Claude. Demande à un adulte, puis réessaie.',true];
   if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','images_unavailable'].includes(c))return['La création de quiz n’est pas disponible ici. Demande à un adulte de t’aider.',false];
@@ -2059,6 +2070,19 @@ async function create(files,level){
     const brut=await sample.json('Les images montrent une leçon d’un élève de '+level+'. Crée 8 questions à choix multiples simples, en français, fidèles uniquement à cette leçon. Explications courtes et bienveillantes. Si le texte est illisible ou n’est pas une leçon, renvoie une liste vide. Réponds seulement en JSON : {"title":"titre court","subject":"une valeur parmi Maths, Français, Histoire, Géographie, Sciences, Anglais, Autres","questions":[{"q":"","choices":["","",""],"answer":0,"why":"","tip":"astuce courte pour ne plus refaire cette erreur"}]} où answer est l’indice de la bonne réponse.',{images,level,cache:false,signal:ctl.signal,onText:lit});
     if(ctl.signal.aborted)return;
     if(Array.isArray(brut?.questions)&&!brut.questions.length)return echec('Je n’ai pas pu lire la leçon. Reprends la photo bien à plat, avec de la lumière.',false);
+    // M168 — le serveur a publié la version immuable ET persisté le document affichable
+    // (documentRevision) : le quiz est déjà prêt, choix mélangés côté serveur avec des
+    // choiceIds cohérents. Ne ni re-mélanger ni re-storer : aucun doublon de document,
+    // aucune republication, et le quiz reste récupérable après une perte de réponse.
+    if(brut&&typeof brut.documentRevision==='number'&&typeof brut.quizId==='string'&&Array.isArray(brut.questions)&&brut.questions.length){
+      sauve=true;
+      enAttente.forEach(p=>URL.revokeObjectURL(p.url));enAttente.length=0;
+      const q={id:brut.quizId,quizId:brut.quizId,quizVersion:brut.quizVersion,title:brut.title,subject:brut.subject,level:brut.level||level,chapterId:brut.chapterId,questions:brut.questions,best:null};
+      saved.unshift(q);
+      clear('Quiz prêt',0,'Accueil');el('p','Quiz enregistré et synchronisé.');el('p','Matière : '+q.subject);
+      button('Faire le quiz ici',()=>play(q));button('Retour à l’accueil',()=>home(),'go');
+      return;
+    }
     const q=preparer(brut);
     if(!q)return echec('Les questions reçues étaient incomplètes ou mal formées. Rien n’a été enregistré.');
     if(q.subject==='Autres'){const c=await classer(q.title);if(c===null){home();return}q.subject=c}

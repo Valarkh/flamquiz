@@ -43,11 +43,14 @@ if (anonKey.startsWith('eyJ')) {
   throw new Error('anon key must be a publishable key or a legacy anon JWT');
 }
 
+// M168 — le provider AI du shell reste « unconfigured » par défaut (M166/M167 inchangés) ;
+// les parcours intégrés IA définissent AI_RUNTIME_PROVIDER=server dans le workflow.
+const aiProvider = envValue('AI_RUNTIME_PROVIDER') === 'server' ? 'server' : 'unconfigured';
 const config = {
   schemaVersion: 1,
   api: { baseUrl: apiBaseUrl },
   supabase: { url: supabaseUrl, anonKey },
-  ai: { provider: 'unconfigured' }
+  ai: { provider: aiProvider }
 };
 
 const target = resolve(appDir, 'public', 'runtime-config.json');

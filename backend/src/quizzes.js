@@ -48,16 +48,19 @@ function normalizeQuiz(principal, body, profileLevel) {
   return { quiz, versionPayload };
 }
 
-export async function publishQuizVersion(sql, principal, body, { levelOverride } = {}) {
+export async function publishQuizVersion(sql, principal, body, { levelOverride, tx: outerTx } = {}) {
   // M165.1 — niveau lu côté serveur ; levelOverride est réservé aux republications serveur
   // (updateQuizMetadata) qui préservent le niveau d'origine de la version source.
-  const levelRows = await sql`
+  // M168 — outerTx permet une finalisation atomique dans une transaction appelante
+  // (génération IA : publication + document + registre + quota en une seule transaction).
+  const reader = outerTx || sql;
+  const levelRows = await reader`
     select level from flamquiz.profiles where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
   `;
   assert(levelRows[0], 404, 'PROFILE_NOT_FOUND', 'profile not found');
   const profileLevel = levelOverride ?? (typeof levelRows[0].level === 'string' ? levelRows[0].level : '6e');
   const { quiz, versionPayload } = normalizeQuiz(principal, body, profileLevel);
-  return await sql.begin(async tx => {
+  const publish = async tx => {
     await lockActiveSession(tx, principal);
     await tx`
       select profile_id from flamquiz.profile_aggregates
@@ -99,7 +102,8 @@ export async function publishQuizVersion(sql, principal, body, { levelOverride }
       )
     `;
     return { quizId: quiz.id, quizVersion: quiz.version, chapterId: quiz.chapterId, questionCount: quiz.questions.length, duplicate: false };
-  });
+  };
+  return outerTx ? await publish(outerTx) : await sql.begin(publish);
 }
 
 

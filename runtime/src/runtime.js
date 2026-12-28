@@ -167,7 +167,7 @@ export function createFlamQuizRuntime({
       await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/pin/device");
     },
-    async generateQuiz({ profileId, prompt, images, level, chapterId, signal, onProgress }) {
+    async generateQuiz({ profileId, prompt, images, level, chapterId, generationId, signal, onProgress }) {
       await requireSession();
       await ensureDevice();
       assert(typeof profileId === "string" && profileId.length > 0, "profileId is required for quiz generation");
@@ -176,11 +176,28 @@ export function createFlamQuizRuntime({
         error.code = "AI_PROVIDER_NOT_CONFIGURED";
         throw error;
       }
+      // M168 — generationId porte l'idempotence durable de l'intention (registre serveur).
       const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quiz", {
-        method: "POST", body: { prompt, images, level, chapterId }, signal
+        method: "POST",
+        body: { prompt, images, level, chapterId, ...(typeof generationId === "string" && generationId ? { generationId } : {}) },
+        signal
       });
       if (typeof onProgress === "function") onProgress("completed");
-      return result.quiz;
+      return {
+        quiz: result.quiz,
+        generation: result.generation ?? null,
+        documentRevision: result.documentRevision ?? null,
+        duplicate: result.duplicate === true
+      };
+    },
+    async getAiGeneration(profileId, generationId) {
+      await requireSession();
+      await ensureDevice();
+      assert(typeof profileId === "string" && profileId.length > 0, "profileId is required");
+      assert(typeof generationId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(generationId), "generationId is invalid");
+      // M168 — récupération scopée famille/profil : jamais le résultat d'un autre profil.
+      const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quiz/" + encodeURIComponent(generationId));
+      return { generation: result.generation ?? null, quiz: result.quiz ?? null };
     }
   });
 }

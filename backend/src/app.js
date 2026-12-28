@@ -1,5 +1,4 @@
 import { createServer } from 'node:http';
-import { randomUUID } from 'node:crypto';
 import { createAuthenticator, lockActiveSession } from './auth.js';
 import { completeQuiz, profileSnapshot, attemptResult } from './completions.js';
 import { revisionFromClient, revisionFromDatabase } from './db.js';
@@ -7,26 +6,24 @@ import { assert, errorResponse, readJson, sendJson } from './http.js';
 import { buildFamilySnapshot } from './snapshots.js';
 import { listProfileDocuments, putProfileDocument } from './documents.js';
 import { createQuizGenerator } from './ai.js';
+import { createAiGenerationService, GENERATION_ID_PATTERN } from './ai-generations.js';
 import { publishQuizVersion, updateQuizMetadata } from './quizzes.js';
 import { createPinService } from './pin.js';
 
 // M165.1 — liste blanche des niveaux de profil (miroir de la contrainte SQL profiles.level).
 const PROFILE_LEVELS = new Set(['6e', 'Seconde']);
 
-function slugIdentifier(value) {
-  const slug = String(value || 'sans-chapitre')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9._:-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 128);
-  return slug || 'sans-chapitre';
-}
-
 export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride, pinPepper = '', reauthParent = null }) {
   const authenticator = createAuthenticator({ sql, supabaseUrl, serviceRoleKey });
   const generateQuiz = generateQuizOverride || createQuizGenerator({ ...aiConfig, fetchImpl });
+  const aiGenerations = createAiGenerationService({
+    sql,
+    generateQuiz,
+    providerConfig: aiConfig,
+    quotaLimit: aiConfig.quotaLimit ?? null,
+    quotaPeriod: aiConfig.quotaPeriod || 'all',
+    maxConcurrent: aiConfig.maxConcurrent ?? 1
+  });
   const pinService = createPinService({
     sql,
     pepper: pinPepper,
@@ -281,35 +278,27 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       if (method === 'POST' && aiMatch) {
         const body = await readJson(req, 18 * 1024 * 1024);
         const principal = await authenticator.authorize(req, aiMatch[1]);
-        const generated = await generateQuiz({ prompt: body.prompt, images: body.images });
-        if (!Array.isArray(generated.questions) || generated.questions.length === 0) {
-          return sendJson(res, 200, { ok: true, quiz: generated });
+        // M168 — l'annulation client est distinguée de l'arrêt réel du fournisseur : le signal
+        // n'est transmis qu'à l'étape fournisseur. Une finalisation déjà engagée aboutit et
+        // reste récupérable via GET même si la réponse HTTP est perdue.
+        const clientAbort = new AbortController();
+        const onAborted = () => clientAbort.abort();
+        req.once('aborted', onAborted);
+        res.once('close', () => { if (!res.writableFinished) onAborted(); });
+        try {
+          const result = await aiGenerations.generate(principal, body, { signal: clientAbort.signal });
+          return sendJson(res, result.status, result.body);
+        } finally {
+          req.removeListener('aborted', onAborted);
         }
-        const quizId = 'ai-' + randomUUID();
-        const chapterId = slugIdentifier(body.chapterId || generated.title);
-        const questions = generated.questions.map((question, index) => {
-          const questionId = 'q' + (index + 1);
-          return {
-            id: questionId,
-            choices: question.choices.map((_choice, choiceIndex) => ({ id: questionId + '-c' + (choiceIndex + 1) })),
-            correctChoiceId: questionId + '-c' + (question.answer + 1)
-          };
-        });
-        const published = await publishQuizVersion(sql, principal, {
-          quizId, chapterId, title: generated.title, subject: generated.subject,
-          level: typeof body.level === 'string' ? body.level : null,
-          quizType: 'photo', bonus: false, questions
-        });
-        const displayQuestions = generated.questions.map((question, index) => ({
-          ...question,
-          choiceIds: questions[index].choices.map(choice => choice.id)
-        }));
-        const quiz = {
-          ...generated, questions: displayQuestions,
-          id: quizId, quizId, quizVersion: published.quizVersion,
-          chapterId, level: typeof body.level === 'string' ? body.level : null
-        };
-        return sendJson(res, 200, { ok: true, quiz });
+      }
+
+      const aiGenerationMatch = /^\/profiles\/([0-9a-f-]{36})\/ai\/quiz\/([A-Za-z0-9._:-]{1,128})$/.exec(path);
+      if (method === 'GET' && aiGenerationMatch) {
+        const principal = await authenticator.authorize(req, aiGenerationMatch[1]);
+        assert(GENERATION_ID_PATTERN.test(aiGenerationMatch[2]), 400, 'AI_GENERATION_ID_INVALID', 'generation id is invalid');
+        const result = await aiGenerations.getGeneration(principal, decodeURIComponent(aiGenerationMatch[2]));
+        return sendJson(res, 200, { ok: true, generation: result.generation, ...(result.quiz ? { quiz: result.quiz } : {}) });
       }
 
       const snapshotMatch = /^\/profiles\/([0-9a-f-]{36})\/snapshot$/.exec(path);
@@ -379,5 +368,5 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
     }
   }
 
-  return { server: createServer(handle), metrics, authenticator };
+  return { server: createServer(handle), metrics, authenticator, reconcileAiGenerations: () => aiGenerations.reconcileOrphanedGenerations() };
 }

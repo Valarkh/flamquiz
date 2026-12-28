@@ -1,80 +1,277 @@
+// M168 — Génération IA : validation réelle des images, erreurs canoniques normalisées,
+// timeout serveur borné et annulation distinguée. Aucun retry automatique (zéro par défaut).
+// Confidentialité : les messages d'erreur ne contiennent jamais de corps fournisseur, de clé,
+// d'image ou de prompt. Seuls des codes stables sont exposés.
+import { createHash } from 'node:crypto';
 import { HttpError, assert } from './http.js';
+
 const SUBJECTS = new Set(['Maths', 'Français', 'Histoire', 'Géographie', 'Sciences', 'Anglais', 'Autres']);
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+// Protections techniques anti-décompression (pas des décisions produit) : au-delà, le
+// décodage côté fournisseur pourrait consommer une mémoire excessive.
+const MAX_IMAGE_PIXELS = 40_000_000;
+const MAX_IMAGE_DIMENSION = 12_000;
+export const DEFAULT_AI_TIMEOUT_MS = 60_000;
+
+function fail(status, code, message, options = {}) {
+  throw new HttpError(status, code, message, options);
+}
+
+function readUInt16BE(bytes, offset) {
+  return (bytes[offset] << 8) | bytes[offset + 1];
+}
+function readUInt32BE(bytes, offset) {
+  return ((bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0;
+}
+function readUInt24LE(bytes, offset) {
+  return bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16);
+}
+function readUInt32LE(bytes, offset) {
+  return (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+}
+
+// Dimensions réelles décodées depuis les en-têtes (pas le type déclaré). Retourne null si le
+// format ne permet pas une lecture fiable : la limite d'octets reste alors le seul garde-fou.
+function imageDimensions(mediaType, bytes) {
+  if (mediaType === 'image/png') {
+    if (bytes.length < 24) return null;
+    return { width: readUInt32BE(bytes, 16), height: readUInt32BE(bytes, 20) };
+  }
+  if (mediaType === 'image/jpeg') {
+    let offset = 2;
+    while (offset + 9 < bytes.length) {
+      if (bytes[offset] !== 0xff) { offset += 1; continue; }
+      const marker = bytes[offset + 1];
+      if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) { offset += 2; continue; }
+      const length = readUInt16BE(bytes, offset + 2);
+      if (length < 2) return null;
+      if ([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(marker)) {
+        return { width: readUInt16BE(bytes, offset + 7), height: readUInt16BE(bytes, offset + 5) };
+      }
+      offset += 2 + length;
+    }
+    return null;
+  }
+  // WebP : VP8X (étendu) et VP8L (sans perte) portent des dimensions lisibles simplement.
+  const chunk = bytes.toString('latin1', 12, 16);
+  if (chunk === 'VP8X' && bytes.length >= 30) {
+    return { width: readUInt24LE(bytes, 24) + 1, height: readUInt24LE(bytes, 27) + 1 };
+  }
+  if (chunk === 'VP8L' && bytes.length >= 25 && bytes[20] === 0x2f) {
+    const bits = readUInt32LE(bytes, 21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  return null;
+}
+
+function hasValidMagicBytes(mediaType, bytes) {
+  if (mediaType === 'image/png') {
+    return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
+      && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  }
+  if (mediaType === 'image/jpeg') {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  return bytes.length >= 12 && bytes.toString('latin1', 0, 4) === 'RIFF'
+    && bytes.toString('latin1', 8, 12) === 'WEBP';
+}
 
 function parseImage(value) {
   assert(typeof value === 'string', 400, 'AI_IMAGE_INVALID', 'image must be a data URL');
   const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+=*)$/.exec(value);
   assert(match && IMAGE_TYPES.has(match[1]), 400, 'AI_IMAGE_INVALID', 'image format is not supported');
-  const bytes = Buffer.from(match[2], 'base64');
-  assert(bytes.length > 0 && bytes.length <= MAX_IMAGE_BYTES, 413, 'AI_IMAGE_TOO_LARGE', 'image exceeds the size limit');
-  return { mediaType: match[1], data: match[2] };
+  let bytes;
+  try { bytes = Buffer.from(match[2], 'base64'); }
+  catch { fail(400, 'AI_IMAGE_INVALID', 'image base64 is malformed'); }
+  assert(bytes.length > 0, 400, 'AI_IMAGE_INVALID', 'image is empty');
+  assert(bytes.length <= MAX_IMAGE_BYTES, 413, 'AI_IMAGE_TOO_LARGE', 'image exceeds the size limit');
+  // M168 — le type réel est vérifié par les octets, pas seulement par le MIME déclaré.
+  assert(hasValidMagicBytes(match[1], bytes), 400, 'AI_IMAGE_INVALID', 'image content does not match its declared type');
+  const dimensions = imageDimensions(match[1], bytes);
+  if (dimensions) {
+    const { width, height } = dimensions;
+    assert(width > 0 && height > 0 && width <= MAX_IMAGE_DIMENSION && height <= MAX_IMAGE_DIMENSION,
+      400, 'AI_IMAGE_INVALID', 'image dimensions are invalid');
+    assert(width * height <= MAX_IMAGE_PIXELS, 413, 'AI_IMAGE_TOO_LARGE', 'image pixel count exceeds the limit');
+  }
+  return { mediaType: match[1], data: match[2], bytes: bytes.length, width: dimensions?.width ?? null, height: dimensions?.height ?? null, sha256: createHash('sha256').update(bytes).digest('hex') };
 }
+
+export function parseImages(images) {
+  assert(Array.isArray(images) && images.length >= 1 && images.length <= 3, 400, 'AI_IMAGES_INVALID', 'one to three lesson images are required');
+  return images.map(parseImage);
+}
+
+function numericChoiceValue(value) {
+  const text = String(value).replace(/−/g, '-').replace(/\s+/g, '').replace(',', '.');
+  if (!text) return null;
+  if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) {
+    const number = Number(text);
+    return Number.isFinite(number) ? number : null;
+  }
+  const match = text.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:×|x|\*)10(?:\^([+-]?\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+))?$/i);
+  if (!match) return null;
+  const digits = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '-' };
+  const coefficient = Number(match[1]);
+  const exponent = match[2] !== undefined ? Number(match[2]) : match[3] ? Number([...match[3]].map(character => digits[character]).join('')) : 1;
+  if (!Number.isFinite(coefficient) || !Number.isFinite(exponent)) return null;
+  const result = coefficient * 10 ** exponent;
+  return Number.isFinite(result) ? result : null;
+}
+
+// M168 — miroir exact de choixEquivalents côté jeu historique : deux choix numériquement
+// équivalents ('10' et '10.0') rendraient le quiz invalide à l'affichage. Le serveur refuse
+// donc ces doublons AVANT publication, pas seulement les doublons de texte.
+function choicesEquivalent(left, right) {
+  const leftNumber = numericChoiceValue(left);
+  const rightNumber = numericChoiceValue(right);
+  if (leftNumber !== null && rightNumber !== null) return Math.abs(leftNumber - rightNumber) <= 1e-9 * Math.max(1, Math.abs(leftNumber), Math.abs(rightNumber));
+  return normalizeQuestionText(left) === normalizeQuestionText(right);
+}
+
+function normalizeQuestionText(value) {
+  return value.normalize('NFC').toLocaleLowerCase('fr-FR').replace(/\s+/g, ' ').trim();
+}
+
 function validateQuiz(value) {
   assert(value && typeof value === 'object' && !Array.isArray(value), 502, 'AI_RESPONSE_INVALID', 'AI response must be an object');
   const title = typeof value.title === 'string' ? value.title.trim().slice(0, 120) : '';
   const subject = SUBJECTS.has(value.subject) ? value.subject : 'Autres';
-  assert(title.length > 0, 502, 'AI_RESPONSE_INVALID', 'AI response title is missing');
+  assert(title.length > 0, 502, 'AI_QUIZ_INVALID', 'AI response title is missing');
   assert(Array.isArray(value.questions), 502, 'AI_RESPONSE_INVALID', 'AI response questions are missing');
+  // questions: [] est la sortie convenue pour une source illisible : ce n'est PAS un quiz
+  // publiable. La route le traduit en état métier `unusable_source` explicite.
   if (value.questions.length === 0) return { title, subject, questions: [] };
-  assert(value.questions.length === 8, 502, 'AI_RESPONSE_INVALID', 'AI response must contain exactly eight questions');
+  assert(value.questions.length === 8, 502, 'AI_QUIZ_INVALID', 'AI response must contain exactly eight questions');
+  const seenQuestions = new Set();
   const questions = value.questions.map((question, index) => {
-    assert(question && typeof question === 'object' && !Array.isArray(question), 502, 'AI_RESPONSE_INVALID', 'question ' + (index + 1) + ' is invalid');
+    assert(question && typeof question === 'object' && !Array.isArray(question), 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' is invalid');
     const q = typeof question.q === 'string' ? question.q.trim().slice(0, 600) : '';
     const choices = Array.isArray(question.choices) ? question.choices.map(item => typeof item === 'string' ? item.trim().slice(0, 240) : '') : [];
     const answer = question.answer;
     const why = typeof question.why === 'string' ? question.why.trim().slice(0, 600) : '';
     const tip = typeof question.tip === 'string' ? question.tip.trim().slice(0, 400) : '';
-    assert(q && why && tip, 502, 'AI_RESPONSE_INVALID', 'question ' + (index + 1) + ' is incomplete');
-    assert(choices.length >= 3 && choices.length <= 4 && choices.every(Boolean), 502, 'AI_RESPONSE_INVALID', 'question ' + (index + 1) + ' choices are invalid');
-    assert(new Set(choices.map(choice => choice.normalize('NFC').toLocaleLowerCase('fr-FR'))).size === choices.length, 502, 'AI_RESPONSE_INVALID', 'question ' + (index + 1) + ' has duplicate choices');
-    assert(Number.isInteger(answer) && answer >= 0 && answer < choices.length, 502, 'AI_RESPONSE_INVALID', 'question ' + (index + 1) + ' answer index is invalid');
+    assert(q && why && tip, 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' is incomplete');
+    assert(choices.length >= 3 && choices.length <= 4 && choices.every(Boolean), 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' choices are invalid');
+    for (let left = 0; left < choices.length; left++) {
+      for (let right = left + 1; right < choices.length; right++) {
+        assert(!choicesEquivalent(choices[left], choices[right]), 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' has equivalent choices');
+      }
+    }
+    assert(Number.isInteger(answer) && answer >= 0 && answer < choices.length, 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' answer index is invalid');
+    // M168 — deux questions identique­ment formulées sont ambiguës pour l'enfant : refus.
+    const key = normalizeQuestionText(q);
+    assert(!seenQuestions.has(key), 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' duplicates another question');
+    seenQuestions.add(key);
     return { q, choices, answer, why, tip };
   });
   return { title, subject, questions };
 }
+
 function extractJson(text) {
+  if (typeof text !== 'string' || !text.trim()) {
+    fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned an empty response');
+  }
   try { return JSON.parse(text); }
-  catch { throw new HttpError(502, 'AI_RESPONSE_INVALID', 'AI provider returned invalid JSON'); }
+  catch { fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned invalid JSON'); }
 }
-export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImpl = globalThis.fetch }) {
-  return async function generateQuiz({ prompt, images }) {
+
+function parseRetryAfter(value) {
+  const seconds = Number(value);
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+  return Math.min(Math.floor(seconds), 300);
+}
+
+// Erreur fournisseur normalisée : code canonique stable, statut HTTP, retryable explicite,
+// Retry-After borné. Jamais de corps de réponse fournisseur dans le message.
+function providerHttpError(response) {
+  if (response.status === 429) {
+    return new HttpError(429, 'AI_PROVIDER_RATE_LIMITED', 'AI provider rate limit reached', {
+      retryable: true,
+      details: { retryAfterSeconds: parseRetryAfter(response.headers?.get?.('retry-after')) }
+    });
+  }
+  if (response.status >= 500) {
+    return new HttpError(502, 'AI_PROVIDER_UNAVAILABLE', 'AI provider is unavailable', { retryable: true });
+  }
+  return new HttpError(502, 'AI_PROVIDER_UNAVAILABLE', 'AI provider rejected the request', { retryable: false });
+}
+
+function usageFrom(provider, raw) {
+  const usage = raw && typeof raw === 'object' ? raw.usage : null;
+  if (!usage || typeof usage !== 'object') return null;
+  const inputTokens = Number(usage.input_tokens ?? usage.prompt_tokens);
+  const outputTokens = Number(usage.output_tokens ?? usage.completion_tokens);
+  if (!Number.isSafeInteger(inputTokens) && !Number.isSafeInteger(outputTokens)) return null;
+  return {
+    inputTokens: Number.isSafeInteger(inputTokens) && inputTokens >= 0 ? inputTokens : null,
+    outputTokens: Number.isSafeInteger(outputTokens) && outputTokens >= 0 ? outputTokens : null
+  };
+}
+
+export function assertProviderConfigured({ provider, apiKey, model } = {}) {
+  assert(provider === 'anthropic' || provider === 'openai', 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider is not configured');
+  assert(typeof apiKey === 'string' && apiKey.length >= 10, 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider credentials are not configured');
+  assert(typeof model === 'string' && model.trim().length > 0, 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI model is not configured');
+}
+
+export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_AI_TIMEOUT_MS }) {
+  return async function generateQuiz({ prompt, images, parsedImages, signal } = {}) {
     assert(typeof prompt === 'string' && prompt.trim().length > 0 && prompt.length <= 12000, 400, 'AI_PROMPT_INVALID', 'quiz prompt is invalid');
-    assert(Array.isArray(images) && images.length >= 1 && images.length <= 3, 400, 'AI_IMAGES_INVALID', 'one to three lesson images are required');
-    const parsedImages = images.map(parseImage);
-    assert(provider === 'anthropic' || provider === 'openai', 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider is not configured');
-    assert(typeof apiKey === 'string' && apiKey.length >= 10, 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider credentials are not configured');
-    assert(typeof model === 'string' && model.trim().length > 0, 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI model is not configured');
+    const parsed = parsedImages || parseImages(images);
+    assertProviderConfigured({ provider, apiKey, model });
     assert(typeof fetchImpl === 'function', 503, 'AI_PROVIDER_UNAVAILABLE', 'AI network client is unavailable');
     const system = 'Tu es un assistant pédagogique pour enfants francophones. Analyse uniquement les leçons visibles dans les images. Produis du JSON valide, sans markdown, avec title, subject (Maths, Français, Histoire, Géographie, Sciences, Anglais ou Autres) et exactement 8 questions. Chaque question contient q, choices (3 ou 4 réponses distinctes), answer (indice entier de la bonne réponse), why (explication courte) et tip (astuce courte). N’invente pas de faits absents de la leçon. Si les images sont illisibles ou ne montrent pas une leçon exploitable, renvoie questions:[] avec un titre court.';
+
+    // M168 — timeout serveur borné + annulation client distinguée. L'abandon du navigateur ne
+    // prouve pas l'arrêt du fournisseur : la route marque alors l'opération `outcome_unknown`.
+    const controller = new AbortController();
+    let clientAborted = false;
+    const onClientAbort = () => { clientAborted = true; controller.abort(); };
+    if (signal) {
+      if (signal.aborted) onClientAbort();
+      else signal.addEventListener('abort', onClientAbort, { once: true });
+    }
+    const timer = setTimeout(() => controller.abort(), Math.max(1000, Number(timeoutMs) || DEFAULT_AI_TIMEOUT_MS));
     let response, raw;
     try {
+      const common = { method: 'POST', signal: controller.signal };
       if (provider === 'anthropic') {
         const content = [{ type: 'text', text: prompt }];
-        for (const image of parsedImages) content.push({ type: 'image', source: { type: 'base64', media_type: image.mediaType, data: image.data } });
+        for (const image of parsed) content.push({ type: 'image', source: { type: 'base64', media_type: image.mediaType, data: image.data } });
         response = await fetchImpl(baseUrl || 'https://api.anthropic.com/v1/messages', {
-          method: 'POST',
+          ...common,
           headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
           body: JSON.stringify({ model, max_tokens: 3500, system, messages: [{ role: 'user', content }] })
         });
-        raw = await response.json();
-        if (!response.ok) throw new HttpError(502, 'AI_PROVIDER_ERROR', 'AI provider request failed', { retryable: response.status >= 500 || response.status === 429 });
-        return validateQuiz(extractJson((raw.content || []).filter(part => part.type === 'text').map(part => part.text).join('\n')));
+      } else {
+        const content = [{ type: 'text', text: prompt }];
+        for (const image of parsed) content.push({ type: 'image_url', image_url: { url: 'data:' + image.mediaType + ';base64,' + image.data } });
+        response = await fetchImpl(baseUrl || 'https://api.openai.com/v1/chat/completions', {
+          ...common,
+          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiKey },
+          body: JSON.stringify({ model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content }] })
+        });
       }
-      const content = [{ type: 'text', text: prompt }];
-      for (const image of parsedImages) content.push({ type: 'image_url', image_url: { url: 'data:' + image.mediaType + ';base64,' + image.data } });
-      response = await fetchImpl(baseUrl || 'https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiKey },
-        body: JSON.stringify({ model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content }] })
-      });
-      raw = await response.json();
-      if (!response.ok) throw new HttpError(502, 'AI_PROVIDER_ERROR', 'AI provider request failed', { retryable: response.status >= 500 || response.status === 429 });
-      return validateQuiz(extractJson(raw.choices && raw.choices[0] && raw.choices[0].message && raw.choices[0].message.content));
+      if (!response.ok) throw providerHttpError(response);
+      try { raw = await response.json(); }
+      catch { fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned an unreadable response'); }
+      const text = provider === 'anthropic'
+        ? (raw.content || []).filter(part => part && part.type === 'text').map(part => part.text).join('\n')
+        : raw.choices?.[0]?.message?.content;
+      const quiz = validateQuiz(extractJson(text));
+      return { ...quiz, usage: usageFrom(provider, raw), images: parsed.map(image => ({ mediaType: image.mediaType, bytes: image.bytes, width: image.width, height: image.height })) };
     } catch (error) {
       if (error instanceof HttpError) throw error;
+      if (controller.signal.aborted) {
+        if (clientAborted) throw new HttpError(499, 'AI_REQUEST_ABORTED', 'client aborted the generation request', { retryable: false });
+        throw new HttpError(504, 'AI_PROVIDER_TIMEOUT', 'AI provider timed out', { retryable: true });
+      }
       throw new HttpError(502, 'AI_PROVIDER_UNAVAILABLE', 'AI provider could not be reached', { retryable: true });
+    } finally {
+      clearTimeout(timer);
+      if (signal) signal.removeEventListener('abort', onClientAbort);
     }
   };
 }
