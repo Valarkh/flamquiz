@@ -4,6 +4,7 @@ import { completeQuiz, profileSnapshot, attemptResult } from './completions.js';
 import { revisionFromClient, revisionFromDatabase } from './db.js';
 import { assert, errorResponse, readJson, sendJson } from './http.js';
 import { buildFamilySnapshot } from './snapshots.js';
+import { listProfileDocuments, putProfileDocument } from './documents.js';
 
 export function createApp({ sql, supabaseUrl, serviceRoleKey }) {
   const authenticator = createAuthenticator({ sql, supabaseUrl, serviceRoleKey });
@@ -97,6 +98,20 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey }) {
           profile,
           familySnapshot: await buildFamilySnapshot(sql, principal.familyId)
         });
+      }
+
+      const documentsMatch = /^\/profiles\/([0-9a-f-]{36})\/documents$/.exec(path);
+      if (method === 'GET' && documentsMatch) {
+        const principal = await authenticator.authorize(req, documentsMatch[1]);
+        return sendJson(res, 200, { ok: true, documents: await listProfileDocuments(sql, principal) });
+      }
+
+      const documentMatch = /^\/profiles\/([0-9a-f-]{36})\/documents\/([A-Za-z0-9_-]{1,128})$/.exec(path);
+      if (method === 'PUT' && documentMatch) {
+        const body = await readJson(req);
+        const principal = await authenticator.authorize(req, documentMatch[1]);
+        const document = await putProfileDocument(sql, principal, documentMatch[2], body);
+        return sendJson(res, 200, { ok: true, document });
       }
 
       const snapshotMatch = /^\/profiles\/([0-9a-f-]{36})\/snapshot$/.exec(path);
