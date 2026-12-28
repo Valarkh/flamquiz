@@ -283,6 +283,7 @@ function openProfile(profile) {
     <iframe class="game-frame" title="Flam’Quiz pour ${escapeText(profile.displayName)}" src="/legacy/index.html?profileId=${encodeURIComponent(profile.profileId)}" referrerpolicy="no-referrer"></iframe>
   </section>`);
   app.querySelector("#back-family").addEventListener("click", () => {
+    window.__FLAMQUIZ_COMPAT__?.dispose();
     delete window.__FLAMQUIZ_COMPAT__;
     renderFamily();
   });
