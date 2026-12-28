@@ -365,6 +365,12 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
   } finally {
     if (serverStarted) await new Promise((resolve) => server.close(resolve));
     for (const userId of userIds) {
+      try {
+        await sql.begin(async (tx) => {
+          await tx`select set_config('flamquiz.allow_purge', 'on', true)`;
+          await tx`delete from flamquiz.families where owner_account_id = ${userId}`;
+        });
+      } catch {}
       await admin.auth.admin.deleteUser(userId).catch(() => {});
     }
     await sql.end();
