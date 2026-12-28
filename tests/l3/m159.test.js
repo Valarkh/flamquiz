@@ -289,7 +289,7 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     assert.equal(firstReward[0].record_bonus, false);
 
     const forgedStars = await api(base, `/profiles/${profileA}/documents/etoiles`, parentA.session, deviceA, 'PUT', {
-      baseRevision: 0, data: { id: 'etoiles', total: 999, log: [] }
+      baseRevision: 0, data: { id: 'etoiles', total: 999, log: [{ a: 'attempt-1', o: 'op-1', t: 1, s: 99, ok: 0, n: 1, u: 1, c: 'Fake', p: profileA, ti: 'Forged title', i: 'quiz-a', ch: 'fake', m: 'Fake' }] }
     });
     assert.equal(forgedStars.status, 200);
     const forgedBest = await api(base, `/profiles/${profileA}/documents/quiz-a`, parentA.session, deviceA, 'PUT', {
