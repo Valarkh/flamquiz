@@ -320,7 +320,7 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     assert.equal(first.json.outcome.stars, 2);
     assert.equal(first.json.receipt.revision, 1);
     const firstReward = await sql`
-      select quiz_id, reward_day, stars, record_bonus
+      select quiz_id, reward_day, stars, record_bonus, new_record
       from flamquiz.reward_events
       where family_id = ${familyA} and profile_id = ${profileA} and attempt_id = 'attempt-1'
     `;
@@ -328,6 +328,7 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     assert.ok(firstReward[0].reward_day);
     assert.equal(firstReward[0].stars, 2);
     assert.equal(firstReward[0].record_bonus, false);
+    assert.equal(firstReward[0].new_record, false);
 
     const forgedStars = await api(base, `/profiles/${profileA}/documents/etoiles`, parentA.session, deviceA, 'PUT', {
       baseRevision: 0, data: { id: 'etoiles', total: 999, log: [{ a: 'attempt-1', o: 'op-1', t: 1, s: 99, ok: 0, n: 1, u: 1, c: 'Fake', p: profileA, ti: 'Forged title', i: 'quiz-a', ch: 'fake', m: 'Fake' }] }
