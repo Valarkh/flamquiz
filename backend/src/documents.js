@@ -134,10 +134,17 @@ export async function listProfileDocuments(sql, principal) {
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
     `,
     sql`
-      select quiz_id, max((outcome->>'earnedPoints')::integer) as best
-      from flamquiz.attempts
-      where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
-      group by quiz_id
+      select a.quiz_id, max((a.outcome->>'earnedPoints')::integer) as best
+      from flamquiz.attempts a
+      join flamquiz.quiz_versions q
+        on q.family_id = a.family_id
+        and q.profile_id = a.profile_id
+        and q.quiz_id = a.quiz_id
+        and q.quiz_version = a.quiz_version
+      where a.family_id = ${principal.familyId}
+        and a.profile_id = ${principal.profileId}
+        and coalesce((q.reward->>'bonus')::boolean, false) = false
+      group by a.quiz_id
     `,
     loadServerProgress(sql, principal)
   ]);
@@ -198,11 +205,17 @@ export async function putProfileDocument(sql, principal, documentId, body) {
     } else if (Array.isArray(payload.questions) && Object.hasOwn(payload, 'best')) {
       const quizId = typeof payload.quizId === 'string' ? payload.quizId : documentId;
       const bestRows = await tx`
-        select max((outcome->>'earnedPoints')::integer) as best
-        from flamquiz.attempts
-        where family_id = ${principal.familyId}
-          and profile_id = ${principal.profileId}
-          and quiz_id = ${quizId}
+        select max((a.outcome->>'earnedPoints')::integer) as best
+        from flamquiz.attempts a
+        join flamquiz.quiz_versions q
+          on q.family_id = a.family_id
+          and q.profile_id = a.profile_id
+          and q.quiz_id = a.quiz_id
+          and q.quiz_version = a.quiz_version
+        where a.family_id = ${principal.familyId}
+          and a.profile_id = ${principal.profileId}
+          and a.quiz_id = ${quizId}
+          and coalesce((q.reward->>'bonus')::boolean, false) = false
       `;
       payload = { ...payload, best: bestRows[0].best === null ? null : Number(bestRows[0].best) };
     }
