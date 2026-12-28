@@ -96,7 +96,9 @@ create table if not exists flamquiz.operations (
   payload_hash text not null check (payload_hash ~ '^[a-f0-9]{64}$'),
   operation_fingerprint text not null check (operation_fingerprint ~ '^[a-f0-9]{64}$'),
   status text not null check (status in ('applied', 'conflict')),
+  conflict_code text check (conflict_code is null or conflict_code in ('REVISION_CONFLICT', 'ATTEMPT_ID_CONFLICT')),
   revision bigint not null check (revision between 0 and 9007199254740991),
+  check ((status = 'applied' and conflict_code is null) or (status = 'conflict' and conflict_code is not null)),
   created_at timestamptz not null default now(),
   primary key (family_id, profile_id, operation_id),
   foreign key (family_id, profile_id)
@@ -160,9 +162,191 @@ create table if not exists flamquiz.conflicts (
   reason text not null check (reason in ('STALE_REVISION', 'ATTEMPT_COLLISION')),
   base_revision bigint not null check (base_revision between 0 and 9007199254740991),
   server_revision bigint not null check (server_revision between 0 and 9007199254740991),
-  payload_hash text not null check (payload_hash ~ '^[a-f0-9]{64}$'),
+  revision bigint not null check (revision between 1 and 9007199254740991),
+  payload_hash text not null check (payload_hash ~ '^[a-f0-9]{64}
+  foreign key (family_id, profile_id, operation_id)
+    references flamquiz.operations(family_id, profile_id, operation_id)
+);
+
+create or replace function flamquiz.reject_immutable_mutation()
+returns trigger
+language plpgsql
+as $$
+begin
+  if tg_op = 'DELETE' and current_setting('flamquiz.allow_purge', true) = 'on' then
+    return old;
+  end if;
+  if tg_op = 'UPDATE' and tg_table_name = 'operations'
+     and old.status = 'conflict'
+     and old.conflict_code = 'REVISION_CONFLICT'
+     and new.status in ('applied', 'conflict')
+     and new.conflict_code in (null, 'ATTEMPT_ID_CONFLICT')
+     and new.family_id = old.family_id
+     and new.profile_id = old.profile_id
+     and new.operation_id = old.operation_id
+     and new.attempt_id = old.attempt_id
+     and new.payload_hash = old.payload_hash
+     and new.operation_fingerprint = old.operation_fingerprint
+     and new.created_at = old.created_at
+     and new.revision > old.revision then
+    return new;
+  end if;
+  raise exception 'immutable table % does not allow %', tg_table_name, tg_op
+    using errcode = '55000';
+end;
+$$;
+
+create or replace function flamquiz.touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+create trigger family_aggregates_touch_updated_at
+before update on flamquiz.family_aggregates
+for each row execute function flamquiz.touch_updated_at();
+
+create trigger profile_aggregates_touch_updated_at
+before update on flamquiz.profile_aggregates
+for each row execute function flamquiz.touch_updated_at();
+
+create trigger quiz_versions_immutable
+before update or delete on flamquiz.quiz_versions
+for each row execute function flamquiz.reject_immutable_mutation();
+
+create trigger operations_immutable
+before update or delete on flamquiz.operations
+for each row execute function flamquiz.reject_immutable_mutation();
+
+create trigger attempts_immutable
+before update or delete on flamquiz.attempts
+for each row execute function flamquiz.reject_immutable_mutation();
+
+create trigger reward_events_immutable
+before update or delete on flamquiz.reward_events
+for each row execute function flamquiz.reject_immutable_mutation();
+
+create trigger receipts_immutable
+before update or delete on flamquiz.receipts
+for each row execute function flamquiz.reject_immutable_mutation();
+
+create trigger conflicts_immutable
+before update or delete on flamquiz.conflicts
+for each row execute function flamquiz.reject_immutable_mutation();
+
+alter table flamquiz.parent_accounts enable row level security;
+alter table flamquiz.families enable row level security;
+alter table flamquiz.family_aggregates enable row level security;
+alter table flamquiz.profiles enable row level security;
+alter table flamquiz.profile_aggregates enable row level security;
+alter table flamquiz.devices enable row level security;
+alter table flamquiz.session_devices enable row level security;
+alter table flamquiz.quiz_versions enable row level security;
+alter table flamquiz.operations enable row level security;
+alter table flamquiz.attempts enable row level security;
+alter table flamquiz.reward_events enable row level security;
+alter table flamquiz.receipts enable row level security;
+alter table flamquiz.conflicts enable row level security;
+
+revoke all on all tables in schema flamquiz from public, anon, authenticated;
+revoke all on all sequences in schema flamquiz from public, anon, authenticated;
+revoke all on all functions in schema flamquiz from public, anon, authenticated;
+alter default privileges in schema flamquiz
+  revoke all on tables from public, anon, authenticated;
+alter default privileges in schema flamquiz
+  revoke all on sequences from public, anon, authenticated;
+alter default privileges in schema flamquiz
+  revoke all on functions from public, anon, authenticated;
+),
+  operation_fingerprint text not null check (operation_fingerprint ~ '^[a-f0-9]{64}
+  foreign key (family_id, profile_id, operation_id)
+    references flamquiz.operations(family_id, profile_id, operation_id)
+);
+
+create or replace function flamquiz.reject_immutable_mutation()
+returns trigger
+language plpgsql
+as $$
+begin
+  if tg_op = 'DELETE' and current_setting('flamquiz.allow_purge', true) = 'on' then
+    return old;
+  end if;
+  raise exception 'immutable table % does not allow %', tg_table_name, tg_op
+    using errcode = '55000';
+end;
+$$;
+
+create or replace function flamquiz.touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+create trigger family_aggregates_touch_updated_at
+before update on flamquiz.family_aggregates
+for each row execute function flamquiz.touch_updated_at();
+
+create trigger profile_aggregates_touch_updated_at
+before update on flamquiz.profile_aggregates
+for each row execute function flamquiz.touch_updated_at();
+
+create trigger quiz_versions_immutable
+before update or delete on flamquiz.quiz_versions
+for each row execute function flamquiz.reject_immutable_mutation();
+
+create trigger operations_immutable
+before update or delete on flamquiz.operations
+for each row execute function flamquiz.reject_immutable_mutation();
+
+create trigger attempts_immutable
+before update or delete on flamquiz.attempts
+for each row execute function flamquiz.reject_immutable_mutation();
+
+create trigger reward_events_immutable
+before update or delete on flamquiz.reward_events
+for each row execute function flamquiz.reject_immutable_mutation();
+
+create trigger receipts_immutable
+before update or delete on flamquiz.receipts
+for each row execute function flamquiz.reject_immutable_mutation();
+
+create trigger conflicts_immutable
+before update or delete on flamquiz.conflicts
+for each row execute function flamquiz.reject_immutable_mutation();
+
+alter table flamquiz.parent_accounts enable row level security;
+alter table flamquiz.families enable row level security;
+alter table flamquiz.family_aggregates enable row level security;
+alter table flamquiz.profiles enable row level security;
+alter table flamquiz.profile_aggregates enable row level security;
+alter table flamquiz.devices enable row level security;
+alter table flamquiz.session_devices enable row level security;
+alter table flamquiz.quiz_versions enable row level security;
+alter table flamquiz.operations enable row level security;
+alter table flamquiz.attempts enable row level security;
+alter table flamquiz.reward_events enable row level security;
+alter table flamquiz.receipts enable row level security;
+alter table flamquiz.conflicts enable row level security;
+
+revoke all on all tables in schema flamquiz from public, anon, authenticated;
+revoke all on all sequences in schema flamquiz from public, anon, authenticated;
+revoke all on all functions in schema flamquiz from public, anon, authenticated;
+alter default privileges in schema flamquiz
+  revoke all on tables from public, anon, authenticated;
+alter default privileges in schema flamquiz
+  revoke all on sequences from public, anon, authenticated;
+alter default privileges in schema flamquiz
+  revoke all on functions from public, anon, authenticated;
+),
   created_at timestamptz not null default now(),
-  unique (family_id, profile_id, operation_id),
   foreign key (family_id, profile_id, operation_id)
     references flamquiz.operations(family_id, profile_id, operation_id)
 );
