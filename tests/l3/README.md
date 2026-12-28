@@ -38,8 +38,10 @@ Le runner appelle le test Node avec concurrence de test à 1 et écrit le TAP da
 
 ## Régressions historiques M157
 
-La première exécution GitHub Actions de cette reprise a rejoué les 15 contrôles Chromium M157 avec succès. Une seconde exécution a révélé une non-déterminisme dans le test historique 06 : après une course entre deux onglets, le test réutilise toujours les réponses mixedAnswers pour vérifier ATTEMPT_ID_CONFLICT. Si l'opération gagnante contenait déjà ces mêmes réponses, le rejeu est idempotent et ne doit pas produire de collision. Aucun fichier M157 n'a été modifié. Pour ne pas faire dépendre M159 de ce test flaky, le workflow M159 conserve le résultat historique 15/15 et ne relance plus cette suite à chaque exécution. La correction éventuelle du test M157 doit être traitée séparément.
+La suite Chromium M157 est maintenant exécutée par le workflow M159, sur la branche de stabilisation.
 
-## Limites
+- Le test 05 conserve l'enqueue simultané entre deux onglets réels partageant la même base IndexedDB.
+- Le test 06 est séquentiel : il vérifie qu'un `operationId` réutilisé avec un contenu différent produit `OPERATION_ID_CONFLICT`, puis qu'un `attemptId` réutilisé avec un autre contenu produit `ATTEMPT_ID_CONFLICT`.
+- Les 15 contrôles Chromium ont réussi deux fois consécutivement sur le run GitHub Actions `52282080469` (Playwright 1.66.1, Chromium 161.0.8219.4).
 
-Un succès de cette suite prouvera uniquement le backend local de test exécuté par cette version. Il ne prouvera ni déploiement, ni OAuth Google, ni intégration HTML, ni tests sur appareils réels, ni sécurité production.
+La correction sépare le test de concurrence et le test de collision. Elle ne modifie pas le comportement du stockage ni les sources historiques de M153/M157.

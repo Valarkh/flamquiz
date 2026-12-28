@@ -6,8 +6,13 @@ on:
       - recovery/m159-independent-20261228
       - recovery/m159-l2-stability-20261228
     paths:
-      - "backend/**"
-      - "tests/l3/**"
+      - "backend/src/**"
+      - "backend/test/**"
+      - "backend/scripts/**"
+      - "backend/supabase/**"
+      - "backend/package.json"
+      - "backend/package-lock.json"
+      - "tests/l3/**/*.js"
       - "prototype-local/m153-quiz-completion/**"
       - "prototype-local/m153-l2/**"
       - ".github/workflows/m159-l3-reconstruction.yml"
