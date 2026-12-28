@@ -258,7 +258,7 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
           ) values (
             ${principal.familyId}, ${principal.profileId}, ${operation.attemptId},
             ${operation.operationId}, ${operation.quizId}, ${operation.quizVersion},
-            ${payloadHash}, ${JSON.stringify(outcome)}::jsonb, 'completed'
+            ${payloadHash}, ${tx.json(outcome)}::jsonb, 'completed'
           )
         `;
         if (outcome.stars > 0) {
@@ -281,7 +281,7 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
         const projection = rebuildProjection(projectionState);
         const cas = await tx`
           update flamquiz.profile_aggregates
-          set revision = ${nextRevision}, projection = ${JSON.stringify(projection)}::jsonb
+          set revision = ${nextRevision}, projection = ${tx.json(projection)}::jsonb
           where family_id = ${principal.familyId}
             and profile_id = ${principal.profileId}
             and revision = ${currentRevision}
