@@ -347,6 +347,26 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     const revokedDeviceRead = await api(base, '/family/snapshot', parentA.session, deviceA);
     assert.equal(revokedDeviceRead.status, 401);
 
+    const thirdSessionClient = createClient(SUPABASE_URL, PUBLISHABLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+    clients.push(thirdSessionClient);
+    const thirdSession = await thirdSessionClient.auth.signInWithPassword({
+      email: parentA.email,
+      password: parentA.password
+    });
+    assert.ifError(thirdSession.error);
+    const thirdDevice = await enroll(base, { session: thirdSession.data.session }, 'A third device');
+
+    const localLogout = await api(
+      base, '/sessions/logout', thirdSession.data.session, thirdDevice, 'POST', {}
+    );
+    assert.equal(localLogout.status, 200);
+    const locallyRevokedRead = await api(base, '/family/snapshot', thirdSession.data.session, thirdDevice);
+    assert.equal(locallyRevokedRead.status, 401);
+    const otherSessionStillActive = await api(base, '/family/snapshot', secondSession.data.session, secondDevice);
+    assert.equal(otherSessionStillActive.status, 200);
+
     const revokeAll = await api(
       base, '/sessions/revoke-all', secondSession.data.session, secondDevice, 'POST', {}
     );
