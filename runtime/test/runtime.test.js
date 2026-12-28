@@ -194,3 +194,22 @@ test("runtime does not call protected API without an authenticated session", asy
   await assert.rejects(runtime.createFamily("Family"), error => error.code === "SESSION_REQUIRED");
   assert.equal(fetched, false);
 });
+
+
+test("Supabase auth wrapper delegates password recovery and password reset", async () => {
+  const calls = [];
+  const client = { auth: {
+    resetPasswordForEmail: async (...args) => { calls.push(["recovery", ...args]); return { data: {}, error: null }; },
+    updateUser: async (...args) => { calls.push(["update", ...args]); return { data: { user: { id: "u" } }, error: null }; }
+  }};
+  const auth = createSupabaseAuth({
+    createClient: () => client,
+    config: { url: "https://project.supabase.co", anonKey: "sb_publishable_test_key" }
+  });
+  await auth.resetPassword(" parent@example.test ", "https://app.example.test/reset");
+  await auth.updatePassword("a-new-password");
+  assert.deepEqual(calls, [
+    ["recovery", "parent@example.test", { redirectTo: "https://app.example.test/reset" }],
+    ["update", { password: "a-new-password" }]
+  ]);
+});
