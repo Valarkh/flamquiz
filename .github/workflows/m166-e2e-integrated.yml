@@ -47,11 +47,19 @@ jobs:
 
       - name: Mapping des alias de variables pour le backend et les tests
         run: |
+          # supabase status -o env entoure les valeurs de guillemets : on les retire
+          # (server.js lit process.env directement, sans nettoyage).
+          strip_quotes() {
+            local value="$1"
+            value="${value%\"}"; value="${value#\"}"
+            value="${value%\'}"; value="${value#\'}"
+            printf '%s' "$value"
+          }
           {
-            echo "SUPABASE_URL=${API_URL:-$SUPABASE_URL}"
-            echo "SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-${SERVICE_ROLE_KEY:-$SECRET_KEY}}"
-            echo "DATABASE_URL=${DATABASE_URL:-$DB_URL}"
-            echo "SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-${SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY:-$PUBLISHABLE_KEY}}}"
+            echo "SUPABASE_URL=$(strip_quotes "${API_URL:-$SUPABASE_URL}")"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SUPABASE_SERVICE_ROLE_KEY:-${SERVICE_ROLE_KEY:-$SECRET_KEY}}")"
+            echo "DATABASE_URL=$(strip_quotes "${DATABASE_URL:-$DB_URL}")"
+            echo "SUPABASE_ANON_KEY=$(strip_quotes "${SUPABASE_ANON_KEY:-${SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY:-$PUBLISHABLE_KEY}}}")"
             echo "API_BASE_URL=http://127.0.0.1:43229"
             echo "APP_ORIGIN=http://127.0.0.1:4173"
           } >> "$GITHUB_ENV"
