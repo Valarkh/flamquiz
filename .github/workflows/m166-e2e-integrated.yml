@@ -1,0 +1,121 @@
+name: M166 E2E intégré — Chromium + backend réel + Supabase Auth/PostgreSQL réels
+
+on:
+  push:
+    branches: [feature/m166-e2e-integrated-20261228]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m166-e2e-integrated-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e-integrated:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Installation backend épinglée
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+
+      - name: Installation application runtime
+        working-directory: runtime-app
+        run: npm install --no-audit --no-fund
+
+      - name: Installation Chromium réel
+        working-directory: runtime-app
+        run: npx playwright install --with-deps chromium
+
+      - name: Stack Supabase locale (Docker du runner CI)
+        working-directory: backend
+        run: npx supabase start
+
+      - name: Migrations PostgreSQL réelles
+        working-directory: backend
+        run: npx supabase db reset --local --yes
+
+      - name: Variables locales loopback (jamais affichées)
+        working-directory: backend
+        run: npx supabase status -o env >> "$GITHUB_ENV"
+
+      - name: Mapping des alias de variables pour le backend et les tests
+        run: |
+          {
+            echo "SUPABASE_URL=${API_URL:-$SUPABASE_URL}"
+            echo "SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-${SERVICE_ROLE_KEY:-$SECRET_KEY}}"
+            echo "DATABASE_URL=${DATABASE_URL:-$DB_URL}"
+            echo "SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-${SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY:-$PUBLISHABLE_KEY}}}"
+            echo "API_BASE_URL=http://127.0.0.1:43229"
+            echo "APP_ORIGIN=http://127.0.0.1:4173"
+          } >> "$GITHUB_ENV"
+
+      - name: Configuration runtime temporaire (URL loopback + clé anon uniquement)
+        working-directory: runtime-app
+        run: node scripts/write-runtime-config.mjs
+
+      - name: Build de l'application réelle
+        working-directory: runtime-app
+        run: npm run build
+
+      - name: Démarrage du backend HTTP réel sur 127.0.0.1:43229
+        working-directory: backend
+        env:
+          PORT: '43229'
+          CORS_ALLOWED_ORIGINS: 'http://127.0.0.1:4173'
+          PIN_PEPPER: m166-ci-test-pepper-0123456789
+        run: |
+          node src/server.js > /tmp/m166-backend.log 2>&1 &
+          echo $! > /tmp/m166-backend.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:43229/health > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/m166-backend.log
+          exit 1
+
+      - name: Démarrage de Vite preview sur 127.0.0.1:4173
+        working-directory: runtime-app
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m166-vite.log 2>&1 &
+          echo $! > /tmp/m166-vite.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/m166-vite.log
+          exit 1
+
+      - name: Parcours E2E intégré réel (aucun mock Auth/API/backend)
+        working-directory: runtime-app
+        env:
+          PIN_PEPPER: m166-ci-test-pepper-0123456789
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m166-e2e.tap
+
+      - name: Nettoyage garanti et artefacts
+        if: always()
+        working-directory: backend
+        run: |
+          for pidfile in /tmp/m166-backend.pid /tmp/m166-vite.pid; do
+            if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
+          done
+          npx supabase stop || true
+          rm -f ../runtime-app/public/runtime-config.json
+          mkdir -p /tmp/m166-artifacts
+          cp /tmp/m166-e2e.tap /tmp/m166-artifacts/e2e.tap 2>/dev/null || true
+          cp /tmp/m166-backend.log /tmp/m166-artifacts/backend.log 2>/dev/null || true
+          cp /tmp/m166-vite.log /tmp/m166-artifacts/vite.log 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m166-e2e-integrated-logs
+          path: /tmp/m166-artifacts/
+          if-no-files-found: ignore

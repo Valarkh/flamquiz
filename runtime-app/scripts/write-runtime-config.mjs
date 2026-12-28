@@ -1,0 +1,55 @@
+// M166 — génère runtime-app/public/runtime-config.json pour le parcours E2E intégré.
+// Fichier TEMPORAIRE : exclu du commit, supprimé au nettoyage du workflow.
+// Ne contient QUE des valeurs publiques loopback : jamais de service_role, DATABASE_URL
+// ou PIN_PEPPER (ces secrets restent dans l'environnement des processus Node backend/setup).
+import { writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+function envValue(...names) {
+  for (const name of names) {
+    const raw = process.env[name];
+    if (raw) return raw.trim().replace(/^['"]|['"]$/g, '');
+  }
+  return '';
+}
+
+function assertLoopbackHttp(value, label) {
+  let url;
+  try { url = new URL(value); } catch { throw new Error(`${label} is not a valid URL`); }
+  if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '::1'].includes(url.hostname)) {
+    throw new Error(`${label} must be a loopback http URL for the integrated E2E run`);
+  }
+  if (url.username || url.password || url.search || url.hash) {
+    throw new Error(`${label} must not contain credentials, query or fragment`);
+  }
+  return url.origin;
+}
+
+const apiBaseUrl = assertLoopbackHttp(envValue('API_BASE_URL') || 'http://127.0.0.1:43229', 'API_BASE_URL');
+const supabaseUrl = assertLoopbackHttp(envValue('SUPABASE_URL', 'API_URL'), 'SUPABASE_URL');
+const anonKey = envValue('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'ANON_KEY', 'PUBLISHABLE_KEY');
+
+if (!anonKey) throw new Error('anon/publishable key could not be resolved');
+if (/^sb_secret_/i.test(anonKey)) throw new Error('refusing to write a secret key into public runtime config');
+if (anonKey.startsWith('eyJ')) {
+  let claims;
+  try { claims = JSON.parse(Buffer.from(anonKey.split('.')[1], 'base64url').toString('utf8')); }
+  catch { throw new Error('anon key JWT is malformed'); }
+  if (claims.role !== 'anon') throw new Error('refusing to write a non-anon JWT into public runtime config');
+} else if (!anonKey.startsWith('sb_publishable_')) {
+  throw new Error('anon key must be a publishable key or a legacy anon JWT');
+}
+
+const config = {
+  schemaVersion: 1,
+  api: { baseUrl: apiBaseUrl },
+  supabase: { url: supabaseUrl, anonKey },
+  ai: { provider: 'unconfigured' }
+};
+
+const target = resolve(appDir, 'public', 'runtime-config.json');
+writeFileSync(target, JSON.stringify(config, null, 2) + '\n', { mode: 0o600 });
+console.log(JSON.stringify({ ok: true, target: 'runtime-app/public/runtime-config.json', apiBaseUrl, supabaseUrl }));
