@@ -2,13 +2,15 @@ import { createClient } from "@supabase/supabase-js";
 import { scrypt } from "@noble/hashes/scrypt";
 import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig, createPinClient, createBrowserPinStorage } from "../../runtime/src/index.js";
 import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
+import { createSessionMessage, acceptParentSessionMessage, SESSION_MESSAGE_TYPES } from "../../runtime/src/session-protocol.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
 const state = {
   runtime: null, familySnapshot: null, selectedProfileId: null, busy: false,
   parentEmail: null, activeProfileId: null, pinClients: new Map(),
-  quizSession: null, currentQuizState: null, activeBridge: null
+  quizSession: null, currentQuizState: null, activeBridge: null,
+  sessionListener: null, lastSessionSaveJson: ""
 };
 
 function escapeText(value) {
@@ -417,13 +419,17 @@ async function enterChildSpace(profile, pinClient) {
     status("Ce profil n’est pas disponible.", "error");
     return;
   }
+  detachSessionListener();
   state.activeProfileId = profile.profileId;
   state.activeBridge = createClaudeCompatibility({ runtime: state.runtime, familyId, profileId: profile.profileId });
   window.__FLAMQUIZ_COMPAT__ = state.activeBridge;
   void window.__FLAMQUIZ_COMPAT__.syncPendingCompletions().catch(() => {});
-  state.quizSession = createQuizSessionStore({ runtime: state.runtime, profileId: profile.profileId, storage: createBrowserPinStorage() });
+  const session = createQuizSessionStore({ runtime: state.runtime, profileId: profile.profileId, storage: createBrowserPinStorage() });
+  state.quizSession = session;
+  state.currentQuizState = null;
+  state.lastSessionSaveJson = "";
   let paused = null;
-  try { paused = await state.quizSession.resume(); } catch { paused = null; }
+  try { paused = await session.resume(); } catch { paused = null; }
   shell(`<section class="game-shell" data-screen="child-space" data-active-profile="${escapeText(profile.profileId)}">
     <header class="game-toolbar">
       <button class="secondary" id="switch-profile" type="button">← Changer de profil</button>
@@ -439,27 +445,131 @@ async function enterChildSpace(profile, pinClient) {
     </div>` : ""}
     <iframe class="game-frame" title="Flam’Quiz pour ${escapeText(profile.displayName)}" src="/legacy/index.html?profileId=${encodeURIComponent(profile.profileId)}" referrerpolicy="no-referrer"></iframe>
   </section>`);
+  const iframe = app.querySelector("iframe.game-frame");
+  let helloReceived = false;
+  let pendingResume = null;
+  let saveChain = Promise.resolve();
+
+  // Sauvegarde continue au fil du quiz : dédoublonnée et sérialisée, attribuée au profil d'origine.
+  function scheduleSave() {
+    const current = state.currentQuizState;
+    if (!current || state.activeProfileId !== profile.profileId) return;
+    const json = JSON.stringify(current);
+    if (json === state.lastSessionSaveJson) return;
+    state.lastSessionSaveJson = json;
+    saveChain = saveChain.then(() => session.pause(current)).catch(() => { /* la copie locale reste */ });
+  }
+
+  function sendResume(sessionState) {
+    try {
+      iframe.contentWindow?.postMessage(
+        createSessionMessage(SESSION_MESSAGE_TYPES.RESUME, profile.profileId, { state: sessionState }),
+        window.location.origin
+      );
+    } catch { /* iframe indisponible : le bandeau reste proposé */ }
+  }
+
+  function onSessionMessage(event) {
+    const message = acceptParentSessionMessage(event, {
+      iframeWindow: iframe.contentWindow,
+      origin: window.location.origin,
+      activeProfileId: state.activeProfileId
+    });
+    if (!message) return;
+    if (message.type === SESSION_MESSAGE_TYPES.HELLO) {
+      helloReceived = true;
+      if (pendingResume) { sendResume(pendingResume); pendingResume = null; }
+      return;
+    }
+    if (message.type === SESSION_MESSAGE_TYPES.STATE) {
+      state.currentQuizState = message.state;
+      scheduleSave();
+      return;
+    }
+    if (message.type === SESSION_MESSAGE_TYPES.END) {
+      state.currentQuizState = null;
+      state.lastSessionSaveJson = "";
+      void session.clear().catch(() => {});
+    }
+  }
+  window.addEventListener("message", onSessionMessage);
+  state.sessionListener = onSessionMessage;
+
   app.querySelector("#switch-profile").addEventListener("click", () => switchProfile(profile, pinClient));
   app.querySelector("#pin-settings").addEventListener("click", () => renderPinSettings(profile, pinClient));
   const resume = app.querySelector("#resume-quiz");
   if (resume) resume.addEventListener("click", () => {
     state.currentQuizState = paused;
     status("Quiz repris.", "success");
+    if (!helloReceived) { pendingResume = paused; return; }
+    sendResume(paused);
   });
   const abandon = app.querySelector("#abandon-quiz");
   if (abandon) abandon.addEventListener("click", async () => {
-    await state.quizSession.clear();
     state.currentQuizState = null;
+    state.lastSessionSaveJson = "";
+    await session.clear();
     await enterChildSpace(profile, pinClient);
+  });
+}
+
+function detachSessionListener() {
+  if (state.sessionListener) {
+    window.removeEventListener("message", state.sessionListener);
+    state.sessionListener = null;
+  }
+}
+
+// Demande à l'iframe son état exact avant un changement de profil (fiabilise la toute dernière réponse).
+function requestSessionSnapshot(iframe, profileId, timeoutMs = 800) {
+  return new Promise(resolve => {
+    if (!iframe?.contentWindow) { resolve(null); return; }
+    const timer = setTimeout(() => {
+      window.removeEventListener("message", onState);
+      resolve(null);
+    }, timeoutMs);
+    function onState(event) {
+      const message = acceptParentSessionMessage(event, {
+        iframeWindow: iframe.contentWindow,
+        origin: window.location.origin,
+        activeProfileId: profileId
+      });
+      if (message?.type !== SESSION_MESSAGE_TYPES.STATE) return;
+      clearTimeout(timer);
+      window.removeEventListener("message", onState);
+      resolve(message.state);
+    }
+    window.addEventListener("message", onState);
+    try {
+      iframe.contentWindow.postMessage(
+        createSessionMessage(SESSION_MESSAGE_TYPES.SNAPSHOT_REQUEST, profileId),
+        window.location.origin
+      );
+    } catch {
+      clearTimeout(timer);
+      window.removeEventListener("message", onState);
+      resolve(null);
+    }
   });
 }
 
 async function switchProfile(profile, pinClient) {
   // Pause durable du quiz en cours, attribuée au profil d'origine (DEC-032, arbitrage 5).
-  if (state.quizSession && state.currentQuizState) {
-    try { await state.quizSession.pause(state.currentQuizState); } catch { /* la copie locale reste */ }
+  const session = state.quizSession;
+  const iframe = app.querySelector("iframe.game-frame");
+  if (session && iframe) {
+    try {
+      const finalState = await requestSessionSnapshot(iframe, profile.profileId);
+      if (finalState && state.activeProfileId === profile.profileId) state.currentQuizState = finalState;
+    } catch { /* on conserve le dernier état reçu */ }
+  }
+  if (session && state.currentQuizState
+      && JSON.stringify(state.currentQuizState) !== state.lastSessionSaveJson) {
+    try { await session.pause(state.currentQuizState); } catch { /* la copie locale reste */ }
   }
   state.currentQuizState = null;
+  state.lastSessionSaveJson = "";
+  detachSessionListener();
   pinClient.switchContext();
   state.activeBridge?.dispose?.();
   state.activeBridge = null;
@@ -586,6 +696,10 @@ function renderParentGate() {
 }
 
 async function signOut() {
+  detachSessionListener();
+  state.activeProfileId = null;
+  state.currentQuizState = null;
+  state.lastSessionSaveJson = "";
   try {
     await state.runtime.signOut();
     state.familySnapshot = null;

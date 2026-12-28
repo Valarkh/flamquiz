@@ -5,3 +5,9 @@ export { createFlamQuizRuntime, createBrowserDeviceStorage } from "./runtime.js"
 
 export { createClaudeCompatibility } from "./claude-compat.js";
 export { createPinClient, createBrowserPinStorage, createMemoryPinStorage, checkPinPolicy, lockDurationMs } from "./pin.js";
+export { createQuizSessionStore, QUIZ_SESSION_DOCUMENT_ID } from "./quiz-session.js";
+export {
+  SESSION_PROTOCOL_VERSION, SESSION_MESSAGE_TYPES, sessionMessageType, createSessionMessage,
+  isValidSessionState, parseSessionMessage, acceptParentSessionMessage, acceptGameSessionMessage,
+  sessionStamp, isClearedSession
+} from "./session-protocol.js";

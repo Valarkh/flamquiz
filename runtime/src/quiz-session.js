@@ -1,6 +1,12 @@
 // M160 — pause/reprise durable d'un quiz lors d'un changement de profil (DEC-032, arbitrage 5).
+// M164 — sauvegarde continue au fil du quiz, reprise fidèle de la question et des réponses.
 // L'état est capturé avec le profil d'origine et n'est jamais réattribué à un autre profil.
 // Copie locale immédiate (hors ligne) + document profil « session-quiz » synchronisé (M153/M157).
+// Les écritures sont sérialisées (une file par store) pour éviter les courses CAS ;
+// une session distante strictement plus récente n'est jamais écrasée par une copie plus ancienne ;
+// une session supprimée (cleared) ne ressuscite pas après synchronisation.
+
+import { sessionStamp, isClearedSession } from "./session-protocol.js";
 
 export const QUIZ_SESSION_DOCUMENT_ID = "session-quiz";
 
@@ -8,6 +14,13 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
   if (!runtime || typeof profileId !== "string" || !profileId) throw new TypeError("runtime and profileId are required");
   if (!storage || typeof storage.get !== "function" || typeof storage.set !== "function") throw new TypeError("storage adapter is required");
   const key = `flamquiz.quiz-session.v1.${profileId}`;
+  let queue = Promise.resolve();
+
+  function enqueue(operation) {
+    const run = queue.then(operation, operation);
+    queue = run.then(() => undefined, () => undefined);
+    return run;
+  }
 
   async function readLocal() {
     try {
@@ -16,66 +29,114 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
     } catch { return null; }
   }
 
+  async function readRemote() {
+    const docs = await runtime.getProfileDocuments(profileId);
+    const document = (docs.documents || []).find(candidate => candidate.id === QUIZ_SESSION_DOCUMENT_ID);
+    return { payload: document?.payload || null, revision: document?.revision || 0 };
+  }
+
   async function putRemote(payload, baseRevision) {
-    const response = await runtime.putProfileDocument(profileId, QUIZ_SESSION_DOCUMENT_ID, payload, baseRevision);
-    return response;
+    return await runtime.putProfileDocument(profileId, QUIZ_SESSION_DOCUMENT_ID, payload, baseRevision);
+  }
+
+  function assertOwnership(candidate) {
+    if (candidate && candidate.profileId !== undefined && candidate.profileId !== profileId) {
+      const error = new Error("paused quiz belongs to another profile");
+      error.code = "QUIZ_SESSION_FOREIGN_PROFILE";
+      throw error;
+    }
   }
 
   return Object.freeze({
     async pause(state) {
-      // Capture définitive du profil d'origine pour cette opération.
-      const captured = { id: QUIZ_SESSION_DOCUMENT_ID, ...state, profileId, pausedAt: new Date().toISOString() };
-      await storage.set(key, JSON.stringify(captured));
-      try {
-        const docs = await runtime.getProfileDocuments(profileId);
-        const existing = (docs.documents || []).find(document => document.id === QUIZ_SESSION_DOCUMENT_ID);
+      return await enqueue(async () => {
+        // Capture définitive du profil d'origine pour cette opération.
+        const now = new Date().toISOString();
+        const captured = {
+          id: QUIZ_SESSION_DOCUMENT_ID, ...state, profileId,
+          status: state?.status || "active",
+          pausedAt: now, updatedAt: now
+        };
+        assertOwnership(captured);
+        await storage.set(key, JSON.stringify(captured));
         try {
-          await putRemote(captured, existing?.revision || 0);
+          const existing = await readRemote();
+          assertOwnership(existing.payload);
+          // Une session distante strictement plus récente ne doit pas être écrasée.
+          if (existing.payload && !isClearedSession(existing.payload)
+              && sessionStamp(existing.payload) > sessionStamp(captured)) {
+            return existing.payload;
+          }
+          try {
+            await putRemote(captured, existing.revision);
+          } catch (error) {
+            if (error?.code !== "DOCUMENT_REVISION_CONFLICT") throw error;
+            const latest = await readRemote();
+            assertOwnership(latest.payload);
+            if (latest.payload && !isClearedSession(latest.payload)
+                && sessionStamp(latest.payload) > sessionStamp(captured)) {
+              return latest.payload;
+            }
+            await putRemote(captured, latest.revision);
+          }
         } catch (error) {
-          if (error?.code !== "DOCUMENT_REVISION_CONFLICT") throw error;
-          const latest = await runtime.getProfileDocuments(profileId);
-          const current = (latest.documents || []).find(document => document.id === QUIZ_SESSION_DOCUMENT_ID);
-          await putRemote(captured, current?.revision || 0);
+          if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
+          // Hors ligne : la copie locale datée fait foi jusqu'à la prochaine synchronisation.
         }
-      } catch (error) {
-        if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
-        // Hors ligne : la copie locale datée fait foi jusqu'à la prochaine synchronisation.
-      }
-      return captured;
+        return captured;
+      });
     },
 
     async resume() {
-      let remote = null;
-      try {
-        const docs = await runtime.getProfileDocuments(profileId);
-        remote = (docs.documents || []).find(document => document.id === QUIZ_SESSION_DOCUMENT_ID)?.payload || null;
-      } catch (error) {
-        if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
-      }
-      const local = await readLocal();
-      const candidate = remote || local;
-      if (!candidate) return null;
-      // Jamais de réattribution : un état d'un autre profil est refusé.
-      if (candidate.profileId !== profileId) {
-        const error = new Error("paused quiz belongs to another profile");
-        error.code = "QUIZ_SESSION_FOREIGN_PROFILE";
-        throw error;
-      }
-      if (remote) await storage.set(key, JSON.stringify(remote));
-      return candidate;
+      return await enqueue(async () => {
+        let remote = null;
+        let remoteRevision = 0;
+        try {
+          const current = await readRemote();
+          remote = current.payload;
+          remoteRevision = current.revision;
+          assertOwnership(remote);
+        } catch (error) {
+          if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
+        }
+        const local = await readLocal();
+        assertOwnership(local);
+        const candidates = [remote, local].filter(Boolean);
+        if (candidates.length === 0) return null;
+        // La copie la plus récente fait foi, à égalité le distant.
+        const latest = candidates.reduce((best, candidate) =>
+          sessionStamp(candidate) > sessionStamp(best) ? candidate : best, remote || local);
+        // Une session supprimée ne ressuscite pas : on purge la copie locale et on ne propose rien.
+        if (isClearedSession(latest)) {
+          await storage.set(key, null);
+          return null;
+        }
+        // Resynchronisation : une copie locale plus récente est repoussée vers le serveur.
+        if (latest === local && (!remote || sessionStamp(local) > sessionStamp(remote))) {
+          try {
+            await putRemote(local, remoteRevision);
+          } catch (error) {
+            if (error?.code !== "NETWORK_UNAVAILABLE" && error?.code !== "DOCUMENT_REVISION_CONFLICT") throw error;
+          }
+        }
+        if (latest === remote) await storage.set(key, JSON.stringify(remote));
+        return latest;
+      });
     },
 
     async clear() {
-      await storage.set(key, null);
-      try {
-        const docs = await runtime.getProfileDocuments(profileId);
-        const existing = (docs.documents || []).find(document => document.id === QUIZ_SESSION_DOCUMENT_ID);
-        if (existing) {
-          await runtime.putProfileDocument(profileId, QUIZ_SESSION_DOCUMENT_ID, { id: QUIZ_SESSION_DOCUMENT_ID, profileId, clearedAt: new Date().toISOString() }, existing.revision);
+      return await enqueue(async () => {
+        const now = new Date().toISOString();
+        const marker = { id: QUIZ_SESSION_DOCUMENT_ID, profileId, status: "cleared", clearedAt: now, updatedAt: now };
+        // Marqueur local « cleared » : une session terminée hors ligne ne ressuscite pas au rechargement.
+        await storage.set(key, JSON.stringify(marker));
+        try {
+          const existing = await readRemote();
+          if (existing.payload) await putRemote(marker, existing.revision);
+        } catch (error) {
+          if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
         }
-      } catch (error) {
-        if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
-      }
+      });
     }
   });
 }

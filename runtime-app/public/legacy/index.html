@@ -2413,7 +2413,7 @@ function pause(){
   const veil=document.createElement('div'),box=document.createElement('div');veil.className='tip';veil.setAttribute('role','dialog');veil.setAttribute('aria-label','Pause');
   const t=document.createElement('h2');t.textContent='Pause';
   const go=document.createElement('button');go.textContent='Reprendre';go.className='go';go.onclick=()=>veil.remove();
-  const quit=document.createElement('button');quit.textContent='Quitter le quiz';quit.onclick=()=>{veil.remove();home()};
+  const quit=document.createElement('button');quit.textContent='Quitter le quiz';quit.onclick=()=>{sessionCurrentSignal=null;sessionPost('end',{outcome:'abandoned'});veil.remove();home()};
   box.append(t,go,quit);veil.append(box);document.body.append(veil);go.focus();
 }
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2469,9 +2469,17 @@ function majMains(){const card=document.querySelector('.qcard');
   elMains.style.left=(r.left+scrollX)+'px';elMains.style.top=(r.top+scrollY-55)+'px';elMains.style.width=r.width+'px';elMains.style.height='70px'}
 addEventListener('resize',majMains);
 new MutationObserver(()=>{if(elMains&&!document.querySelector('.qcard')){elMains.remove();elMains=null}}).observe(app,{childList:true});
-function play(quiz){
+function play(quiz,reprise){
   if(!estQuizValide(quiz)){home('Ce quiz est incomplet ou illisible. Il n’a pas été modifié. Choisis-en un autre.');return false}
   let i=0,score=0,fini=false;const answers=Array(quiz.questions.length).fill(null);
+  if(reprise&&reprise.quiz===quiz&&reprise.status==='active'){
+    if(Number.isInteger(reprise.questionIndex)&&reprise.questionIndex>=0&&reprise.questionIndex<quiz.questions.length)i=reprise.questionIndex;
+    if(Number.isInteger(reprise.score)&&reprise.score>=0)score=Math.min(reprise.score,quiz.questions.length);
+    if(Array.isArray(reprise.answers)&&reprise.answers.length===quiz.questions.length)reprise.answers.forEach((a,k)=>{if(a===null||(Number.isInteger(a)&&a>=0&&a<quiz.questions[k].choices.length))answers[k]=a});
+  }
+  const signal=()=>sessionPost('state',{state:{sessionVersion:1,status:'active',profileId:PROFIL,quizId:quiz.quizId||quiz.id||'',title:quiz.title||'',quiz,questionIndex:i,answers:answers.slice(),score,updatedAt:new Date().toISOString()}});
+  sessionCurrentSignal=signal;
+  signal();
   (function ask(){
     const x=quiz.questions[i],total=quiz.questions.length;
     app.textContent='';app.className='quiz';scrollTo(0,0);
@@ -2480,7 +2488,8 @@ function play(quiz){
     const flq=flammeTete();app.append(flq);
     if(i>0)setTimeout(()=>{if(flq.isConnected&&flq._fl){flq._fl.gaze(0,.7);setTimeout(()=>flq.isConnected&&flq._fl.gaze(0,0),1300)}},260);
     const card=box('qcard'),cv=document.createElement('canvas'),F='Nunito,system-ui,sans-serif',W=1000,hits=[];card.append(cv);if(i>0)card.classList.add('suite');
-    let picked=-1,next=null;
+    let picked=answers[i]===null||answers[i]===undefined?-1:answers[i],next=null;
+    const showNext=()=>{if(next)return;next=document.createElement('button');next.className='hit';next.setAttribute('aria-label',i+1<total?'Question suivante':'Voir le score');next.onclick=()=>{i++;i<total?ask():end()};card.append(next);paint();next.scrollIntoView({block:'nearest'})};
     const wrap=(g,text,max)=>{const out=[];let l='';text.split(' ').forEach(w=>{const t=l?l+' '+w:w;if(l&&g.measureText(t).width>max){out.push(l);l=w}else l=t});out.push(l);return out};
     const drawPill=(g,y,fill,stroke)=>{g.beginPath();g.roundRect(40,y,920,132,66);g.fillStyle=fill;g.fill();g.lineWidth=3;g.strokeStyle=stroke;g.stroke()};
     const mark=(g,cx,cy,r,color,ok)=>{g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle=color;g.fill();g.strokeStyle='#fff';g.lineWidth=r/5;g.lineCap=g.lineJoin='round';g.beginPath();
@@ -2516,13 +2525,15 @@ function play(quiz){
       if(isCorrect&&comboCount>=3)showComboAnimation(comboCount);
       if(flq._fl)flq._fl.reaction(isCorrect);
       if(isCorrect&&elMains){const md=elMains.querySelector('.main-d');if(md){md.classList.remove('salut');void md.offsetWidth;md.classList.add('salut');setTimeout(()=>md.classList.remove('salut'),1200)}}
-      next=document.createElement('button');next.className='hit';next.setAttribute('aria-label',i+1<total?'Question suivante':'Voir le score');next.onclick=()=>{i++;i<total?ask():end()};card.append(next);paint();next.scrollIntoView({block:'nearest'})};
+      showNext();signal()};
       hits.push(b);card.append(b)});
+    if(picked>=0){hits.forEach(h=>h.disabled=true);showNext()}
     paint();document.fonts?.load('900 60px Nunito').then(()=>document.fonts.load('800 56px Nunito')).then(()=>document.fonts.load('600 44px Nunito')).then(paint);
     pill('🚩 Signaler un problème','orange',()=>report(quiz.title+' | '+x.q+' | réponse attendue : '+x.choices[x.answer]));app.lastChild.classList.add('petit');
+    signal();
   })();
   async function end(){
-    if(fini)return;fini=true;playSound('win');if(elMains){elMains.remove();elMains=null}
+    if(fini)return;fini=true;sessionCurrentSignal=null;sessionPost('end',{outcome:'finished'});playSound('win');if(elMains){elMains.remove();elMains=null}
     let completion=null,completionError=null,won=0;
     try{
       if(!window.claude||typeof window.claude.completeQuiz!=='function')throw new Error('Service de fin de quiz indisponible');
@@ -2947,6 +2958,39 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible')flushPendingStores();else preserveLocalOperations();
 });
 window.addEventListener('pagehide',()=>{preserveLocalOperations()});
+</script>
+<script>
+// M164 — protocole de session de quiz avec le conteneur parent (version 1, same-origin).
+// L'iframe n'accepte que les messages de son parent, de sa propre origine et pour SON profil.
+// Une session "finished"/"abandoned"/"cleared" n'est jamais relancée comme active.
+var sessionCurrentSignal=null;
+var sessionResumeEnCours=false;
+const SESSION_V=1;
+function sessionPost(type,extra){
+  try{
+    if(window.parent===window)return;
+    window.parent.postMessage(Object.assign({v:SESSION_V,type:'flamquiz:session:'+type,profileId:PROFIL},extra||{}),location.origin);
+  }catch(e){}
+}
+window.addEventListener('message',(event)=>{
+  try{
+    if(event.source!==window.parent||event.origin!==location.origin)return;
+    const data=event.data;
+    if(!data||data.v!==SESSION_V||typeof data.type!=='string'||data.profileId!==PROFIL)return;
+    if(data.type==='flamquiz:session:snapshot-request'){
+      if(typeof sessionCurrentSignal==='function')sessionCurrentSignal();
+      return;
+    }
+    if(data.type!=='flamquiz:session:resume')return;
+    const state=data.state;
+    if(!state||state.sessionVersion!==SESSION_V||state.status!=='active'||state.profileId!==PROFIL)return;
+    if(!state.quiz||!estQuizValide(state.quiz))return;
+    if(sessionResumeEnCours)return;
+    sessionResumeEnCours=true;
+    try{play(state.quiz,state)}finally{sessionResumeEnCours=false}
+  }catch(e){}
+});
+sessionPost('hello');
 </script>
 
 </body></html>
