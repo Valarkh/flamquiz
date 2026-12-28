@@ -99,7 +99,7 @@ export function createClaudeCompatibility({
 
   const user = Object.freeze({ id: async () => familyId });
 
-  async function prepareQuiz(quiz, documentId) {
+  async function prepareQuiz(quiz, documentId, { publish = true } = {}) {
     if (!quiz || typeof quiz !== "object" || !Array.isArray(quiz.questions) || quiz.questions.length === 0) {
       throw new TypeError("quiz questions are required");
     }
@@ -120,6 +120,9 @@ export function createClaudeCompatibility({
         correctChoiceId: questionId + "-c" + (answerIndex + 1)
       };
     });
+    if (!publish && typeof quiz.quizId === "string" && typeof quiz.quizVersion === "string") {
+      return { quizId: quiz.quizId, quizVersion: quiz.quizVersion, chapterId, questions };
+    }
     const response = await runtime.publishQuizVersion(profileId, {
       quizId,
       chapterId,
@@ -197,7 +200,7 @@ export function createClaudeCompatibility({
   }
 
   async function completeQuiz(quiz, selectedIndexes) {
-    const prepared = await prepareQuiz(quiz, quiz && quiz.id);
+    const prepared = await prepareQuiz(quiz, quiz && quiz.id, { publish: !(quiz?.quizId && quiz?.quizVersion) });
     if (!Array.isArray(selectedIndexes) || selectedIndexes.length !== prepared.questions.length) {
       throw new M153Error("INVALID_ANSWERS", "Every quiz question must have one selected answer");
     }
