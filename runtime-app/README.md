@@ -42,13 +42,20 @@ Le pont fournit uniquement les trois ressources nécessaires au code existant :
 
 Les documents sont isolés par famille et profil, limités à 48 Kio, sans images ni données d'authentification. Un conflit de révision est remonté au centre de synchronisation de l'ancienne interface ; il n'est pas écrasé silencieusement.
 
+## Fin de quiz et récompenses
+
+Les quiz publiés reçoivent une version immuable côté serveur. À la fin d'une partie, le runtime persiste d'abord la tentative dans l'outbox IndexedDB M153, puis restaure le snapshot serveur et synchronise avec les mêmes identifiants en cas de rejeu. Une perte de connexion conserve l'opération localement ; elle ne confère pas d'étoiles faisant autorité.
+
+Le serveur calcule le score et les récompenses : une récompense quotidienne par quiz, +1 étoile de base, +1 à partir de 75 %, +1 en cas de nouveau record, aucune étoile pour les quiz bonus. Le total d'étoiles et le meilleur score sont dérivés des tentatives serveur et ne peuvent pas être imposés par les documents client. Le fuseau de récompense par défaut est `Europe/Paris`, configurable avec `REWARD_TIME_ZONE`.
+
 ## Limites actuelles
 
 Ce jalon ne constitue pas encore une version prête pour des familles externes :
 - aucune clé IA ni aucun hébergement distant n'est configuré ;
-- le PIN enfant et les flux de synchronisation multi-appareils doivent encore être raccordés ;
+- le PIN enfant et la synchronisation réelle entre plusieurs appareils doivent encore être raccordés et validés ;
 - Google OAuth n'est pas activé ;
 - tests appareils physiques, migrations réelles, sauvegarde/restauration et revue de sécurité préproduction restent à faire ;
+- le journal historique, les badges, la flamme et certains états d'entraînement restent partiellement liés aux documents de compatibilité ; leur réconciliation serveur reste à terminer ;
 - le pont M136/M138 est une couche transitoire, à remplacer progressivement par des appels natifs au runtime.
 
 Aucun déploiement n'est effectué par ce dépôt.
