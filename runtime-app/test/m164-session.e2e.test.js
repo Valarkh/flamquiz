@@ -340,10 +340,14 @@ test('L2 abandon d’un quiz : la session ne ressuscite pas après rechargement'
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   let frame = await openAliceSpace(page);
-  // Le jeu affiche parfois l’astuce du jour (overlay .tip) qui bloque la pause : on la fermer comme le ferait l’enfant.
+  await startDemoQuiz(frame);
+  // Le jeu affiche l’astuce du jour (overlay .tip) au PREMIER snapshot appliqué (loaded=true,
+  // home() rappelée) : elle peut donc apparaître après l’ouverture du quiz. « Mes derniers quiz »
+  // (attendu par startDemoQuiz) garantit que ce snapshot a eu lieu : on ferme l’astuce ici, de
+  // façon déterministe, comme le ferait l’enfant. Sans cela, pause() est ignorée (.tip présent)
+  // et le test dépendait d’une course temporelle.
   const tipButton = frame.locator('button', { hasText: 'J’ai compris !' });
   if (await tipButton.count()) await tipButton.first().dispatchEvent('click');
-  await startDemoQuiz(frame);
   await frame.locator('button.hit[aria-label="4"]').dispatchEvent('click');
   await frame.locator('button[aria-label="Pause"]').dispatchEvent('click');
   await frame.getByRole('heading', { name: 'Pause' }).waitFor({ timeout: 5000 });

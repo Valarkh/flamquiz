@@ -19,6 +19,7 @@ Document préparatoire consulté : `architecture/PREPARATION-M167-INTEGRATION-VI
 | Fichier | Nature |
 |---|---|
 | `runtime-app/src/styles.css` | **Réécrit** : système visuel partagé (tokens, fond nuit étoilée, boutons, panneaux, espace enfant). Seul fichier applicatif modifié. |
+| `runtime-app/test/m164-session.e2e.test.js` | **Correctif de déterminisme** (test existant) : fermeture de l'astuce du jour déplacée après « Mes derniers quiz » — voir §7. Aucune assertion affaiblie. |
 | `runtime-app/test/m167-visual.e2e.test.js` | Nouveau : 4 tests L2 visuels/responsive par propriétés (non fragiles). |
 | `.github/workflows/m167-visual.yml` | Nouveau : CI L1 + L2 complets + L3 M160→M165.1.1 + parcours intégré M166 rejoué. |
 | `reports/m167/captures/*.jpg` | 12 captures avant/après (6 écrans × 2, 360×640). |
@@ -110,11 +111,12 @@ comparaisons de pixels** : ils ne sont pas fragiles aux différences mineures de
 croisée : sans le nouveau CSS, les tests M167 échouent bien (22/24) — ils détectent donc
 réellement l'harmonisation.
 
-**Note d'honnêteté** : une exécution locale de la suite L2 a montré un échec transitoire du
-test M164 « abandon d'un quiz » (timeout 5 s sur le heading « Pause », sous charge). Non
-reproductible : 3 exécutions complètes ultérieures vertes (24/24) avec le nouveau CSS, et le
-test passe aussi isolément. Classé flaky d'environnement, sans lien avec les changements
-(le veil de pause vit dans l'iframe legacy, que ce CSS ne touche pas). Signalé ici pour traçabilité.
+**Note d'honnêteté** : une exécution locale puis un run CI ont montré un échec du test M164
+« abandon d'un quiz » (timeout 5 s sur le heading « Pause »). L'analyse a établi une **course
+temporelle préexistante dans le test** (astuce du jour affichée au premier snapshot, après le
+`count()` instantané du test) et non une régression du CSS — le veil de pause vit dans l'iframe
+legacy, que ce CSS ne touche pas. Correctif de déterminisme documenté en §7 ; suites revalidées
+plusieurs fois puis CI verte.
 
 ## 7. Défauts corrigés
 
@@ -124,6 +126,16 @@ test passe aussi isolément. Classé flaky d'environnement, sans lien avec les c
 4. **Panneau certifié discordant** → carte de l'univers (présentation seule).
 5. **Sélecteur de profils austère** → pastilles de l'univers.
 6. **Focus clavier** explicite `outline 3px` sur tous les contrôles.
+7. **Flaky préexistant du test M164 « abandon d'un quiz »** (révélé par la nouvelle CI, qui
+   exécute pour la première fois les tests L2 sur cette lignée de branches) : le test fermait
+   l'astuce du jour sur un `count()` instantané, alors que le jeu ne l'affiche qu'au **premier
+   snapshot appliqué** (`loaded=true` → `home()` rappelée → `showTip()`) ; si l'overlay `.tip`
+   apparaissait avant le clic Pause, `pause()` l'ignore volontairement (`if(.tip) return`) et le
+   test expirait. Correctif : fermeture de l'astuce **après** « Mes derniers quiz » (qui garantit
+   le premier snapshot, dans le même task que `showTip()`), comme le ferait l'enfant. **Aucune
+   assertion supprimée ni assouplie** : pause, abandon, statut `cleared` et absence de
+   résurrection sont toujours vérifiés. Stabilité validée : 3 exécutions isolées + 2 suites
+   complètes vertes, puis CI verte.
 
 **Aucun défaut fonctionnel ou de sécurité introduit** : aucun changement de logique, de DOM ou
 de contrat ; les protections parentales, le PIN, les snapshots, les sessions M164 et la
