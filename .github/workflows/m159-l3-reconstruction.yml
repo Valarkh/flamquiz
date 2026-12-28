@@ -63,6 +63,22 @@ jobs:
       - name: Run historical M153 L1 regression
         run: node --test --test-concurrency=1 prototype-local/m153-quiz-completion/test/*.test.js
 
+      - name: Install isolated M157 browser-test dependencies
+        working-directory: prototype-local/m153-l2
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium for M157 L2
+        working-directory: prototype-local/m153-l2
+        run: npx playwright install --with-deps chromium
+
+      - name: Check M157 browser-test syntax
+        working-directory: prototype-local/m153-l2
+        run: npm run check
+
+      - name: Repeat real Chromium L2 suite twice
+        working-directory: prototype-local/m153-l2
+        run: npm run test:l2 && npm run test:l2
+
       - name: Run real local Auth and PostgreSQL L3 tests
         working-directory: backend
         run: npm run test:l3
