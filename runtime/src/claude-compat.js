@@ -241,7 +241,7 @@ export function createClaudeCompatibility({
     const history = snapshot?.data?.history?.find(entry => entry.attemptId === attemptId) || null;
     const reward = snapshot?.data?.rewardEvents?.find(entry => entry.attemptId === attemptId) || null;
     const remoteStatus = receipt ? "confirmed"
-      : sync?.conflicts?.length ? "conflict"
+      : sync?.conflicts?.length || sync?.preserved?.length ? "conflict"
       : "pending";
     return {
       ...local,
