@@ -20,11 +20,19 @@
 - Toute mission commence par la lecture de ce registre et indique le commit exact consulté.
 - Distinguer systématiquement décision adoptée, spécification, implémentation et validation réelle.
 
+## Parcours rapide pour M160
+
+1. Lire ce fichier d'index.
+2. Lire le registre complet `DECISIONS.md` (notamment DEC-019 à DEC-036 pour les familles, l'identité, les profils, le PIN et la révision).
+3. Lire `SPEC-TECHNIQUE-SELECTION-PROFIL-PIN.md` pour le détail d'application de DEC-031/032.
+4. Lire le rapport M156 uniquement pour comprendre la provenance de DEC-033 à DEC-036 ; ne pas relancer les recherches historiques déjà documentées.
+5. Vérifier le HEAD de la branche et signaler toute divergence avant d'écrire.
+
 ## Provenance de cette consolidation
 
-- Registre source : branche `docs/memoire-centrale-flamquiz-20261227`, commit `eafb5463808ea21b8e7a2d019d4808e20e855247`, blob `bf7250a451b371aeb5e445d6d626fe842a417d6f`.
+- Registre source : branche `vibe/m156-arbitrages-m155-653001`, commit `eafb5463808ea21b8e7a2d019d4808e20e855247`, blob `bf7250a451b371aeb5e445d6d626fe842a417d6f`.
 - Spécification PIN source : branche `docs/memoire-centrale-flamquiz-20261227`, commit `80985af3cd5638bb1fe74cd5c202758e77887e1b`, blob `c09cb666eee078d1b96cb3c84de50111bb9b0330`.
 - DEC-033 à DEC-036 : registre consolidé par M156, branche `vibe/m156-arbitrages-m155-653001`, commit `eafb5463808ea21b8e7a2d019d4808e20e855247`.
-- Sources de provenance archivées dans `missions/M156-ARBITRAGES-M155-RUNTIME-M115.md` et `reports/M156-ARBITRAGES-M155-RUNTIME-M115-20261228.md`.
+- Sources de provenance : [mission M156](../missions/M156-ARBITRAGES-M155-RUNTIME-M115.md) et [rapport final M156](../reports/M156-ARBITRAGES-M155-RUNTIME-M115-20261228.md).
 - Branche runtime de base : `feature/runtime-independent-20261228`, commit `c54db341f556b1f6aeac3f76a7b6dcf3ea34eacc`.
 - Aucun fichier de `main` ni de la branche runtime source n'a été modifié.
