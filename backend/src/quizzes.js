@@ -12,7 +12,8 @@ function normalizeQuiz(principal, body) {
   const subjects = new Set(['Maths', 'Français', 'Histoire', 'Géographie', 'Sciences', 'Anglais', 'Autres']);
   const subject = subjects.has(body.subject) ? body.subject : 'Autres';
   const level = typeof body.level === 'string' && body.level.trim() ? body.level.trim().slice(0, 40) : null;
-  const quizType = ['photo', 'training', 'revision', 'bonus'].includes(body.quizType) ? body.quizType : 'photo';
+  const requestedQuizType = ['photo', 'training', 'revision', 'bonus'].includes(body.quizType) ? body.quizType : 'photo';
+  const quizType = body.bonus === true && requestedQuizType === 'photo' ? 'bonus' : requestedQuizType;
   assert(Array.isArray(body.questions) && body.questions.length > 0 && body.questions.length <= 100, 400, 'INVALID_QUIZ', 'quiz must contain between 1 and 100 questions');
   const questions = body.questions.map(question => {
     assert(question && typeof question === 'object' && !Array.isArray(question), 400, 'INVALID_QUIZ', 'question is invalid');
