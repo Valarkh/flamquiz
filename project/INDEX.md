@@ -28,6 +28,8 @@
 4. Lire le rapport M156 uniquement pour comprendre la provenance de DEC-033 à DEC-036 ; ne pas relancer les recherches historiques déjà documentées.
 5. Vérifier le HEAD de la branche et signaler toute divergence avant d'écrire.
 
+> **Document historique à ne pas prendre comme arbitrage actuel :** l'ancien `CONTRAT-SELECTION-PROFIL-ENFANT-PIN.md` de la branche documentaire antérieure est volontairement non recopié ici : son statut est encore « proposition » et il laisse à arbitrer des points déjà tranchés par DEC-032. Pour M160, le registre et la spécification PIN présents dans cette branche prévalent.
+
 ## Provenance de cette consolidation
 
 - Registre source : branche `vibe/m156-arbitrages-m155-653001`, commit `eafb5463808ea21b8e7a2d019d4808e20e855247`, blob `bf7250a451b371aeb5e445d6d626fe842a417d6f`.
