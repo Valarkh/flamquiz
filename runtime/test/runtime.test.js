@@ -143,7 +143,7 @@ test("Supabase auth wrapper refuses weak passwords before provider calls", async
   let called = false;
   const auth = createSupabaseAuth({
     createClient: () => ({ auth: { signUp: async () => { called = true; return { data: {}, error: null }; } } }),
-    config: { url: "https://project.supabase.co", anonKey: "public-anon" }
+    config: { url: "https://project.supabase.co", anonKey: "sb_publishable-test-key" }
   });
   await assert.rejects(auth.signUp("parent@example.test", ""), /password is required/);
   assert.equal(called, false);

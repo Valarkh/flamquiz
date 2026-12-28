@@ -16,10 +16,7 @@ export function createFlamQuizRuntime({
   assert(config?.supabase?.url && config?.supabase?.anonKey, "validated Supabase config is required");
   assert(deviceStorage && typeof deviceStorage.get === "function" && typeof deviceStorage.set === "function", "deviceStorage adapter is required");
 
-  const auth = createSupabaseAuth({
-    createClient: createSupabaseClient,
-    config: config.supabase
-  });
+  const auth = createSupabaseAuth({ createClient: createSupabaseClient, config: config.supabase });
   const api = createApiClient({
     baseUrl: config.api.baseUrl,
     getAccessToken: async () => (await auth.getSession())?.access_token ?? null,
@@ -37,6 +34,24 @@ export function createFlamQuizRuntime({
     return session;
   }
 
+  async function enrollDevice(name = deviceName) {
+    await requireSession();
+    const existing = await deviceStorage.get();
+    if (existing) return { deviceId: existing, duplicate: true };
+    const result = await api.request("/devices/enroll", {
+      method: "POST", body: { name }, requireDevice: false
+    });
+    assert(typeof result.deviceId === "string" && result.deviceId.length > 0, "server did not return a device id");
+    await deviceStorage.set(result.deviceId);
+    return result;
+  }
+
+  async function ensureDevice() {
+    const existing = await deviceStorage.get();
+    if (existing) return existing;
+    return (await enrollDevice()).deviceId;
+  }
+
   return Object.freeze({
     auth,
     async getSession() { return auth.getSession(); },
@@ -50,46 +65,42 @@ export function createFlamQuizRuntime({
       await auth.signOut();
       await deviceStorage.set(null);
     },
-    async enrollDevice(name = deviceName) {
-      await requireSession();
-      const existing = await deviceStorage.get();
-      if (existing) return { deviceId: existing, duplicate: true };
-      const result = await api.request("/devices/enroll", {
-        method: "POST", body: { name }, requireDevice: false
-      });
-      assert(typeof result.deviceId === "string" && result.deviceId.length > 0, "server did not return a device id");
-      await deviceStorage.set(result.deviceId);
-      return result;
-    },
+    enrollDevice,
     async createFamily(name) {
       await requireSession();
-      await this.enrollDevice();
+      await ensureDevice();
       return api.request("/family", { method: "POST", body: { name } });
     },
     async getFamilySnapshot() {
       await requireSession();
+      await ensureDevice();
       return api.request("/family/snapshot");
     },
     async createProfile(displayName, baseRevision) {
       await requireSession();
+      await ensureDevice();
       return api.request("/profiles", { method: "POST", body: { displayName, baseRevision } });
     },
     async getProfileSnapshot(profileId, format = "dec035") {
       await requireSession();
+      await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/snapshot?format=" + encodeURIComponent(format));
     },
     async completeQuiz(profileId, completion) {
       await requireSession();
+      await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/completions", {
         method: "POST", body: completion
       });
     },
     async getAttempt(profileId, attemptId) {
       await requireSession();
+      await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/attempts/" + encodeURIComponent(attemptId));
     },
     async revokeAllDevices() {
       await requireSession();
+      await ensureDevice();
       const result = await api.request("/sessions/revoke-all", { method: "POST", body: {} });
       await auth.signOut();
       await deviceStorage.set(null);
@@ -97,17 +108,17 @@ export function createFlamQuizRuntime({
     },
     async generateQuiz({ prompt, images, signal, onProgress }) {
       await requireSession();
+      await ensureDevice();
       if (config.ai.provider !== "server") {
         const error = new Error("Quiz generation is not configured yet");
         error.code = "AI_PROVIDER_NOT_CONFIGURED";
         throw error;
       }
-      return api.request("/ai/quiz", {
+      const result = await api.request("/ai/quiz", {
         method: "POST", body: { prompt, images }, signal
-      }).then(result => {
-        if (typeof onProgress === "function") onProgress(result.status || "completed");
-        return result.quiz;
       });
+      if (typeof onProgress === "function") onProgress(result.status || "completed");
+      return result.quiz;
     }
   });
 }
