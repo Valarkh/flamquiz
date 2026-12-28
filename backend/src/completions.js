@@ -65,11 +65,13 @@ export function calculateRewardStars({
   assert(Number.isFinite(percent) && percent >= 0 && percent <= 100, 400, 'INVALID_REWARD_INPUT', 'percent is invalid');
   assert(Number.isSafeInteger(earnedPoints) && earnedPoints >= 0, 400, 'INVALID_REWARD_INPUT', 'earnedPoints is invalid');
   assert(previousBestEarnedPoints === null || (Number.isSafeInteger(previousBestEarnedPoints) && previousBestEarnedPoints >= 0), 400, 'INVALID_REWARD_INPUT', 'previous best score is invalid');
-  if (bonus || dailyRewardAlreadyGranted) return { stars: 0, recordBonus: false };
-  const recordBonus = previousBestEarnedPoints !== null && earnedPoints > previousBestEarnedPoints;
+  const newRecord = !bonus && previousBestEarnedPoints !== null && earnedPoints > previousBestEarnedPoints;
+  if (bonus || dailyRewardAlreadyGranted) return { stars: 0, recordBonus: false, newRecord };
+  const recordBonus = newRecord;
   return {
     stars: 1 + (percent >= 75 ? 1 : 0) + (recordBonus ? 1 : 0),
-    recordBonus
+    recordBonus,
+    newRecord
   };
 }
 
@@ -366,6 +368,7 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
             : Number(rewardStateRows[0].previous_best_earned_points)
         });
         outcome.stars = reward.stars;
+        outcome.newRecord = reward.newRecord;
 
         if (rebasing) {
           const updated = await tx`
@@ -401,10 +404,10 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
         `;
         await tx`
           insert into flamquiz.reward_events(
-            family_id, profile_id, attempt_id, quiz_id, reward_day, stars, record_bonus
+            family_id, profile_id, attempt_id, quiz_id, reward_day, stars, record_bonus, new_record
           ) values (
             ${principal.familyId}, ${principal.profileId}, ${operation.attemptId},
-            ${operation.quizId}, ${rewardDay}, ${outcome.stars}, ${reward.recordBonus}
+            ${operation.quizId}, ${rewardDay}, ${outcome.stars}, ${reward.recordBonus}, ${reward.newRecord}
           )
         `;
 
