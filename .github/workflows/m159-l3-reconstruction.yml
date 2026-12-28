@@ -1,0 +1,73 @@
+name: M159 independent reconstruction — L3
+
+on:
+  push:
+    branches:
+      - recovery/m159-independent-20261228
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  l3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout reconstruction branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+
+      - name: Generate a new dependency lock for this reconstruction
+        working-directory: backend
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+
+      - name: Validate Supabase local config
+        working-directory: backend
+        run: npx supabase config validate
+
+      - name: Start isolated local Supabase services
+        working-directory: backend
+        run: npx supabase start -x studio,realtime,storage-api,imgproxy,edge-runtime,logflare,vector,postgres-meta,mailpit,supavisor
+
+      - name: Apply only local test migrations
+        working-directory: backend
+        run: npx supabase db reset --local --yes
+
+      - name: Check backend syntax
+        working-directory: backend
+        run: npm run check
+
+      - name: Run backend unit tests
+        working-directory: backend
+        run: npm run test:unit
+
+      - name: Re-run historical M153 L1 regression
+        run: node --test --test-concurrency=1 prototype-local/m153-quiz-completion/test/*.test.js
+
+      - name: Run real local Auth and PostgreSQL L3 tests
+        working-directory: backend
+        run: npm run test:l3
+
+      - name: Stop isolated Supabase stack
+        if: always()
+        working-directory: backend
+        run: npx supabase stop --no-backup || true
+
+      - name: Upload L3 evidence and generated dependency lock
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m159-l3-evidence
+          path: |
+            tests/l3/artifacts/
+            backend/package-lock.json
+          if-no-files-found: warn
