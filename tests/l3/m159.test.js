@@ -231,6 +231,18 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
       title: 'Les fractions', subject: 'Maths', level: '6e', quiz_type: 'photo'
     });
 
+    const trainingQuiz = await api(
+      base, `/profiles/${profileA}/quizzes`, parentA.session, deviceA, 'POST',
+      { ...metadataQuizBody, quizId: 'quiz-training', quizType: 'training', bonus: false }
+    );
+    assert.equal(trainingQuiz.status, 201);
+    const trainingReward = await sql`
+      select reward from flamquiz.quiz_versions
+      where family_id = ${familyA} and profile_id = ${profileA}
+        and quiz_id = 'quiz-training' and quiz_version = ${trainingQuiz.json.quiz.quizVersion}
+    `;
+    assert.equal(trainingReward[0].reward.bonus, true, 'training quizzes must never earn stars');
+
     const secondSessionClient = createClient(SUPABASE_URL, PUBLISHABLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
     });
