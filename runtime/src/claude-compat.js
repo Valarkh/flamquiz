@@ -1,3 +1,7 @@
+import { OfflineQuizCompletionCore } from "../../prototype-local/m153-quiz-completion/src/offline-core.js";
+import { M153Error } from "../../prototype-local/m153-quiz-completion/src/errors.js";
+import { IndexedDBLocalStore } from "../../prototype-local/m153-l2/src/indexeddb-store.js";
+
 function hashId(value) {
   let hash = 2166136261;
   for (const char of String(value)) {
@@ -43,7 +47,35 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-export function createClaudeCompatibility({ runtime, familyId, profileId, pollIntervalMs = 5000 }) {
+function createWebCryptoHashPort() {
+  return {
+    async sha256(value) {
+      const subtle = globalThis.crypto?.subtle;
+      if (!subtle) throw new M153Error("CRYPTO_UNAVAILABLE", "Secure hashing is unavailable in this browser");
+      const digest = await subtle.digest("SHA-256", new TextEncoder().encode(value));
+      return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+  };
+}
+
+function createOperationId(prefix) {
+  const crypto = globalThis.crypto;
+  if (crypto && typeof crypto.randomUUID === "function") return prefix + "-" + crypto.randomUUID();
+  if (crypto && typeof crypto.getRandomValues === "function") {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return prefix + "-" + Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+  throw new M153Error("CRYPTO_UNAVAILABLE", "Secure attempt identifiers are unavailable");
+}
+
+export function createClaudeCompatibility({
+  runtime,
+  familyId,
+  profileId,
+  pollIntervalMs = 5000,
+  createLocalStore,
+  hashPort = createWebCryptoHashPort()
+}) {
   if (!runtime || typeof runtime.generateQuiz !== "function") throw new TypeError("runtime is required");
   if (typeof familyId !== "string" || !familyId) throw new TypeError("familyId is required");
   if (typeof profileId !== "string" || !profileId) throw new TypeError("profileId is required");
@@ -51,6 +83,9 @@ export function createClaudeCompatibility({ runtime, familyId, profileId, pollIn
   const revisions = new Map();
   let documentsLoaded = false;
   const subscriptions = new Set();
+  let completionCorePromise = null;
+  let completionStore = null;
+  let completionScope = null;
 
   async function loadDocuments() {
     const response = await runtime.getProfileDocuments(profileId);
@@ -92,34 +127,130 @@ export function createClaudeCompatibility({ runtime, familyId, profileId, pollIn
       bonus: quiz.bonus === true
     });
     const published = response.quiz;
+    if (!published || typeof published.quizId !== "string" || typeof published.quizVersion !== "string") {
+      throw new M153Error("SERVER_RESPONSE_INVALID", "Quiz publication response is invalid");
+    }
     quiz.quizId = published.quizId;
     quiz.quizVersion = published.quizVersion;
     return { quizId: published.quizId, quizVersion: published.quizVersion, chapterId, questions };
   }
 
+  async function getCompletionCore() {
+    if (!completionCorePromise) {
+      completionCorePromise = (async () => {
+        if (typeof runtime.getDeviceId !== "function") {
+          throw new M153Error("DEVICE_REQUIRED", "This device is not enrolled");
+        }
+        const installationId = await runtime.getDeviceId();
+        completionScope = { installationId, familyId, profileId };
+        completionStore = createLocalStore
+          ? createLocalStore({ scope: completionScope })
+          : new IndexedDBLocalStore({ scope: completionScope });
+        const server = {
+          async restore() {
+            const response = await runtime.getProfileSnapshot(profileId, "m153");
+            return response.snapshot;
+          },
+          async send(input) {
+            try {
+              const response = await runtime.completeQuiz(profileId, input);
+              return {
+                ok: true,
+                duplicate: response.duplicate === true,
+                duplicateAttempt: response.duplicateAttempt === true,
+                receipt: response.receipt,
+                snapshot: response.snapshot
+              };
+            } catch (error) {
+              if (error?.status === 409 && error.snapshot) {
+                return {
+                  ok: false,
+                  code: error.code,
+                  conflictId: error.conflictId,
+                  snapshot: error.snapshot
+                };
+              }
+              throw new M153Error(
+                error?.code || "NETWORK_UNAVAILABLE",
+                error?.message || "The completion service could not be reached",
+                { retryable: error?.retryable === true }
+              );
+            }
+          }
+        };
+        return new OfflineQuizCompletionCore({
+          store: completionStore,
+          server,
+          hash: hashPort,
+          scope: completionScope
+        });
+      })();
+    }
+    return await completionCorePromise;
+  }
+
+  async function syncPendingCompletions() {
+    const session = await runtime.getSession();
+    if (!session?.access_token) throw new M153Error("SESSION_REQUIRED", "Parent sign-in is required");
+    const core = await getCompletionCore();
+    return await core.synchronize({ sessionToken: session.access_token });
+  }
+
   async function completeQuiz(quiz, selectedIndexes) {
     const prepared = await prepareQuiz(quiz, quiz && quiz.id);
-    const snapshotResponse = await runtime.getProfileSnapshot(profileId, "m153");
-    const snapshot = snapshotResponse.snapshot;
+    if (!Array.isArray(selectedIndexes) || selectedIndexes.length !== prepared.questions.length) {
+      throw new M153Error("INVALID_ANSWERS", "Every quiz question must have one selected answer");
+    }
     const answers = prepared.questions.map((question, index) => {
-      const selected = Number.isInteger(selectedIndexes && selectedIndexes[index]) ? selectedIndexes[index] : -1;
-      const correct = question.correctChoiceId;
-      const choiceId = selected >= 0 && selected < question.choices.length
-        ? question.choices[selected].id
-        : question.choices.find(choice => choice.id !== correct).id;
-      return { questionId: question.id, choiceId };
+      const selected = selectedIndexes[index];
+      if (!Number.isInteger(selected) || selected < 0 || selected >= question.choices.length) {
+        throw new M153Error("INVALID_ANSWERS", "A selected answer is invalid");
+      }
+      return { questionId: question.id, choiceId: question.choices[selected].id };
     });
-    const makeId = prefix => prefix + "-" + (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function"
-      ? globalThis.crypto.randomUUID()
-      : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
-    return runtime.completeQuiz(profileId, {
-      operationId: makeId("op"),
-      attemptId: makeId("attempt"),
+    const operationId = createOperationId("op");
+    const attemptId = createOperationId("attempt");
+    const core = await getCompletionCore();
+    const local = await core.completeOffline({
+      operationId,
+      attemptId,
       quizId: prepared.quizId,
       quizVersion: prepared.quizVersion,
-      answers,
-      baseRevision: snapshot.revision
+      answers
     });
+
+    let sync = null;
+    let syncError = null;
+    try {
+      sync = await syncPendingCompletions();
+    } catch (error) {
+      if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
+      syncError = error.code;
+    }
+
+    const state = await completionStore.read(completionScope, tx => clone(tx.state));
+    const receipt = state.receipts[operationId] || null;
+    const snapshot = state.cache;
+    const history = snapshot?.data?.history?.find(entry => entry.attemptId === attemptId) || null;
+    const reward = snapshot?.data?.rewardEvents?.find(entry => entry.attemptId === attemptId) || null;
+    const remoteStatus = receipt ? "confirmed"
+      : sync?.conflicts?.length ? "conflict"
+      : "pending";
+    return {
+      ...local,
+      remoteStatus,
+      operationId,
+      attemptId,
+      outcome: history ? {
+        earnedPoints: history.earnedPoints,
+        maxScore: history.maxScore,
+        percent: history.percent,
+        stars: reward?.stars ?? 0
+      } : null,
+      snapshot,
+      sync,
+      syncError
+    };
   }
 
   const sample = Object.freeze({
@@ -211,11 +342,17 @@ export function createClaudeCompatibility({ runtime, familyId, profileId, pollIn
     }
   });
 
+  const onOnline = () => { void syncPendingCompletions().catch(() => {}); };
+  if (typeof globalThis.addEventListener === "function") globalThis.addEventListener("online", onOnline);
+
   return Object.freeze({
     dispose() {
       for (const unsubscribe of [...subscriptions]) unsubscribe();
+      if (typeof globalThis.removeEventListener === "function") globalThis.removeEventListener("online", onOnline);
+      completionStore?.close?.();
     },
     completeQuiz,
+    syncPendingCompletions,
     use(name) {
       if (name === "sample") return sample;
       if (name === "db") return db;
