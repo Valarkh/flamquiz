@@ -104,7 +104,7 @@ export function createClaudeCompatibility({
       throw new TypeError("quiz questions are required");
     }
     const fallbackId = "practice-" + hashId(JSON.stringify(quiz.questions));
-    const quizId = safeIdentifier(quiz.id, safeIdentifier(documentId, fallbackId));
+    const quizId = safeIdentifier(quiz.quizId, safeIdentifier(quiz.id, safeIdentifier(documentId, fallbackId)));
     const chapterId = slugIdentifier(quiz.chapitre || quiz.chapter || quiz.subject || quiz.matiere);
     const questions = quiz.questions.map((question, index) => {
       const questionId = "q" + (index + 1);
@@ -123,16 +123,21 @@ export function createClaudeCompatibility({
     if (!publish && typeof quiz.quizId === "string" && typeof quiz.quizVersion === "string") {
       return { quizId: quiz.quizId, quizVersion: quiz.quizVersion, chapterId, questions };
     }
-    const response = await runtime.publishQuizVersion(profileId, {
-      quizId,
+    const metadata = {
       chapterId,
-      questions,
       title: typeof quiz.title === "string" ? quiz.title : quizId,
       subject: typeof quiz.subject === "string" ? quiz.subject : typeof quiz.matiere === "string" ? quiz.matiere : "Autres",
-      level: typeof quiz.level === "string" ? quiz.level : null,
-      quizType: quiz.train ? "training" : quiz.rev ? "revision" : quiz.bonus ? "bonus" : "photo",
-      bonus: quiz.bonus === true
-    });
+      level: typeof quiz.level === "string" ? quiz.level : null
+    };
+    const response = typeof quiz.quizId === "string" && typeof quiz.quizVersion === "string"
+      ? await runtime.updateQuizMetadata(profileId, quiz.quizId, { ...metadata, quizVersion: quiz.quizVersion })
+      : await runtime.publishQuizVersion(profileId, {
+          quizId,
+          ...metadata,
+          questions,
+          quizType: quiz.train ? "training" : quiz.rev ? "revision" : quiz.bonus ? "bonus" : "photo",
+          bonus: quiz.bonus === true
+        });
     const published = response.quiz;
     if (!published || typeof published.quizId !== "string" || typeof published.quizVersion !== "string") {
       throw new M153Error("SERVER_RESPONSE_INVALID", "Quiz publication response is invalid");
@@ -270,6 +275,8 @@ export function createClaudeCompatibility({
         profileId,
         prompt,
         images,
+        level: options.level,
+        chapterId: options.chapterId,
         signal: options.signal,
         onProgress: options.onText
       });
