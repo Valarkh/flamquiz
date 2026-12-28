@@ -197,6 +197,8 @@ export function buildProgressionProjection({
   const lessons = buildLessonProgress(normalized, catalogue);
   const explored = lessons.filter(lesson => lesson.explored);
   const mastered = lessons.filter(lesson => lesson.mastered);
+  const currentlyExplored = lessons.filter(lesson => lesson.currentBest >= 4);
+  const currentlyMastered = lessons.filter(lesson => lesson.currentBest >= 6);
   const maths = explored.filter(lesson => lesson.subjectId === "Maths").length;
   const french = explored.filter(lesson => lesson.subjectId === "Français").length;
   const flame = buildFlame(normalized, nowDay);
@@ -231,6 +233,12 @@ export function buildProgressionProjection({
     timeZone,
     asOfDay: nowDay,
     metrics,
+    currentProgress: {
+      explored: currentlyExplored.length,
+      maths: currentlyExplored.filter(lesson => lesson.subjectId === "Maths").length,
+      fr: currentlyExplored.filter(lesson => lesson.subjectId === "Français").length,
+      mastered: currentlyMastered.length
+    },
     badges,
     flame,
     revisionDays,
