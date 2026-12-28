@@ -4,7 +4,7 @@
 
 ## Où chercher
 
-1. **Toutes les décisions numérotées** : [DECISIONS.md](DECISIONS.md). C'est le registre canonique proposé pour les DEC-001 à DEC-032.
+1. **Toutes les décisions numérotées** : [DECISIONS.md](DECISIONS.md). C'est le registre canonique proposé pour les DEC-001 à DEC-036.
 2. **Spécifications techniques** : documents `SPEC-*.md` dans ce dossier. Ils détaillent les décisions et doivent citer les DEC applicables.
 3. **Contrats fonctionnels** : documents `CONTRAT-*.md`. Ils traduisent les décisions en scénarios et critères d'acceptation ; ils ne peuvent pas contredire le registre.
 4. **État du projet et roadmap** : consulter les fichiers de suivi dédiés ; ils décrivent l'avancement, pas les décisions.
@@ -22,7 +22,9 @@
 
 ## Provenance de cette consolidation
 
-- Registre source : branche `docs/memoire-centrale-flamquiz-20261227`, commit `80985af3cd5638bb1fe74cd5c202758e77887e1b`, blob `c1e52d6a25a97257f95184adba6c9c5f8e4709c1`.
-- Spécification PIN source : même branche/commit, blob `c09cb666eee078d1b96cb3c84de50111bb9b0330`.
+- Registre source : branche `docs/memoire-centrale-flamquiz-20261227`, commit `eafb5463808ea21b8e7a2d019d4808e20e855247`, blob `bf7250a451b371aeb5e445d6d626fe842a417d6f`.
+- Spécification PIN source : branche `docs/memoire-centrale-flamquiz-20261227`, commit `80985af3cd5638bb1fe74cd5c202758e77887e1b`, blob `c09cb666eee078d1b96cb3c84de50111bb9b0330`.
+- DEC-033 à DEC-036 : registre consolidé par M156, branche `vibe/m156-arbitrages-m155-653001`, commit `eafb5463808ea21b8e7a2d019d4808e20e855247`.
+- Sources de provenance archivées dans `missions/M156-ARBITRAGES-M155-RUNTIME-M115.md` et `reports/M156-ARBITRAGES-M155-RUNTIME-M115-20261228.md`.
 - Branche runtime de base : `feature/runtime-independent-20261228`, commit `c54db341f556b1f6aeac3f76a7b6dcf3ea34eacc`.
 - Aucun fichier de `main` ni de la branche runtime source n'a été modifié.
