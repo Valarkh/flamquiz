@@ -21,12 +21,12 @@
     "enable_signup": true,
     "enable_anonymous_sign_ins": false,
     "email": {
-      "enable_signup": true,
+      "enabled": true,
       "double_confirm_changes": false,
       "enable_confirmations": false
     },
+    "enable_manual_linking": false,
     "external": {
-      "enable_manual_linking": false,
       "google": {
         "enabled": false
       }
