@@ -227,12 +227,19 @@ async function gameFrame(page, entry) {
     const bodyText = game
       ? await game.evaluate(() => (document.body?.innerText || '').slice(0, 4000)).catch(e => 'lecture impossible: ' + e.message)
       : 'N/A';
+    const appState = game
+      ? await game.evaluate(() => ({
+          appClass: document.querySelector('#app')?.className,
+          appChildren: document.querySelector('#app')?.children.length,
+          appHtml: (document.querySelector('#app')?.innerHTML || '').slice(0, 2500)
+        })).catch(e => ({ error: e.message }))
+      : 'N/A';
     const claudeType = game
       ? await game.evaluate(() => typeof window.claude).catch(() => 'N/A')
       : 'N/A';
     throw new Error(
       `jeu non affiché — url=${url} — typeof window.claude=${claudeType} — ` +
-      `texte=${JSON.stringify(bodyText)} — pageErrors=${JSON.stringify(entry?.pageErrors || [])} — ` +
+      `texte=${JSON.stringify(bodyText)} — appState=${JSON.stringify(appState)} — pageErrors=${JSON.stringify(entry?.pageErrors || [])} — ` +
       `consoleErrors=${JSON.stringify(entry?.consoleErrors || [])} — httpErrors=${JSON.stringify(entry?.httpErrors || [])} — cause=${error.message}`
     );
   }
