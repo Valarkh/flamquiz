@@ -302,6 +302,22 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     assert.equal(attemptRead.status, 200);
     assert.equal(attemptRead.json.attempt.outcome.percent, 100);
 
+    const attemptCollisionBody = completion('op-attempt-collision', 'attempt-1', 'quiz-a', 6, 'c4');
+    const attemptCollision = await api(
+      base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', attemptCollisionBody
+    );
+    assert.equal(attemptCollision.status, 409);
+    assert.equal(attemptCollision.json.code, 'ATTEMPT_COLLISION');
+    assert.equal(attemptCollision.json.conflict.reason, 'ATTEMPT_COLLISION');
+    assert.equal(attemptCollision.json.snapshots.dec035.revision, 7);
+
+    const attemptCollisionReplay = await api(
+      base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', attemptCollisionBody
+    );
+    assert.equal(attemptCollisionReplay.status, 409);
+    assert.equal(attemptCollisionReplay.json.duplicateOperation, true);
+    assert.equal(attemptCollisionReplay.json.snapshots.dec035.revision, 7);
+
     await assert.rejects(
       () => sql`update flamquiz.quiz_versions set chapter_id = 'tampered' where family_id = ${familyA} and profile_id = ${profileA} and quiz_id = 'quiz-a'`,
       (error) => error.code === '55000'
