@@ -160,6 +160,19 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     await seedQuiz(familyA, profileA, 'quiz-a');
     await seedQuiz(familyB, profileB, 'quiz-b');
 
+    const secondSessionClient = createClient(SUPABASE_URL, PUBLISHABLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+    clients.push(secondSessionClient);
+    const secondSession = await secondSessionClient.auth.signInWithPassword({
+      email: parentA.email,
+      password: parentA.password
+    });
+    assert.ifError(secondSession.error);
+    const secondDevice = await enroll(base, {
+      session: secondSession.data.session
+    }, 'A second device');
+
     const securityRows = await sql`
       select
         count(*)::int as table_count,
@@ -249,9 +262,10 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
       completion('op-concurrent-a', 'attempt-concurrent-a', 'quiz-a', 3),
       completion('op-concurrent-b', 'attempt-concurrent-b', 'quiz-a', 3, 'c4')
     ];
-    const concurrent = await Promise.all(concurrentBodies.map((body) =>
-      api(base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', body)
-    ));
+    const concurrent = await Promise.all([
+      api(base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', concurrentBodies[0]),
+      api(base, `/profiles/${profileA}/completions`, secondSession.data.session, secondDevice, 'POST', concurrentBodies[1])
+    ]);
     assert.deepEqual(concurrent.map((r) => r.status).sort(), [200, 409]);
     const afterConcurrent = await api(base, `/profiles/${profileA}/snapshot`, parentA.session, deviceA);
     assert.equal(afterConcurrent.json.snapshot.revision, 5);
@@ -325,19 +339,6 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
 
     const responseText = JSON.stringify([first.json, replay.json, decSnapshot.json, m153Snapshot.json]);
     assert.equal(responseText.includes(SERVICE_KEY), false, 'service key must never appear in API responses');
-
-    const secondSessionClient = createClient(SUPABASE_URL, PUBLISHABLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-    });
-    clients.push(secondSessionClient);
-    const secondSession = await secondSessionClient.auth.signInWithPassword({
-      email: parentA.email,
-      password: parentA.password
-    });
-    assert.ifError(secondSession.error);
-    const secondDevice = await enroll(base, {
-      session: secondSession.data.session
-    }, 'A second device');
 
     const revokeFirst = await api(
       base, `/devices/${deviceA}/revoke`, secondSession.data.session, secondDevice, 'POST', {}
