@@ -249,6 +249,10 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         quizType: 'photo', bonus: false, questions
       }, { tx });
       const displayQuestions = shuffleDisplayQuestions(generated.questions, random);
+      // M168 — `chapitre` reprend la valeur de chapterId : le pont et le jeu dérivent les
+      // métadonnées de republication depuis `chapitre` (pas depuis `chapterId`). Sans ce champ,
+      // la mise à jour du document après une completion (best) dériverait un chapterId différent
+      // et créerait une version parasite. Avec lui, la republication est un duplicate idempotent.
       const documentPayload = canonical({
         id: quizId,
         quizId,
@@ -257,6 +261,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         subject: generated.subject,
         level,
         chapterId,
+        chapitre: chapterId,
         quizType: 'photo',
         questions: displayQuestions,
         best: null,
@@ -291,6 +296,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         quiz: {
           id: quizId, quizId, quizVersion: published.quizVersion,
           title: generated.title, subject: generated.subject, level, chapterId,
+          chapitre: chapterId,
           questions: displayQuestions
         },
         documentRevision: 1

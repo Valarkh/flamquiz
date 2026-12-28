@@ -2077,7 +2077,7 @@ async function create(files,level){
     if(brut&&typeof brut.documentRevision==='number'&&typeof brut.quizId==='string'&&Array.isArray(brut.questions)&&brut.questions.length){
       sauve=true;
       enAttente.forEach(p=>URL.revokeObjectURL(p.url));enAttente.length=0;
-      const q={id:brut.quizId,quizId:brut.quizId,quizVersion:brut.quizVersion,title:brut.title,subject:brut.subject,level:brut.level||level,chapterId:brut.chapterId,questions:brut.questions,best:null};
+      const q={id:brut.quizId,quizId:brut.quizId,quizVersion:brut.quizVersion,title:brut.title,subject:brut.subject,level:brut.level||level,chapterId:brut.chapterId,chapitre:brut.chapitre||brut.chapterId,questions:brut.questions,best:null};
       saved.unshift(q);
       clear('Quiz prêt',0,'Accueil');el('p','Quiz enregistré et synchronisé.');el('p','Matière : '+q.subject);
       button('Faire le quiz ici',()=>play(q));button('Retour à l’accueil',()=>home(),'go');
