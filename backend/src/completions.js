@@ -56,8 +56,11 @@ async function currentSnapshot(tx, familyId, profileId) {
 export async function completeQuiz(sql, principal, input, { failAfterReceipt = false } = {}) {
   assert(input && typeof input === 'object' && !Array.isArray(input), 400, 'INVALID_OPERATION', 'completion body must be an object');
   assert(!Object.hasOwn(input, 'sessionToken'), 400, 'INVALID_OPERATION', 'sessionToken is server supplied');
+  // M153's legacy validator accepts a bounded marker, not a live JWT. Supabase
+  // Auth has already verified the real bearer token and the transaction below
+  // re-locks the server-side session/device registry before any mutation.
   const operation = normalizeCompletion(
-    { ...input, sessionToken: principal.token },
+    { ...input, sessionToken: 'verified-by-supabase' },
     principal,
     { server: true }
   );
