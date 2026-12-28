@@ -84,21 +84,27 @@ export function createPinService({ sql, pepper = '', reauthParent = null }) {
     return next;
   }
 
-  async function assertPinAccepted(tx, principal, credential, pin) {
+  // Ne lève jamais d'exception : retourne un résultat pour que la transaction des
+  // compteurs d'échecs puisse ÊTRE VALIDÉE (sinon sql.begin annule tout au throw).
+  // L'erreur HTTP est levée par l'appelant APRÈS la fin de la transaction.
+  async function checkPinAcceptance(tx, principal, credential, pin) {
     const now = Date.now();
     const lockedUntil = credential.locked_until ? new Date(credential.locked_until).getTime() : 0;
     if (lockedUntil > now) {
-      throw new HttpError(423, 'PIN_LOCKED', 'too many attempts; retry later', {
-        details: { retryAfter: Math.ceil((lockedUntil - now) / 1000) }
-      });
+      return {
+        ok: false,
+        error: new HttpError(423, 'PIN_LOCKED', 'too many attempts; retry later', {
+          details: { retryAfter: Math.ceil((lockedUntil - now) / 1000) }
+        })
+      };
     }
-    const ok = await verifyPinHash(pin, credential.verifier_salt, credential.verifier_hash, pepper);
-    if (ok) {
+    const accepted = await verifyPinHash(pin, credential.verifier_salt, credential.verifier_hash, pepper);
+    if (accepted) {
       await tx`
         update flamquiz.profile_pin_credentials set failed_attempts = 0, locked_until = null, updated_at = now()
         where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
       `;
-      return;
+      return { ok: true };
     }
     const failures = Number(credential.failed_attempts || 0) + 1;
     const duration = lockDurationMs(failures);
@@ -109,11 +115,14 @@ export function createPinService({ sql, pepper = '', reauthParent = null }) {
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
     `;
     if (locked) {
-      throw new HttpError(423, 'PIN_LOCKED', 'too many attempts; retry later', {
-        details: { retryAfter: Math.ceil(duration / 1000) }
-      });
+      return {
+        ok: false,
+        error: new HttpError(423, 'PIN_LOCKED', 'too many attempts; retry later', {
+          details: { retryAfter: Math.ceil(duration / 1000) }
+        })
+      };
     }
-    throw new HttpError(401, 'PIN_INCORRECT', 'PIN incorrect');
+    return { ok: false, error: new HttpError(401, 'PIN_INCORRECT', 'PIN incorrect') };
   }
 
   async function rotateDeviceVerifier(tx, principal, pin, pinRevision) {
@@ -144,11 +153,12 @@ export function createPinService({ sql, pepper = '', reauthParent = null }) {
       const { currentPin, newPin, confirmNewPin, baseRevision } = body;
       checkPinPolicy(newPin);
       assert(newPin === confirmNewPin, 400, 'PIN_CONFIRMATION_MISMATCH', 'PIN confirmation does not match');
-      return await sql.begin(async tx => {
+      const outcome = await sql.begin(async tx => {
         const { current, credential } = await lockAndLoad(tx, principal, baseRevision);
         if (credential?.pin_enabled) {
           assert(typeof currentPin === 'string', 403, 'PIN_CURRENT_REQUIRED', 'current PIN required');
-          await assertPinAccepted(tx, principal, credential, currentPin);
+          const acceptance = await checkPinAcceptance(tx, principal, credential, currentPin);
+          if (!acceptance.ok) return { kind: 'rejected', acceptance };
         }
         const salt = randomBytes(SALT_BYTES).toString('hex');
         const hash = await derivePinHash(newPin, salt, pepper);
@@ -170,22 +180,28 @@ export function createPinService({ sql, pepper = '', reauthParent = null }) {
             updated_at = now()
         `;
         const deviceVerifier = await rotateDeviceVerifier(tx, principal, newPin, next);
-        return { ok: true, pinEnabled: true, pinRevision: next, deviceVerifier };
+        return { kind: 'accepted', next, deviceVerifier };
       });
+      if (outcome.kind === 'rejected') throw outcome.acceptance.error;
+      return { ok: true, pinEnabled: true, pinRevision: outcome.next, deviceVerifier: outcome.deviceVerifier };
     },
 
     async verifyOnline(principal, body = {}) {
       requireConfigured();
       checkPinPolicy(body.pin);
-      return await sql.begin(async tx => {
+      const outcome = await sql.begin(async tx => {
         const { current, credential } = await lockAndLoad(tx, principal, undefined, { cas: false });
-        if (!credential?.pin_enabled) {
-          return { ok: true, pinEnabled: false, pinRevision: current };
-        }
-        await assertPinAccepted(tx, principal, credential, body.pin);
+        if (!credential?.pin_enabled) return { kind: 'disabled', current };
+        const acceptance = await checkPinAcceptance(tx, principal, credential, body.pin);
+        if (!acceptance.ok) return { kind: 'rejected', acceptance };
         const deviceVerifier = await rotateDeviceVerifier(tx, principal, body.pin, current);
-        return { ok: true, pinEnabled: true, pinRevision: current, deviceVerifier };
+        return { kind: 'accepted', current, deviceVerifier };
       });
+      if (outcome.kind === 'disabled') {
+        return { ok: true, pinEnabled: false, pinRevision: outcome.current };
+      }
+      if (outcome.kind === 'rejected') throw outcome.acceptance.error;
+      return { ok: true, pinEnabled: true, pinRevision: outcome.current, deviceVerifier: outcome.deviceVerifier };
     },
 
     async removePin(principal, body = {}) {
@@ -197,14 +213,15 @@ export function createPinService({ sql, pepper = '', reauthParent = null }) {
         const reauthOk = await reauthParent(principal, body.reauthPassword);
         assert(reauthOk === true, 403, 'REAUTH_FAILED', 'parental reauthentication failed');
       }
-      return await sql.begin(async tx => {
+      const outcome = await sql.begin(async tx => {
         const { current, credential } = await lockAndLoad(tx, principal, body.baseRevision, { cas: mode === 'child' });
         if (!credential?.pin_enabled) {
-          return { ok: true, pinEnabled: false, pinRevision: current, unchanged: true };
+          return { kind: 'unchanged', current };
         }
         if (mode === 'child') {
           assert(typeof body.currentPin === 'string', 403, 'PIN_CURRENT_REQUIRED', 'current PIN required');
-          await assertPinAccepted(tx, principal, credential, body.currentPin);
+          const acceptance = await checkPinAcceptance(tx, principal, credential, body.currentPin);
+          if (!acceptance.ok) return { kind: 'rejected', acceptance };
         }
         const next = await incrementAggregate(tx, principal, current);
         await tx`
@@ -218,8 +235,13 @@ export function createPinService({ sql, pepper = '', reauthParent = null }) {
           delete from flamquiz.profile_pin_devices
           where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
         `;
-        return { ok: true, pinEnabled: false, pinRevision: next };
+        return { kind: 'removed', next };
       });
+      if (outcome.kind === 'rejected') throw outcome.acceptance.error;
+      if (outcome.kind === 'unchanged') {
+        return { ok: true, pinEnabled: false, pinRevision: outcome.current, unchanged: true };
+      }
+      return { ok: true, pinEnabled: false, pinRevision: outcome.next };
     },
 
     async getDeviceVerifier(principal) {
