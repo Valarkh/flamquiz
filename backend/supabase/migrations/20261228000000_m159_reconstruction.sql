@@ -171,7 +171,9 @@ create table if not exists flamquiz.conflicts (
 );
 
 create index if not exists conflicts_scope_revision_idx
-  on flamquiz.conflicts(family_id, profile_id, revision desc);n()
+  on flamquiz.conflicts(family_id, profile_id, revision desc);
+
+create or replace function flamquiz.reject_immutable_mutation()
 returns trigger
 language plpgsql
 as $$
