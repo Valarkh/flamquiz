@@ -151,3 +151,6 @@ Le travail déterministe, les tests simulés et la préparation du corpus peuven
 - Une seule mission Vibe active ; branche dédiée depuis le HEAD réellement validé.
 - Aucun appel IA payant, secret réel, dépense, merge ou déploiement sans autorisation explicite.
 - Distinguer strictement PREPARED, REVIEWED, IMPLEMENTED, TESTED et ACCEPTED.
+## 10. Documents préparatoires complémentaires
+
+- `architecture/M168-CORPUS-EVALUATION-PEDAGOGIQUE.md` : corpus minimal de 24 cas, fiches de référence, grille de notation, indicateurs, protocole reproductible et seuils initiaux. Ce document est une spécification de préparation ; il ne constitue ni une évaluation exécutée ni une validation de la qualité d'un modèle.
