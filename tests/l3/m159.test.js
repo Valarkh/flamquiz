@@ -275,8 +275,17 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     assert.equal(first.json.duplicate, false);
     assert.equal(first.json.snapshot.source, 'server');
     assert.equal(first.json.outcome.percent, 100);
-    assert.equal(first.json.outcome.stars, 1);
+    assert.equal(first.json.outcome.stars, 2);
     assert.equal(first.json.receipt.revision, 1);
+    const firstReward = await sql`
+      select quiz_id, reward_day, stars, record_bonus
+      from flamquiz.reward_events
+      where family_id = ${familyA} and profile_id = ${profileA} and attempt_id = 'attempt-1'
+    `;
+    assert.equal(firstReward[0].quiz_id, 'quiz-a');
+    assert.ok(firstReward[0].reward_day);
+    assert.equal(firstReward[0].stars, 2);
+    assert.equal(firstReward[0].record_bonus, false);
     assert.equal(first.json.snapshots.dec035.revision, 1);
 
     const replay = await api(base, `/profiles/${profileA}/completions`, parentA.session, deviceA, 'POST', firstBody);
@@ -322,6 +331,7 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     );
     assert.equal(rebased.status, 200, JSON.stringify(rebased.json));
     assert.equal(rebased.json.receipt.revision, 3);
+    assert.equal(rebased.json.outcome.stars, 0, 'same quiz must not award twice on the same reward day');
 
     const concurrentBodies = [
       completion('op-concurrent-a', 'attempt-concurrent-a', 'quiz-a', 3),
