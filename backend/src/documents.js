@@ -51,7 +51,7 @@ function serverProgressLog(rows, profileId) {
     s: Number(row.stars || 0),
     ok: Number(row.outcome.earnedPoints),
     n: Number(row.outcome.maxScore),
-    u: row.record_bonus === true ? 1 : 0,
+    u: row.new_record === true ? 1 : 0,
     c: row.level || '',
     p: profileId,
     ti: row.title || '',
@@ -104,7 +104,7 @@ async function loadServerProgress(sql, principal) {
       a.attempt_id, a.operation_id, a.quiz_id, a.outcome, a.created_at,
       q.title, q.subject, q.level, q.chapter_id,
       coalesce(r.stars, 0) as stars,
-      coalesce(r.record_bonus, false) as record_bonus
+      coalesce(r.new_record, false) as new_record
     from flamquiz.attempts a
     join flamquiz.quiz_versions q
       on q.family_id = a.family_id
