@@ -4,6 +4,12 @@ import { createSnapshot, validateSnapshot as validateM153Snapshot } from '../../
 import { revisionFromClient, revisionFromDatabase } from './db.js';
 import { HttpError, assert } from './http.js';
 
+function isoTimestamp(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new Error('database timestamp is invalid');
+  return date.toISOString();
+}
+
 export const hashPort = {
   async sha256(text) {
     return createHash('sha256').update(text, 'utf8').digest('hex');
@@ -89,7 +95,7 @@ export async function buildFamilySnapshot(sql, familyId) {
       profileId: profile.profile_id,
       displayName: profile.display_name,
       status: profile.status,
-      createdAt: profile.created_at
+      createdAt: isoTimestamp(profile.created_at)
     }))
   };
   const payloadHash = await hashCanonical(hashPort, { scope, revision, data });
@@ -131,12 +137,12 @@ export async function buildProfileRows(sql, familyId, profileId) {
     earnedPoints: Number(row.outcome.earnedPoints),
     maxScore: Number(row.outcome.maxScore),
     payloadHash: row.payload_hash,
-    createdAt: row.created_at
+    createdAt: isoTimestamp(row.created_at)
   }));
   const rewardEvents = rewardRows.map((row) => ({
     attemptId: row.attempt_id,
     stars: Number(row.stars),
-    createdAt: row.created_at
+    createdAt: isoTimestamp(row.created_at)
   }));
   const conflicts = conflictRows.map((row) => ({
     conflictId: row.conflict_id,
@@ -146,7 +152,7 @@ export async function buildProfileRows(sql, familyId, profileId) {
     baseRevision: revisionFromDatabase(row.base_revision),
     serverRevision: revisionFromDatabase(row.server_revision),
     payloadHash: row.payload_hash,
-    createdAt: row.created_at
+    createdAt: isoTimestamp(row.created_at)
   }));
   return {
     revision: revisionFromDatabase(aggregateRows[0].revision),
