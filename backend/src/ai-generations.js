@@ -270,7 +270,7 @@ export function createAiGenerationService({
             update flamquiz.ai_generations set status = 'running', started_at = now(), finished_at = null,
               provider_code = null, retryable = false, retry_after_seconds = null,
               owner_id = ${ownerId}, owner_token = ${ownerToken},
-              lease_expires_at = now() + ${leaseMs} * interval '1 millisecond', quota_released = false
+              lease_expires_at = clock_timestamp() + ${leaseMs} * interval '1 millisecond', quota_released = false
             where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
               and generation_id = ${id} and status = 'failed_retryable' and quota_debited = false
             returning *
@@ -292,7 +292,7 @@ export function createAiGenerationService({
         ) values (
           ${principal.familyId}, ${principal.profileId}, ${id}, ${requestHash}, ${HASH_VERSION},
           'accepted', ${quizId}, ${images.length}, ${ownerId}, ${ownerToken},
-          now() + ${leaseMs} * interval '1 millisecond', false
+          clock_timestamp() + ${leaseMs} * interval '1 millisecond', false
         )
         returning *
       `;
@@ -303,12 +303,18 @@ export function createAiGenerationService({
   async function markRunning(principal, generationId, requestHash, ownerToken, { runTransaction = null } = {}) {
     const run = runTransaction || (business => sql.begin(business));
     return await run(async tx => {
+      const row = await lockGeneration(tx, principal, generationId);
+      assert(row && row.request_hash === requestHash && row.status === 'accepted',
+        409, 'AI_GENERATION_STATE_CONFLICT', 'generation is no longer in a startable state', {
+          retryable: false, details: { generationId }
+        });
+      assertOwnedLease(row, ownerToken, generationId);
       const updated = await tx`
         update flamquiz.ai_generations set status = 'running', started_at = now(),
-          lease_expires_at = now() + ${leaseMs} * interval '1 millisecond'
+          lease_expires_at = clock_timestamp() + ${leaseMs} * interval '1 millisecond'
         where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
           and generation_id = ${generationId} and request_hash = ${requestHash} and status = 'accepted'
-          and owner_id = ${ownerId} and owner_token = ${ownerToken} and lease_expires_at > now()
+          and owner_id = ${ownerId} and owner_token = ${ownerToken} and lease_expires_at > clock_timestamp()
         returning *
       `;
       assert(updated[0], 409, 'AI_GENERATION_STATE_CONFLICT', 'generation is no longer in a startable state', {
@@ -324,12 +330,15 @@ export function createAiGenerationService({
     const timer = setInterval(() => {
       if (stopped) return;
       inFlight = inFlight.then(() => sql.begin(async tx => {
+        const row = await lockGeneration(tx, principal, generationId);
+        if (!row || !ACTIVE_STATUSES.includes(row.status) || row.owner_id !== ownerId ||
+          row.owner_token !== ownerToken || row.lease_active !== true) return;
         await tx`
           update flamquiz.ai_generations
-          set lease_expires_at = now() + ${leaseMs} * interval '1 millisecond'
+          set lease_expires_at = clock_timestamp() + ${leaseMs} * interval '1 millisecond'
           where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
             and generation_id = ${generationId} and status in ('accepted', 'running')
-            and owner_id = ${ownerId} and owner_token = ${ownerToken} and lease_expires_at > now()
+            and owner_id = ${ownerId} and owner_token = ${ownerToken} and lease_expires_at > clock_timestamp()
         `;
       })).catch(() => {});
     }, heartbeatMs);
@@ -339,6 +348,21 @@ export function createAiGenerationService({
       clearInterval(timer);
       await inFlight;
     };
+  }
+
+  async function lockGeneration(tx, principal, generationId) {
+    const rows = await tx`
+      select * from flamquiz.ai_generations
+      where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${generationId}
+      for update
+    `;
+    if (!rows[0]) return null;
+    const activity = await tx`
+      select (lease_expires_at is not null and lease_expires_at > clock_timestamp()) as lease_active
+      from flamquiz.ai_generations
+      where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${generationId}
+    `;
+    return { ...rows[0], lease_active: activity[0].lease_active };
   }
 
   function assertOwnedLease(row, ownerToken, generationId) {
@@ -358,13 +382,7 @@ export function createAiGenerationService({
       assert(currentLevel === level, 409, 'AI_LEVEL_CONFLICT', 'profile level changed during generation', {
         retryable: false, details: { generationId }
       });
-      const rows = await tx`
-        select *, (lease_expires_at is not null and lease_expires_at > now()) as lease_active
-        from flamquiz.ai_generations
-        where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${generationId}
-        for update
-      `;
-      const row = rows[0];
+      const row = await lockGeneration(tx, principal, generationId);
       assert(row && row.request_hash === requestHash, 409, 'AI_GENERATION_STATE_CONFLICT', 'generation not found for completion', {
         retryable: false, details: { generationId }
       });
@@ -434,6 +452,7 @@ export function createAiGenerationService({
           owner_id = null, owner_token = null, lease_expires_at = null
         where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${generationId}
           and owner_id = ${ownerId} and owner_token = ${ownerToken} and status in ('accepted', 'running')
+          and lease_expires_at > clock_timestamp()
         returning *
       `;
       assert(updated[0], 409, 'AI_GENERATION_STATE_CONFLICT', 'generation ownership changed during completion', {
@@ -457,22 +476,17 @@ export function createAiGenerationService({
   async function markUnusableSource(principal, { generationId, requestHash, ownerToken }) {
     return await sql.begin(async tx => {
       await lockCleanupProfile(tx, principal);
-      const rows = await tx`
-        select * from flamquiz.ai_generations
-        where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${generationId}
-        for update
-      `;
-      const row = rows[0];
+      const row = await lockGeneration(tx, principal, generationId);
       assert(row && row.request_hash === requestHash && ACTIVE_STATUSES.includes(row.status), 409, 'AI_GENERATION_STATE_CONFLICT',
         'generation is not in a usable state', { retryable: false, details: { generationId } });
-      assert(row.owner_id === ownerId && row.owner_token === ownerToken, 409, 'AI_GENERATION_STATE_CONFLICT',
-        'generation is not owned by this process', { retryable: false, details: { generationId } });
+      assertOwnedLease(row, ownerToken, generationId);
       await releaseReservation(tx, principal, row);
       const updated = await tx`
         update flamquiz.ai_generations set status = 'unusable_source', provider_code = 'AI_SOURCE_UNUSABLE',
           retryable = false, finished_at = now(), owner_id = null, owner_token = null, lease_expires_at = null
         where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${generationId}
           and owner_id = ${ownerId} and owner_token = ${ownerToken} and status in ('accepted', 'running')
+          and lease_expires_at > clock_timestamp()
         returning *
       `;
       assert(updated[0], 409, 'AI_GENERATION_STATE_CONFLICT', 'generation ownership changed during cleanup', {
@@ -497,15 +511,11 @@ export function createAiGenerationService({
       ? error.details.retryAfterSeconds : null;
     return await sql.begin(async tx => {
       await lockCleanupProfile(tx, principal);
-      const rows = await tx`
-        select * from flamquiz.ai_generations
-        where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${generationId}
-        for update
-      `;
-      const row = rows[0];
+      const row = await lockGeneration(tx, principal, generationId);
       if (!row || row.request_hash !== requestHash) return null;
       if (!ACTIVE_STATUSES.includes(row.status)) return row;
       if (row.owner_id !== ownerId || row.owner_token !== ownerToken) return null;
+      if (row.lease_active !== true) return null;
       if (!uncertain) await releaseReservation(tx, principal, row);
       const updated = await tx`
         update flamquiz.ai_generations set status = ${status}, provider_code = ${code},
@@ -515,6 +525,7 @@ export function createAiGenerationService({
           lease_expires_at = ${uncertain ? row.lease_expires_at : null}
         where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${generationId}
           and owner_id = ${ownerId} and owner_token = ${ownerToken} and status in ('accepted', 'running')
+          and lease_expires_at > clock_timestamp()
         returning *
       `;
       assert(updated[0], 409, 'AI_GENERATION_STATE_CONFLICT', 'generation ownership changed during cleanup', {
@@ -600,13 +611,7 @@ export function createAiGenerationService({
           profileId: candidate.profile_id
         };
         await lockAccount(tx, principal.accountId);
-        const current = await tx`
-          select *, (lease_expires_at is not null and lease_expires_at > now()) as lease_active
-          from flamquiz.ai_generations
-          where family_id = ${candidate.family_id} and profile_id = ${candidate.profile_id} and generation_id = ${candidate.generation_id}
-          for update
-        `;
-        const row = current[0];
+        const row = await lockGeneration(tx, principal, candidate.generation_id);
         if (!row || !RECONCIABLE_STATUSES.includes(row.status)) continue;
         if (row.lease_active === true) {
           deferred += 1;
@@ -623,7 +628,7 @@ export function createAiGenerationService({
             owner_id = null, owner_token = null, lease_expires_at = null
           where family_id = ${candidate.family_id} and profile_id = ${candidate.profile_id}
             and generation_id = ${candidate.generation_id} and status in ('accepted', 'running', 'outcome_unknown')
-            and (lease_expires_at is null or lease_expires_at <= now())
+            and (lease_expires_at is null or lease_expires_at <= clock_timestamp())
           returning generation_id
         `;
         if (updated[0]) reconciled += 1;

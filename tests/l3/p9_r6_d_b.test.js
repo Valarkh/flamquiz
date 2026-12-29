@@ -47,7 +47,7 @@ async function waitForStatus(familyId, profileId, generationId, status) {
 async function waitForLeaseExpiry(familyId, profileId, generationId) {
   for (let attempt = 0; attempt < 200; attempt += 1) {
     const rows = await sql`
-      select (lease_expires_at is null or lease_expires_at <= now()) as expired
+      select (lease_expires_at is null or lease_expires_at <= clock_timestamp()) as expired
       from flamquiz.ai_generations
       where family_id = ${familyId} and profile_id = ${profileId} and generation_id = ${generationId}
     `;

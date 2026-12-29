@@ -201,7 +201,7 @@ export function generationBody(generationId, overrides = {}) {
 export async function generationRow(sql, familyId, profileId, generationId) {
   const rows = await sql`
     select status, quiz_id, quiz_version, document_id, quota_debited, quota_released, provider_code, retryable, request_hash,
-      owner_id, owner_token, lease_expires_at
+      owner_id, owner_token, lease_expires_at, finished_at
     from flamquiz.ai_generations
     where family_id = ${familyId} and profile_id = ${profileId} and generation_id = ${generationId}
   `;

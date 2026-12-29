@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
 import { createDatabase } from '../../backend/src/db.js';
 import {
   DATABASE_URL,
@@ -43,7 +44,7 @@ async function waitFor(predicate, label, timeoutMs = 10000) {
 async function waitForLeaseExpiry(familyId, profileId, generationId, timeoutMs = 10000) {
   await waitFor(async () => {
     const rows = await sql`
-      select (lease_expires_at is null or lease_expires_at <= now()) as expired
+      select (lease_expires_at is null or lease_expires_at <= clock_timestamp()) as expired
       from flamquiz.ai_generations
       where family_id = ${familyId} and profile_id = ${profileId} and generation_id = ${generationId}
     `;
@@ -53,10 +54,10 @@ async function waitForLeaseExpiry(familyId, profileId, generationId, timeoutMs =
 
 async function startProvider(t) {
   const state = { calls: 0, behavior: 'ok', releases: new Set(), lastBody: null, onCall: null };
-  const sendQuiz = res => {
+  const sendQuiz = (res, quiz = providerQuiz()) => {
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({
-      choices: [{ message: { content: JSON.stringify(providerQuiz()) } }],
+      choices: [{ message: { content: JSON.stringify(quiz) } }],
       usage: { prompt_tokens: 10, completion_tokens: 20 }
     }));
   };
@@ -74,6 +75,10 @@ async function startProvider(t) {
       res.end('{}');
       return;
     }
+    if (state.behavior === 'unusable') {
+      sendQuiz(res, { title: 'Illisible', subject: 'Maths', questions: [] });
+      return;
+    }
     sendQuiz(res);
   });
   server.listen(0, '127.0.0.1');
@@ -89,8 +94,8 @@ async function startProvider(t) {
   return {
     state,
     baseUrl: `http://127.0.0.1:${server.address().port}/v1/chat/completions`,
-    release() {
-      state.behavior = 'ok';
+    release(behavior = 'ok') {
+      state.behavior = behavior;
       for (const release of state.releases) release();
       state.releases.clear();
     }
@@ -115,6 +120,7 @@ async function startChild(t, providerUrl, { quotaLimit = null, maxConcurrent = 1
     stopped = true;
     if (child.exitCode !== null || child.signalCode !== null) return;
     const exited = once(child, 'exit');
+    try { process.kill(child.pid, 'SIGCONT'); } catch {}
     child.kill('SIGTERM');
     await Promise.race([
       exited,
@@ -220,6 +226,114 @@ async function fixture(t, label) {
   const { deviceId } = await enroll(sql, user, app.base);
   const family = await createFamily(sql, user, deviceId, app.base, label);
   return { app, user, deviceId, ...family };
+}
+
+async function processState(pid) {
+  try {
+    const stat = await readFile(`/proc/${pid}/stat`, 'utf8');
+    return stat.slice(stat.lastIndexOf(') ') + 2).split(' ')[0];
+  } catch {
+    return null;
+  }
+}
+
+async function suspendChild(child) {
+  process.kill(child.pid, 'SIGSTOP');
+  await waitFor(async () => ['T', 't'].includes(await processState(child.pid)), 'child suspension');
+}
+
+async function resumeChild(child) {
+  process.kill(child.pid, 'SIGCONT');
+  await waitFor(async () => {
+    const state = await processState(child.pid);
+    return state !== null && !['T', 't'].includes(state);
+  }, 'child resumption');
+}
+
+async function holdLock(t, acquire) {
+  let release = () => {};
+  let markAcquired;
+  let failAcquired;
+  const acquired = new Promise((resolve, reject) => {
+    markAcquired = resolve;
+    failAcquired = reject;
+  });
+  const done = sql.begin(async tx => {
+    await acquire(tx);
+    await new Promise(resolve => {
+      release = resolve;
+      markAcquired();
+    });
+  });
+  done.catch(failAcquired);
+  t.after(async () => {
+    release();
+    await done;
+  });
+  await acquired;
+  return () => release();
+}
+
+async function waitForLockWait(relation, marker) {
+  let waiter = null;
+  await waitFor(async () => {
+    const rows = await sql`
+      select pid, xact_start::text as xact_start, query_start::text as query_start
+      from pg_stat_activity
+      where pid <> pg_backend_pid() and wait_event_type = 'Lock'
+        and query ilike ${'%' + relation + '%'} and query ilike ${'%' + marker + '%'}
+      order by xact_start desc
+      limit 1
+    `;
+    if (!rows[0]) return false;
+    waiter = rows[0];
+    return true;
+  }, `lock wait on ${relation}`);
+  return waiter;
+}
+
+async function waitForTransactionEnd(waiter) {
+  await waitFor(async () => {
+    const rows = await sql`
+      select 1 from pg_stat_activity
+      where pid = ${waiter.pid} and xact_start::text = ${waiter.xact_start}
+    `;
+    return rows.length === 0;
+  }, 'locked transaction completion');
+}
+
+function generationSnapshot(row) {
+  return Object.fromEntries(Object.entries(row).map(([key, value]) => [
+    key, value instanceof Date ? value.toISOString() : value
+  ]));
+}
+
+async function startHangingGeneration(t, label, { signal, ...options } = {}) {
+  const provider = await startProvider(t);
+  const { user, deviceId, familyId, profileId } = await fixture(t, label);
+  const token = user.session.access_token;
+  const operation = await grant(sql, 'ai.generation.start', token, user.userId, { deviceId, familyId, profileId });
+  const body = generationBody(`gen-r6db2-${label}`);
+  const settings = { maxConcurrent: 2, leaseMs: 1500, heartbeatMs: 50, ...options };
+  const first = await startChild(t, provider.baseUrl, settings);
+  provider.state.behavior = 'hang';
+  const pending = api(first.base, `/profiles/${profileId}/ai/quiz`, {
+    token, deviceId, method: 'POST', body, operation, signal
+  }).then(response => ({ response }), error => ({ error }));
+  await waitFor(() => provider.state.calls === 1, `provider call for ${label}`);
+  const initial = await generationRow(sql, familyId, profileId, body.generationId);
+  assert.equal(initial.status, 'running');
+  assert.ok(initial.owner_id && initial.owner_token && initial.lease_expires_at);
+  assert.deepEqual(await usageRow(sql, familyId, profileId), { debited_units: 0, reserved_units: 1 });
+  return { provider, first, pending, body, operation, token, deviceId, familyId, profileId, settings, initial };
+}
+
+async function expireHangingGeneration(t, label, options = {}) {
+  const context = await startHangingGeneration(t, label, options);
+  await suspendChild(context.first.child);
+  await waitForLeaseExpiry(context.familyId, context.profileId, context.body.generationId);
+  context.expired = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+  return context;
 }
 
 test('P9-R6-D-B.1 L3 scenario A startup defers an actively heartbeated generation', async t => {
@@ -610,4 +724,311 @@ test('P9-R6-D-B L3 standard server enforces AI start, replay and read with real 
   assert.equal(await publicationCount(sql, familyId, profileId), 1);
   assert.deepEqual(await usageRow(sql, familyId, profileId), { debited_units: 1, reserved_units: 0 });
   await standard.stop();
+});
+
+test('P9-R6-D-B.2 L3 scenario A expired owner cannot clean up a generation', async t => {
+  await t.test('failGeneration is refused after expiry before reconciliation', async t => {
+    const context = await expireHangingGeneration(t, 'a-failure-open');
+    context.provider.release('500');
+    await resumeChild(context.first.child);
+    const { response, error } = await context.pending;
+    assert.ifError(error);
+    assert.equal(response.status, 502, JSON.stringify(response.body));
+    assert.deepEqual(
+      generationSnapshot(await generationRow(sql, context.familyId, context.profileId, context.body.generationId)),
+      generationSnapshot(context.expired)
+    );
+    assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 1 });
+    assert.equal(await publicationCount(sql, context.familyId, context.profileId), 0);
+    assert.equal(context.provider.state.calls, 1);
+
+    await startChild(t, context.provider.baseUrl, context.settings);
+    const reconciled = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+    assert.equal(reconciled.status, 'failed_retryable');
+    assert.equal(reconciled.provider_code, 'AI_RECONCILED_RESTART');
+    assert.equal(reconciled.quota_released, true);
+    assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 0 });
+    assert.equal(context.provider.state.calls, 1);
+  });
+
+  await t.test('markUnusableSource and the subsequent failGeneration are refused after expiry', async t => {
+    const context = await expireHangingGeneration(t, 'a-unusable-open');
+    context.provider.release('unusable');
+    await resumeChild(context.first.child);
+    const { response, error } = await context.pending;
+    assert.ifError(error);
+    assert.equal(response.status, 409, JSON.stringify(response.body));
+    assert.equal(response.body.code, 'AI_GENERATION_STATE_CONFLICT');
+    assert.deepEqual(
+      generationSnapshot(await generationRow(sql, context.familyId, context.profileId, context.body.generationId)),
+      generationSnapshot(context.expired)
+    );
+    assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 1 });
+    assert.equal(await publicationCount(sql, context.familyId, context.profileId), 0);
+    assert.equal(context.provider.state.calls, 1);
+
+    await startChild(t, context.provider.baseUrl, context.settings);
+    const reconciled = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+    assert.equal(reconciled.status, 'failed_retryable');
+    assert.equal(reconciled.quota_released, true);
+    assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 0 });
+    assert.equal(context.provider.state.calls, 1);
+  });
+
+  await t.test('the old owner cannot alter a generation already reconciled by another process', async t => {
+    const context = await expireHangingGeneration(t, 'a-failure-reconciled');
+    await startChild(t, context.provider.baseUrl, context.settings);
+    const settled = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+    assert.equal(settled.status, 'failed_retryable');
+    assert.equal(settled.quota_released, true);
+    assert.equal(settled.owner_token, null);
+    assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 0 });
+
+    context.provider.release('500');
+    await resumeChild(context.first.child);
+    const { response, error } = await context.pending;
+    assert.ifError(error);
+    assert.equal(response.status, 502, JSON.stringify(response.body));
+    assert.deepEqual(
+      generationSnapshot(await generationRow(sql, context.familyId, context.profileId, context.body.generationId)),
+      generationSnapshot(settled)
+    );
+    assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 0 });
+    assert.equal(await publicationCount(sql, context.familyId, context.profileId), 0);
+    assert.equal(context.provider.state.calls, 1);
+  });
+});
+
+test('P9-R6-D-B.2 L3 scenario B lock waits use the real PostgreSQL clock', async t => {
+  await t.test('finalization waiting beyond expiry cannot publish or debit', async t => {
+    const context = await startHangingGeneration(t, 'b-finalization-lock', {
+      leaseMs: 2000,
+      heartbeatMs: 1500
+    });
+    const releaseLock = await holdLock(t, async tx => {
+      await tx`
+        select generation_id from flamquiz.ai_generations
+        where family_id = ${context.familyId} and profile_id = ${context.profileId}
+          and generation_id = ${context.body.generationId}
+        for update
+      `;
+    });
+    const beforeWait = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+    context.provider.release();
+    const waiter = await waitForLockWait('flamquiz.ai_generations', 'for update');
+    assert.ok(new Date(waiter.xact_start).getTime() < new Date(beforeWait.lease_expires_at).getTime());
+
+    await suspendChild(context.first.child);
+    await waitForLeaseExpiry(context.familyId, context.profileId, context.body.generationId);
+    const expired = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+    releaseLock();
+    await resumeChild(context.first.child);
+    const { response, error } = await context.pending;
+    assert.ifError(error);
+    assert.equal(response.status, 409, JSON.stringify(response.body));
+    assert.equal(response.body.code, 'AI_GENERATION_STATE_CONFLICT');
+    assert.deepEqual(
+      generationSnapshot(await generationRow(sql, context.familyId, context.profileId, context.body.generationId)),
+      generationSnapshot(expired)
+    );
+    assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 1 });
+    assert.equal(await publicationCount(sql, context.familyId, context.profileId), 0);
+    assert.equal(context.provider.state.calls, 1);
+
+    await context.first.stop();
+    await startChild(t, context.provider.baseUrl, context.settings);
+    const reconciled = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+    assert.equal(reconciled.status, 'failed_retryable');
+    assert.equal(reconciled.quota_released, true);
+    assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 0 });
+    assert.equal(await publicationCount(sql, context.familyId, context.profileId), 0);
+    assert.equal(context.provider.state.calls, 1);
+  });
+
+  await t.test('heartbeat waiting beyond expiry cannot renew the old lease', async t => {
+    const context = await startHangingGeneration(t, 'b-heartbeat-lock');
+    const releaseLock = await holdLock(t, async tx => {
+      await tx`
+        select generation_id from flamquiz.ai_generations
+        where family_id = ${context.familyId} and profile_id = ${context.profileId}
+          and generation_id = ${context.body.generationId}
+        for update
+      `;
+    });
+    const beforeWait = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+    const waiter = await waitForLockWait('flamquiz.ai_generations', 'for update');
+    assert.ok(new Date(waiter.xact_start).getTime() < new Date(beforeWait.lease_expires_at).getTime());
+
+    await suspendChild(context.first.child);
+    await waitForLeaseExpiry(context.familyId, context.profileId, context.body.generationId);
+    const expired = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+    releaseLock();
+    await resumeChild(context.first.child);
+    await waitForTransactionEnd(waiter);
+    assert.deepEqual(
+      generationSnapshot(await generationRow(sql, context.familyId, context.profileId, context.body.generationId)),
+      generationSnapshot(expired)
+    );
+    assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 1 });
+    assert.equal(await publicationCount(sql, context.familyId, context.profileId), 0);
+    assert.equal(context.provider.state.calls, 1);
+
+    await context.first.stop();
+    await context.pending;
+    context.provider.release();
+    await startChild(t, context.provider.baseUrl, context.settings);
+    const reconciled = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+    assert.equal(reconciled.status, 'failed_retryable');
+    assert.equal(reconciled.quota_released, true);
+    assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 0 });
+    assert.equal(context.provider.state.calls, 1);
+  });
+});
+
+test('P9-R6-D-B.2 L3 scenario C cleanup and reconciliation race has one winner', async t => {
+  const context = await startHangingGeneration(t, 'c-cleanup-race');
+  const second = await startChild(t, context.provider.baseUrl, context.settings);
+  assert.equal((await generationRow(sql, context.familyId, context.profileId, context.body.generationId)).status, 'running');
+  await suspendChild(context.first.child);
+  await waitForLeaseExpiry(context.familyId, context.profileId, context.body.generationId);
+
+  context.provider.release('500');
+  const resuming = resumeChild(context.first.child);
+  const reconciling = second.reconcile();
+  const [, , outcome] = await Promise.all([resuming, reconciling, context.pending]);
+  const { response, error } = outcome;
+  assert.ifError(error);
+  assert.equal(response.status, 502, JSON.stringify(response.body));
+
+  const settled = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+  assert.equal(settled.status, 'failed_retryable');
+  assert.equal(settled.provider_code, 'AI_RECONCILED_RESTART');
+  assert.equal(settled.quota_released, true);
+  assert.equal(settled.quota_debited, false);
+  assert.equal(settled.owner_token, null);
+  assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 0 });
+  assert.equal(await publicationCount(sql, context.familyId, context.profileId), 0);
+  assert.equal(context.provider.state.calls, 1);
+  const usageBeforeReplay = await sql`
+    select debited_units, reserved_units, updated_at from flamquiz.profile_ai_usage
+    where family_id = ${context.familyId} and profile_id = ${context.profileId}
+  `;
+
+  await second.reconcile();
+  assert.deepEqual(
+    generationSnapshot(await generationRow(sql, context.familyId, context.profileId, context.body.generationId)),
+    generationSnapshot(settled)
+  );
+  const usageAfterReplay = await sql`
+    select debited_units, reserved_units, updated_at from flamquiz.profile_ai_usage
+    where family_id = ${context.familyId} and profile_id = ${context.profileId}
+  `;
+  assert.deepEqual(generationSnapshot(usageAfterReplay[0]), generationSnapshot(usageBeforeReplay[0]));
+  assert.equal(context.provider.state.calls, 1);
+});
+
+test('P9-R6-D-B.2 L3 scenario D live heartbeat defers another process', async t => {
+  const context = await startHangingGeneration(t, 'd-live-heartbeat');
+  const second = await startChild(t, context.provider.baseUrl, context.settings);
+  const initialExpiry = new Date(context.initial.lease_expires_at).getTime();
+  await waitFor(async () => {
+    const current = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+    const currentExpiry = new Date(current.lease_expires_at).getTime();
+    return Date.now() > initialExpiry + 200 && currentExpiry > initialExpiry && currentExpiry > Date.now();
+  }, 'live heartbeat renewal');
+
+  const before = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+  const deferred = await second.reconcile();
+  assert.ok(deferred.deferred >= 1);
+  const during = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+  assert.equal(during.status, 'running');
+  assert.equal(during.owner_token, before.owner_token);
+  assert.equal(during.quota_released, false);
+  assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 1 });
+  assert.equal(await publicationCount(sql, context.familyId, context.profileId), 0);
+  assert.equal(context.provider.state.calls, 1);
+
+  context.provider.release();
+  const { response, error } = await context.pending;
+  assert.ifError(error);
+  assert.equal(response.status, 200, JSON.stringify(response.body));
+  const completed = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+  assert.equal(completed.status, 'completed');
+  assert.equal(completed.quota_debited, true);
+  assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 1, reserved_units: 0 });
+  assert.equal(await publicationCount(sql, context.familyId, context.profileId), 1);
+  assert.equal(context.provider.state.calls, 1);
+
+  await second.reconcile();
+  assert.deepEqual(
+    generationSnapshot(await generationRow(sql, context.familyId, context.profileId, context.body.generationId)),
+    generationSnapshot(completed)
+  );
+});
+
+test('P9-R6-D-B.2 L3 scenario E uncertain outcome keeps reservation without automatic retry', async t => {
+  const controller = new AbortController();
+  const context = await startHangingGeneration(t, 'e-uncertain', {
+    signal: controller.signal,
+    leaseMs: 3000,
+    heartbeatMs: 100
+  });
+  controller.abort();
+  const interrupted = await context.pending;
+  assert.ok(interrupted.error);
+  await waitFor(async () => {
+    const row = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+    return row.status === 'outcome_unknown';
+  }, 'outcome unknown registration');
+  assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 1 });
+
+  const second = await startChild(t, context.provider.baseUrl, context.settings);
+  assert.equal((await generationRow(sql, context.familyId, context.profileId, context.body.generationId)).status, 'outcome_unknown');
+  assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 1 });
+  assert.equal(context.provider.state.calls, 1);
+  const replay = await api(second.base, `/profiles/${context.profileId}/ai/quiz`, {
+    token: context.token,
+    deviceId: context.deviceId,
+    method: 'POST',
+    body: context.body,
+    operation: context.operation
+  });
+  assert.equal(replay.status, 409);
+  assert.equal(replay.body.code, 'AI_GENERATION_OUTCOME_UNKNOWN');
+  assert.equal(context.provider.state.calls, 1);
+  assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 1 });
+
+  await waitForLeaseExpiry(context.familyId, context.profileId, context.body.generationId);
+  await second.reconcile();
+  const reconciled = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
+  assert.equal(reconciled.status, 'failed_retryable');
+  assert.equal(reconciled.quota_released, true);
+  assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 0, reserved_units: 0 });
+  assert.equal(context.provider.state.calls, 1);
+
+  context.provider.release();
+  const recovered = await api(second.base, `/profiles/${context.profileId}/ai/quiz`, {
+    token: context.token,
+    deviceId: context.deviceId,
+    method: 'POST',
+    body: context.body,
+    operation: context.operation
+  });
+  assert.equal(recovered.status, 200, JSON.stringify(recovered.body));
+  assert.equal(context.provider.state.calls, 2);
+  assert.equal(await publicationCount(sql, context.familyId, context.profileId), 1);
+  assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 1, reserved_units: 0 });
+
+  const duplicate = await api(second.base, `/profiles/${context.profileId}/ai/quiz`, {
+    token: context.token,
+    deviceId: context.deviceId,
+    method: 'POST',
+    body: context.body,
+    operation: context.operation
+  });
+  assert.equal(duplicate.status, 200);
+  assert.equal(duplicate.body.duplicate, true);
+  assert.equal(context.provider.state.calls, 2);
+  assert.equal(await publicationCount(sql, context.familyId, context.profileId), 1);
+  assert.deepEqual(await usageRow(sql, context.familyId, context.profileId), { debited_units: 1, reserved_units: 0 });
 });
