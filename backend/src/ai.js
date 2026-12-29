@@ -143,7 +143,7 @@ function validateQuiz(value) {
   // questions: [] est la sortie convenue pour une source illisible : ce n'est PAS un quiz
   // publiable. La route le traduit en état métier `unusable_source` explicite.
   if (value.questions.length === 0) return { title, subject, questions: [] };
-  assert(value.questions.length === 8, 502, 'AI_QUIZ_INVALID', 'AI response must contain exactly eight questions');
+  assert(value.questions.length >= 1 && value.questions.length <= 8, 502, 'AI_QUIZ_INVALID', 'AI response must contain between one and eight questions');
   const seenQuestions = new Set();
   const questions = value.questions.map((question, index) => {
     assert(question && typeof question === 'object' && !Array.isArray(question), 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' is invalid');
@@ -222,7 +222,7 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
     const parsed = parsedImages || parseImages(images);
     assertProviderConfigured({ provider, apiKey, model });
     assert(typeof fetchImpl === 'function', 503, 'AI_PROVIDER_UNAVAILABLE', 'AI network client is unavailable');
-    const system = 'Tu es un assistant pédagogique pour enfants francophones. Analyse uniquement les leçons visibles dans les images. Produis du JSON valide, sans markdown, avec title, subject (Maths, Français, Histoire, Géographie, Sciences, Anglais ou Autres) et exactement 8 questions. Chaque question contient q, choices (3 ou 4 réponses distinctes), answer (indice entier de la bonne réponse), why (explication courte) et tip (astuce courte). N’invente pas de faits absents de la leçon. Si les images sont illisibles ou ne montrent pas une leçon exploitable, renvoie questions:[] avec un titre court.';
+    const system = 'Tu es un assistant pédagogique pour enfants francophones. Analyse uniquement les leçons visibles dans les images. Produis du JSON valide, sans markdown, avec title, subject (Maths, Français, Histoire, Géographie, Sciences, Anglais ou Autres) et entre 1 et 8 questions selon la quantité de contenu réellement exploitable. Ne complète jamais artificiellement : préfère un quiz court avec des questions fiables à huit questions faibles ou répétitives. Si une seule question fiable est possible, produis-en une seule. Chaque question contient q, choices (3 ou 4 réponses distinctes), answer (indice entier de la bonne réponse), why (explication courte) et tip (astuce courte). N’invente pas de faits absents de la leçon. Si les images sont illisibles ou ne montrent pas une leçon exploitable, renvoie questions:[] avec un titre court.';
 
     // M168 — timeout serveur borné + annulation client distinguée. L'abandon du navigateur ne
     // prouve pas l'arrêt du fournisseur : la route marque alors l'opération `outcome_unknown`.
