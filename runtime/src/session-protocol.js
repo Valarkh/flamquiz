@@ -28,6 +28,16 @@ function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function isValidTimestamp(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.exec(value);
+  if (!match || !Number.isFinite(Date.parse(value))) return false;
+  const [, year, month, day, hour, minute, second] = match.map((part, index) => index === 0 ? part : Number(part));
+  const calendar = new Date(Date.UTC(year, month - 1, day));
+  return calendar.getUTCFullYear() === year && calendar.getUTCMonth() === month - 1
+    && calendar.getUTCDate() === day && hour <= 23 && minute <= 59 && second <= 59;
+}
+
 // Validation stricte de l'état de session sérialisé. Une session reprenable est "active"
 // et porte le quiz complet (questions incluses) pour une restauration fidèle hors ligne.
 export function isValidSessionState(state) {
@@ -35,7 +45,7 @@ export function isValidSessionState(state) {
   if (state.sessionVersion !== SESSION_PROTOCOL_VERSION) return false;
   if (!SESSION_STATUSES.includes(state.status)) return false;
   if (typeof state.profileId !== "string" || !state.profileId) return false;
-  if (typeof state.updatedAt !== "string" || !state.updatedAt || !Number.isFinite(Date.parse(state.updatedAt))) return false;
+  if (!isValidTimestamp(state.updatedAt)) return false;
   if (!Number.isSafeInteger(state.questionIndex) || state.questionIndex < 0) return false;
   if (!Number.isSafeInteger(state.score) || state.score < 0) return false;
   if (!Array.isArray(state.answers)) return false;
