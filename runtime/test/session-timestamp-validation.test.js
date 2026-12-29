@@ -37,3 +37,16 @@ test("session stamp retains the valid timestamp representation for ordering", ()
   const value = "2026-12-29T10:15:30.000Z";
   assert.equal(sessionStamp(state({ updatedAt: value })), value);
 });
+
+test("session stamp orders offset timestamps by instant, not lexical representation", () => {
+  const earlier = state({ updatedAt: "2026-12-29T11:00:00+02:00" });
+  const later = state({ updatedAt: "2026-12-29T10:00:00Z" });
+  assert.equal(sessionStamp(earlier), "2026-12-29T09:00:00.000Z");
+  assert.equal(sessionStamp(later), "2026-12-29T10:00:00.000Z");
+  assert.ok(sessionStamp(earlier) < sessionStamp(later));
+});
+
+test("session stamp normalizes pausedAt and returns empty for malformed legacy values", () => {
+  assert.equal(sessionStamp({ pausedAt: "2026-12-29T12:00:00+01:00" }), "2026-12-29T11:00:00.000Z");
+  assert.equal(sessionStamp({ updatedAt: "not-a-date" }), "");
+});
