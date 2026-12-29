@@ -486,3 +486,101 @@ Le benchmark renforce une orientation : **Flam’Quiz devrait rester un outil en
 Cela implique de ne pas reproduire les 18+ formats de Wayground, le tableau de bord institutionnel de Khan Academy ou la complexité de réglage d'Anki. En revanche, il est pertinent de reprendre leurs principes utiles : accompagnement, contrôle familial, aménagements d'accessibilité, révision espacée et transparence sur les limites de l'IA.
 
 Aucun nouvel arbitrage utilisateur n'est requis à ce stade. Les choix actuels de Flam’Quiz restent cohérents avec ce positionnement ; les écarts sont à traiter progressivement après les verrous P9 et les tests réels.
+
+
+## 11. Veille approfondie — abonnement familial, parcours d'achat et pratiques commerciales responsables (2026-12-29)
+
+### 11.1 Duolingo : ce que montre un modèle familial mature
+
+La documentation officielle Duolingo indique :
+- un gestionnaire familial contrôle l'abonnement et les membres ;
+- le plan Family peut partager les fonctions premium entre six comptes ;
+- chaque membre conserve son propre compte et sa progression ;
+- la résiliation du renouvellement ne supprime pas les progrès ni la série ;
+- l'accès aux fonctions premium cesse à l'expiration de la période déjà payée ;
+- le plan familial est actuellement annuel et facturé en une fois ; les conditions de facturation sont affichées au choix du plan ;
+- les membres peuvent quitter le plan ; les liens d'invitation ont une durée limitée.
+
+Sources officielles :
+- Gestion du plan familial et conservation de la progression après résiliation : https://duolingotest.zendesk.com/hc/en-us/articles/4546718363021-How-can-I-manage-my-Family-Plan-subscription
+- Composition et limites du plan familial : https://duolingotest.zendesk.com/hc/en-us/articles/4546736159373-General-questions-about-Family-Plan
+- Facturation annuelle et renouvellement : https://duolingotest.zendesk.com/hc/en-us/articles/6129621797645-Is-a-Super-Duolingo-subscription-billed-annually-or-monthly
+- Annulation selon le canal d'achat : https://duolingotest.zendesk.com/hc/en-us/articles/115004068123-How-do-I-cancel-my-Super-Duolingo-subscription
+
+**Enseignement principal pour Flam’Quiz :** l'abonnement peut débloquer des services sans devenir propriétaire de la progression. La décision Flam’Quiz de conserver le profil et les acquis indépendamment de l'abonnement est donc cohérente avec une pratique saine déjà utilisée par un grand acteur.
+
+### 11.2 Parcours enfant et séparation des actions commerciales
+
+Apple indique pour sa Kids Category que les liens externes, possibilités d'achat et distractions destinés aux enfants doivent être placés derrière une parental gate. Apple précise également des exigences particulières de protection des données et de limitation des transmissions à des tiers. Ces règles concernent la Kids Category Apple ; elles ne constituent pas à elles seules une analyse juridique générale applicable à toutes les plateformes.
+
+Sources officielles :
+- App Review Guidelines : https://developer.apple.com/app-store/review/guidelines/
+- Design safe and age-appropriate experiences : https://developer.apple.com/kids/
+
+**Conséquence pour Flam’Quiz :**
+- l'enfant ne doit jamais être poussé à acheter, s'abonner ou réclamer un paiement ;
+- les offres, prix, essais et renouvellements doivent être présentés dans un espace adulte protégé ;
+- le bouton « continuer gratuitement » ou le retour au jeu ne doit pas être dissimulé ;
+- la progression et les récompenses ne doivent pas être utilisées pour créer une pression commerciale ;
+- le passage enfant → parent doit être explicite, sans présenter un achat comme une étape obligatoire pour sauvegarder les acquis.
+
+La parental gate Apple est une exigence de plateforme pour la catégorie concernée ; pour Flam’Quiz, il faudra choisir un mécanisme proportionné, robuste et compatible avec les règles applicables au parcours web/mobile réellement retenu.
+
+### 11.3 Transparence du renouvellement et facilité de résiliation
+
+La documentation Duolingo montre que l'annulation dépend du canal d'achat (Apple, Google Play ou web) et que la suppression de l'application ou du compte ne met pas nécessairement fin à l'abonnement. La FTC rappelle aux consommateurs de vérifier les renouvellements, les montants et de conserver une trace de l'annulation. Cette source américaine n'est pas une règle juridique française, mais illustre un enjeu universel de clarté et de confiance.
+
+Sources :
+- Duolingo — annulation : https://duolingotest.zendesk.com/hc/en-us/articles/115004068123-How-do-I-cancel-my-Super-Duolingo-subscription
+- FTC — free trials et renouvellements automatiques : https://consumer.ftc.gov/articles/getting-and-out-free-trials-auto-renewals-and-negative-option-subscriptions
+
+**Standards à retenir :**
+1. afficher le prix total, la périodicité et la date du prochain prélèvement avant confirmation ;
+2. distinguer clairement essai gratuit, période payée et renouvellement automatique ;
+3. envoyer un rappel de renouvellement lorsque requis et utile, sans sollicitation excessive ;
+4. rendre les instructions de résiliation faciles à trouver ;
+5. confirmer la résiliation et la date de fin d'accès ;
+6. conserver la progression après résiliation ;
+7. ne jamais faire croire que supprimer l'application supprime l'abonnement ;
+8. ne jamais demander à l'enfant de convaincre son parent d'acheter.
+
+### 11.4 Modèle économique recommandé pour Flam’Quiz
+
+Le modèle actuel envisagé (espace invité limité, trois générations IA, rattachement adulte, puis fonctionnalités supplémentaires selon offre) peut rester simple si les frontières sont strictes :
+
+| Élément | Proposition | Motif |
+|---|---|---|
+| Espace invité | Gratuit, trois générations selon décision P1 | Permet de découvrir l'utilité réelle du produit. |
+| Progression enfant | Conservée sur le même appareil indépendamment de l'abonnement | Ne pas transformer les acquis en levier de conversion commerciale. |
+| Rattachement adulte | Gratuit et non destructif | Sépare identité/gestion parentale et achat. |
+| Abonnement | Débloque les fonctions explicitement annoncées, pas la sauvegarde des acquis déjà gagnés | Relation commerciale plus claire et plus équitable. |
+| Crédits IA | Solde et règles visibles avant génération | Contrôle du coût et prévention des surprises. |
+| Échec technique | Aucun crédit débité | Règle déjà adoptée et testée B2. |
+| Résiliation | Arrêt du renouvellement, accès premium jusqu'à fin de période, progression conservée | Évite les pratiques punitives. |
+| Offre familiale | Si retenue, facturation par adulte gestionnaire et profils enfants distincts | Adaptée à l'usage de plusieurs enfants sans fusionner leurs historiques. |
+| Achat dans le parcours enfant | Aucun | L'enfant ne doit pas être la cible de la vente. |
+
+Aucun prix, nombre de profils premium ou cadence de facturation n'est fixé ici : ces paramètres relèvent d'un futur arbitrage économique, après estimation du coût réel des générations IA et de l'infrastructure.
+
+### 11.5 État Flam’Quiz et standards complémentaires
+
+| Standard | Niveau | État actuel | Action |
+|---|---|---|---|
+| Progression conservée après fin d'abonnement | Indispensable | Principe produit validé pour espace invité ; comportement post-résiliation adulte à formaliser | Écrire un contrat explicite de conservation et de dégradation des droits premium. |
+| Aucun achat demandé à l'enfant | Indispensable | Principe recommandé, parcours commercial final non implémenté | Réserver toutes les offres et paiements à l'espace parent protégé. |
+| Prix et périodicité visibles avant paiement | Indispensable | À concevoir | Écran adulte avec prix total, taxes, périodicité, renouvellement et conditions. |
+| Résiliation claire et confirmée | Indispensable | À concevoir | Gérer le canal de paiement et afficher la date de fin des droits. |
+| Aucun dark pattern d'abonnement | Indispensable | Exigence de conception à formaliser | Refuser faux compte à rebours, options précochées, culpabilisation et parcours de sortie caché. |
+| Plan familial avec profils séparés | Recommandé | Multi-profils après rattachement adulte prévu ; offre commerciale non décidée | Conserver isolation et progression individuelle ; éviter partage de données entre enfants. |
+| Rappel de renouvellement | Recommandé / obligations à vérifier | Non conçu | Définir les obligations selon droit français/UE et le canal de vente. |
+| Gestion d'essai gratuit transparente | Indispensable si essai proposé | Aucun essai payant décidé | Ne pas proposer avant d'avoir défini conversion automatique, rappel et résiliation. |
+| Historique des factures et reçus | Indispensable si abonnement | Non conçu | Délivrer les justificatifs et accès aux informations de paiement via le prestataire. |
+| Suppression de compte distincte de résiliation | Indispensable | À concevoir | Expliquer que supprimer le compte ne résilie pas forcément le paiement et guider vers le bon canal. |
+
+### 11.6 Recommandation et absence d'arbitrage immédiat
+
+La comparaison ne justifie pas de concevoir immédiatement un abonnement familial complexe. La priorité est de verrouiller P9, le parcours adulte et les coûts IA réels.
+
+**Orientation recommandée :** un abonnement géré par l'adulte, avec un ou plusieurs profils enfants isolés, sans paiement ni message commercial dans l'espace enfant ; fin de l'abonnement = perte des seules fonctions premium à échéance, jamais suppression de la progression.
+
+Cette orientation est cohérente avec les décisions déjà prises sur le compte invité, le rattachement et la conservation de la progression. Elle ne fixe pas encore le prix, les limites premium, la durée de facturation ou le nombre de profils.
