@@ -101,7 +101,9 @@ export function acceptGameSessionMessage(event, { parentWindow, origin, profileI
 // Horodatage comparable d'une session persistée (formats historiques pausedAt acceptés).
 export function sessionStamp(session) {
   if (!isRecord(session)) return "";
-  return String(session.updatedAt || session.pausedAt || session.clearedAt || "");
+  const value = session.updatedAt || session.pausedAt || session.clearedAt || "";
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : "";
 }
 
 export function isClearedSession(session) {
