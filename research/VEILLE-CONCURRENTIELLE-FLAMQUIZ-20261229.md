@@ -1304,3 +1304,80 @@ Ces choix dépendent des tests de qualité, des retours UX, du coût réel de g�
 Cette veille s'appuie principalement sur les documentations officielles, les rapports techniques fournis et les décisions produit consignées. Elle ne constitue pas un test pratique exhaustif des applications concurrentes, une étude statistique du marché, un audit juridique, ni une validation empirique de l'efficacité de Flam'Quiz auprès d'enfants. Les fonctions annoncées par les concurrents peuvent varier selon pays, âge, abonnement et date.
 
 **Verdict :** le socle technique de Flam'Quiz est déjà avancé sur la fiabilité des sessions, l'isolation, la progression certifiée et la génération structurée. Les principaux écarts à traiter ne sont plus une accumulation de fonctionnalités : ce sont la conformité mineurs, la preuve de qualité sémantique des quiz, l'accessibilité sur appareils réels, la révision adaptative et l'effacement réellement démontré.
+
+
+
+## 22. Audit de compatibilité entre décisions produit et standards de l'étude (2026-12-29)
+
+### 22.1 Méthode et périmètre
+
+Comparaison des décisions canoniques disponibles dans `project/DECISIONS.md`, des décisions P1-P10 consignées dans les documents P9/M170 et de la veille des sections 1 à 21. Les décisions produit sont distinguées des preuves d'implémentation et des conditions juridiques ou plateformes. Cet audit ne remplace pas une validation juridique.
+
+Statuts :
+- **Compatible** : la décision soutient les standards de l'étude.
+- **Compatible sous condition** : principe cohérent, mais une condition technique, UX, juridique ou plateforme doit être respectée.
+- **Tension à résoudre** : la décision peut produire un résultat contraire au standard si elle est appliquée littéralement ou sans garde-fou.
+- **Pas un conflit** : écart d'implémentation, de preuve ou de calendrier plutôt qu'une contradiction de décision.
+
+### 22.2 Résultats principaux
+
+| Décision / famille de décisions | Constat de l'étude | Verdict | Action |
+|---|---|---|---|
+| Enfant autonome, expérience simple, espace parent distinct (vision, DEC-020 à DEC-024) | Conforme au positionnement familial et à l'approche parent léger | Compatible | Préserver le périmètre simple ; ne pas transformer l'espace parent en console scolaire. |
+| Un seul parent responsable par famille (DEC-020) | Cohérent avec un responsable clair de l'abonnement et des droits | Compatible sous condition | Prévoir une procédure de contestation/opposition et ne pas prétendre que l'e-mail prouve à lui seul l'autorité parentale. |
+| Navigation libre entre profils de la famille sans PIN, PIN facultatif (DEC-030 à DEC-032) | Simple pour un appareil partagé ; compatible si les frontières techniques sont réelles | Compatible sous condition | Maintenir l'isolation serveur entre profils/familles et l'accès parent séparé ; le PIN n'est pas une preuve d'identité ni une sécurité forte. |
+| Invité enfant : un profil, un appareil, trois générations (P1-P3) | Cohérent avec un accès de découverte limité et une maîtrise des coûts | Compatible sous condition | L'accès direct ne doit pas signifier que toute génération photo/IA est autorisée avant le contrôle P9 correspondant. |
+| Progression invitée préservée indépendamment de l'abonnement (P4-P6 et décision de conservation) | Aligné avec la protection contre la pression commerciale et la continuité pédagogique | Compatible sous condition | Ne pas mettre en place d'expiration courte liée à l'absence de paiement ; définir néanmoins une durée active proportionnée, une réévaluation d'inactivité et des règles d'effacement par finalité. |
+| Trois générations gratuites, débitées après publication réussie (P1) | Cohérent avec transparence et absence de facturation d'un échec | Compatible | Conserver l'atomicité et l'idempotence M168/B2 ; expliquer le quota sans compte à rebours ni pression enfant. |
+| Rattachement adulte et conservation des crédits (P5, P6, P10) | Cohérent avec continuité et contrôle parental | Compatible sous condition | E-mail confirmé côté serveur, attestation adulte et autorité parentale distinctes ; un paiement ne prouve ni majorité ni autorité parentale. |
+| Refus de vérification systématique de pièce d'identité/biométrie | Aligné avec minimisation des données et proportionnalité | Compatible sous condition | Déclaration simple lorsque suffisante ; si un traitement exige une vérification raisonnable du parent, la déclaration et l'e-mail ne sont pas automatiquement une preuve irréfutable. Prévoir un mécanisme proportionné en cas de doute sérieux, sans collecte systématique de pièces. |
+| Pas de publicité dans les quiz, résultats, exercices ou récompenses ; pas de sollicitation directe enfant (décisions économiques historiques) | Aligné avec la protection de l'enfant | Compatible | Conserver cette frontière sans exception commerciale. |
+| Publicités discrètes non personnalisées dans menus/accueil, envisagées dans le modèle économique historique | La non-personnalisation ne suffit pas à garantir l'acceptation par les stores. Apple Kids Category limite fortement publicité et analytics tiers ; les exceptions contextuelles exigent notamment des pratiques documentées et une revue humaine. Google Play exige des SDK publicitaires auto-certifiés Families, exclut publicité ciblée/remarketing et interdit les formats manipulateurs ou perturbateurs. | **Tension à résoudre avant choix du canal** | Ne pas considérer les publicités comme acquises. Décider d'abord si Flam'Quiz vise Apple Kids Category, Google Play Families, web ou plusieurs canaux. Pour Apple Kids Category, envisager sérieusement l'absence de publicité tierce ; pour Google Play, ne retenir qu'un SDK certifié et les formats permis. Aucun réseau publicitaire ne doit être choisi avant cette revue. |
+| Moyennes de résultats par chapitre et tableau parent (DEC-010, DEC-011, DEC-024) | Une moyenne descriptive peut aider, mais elle ne mesure pas à elle seule une maîtrise durable ; scores de quiz et apprentissage doivent être distingués. | **Tension à résoudre dans la présentation** | Nommer la mesure « moyenne des quiz terminés », afficher période et nombre de quiz, garder le meilleur score séparé, ne pas l'étiqueter « maîtrise » ou « niveau scolaire ». Les notions fragiles doivent reposer sur plusieurs observations et une réévaluation différée. |
+| Difficulté adaptative et répétition espacée (décisions pédagogiques historiques) | Conforme aux références pédagogiques ; pas encore un moteur démontré | Pas un conflit : écart d'implémentation | Réutiliser les tentatives certifiées, démarrer par une file facultative « À revoir », éviter une dette ou série punitive. |
+| Plusieurs formats d'exercices prévus, QCM actuel | La variété peut être utile mais ne doit pas précéder la qualité sémantique et la validation pédagogique | Pas un conflit : séquencement | Conserver l'ambition, différer les formats jusqu'à ce que le flux photo→questions soit fiable. |
+| Catalogue officiel validé humainement, IA assistante mais pas éditrice autonome | Conforme à la prudence sur l'exactitude et la gouvernance pédagogique | Compatible | Préserver validation humaine des leçons officielles ; renforcer l'évaluation sémantique des quiz générés. |
+| Collecte minimale, pas d'entraînement IA, photos utilisées pour la génération, prestataires à vérifier | Aligné avec privacy by design, mais dépend de preuves contractuelles et réseau | Compatible sous condition | P9 doit inventorier les SDK, fournisseurs, transferts, journaux, sauvegardes, rétention et effacement ; ne pas communiquer de promesse absolue non démontrée. |
+| Export, suppression, purge sauvegardes et durées par finalité (DEC générales et P9) | Conformes aux standards, mais orchestration de bout en bout non démontrée | Compatible sous condition | Tester effacement SQL/Auth/navigateur/stockage objet/prestataire/logs/restauration avant familles. |
+| Accessibilité, langues, appareils réels (décisions générales) | Cohérents avec l'étude, mais couverture actuelle partielle | Pas un conflit : écart de preuve | Compléter zoom, lecteur d'écran, clavier, tactile, tablettes et L4 après les verrous P9. |
+
+### 22.3 Deux tensions concrètes à arbitrer ou à verrouiller
+
+**A. Publicité : la décision historique n'est pas universellement compatible avec tous les canaux.**
+
+Le modèle historique autorise des publicités discrètes et non personnalisées dans certains écrans, mais interdit les annonces dans les activités et toute pression commerciale directe sur l'enfant. Cette distinction est bonne pour le produit, mais les politiques de distribution ajoutent des contraintes spécifiques :
+- Apple Kids Category interdit généralement les publicités tierces et les analytics tiers, avec des exceptions limitées ; la publicité contextuelle n'est envisageable que sous conditions documentées et de revue humaine.
+- Google Play exige, lorsque des publicités sont montrées aux enfants ou aux utilisateurs d'âge inconnu, un SDK publicitaire auto-certifié Families, sans publicité fondée sur les intérêts ni remarketing, et interdit les formats perturbateurs ou manipulateurs.
+
+Il ne s'agit pas d'abandonner maintenant le modèle gratuit. Il faut éviter de promettre simultanément « application pour enfants dans la catégorie Kids » et « n'importe quel réseau publicitaire non personnalisé ». Le choix du canal de distribution conditionnera la faisabilité économique. Sources officielles : https://developer.apple.com/app-store/review/guidelines/ ; https://support.google.com/googleplay/android-developer/answer/9893335
+
+**B. Indicateur de moyenne : la règle mathématique et son interprétation doivent être séparées.**
+
+Les décisions de moyenne par chapitre à poids égal entre quiz différents peuvent être conservées comme résumé descriptif. Le risque apparaît si cette moyenne devient une affirmation de maîtrise, un classement, ou l'unique signal du moteur de révision. Les quiz peuvent couvrir des notions différentes, avoir des difficultés différentes et ne pas mesurer la rétention. Conserver la règle de calcul n'oblige pas à surinterpréter le résultat. Afficher la moyenne, le nombre de quiz et la période ; calculer les recommandations de révision à partir des réponses/compétences certifiées, avec prudence et suffisamment d'observations.
+
+### 22.4 Points qui ne sont pas des conflits
+
+1. **Un profil invité contre plusieurs profils familiaux** : P2 limite l'espace invité à un profil avant rattachement ; les décisions générales autorisent plusieurs profils après rattachement. Les périmètres sont distincts.
+2. **Accès enfant direct contre consentement parental** : le choix produit permet l'entrée directe, mais la décision P9 précise que les traitements nécessitant une autorisation ne commencent qu'après le contrôle approprié. L'accès direct ne tranche pas la base légale.
+3. **Pas de pièce d'identité contre vérification parentale** : la minimisation est cohérente ; elle ne dispense pas de choisir une méthode proportionnée pour établir l'autorisation parentale lorsque nécessaire.
+4. **Pas d'expiration courte contre RGPD** : l'absence de purge après quelques jours ou semaines pour pousser à l'abonnement est cohérente avec le produit ; elle ne signifie pas conservation indéfinie. La matrice P9 prévoit justement des durées par finalité et des droits d'effacement.
+5. **QCM fixe contre diversité concurrente** : garder un parcours enfant prévisible est un choix produit légitime. Les formats supplémentaires restent une évolution possible, pas une exigence immédiate.
+6. **Progression certifiée contre moteur adaptatif absent** : les données de base existent, mais le moteur de révision est une fonction à développer, non une contradiction de conception.
+
+### 22.5 Vérifications de plateforme mises à jour
+
+- Apple App Review Guidelines, section 1.3 « Kids Category » : parental gate pour les achats/liens externes, limitations des transmissions de données, analytics et publicité tiers, avec exceptions étroites. La barrière parentale de store n'est pas équivalente au consentement requis par les lois sur les données. Source : https://developer.apple.com/app-store/review/guidelines/
+- Google Play Families Policy : SDK publicitaires auto-certifiés pour les enfants ou âges inconnus, pas de publicité basée sur intérêts/remarketing, restrictions de formats et de tactiques commerciales. Source : https://support.google.com/googleplay/android-developer/answer/9893335
+- CNIL, recommandation 7 : la vérification de l'âge et de l'accord parental doit être proportionnée et respectueuse de la vie privée ; il n'existe pas de solution miracle. Source : https://www.cnil.fr/fr/recommandation-7-verifier-lage-de-lenfant-et-laccord-des-parents-dans-le-respect-de-sa-vie-privee
+
+### 22.6 Verdict de compatibilité
+
+Aucune décision fondamentale du produit ne doit être abandonnée à la lumière de cette étude. L'autonomie enfant, la progression préservée, l'absence de pression commerciale, le parent responsable et le suivi non compétitif sont globalement cohérents.
+
+Deux points méritent une attention particulière :
+1. **Publicité future :** la faisabilité dépendra du canal de distribution et de ses règles ; ne pas choisir de réseau avant ce cadrage.
+2. **Moyenne par chapitre :** conserver le calcul comme indicateur descriptif, mais ne pas le présenter comme une maîtrise et ne pas l'utiliser seul pour les révisions adaptatives.
+
+Le reste relève surtout d'écarts de réalisation, de preuve ou de séquencement : qualité sémantique IA, moteur de révision, accessibilité L4 et effacement bout en bout.
+
+Aucune modification de décision canonique n'est proposée par cet audit. Les deux tensions ci-dessus sont documentées pour arbitrage ultérieur, sans bloquer P9-R2 ni créer une nouvelle mission Vibe.
