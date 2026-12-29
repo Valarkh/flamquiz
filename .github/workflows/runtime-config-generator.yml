@@ -1,0 +1,29 @@
+name: Runtime config generator unit tests
+
+on:
+  push:
+    branches:
+      - "prep/runtime-config-generator-tests-20261229"
+    paths:
+      - "runtime-app/scripts/write-runtime-config.mjs"
+      - "runtime-app/test/unit/runtime-config-generator.test.js"
+      - ".github/workflows/runtime-config-generator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-config-generator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test runtime config generator
+        run: node --test runtime-app/test/unit/runtime-config-generator.test.js
