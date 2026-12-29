@@ -3,10 +3,11 @@
 - Base exacte : intégration IA M171, branche `vibe/integration-ai-hardening-m171-20261229-634a74`.
 - SHA de base : `3546f0dcd2696cfcd39337c5d9be5aa433195fa4`.
 - Branche de travail : `integration/progression-hardening-m171-20261229`.
-- CI groupée : [run 52563749006](https://github.com/Valarkh/flamquiz/actions/runs/52563749006), deux jobs réussis.
-- Tests backend : 34/34, 0 échec, 0 skip.
+- CI groupée finale : [run 52572794040](https://github.com/Valarkh/flamquiz/actions/runs/52572794040), deux jobs réussis.
+- Tests backend progression/récompenses : 34/34, 0 échec, 0 skip.
 - Tests runtime-config : 11/11, 0 échec, 0 skip.
-- Total ciblé : 45/45, 0 échec, 0 skip.
+- Tests protocole de session : 6/6, 0 échec, 0 skip.
+- Total ciblé : 51/51, 0 échec, 0 skip.
 
 ## Contenu
 
@@ -18,14 +19,17 @@ Portage sur la base M171-AI intégrée des contributions préparatoires suivante
 - invariants de série quotidienne ;
 - seuils et validations des récompenses ;
 - intégrité du catalogue de 56 leçons ;
-- génération de configuration runtime et exclusion des secrets.
+- génération de configuration runtime et exclusion des secrets ;
+- validation stricte des horodatages du protocole de session, refus des dates/horaires impossibles ;
+- cohérence de progression des snapshots : aucune réponse future et score recalculé depuis le corrigé.
 
 Les tests existants de `backend/test/progression.test.js` sont exécutés dans le même lot.
 
 ## Périmètre et limites
 
-- Tests uniquement : aucune modification du moteur de progression, des récompenses, du catalogue, de l'authentification, des sessions, de la synchronisation, de l'outbox, des schémas ou migrations.
-- Aucun test L2/L3/L4 revendiqué.
+- Modifications de code limitées à `runtime/src/session-protocol.js` pour durcir la validation de snapshots ; les autres évolutions restent des tests uniquement. Aucun changement de logique métier progression/récompenses, d'authentification, de synchronisation, d'outbox, de schéma ou migration.
+- Le validateur inline de l'iframe legacy a été durci et validé sur une branche préparatoire distincte ; cette branche-ci ne prétend pas intégrer ce portage navigateur.
+- Aucun test L2/L3/L4 revendiqué sur cette branche ; la suite navigateur de l'iframe reste prouvée séparément.
 - Les tests runtime-config exercent le générateur local, pas la configuration d'un déploiement.
 - Les assertions calendaires sont des tests déterministes du moteur pur.
 - Contributions sources conservées comme provenance ; cette branche consolidée est la candidate de validation, pas une fusion vers main.
