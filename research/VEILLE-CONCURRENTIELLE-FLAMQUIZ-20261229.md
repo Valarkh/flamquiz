@@ -1025,3 +1025,87 @@ Le support parent peut demander une description libre, mais doit avertir de ne p
 6. Évaluer les performances de génération et de reprise sur réseau mobile réel, sans contenu personnel.
 
 Aucune décision produit nouvelle n'est requise pour ces sections ; ce sont des critères de qualité à intégrer au référentiel et à la recette.
+
+
+
+## 17. Mesurer l'apprentissage et organiser les révisions adaptatives (2026-12-29)
+
+Cette section distingue les indicateurs d'activité, les indicateurs de réussite immédiate et les indices de rétention. Un score élevé à la fin d'un quiz ne suffit pas à démontrer qu'une notion est durablement acquise.
+
+### 17.1 Ce que montrent les références pédagogiques
+
+Une méta-analyse publiée en 2026 portant sur 53 études en classe et 7 303 élèves rapporte des effets moyens positifs du rappel actif (g = 0,37), de la pratique espacée (g = 0,20) et de l'entrelacement de notions (g = 0,40). Les auteurs soulignent toutefois que les effets dépendent du type de connaissance, du format d'évaluation, de l'intervalle et du feedback : il n'existe pas de recette universelle à appliquer mécaniquement.
+
+Source : https://link.springer.com/article/10.1007/s10648-026-10225-5
+
+Une méta-analyse 2025 portant sur 22 rapports, 31 tailles d'effet et plus de 3 000 élèves trouve un effet modéré en faveur de la pratique distribuée plutôt que massée (d = 0,54 ; IC 95 % [0,31 ; 0,77]). Cela soutient l'intérêt de répartir les rappels dans le temps, sans imposer une fréquence identique à tous les enfants.
+
+Source : https://pmc.ncbi.nlm.nih.gov/articles/PMC12189222/
+
+### 17.2 Pratiques observées chez les concurrents
+
+- Khan Academy adapte les défis de maîtrise aux compétences déjà travaillées, au niveau de maîtrise observé et au temps écoulé depuis la dernière révision. Ses défis de maîtrise sont courts et réévaluent plusieurs compétences ; les niveaux peuvent évoluer à la hausse ou à la baisse selon les résultats. Sources : https://support.khanacademy.org/hc/en-us/articles/360037127892-What-are-Mastery-Challenges-in-course-Mastery ; https://support.khanacademy.org/hc/en-us/articles/115002552631-What-are-Course-and-Unit-Mastery
+- Duolingo propose un espace de pratique permettant de revoir les erreurs passées et de cibler des compétences, en complément de la pratique intégrée au parcours. Source : https://blog.duolingo.com/guide-to-duolingo-practice-hub/
+- Duolingo décrit une règle pédagogique simple : revoir plus tôt les notions difficiles et espacer davantage celles qui sont correctement rappelées, en associant répétition espacée et rappel actif. Source : https://blog.duolingo.com/spaced-repetition-for-learning/
+
+Ces exemples démontrent des choix de conception, pas à eux seuls leur efficacité indépendante.
+
+### 17.3 Indicateurs à distinguer dans Flam'Quiz
+
+| Indicateur | Ce qu'il mesure | Limite |
+|---|---|---|
+| Quiz terminés | Activité et persévérance | Ne prouve pas l'apprentissage. |
+| Score immédiat | Réussite sur les questions de cette session | Sensible à la difficulté, aux indices et au hasard du QCM. |
+| Erreurs par leçon/notion | Points à retravailler | Une erreur isolée peut être un accident ou une question ambiguë. |
+| Réussite lors d'une nouvelle session | Capacité à retrouver une réponse plus tard | Dépend de la qualité et de la diversité des questions. |
+| Réussite après un délai | Indice de rétention | Nécessite des évaluations comparables à distance, pas seulement la répétition de la même question. |
+| Transfert à une question différente | Capacité à appliquer une notion dans un autre contexte | Exige des questions variantes validées et une bonne correspondance notion-question. |
+
+### 17.4 Proposition de moteur de révision progressif
+
+Ne pas commencer par un algorithme complexe de type Anki. Une première version explicable peut utiliser quatre signaux :
+1. résultat aux questions associées à une leçon ;
+2. nombre d'erreurs récentes et répétées ;
+3. temps depuis la dernière pratique ;
+4. confiance de la correspondance entre question et leçon.
+
+Règles de prudence :
+- ne pas déclarer une notion maîtrisée sur une seule réponse correcte ;
+- ne pas pénaliser une notion sur une erreur isolée ;
+- ne pas confondre score d'un quiz et maîtrise de toutes les notions du chapitre ;
+- favoriser une courte révision des notions fragiles, puis les réévaluer plus tard ;
+- mélanger des notions proches uniquement lorsque l'enfant a déjà acquis les bases ;
+- ne pas créer de retard, de dette ou de série punitive si l'enfant ne revient pas ;
+- expliquer simplement pourquoi une notion est proposée : « On revoit cette notion pour mieux la retenir ».
+
+### 17.5 Proposition d'expérience enfant
+
+Une entrée discrète « À revoir » sur l'accueil peut présenter une seule courte session recommandée, tandis que l'onglet Révisions conserve l'accès complet. La recommandation doit rester facultative et ne pas remplacer le bouton principal de création de quiz.
+
+Une session pilote pourrait comporter 3 à 5 questions courtes sur 1 à 3 notions, mais ce nombre est une hypothèse de conception à tester, pas un standard universel. Le parcours doit pouvoir se terminer sans pression ni pénalité.
+
+### 17.6 Ce que l'architecture Flam'Quiz possède déjà et ce qui manque
+
+- Base existante : tentatives et résultats vérifiés côté serveur, catalogue stable de leçons, niveau scolaire autoritaire, progression et historique certifiés.
+- Limite : la présence d'un historique et de statistiques par leçon ne signifie pas qu'un moteur choisit déjà la prochaine notion à réviser.
+- Point de vigilance majeur : l'association entre une question générée et une leçon doit être fiable. Une question mal classée peut fausser les statistiques et déclencher de mauvaises recommandations.
+- Autre limite : si les quiz générés n'ont pas assez de questions différentes sur une même notion, refaire les mêmes items peut mesurer la mémorisation de la réponse plutôt que la compréhension.
+
+### 17.7 Mesures de qualité avant de revendiquer une amélioration pédagogique
+
+Préparer un jeu de tests synthétiques et mesurer :
+- cohérence question → leçon ;
+- exactitude de la correction et de l'explication ;
+- taux de questions réellement nouvelles ;
+- répétition excessive des mêmes formulations ;
+- stabilité des recommandations lorsqu'une réponse isolée change ;
+- capacité à proposer une notion fragile sans surinterpréter un résultat ;
+- rétention différée et réussite sur une variante, lorsque des données d'essai adaptées seront disponibles.
+
+Ne pas utiliser le temps passé, les séries quotidiennes, les étoiles ou le nombre de quiz comme indicateurs de maîtrise. Ils peuvent décrire l'engagement, mais doivent rester séparés des indicateurs pédagogiques.
+
+### 17.8 Orientation recommandée
+
+Pour Flam'Quiz, le meilleur compromis est un moteur simple, serveur-calculé et explicable, fondé d'abord sur les résultats certifiés existants. La première amélioration utile serait une file « À revoir » courte et facultative, avec sélection prudente des leçons fragiles et espacement progressif. Les variantes de questions et la mesure de rétention doivent être fiabilisées avant d'afficher des niveaux de maîtrise trop affirmatifs.
+
+Aucune décision produit bloquante n'est requise pour documenter cette orientation. Le choix de l'emplacement exact et du format des révisions pourra être arbitré lorsque la priorité de développement sera fixée.
