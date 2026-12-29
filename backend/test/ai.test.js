@@ -253,7 +253,7 @@ test('AI provider response rejects an oversized declared Content-Length before r
   const response = {
     ok: true, status: 200,
     headers: { get: name => name.toLowerCase() === 'content-length' ? String(1024 * 1024 + 1) : null },
-    body: new ReadableStream({ pull() { pulls += 1; } })
+    body: new ReadableStream({ pull() { pulls += 1; } }, { highWaterMark: 0 })
   };
   const generate = createQuizGenerator({
     provider: 'openai', apiKey: 'server-side-test-secret', model: 'm',
