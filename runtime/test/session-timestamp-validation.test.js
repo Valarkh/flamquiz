@@ -51,6 +51,12 @@ test("session stamp normalizes pausedAt and returns empty for malformed legacy v
   assert.equal(sessionStamp({ updatedAt: "not-a-date" }), "");
 });
 
+
+test("session protocol rejects impossible calendar dates instead of Date.parse normalization", () => {
+  assert.equal(isValidSessionState(state({ updatedAt: "2026-02-31T10:00:00Z" })), false);
+  assert.equal(isValidSessionState(state({ updatedAt: "2024-02-29T10:00:00Z" })), true);
+});
+
 test("session stamps normalize offsets before chronological comparison", () => {
   const earlier = sessionStamp(state({ updatedAt: "2026-12-29T11:00:00+01:00" }));
   const later = sessionStamp(state({ updatedAt: "2026-12-29T10:30:00Z" }));
