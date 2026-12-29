@@ -1,0 +1,21 @@
+name: Lesson catalogue integrity tests
+
+on:
+  push:
+    branches:
+      - "prep/lesson-catalogue-integrity-20261229"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test lesson catalogue integrity
+        run: node --test backend/test/lesson-catalogue-integrity.test.js
