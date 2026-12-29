@@ -1,0 +1,27 @@
+name: AI provider response shape tests
+
+on:
+  push:
+    branches:
+      - "prep/ai-provider-response-shapes-20261229"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provider-response-shapes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Test provider response shapes
+        working-directory: backend
+        run: node --test test/ai-provider-response-shapes.test.js
