@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 60
     env:
       SUPABASE_EXPERIMENTAL_STACK_ENABLED: '1'
+      SUPABASE_HOME: /tmp/flamquiz-p9r4-ci-home
       SUPABASE_LOCAL_LISTEN_ADDRESS: 127.0.0.1
       API_BASE_URL: http://127.0.0.1:43229
       APP_ORIGIN: http://127.0.0.1:4173
@@ -70,9 +71,35 @@ jobs:
       - name: Stack Supabase native jetable
         working-directory: backend
         run: |
-          npx supabase stack start --runtime native --stack p9r4-ci --workdir ${{ github.workspace }}/backend --preparation on-demand --eager --yes > /tmp/p9r4-stack-start.log 2>&1
-          npx supabase db reset --local --no-seed --yes --workdir ${{ github.workspace }}/backend --stack p9r4-ci > /tmp/p9r4-db-reset.log 2>&1
-          npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack p9r4-ci --output-format text >> "$GITHUB_ENV"
+          show_sanitized_failure() {
+            python - "$1" <<'PY'
+          import re, sys
+          lines = open(sys.argv[1], errors='replace').read().splitlines()
+          def clean(line):
+            line = re.sub(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', '<JWT>', line)
+            line = re.sub(r'sb_(?:secret|publishable)_[A-Za-z0-9_]+', '<KEY>', line)
+            line = re.sub(r'(?i)(Bearer\s+)[^\s]+', r'\1<redacted>', line)
+            line = re.sub(r'(?i)(://)[^/\s:@]+:[^/\s@]+@', r'\1<redacted>@', line)
+            line = re.sub(r'postgres(?:ql)?://[^\s]+', '<DB_URL>', line)
+            line = re.sub(r'(?i)\b((?:SUPABASE_[A-Z0-9_]+|[A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASS|DB_URL|DATABASE_URL|API_URL)[A-Z0-9_]*))=.*$', r'\1=<redacted>', line)
+            line = re.sub(r'(?i)("[a-z0-9_]*(?:key|token|secret|password)[a-z0-9_]*"\s*:\s*")[^"]*(")', r'\1<redacted>\2', line)
+            return line
+          for line in lines[-80:]:
+            print(clean(line)[:1500])
+          PY
+          }
+          if ! npx supabase stack start --runtime native --stack p9r4-ci --workdir ${{ github.workspace }}/backend --preparation on-demand --eager --yes > /tmp/p9r4-stack-start.log 2>&1; then
+            show_sanitized_failure /tmp/p9r4-stack-start.log
+            exit 1
+          fi
+          if ! npx supabase db reset --local --no-seed --yes --workdir ${{ github.workspace }}/backend --stack p9r4-ci > /tmp/p9r4-db-reset.log 2>&1; then
+            show_sanitized_failure /tmp/p9r4-db-reset.log
+            exit 1
+          fi
+          if ! npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack p9r4-ci --output-format text >> "$GITHUB_ENV" 2> /tmp/p9r4-stack-status.log; then
+            show_sanitized_failure /tmp/p9r4-stack-status.log
+            exit 1
+          fi
       - name: Alias loopback
         run: |
           strip_quotes() {
@@ -131,6 +158,7 @@ jobs:
           npx supabase stack stop --workdir ${{ github.workspace }}/backend --stack p9r4-ci > /tmp/p9r4-stack-stop.log 2>&1 || true
           npx supabase stack destroy --workdir ${{ github.workspace }}/backend --stack p9r4-ci --yes > /tmp/p9r4-stack-destroy.log 2>&1 || true
           rm -f ../runtime-app/public/runtime-config.json supabase/supabase.lock supabase/.supabase.lock.lease .supabase.lock.lease
+          rm -rf /tmp/flamquiz-p9r4-ci-home
           mkdir -p /tmp/p9r4-artifacts
           cp /tmp/p9r4-*.tap /tmp/p9r4-artifacts/ 2>/dev/null || true
           cp /tmp/p9-r4-backend-evidence.json /tmp/p9-r4-browser-evidence.json /tmp/p9r4-artifacts/ 2>/dev/null || true
