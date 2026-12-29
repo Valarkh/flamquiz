@@ -256,3 +256,35 @@ test("M169 L1 : pause() échoue proprement après trois conflits CAS", async () 
   );
   assert.equal(attempts, 3, "aucune boucle infinie en cas de contention persistante");
 });
+
+
+test("M169 L1 : pause() relit un snapshot concurrent plus récent après conflit CAS", async () => {
+  const base = makeRuntime();
+  let first = true;
+  const runtime = {
+    get documents() { return base.documents; },
+    get successfulPuts() { return base.successfulPuts; },
+    getProfileDocuments: base.getProfileDocuments.bind(base),
+    async putProfileDocument(profileId, documentId, payload, baseRevision) {
+      if (first) {
+        first = false;
+        base.injectRemote(quizState({
+          questionIndex: 2, score: 2, answers: [0, 1, null],
+          profileId: PROFILE_A, status: "active",
+          pausedAt: iso(60000), updatedAt: iso(60000)
+        }));
+        const error = new Error("conflit CAS concurrent");
+        error.code = "DOCUMENT_REVISION_CONFLICT";
+        throw error;
+      }
+      return await base.putProfileDocument(profileId, documentId, payload, baseRevision);
+    }
+  };
+  const storage = memoryStorage();
+  const store = createQuizSessionStore({ runtime, profileId: PROFILE_A, storage });
+  const result = await store.pause(quizState({ questionIndex: 0 }));
+  assert.equal(result.questionIndex, 2, "le snapshot distant plus récent gagne au retry");
+  assert.equal(base.successfulPuts.length, 0, "aucune écriture ne remplace le distant plus récent");
+  const local = JSON.parse(await storage.get(`flamquiz.quiz-session.v1.${PROFILE_A}`));
+  assert.equal(local.questionIndex, 2, "la copie locale est réalignée sur le snapshot gagnant");
+});
