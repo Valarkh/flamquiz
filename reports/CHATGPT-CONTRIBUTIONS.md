@@ -10,6 +10,8 @@ Ce registre distingue les contributions préparées par ChatGPT des développeme
 - **Objectif :** normaliser des questions, calculer une proximité lexicale Dice et énumérer les paires candidates à revue dans un quiz.
 - **Périmètre :** module pur non importé par le backend applicatif ; aucun changement d'entité, schéma, API produit, migration, donnée métier, authentification, synchronisation ou effacement.
 - **Dépendances :** Node.js natif uniquement.
-- **Risques / limites :** mesure lexicale, pas sémantique ; les synonymes et paraphrases peuvent échapper à la détection, tandis que des questions distinctes partageant beaucoup de mots peuvent être signalées. Les paires ne sont que des candidates à revue ; aucun rejet automatique ni seuil produit n'est décidé.
-- **Tests :** 9 tests ciblés exécutés sous Node ; 9 réussites, 0 échec. Le corpus comprend 5 cas synthétiques, dont une paraphrase sémantique explicitement documentée comme hors portée.
-- **Statut :** codé et tests ciblés exécutés avec succès sur une copie locale des sources et fixtures récupérées de cette branche ; non intégré, non branché à la génération, CI GitHub non exécutée, revue Vibe à effectuer avant utilisation produit.
+- **Comportement supplémentaire :** chaque paire candidate expose les marqueurs de contraste modifiés, notamment négations et nombres, afin qu'une ressemblance de surface ne masque pas un changement de sens.
+- **Corpus :** 7 cas synthétiques : accents/ponctuation, permutation, nombre différent, négation contradictoire, changement numérique, questions différentes et paraphrase sémantique hors portée.
+- **Risques / limites :** mesure lexicale, pas sémantique ; synonymes et paraphrases peuvent échapper à la détection. Des questions lexicalement proches mais contradictoires peuvent être signalées ; les marqueurs de contraste aident à les repérer sans prétendre résoudre leur sens. Les paires ne sont que des candidates à revue ; aucun rejet automatique ni seuil produit n'est décidé.
+- **Tests :** 10 tests ciblés exécutés sous Node ; 10 réussites, 0 échec. Exécution locale sur une copie exacte des sources et fixtures récupérées de cette branche.
+- **Statut :** codé et tests ciblés exécutés avec succès ; non intégré, non branché à la génération, CI GitHub non exécutée, revue Vibe à effectuer avant utilisation produit.
