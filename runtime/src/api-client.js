@@ -50,12 +50,19 @@ export function createApiClient({ baseUrl, getAccessToken, getDeviceId, fetchImp
       if (error?.name === "AbortError") throw error;
       throw new RuntimeApiError(0, "NETWORK_UNAVAILABLE", "The service could not be reached", true);
     }
-    let payload = {};
-    try { payload = await response.json(); } catch { /* malformed/empty response handled below */ }
-    if (!response.ok || payload?.ok === false) {
+    let payload = null;
+    let validJson = true;
+    try { payload = await response.json(); } catch { validJson = false; }
+    if (!response.ok) {
       throw new RuntimeApiError(
         response.status, payload?.code, payload?.message,
         payload?.retryable === true, payload?.details, payload?.snapshot, payload?.conflictId
+      );
+    }
+    if (!validJson || payload === null || typeof payload !== "object" || Array.isArray(payload) || payload.ok !== true) {
+      throw new RuntimeApiError(
+        response.status, "API_RESPONSE_INVALID",
+        "The service returned an invalid success response", false
       );
     }
     return payload;
