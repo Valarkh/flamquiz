@@ -1,0 +1,21 @@
+name: Progression calendar boundary tests
+
+on:
+  push:
+    branches:
+      - "prep/progression-calendar-boundaries-20261229"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  progression-calendar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test calendar and DST boundaries
+        run: node --test backend/test/progression-calendar.test.js
