@@ -3074,6 +3074,9 @@ window.addEventListener('message',(event)=>{
     if(!Number.isSafeInteger(state.score)||state.score<0||!Array.isArray(state.answers)||state.answers.length!==questions.length)return;
     const answered=state.answers.filter(answer=>answer!==null);
     if(state.score>answered.length||!state.answers.every((answer,index)=>answer===null||(Number.isSafeInteger(answer)&&answer>=0&&answer<questions[index].choices.length)))return;
+    if(state.answers.some((answer,index)=>index>state.questionIndex&&answer!==null))return;
+    const computedScore=state.answers.reduce((sum,answer,index)=>sum+(answer!==null&&answer===questions[index].answer?1:0),0);
+    if(state.score!==computedScore)return;
     if(sessionResumeEnCours)return;
     sessionResumeEnCours=true;
     try{play(state.quiz,state)}finally{sessionResumeEnCours=false}
