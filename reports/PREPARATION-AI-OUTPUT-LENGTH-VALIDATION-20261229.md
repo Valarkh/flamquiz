@@ -23,6 +23,14 @@ Les valeurs égales aux limites restent acceptées. Les dépassements produisent
 - Un test combiné des cinq limites exactes.
 - Workflow dédié exécutant toute la suite backend `npm run test:unit`.
 
+## Validation CI
+
+Deux exécutions du workflow dédié ont été vérifiées :
+- run `52548841558` : succès ;
+- run `52548848933` : succès sur le HEAD final.
+
+Chaque exécution a installé les dépendances puis exécuté toute la suite backend : 83 tests, 83 réussites, zéro échec et zéro test ignoré.
+
 ## Périmètre et limites
 
 - Branche basée sur M171 `43c9b02519ad6dd2049e36daf5bb267dcb5d5782`.
