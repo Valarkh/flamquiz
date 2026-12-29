@@ -1,0 +1,27 @@
+name: AI provider response size guard
+
+on:
+  push:
+    branches:
+      - "prep/ai-provider-response-size-guard-20261229"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ai-provider-response-size-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Run complete backend unit suite
+        working-directory: backend
+        run: npm run test:unit
