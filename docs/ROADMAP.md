@@ -615,3 +615,15 @@ Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R
 - Contrat de logs proposé : aucun token, photo, prompt, réponse IA brute, contenu pédagogique, pseudonyme, payload ou identifiant stable dans les logs ordinaires ; tests canaris de non-fuite et audit des logs d'ingress/plateforme.
 
 **Priorité :** correction pré-buffering et vérification des journaux/configurations réels avant génération réelle ou exposition à des familles. Analyse statique uniquement ; aucune infrastructure de production ni politique juridique de rétention n'a été validée.
+
+
+### Complément R6 — artefacts CI, secrets de build et en-têtes web
+
+Contrôle du dépôt et du workflow R4 publié dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R6-CI-ARTEFACTS-ET-EN-TETES-WEB.md` (commit `834f9660b7cdf4c65d55b788204b4c54bae0617b`).
+- Le workflow R4 a des permissions `contents: read`, utilise un fournisseur IA local simulé et des clés synthétiques, détruit sa stack Supabase jetable et publie des TAP/JSON de preuve.
+- L'artefact ne fixe pas explicitement sa rétention ; les TAP/JSON copiés ne passent pas par la même routine de sanitation que les logs de diagnostic d'échec. Exigence : rétention explicite, sanitation uniforme, détection canari et exclusion des dumps/logs/configurations sensibles.
+- Les `.gitignore` backend/runtime excluent les `.env` et sorties de build ; les exemples de config utilisent une clé publishable de remplacement. Cela ne remplace pas un secret scanning du dépôt, de l'historique et des artefacts.
+- Le fichier suivi `_headers` ne déclare que `Cache-Control: no-cache` ; CSP/HSTS/Referrer-Policy/Permissions-Policy ne sont pas prouvées par ce fichier. Contrôler les en-têtes réellement servis en préproduction.
+- Aucun réglage GitHub, artefact historique, domaine hébergé ou en-tête effectif de production n'a été inspecté.
+
+**À réaliser avant ouverture :** audit des artefacts/actions, secret scanning, vérification des en-têtes servis et politique de rétention explicitement décidée.
