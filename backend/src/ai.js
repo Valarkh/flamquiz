@@ -199,7 +199,7 @@ async function readProviderJson(response) {
       reader.releaseLock();
     }
     try {
-      return JSON.parse(Buffer.concat(chunks, total).toString('utf8'));
+      return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks, total)));
     } catch {
       fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned an unreadable response');
     }
