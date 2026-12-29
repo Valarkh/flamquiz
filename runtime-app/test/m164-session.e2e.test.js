@@ -424,7 +424,14 @@ test('L2 iframe legacy refuse les reprises avec horodatage ou progression incohÃ
     { ...base, questionIndex: 3 },
     { ...base, answers: [null] },
     { ...base, score: 1 },
-    { ...base, answers: [8, null, null] }
+    { ...base, answers: [8, null, null] },
+    { ...base, updatedAt: '2026-01-01T25:00:00.000Z' },
+    { ...base, updatedAt: '2026-01-01T12:00:00.000+25:00' },
+    { ...base, questionIndex: 0.5 },
+    { ...base, score: -1 },
+    { ...base, score: 0.5 },
+    { ...base, answers: [-1, null, null] },
+    { ...base, answers: [true, null, null] }
   ];
   for (const state of invalidStates) {
     await page.evaluate(payload => {
