@@ -402,3 +402,22 @@ Le fichier `backend/supabase/config.jsonc` (blob SHA `65eeb198896d9e8fb9813a221f
 Cela signifie que les tests Supabase locaux ne prouvent pas le comportement des services externes correspondants en production. L'absence de requêtes Storage, Analytics, Google OAuth ou Edge Functions dans ce contexte n'est pas une preuve qu'ils n'existeront jamais dans la configuration hébergée.
 
 Avant toute ouverture réelle, R6/P9 devra disposer d'un inventaire séparé de la configuration de déploiement effective : Auth providers, e-mail/SMTP, Storage buckets/policies, fonctions, journaux/observabilité, analytics et éventuels fournisseurs IA. Ne pas demander ni exposer de secrets pour cette analyse ; examiner les noms de services, domaines, politiques et comportements, jamais les valeurs secrètes.
+
+
+## Complément — clés locales exactes à couvrir par le cycle de vie d'effacement
+
+Une relecture ciblée de `runtime-app/src/main.js`, `runtime/src/claude-compat.js`, `runtime/src/quiz-session.js`, `runtime/src/pin.js` et du magasin IndexedDB a précisé les clés suivantes dans la baseline R4 :
+
+| Stockage | Clé / nom | Donnée ou rôle | Précaution d'effacement |
+|---|---|---|---|
+| localStorage | `flamquiz.device-id.v1` | identifiant appareil inscrit côté serveur | supprimer seulement après confirmation serveur et seulement si l'identifiant correspond à l'appareil du compte effacé ; ne pas casser une autre session/famille |
+| localStorage | `flamquiz.guest-conversion-intent.v1` | intention de conversion invitée | supprimer si l'intention appartient au compte effacé ; ne pas effacer une conversion d'une autre session |
+| localStorage | `flamquiz.ai-pending.<profileId>` | generationId, empreinte SHA-256 prompt+images, date de création | supprimer pour le profil ciblé ; l'empreinte reste une donnée liée et corrélable, pas un contenu anonyme |
+| localStorage | `flamquiz.quiz-session.v1.<profileId>` | état de session quiz | supprimer uniquement pour le profil ciblé |
+| localStorage | `flamquiz.pin.v1.<profileId>` | cache/verifier PIN local éventuel | supprimer uniquement pour le profil ciblé ; le PIN invité est désactivé par la décision produit |
+| IndexedDB | `flamquiz-m153-l2:<installationId>:<familyId>:<profileId>` | stores `meta`, `outbox`, `receipts`, `cacheSnapshot`, `conflicts`, `quarantine` | fermeture de toutes les connexions/onglets, suppression de la seule base scope concernée, vérification après reload |
+| IndexedDB legacy | `flamquiz-sync-...` | opérations/meta du moteur historique | inventaire par nom et scope réel ; ne jamais supprimer les autres familles |
+
+Le hash local `fingerprint` est calculé dans `claude-compat.js` à partir du prompt et des images encodées. Le texte et les octets image sont traités en mémoire pour calculer ce hash ; l'objet pending persistant contient le hash, le generationId et createdAt, pas le prompt ni les images. Il est effacé après succès ou erreur définitive, mais conservé pour reprise sur erreurs temporaires.
+
+**Point de vigilance R5 :** le rapport R3 a observé un résidu `flamquiz.device-id.v1` et une opération outbox. Le nettoyage doit gérer les clés ci-dessus, les bases IndexedDB et les onglets ouverts, tout en préservant les profils et sessions sans rapport avec le compte ciblé. Ne pas faire de `localStorage.clear()`, `indexedDB.deleteDatabase` global ou nettoyage de toutes les bases.
