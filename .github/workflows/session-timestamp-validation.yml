@@ -18,4 +18,4 @@ jobs:
         with:
           node-version: 22
       - name: Test session timestamp validation
-        run: node --test runtime/test/session-timestamp-validation.test.js
+        run: node --test runtime/test/*.test.js
