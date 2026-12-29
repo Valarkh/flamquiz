@@ -76,3 +76,35 @@ test("invalid IANA timezones fail explicitly instead of falling back to host tim
     now: "2026-01-01T12:00:00.000Z"
   }), RangeError);
 });
+
+test("the repeated autumn hour remains one pedagogical day", () => {
+  const projection = buildProgressionProjection({
+    attempts: [
+      attempt("first-0230", "2026-10-25T00:30:00.000Z"),
+      attempt("second-0230", "2026-10-25T01:30:00.000Z")
+    ],
+    lessonCatalogue: catalogue,
+    now: "2026-10-25T02:00:00.000Z"
+  });
+
+  assert.equal(projection.metrics.days, 1);
+  assert.equal(projection.flame.currentStreak, 1);
+  assert.equal(projection.flame.activeToday, true);
+  assert.equal(projection.flame.lastActivityDay, "2026-10-25");
+});
+
+test("multiple attempts on one local day do not inflate the flame streak", () => {
+  const projection = buildProgressionProjection({
+    attempts: [
+      attempt("morning", "2026-04-10T07:00:00.000Z"),
+      attempt("afternoon", "2026-04-10T16:00:00.000Z"),
+      attempt("evening", "2026-04-10T20:00:00.000Z")
+    ],
+    lessonCatalogue: catalogue,
+    now: "2026-04-10T21:00:00.000Z"
+  });
+
+  assert.equal(projection.metrics.days, 1);
+  assert.equal(projection.flame.currentStreak, 1);
+  assert.equal(projection.flame.activeToday, true);
+});
