@@ -15,12 +15,12 @@ Limites conservées :
 - explication : 600 caractères ;
 - astuce : 400 caractères.
 
-Les valeurs égales aux limites restent acceptées. Les dépassements produisent `AI_QUIZ_INVALID` avant publication. Aucun contenu n'est tronqué silencieusement.
+Les valeurs égales aux limites restent acceptées. Les dépassements produisent `AI_QUIZ_INVALID` avant publication. Aucun contenu n'est tronqué silencieusement.\n\nLa validation vérifie aussi la terminaison fournisseur : OpenAI `length`/`content_filter` et Anthropic `max_tokens`/`refusal` sont refusés avec `AI_RESPONSE_INVALID`, même si le contenu retourné est un JSON syntaxiquement valide.
 
 ## Tests
 
 - Un test par champ en dépassement.
-- Un test combiné des cinq limites exactes.
+- Un test combiné des cinq limites exactes.\n- Quatre cas de terminaison fournisseur (troncature, filtre ou refus) avec JSON valide mais statut final non acceptable.
 - Workflow dédié exécutant toute la suite backend `npm run test:unit`.
 
 ## Validation CI
@@ -29,7 +29,7 @@ Deux exécutions du workflow dédié ont été vérifiées :
 - run `52548841558` : succès ;
 - run `52548848933` : succès sur le HEAD final.
 
-Chaque exécution a installé les dépendances puis exécuté toute la suite backend : 83 tests, 83 réussites, zéro échec et zéro test ignoré.
+Chaque exécution a installé les dépendances puis exécuté toute la suite backend : 83 tests, 83 réussites, zéro échec et zéro test ignoré sur le premier état de la contribution. Une nouvelle exécution complète est déclenchée pour le durcissement des métadonnées de terminaison fournisseur.
 
 ## Périmètre et limites
 
