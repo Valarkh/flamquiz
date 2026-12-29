@@ -68,3 +68,24 @@ test('Anthropic permanent HTTP rejection does not expose provider response bodie
     return true;
   });
 });
+
+for (const status of [500, 502, 503, 599]) {
+  test(`AI provider HTTP ${status}: server failures are retryable and sanitized`, async () => {
+    await assert.rejects(run('openai', async () => response(status)), error => {
+      assert.equal(error.code, 'AI_PROVIDER_UNAVAILABLE');
+      assert.equal(error.status, 502);
+      assert.equal(error.retryable, true);
+      assert.ok(!JSON.stringify(error).includes(secret));
+      return true;
+    });
+  });
+}
+
+test('Retry-After decimal values are floored and large delays are capped at five minutes', async t => {
+  for (const [value, expected] of [['17.9', 17], ['301', 300], ['86400', 300]]) {
+    await t.test(value, async () => {
+      await assert.rejects(run('openai', async () => response(429, value)), error =>
+        error.code === 'AI_PROVIDER_RATE_LIMITED' && error.details.retryAfterSeconds === expected);
+    });
+  }
+});
