@@ -592,3 +592,14 @@ Contrat préparatoire publié sur `prep/p9-r6-pre-auth-architecture-20261229` : 
 - Les politiques de retrait, quota réservé, appels déjà transmis, conservation et preuves restent ouvertes ; aucun choix juridique n'est présumé.
 
 **Statut : contrat de concurrence préparé, non implémenté.** À intégrer après R5 et revalider sur son HEAD final. Aucun code applicatif modifié ; R5 reste l'unique mission Vibe active.
+
+
+### Complément R6 — flux externes et cycle de vie des données
+
+Inventaire technique préparatoire publié sur `prep/p9-r6-pre-auth-architecture-20261229` : `compliance/P9-R6-FLUX-EXTERNES-ET-CYCLE-DE-VIE-DONNEES.md`, commit `f94084643c674da4b17893bc8751109cf941f3b3`.
+- Le code R4 `backend/src/ai.js` confirme le transfert direct des images base64 et du prompt vers le fournisseur configuré (Anthropic/OpenAI). La validation d'image et la normalisation d'erreurs sont présentes ; la rétention, région, entraînement, sous-traitants et suppression fournisseur ne sont pas prouvés par le code examiné.
+- Les identités et tokens passent par Supabase Auth ; les données métier utilisent PostgreSQL. La configuration réelle du projet hébergé, logs Auth, sauvegardes/PITR, journaux de plateforme et éventuels Storage/CDN n'ont pas été audités.
+- Le document distingue preuves observées, zones non inspectées et exigences de preuve. L'absence de fichier ciblé n'est jamais présentée comme preuve d'absence de service.
+- Prévoit tests canaris de logs, inventaire Storage, preuve d'absence d'appel fournisseur en cas de refus, contrôle des artefacts CI et vérification contractuelle des fournisseurs.
+
+**Statut : inventaire partiel du code, pas audit de production ni conformité juridique.** À compléter avec la configuration d'hébergement et les contrats réels avant toute ouverture externe.
