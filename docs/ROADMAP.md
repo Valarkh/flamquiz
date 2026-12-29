@@ -533,3 +533,14 @@ La mission d'implémentation technique de l'effacement invité est préparée su
 Une architecture indépendante est préparée sur `prep/p9-r6-pre-auth-architecture-20261229`, commit `5055186dae49a839644a2e76a804ee3e54323e18`, document `compliance/P9-R6-ARCHITECTURE-CONTROLES-AVANT-AUTH.md`. Elle détaille la découverte locale sans identité distante, l'inventaire des requêtes tierces, un registre de finalités versionné, les contrôles avant création/restauration de session, les vérifications backend avant toute mutation/appel IA/débit quota, le retrait, les sessions persistées, l'outbox offline et l'intégration avec l'effacement R5.
 
 **Statut : architecture préparée, non implémentée.** R6 ne doit pas démarrer sur les mêmes fichiers que R5. Après livraison et revue R5, reprendre cette architecture sur le HEAD réel R5. Les finalités, bases légales, textes d'information, acteurs habilités et durées restent non configurés tant que les arbitrages nécessaires ne sont pas obtenus. Aucun test technique ne vaut validation juridique.
+
+### Complément R6 — inventaire statique du graphe réseau et des routes
+
+L'inventaire vérifié du runtime et du backend est publié sur `prep/p9-r6-pre-auth-architecture-20261229` :
+- `compliance/P9-R6-INVENTAIRE-APPELS-ET-POINTS-DE-CONTROLE.md`, dernier commit de la branche documentaire R6 : `d2050a4841c0f029d00ef47bb0fd792c7085c786`.
+- Les fichiers étudiés sur R4 incluent le boot, la configuration, Supabase Auth, le runtime, le client API, l'authentification backend et le routeur HTTP. Inventaire statique, sans changement applicatif.
+- Constat critique ajouté à R6 : la route IA lit/parcourt actuellement le corps JSON (jusqu'à 18 MiB) avant l'authentification backend. La future porte doit précéder la réception/lecture du corps quand le protocole le permet, et impérativement précéder tout stockage, provider, mutation et débit de quota. L'upload client doit lui aussi attendre le contrôle.
+- Les polices Google Fonts sont demandées depuis le document HTML avant le démarrage du JavaScript ; elles doivent figurer dans l'inventaire des tiers et faire l'objet d'un choix explicite (ressource système/locale ou autre solution validée).
+- L'inventaire n'est pas encore un audit réseau dynamique exhaustif : service workers, Storage, logs, backups, webhooks et services tiers doivent être vérifiés après R5 sur le HEAD réel.
+
+**Statut : analyse statique documentée ; aucun code applicatif modifié.** R5 reste la seule mission Vibe active. L'inventaire sera revalidé après R5 avant de figer le prompt d'implémentation R6.
