@@ -4,13 +4,17 @@ Branche : `prep/session-timestamp-validation-20261229`
 Base : `43c9b02519ad6dd2049e36daf5bb267dcb5d5782` (M171).
 
 ## Constat
-Le protocole de session vérifiait que `updatedAt` était une chaîne non vide, mais acceptait aussi des valeurs non interprétables comme dates. Ces valeurs peuvent ensuite être utilisées par `sessionStamp` pour comparer la fraîcheur de sessions.
+Le protocole de session doit comparer la fraîcheur de sessions locales et distantes. Les horodatages doivent être strictement valides et leur représentation doit permettre un ordre chronologique cohérent, y compris lorsque deux sources fournissent des offsets ISO différents.
 
 ## Correction isolée
-La validation du message exige désormais que `updatedAt` soit interprétable par `Date.parse`. Les timestamps UTC et les timestamps ISO avec décalage horaire restent acceptés. `sessionStamp` normalise maintenant ces représentations en UTC avant toute comparaison, afin que l'ordre chronologique ne dépende pas du texte du fuseau.
+- Validation d'un timestamp ISO date/heure avec secondes et suffixe UTC ou offset.
+- Rejet des dates calendaires impossibles que `Date.parse` peut normaliser (ex. 31 février).
+- Normalisation des timestamps acceptés en UTC canonique dans `sessionStamp`, pour préserver l'ordre chronologique entre offsets.
+- Métadonnées de message (`v`, `type`, `profileId`) protégées contre un écrasement par le payload appelant.
 
-## Tests
-Cas valides UTC/offset, valeurs vides et dates mal formées ; ordre chronologique de timestamps à décalages différents ; normalisation de `pausedAt` ; enveloppe de message protégée contre les remplacements de version, type et profil par le payload. La CI exécute toute la suite `runtime/test/*.test.js`.
+## Tests et preuve
+La CI exécute l'ensemble des tests runtime : **105 réussites, 0 échec, 0 skip** sur le dernier commit.
+[Run CI](https://github.com/Valarkh/flamquiz/actions/runs/52546315106)
 
 ## Limites
-Cette contribution concerne la validation des messages du protocole. Elle ne modifie pas la stratégie de réconciliation du store local/distant, ni la persistance ou l'authentification.
+Cette contribution reste une correction locale du protocole et de ses validations. Elle ne modifie pas la stratégie de réconciliation du store, la persistance, les contrats backend ni l'authentification. Aucun test L2/L3/L4 n'est revendiqué.
