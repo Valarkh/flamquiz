@@ -1,6 +1,6 @@
 # P9 — Conservation de l'espace invité et de la progression dans le temps
 
-**Statut :** analyse technique et proposition produit préparatoire ; la règle « aucune expiration automatique » reste à confirmer explicitement.
+**Statut :** règle produit confirmée par l'utilisateur le 29 décembre 2026 ; les paramètres juridiques de rétention et les tests de durée restent à valider.
 **Base technique examinée :** M170-B2, branche `vibe/m170b2-guest-quota-634a74`, HEAD `2666946c542a81276b6096ad18841b6eaf27705e`.
 **Base produit :** P1 à P10, M170-B1/B2 et décision d'accès direct de l'enfant.
 
@@ -74,8 +74,8 @@ Si Flam'Quiz propose plus tard une offre payante :
 - les fonctions payantes peuvent être contrôlées par les droits d'abonnement, mais la progression existante reste attachée au profil ;
 - aucun quota invité déjà accordé ne doit être réinitialisé à la conversion (P1/P6).
 
-## 6. Décision à confirmer
+## 6. Décision produit confirmée
 
-La proposition recommandée est : **aucune expiration automatique de l'espace invité après quelques jours ou semaines ; conservation de la progression sur le même appareil, indépendamment de l'abonnement ; suppression seulement selon demande légitime ou politique de conservation proportionnée et annoncée.**
+L'utilisateur confirme : **aucune expiration automatique de l'espace invité après quelques jours ou semaines ; conservation de la progression sur le même appareil, indépendamment de l'abonnement ; suppression seulement selon demande légitime ou politique de conservation proportionnée et annoncée.**
 
-Cette règle produit ne doit être considérée comme définitivement adoptée qu'après confirmation explicite du propriétaire du produit et validation de la politique de conservation dans P9.
+Cette décision produit est adoptée. Elle ne constitue pas une validation juridique de la durée maximale de conservation : P9 doit encore fixer et justifier les durées par finalité, les modalités d'information et les procédures d'effacement. La limite P4 demeure : perte des données locales ou de l'appareil avant rattachement = progression irrécupérable.
