@@ -103,7 +103,7 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
         await storage.set(key, JSON.stringify(captured));
         const result = await synchronizeWithCas(captured, compareActive);
         if (result.payload !== captured) await storage.set(key, JSON.stringify(result.payload));
-        return captured;
+        return result.payload;
       });
     },
 
