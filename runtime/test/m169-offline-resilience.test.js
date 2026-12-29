@@ -288,3 +288,30 @@ test("M169 L1 : pause() relit un snapshot concurrent plus récent après conflit
   const local = JSON.parse(await storage.get(`flamquiz.quiz-session.v1.${PROFILE_A}`));
   assert.equal(local.questionIndex, 2, "la copie locale est réalignée sur le snapshot gagnant");
 });
+
+
+test("M169 L1 : clear() ne remplace pas une session distante active déjà plus récente", async () => {
+  const runtime = makeRuntime();
+  const storage = memoryStorage();
+  const store = createQuizSessionStore({ runtime, profileId: PROFILE_A, storage });
+
+  await store.pause(quizState({ questionIndex: 1, score: 1, answers: [0, null, null] }));
+  // Un autre appareil a déjà publié une nouvelle session avant que clear() soit appelé.
+  const newer = quizState({
+    questionIndex: 0, score: 0, answers: [null, null, null],
+    profileId: PROFILE_A, status: "active",
+    pausedAt: iso(60000), updatedAt: iso(60000)
+  });
+  runtime.injectRemote(newer);
+
+  const result = await store.clear();
+  assert.equal(result.status, "active", "la session distante plus récente fait foi");
+  assert.equal(result.questionIndex, 0);
+  const remote = runtime.documents.find(document => document.id === QUIZ_SESSION_DOCUMENT_ID);
+  assert.equal(remote.payload.status, "active", "clear() ne détruit pas la nouvelle session distante");
+  assert.equal(remote.payload.questionIndex, 0);
+  assert.equal(runtime.successfulPuts.length, 1, "aucune écriture cleared destructive n'est envoyée");
+  const local = JSON.parse(await storage.get(`flamquiz.quiz-session.v1.${PROFILE_A}`));
+  assert.equal(local.status, "active", "le stockage local est réaligné sur le snapshot gagnant");
+  assert.equal(local.questionIndex, 0);
+});
