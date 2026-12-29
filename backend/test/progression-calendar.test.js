@@ -108,3 +108,40 @@ test("multiple attempts on one local day do not inflate the flame streak", () =>
   assert.equal(projection.flame.currentStreak, 1);
   assert.equal(projection.flame.activeToday, true);
 });
+
+test("lesson current best keeps its score at 29 local days and resets at exactly 30", () => {
+  const lessonCatalogue = [
+    { lessonId: "lesson.calendar.reset", subjectId: "Maths", chapterId: "calendar", title: "Calendrier" }
+  ];
+  const first = attempt("first", "2026-01-01T12:00:00.000Z", {
+    quizType: "training",
+    lessonId: "lesson.calendar.reset",
+    outcome: { earnedPoints: 6, maxScore: 8 }
+  });
+  const at29Days = attempt("at-29", "2026-01-30T12:00:00.000Z", {
+    quizType: "training",
+    lessonId: "lesson.calendar.reset",
+    outcome: { earnedPoints: 2, maxScore: 8 }
+  });
+  const at30Days = attempt("at-30", "2026-01-31T12:00:00.000Z", {
+    quizType: "training",
+    lessonId: "lesson.calendar.reset",
+    outcome: { earnedPoints: 2, maxScore: 8 }
+  });
+
+  const beforeReset = buildProgressionProjection({
+    attempts: [first, at29Days],
+    lessonCatalogue,
+    now: "2026-01-30T13:00:00.000Z"
+  });
+  const afterReset = buildProgressionProjection({
+    attempts: [first, at30Days],
+    lessonCatalogue,
+    now: "2026-01-31T13:00:00.000Z"
+  });
+
+  assert.equal(beforeReset.lessons[0].currentBest, 6);
+  assert.equal(beforeReset.lessons[0].everBest, 6);
+  assert.equal(afterReset.lessons[0].currentBest, 2);
+  assert.equal(afterReset.lessons[0].everBest, 6);
+});
