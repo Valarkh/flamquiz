@@ -1109,3 +1109,198 @@ Ne pas utiliser le temps passé, les séries quotidiennes, les étoiles ou le no
 Pour Flam'Quiz, le meilleur compromis est un moteur simple, serveur-calculé et explicable, fondé d'abord sur les résultats certifiés existants. La première amélioration utile serait une file « À revoir » courte et facultative, avec sélection prudente des leçons fragiles et espacement progressif. Les variantes de questions et la mesure de rétention doivent être fiabilisées avant d'afficher des niveaux de maîtrise trop affirmatifs.
 
 Aucune décision produit bloquante n'est requise pour documenter cette orientation. Le choix de l'emplacement exact et du format des révisions pourra être arbitré lorsque la priorité de développement sera fixée.
+
+
+
+## 18. Espace parent : comprendre les progrès sans transformer l'enfant en tableau de bord
+
+### 18.1 Références observées
+
+Khan Academy propose aux parents un tableau de bord avec activité, rapports individuels, résultats d'exercices assignés, compétences travaillées et niveaux de maîtrise. Le parent peut aussi accéder aux paramètres de l'enfant et, selon les offres, à des outils complémentaires. Sources officielles :
+- https://support.khanacademy.org/hc/en-us/articles/360039664491-What-can-I-do-from-the-Khan-Academy-Parent-Dashboard
+- https://support.khanacademy.org/hc/en-us/articles/36120531499789-What-reports-can-I-use-as-a-parent-to-monitor-my-child-s-activity-on-Khan-Academy
+- https://support.khanacademy.org/hc/en-us/articles/204795300-How-do-I-view-my-child-s-profile
+
+L'OCDE décrit l'évaluation formative comme un cycle : expliciter les objectifs, observer ce que l'élève comprend, fournir un retour adapté, ajuster la suite et recommencer. Un tableau de bord n'a de valeur que s'il aide à prendre une décision pédagogique utile, pas s'il accumule des chiffres. Source : https://www.oecd.org/en/publications/2025/04/unlocking-high-quality-teaching_808bd876/full-report/using-formative-assessment-and-feedback_189fb6dc.html
+
+### 18.2 Ce que le parent doit pouvoir comprendre
+
+Un espace parent léger devrait répondre à quatre questions :
+1. Qu'est-ce que mon enfant a travaillé récemment ?
+2. Quelles notions semblent solides, et lesquelles méritent une nouvelle pratique ?
+3. Que peut-on faire ensuite, sans obligation ?
+4. Sur quelles données cette indication repose-t-elle, et quelles sont ses limites ?
+
+Informations utiles :
+- dernière activité et quiz terminés ;
+- matières/leçons travaillées ;
+- réussites récentes, erreurs récurrentes et recommandations facultatives ;
+- progression dans le temps, uniquement si les données sont assez nombreuses et comparables ;
+- état de synchronisation et de sauvegarde ;
+- gestion des profils, paramètres, données et droits parentaux.
+
+### 18.3 Ce qu'il faut éviter
+
+- une note globale qui prétend résumer le niveau scolaire ;
+- un classement entre frères/sœurs, camarades ou utilisateurs ;
+- un « niveau de maîtrise » calculé sur un ou deux QCM ;
+- une courbe de performance sans expliquer le nombre d'essais et la période ;
+- des alertes anxiogènes (« en retard », « en échec », « doit travailler ») ;
+- la surveillance détaillée de chaque clic si elle n'aide pas réellement l'enfant ;
+- des recommandations qui poussent le parent à augmenter artificiellement le temps d'écran.
+
+### 18.4 Présentation recommandée
+
+Privilégier des formulations nuancées :
+- « Notion revue récemment » ;
+- « Plusieurs réponses correctes sur les dernières tentatives » ;
+- « À revoir : les fractions » ;
+- « Nous n'avons pas encore assez de réponses pour estimer cette notion ».
+
+Afficher la période observée et le volume de données lorsque cela change l'interprétation. Distinguer visuellement les faits (quiz terminés, réponses) des estimations (notion probablement fragile). Ne pas assimiler une moyenne de quiz à une note scolaire.
+
+### 18.5 Orientation Flam'Quiz
+
+Garder un espace parent simple, pas un outil de surveillance scolaire. Le parent doit pouvoir soutenir l'enfant et gérer le compte ; l'enfant garde une expérience autonome et non compétitive. Les rapports détaillés et assignations de type enseignant ne sont pas prioritaires pour le positionnement familial actuel.
+
+Aucune décision produit bloquante n'est requise : cette orientation confirme le choix déjà documenté d'un espace parent léger.
+
+
+## 19. Design respectueux des enfants : motivation, confidentialité et absence de manipulation
+
+### 19.1 Références de conception
+
+Le Children's Code de l'ICO recommande notamment des paramètres de confidentialité élevés par défaut, des explications au moment où les données sont utilisées, des outils accessibles pour exercer les droits, et l'absence de techniques de nudging qui incitent les enfants à divulguer davantage de données ou à réduire leurs protections. Il recommande aussi de désactiver par défaut le profilage non nécessaire. Même si ce code britannique n'est pas le droit applicable à lui seul en France, il constitue une référence de conception utile.
+Source : https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/best-interests-self-assessment/step-4-prioritise-actions/recommended-actions-in-the-childrens-code/
+
+L'American Academy of Pediatrics recommande des conceptions centrées sur l'enfant, qui privilégient son bien-être plutôt que les mécanismes d'engagement prolongé, la collecte extensive de données ou la commercialisation. Elle met en avant la confidentialité par défaut et la limitation des fonctionnalités qui prolongent inutilement l'usage.
+Source : https://publications.aap.org/pediatrics/article-lookup/doi/10.1542/peds.2025-075320
+
+Les règles App Store d'Apple prévoient notamment que les achats et liens externes dans les applications de la catégorie Enfants soient placés derrière une zone parentale, et encadrent strictement les analytics et publicités tiers. Apple rappelle qu'une barrière parentale n'est pas en elle-même un consentement légal au traitement des données.
+Source : https://developer.apple.com/app-store/review/guidelines/
+
+### 19.2 Standards à retenir
+
+- Pas de publicité comportementale destinée aux enfants.
+- Pas de compte à rebours, culpabilisation, série punitive ou menace de perte de progression pour forcer le retour.
+- Pas d'incitation commerciale dans le parcours enfant ; achats, abonnement et liens externes restent dans l'espace adulte protégé.
+- Pas de classement public ou de comparaison sociale par défaut.
+- Pas de collecte de données simplement parce qu'une bibliothèque le permet.
+- Pas de profilage non nécessaire à l'apprentissage ou à la sécurité.
+- Les permissions caméra/photos sont demandées au moment utile, avec explication simple.
+- Toute finalité de traitement doit être identifiable et documentée ; ne pas regrouper des finalités différentes dans une autorisation opaque.
+- Les choix de confidentialité ne doivent pas être annulés silencieusement lors d'une mise à jour.
+
+### 19.3 Vérifier le comportement réel, pas seulement la politique
+
+Une étude UNSW publiée en 2026 sur près de 200 applications éducatives recommandées en Australie rapporte des écarts importants entre politiques de confidentialité et trafic réellement observé, notamment des transmissions à des tiers dès l'ouverture de certaines applications. Ce résultat porte sur son échantillon et ne doit pas être généralisé à toutes les applications, mais il renforce une exigence de vérification dynamique.
+Source : https://www.unsw.edu.au/newsroom/news/2026/04/australian-children-data-at-risk-through-approved-school-apps
+
+Pour Flam'Quiz, la recette doit donc comparer :
+- les flux réseau observés ;
+- les destinations réellement contactées ;
+- les données envoyées à chaque étape ;
+- les déclarations de confidentialité ;
+- les paramètres de conservation chez les prestataires ;
+- le comportement des SDK et dépendances transitives.
+
+### 19.4 Conséquence pour Flam'Quiz
+
+Le modèle produit déjà retenu — pas de publicité, pas de classement public, progression non conditionnée à l'abonnement, espace parent pour les achats — va dans la bonne direction. Mais ces choix ne suffisent pas à prouver la conformité : P9 doit encore qualifier les bases légales, les rôles, les consentements éventuels, les prestataires, les durées, les transferts et les procédures d'effacement.
+
+
+## 20. Matrice consolidée des standards et preuves Flam'Quiz
+
+Cette matrice est une synthèse de la veille, des décisions utilisateur documentées et des rapports techniques disponibles jusqu'à M170-B2 et P9-R1. « Acquis » décrit le niveau de preuve disponible, pas une certification générale.
+
+| Domaine | Standard | Statut prudent | Prochaine preuve / action |
+|---|---|---|---|
+| Produit | Parcours enfant simple et autonome | Décision produit acquise ; validation utilisateur non faite | Tests UX encadrés après verrou P9 |
+| Produit | Progression indépendante de l'abonnement | Décision acquise ; code invité B1/B2 et persistance navigateur observés | Test longue durée et rattachement complet |
+| Pédagogie | Rappel actif et feedback après réponse | Présent | Vérifier exactitude, compréhension et niveau |
+| Pédagogie | Mesurer apprentissage plutôt que points | Principe acquis | Séparer métriques pédagogiques et gamification |
+| Pédagogie | Répétition espacée et révision des erreurs | À développer | File « À revoir » à partir des tentatives certifiées |
+| Pédagogie | Rétention différée et transfert | Non démontré | Corpus de questions variantes et protocole d'évaluation |
+| IA | Validation structurelle des quiz | Présente, tests M168 | Maintenir tests de schéma et non-régression |
+| IA | Fidélité sémantique à la photo/source | Non démontrée | Corpus synthétique, annotation et mesures de qualité |
+| IA | Questions univoques, réponses exactes, explications correctes | Contrôles partiels ; qualité réelle non évaluée | Évaluation sémantique indépendante |
+| IA | Photo assainie et échec fermé | Risque identifié par P9-R1 ; R2 non confirmé livré | Attendre rapport et preuve P9-R2 |
+| Parent | Progression compréhensible et non anxiogène | Orientation acquise ; UX à concevoir/valider | Espace parent léger, langage nuancé |
+| Parent | Accès, rectification, export et suppression | Non démontré bout en bout | Orchestration et tests d'effacement P9 |
+| UX | Responsive téléphone | Présent en Chromium M167 | L4 appareils physiques |
+| UX | Tablettes et fenêtres adaptatives | Partiel / non démontré | Matrice L4 tablette portrait/paysage |
+| Accessibilité | Contraste, focus, réduction animations | Partiellement testé M167 | Couverture globale, zoom et lecteurs d'écran |
+| Accessibilité | TalkBack/VoiceOver et clavier intégral | Non démontré | Tests dédiés |
+| Fiabilité | Isolation, idempotence, reprise, offline session ouverte | Preuves CI M166-M169 | L4 appareils et shell relançable hors ligne |
+| Fiabilité | Diagnostic minimisé et support parent | À formaliser | Identifiant incident sans données scolaires |
+| Sécurité | Séparation invité/adulte/famille et PIN | Preuves techniques par lots | Revue finale intégrée et tests appareils |
+| Vie privée | Inventaire SDK, réseau, sous-traitants, transferts | Incomplet | Inventaire exhaustif et observation réseau |
+| Vie privée | Base légale, information et consentement par finalité | P9 ouvert | Validation responsable/DPO/juriste |
+| Vie privée | Conservation et effacement par finalité | Cadrage en cours, exécution non démontrée | Politique et tests bout en bout |
+| Commercial | Aucun achat ou pression commerciale dans l'espace enfant | Décision de conception acquise | Contrôle UX et règles stores |
+| Commercial | Résiliation simple et progression préservée | Orientation acquise, règles à implémenter | Parcours parent et test de résiliation |
+| Plateformes | Conformité App Store / Google Play / web | Non évaluée intégralement | Revue au moment du choix de distribution |
+
+### 20.1 Échelle de preuve utilisée
+
+- **P0 — principe** : décision ou exigence produit validée.
+- **P1 — spécifié** : contrat, architecture ou critère écrit.
+- **P2 — développé** : code présent sur une branche identifiée.
+- **P3 — testé automatisé** : tests L1/L2/L3 réussis, avec portée explicitée.
+- **P4 — usage réel** : validation sur appareils physiques et parcours utilisateurs autorisés.
+
+Ne jamais présenter P0/P1 comme une fonction implémentée, ni P3 comme une conformité légale ou une validation auprès d'enfants.
+
+
+## 21. Conclusion générale et ordre de travail recommandé
+
+### 21.1 Positionnement à préserver
+
+Flam'Quiz doit rester une application de révision familiale centrée sur l'enfant :
+- création simple de quiz à partir d'une photo ;
+- jeu compréhensible et encourageant ;
+- progression conservée ;
+- révisions proposées sans pression ;
+- espace parent léger ;
+- absence de publicité comportementale, de compétition publique et de sollicitations commerciales enfant.
+
+La différenciation ne viendra pas du nombre de formats ou de badges, mais de la fiabilité du passage « cours photographié → questions justes → compréhension → révision utile ».
+
+### 21.2 Ordre recommandé, sans créer de chantier concurrent inutile
+
+1. **Clore P9-R2** : vérifier le prétraitement photo fail-closed et les octets réellement transmis. Ne pas préjuger du rapport Vibe.
+2. **Poursuivre P9** : bases légales par finalité, identité/autorité parentale, information enfant/parent, prestataires IA, conservation et effacement. Aucun test famille/public avant validation.
+3. **Évaluer la qualité réelle de génération** sur un corpus synthétique, avec critères sémantiques et pédagogiques, sans fournisseur réel ni donnée d'enfant.
+4. **Préparer L4 technique** : téléphones/tablettes, zoom, lecteurs d'écran, réseau réel et reprise après mise en arrière-plan.
+5. **Après fondations**, concevoir la première file « À revoir » simple, serveur-calculée, facultative et explicable.
+6. **Ensuite**, améliorer l'espace parent avec des indicateurs nuancés et des actions utiles, pas un tableau de surveillance.
+7. **Enfin**, finaliser le modèle commercial et les exigences des plateformes selon le canal de distribution retenu.
+
+### 21.3 Décisions déjà suffisamment établies
+
+La veille ne révèle aucune raison forte de remettre en cause :
+- le démarrage enfant en invité limité ;
+- la conservation de la progression indépendante de l'abonnement ;
+- les trois générations invitées avec débit après publication réussie ;
+- le mono-profil et mono-appareil avant rattachement ;
+- l'absence de publicité et de pression commerciale dans le parcours enfant ;
+- la priorité à la photo avant l'ajout d'autres formats d'import ;
+- le maintien d'un espace parent léger.
+
+### 21.4 Décisions à différer
+
+Ne pas arbitrer maintenant :
+- le nombre exact de questions des mini-révisions ;
+- l'algorithme définitif d'espacement ;
+- l'emplacement final de la file « À revoir » ;
+- l'extension PDF ou autres formats ;
+- le tarif et les formules d'abonnement ;
+- le choix définitif des stores ou du mode de distribution.
+
+Ces choix dépendent des tests de qualité, des retours UX, du coût réel de génération et du cadrage P9.
+
+### 21.5 Limites de l'étude
+
+Cette veille s'appuie principalement sur les documentations officielles, les rapports techniques fournis et les décisions produit consignées. Elle ne constitue pas un test pratique exhaustif des applications concurrentes, une étude statistique du marché, un audit juridique, ni une validation empirique de l'efficacité de Flam'Quiz auprès d'enfants. Les fonctions annoncées par les concurrents peuvent varier selon pays, âge, abonnement et date.
+
+**Verdict :** le socle technique de Flam'Quiz est déjà avancé sur la fiabilité des sessions, l'isolation, la progression certifiée et la génération structurée. Les principaux écarts à traiter ne sont plus une accumulation de fonctionnalités : ce sont la conformité mineurs, la preuve de qualité sémantique des quiz, l'accessibilité sur appareils réels, la révision adaptative et l'effacement réellement démontré.
