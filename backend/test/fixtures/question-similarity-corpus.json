@@ -54,5 +54,53 @@
     "threshold": 0.8,
     "expectedCandidate": false,
     "purpose": "Limite connue : une paraphrase sémantique peut ne pas être détectée lexicalement."
+  },
+  {
+    "id": "ligatures-francaises",
+    "left": "Œuf",
+    "right": "oeuf",
+    "threshold": 1,
+    "expectedCandidate": true,
+    "purpose": "Les ligatures œ et æ sont normalisées sans changer les autres lettres."
+  },
+  {
+    "id": "separateurs-decimaux",
+    "left": "Valeur 2,5",
+    "right": "Valeur 2.5",
+    "threshold": 1,
+    "expectedCandidate": true,
+    "purpose": "Les séparateurs décimaux sont canonisés dans les marqueurs de contraste."
+  },
+  {
+    "id": "nombres-en-lettres-hors-portee",
+    "left": "Combien font quatre plus cinq ?",
+    "right": "Combien font 4 plus 5 ?",
+    "threshold": 0.8,
+    "expectedCandidate": false,
+    "purpose": "Limite connue : les nombres en lettres ne sont pas convertis en chiffres sans analyse du contexte."
+  },
+  {
+    "id": "unites-attachees-hors-portee",
+    "left": "Quelle distance pour 12km ?",
+    "right": "Quelle distance pour 12 km ?",
+    "threshold": 0.8,
+    "expectedCandidate": false,
+    "purpose": "Limite connue : une unité attachée au nombre peut échapper à la tokenisation."
+  },
+  {
+    "id": "inversion-par-ordre-des-mots",
+    "left": "Le chat chasse la souris",
+    "right": "La souris chasse le chat",
+    "threshold": 1,
+    "expectedCandidate": true,
+    "purpose": "Le sac de mots donne 1 malgré le sens inversé : candidate à revue seulement, jamais équivalence sémantique."
+  },
+  {
+    "id": "repetition-ignoree-par-les-ensembles",
+    "left": "très très grand",
+    "right": "très grand",
+    "threshold": 1,
+    "expectedCandidate": true,
+    "purpose": "Les tokens uniques donnent 1 malgré la répétition : cette limite doit rester visible."
   }
 ]

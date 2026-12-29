@@ -11,6 +11,8 @@ export function normalizeQuestionForComparison(value) {
   return value
     .normalize('NFKC')
     .toLocaleLowerCase('fr-FR')
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
@@ -30,7 +32,14 @@ const CONTRAST_MARKERS = new Set([
 ]);
 
 function contrastMarkersOf(value) {
-  return [...tokensOf(value)].filter(token => CONTRAST_MARKERS.has(token) || /^\d+(?:[.,]\d+)?$/.test(token)).sort();
+  const normalized = normalizeQuestionForComparison(value);
+  const wordMarkers = normalized ? normalized.split(' ').filter(token => CONTRAST_MARKERS.has(token)) : [];
+  const numericText = typeof value === 'string' ? value.normalize('NFKC') : '';
+  const numericMarkers = numericText.match(/(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?(?![\p{L}\p{N}])/gu) || [];
+  return [...new Set([
+    ...wordMarkers,
+    ...numericMarkers.map(token => token.replace('.', ','))
+  ])].sort();
 }
 
 function contrastDifferences(left, right) {
@@ -44,8 +53,8 @@ function contrastDifferences(left, right) {
 
 /**
  * Retourne un score Dice lexical entre 0 et 1.
- * Les mots sont comparés sans tenir compte de l'ordre, de la casse,
- * des accents et de la ponctuation. Les nombres restent significatifs.
+ * Les tokens uniques sont comparés sans tenir compte de l'ordre, de la casse,
+ * des accents, de la ponctuation ou des répétitions. Les nombres restent significatifs.
  */
 export function questionLexicalSimilarity(left, right) {
   const leftTokens = tokensOf(left);
@@ -59,14 +68,18 @@ export function questionLexicalSimilarity(left, right) {
   return (2 * intersection) / (leftTokens.size + rightTokens.size);
 }
 
+function assertThreshold(threshold) {
+  if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+    throw new RangeError('threshold must be a finite number between 0 and 1');
+  }
+}
+
 /**
  * Indique seulement qu'une paire mérite un contrôle complémentaire.
  * Le seuil est fourni par l'appelant ; aucun seuil produit n'est imposé ici.
  */
-export function areQuestionsLexicallySimilar(left, right, threshold = 0.82) {
-  if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
-    throw new RangeError('threshold must be a finite number between 0 and 1');
-  }
+export function areQuestionsLexicallySimilar(left, right, threshold) {
+  assertThreshold(threshold);
   const score = questionLexicalSimilarity(left, right);
   return score > 0 && score >= threshold;
 }
@@ -76,18 +89,16 @@ export function areQuestionsLexicallySimilar(left, right, threshold = 0.82) {
  * Compare toutes les paires d'une liste de questions.
  * Retourne uniquement des candidates à revue, sans supprimer ni modifier d'élément.
  */
-export function findSimilarQuestionPairs(questions, threshold = 0.82) {
-  if (!Array.isArray(questions)) {
+export function findSimilarQuestionPairs(questions, threshold) {
+  if (!Array.isArray(questions) || questions.some(question => typeof question !== 'string')) {
     throw new TypeError('questions must be an array of strings');
   }
-  if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
-    throw new RangeError('threshold must be a finite number between 0 and 1');
-  }
+  assertThreshold(threshold);
   const pairs = [];
   for (let leftIndex = 0; leftIndex < questions.length; leftIndex += 1) {
-    if (typeof questions[leftIndex] !== 'string' || !questions[leftIndex].trim()) continue;
+    if (!questions[leftIndex].trim()) continue;
     for (let rightIndex = leftIndex + 1; rightIndex < questions.length; rightIndex += 1) {
-      if (typeof questions[rightIndex] !== 'string' || !questions[rightIndex].trim()) continue;
+      if (!questions[rightIndex].trim()) continue;
       const score = questionLexicalSimilarity(questions[leftIndex], questions[rightIndex]);
       if (score > 0 && score >= threshold) {
         const leftMarkers = contrastMarkersOf(questions[leftIndex]);

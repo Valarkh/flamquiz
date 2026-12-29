@@ -2,7 +2,9 @@ name: Lexical similarity isolated tests
 
 on:
   push:
-    branches: [prep/quiz-lexical-similarity-20261229]
+    branches:
+      - prep/quiz-lexical-similarity-20261229
+      - vibe/quiz-lexical-review-634a74
   workflow_dispatch:
 
 permissions:
@@ -29,5 +31,7 @@ jobs:
       - name: Backend syntax and complete unit suite
         working-directory: backend
         run: |
+          node --check src/question-similarity.js
+          node --check test/question-similarity.test.js
           npm run check
           npm run test:unit
