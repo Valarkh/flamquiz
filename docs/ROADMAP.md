@@ -852,3 +852,41 @@ Une fois les lots précédents validés :
 | L4 | Non exécuté | Campagne appareils physiques avant bêta |
 
 **Règle de progression :** aucun lot suivant ne commence tant que le précédent n'a pas un rapport, un diff contrôlé, une CI complète adaptée à son périmètre, ses limites explicites et un statut clair (validé, bloqué ou différé). Les tâches indépendantes peuvent être préparées sans créer une nouvelle branche de développement concurrente.
+
+### 19.8 Objectif produit — accueil fonctionnel de Flam’Quiz
+
+**Décision produit :** créer un véritable écran d'accueil fonctionnel, avant le chantier de finition esthétique. Cet écran doit permettre au propriétaire du projet de visualiser concrètement les fonctionnalités déjà intégrées et celles qui seront raccordées au fil des lots.
+
+L'accueil n'est pas une maquette décorative ni un nouveau prototype isolé : il appartient au parcours réel de l'application et doit réutiliser les composants, états et services existants lorsqu'ils sont disponibles.
+
+**Principes à respecter**
+- Partir de l'accueil et de l'expérience existants de la baseline M136/M138 ; préserver les éléments utiles et ne pas repartir de zéro.
+- Conserver les repères déjà présents, notamment Flamme, la baguette magique et les étoiles, sans figer maintenant une nouvelle direction graphique.
+- Ne pas confondre présence visuelle et fonctionnalité : un élément non raccordé doit être clairement identifié comme indisponible/en attente, jamais présenté comme opérationnel.
+- Ne pas ajouter de fausses données, de progression fictive, de boutons inertes ou de parcours simulés.
+- Respecter les décisions déjà prises pour les profils enfant, l'espace invité, les comptes parentaux, le PIN, la progression certifiée et le fonctionnement hors ligne.
+- L'esthétique détaillée, les animations avancées et la direction artistique finale seront traitées dans une étape dédiée après validation de la structure fonctionnelle.
+
+**Éléments fonctionnels à rendre visibles selon leur disponibilité réelle**
+1. Entrée dans l'espace enfant et profil actif ; changement de profil selon les droits et règles existants.
+2. Accès clair au lancement d'un quiz et à la création d'un quiz à partir d'une photo, avec état réel du quota et des erreurs.
+3. Progression pédagogique : niveau, leçons, chapitres et reprise, uniquement à partir des données certifiées disponibles.
+4. Récompenses : étoiles, badges et série quotidienne, sans attribuer de récompenses fictives.
+5. Historique/résultats et reprise d'une session lorsque ces fonctions sont raccordées.
+6. État de connexion/synchronisation compréhensible, sans demander à l'enfant de résoudre des conflits techniques.
+7. Accès parent ou rattachement adulte lorsque le parcours correspondant est disponible, sans exposer de fonctions parentales à l'enfant.
+
+**Livraison attendue**
+- Un écran d'accueil intégré au runtime de référence, accessible depuis le parcours réel de démarrage.
+- Les éléments présentés sont raccordés aux services et données existants ; les fonctions non encore intégrées sont explicitement signalées dans l'environnement de développement et ne simulent aucune réussite.
+- Une vérification de chaque action visible : navigation, lancement quiz, profil, progression, récompenses, reprise et états hors ligne selon les capacités déjà disponibles.
+- Captures d'écran de référence sur petit écran mobile et grand écran, pour préparer la revue esthétique ultérieure.
+- Tests L1/L2 et tests d'intégration nécessaires pour démontrer que l'accueil n'a pas régressé les parcours existants.
+
+**Ordre de réalisation**
+- Préparer d'abord une cartographie concise des éléments réellement disponibles dans M136/M138 et M171, de leurs services et de leurs états ; réutiliser les décisions déjà validées.
+- Définir la structure fonctionnelle et les états de l'accueil avant de modifier le style.
+- Implémenter l'accueil sur la branche candidate d'intégration, sans modifier `main` ni `preserved/`, et sans créer une branche prototype concurrente.
+- Faire valider le parcours et la visibilité des fonctionnalités ; reporter les choix esthétiques détaillés à la revue UX dédiée.
+
+**Statut :** objectif adopté ; cartographie et implémentation à planifier. Aucun nouvel écran n'est déclaré livré par cette inscription dans la roadmap.
