@@ -240,3 +240,70 @@ Quand Vibe aura livré R5 :
 6. maintenir les finalités sans arbitrage en état non configuré et bloqué, sans inventer leur base légale.
 
 **Conclusion :** le graphe réel comporte au moins quatre portes techniques distinctes — chargement de ressources, création/restauration Auth, enrôlement appareil/bootstrap et opérations métier/IA. La conception R6 doit couvrir chacune d'elles, tandis que le backend reste l'autorité finale.
+
+## 13. Vérification complémentaire des routes HTTP — résultat critique
+
+Le routeur `backend/src/app.js` a également été lu sur le même HEAD ; blob SHA `8db15ee7a26f5cae7b41ede62c376d541bc628a1`.
+
+Routes observées :
+
+| Route | Contrôle actuel visible |
+|---|---|
+| `POST /devices/enroll` | `authenticator.enroll()` |
+| `POST /guest/bootstrap` | `authenticator.bootstrap()` |
+| `POST /account/adult/provision` | provisionnement Auth/adulte |
+| `POST /account/conversion/start` | démarrage conversion |
+| `GET /account/conversion/status` | statut conversion |
+| `POST /account/complete-registration` | finalisation conversion |
+| `POST /family` | authentification puis provisionnement adulte |
+| `GET /family/snapshot` | authenticator.authorize |
+| `POST /profiles` | authorizeAdult |
+| `POST /profiles/:id/level` | authorize |
+| `POST /profiles/:id/quizzes/:quiz/metadata` | authorize |
+| `POST /profiles/:id/quizzes` | authorize |
+| `GET /profiles/:id/documents` | authorize |
+| `PUT /profiles/:id/documents/:doc` | authorize |
+| `POST /profiles/:id/pin/set` | authorizeAdult |
+| `POST /profiles/:id/pin/verify` | authorizeAdult |
+| `POST /profiles/:id/pin/remove` | authorizeAdult |
+| `GET /profiles/:id/pin/device` | authorizeAdult |
+| `POST /profiles/:id/ai/quiz` | lecture du corps JSON puis authorize puis génération |
+| `GET /profiles/:id/ai/quota` | authorize |
+| `GET /profiles/:id/ai/quiz/:generation` | authorize |
+| `GET /profiles/:id/snapshot` | authorize |
+| `POST /profiles/:id/completions` | authorize |
+| `GET /profiles/:id/attempts/:attempt` | authorize |
+| `POST /sessions/logout` | révocation session |
+| `POST /sessions/revoke-all` | révocation sessions |
+| `POST /devices/:id/revoke` | révocation appareil |
+
+### 13.1 Point critique : ordre lecture du corps / authentification pour l'IA
+
+Dans la route `POST /profiles/:id/ai/quiz`, le code actuel exécute :
+
+1. `await readJson(req, 18 * 1024 * 1024)` ;
+2. `await authenticator.authorize(req, profileId)` ;
+3. `aiGenerations.generate(...)`.
+
+Ainsi, le backend reçoit et parse potentiellement un corps pouvant atteindre 18 MiB avant le contrôle d'identité/famille/profil. Le contrôle `authorize` précède bien l'orchestration IA et le fournisseur, mais il ne précède pas la réception du corps photo.
+
+**Exigence R6 à ajouter :** pour les routes contenant des données personnelles ou photos, effectuer le contrôle préliminaire d'identité et de finalité avant de consommer le corps volumineux lorsque le protocole le permet. Si le serveur HTTP doit lire le corps pour des raisons de transport, ne pas le stocker, ne pas le journaliser et le rejeter dès que possible ; côté client, ne jamais uploader avant d'avoir obtenu un état d'autorisation valide. Les tests doivent prouver qu'une finalité absente/retirée n'entraîne aucun appel fournisseur, aucune écriture, aucun débit de quota et aucun stockage temporaire persistant. Il faut distinguer « octets reçus par le serveur » de « photo transmise au fournisseur IA ».
+
+Ce point n'invalide pas la sanitation photo R2 ; il s'agit d'une porte supplémentaire, en amont du traitement et du provider.
+
+### 13.2 Ne pas oublier les routes de conversion et d'administration de session
+
+R6 doit couvrir aussi les opérations qui ne sont pas des quiz :
+
+- rattachement invité et confirmation e-mail ;
+- finalisation de compte adulte ;
+- provisionnement familial ;
+- logout/révocation de session ;
+- révocation d'appareil ;
+- consultation des snapshots et documents.
+
+Un login adulte valide ne doit pas être interprété comme une autorisation globale pour toutes les finalités relatives aux données d'enfant. Le contrôle doit être adapté à l'opération et au statut de l'acteur.
+
+### 13.3 Portée
+
+Cette liste reflète les routes visibles dans `backend/src/app.js` au HEAD étudié. Elle ne constitue pas encore un inventaire des endpoints Supabase Storage/Auth, des webhooks ou des services externes ; ceux-ci doivent être inspectés séparément lors de l'implémentation R6.
