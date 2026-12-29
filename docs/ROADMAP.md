@@ -580,3 +580,15 @@ Une matrice d'implémentation a été établie en lecture seule contre les route
 - Les endpoints de logout/révocation doivent rester accessibles même si les traitements pédagogiques sont bloqués.
 
 **Statut : matrice technique préparatoire publiée ; aucune modification applicative.** R5 reste l'unique mission Vibe active. La matrice devra être revalidée contre son HEAD final avant implémentation R6.
+
+
+### Complément R6 — courses concurrentes et reprise
+
+Contrat préparatoire publié sur `prep/p9-r6-pre-auth-architecture-20261229` : `compliance/P9-R6-COURSES-CONCURRENTES-ET-REPRISE.md`, commit `f9f1c4511983dca9af6c8594eed9b21879bf8271`.
+- Définit les invariants de concurrence entre retrait, mutation PostgreSQL, génération IA, révocation, changement de compte, replay outbox et purge R5.
+- Introduit la notion de point de linéarisation pour les mutations transactionnelles ; distingue explicitement les appels fournisseur, qui ne peuvent pas être annulés par un rollback PostgreSQL.
+- Recommande un protocole outbox scope-immuable, vérification de session avant chaque envoi, revalidation serveur, idempotence et arrêt du replay en cas de refus.
+- Propose des états conceptuels d'opération et une matrice de tests avec barrières déterministes pour provoquer les courses.
+- Les politiques de retrait, quota réservé, appels déjà transmis, conservation et preuves restent ouvertes ; aucun choix juridique n'est présumé.
+
+**Statut : contrat de concurrence préparé, non implémenté.** À intégrer après R5 et revalider sur son HEAD final. Aucun code applicatif modifié ; R5 reste l'unique mission Vibe active.
