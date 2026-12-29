@@ -86,3 +86,20 @@ test('pair finder validates its input and threshold', () => {
   assert.throws(() => findSimilarQuestionPairs('not-an-array'), TypeError);
   assert.throws(() => findSimilarQuestionPairs(['a', 'a'], -0.1), RangeError);
 });
+
+
+test('near-duplicate candidates expose changed negation and numeric markers', () => {
+  const negation = findSimilarQuestionPairs([
+    'Quel animal est un mammifère ?',
+    "Quel animal n'est pas un mammifère ?"
+  ], 0.82);
+  assert.equal(negation.length, 1);
+  assert.deepEqual(negation[0].contrastDifferences, ['n', 'pas']);
+
+  const numeric = findSimilarQuestionPairs([
+    'Combien font 4 plus 5 ?',
+    'Combien font 4 plus 6 ?'
+  ], 0.75);
+  assert.equal(numeric.length, 1);
+  assert.deepEqual(numeric[0].contrastDifferences, ['5', '6']);
+});
