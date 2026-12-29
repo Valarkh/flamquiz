@@ -7,10 +7,11 @@ Ce registre ne vaut ni validation produit, ni fusion, ni autorisation de déploi
 - Branche : `integration/progression-hardening-m171-20261229`
 - Base : `3546f0dcd2696cfcd39337c5d9be5aa433195fa4` (intégration IA M171).
 - Rapport : `reports/PROGRESSION-RUNTIME-HARDENING-M171-20261229.md`.
-- Fichiers ajoutés : cinq suites backend de frontières progression/récompenses/catalogue, une suite runtime-config et un workflow CI groupé.
+- Fichiers ajoutés : cinq suites backend de frontières progression/récompenses/catalogue, une suite runtime-config, un workflow CI groupé ; durcissement de `runtime/src/session-protocol.js` et tests L1 du protocole.
 - Objectif : porter sur M171 les tests préparatoires indépendants, sans modifier le code métier.
-- Validation : CI `52563749006`, 34/34 tests backend et 11/11 runtime-config, aucun échec ni skip.
-- Risque résiduel : couverture L1 seulement ; aucune preuve L2/L3/L4 dans cette contribution.
+- Validation finale : CI `52572794040`, 34/34 backend, 11/11 runtime-config, 6/6 protocole session ; total 51/51, aucun échec ni skip.
+- Durcissement session : timestamp ISO réel avec fuseau explicite, rejet des dates impossibles, réponses après l'index courant refusées, score strictement recalculé depuis le corrigé.
+- Risque résiduel : cette branche a une couverture L1 seulement ; l'iframe legacy est validée séparément en L2 sur `prep/legacy-iframe-session-validation-20261229`, sans portage dans cette branche.
 - Dépendances : moteur progression M165/M171, calcul récompenses et générateur config runtime.
 - État : consolidé sur cette branche de préparation, non fusionné.
 
