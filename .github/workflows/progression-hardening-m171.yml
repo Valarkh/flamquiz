@@ -41,5 +41,5 @@ jobs:
           node-version: 22
       - name: Test runtime config generator
         run: node --test runtime-app/test/unit/runtime-config-generator.test.js
-      - name: Test session protocol validation
-        run: node --test runtime/test/session-protocol.test.js
+      - name: Run complete runtime unit suite
+        run: node --test runtime/test/*.test.js
