@@ -29,7 +29,7 @@ Workflow dédié : `.github/workflows/legacy-iframe-session-validation.yml`, cib
 
 ## Validation
 
-- Build Vite et test Chromium : à confirmer par le run CI déclenché par le push du workflow.
+- Build Vite : réussi (70 modules transformés). Chromium L2 : 7/7 scénarios réussis, dont les six scénarios M164 préexistants et le nouveau scénario couvrant sept états invalides. CI finale : run `52569299977`, succès ; correctif du harnais de test : commit `30fe992c41e6279a86dabb21838a117800a8b9b5`.
 - Aucun résultat L3 revendiqué : le scénario utilise le backend mocké déjà présent dans le harnais M164.
 - Aucun test appareil L4 exécuté.
 
