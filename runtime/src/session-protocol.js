@@ -56,6 +56,7 @@ export function isValidSessionState(state) {
   if (state.answers.length !== state.quiz.questions.length) return false;
   if (state.questionIndex >= state.quiz.questions.length) return false;
   if (state.score > state.answers.filter(answer => answer !== null).length) return false;
+  if (state.answers.some((answer, index) => index > state.questionIndex && answer !== null)) return false;
   const questionsValid = state.quiz.questions.every(question => isRecord(question)
     && typeof question.q === "string"
     && Array.isArray(question.choices) && question.choices.length >= 2
@@ -63,7 +64,11 @@ export function isValidSessionState(state) {
     && Number.isSafeInteger(question.answer) && question.answer >= 0 && question.answer < question.choices.length);
   if (!questionsValid) return false;
   // Chaque réponse restaurée doit désigner un choix existant de SA question.
-  return state.answers.every((answer, index) => answer === null || answer < state.quiz.questions[index].choices.length);
+  if (!state.answers.every((answer, index) => answer === null || answer < state.quiz.questions[index].choices.length)) return false;
+  // Le score est une projection des réponses enregistrées, pas une valeur indépendante.
+  const computedScore = state.answers.reduce((sum, answer, index) =>
+    sum + (answer !== null && answer === state.quiz.questions[index].answer ? 1 : 0), 0);
+  return state.score === computedScore;
 }
 
 // Lecture defensive d'un message reçu : retourne null si le message est invalide.
