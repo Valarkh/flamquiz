@@ -213,3 +213,24 @@ test('M168 zero retry: exactly one provider call per generation, even on retryab
   await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error => error.code === 'AI_PROVIDER_UNAVAILABLE');
   assert.equal(calls, 1);
 });
+
+
+test('AI images: non-canonical base64 padding and trailing bits are rejected', () => {
+  const malformedPadding = 'data:image/jpeg;base64,' + jpegBytes().toString('base64').replace(/=$/, '===');
+  assert.throws(() => parseImages([malformedPadding]), error => error.code === 'AI_IMAGE_INVALID');
+
+  const paddedBytes = Buffer.concat([jpegBytes(), Buffer.from([0x42])]);
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const canonical = paddedBytes.toString('base64');
+  const last = alphabet.indexOf(canonical.at(-2));
+  const nonCanonicalIndex = (Math.floor(last / 16) * 16) + ((last % 16 + 1) % 16);
+  const nonCanonical = canonical.slice(0, -2) + alphabet[nonCanonicalIndex] + '=';
+  assert.equal(Buffer.from(nonCanonical, 'base64').toString('hex'), paddedBytes.toString('hex'));
+  assert.notEqual(nonCanonical, canonical);
+  assert.throws(() => parseImages(['data:image/jpeg;base64,' + nonCanonical]), error => error.code === 'AI_IMAGE_INVALID');
+});
+
+test('AI images: oversized encoded input is rejected before base64 decoding', () => {
+  const oversized = 'data:image/jpeg;base64,' + 'A'.repeat(4 * Math.ceil((4 * 1024 * 1024) / 3) + 1);
+  assert.throws(() => parseImages([oversized]), error => error.code === 'AI_IMAGE_TOO_LARGE' && error.status === 413);
+});
