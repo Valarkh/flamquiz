@@ -93,9 +93,9 @@ Travaux :
 - Construire l'isolation stricte des données et la synchronisation multi-appareils.
 - Clarifier les parcours de création, consultation, révision et suppression des quiz.
 - Structurer le catalogue par pays, programme, niveau, classe, matière et chapitre.
-- Déployer progressivement le programme français, avec validation humaine des leçons officielles.
+- Concevoir des référentiels versionnés et extensibles par pays/système éducatif, matière, niveau et année ; ne pas supposer que le programme français sera l'unique cible. Les correspondances de programme doivent être explicites et vérifiables.
 - Versionner les leçons et préserver l'historique.
-- Renforcer les contrôles pédagogiques et de sécurité automatisés des quiz/exercices IA.
+- Renforcer les contrôles pédagogiques et de sécurité automatisés des quiz/exercices IA ; adapter le nombre de questions au contenu réellement exploitable et à la fiabilité, sans quota fixe de huit questions ni remplissage artificiel.
 - Ajouter difficulté adaptative, répétition espacée et retour des notions fragiles.
 - Construire un tableau de progression visuel et compréhensible.
 - Mettre en place signalement, traitement administratif et suivi des contenus.
@@ -225,8 +225,8 @@ Les livraisons suivantes sont documentées sur des branches dédiées et techniq
 - **M168 — fiabilité IA** : validation structurelle, registre durable, idempotence, quotas atomiques et erreurs fournisseur simulées ; la qualité pédagogique réelle des questions reste à mesurer.
 - **M169 — résilience quiz offline** : sauvegarde/reprise et publication différée de complétion, sans doublon ; le shell complet n'est pas encore rechargeable hors ligne et L4 reste ouvert.
 - **M170-B0/B1/B2** : fondations documentées/implémentées pour l'identité invitée, le rattachement et les allocations de générations selon les rapports de mission ; ne pas assimiler cela à une conformité P9.
-- **P9** : spécification et revue de faisabilité disponibles. L'ouverture à de vraies familles reste bloquée jusqu'à cadrage juridique, contrôles effectifs, information, rétention/effacement et validations requises.
-- **P9-R2** : préparation ChatGPT disponible pour le prétraitement photo fail-closed. Son statut est PREPARED tant qu'un rapport Vibe final n'a pas confirmé le code et les tests.
+- **P9** : toujours bloquant pour toute bêta avec de vraies familles. P9-R1 faisabilité validée ; P9-R2 photo validée techniquement ; P9-R3 a démontré que les suppressions Auth/SQL directes échouent sur les dépendances FK et qu'une purge ordonnée est nécessaire, avec des résidus navigateur persistants ; P9-R4 est une préparation des contrôles avant authentification, non confirmée comme transmise à Vibe. Aucun de ces lots ne vaut validation juridique ou conformité globale.
+- **P9-R2** : implémentation livrée et techniquement validée sur branche dédiée (HEAD 2414f8f73b02dedd631c3c5920a1691dda0c1c58, CI 52502637829) : réencodage JPEG fail-closed, contrôle signature/dimensions, rejet avant tout appel IA et sans consommation de quota. L1/L2/L3 réussis ; L4 non exécuté. Ne vaut pas conformité P9 globale.
 
 Ces états sont une photographie documentaire. Chaque nouvelle mission doit vérifier les HEAD, les rapports et les preuves les plus récents.
 
@@ -421,3 +421,99 @@ Ces exclusions sont des garde-fous de périmètre, pas des décisions irréversi
 - Rapports M166 à M170 : rapports de mission et commits des branches respectives.
 - Les règles Apple App Store Review Guidelines et Google Play Families doivent être relues à la date du choix du canal ; elles évoluent et ne sont pas figées dans cette roadmap.
 
+
+
+---
+
+## 13. Compléments de conception — moteur pédagogique autonome et adaptatif
+
+> Compléments de l'étude de conception. Ils structurent les besoins sans transformer les pistes non arbitrées en décisions. Les décisions validées dans le registre des décisions priment en cas de divergence.
+
+### 13.1 Qualité pédagogique et autonomie
+- L'autonomie de l'enfant est le comportement nominal : l'application contrôle, corrige, régénère ou retire automatiquement les questions douteuses lorsque cela est possible.
+- L'intervention adulte reste exceptionnelle : risque sérieux ou situation impossible à résoudre automatiquement. Aucune relecture parentale habituelle des quiz/révisions.
+- Le nombre de questions est adaptatif : privilégier un quiz plus court et fiable plutôt que compléter artificiellement un nombre cible. Huit questions ne constituent pas une règle absolue.
+- Contrôler séparément justesse, absence d'autre réponse défendable, fidélité au support, exactitude de l'explication, niveau et adéquation du contenu.
+- Une IA évaluatrice aide au triage mais ne constitue pas seule une preuve de validité.
+- Les questions incertaines sont corrigées, régénérées ou retirées avec un budget de réparation borné. En cas d'incertitude persistante, ne pas inventer.
+- Un signalement enfant déclenche une vérification, pas une invalidation aveugle ni une culpabilisation.
+- Les erreurs de la question ou du support ne sont jamais imputées à l'enfant dans ses statistiques.
+
+### 13.2 Mémoire pédagogique et révisions
+- Séparer les réponses brutes immuables des interprétations pédagogiques révisables.
+- Ne pas conclure à une difficulté persistante à partir d'une erreur isolée ; rechercher plusieurs observations fiables, sur des formulations et contextes différents.
+- Distinguer observation, hypothèse et décision pédagogique. Une estimation du moteur n'est ni un diagnostic ni un profil psychologique.
+- N'alimenter la mémoire qu'avec des questions dont la validité est établie ; exclure les questions invalidées des statistiques certifiées tout en conservant l'historique et les récompenses déjà acquises selon les décisions existantes.
+- Modéliser les notions et prérequis sans imposer une progression linéaire ni bloquer automatiquement l'enfant.
+- Développer progressivement les révisions : réactivation, reformulation et transfert. Éviter la répétition exacte comme seule preuve de maîtrise.
+- Une révision manquée ne crée aucune dette, pénalité ou perte de récompense. Limiter les recommandations par session et privilégier une recommandation principale.
+- L'enfant peut refuser une recommandation et poursuivre une autre activité ; ne jamais afficher de retard ou culpabiliser.
+- La maîtrise est une estimation fondée sur plusieurs preuves (réussite différée, diversité, transfert, aide), pas un simple taux de bonnes réponses.
+- Préserver une place pour la découverte facultative, sans confondre contenu du cours, programme scolaire et approfondissement externe.
+
+### 13.3 Sources, référentiels et versionnement
+- Distinguer le support fourni par l'enfant, le contexte pédagogique, les référentiels officiels et les connaissances générales ; une source externe ne remplace pas automatiquement le cours.
+- Associer les correspondances de programme à une juridiction, un référentiel/version, une matière, un niveau, une compétence et une date d'effet.
+- Le niveau déclaré est un contexte pour les nouveaux contenus, pas une preuve d'âge ni une mesure automatique de maîtrise. Ne pas introduire de date de naissance pour résoudre ce problème.
+- Conserver le contexte de niveau et de programme au moment de chaque tentative ; changer le niveau ne réécrit pas les résultats historiques et ne mélange pas les statistiques entre niveaux.
+- Autoriser l'exploration de notions en avance ou hors programme ; adapter l'explication plutôt que bloquer le contenu.
+- Versionner séparément carte de notions, sources, correspondances de programme, générateur, modèle, prompt, validateur et formats d'exercices.
+- Pour chaque contenu complémentaire : conserver source, date de vérification, version et niveau de confiance. Ne pas faire d'une recherche web libre une dépendance de la V1.
+- Vérifier les droits et licences des référentiels et ressources.
+
+### 13.4 Explications, erreurs et Flamme
+- Contrôler les explications indépendamment de la réponse correcte ; elles doivent expliquer le raisonnement plutôt que répéter la bonne option.
+- Prévoir des explications adaptées et des indices progressifs si le format le permet.
+- Une correction immédiate brève et une explication plus complète en fin d'activité restent une piste à tester en UX.
+- Flamme reste un compagnon pédagogique encadré, principalement écrit et scénarisé/contextuel ; pas de conversation libre non contrôlée ni de collecte de données personnelles nécessaire.
+- Toute explication alternative, audio, découverte ou nouveau format doit être évalué comme fonctionnalité distincte avant planification.
+
+### 13.5 Observabilité et amélioration continue
+- Distinguer la validité d'une question, d'une leçon, d'une notion, d'une source et d'une version de générateur ; appliquer la quarantaine au périmètre le plus précis.
+- Suivre les anomalies par matière, niveau, type de question, modèle, prompt et validateur, avec minimisation et agrégation des données.
+- Construire un corpus permanent de tests synthétiques ; chaque anomalie confirmée ajoute un cas de non-régression.
+- Mesurer séparément exactitude, ambiguïté, fidélité, explications, adaptation du niveau, répétition, signalements confirmés et réussite différée/transfert.
+- Ne pas interpréter un taux de réussite élevé comme une preuve de qualité. Les statistiques agrégées ne doivent pas devenir du profilage commercial ou psychologique des enfants.
+
+### 13.6 Résilience et simplicité
+- Une panne IA ne doit ni perdre le travail saisi, ni prétendre qu'un nouveau quiz a été généré ; les quiz existants restent jouables.
+- Un fournisseur alternatif n'est activé que s'il a été validé pour la tâche et le niveau de qualité requis.
+- Les fonctions secondaires (animations, recommandations, découvertes, statistiques enrichies) ne doivent jamais empêcher l'accès au quiz, aux résultats ou à la progression.
+- Regrouper les erreurs techniques corrélées pour éviter de multiplier les messages à l'enfant ou les notifications au parent.
+- Prévoir l'arrêt ciblé d'une version de générateur, d'une source ou d'une fonction IA défectueuse, sans supprimer les données pédagogiques valides.
+
+## 14. Distribution web-first — clarification
+La stratégie retenue est de publier d'abord une URL web/HTML responsive, directement utilisable sur téléphone, tablette et ordinateur, sans installation obligatoire. Une PWA est facultative si elle apporte un bénéfice démontré. Une application native ne sera envisagée que si Flam'Quiz trouve son public et que des besoins concrets le justifient. Le backend, les règles métier, la progression et le moteur pédagogique restent indépendants de la présentation. Cette clarification prévaut sur toute formulation antérieure faisant de la PWA une première étape obligatoire.
+
+## 15. Clarifications de parcours déjà décidées
+- Espace invité : un seul profil enfant et un seul appareil avant rattachement à un compte adulte ; multi-profils et synchronisation multi-appareils après rattachement.
+- L'espace invité ne s'expire pas automatiquement à court terme ; les données locales non rattachées peuvent être perdues si l'appareil est perdu.
+- Le rattachement adulte nécessite la confirmation réelle de l'adresse e-mail par Supabase avant attribution des droits parentaux ; une adresse saisie ou un paiement ne prouve pas l'autorité parentale.
+- Le changement de niveau en invité est possible ; les historiques restent associés à leur contexte et les statistiques ne mélangent pas les niveaux.
+- Aucune validation parentale habituelle des questions ou des révisions ; autonomie de l'enfant prioritaire.
+- La conformité P9 reste un verrou préalable à toute bêta avec de vraies familles ou traitement réel de photos d'enfants.
+
+## 16. État de travail P9 — mise à jour après rapports
+- P9-R1 : investigation de faisabilité livrée et validée.
+- P9-R2 : assainissement photo implémenté et L1/L2/L3 validés ; L4 non exécuté. Ne vaut pas conformité P9 globale.
+- P9-R3 : investigation livrée ; suppressions Auth directes et SQL directes échouent sur les dépendances FK, tandis qu'une purge ordonnée fonctionne. Des résidus locaux navigateur subsistent après suppression serveur. L'effacement bout en bout reste à concevoir et implémenter ; L4 non exécuté.
+- P9-R4 : préparation documentaire des contrôles avant authentification disponible sur branche dédiée ; ne pas la déclarer transmise ou en cours tant que le propriétaire ne l'a pas confirmé.
+- P9 global : toujours bloquant pour les tests avec de vraies familles, la bêta externe et l'ouverture publique. Aucun résultat technique ne vaut validation juridique.
+
+## 17. Lots issus de l'étude — destination indicative
+| Lot | Contenu | Destination | Statut |
+|---|---|---|---|
+| PED-01 | Observation/hypothèse/décision et fiabilité des preuves | Phase 3 | À spécifier |
+| PED-02 | Prérequis et graphe de notions sans progression bloquante | Phase 3 | À concevoir |
+| PED-03 | Révisions sans dette, espacées, reformulées et transférées | Phase 3 | À planifier après qualité IA |
+| PED-04 | Découvertes facultatives et séparation cours/référentiel/source | Phase 3 | À étudier |
+| PED-05 | Versionnement curriculum, compétences et contexte historique | Phase 3 | À spécifier |
+| PED-06 | Explications adaptatives et indices progressifs | Phase 3 | À tester/concevoir |
+| PED-07 | Signalement enfant, quarantaine granulaire et retours qualité | Phases 1 et 3 | Partiellement spécifié |
+| PED-08 | Corpus synthétique, métriques qualité et non-régression | Phase 3 | À préparer |
+| OPS-01 | Dégradé IA, fournisseur validé, arrêt ciblé et erreurs regroupées | Phases 1 et 2 | À spécifier |
+
+Ces lots ne doivent pas être lancés tous ensemble. Ils sont des unités futures de conception ; leur ordre dépend des missions Vibe réellement terminées et des dépendances de sécurité.
+
+## 18. Règle de gestion du registre de conception
+Le registre maître conserve les identifiants, descriptions, états, origines et liens vers décisions, spécifications, missions et preuves. La roadmap ne contient que les lots planifiables, leurs dépendances, priorités et critères de sortie ; elle ne recopie pas les centaines de réflexions une à une. Les idées non adoptées restent à l'étude ou à décider et ne deviennent pas des exigences. Un point implémenté n'est pas déclaré testé sans preuve ; un test réussi n'est pas une validation produit. Les mises à jour documentaires ne doivent jamais bloquer une mission de développement indépendante.
