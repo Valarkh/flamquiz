@@ -265,6 +265,10 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
       const text = provider === 'anthropic'
         ? (raw.content || []).filter(part => part && part.type === 'text').map(part => part.text).join('\n')
         : raw.choices?.[0]?.message?.content;
+      const termination = provider === 'anthropic' ? raw.stop_reason : raw.choices?.[0]?.finish_reason;
+      if (termination === 'max_tokens' || termination === 'length' || termination === 'content_filter' || termination === 'refusal') {
+        fail(502, 'AI_RESPONSE_INVALID', 'AI provider did not complete an acceptable quiz response');
+      }
       const quiz = validateQuiz(extractJson(text));
       return { ...quiz, usage: usageFrom(provider, raw), images: parsed.map(image => ({ mediaType: image.mediaType, bytes: image.bytes, width: image.width, height: image.height })) };
     } catch (error) {
