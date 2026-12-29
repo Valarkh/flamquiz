@@ -49,6 +49,10 @@ test("session stamp orders offset timestamps by instant, not lexical representat
 test("session stamp normalizes pausedAt and returns empty for malformed legacy values", () => {
   assert.equal(sessionStamp({ pausedAt: "2026-12-29T12:00:00+01:00" }), "2026-12-29T11:00:00.000Z");
   assert.equal(sessionStamp({ updatedAt: "not-a-date" }), "");
+  assert.equal(sessionStamp({ updatedAt: "2026-02-31T10:00:00Z" }), "", "impossible calendar date is rejected");
+  assert.equal(sessionStamp({ pausedAt: "2025-02-29T10:00:00Z" }), "", "non-leap-year date is rejected");
+  assert.equal(sessionStamp({ clearedAt: "2026-12-29T25:00:00Z" }), "", "impossible clock time is rejected");
+  assert.equal(sessionStamp({ updatedAt: "2026-12-29T10:00:00+25:00" }), "", "invalid UTC offset is rejected");
 });
 
 
