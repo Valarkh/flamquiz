@@ -686,3 +686,8 @@ Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R
 ### Précision R6 — revue préliminaire des sinks HTML
 
 Le document `P9-R6-SESSION-NAVIGATEUR-ET-XSS.md` a été complété (commit `910a923cac54a4e0c16874a8405fa6b44c8ce583`) : les parcours ciblés du shell runtime échappent les valeurs dynamiques interpolées et utilisent `textContent` pour les données profil/progression ; les sinks HTML repérés dans le legacy semblent surtout alimentés par fragments SVG/HTML constants et valeurs numériques/palettes. Aucun flux direct évident de contenu distant vers HTML non échappé n'a été repéré dans cet échantillon, mais le grand script legacy n'a pas fait l'objet d'un audit exhaustif. Tests XSS canaris sur tous les champs contrôlables et messages iframe restent requis.
+
+
+### Complément R6 — minimisation des champs libres de profil enfant
+
+Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R6-CHAMPS-PROFIL-ET-MINIMISATION.md` (commit `7688ad049b6809be18b1c28224335985ca5c5968`). Les champs dédiés date de naissance, nom de famille, adresse, téléphone, e-mail et école de l'enfant sont absents, mais `displayName` reste une chaîne libre de 80 caractères, validée uniquement par type/longueur/trim. Un enfant ou parent peut y saisir involontairement une donnée personnelle. Ajouter une consigne « prénom ou pseudo, sans nom complet/école/coordonnées », normalisation/contrôle de caractères proportionné et vérifier l'absence de transmission IA/logs. Une limite plus courte est une décision produit à prendre, pas une réduction silencieuse.
