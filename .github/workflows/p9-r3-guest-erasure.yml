@@ -1,0 +1,135 @@
+name: P9-R3 guest erasure — L1/L2/L3
+
+on:
+  push:
+    branches: [vibe/p9-r3-guest-erasure-634a74]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p9-r3-guest-erasure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_EXPERIMENTAL_STACK_ENABLED: '1'
+      SUPABASE_LOCAL_LISTEN_ADDRESS: 127.0.0.1
+      API_BASE_URL: http://127.0.0.1:43229
+      APP_ORIGIN: http://127.0.0.1:4173
+      PIN_PEPPER: p9-r3-ci-test-pepper-0123456789
+      P9_R3_EVIDENCE_FILE: /tmp/p9r3-evidence.json
+      P9_R3_BROWSER_EVIDENCE_FILE: /tmp/p9r3-browser-evidence.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Backend L1
+        working-directory: backend
+        run: npm ci --no-audit --no-fund && npm run check && npm run test:unit
+      - name: Runtime L1
+        working-directory: runtime
+        run: npm run check && npm test
+      - name: P9-R3 inventory L1
+        run: node --test --test-concurrency=1 tests/l1/*.test.js
+      - name: Installation application et Chromium
+        working-directory: runtime-app
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Build et suite L2 Chromium complète
+        working-directory: runtime-app
+        run: |
+          set -o pipefail
+          npm run build
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/p9r3-vite-l2.log 2>&1 &
+          echo $! > /tmp/p9r3-vite.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ > /dev/null
+          node --test --test-concurrency=1 test/*.test.js 2>&1 | tee /tmp/p9r3-l2.tap
+      - name: Arrêt du preview L2
+        run: |
+          if [ -f /tmp/p9r3-vite.pid ]; then kill "$(cat /tmp/p9r3-vite.pid)" 2>/dev/null || true; fi
+      - name: Stack Supabase native jetable
+        working-directory: backend
+        run: |
+          npx supabase stack start --runtime native --stack p9r3-ci --workdir ${{ github.workspace }}/backend --preparation on-demand --eager --yes > /tmp/p9r3-stack-start.log 2>&1
+          npx supabase db reset --local --no-seed --yes --workdir ${{ github.workspace }}/backend --stack p9r3-ci > /tmp/p9r3-db-reset.log 2>&1
+          npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack p9r3-ci --output-format text >> "$GITHUB_ENV"
+      - name: Alias loopback
+        run: |
+          strip_quotes() {
+            local value="$1"
+            value="${value%\"}"; value="${value#\"}"
+            value="${value%\'}"; value="${value#\'}"
+            printf '%s' "$value"
+          }
+          {
+            echo "SUPABASE_URL=$(strip_quotes "$API_URL")"
+            echo "DATABASE_URL=$(strip_quotes "$DB_URL")"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SECRET_KEY:-$SERVICE_ROLE_KEY}")"
+            echo "SUPABASE_PUBLISHABLE_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
+            echo "SUPABASE_ANON_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
+            echo "MAILPIT_URL=$(strip_quotes "${MAILPIT_URL:-http://127.0.0.1:54324}")"
+          } >> "$GITHUB_ENV"
+      - name: L3 P9-R3 et non-régression B1/B2
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 tests/l3/p9_r3.test.js tests/l3/m170b1.test.js tests/l3/m170b2.test.js 2>&1 | tee /tmp/p9r3-l3.tap
+      - name: Backend et application intégrés
+        working-directory: backend
+        env:
+          CORS_ALLOWED_ORIGINS: http://127.0.0.1:4173
+          PORT: '43229'
+          AI_PROVIDER: openai
+          AI_API_KEY: p9-r3-ci-synthetic-provider-key
+          AI_MODEL: p9-r3-ci-synthetic-model
+          AI_BASE_URL: http://127.0.0.1:43330/v1/chat/completions
+          AI_RUNTIME_PROVIDER: server
+        run: |
+          node src/server.js > /tmp/p9r3-backend.log 2>&1 &
+          echo $! > /tmp/p9r3-backend.pid
+          cd ../runtime-app
+          node scripts/write-runtime-config.mjs > /tmp/p9r3-runtime-config.log 2>&1
+          npm run build > /tmp/p9r3-build-integrated.log 2>&1
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/p9r3-vite-integrated.log 2>&1 &
+          echo $! > /tmp/p9r3-vite.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:43229/health > /dev/null && curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Parcours navigateur P9-R3 et non-régression B2
+        working-directory: runtime-app
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 test/integrated/p9-r3.e2e.test.js test/integrated/m170b2.e2e.test.js 2>&1 | tee /tmp/p9r3-integrated.tap
+      - name: Nettoyage garanti et artefacts de preuve
+        if: always()
+        working-directory: backend
+        run: |
+          for pidfile in /tmp/p9r3-backend.pid /tmp/p9r3-vite.pid; do
+            if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
+          done
+          npx supabase stack stop --workdir ${{ github.workspace }}/backend --stack p9r3-ci > /tmp/p9r3-stack-stop.log 2>&1 || true
+          npx supabase stack destroy --workdir ${{ github.workspace }}/backend --stack p9r3-ci --yes > /tmp/p9r3-stack-destroy.log 2>&1 || true
+          rm -f ../runtime-app/public/runtime-config.json supabase/supabase.lock supabase/.supabase.lock.lease .supabase.lock.lease
+          mkdir -p /tmp/p9r3-artifacts
+          cp /tmp/p9r3-*.tap /tmp/p9r3-artifacts/ 2>/dev/null || true
+          cp /tmp/p9r3-evidence.json /tmp/p9r3-browser-evidence.json /tmp/p9r3-artifacts/ 2>/dev/null || true
+          if grep -qE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' /tmp/p9r3-artifacts/*.json 2>/dev/null; then
+            echo 'Sensitive JWT material detected in evidence' >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p9-r3-proof
+          path: /tmp/p9r3-artifacts/
+          if-no-files-found: ignore
