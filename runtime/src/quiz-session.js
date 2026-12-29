@@ -47,6 +47,48 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
     }
   }
 
+  async function synchronizeWithCas(candidate, compare, compareFirstAttempt = compare) {
+    let lastConflict = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      let existing;
+      try {
+        existing = await readRemote();
+      } catch (error) {
+        if (error?.code === "NETWORK_UNAVAILABLE") return { payload: candidate, synchronized: false };
+        throw error;
+      }
+      assertOwnership(existing.payload);
+      const compareAttempt = attempt === 0 ? compareFirstAttempt : compare;
+      const current = compareAttempt(existing.payload, candidate);
+      if (current) return { payload: current, synchronized: true };
+      try {
+        await putRemote(candidate, existing.revision);
+        return { payload: candidate, synchronized: true };
+      } catch (error) {
+        if (error?.code === "NETWORK_UNAVAILABLE") return { payload: candidate, synchronized: false };
+        if (error?.code !== "DOCUMENT_REVISION_CONFLICT") throw error;
+        lastConflict = error;
+      }
+    }
+    throw lastConflict;
+  }
+
+  function compareActive(existing, candidate) {
+    if (existing && sessionStamp(existing) >= sessionStamp(candidate)) return existing;
+    return null;
+  }
+
+  function compareCleared(existing, marker) {
+    if (!existing || isClearedSession(existing)) return existing || marker;
+    if (sessionStamp(existing) > sessionStamp(marker)) return existing;
+    return null;
+  }
+
+  function compareClearedInitial(existing, marker) {
+    if (!existing || isClearedSession(existing)) return existing || marker;
+    return null;
+  }
+
   return Object.freeze({
     async pause(state) {
       return await enqueue(async () => {
@@ -90,11 +132,9 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
     async resume() {
       return await enqueue(async () => {
         let remote = null;
-        let remoteRevision = 0;
         try {
           const current = await readRemote();
           remote = current.payload;
-          remoteRevision = current.revision;
           assertOwnership(remote);
         } catch (error) {
           if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
@@ -114,40 +154,25 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
           // (avec un risque de double complétion). On propage donc le marqueur dès qu'un
           // resume() aboutit en ligne, SANS jamais écraser une session distante plus récente
           // qui ne serait pas cleared (règle de fraîcheur existante, CAS préservé).
-          if (!isClearedSession(remote)) {
-            try {
-              await putRemote(latest, remoteRevision);
-            } catch (error) {
-              if (error?.code === "DOCUMENT_REVISION_CONFLICT") {
-                // Écriture concurrente entre la lecture et l'écriture : on relit et on ne
-                // force rien si le distant a avancé vers une session active plus récente.
-                try {
-                  const current = await readRemote();
-                  assertOwnership(current.payload);
-                  if (!isClearedSession(current.payload)
-                      && sessionStamp(current.payload) > sessionStamp(latest)) {
-                    await storage.set(key, JSON.stringify(current.payload));
-                    return current.payload;
-                  }
-                  if (!isClearedSession(current.payload)) {
-                    await putRemote(latest, current.revision);
-                  }
-                } catch (readError) {
-                  if (readError?.code !== "NETWORK_UNAVAILABLE") throw readError;
-                }
-              } else if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
-            }
+          const result = isClearedSession(remote)
+            ? { payload: remote, synchronized: true }
+            : await synchronizeWithCas(latest, compareCleared);
+          if (!isClearedSession(result.payload)) {
+            await storage.set(key, JSON.stringify(result.payload));
+            return result.payload;
           }
-          await storage.set(key, null);
+          if (result.synchronized) await storage.set(key, null);
           return null;
         }
         // Resynchronisation : une copie locale plus récente est repoussée vers le serveur.
         if (latest === local && (!remote || sessionStamp(local) > sessionStamp(remote))) {
-          try {
-            await putRemote(local, remoteRevision);
-          } catch (error) {
-            if (error?.code !== "NETWORK_UNAVAILABLE" && error?.code !== "DOCUMENT_REVISION_CONFLICT") throw error;
+          const result = await synchronizeWithCas(local, compareActive);
+          if (isClearedSession(result.payload)) {
+            if (result.synchronized) await storage.set(key, null);
+            return null;
           }
+          if (result.payload !== local) await storage.set(key, JSON.stringify(result.payload));
+          return result.payload;
         }
         if (latest === remote) await storage.set(key, JSON.stringify(remote));
         return latest;
@@ -160,12 +185,9 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
         const marker = { id: QUIZ_SESSION_DOCUMENT_ID, profileId, status: "cleared", clearedAt: now, updatedAt: now };
         // Marqueur local « cleared » : une session terminée hors ligne ne ressuscite pas au rechargement.
         await storage.set(key, JSON.stringify(marker));
-        try {
-          const existing = await readRemote();
-          if (existing.payload) await putRemote(marker, existing.revision);
-        } catch (error) {
-          if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
-        }
+        const result = await synchronizeWithCas(marker, compareCleared, compareClearedInitial);
+        if (!isClearedSession(result.payload)) await storage.set(key, JSON.stringify(result.payload));
+        return result.payload;
       });
     }
   });

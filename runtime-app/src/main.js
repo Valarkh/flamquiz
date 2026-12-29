@@ -12,10 +12,12 @@ const state = {
   parentEmail: null, activeProfileId: null, pinClients: new Map(),
   quizSession: null, currentQuizState: null, activeBridge: null,
   sessionListener: null, lastSessionSaveJson: "",
+  sessionClearPromise: null, sessionClearError: null,
   access: null, conversionIntentId: null
 };
 
 const CONVERSION_INTENT_KEY = "flamquiz.guest-conversion-intent.v1";
+const SESSION_CLEAR_ERROR_MESSAGE = "La fin du quiz n’a pas pu être synchronisée. Réessaie depuis le sélecteur de profil.";
 
 function storedConversionIntent() {
   try { return localStorage.getItem(CONVERSION_INTENT_KEY); } catch { return null; }
@@ -712,7 +714,11 @@ async function enterChildSpace(profile, pinClient) {
     if (message.type === SESSION_MESSAGE_TYPES.END) {
       state.currentQuizState = null;
       state.lastSessionSaveJson = "";
-      void session.clear().catch(() => {});
+      state.sessionClearError = null;
+      state.sessionClearPromise = saveChain.then(() => session.clear()).catch(error => {
+        state.sessionClearError = error;
+        status(SESSION_CLEAR_ERROR_MESSAGE, "error");
+      });
     }
   }
   window.addEventListener("message", onSessionMessage);
@@ -737,6 +743,7 @@ async function enterChildSpace(profile, pinClient) {
   if (abandon) abandon.addEventListener("click", async () => {
     state.currentQuizState = null;
     state.lastSessionSaveJson = "";
+    await saveChain;
     await session.clear();
     await enterChildSpace(profile, pinClient);
   });
@@ -788,6 +795,10 @@ function requestSessionSnapshot(iframe, profileId, timeoutMs = 800) {
 
 async function switchProfile(profile, pinClient) {
   // Pause durable du quiz en cours, attribuée au profil d'origine (DEC-032, arbitrage 5).
+  if (state.sessionClearPromise) {
+    await state.sessionClearPromise;
+    state.sessionClearPromise = null;
+  }
   const session = state.quizSession;
   const iframe = app.querySelector("iframe.game-frame");
   if (session && iframe) {
@@ -810,8 +821,10 @@ async function switchProfile(profile, pinClient) {
   state.activeProfileId = null;
   state.quizSession = null;
   try { await refreshFamily(); } catch { }
-  if (state.access?.kind === "guest") renderGuest();
-  else renderProfilePicker();
+  const message = state.sessionClearError ? SESSION_CLEAR_ERROR_MESSAGE : "";
+  state.sessionClearError = null;
+  if (state.access?.kind === "guest") renderGuest(message);
+  else renderProfilePicker(message);
 }
 
 function renderPinSettings(profile, pinClient, message = "") {
