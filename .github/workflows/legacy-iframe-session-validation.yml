@@ -1,0 +1,44 @@
+name: Legacy iframe session validation
+
+on:
+  push:
+    branches: [prep/legacy-iframe-session-validation-20261229]
+    paths:
+      - "runtime-app/public/legacy/index.html"
+      - "runtime-app/test/m164-session.e2e.test.js"
+      - ".github/workflows/legacy-iframe-session-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install runtime app dependencies
+        working-directory: runtime-app
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        working-directory: runtime-app
+        run: npx playwright install --with-deps chromium
+      - name: Build app
+        working-directory: runtime-app
+        run: npm run build
+      - name: Start preview
+        working-directory: runtime-app
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/flamquiz-vite.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/flamquiz-vite.log
+          exit 1
+      - name: Run M164 browser session tests
+        working-directory: runtime-app
+        run: node --test test/m164-session.e2e.test.js
