@@ -943,3 +943,34 @@ Pour la branche Auth, les deux nouveaux tests passent : persistance du refresh t
 6. Reprendre les axes continuité/export/effacement, accueil fonctionnel, accessibilité et L4 selon leurs dépendances ; aucun lancement famille/public avant les verrous P9.
 
 **Règle d'audit continu :** une CI verte prouve uniquement les scénarios exécutés sur le commit testé. Pour chaque lot, conserver commit exact, branche, suites exécutées, résultat, scénarios absents et risques résiduels. Toute CI rouge reste visible et bloque la qualification de la contribution ; ne jamais corriger un test en affaiblissant une garantie sans décision explicite.
+
+### 20.5 Vérifications complémentaires — intégration M171 et accueil (29 décembre 2026)
+
+Ces constats proviennent d'une lecture directe des fichiers de la branche `integration/progression-hardening-m171-20261229` et de comparaisons GitHub. Ils ne constituent pas une validation d'intégration ni une autorisation de fusion.
+
+**Génération adaptative — écart d'interface confirmé**
+- Le backend M171 accepte des quiz de 1 à 8 questions. Les tests backend couvrent ensemble les longueurs 1 à 8 (tests adaptatifs et tests de normalisation des bornes).
+- Dans `runtime-app/public/legacy/index.html`, `questionsValides(q, generated=true)` rejette encore toute génération dont la longueur n'est pas exactement 8. Le validateur des quiz déjà enregistrés accepte, lui, une plage de 1 à 50.
+- Le pont `runtime/src/claude-compat.js` transmet la génération et sa `documentRevision` sans imposer lui-même huit questions. L'écart se situe donc dans la validation du parcours legacy, pas dans le transport du pont.
+- La branche d'intégration M171 ne modifie pas ce fichier legacy : aucun test UI de bout en bout ne démontre encore l'acceptation des longueurs adaptatives.
+- **Suite requise :** corriger uniquement le contrat de validation des quiz générés (plage 1–8 cohérente avec le serveur, et zéro question toujours refusée), puis ajouter des tests UI/Chromium pour 1, 2, 3, 4, 5, 6, 7 et 8 questions, y compris affichage du score, navigation et complétion. Ne pas modifier les règles des exercices fixes du catalogue qui utilisent d'autres compteurs.
+
+**Accueil — expérience existante mais pas encore native au shell**
+- `runtime-app/src/main.js` crée l'espace enfant dans un shell runtime qui charge `/legacy/index.html` dans une iframe. Il existe donc déjà une expérience d'accueil enfant fonctionnelle héritée, mais pas encore un écran d'accueil natif au shell.
+- Le shell affiche séparément un panneau de progression certifiée à partir de la projection serveur.
+- Dans l'accueil legacy, le niveau est encore dérivé localement de `stars.total` et l'objectif/état de Flamme lit les données locales `stars`. Cela peut diverger du panneau certifié lorsque la projection serveur et le document local ne sont pas au même état.
+- **Suite requise :** décider d'un contrat unique de données d'accueil exposant la dernière projection serveur certifiée, conservée hors ligne, et faire consommer ce contrat par les indicateurs du shell et de l'accueil enfant. Ne pas supprimer l'accueil legacy ni afficher des données locales comme certifiées.
+
+**État de la mission P9-R6-D-B**
+- À la date de cette vérification, les recherches de branches distantes par les préfixes `p9-r6-d-b` et `d-b-ai` ne renvoient pas de branche publiée. Cela ne permet pas de conclure que Vibe a arrêté son travail ou qu'aucun état local n'existe.
+- La frontière D-B reste réservée à Vibe : aucune modification concurrente du backend P9, de l'authentification ou de la génération IA protégée n'est entreprise. Attendre le rapport et vérifier la branche/HEAD effectivement livrés avant de reprendre l'intégration.
+
+**Comparaisons de branches observées**
+- `integration/progression-hardening-m171-20261229` est en avance de 20 commits sur `vibe/m171-adaptive-quiz-634a74`, sans commit en retard dans la comparaison effectuée. Cette avance ne prouve pas à elle seule que le parcours enfant adaptatif est complet.
+- `docs/roadmap-enrichie-veille-20261229` est une branche documentaire distincte, en avance de 36 commits sur `main`, sans commit en retard au moment de la comparaison. Cette mise à jour reste confinée à cette branche ; `main` et `preserved/` ne sont pas modifiés.
+
+**Ordre de travail indépendant pendant D-B**
+1. Préparer et tester le correctif UI adaptatif sur une base d'intégration existante, après vérification qu'il ne touche aucun fichier réservé par Vibe ; pas de nouvelle branche prototype.
+2. Préparer le contrat de projection d'accueil et ses tests de parité offline/online sans toucher aux routes P9 de Vibe.
+3. Ne qualifier ni l'accueil ni l'intégration adaptative de terminés avant preuves Chromium et cohérence des données certifiées.
+
