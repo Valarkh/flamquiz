@@ -111,6 +111,7 @@ jobs:
           set -o pipefail
           node --test --test-concurrency=1 test/integrated/p9-r3.e2e.test.js test/integrated/m170b2.e2e.test.js 2>&1 | tee /tmp/p9r3-integrated.tap
       - name: Nettoyage garanti et artefacts de preuve
+        id: cleanup
         if: always()
         working-directory: backend
         run: |
@@ -128,7 +129,7 @@ jobs:
             exit 1
           fi
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.cleanup.outcome != 'failure'
         with:
           name: p9-r3-proof
           path: /tmp/p9r3-artifacts/
