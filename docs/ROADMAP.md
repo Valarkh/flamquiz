@@ -726,3 +726,129 @@ Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R
 ### Complément R6 — entrée HTTP, anti-abus, délais et endpoint santé
 
 Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R6-ENTREE-HTTP-RATE-LIMITS-TIMEOUTS-HEALTH.md` (commit `a7244f400d03f01e9dec1d036acce0ad7d0deecf`). CORS est strict sur les origines configurées mais ne remplace pas l'authentification : les clients non navigateurs peuvent appeler directement l'API. Aucune limitation générale de débit par IP/session/appareil/route ni configuration explicite des timeouts HTTP n'a été repérée dans les fichiers backend examinés ; le plafond `AI_MAX_CONCURRENT` ne protège que la génération IA. Les limites éventuelles du proxy/hébergeur restent inconnues. `GET /health` est public et expose les compteurs cumulés requests/completions/errors : préférer une liveness minimale publique et des métriques détaillées protégées. Concevoir des limites par couches, sans pénaliser les familles derrière NAT ni bloquer logout/révocation/effacement.
+
+---
+
+## 19. Objectifs opérationnels consolidés — 29 décembre 2026
+
+> Cette section devient le tableau de pilotage opérationnel. Elle remplace la logique d'accumulation de branches préparatoires par des objectifs séquencés, des critères de sortie et une seule version candidate d'intégration. Les statuts ci-dessous décrivent les preuves connues au 29 décembre 2026 ; ils ne valent ni fusion ni déploiement.
+
+### 19.1 Règles de gestion des branches — décision de pilotage
+
+- `main` reste la référence historique intacte ; `preserved/` reste strictement intact.
+- M171 (`vibe/m171-adaptive-quiz-634a74`, HEAD `43c9b02519ad6dd2049e36daf5bb267dcb5d5782`) est la référence de développement pour les lots applicatifs non-P9.
+- Les branches `prep/*` ne sont plus des projets parallèles à développer indéfiniment : elles sont des contributions candidates, des preuves ou des archives à classer.
+- Une seule branche d'intégration candidate durable est prévue : `integration/ai-hardening-m171-20261229`. **Elle n'est pas encore créée.** Elle devra partir de M171 exact, accueillir les lots compatibles par étapes et recevoir une CI intégrée complète après chaque lot.
+- Ne pas fusionner aveuglément des branches qui touchent les mêmes fichiers. En particulier, les contributions IA qui modifient `backend/src/ai.js` ou `backend/test/ai.test.js` doivent être portées et résolues ensemble, puis testées comme un ensemble.
+- Les workflows unitaires redondants des branches préparatoires ne doivent pas devenir autant de pipelines permanents. Les nouveaux tests doivent rejoindre les suites complètes existantes ; la CI M171 doit être étendue à la branche candidate.
+- Les branches d'origine sont conservées comme provenance jusqu'à validation de leur apport. Ensuite, les classer : intégrée, remplacée, preuve seule, bloquée ou décision produit requise. Aucune suppression de branche sans autorisation.
+- Aucun PR, merge vers `main`, déploiement ou suppression n'est implicite dans la validation technique d'un lot.
+
+### 19.2 Inventaire consolidé des 34 branches préparatoires
+
+L'inventaire GitHub du 29 décembre 2026 a identifié 34 branches `prep/*`, regroupées ainsi :
+
+| Groupe | Volume | Traitement décidé |
+|---|---:|---|
+| IA et génération | 6 | Lot d'intégration prioritaire après stabilisation du chantier P9-R6-C.1 ; portage combiné, pas de merge aveugle |
+| Progression et runtime | 8 | Portage ultérieur des tests compatibles sur M171 ; rebase/portage obligatoire pour les branches fondées sur R5 |
+| Préparations et preuves M166–M170 | 12 | Conserver les preuves utiles ; ne pas réintégrer le code déjà présent dans M171 ; dédoublonner les documents au moment de la consolidation |
+| P9 | 7 | Conserver comme historique et référence ; ne pas intégrer avant achèvement cohérent de R6 et arbitrages nécessaires |
+| Similarité lexicale | 1 | Garder isolée ; signal de revue humaine uniquement, aucune suppression automatique d'une question |
+
+Précisions importantes :
+- Les six branches IA sont toutes fondées sur M171. Quatre modifient les mêmes fichiers de production/tests et nécessitent une résolution combinée ; deux apportent principalement des tests.
+- Les branches de tests progression/runtime fondées sur R5 ont trois commits de retard par rapport à M171 : leurs tests doivent être adaptés et rejoués sur la base M171, pas fusionnés directement.
+- L'ancien moteur de projection préparatoire est remplacé par le moteur actuel M165/M171 ; ne pas le substituer.
+- La validation Vibe du détecteur lexical est terminée, mais son intégration reste une décision produit distincte.
+- Les branches historiques visuelles et expérimentales ne sont ni à fusionner ni à supprimer en masse.
+
+### 19.3 Objectif immédiat — P9-R6-C.1 : rendre les contrôles fiables et activables
+
+**État : à préparer, décision d'architecture Auth validée par le propriétaire le 29 décembre 2026.**
+
+La mission R6-C est livrée sur `vibe/p9-r6-c-auth-session-offline-634a74`, HEAD `2c4c8793ffdb81ddc5a16f72ff2c7a52d91f7336`, CI finale `52556037749`. Elle reste partiellement bloquée et n'est pas intégrée.
+
+Décision validée pour Auth :
+- retenir une saga durable, fail-closed et réconciliable plutôt que prétendre obtenir une transaction atomique entre le hook HTTP GoTrue et l'insertion dans `auth.users` ;
+- chaque intention doit être liée à son opération et à l'identité attendue, à usage unique, avec états explicites et confirmation ;
+- une intention incertaine ou orpheline n'autorise jamais une nouvelle création ; elle est conservée pour réconciliation contrôlée ;
+- aucune autorisation ne doit être réutilisée pour plusieurs utilisateurs ;
+- aucune suppression automatique d'une ancienne entrée outbox n'est autorisée par défaut.
+
+Travaux obligatoires de R6-C.1 :
+1. Implémenter et tester le cycle durable des intentions Auth : création, attente, confirmation, échec/incertitude, réconciliation et clôture idempotente.
+2. Corriger l'atomicité décision P9 / mutation métier dans une même transaction PostgreSQL, avec tests L3 de concurrence, changement de règle, rollback et perte de réponse.
+3. Brancher réellement le service d'autorisation dans le backend standard et déclarer/configurer le hook Supabase dans la configuration prévue ; garder le comportement fail-closed si la configuration est absente ou invalide.
+4. Corriger les en-têtes CORS nécessaires aux requêtes P9 et prouver le préflight puis le parcours réel sous Chromium.
+5. Compléter l'inventaire des mutations à protéger, notamment création de famille, création de profil et changement de niveau ; chaque exclusion doit être explicitement justifiée.
+6. Corriger les assertions d'inventaire R3/R5 qui attendent encore 54 tables alors que R6-B.1 en a ajouté trois ; ne pas masquer les échecs.
+7. Rejouer les suites ciblées et intégrées R6-B.1/R6-C, les suites L1/L2/L3 complètes et les tests de non-régression R5 ; qualifier tout échec intermittent.
+
+**Critères de sortie R6-C.1 :**
+- aucun parcours Auth standard ne contourne le contrôle serveur ;
+- aucune mutation métier protégée ne peut être validée sur une décision périmée ou non atomique ;
+- une intention Auth orpheline ne peut être réutilisée et peut être réconciliée sans ambiguïté ;
+- les parcours navigateur passent les contrôles CORS ;
+- les anciennes outbox sont conservées et mises en attente tant qu'une politique sûre n'est pas décidée ;
+- CI L1/L2/L3 verte, sans échec masqué ni skip nouvellement introduit ;
+- aucun secret réel, règle juridique fictive ou activation de production.
+
+### 19.4 Objectif suivant — terminer le périmètre P9-R6 avant R6-D
+
+Après R6-C.1, établir la clôture du socle R6 : revoir R6-A, R6-B, R6-B.1 et R6-C comme une chaîne cohérente, vérifier les contrats et la compatibilité des branches, puis réaliser les contrôles transversaux manquants.
+
+R6-D n'est pas commencée. Elle ne doit pas être lancée avant la stabilisation de R6-C.1. Son périmètre à cadrer séparément porte sur les opérations non encore couvertes (conversion adulte, génération IA/fournisseurs et effacement), avec contrôles avant traitement, autorisation serveur, gestion des erreurs et absence de fuite ou de consommation indue. Aucun comportement juridique ou finalité ne doit être inventé.
+
+La clôture technique R6 ne vaut pas conformité P9. Avant tout usage réel avec des enfants, restent notamment nécessaires : arbitrage des finalités et bases légales, notices et preuves appropriées, durées de conservation, contrats et transferts des prestataires, politique d'anciennes outbox, sauvegardes/logs, anti-abus, revue juridique/DPO si nécessaire et validation L4.
+
+### 19.5 Objectif d'intégration applicative — réduire les branches à une version candidate
+
+Après stabilisation du lot prioritaire P9-R6-C.1, reprendre les contributions préparatoires non-P9 dans l'ordre suivant, sur **la même branche candidate** :
+
+**Lot I — IA et génération (6 branches)**
+- réunir validation Base64 stricte, limites de longueur et de terminaison des sorties, taille/UTF-8 des réponses HTTP, extraction sûre des formes OpenAI/Anthropic, frontières d'erreurs fournisseurs et normalisation M171 ;
+- résoudre les chevauchements de `backend/src/ai.js` et `backend/test/ai.test.js` dans une implémentation cohérente ;
+- intégrer les tests dans la suite backend complète et étendre la CI M171 ;
+- critères : backend complet vert, tests combinés verts, aucun secret/corps sensible dans les erreurs, aucun débit de quota sur refus/erreur technique, aucun changement non prévu de routes/Auth/schéma/outbox/P9.
+
+**Lot II — progression et runtime (8 branches)**
+- porter sur M171 les tests de calendrier/fuseau, récompenses, séries quotidiennes, calcul des récompenses, intégrité du catalogue, génération runtime config et protocole d'horodatage ;
+- écarter le moteur de projection ancien remplacé par M165/M171 ;
+- vérifier la parité entre le runtime et le legacy iframe lorsque le protocole est modifié ;
+- critères : suites backend/runtime/application complètes vertes, tests Chromium de reprise/session adaptés et L3 si le contrat de session ou les effets backend sont touchés.
+
+**Lot III — intégration de bout en bout**
+- exécuter la CI complète sur la branche candidate : backend L1, runtime L1, application L1, Chromium L2, Supabase/PostgreSQL L3 et parcours intégrés ;
+- vérifier que les rapports, commits et fichiers correspondent réellement aux apports retenus ;
+- classer chaque branche préparatoire d'origine sans la supprimer.
+
+Les lots P9 ne sont pas importés dans cette branche avant clôture de la chaîne R6 et validation spécifique de leurs dépendances. Leur intégration éventuelle fera l'objet d'un portage explicite, jamais d'un merge automatique de branches divergentes.
+
+### 19.6 Objectifs après stabilisation technique
+
+Une fois les lots précédents validés :
+1. terminer les vérifications transversales P9 et obtenir les arbitrages juridiques/produit manquants ;
+2. réaliser les tests L4 sur appareils physiques et connexions réelles ;
+3. effectuer la revue visuelle et UX sur captures et parcours représentatifs, sans refonte arbitraire ;
+4. organiser une bêta privée uniquement après validation des critères de conformité, sécurité, continuité et support ;
+5. préparer ensuite seulement les décisions d'ouverture publique et de modèle économique.
+
+### 19.7 Tableau de pilotage — état et prochain résultat attendu
+
+| Axe | État au 29/12/2026 | Prochain résultat vérifiable |
+|---|---|---|
+| Référence historique | `main` et `preserved/` à protéger | Aucun changement |
+| Référence développement | M171 identifié | Base exacte conservée |
+| P9-R6-A | Livrée, rapport revu | Référence de contrat |
+| P9-R6-B | Livrée, tests L1 | Intégration uniquement dans la chaîne P9 complète |
+| P9-R6-B.1 | Livrée, L3 PostgreSQL réel | Garanties transactionnelles préservées |
+| P9-R6-C | Livrée, partiellement bloquée | R6-C.1 corrige les blocages listés |
+| P9-R6-D | Non commencée | Cadrage après R6-C.1 |
+| Lot IA préparatoire | 6 branches candidates | Un lot cohérent sur la branche candidate |
+| Lot progression/runtime | 8 branches candidates | Tests portés et rejoués sur M171 |
+| Similarité lexicale | Revue technique terminée, décision produit non prise | Rester isolée comme signal de revue |
+| Conformité P9 | Non démontrée | Aucun test famille/public avant clôture juridique et technique |
+| L4 | Non exécuté | Campagne appareils physiques avant bêta |
+
+**Règle de progression :** aucun lot suivant ne commence tant que le précédent n'a pas un rapport, un diff contrôlé, une CI complète adaptée à son périmètre, ses limites explicites et un statut clair (validé, bloqué ou différé). Les tâches indépendantes peuvent être préparées sans créer une nouvelle branche de développement concurrente.
