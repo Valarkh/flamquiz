@@ -89,7 +89,17 @@ export function findSimilarQuestionPairs(questions, threshold = 0.82) {
     for (let rightIndex = leftIndex + 1; rightIndex < questions.length; rightIndex += 1) {
       if (typeof questions[rightIndex] !== 'string' || !questions[rightIndex].trim()) continue;
       const score = questionLexicalSimilarity(questions[leftIndex], questions[rightIndex]);
-      if (score > 0 && score >= threshold) pairs.push({ leftIndex, rightIndex, score, contrastDifferences: contrastDifferences(questions[leftIndex], questions[rightIndex]) });
+      if (score > 0 && score >= threshold) {
+        const leftMarkers = contrastMarkersOf(questions[leftIndex]);
+        const rightMarkers = contrastMarkersOf(questions[rightIndex]);
+        pairs.push({
+          leftIndex,
+          rightIndex,
+          score,
+          contrastDifferences: contrastDifferences(questions[leftIndex], questions[rightIndex]),
+          contrastBySide: { left: leftMarkers, right: rightMarkers }
+        });
+      }
     }
   }
   return pairs;
