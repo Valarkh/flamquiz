@@ -50,3 +50,27 @@ export function areQuestionsLexicallySimilar(left, right, threshold = 0.82) {
   }
   return questionLexicalSimilarity(left, right) >= threshold;
 }
+
+
+/**
+ * Compare toutes les paires d'une liste de questions.
+ * Retourne uniquement des candidates à revue, sans supprimer ni modifier d'élément.
+ */
+export function findSimilarQuestionPairs(questions, threshold = 0.82) {
+  if (!Array.isArray(questions)) {
+    throw new TypeError('questions must be an array of strings');
+  }
+  if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+    throw new RangeError('threshold must be a finite number between 0 and 1');
+  }
+  const pairs = [];
+  for (let leftIndex = 0; leftIndex < questions.length; leftIndex += 1) {
+    if (typeof questions[leftIndex] !== 'string' || !questions[leftIndex].trim()) continue;
+    for (let rightIndex = leftIndex + 1; rightIndex < questions.length; rightIndex += 1) {
+      if (typeof questions[rightIndex] !== 'string' || !questions[rightIndex].trim()) continue;
+      const score = questionLexicalSimilarity(questions[leftIndex], questions[rightIndex]);
+      if (score >= threshold) pairs.push({ leftIndex, rightIndex, score });
+    }
+  }
+  return pairs;
+}
