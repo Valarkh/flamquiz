@@ -30,7 +30,7 @@ function isRecord(value) {
 
 function isValidTimestamp(value) {
   if (typeof value !== "string") return false;
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.exec(value);
   if (!match || !Number.isFinite(Date.parse(value))) return false;
   const [, year, month, day, hour, minute, second] = match.map((part, index) => index === 0 ? part : Number(part));
   const calendar = new Date(Date.UTC(year, month - 1, day));
