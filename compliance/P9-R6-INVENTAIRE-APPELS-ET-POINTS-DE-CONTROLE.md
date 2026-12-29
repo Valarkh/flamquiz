@@ -386,3 +386,19 @@ Le bridge `createClaudeCompatibility()` instancie ce store et l'`OfflineQuizComp
 Ils ont des scopes et schémas différents. Un effacement qui ne supprime que l'un des deux est incomplet. R5 doit inventorier les bases par nom et par métadonnées de scope, fermer toutes les connexions, supprimer les deux familles pour l'identité ciblée et vérifier l'absence de données ; les tests doivent conserver les bases d'un compte témoin.
 
 Ajouter au test de non-résurrection : un ancien reçu M153, une opération outbox, un conflit/quarantaine et une opération legacy en attente doivent tous être absents après purge ; aucune synchronisation automatique ne doit pouvoir les rejouer.
+
+## 16. Configuration Supabase locale — limites de représentativité
+
+Le fichier `backend/supabase/config.jsonc` (blob SHA `65eeb198896d9e8fb9813a221f5d57c128d420fc`) indique pour la stack de développement :
+
+- Auth activé ; inscriptions et connexions anonymes activées ;
+- confirmations e-mail activées, avec SMTP local ;
+- Google OAuth désactivé ;
+- Storage désactivé ;
+- Realtime désactivé ;
+- Edge Runtime désactivé ;
+- Analytics désactivé.
+
+Cela signifie que les tests Supabase locaux ne prouvent pas le comportement des services externes correspondants en production. L'absence de requêtes Storage, Analytics, Google OAuth ou Edge Functions dans ce contexte n'est pas une preuve qu'ils n'existeront jamais dans la configuration hébergée.
+
+Avant toute ouverture réelle, R6/P9 devra disposer d'un inventaire séparé de la configuration de déploiement effective : Auth providers, e-mail/SMTP, Storage buckets/policies, fonctions, journaux/observabilité, analytics et éventuels fournisseurs IA. Ne pas demander ni exposer de secrets pour cette analyse ; examiner les noms de services, domaines, politiques et comportements, jamais les valeurs secrètes.
