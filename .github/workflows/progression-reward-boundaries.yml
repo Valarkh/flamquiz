@@ -1,0 +1,21 @@
+name: Progression reward boundary tests
+
+on:
+  push:
+    branches:
+      - "prep/progression-reward-boundaries-20261229"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  progression-rewards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test progression reward and personalization boundaries
+        run: node --test backend/test/progression-reward-boundaries.test.js
