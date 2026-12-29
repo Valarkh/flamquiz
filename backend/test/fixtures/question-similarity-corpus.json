@@ -1,0 +1,42 @@
+[
+  {
+    "id": "accentuation-et-ponctuation",
+    "left": "Quelle est la capitale de la France ?",
+    "right": "Quelle est la capitale de France !",
+    "threshold": 0.8,
+    "expectedCandidate": true,
+    "purpose": "Une variation superficielle ne doit pas masquer une répétition."
+  },
+  {
+    "id": "ordre-des-mots",
+    "left": "Combien font 12 plus 8 ?",
+    "right": "12 et 8, combien font-ils ?",
+    "threshold": 0.8,
+    "expectedCandidate": true,
+    "purpose": "Une permutation simple des mots doit rester détectable."
+  },
+  {
+    "id": "nombres-differents",
+    "left": "Combien font 4 plus 5 ?",
+    "right": "Combien font 4 plus 6 ?",
+    "threshold": 0.95,
+    "expectedCandidate": false,
+    "purpose": "Une différence numérique ne doit pas être normalisée."
+  },
+  {
+    "id": "question-differente",
+    "left": "Quel animal miaule ?",
+    "right": "Quelle planète est la plus proche du Soleil ?",
+    "threshold": 0.8,
+    "expectedCandidate": false,
+    "purpose": "Des formulations sans proximité lexicale doivent rester distinctes."
+  },
+  {
+    "id": "paraphrase-semantique-hors-portee",
+    "left": "Combien font 7 fois 8 ?",
+    "right": "Quel est le résultat de 7 multiplié par 8 ?",
+    "threshold": 0.8,
+    "expectedCandidate": false,
+    "purpose": "Limite connue : une paraphrase sémantique peut ne pas être détectée lexicalement."
+  }
+]
