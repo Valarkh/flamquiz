@@ -111,17 +111,22 @@ export function createSupabaseAuth({ createClient, config, storage, hooks = null
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload?.access_token || typeof payload?.refresh_token !== "string") {
         const error = new Error("Authentication refresh failed");
-        error.code = "AUTH_REFRESH_FAILED";
-        error.retryable = response.status >= 500;
+        error.code = response.ok ? "AUTH_REFRESH_OUTCOME_UNKNOWN" : "AUTH_REFRESH_FAILED";
+        // A successful HTTP status with an unusable body may still mean that
+        // Supabase rotated the refresh token. Do not classify it as a final denial.
+        error.retryable = response.ok || response.status >= 500;
         error.status = response.status;
         throw error;
       }
       const next = { ...payload, user: payload.user ?? current.user };
-      if (hooks.afterRefresh) await hooks.afterRefresh(next);
+      // Persist the rotated refresh token before the P9 restoration hook. If
+      // restoration is temporarily unavailable or denies access, the next
+      // attempt must not reuse the already-rotated token from the old session.
       await unwrap(await client.auth.setSession({
         access_token: next.access_token,
         refresh_token: next.refresh_token
       }));
+      if (hooks.afterRefresh) await hooks.afterRefresh(next);
       return { session: next, user: next.user };
     },
     async signOut() {
