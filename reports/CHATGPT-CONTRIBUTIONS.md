@@ -34,8 +34,8 @@ Ce registre ne vaut ni validation produit, ni fusion, ni autorisation de déploi
 - Code : `runtime/src/quiz-session.js` ; tests : `runtime/test/m169-offline-resilience.test.js`.
 - Objectif : rendre les reprises CAS de `pause()` cohérentes avec la stratégie de retry bornée déjà utilisée par `resume()` et les marqueurs `cleared`.
 - Changement : trois tentatives maximum sur conflit de révision ; si une session distante strictement plus récente gagne, elle est également réécrite dans le stockage local ; retour du snapshot réellement gagnant. L'égalité d'horodatage conserve l'ordre de la file locale, sans supprimer une pause légitime.
-- Tests ajoutés : deux conflits transitoires puis succès ; conflits persistants limités à trois tentatives et erreur propagée.
-- Validation CI : run `52574056076`, succès ; suite runtime complète 90/90, runtime-config 11/11, backend progression 34/34 ; total 135/135, aucun échec ni skip.
+- Tests ajoutés : deux conflits transitoires puis succès ; conflits persistants limités à trois tentatives et erreur propagée. Un troisième test injecte un snapshot distant plus récent au moment du premier conflit et vérifie qu'il gagne sans écriture destructive, puis que le stockage local est réaligné.
+- Validation CI : run `52574758693`, succès ; suite runtime complète 91/91, runtime-config 11/11, backend progression 34/34 ; total 136/136, aucun échec ni skip.
 - Première CI `52573943637` : un test historique a révélé une différence sur les horodatages égaux ; la comparaison dédiée `comparePause` a été ajoutée pour préserver le comportement antérieur, puis la suite complète est passée.
 - Risque résiduel : tests L1 avec runtime simulé ; aucune preuve L2/L3/L4 ajoutée. Pas de modification de schéma, API publique, Auth, synchronisation familiale ou effacement P9.
 - État : branche préparatoire indépendante, non fusionnée.
