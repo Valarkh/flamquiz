@@ -87,3 +87,14 @@ La sanitation serveur et le contrôle du prompt libre restent nécessaires quel 
 - **Interdit :** activer un modèle ou tester avec des photos réelles sur la base de cette seule comparaison documentaire.
 
 Cette comparaison ne classe pas les fournisseurs et ne vaut pas avis juridique. Elle fournit les points vérifiables à obtenir avant toute sélection.
+
+
+## 6. Exception importante : images envoyées à OpenAI
+
+La documentation OpenAI précise que les images et fichiers transmis à `/v1/chat/completions` (endpoint actuellement utilisé par Flam'Quiz) sont soumis à une analyse de détection de contenus pédosexuels. Si un classificateur détecte un contenu potentiellement pédosexuel, l'image peut être conservée pour examen humain, y compris lorsque Zero Data Retention, Modified Abuse Monitoring ou Private Retention with Private Safety Processing est activé.
+
+Source officielle : https://developers.openai.com/api/docs/guides/your-data (section « Image and file inputs »).
+
+Conséquence produit et technique : les photos de leçons doivent être cadrées pour ne pas inclure de personnes ; les consignes de prise de photo, le recadrage/contrôle de l'image et le refus d'une photo non pertinente réduisent les risques, mais ne permettent pas de promettre qu'aucune exception de conservation ne s'appliquera. La sanitation EXIF côté serveur ne traite pas cette exception. Il faut l'inclure explicitement dans l'analyse contractuelle et la notice d'information si OpenAI est retenu.
+
+La documentation Anthropic décrit, de son côté, une possibilité de rétention prolongée pour les contenus signalés par les systèmes Trust & Safety, jusqu'à 2 ans dans certains cas, y compris malgré un dispositif ZDR. Les deux fournisseurs ont donc des exceptions de sécurité qui empêchent de présenter « ZDR » comme une absence absolue de conservation.
