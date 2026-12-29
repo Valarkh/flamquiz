@@ -118,3 +118,16 @@ Cette analyse complète, sans remplacer, les revues déjà présentes dans la ba
 - `compliance/P9-VERIFICATION-TECHNIQUE-RETENTION-IA-ET-SUPPRESSION.md` : minimisation du registre IA, données pédagogiques, cascades et limites de suppression.
 
 Ces deux documents sont les références pour les questions de schéma et rétention des données métier. Le présent document se concentre sur les transferts externes, les couches de plateforme et les systèmes non démontrés par les migrations.
+
+
+## 8. Ressource tierce chargée directement par le navigateur : Google Fonts
+
+L'inspection exacte de `runtime-app/index.html` et `runtime-app/public/legacy/index.html` confirme des chargements directs de Nunito depuis Google Fonts :
+- `https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap` dans le shell runtime, avec `preconnect` vers `fonts.googleapis.com` et `fonts.gstatic.com` ;
+- une seconde feuille Nunito depuis `fonts.googleapis.com` dans la page legacy.
+
+Cela déclenche des requêtes navigateur vers un tiers dès le chargement de l'interface, indépendamment de la génération IA. Le tiers reçoit au minimum les informations réseau nécessaires à la requête ; les en-têtes effectivement transmis et les éventuels journaux du tiers ne sont pas inspectés ici.
+
+**Option recommandée à étudier :** héberger localement les fichiers de police Nunito dans les assets statiques, après vérification de la licence et des fichiers utilisés, supprimer les `preconnect`/imports externes et vérifier en Chromium qu'aucune requête vers Google Fonts/gstatic ne subsiste. Cela conserve l'apparence tout en supprimant ce contact tiers au démarrage.
+
+Cette modification n'est pas encore implémentée ni validée. Il faut aussi vérifier que le CSS final, les polices de secours et la page legacy continuent de fonctionner hors ligne et sur les appareils cibles.
