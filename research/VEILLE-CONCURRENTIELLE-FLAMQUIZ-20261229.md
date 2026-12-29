@@ -810,3 +810,40 @@ Les standards des plateformes convergent vers une règle utile : **le développe
 Pour Flam’Quiz, la priorité n'est pas d'ajouter un tableau de bord parental plus complexe. C'est de rendre vérifiables les promesses de confidentialité : savoir exactement ce qui sort de l'appareil, où cela va, combien de temps cela reste et comment l'effacer.
 
 Aucune décision produit nouvelle n'est nécessaire pour cette section. Les éléments juridiques de P9 restent à faire valider par le responsable de traitement et, selon le cas, un DPO ou conseil compétent.
+
+
+## 14. Vérification ciblée du runtime — dépendances et appels externes visibles (lecture du code M170/P9-R1, 2026-12-29)
+
+Cette section est un contrôle documentaire ciblé, pas un audit exhaustif de sécurité ni une capture réseau sur appareil réel.
+
+### 14.1 Éléments effectivement observés
+
+Sur la branche vibe/p9-r1-feasibility-634a74 :
+- runtime-app/package.json déclare comme dépendances d'exécution @noble/hashes et @supabase/supabase-js.
+- playwright et vite sont déclarés en dépendances de développement.
+- runtime/package.json ne déclare pas de dépendance d'exécution additionnelle.
+- runtime-app/index.html charge la feuille Nunito depuis Google Fonts (fonts.googleapis.com et fonts.gstatic.com).
+- runtime-app/public/legacy/index.html contient également un chargement distant de Nunito depuis Google Fonts.
+- Les fichiers examinés runtime-app/src/main.js, runtime/src/supabase-auth.js, runtime/src/config.js et runtime-app/public/legacy/index.html ne contiennent pas de marqueurs évidents des outils d'analytics classiques recherchés (Google Analytics/gtag, Mixpanel, Segment, Amplitude, Hotjar, Clarity).
+
+### 14.2 Interprétation prudente
+
+- La dépendance Supabase est attendue pour l'authentification et le backend, mais elle implique d'inventorier les flux, journaux, régions d'hébergement, sous-traitants et options de conservation réellement configurés.
+- Aucun SDK publicitaire ou d'analytics classique n'a été repéré dans ces fichiers ciblés. Cela ne prouve pas l'absence de télémétrie indirecte, de collecte côté hébergeur, de logs serveur, de SDK transitive ou d'appels introduits par une autre partie du runtime.
+- Google Fonts constitue au moins un appel réseau tiers depuis le navigateur lors du chargement de la police. Même si la police n'est pas une donnée pédagogique, cet appel peut transmettre des données techniques de connexion (notamment adresse IP et informations de requête) au fournisseur. Pour un produit destiné aux enfants, il est préférable d'héberger Nunito localement après vérification de la licence et des fichiers utilisés.
+- Ce chargement distant est une dépendance évitable : les polices peuvent être intégrées aux assets du produit, ce qui réduit les appels tiers et améliore aussi la résilience hors ligne.
+- La présence de Playwright en dépendance de développement n'est pas en soi une collecte utilisateur ; elle sert aux tests.
+
+### 14.3 Action recommandée
+
+**Priorité faible à moyenne, indépendante de la mission P9-R2 :** préparer un lot technique séparé pour :
+1. télécharger/embarquer les fichiers de police Nunito autorisés dans les assets statiques du projet ;
+2. remplacer les imports Google Fonts par des références locales ;
+3. ajouter un test de build ou une vérification statique empêchant le retour accidentel de fonts.googleapis.com / fonts.gstatic.com ;
+4. vérifier en Chromium que l'interface reste visuellement identique et que le chargement ne nécessite aucun appel à un domaine tiers de police.
+
+Ne pas modifier les fichiers pendant la mission Vibe P9-R2 : ce changement doit être confié à une mission distincte après clôture de R2, ou réalisé sur une branche préparatoire strictement indépendante si cela devient prioritaire.
+
+### 14.4 Limites de cette vérification
+
+Cette lecture n'a pas inspecté toutes les dépendances transitives, tous les fichiers historiques, la configuration réelle du fournisseur Supabase, l'hébergeur, les journaux, les appels réseau en production, ni les SDK injectés par le build. Une revue de lockfile et une capture réseau contrôlée seront nécessaires avant toute validation P9 ou déclaration publique sur l'absence de tiers.
