@@ -169,6 +169,55 @@ function validateQuiz(value) {
   return { title, subject, questions };
 }
 
+const MAX_PROVIDER_RESPONSE_BYTES = 1024 * 1024;
+
+// Read provider output incrementally. A Content-Length hint is only an early check;
+// the streamed byte count remains authoritative when the header is absent or false.
+async function readProviderJson(response) {
+  const declaredLength = Number(response.headers?.get?.('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_PROVIDER_RESPONSE_BYTES) {
+    fail(502, 'AI_RESPONSE_INVALID', 'AI provider response exceeds the size limit');
+  }
+
+  if (response.body?.getReader) {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = Buffer.from(value);
+        total += chunk.length;
+        if (total > MAX_PROVIDER_RESPONSE_BYTES) {
+          await reader.cancel();
+          fail(502, 'AI_RESPONSE_INVALID', 'AI provider response exceeds the size limit');
+        }
+        chunks.push(chunk);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    try {
+      return JSON.parse(Buffer.concat(chunks, total).toString('utf8'));
+    } catch {
+      fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned an unreadable response');
+    }
+  }
+
+  // Lightweight injected test doubles may expose json() without a Fetch body stream.
+  try {
+    const value = await response.json();
+    const encoded = JSON.stringify(value);
+    assert(Buffer.byteLength(encoded, 'utf8') <= MAX_PROVIDER_RESPONSE_BYTES,
+      502, 'AI_RESPONSE_INVALID', 'AI provider response exceeds the size limit');
+    return value;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned an unreadable response');
+  }
+}
+
 function extractJson(text) {
   if (typeof text !== 'string' || !text.trim()) {
     fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned an empty response');
@@ -255,8 +304,7 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
         });
       }
       if (!response.ok) throw providerHttpError(response);
-      try { raw = await response.json(); }
-      catch { fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned an unreadable response'); }
+      raw = await readProviderJson(response);
       const text = provider === 'anthropic'
         ? (raw.content || []).filter(part => part && part.type === 'text').map(part => part.text).join('\n')
         : raw.choices?.[0]?.message?.content;
