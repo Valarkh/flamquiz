@@ -1,4 +1,5 @@
 name: Progression streak invariant tests
+# Re-run after correcting the injected projection clock.
 
 on:
   push:
