@@ -194,7 +194,14 @@ test("L2 changement de profil : pause durable, reprise après rechargement, attr
   const world = makeWorld();
   world.sessionDocs[PROFILE_A] = [{
     id: "session-quiz", revision: 1,
-    payload: { id: "session-quiz", profileId: PROFILE_A, quizId: "quiz-42", title: "Quiz démo", pausedAt: "2026-12-28T00:00:00.000Z" }
+    payload: {
+      id: "session-quiz", sessionVersion: 1, status: "active", profileId: PROFILE_A,
+      quizId: "quiz-42", title: "Quiz démo", questionIndex: 0, score: 0, answers: [null],
+      updatedAt: "2026-12-28T00:00:00.000Z", pausedAt: "2026-12-28T00:00:00.000Z",
+      quiz: { id: "quiz-42", quizId: "quiz-42", quizVersion: "v1", title: "Quiz démo", questions: [
+        { q: "Combien font 2+2 ?", choices: ["3", "4", "5"], answer: 1, why: "2+2=4.", tip: "Compte." }
+      ] }
+    }
   }];
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
@@ -202,6 +209,7 @@ test("L2 changement de profil : pause durable, reprise après rechargement, attr
   await page.locator(`[data-profile-choice="${PROFILE_A}"]`).click();
   await page.locator("[data-paused-quiz=quiz-42]").waitFor();
   await page.locator("#resume-quiz").click();
+  await page.frameLocator("iframe.game-frame").locator("canvas[aria-label*=\"2+2\"]").waitFor({ timeout: 20000 });
 
   // L'espace enfant n'expose aucune fonction parentale.
   assert.equal(await page.locator("[data-parental-remove]").count(), 0);

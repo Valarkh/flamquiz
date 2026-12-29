@@ -2,8 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  SESSION_PROTOCOL_VERSION, SESSION_MESSAGE_TYPES, createSessionMessage, sessionMessageType,
-  isValidSessionState, parseSessionMessage, acceptParentSessionMessage, acceptGameSessionMessage,
+  SESSION_PROTOCOL_VERSION, SESSION_START_VERSION, SESSION_MESSAGE_TYPES, createSessionMessage, sessionMessageType,
+  isValidSessionState, isValidQuizForStart, parseSessionMessage, acceptParentSessionMessage, acceptGameSessionMessage,
   sessionStamp, isClearedSession
 } from "../src/session-protocol.js";
 
@@ -117,4 +117,91 @@ test("L1 protocole : fin et abandon sont typés, une session cleared est reconnu
   assert.equal(sessionStamp({ updatedAt: "2026-12-28T25:00:00.000Z" }), "", "heure impossible refusée");
   assert.equal(sessionStamp({ updatedAt: "2026-12-28T15:00:00" }), "", "fuseau manquant refusé");
   assert.equal(sessionStamp(null), "");
+});
+
+function validStartQuiz(count = 1) {
+  return {
+    id: "quiz-native",
+    quizId: "quiz-native",
+    quizVersion: "v1",
+    title: "Quiz natif",
+    subject: "Maths",
+    level: "6e",
+    questions: Array.from({ length: count }, (_, index) => ({
+      q: `Question ${index + 1} ?`,
+      choices: ["Alpha", "Beta", "Gamma"],
+      answer: 1,
+      why: "Explication suffisante.",
+      tip: "Astuce.",
+      choiceIds: [`q${index + 1}-a`, `q${index + 1}-b`, `q${index + 1}-c`]
+    }))
+  };
+}
+
+function startMessage(quiz = validStartQuiz(), startId = "start-1") {
+  return createSessionMessage(SESSION_MESSAGE_TYPES.START, PROFILE_A, {
+    startVersion: SESSION_START_VERSION,
+    startId,
+    quiz
+  });
+}
+
+test("L1 START : longueurs jouables 1, 4 et 8 et identifiants de choix conservés", () => {
+  for (const count of [1, 4, 8]) {
+    const quiz = validStartQuiz(count);
+    assert.equal(isValidQuizForStart(quiz), true);
+    const parsed = parseSessionMessage(startMessage(quiz, `start-${count}`));
+    assert.equal(parsed.type, "start");
+    assert.equal(parsed.startId, `start-${count}`);
+    assert.equal(parsed.quiz.questions.length, count);
+    assert.deepEqual(parsed.quiz.questions[0].choiceIds, quiz.questions[0].choiceIds);
+  }
+});
+
+test("L1 START : quiz, questions, métadonnées et choix invalides refusés", () => {
+  const invalid = [
+    null,
+    { ...validStartQuiz(), title: "" },
+    { ...validStartQuiz(), quizVersion: "mauvaise version" },
+    { ...validStartQuiz(), questions: [] },
+    { ...validStartQuiz(51) },
+    { ...validStartQuiz(), questions: [{ q: "", choices: ["a", "b"], answer: 0, why: "Pourquoi." }] },
+    { ...validStartQuiz(), questions: [{ q: "Q ?", choices: ["a"], answer: 0, why: "Pourquoi." }] },
+    { ...validStartQuiz(), questions: [{ q: "Q ?", choices: ["a", "b"], answer: 2, why: "Pourquoi." }] },
+    { ...validStartQuiz(), questions: [{ q: "Q ?", choices: ["a", "b"], answer: 0 }] },
+    { ...validStartQuiz(), questions: [{ q: "Q ?", choices: ["a", " A ", "b"], answer: 0, why: "Pourquoi." }] },
+    { ...validStartQuiz(), questions: [{ q: "Q ?", choices: ["1", "1.0", "b"], answer: 0, why: "Pourquoi." }] },
+    { ...validStartQuiz(), questions: [{ q: "Q ?", choices: ["a", "b"], answer: 0, why: "Pourquoi.", choiceIds: ["unique"] }] },
+    { ...validStartQuiz(), questions: [{ q: "Q ?", choices: ["a", "b"], answer: 0, why: "Pourquoi.", choiceIds: ["same", "same"] }] }
+  ];
+  for (const quiz of invalid) assert.equal(isValidQuizForStart(quiz), false);
+  assert.equal(parseSessionMessage(startMessage(validStartQuiz(), "bad id")), null);
+  const wrongVersion = startMessage();
+  wrongVersion.startVersion = 2;
+  assert.equal(parseSessionMessage(wrongVersion), null);
+  const foreign = validStartQuiz();
+  foreign.profileId = PROFILE_B;
+  assert.equal(parseSessionMessage(startMessage(foreign)), null);
+});
+
+test("L1 START : origine, source, profil, rejeu et message inattendu refusés", () => {
+  const parentWindow = { name: "parent" };
+  const data = startMessage();
+  const base = { parentWindow, origin: ORIGIN, profileId: PROFILE_A };
+  assert.ok(acceptGameSessionMessage({ origin: ORIGIN, source: parentWindow, data }, base));
+  assert.equal(acceptGameSessionMessage({ origin: "https://evil.example", source: parentWindow, data }, base), null);
+  assert.equal(acceptGameSessionMessage({ origin: ORIGIN, source: { name: "other" }, data }, base), null);
+  assert.equal(acceptGameSessionMessage({ origin: ORIGIN, source: parentWindow, data }, { ...base, profileId: PROFILE_B }), null);
+  assert.equal(acceptGameSessionMessage({ origin: ORIGIN, source: parentWindow, data }, { ...base, gameActive: true }), null);
+  assert.equal(acceptGameSessionMessage({ origin: ORIGIN, source: parentWindow, data }, { ...base, lastStartId: "start-1" }), null);
+  assert.ok(acceptGameSessionMessage({ origin: ORIGIN, source: parentWindow, data }, { ...base, lastStartId: "start-0" }));
+  const resume = createSessionMessage(SESSION_MESSAGE_TYPES.RESUME, PROFILE_A, { state: validState() });
+  assert.equal(acceptGameSessionMessage({ origin: ORIGIN, source: parentWindow, data: resume }, { ...base, gameActive: true }), null);
+});
+
+test("L1 protocole natif : disponibilité HELLO et retour HOME strictement typés", () => {
+  const hello = createSessionMessage(SESSION_MESSAGE_TYPES.HELLO, PROFILE_A, { ready: false });
+  assert.equal(parseSessionMessage(hello).ready, false);
+  assert.equal(parseSessionMessage(createSessionMessage(SESSION_MESSAGE_TYPES.HELLO, PROFILE_A, { ready: "oui" })), null);
+  assert.equal(parseSessionMessage(createSessionMessage(SESSION_MESSAGE_TYPES.HOME, PROFILE_A)).type, "home");
 });

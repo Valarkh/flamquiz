@@ -138,9 +138,9 @@ async function openProfile(page, profileId) {
 async function openAliceSpace(page) {
   await openProfile(page, PROFILE_A);
   await page.locator('[data-screen=child-space]').waitFor();
-  const frame = page.frameLocator('iframe.game-frame');
-  await frame.getByText('Mes révisions').waitFor({ timeout: 20000 });
-  return frame;
+  await page.locator('.native-hero').waitFor();
+  await page.locator('[data-quiz-id=quiz-42]').waitFor({ timeout: 20000 });
+  return page.frameLocator('iframe.game-frame');
 }
 
 async function waitForCondition(condition, timeoutMs = 10000) {
@@ -152,10 +152,9 @@ async function waitForCondition(condition, timeoutMs = 10000) {
   throw new Error('condition non atteinte dans le délai imparti');
 }
 
-async function startDemoQuiz(frame) {
-  await frame.getByText('Mes derniers quiz').waitFor({ timeout: 15000 });
-  await frame.locator('button', { hasText: 'Quiz démo' }).first().dispatchEvent('click');
-  await frame.locator('canvas[aria-label*="2+2"]').waitFor();
+async function startDemoQuiz(page, frame) {
+  await page.locator('[data-quiz-id=quiz-42]').dispatchEvent('click');
+  await frame.locator('canvas[aria-label*="2+2"]').waitFor({ timeout: 20000 });
 }
 
 async function answerAndNext(frame, choiceLabel, nextLabel = 'Question suivante') {
@@ -200,7 +199,7 @@ test('L2 changement de profil pendant un quiz puis reprise fidèle : question, r
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   let frame = await openAliceSpace(page);
-  await startDemoQuiz(frame);
+  await startDemoQuiz(page, frame);
 
   // Q1 répondue, Q2 affichée : la progression est sauvegardée au fil du quiz.
   await answerAndNext(frame, '4');
@@ -219,8 +218,9 @@ test('L2 changement de profil pendant un quiz puis reprise fidèle : question, r
   await page.locator('[data-pin-input]').fill('2468');
   await page.locator('#pin-submit').click();
   await page.locator('[data-screen=child-space]').waitFor();
-  await page.frameLocator('iframe.game-frame').getByText('Mes révisions').waitFor({ timeout: 20000 });
+  await page.locator('.native-hero').waitFor();
   assert.equal(await page.locator('[data-paused-quiz]').count(), 0, 'aucune session d’Alice chez Bob');
+  assert.equal(await page.locator('[data-quiz-id=quiz-42]').count(), 0, 'aucun quiz d’Alice chez Bob');
 
   // Retour chez Alice : bandeau de reprise puis restauration exacte de Q2.
   await page.locator('#switch-profile').click();
@@ -250,7 +250,7 @@ test('L2 rechargement de la page pendant un quiz : reprise à la même question 
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   let frame = await openAliceSpace(page);
-  await startDemoQuiz(frame);
+  await startDemoQuiz(page, frame);
   await answerAndNext(frame, '4');
   await frame.locator('canvas[aria-label*="3+3"]').waitFor();
   await waitForCondition(() => world.putCalls.some(call => call.data?.questionIndex === 1));
@@ -278,7 +278,7 @@ test('L2 interruption réseau : sauvegarde locale, rechargement, reprise hors li
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   let frame = await openAliceSpace(page);
-  await startDemoQuiz(frame);
+  await startDemoQuiz(page, frame);
 
   // Coupure réseau sur les documents (sauvegarde distante impossible).
   await page.route('**/profiles/*/documents**', route => route.abort('failed'));
@@ -319,7 +319,7 @@ test('L2 une session terminée ne se relance pas comme active après rechargemen
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   let frame = await openAliceSpace(page);
-  await startDemoQuiz(frame);
+  await startDemoQuiz(page, frame);
   await answerAndNext(frame, '4');
   await frame.locator('canvas[aria-label*="3+3"]').waitFor();
   await answerAndNext(frame, '6');
@@ -340,7 +340,7 @@ test('L2 abandon d’un quiz : la session ne ressuscite pas après rechargement'
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   let frame = await openAliceSpace(page);
-  await startDemoQuiz(frame);
+  await startDemoQuiz(page, frame);
   // Le jeu affiche l’astuce du jour (overlay .tip) au PREMIER snapshot appliqué (loaded=true,
   // home() rappelée) : elle peut donc apparaître après l’ouverture du quiz. « Mes derniers quiz »
   // (attendu par startDemoQuiz) garantit que ce snapshot a eu lieu : on ferme l’astuce ici, de
@@ -352,7 +352,8 @@ test('L2 abandon d’un quiz : la session ne ressuscite pas après rechargement'
   await frame.locator('button[aria-label="Pause"]').dispatchEvent('click');
   await frame.getByRole('heading', { name: 'Pause' }).waitFor({ timeout: 5000 });
   await frame.locator('button', { hasText: 'Quitter le quiz' }).dispatchEvent('click');
-  await frame.getByText('Mes révisions').waitFor({ timeout: 15000 });
+  await page.locator('.native-hero').waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('iframe.game-frame').count(), 0);
   await waitForCondition(() => (world.sessionDocs[PROFILE_A] || [])[0]?.payload?.status === 'cleared');
 
   await page.reload();
@@ -367,6 +368,9 @@ test('L2 isolation du canal : messages forgés ignorés (source, profil, schéma
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   const frame = await openAliceSpace(page);
+  await startDemoQuiz(page, frame);
+  await waitForCondition(() => world.putCalls.length > 0);
+  const legitimatePuts = world.putCalls.length;
   const game = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
   assert.ok(game, 'iframe présente');
 
@@ -393,7 +397,7 @@ test('L2 isolation du canal : messages forgés ignorés (source, profil, schéma
     window.parent.postMessage({ v: 1, type: 'flamquiz:session:state', profileId: PROFIL, state: { sessionVersion: 1, status: 'active', profileId: PROFIL, questionIndex: 0, score: 0, answers: [], quiz: {} } }, location.origin);
   });
   await page.waitForTimeout(600);
-  assert.equal(world.putCalls.length, 0, 'aucun message forgé ne déclenche de sauvegarde');
+  assert.equal(world.putCalls.length, legitimatePuts, 'aucun message forgé ne déclenche de sauvegarde');
   assert.equal(await page.locator('[data-paused-quiz]').count(), 0);
   assert.deepEqual(pageErrors, []);
 });

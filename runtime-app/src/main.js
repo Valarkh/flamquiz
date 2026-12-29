@@ -2,8 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { scrypt } from "@noble/hashes/scrypt";
 import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig, createPinClient, createBrowserPinStorage } from "../../runtime/src/index.js";
 import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
-import { createSessionMessage, acceptParentSessionMessage, SESSION_MESSAGE_TYPES } from "../../runtime/src/session-protocol.js";
+import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, SESSION_START_VERSION } from "../../runtime/src/session-protocol.js";
 import { resolveSnapshotApplication, snapshotGuardError } from "../../runtime/src/snapshot-guard.js";
+import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache } from "./native-home.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -13,7 +14,7 @@ const state = {
   quizSession: null, currentQuizState: null, activeBridge: null,
   sessionListener: null, lastSessionSaveJson: "",
   sessionClearPromise: null, sessionClearError: null,
-  access: null, conversionIntentId: null
+  access: null, conversionIntentId: null, native: null
 };
 
 const CONVERSION_INTENT_KEY = "flamquiz.guest-conversion-intent.v1";
@@ -44,7 +45,10 @@ function status(message = "", kind = "") {
   node.className = "status" + (kind ? " " + kind : "");
 }
 
-function shell(content) { app.innerHTML = content; }
+function shell(content) {
+  app.innerHTML = content;
+  app.classList.toggle("native-app", Boolean(app.querySelector(".game-shell")));
+}
 
 function aiQuotaPanel() {
   return `<div class="panel" data-ai-quota hidden>
@@ -644,6 +648,374 @@ async function reconcilePendingAiGeneration(profileId) {
   // intention ou génération encore en cours sur un autre appareil).
 }
 
+function nativeSourceText(source, subject) {
+  const projection = subject === "progression";
+  if (source === "loading") return projection ? "Chargement de la projection certifiée…" : "Chargement des quiz enregistrés…";
+  if (source === "fresh") return projection ? "Projection fraîche issue du snapshot serveur." : "Quiz à jour depuis le serveur.";
+  if (source === "cache") {
+    const offline = navigator.onLine === false ? "Hors ligne · " : "Actualisation impossible · ";
+    return offline + (projection ? "dernière projection certifiée synchronisée." : "derniers quiz synchronisés.");
+  }
+  return projection
+    ? "Aucune projection certifiée disponible. Aucun compteur local n’est affiché."
+    : "Aucun quiz synchronisé disponible pour le moment.";
+}
+
+function nativeProjectionPanel(native) {
+  const view = native.projection?.view || null;
+  return `<section class="panel native-progression" data-progression-certified data-source="${escapeText(native.projectionSource)}">
+    <div class="native-section-heading"><h2>Ma progression certifiée</h2><span class="pill">Serveur</span></div>
+    <p>Progression certifiée par le serveur : <strong data-progression-badges>${view ? `${view.badgeCount} / 19 badges` : "—"}</strong> · <span data-progression-stars>${view ? `${view.stars} étoiles` : "—"}</span> · <span data-progression-flame>${view ? `flamme ${view.currentStreak}` : "—"}</span></p>
+    <p class="small" data-progression-lessons>${view ? `${view.explored} leçons explorées, ${view.mastered} maîtrisées (meilleurs scores courants)` : "Progression certifiée indisponible"}</p>
+    <p class="small muted" data-projection-state>${escapeText(nativeSourceText(native.projectionSource, "progression"))}</p>
+  </section>`;
+}
+
+function nativeQuizButton(native, index) {
+  const quiz = native.quizzes[index];
+  const identifier = quiz.quizId || quiz.id || `quiz-${index}`;
+  const pausedId = native.paused?.quizId || native.paused?.quiz?.quizId || native.paused?.quiz?.id;
+  const paused = pausedId && pausedId === identifier;
+  const stateLabel = paused ? "En pause" : quiz.best === null || quiz.best === undefined ? "À reprendre" : "Terminé · Rejouer";
+  return `<button class="secondary quiz-card" type="button" data-native-quiz="${index}" data-quiz-id="${escapeText(identifier)}">
+    <span class="quiz-card-title">${escapeText(quiz.title)}</span>
+    <span class="small muted">${escapeText(quiz.subject || "Autres quiz")} · ${quiz.questions.length} question${quiz.questions.length > 1 ? "s" : ""}${quiz.level ? ` · ${escapeText(quiz.level)}` : ""}</span>
+    <strong>${escapeText(stateLabel)}</strong>
+  </button>`;
+}
+
+function createNativeStartId() {
+  if (globalThis.crypto?.randomUUID) return `start-${globalThis.crypto.randomUUID()}`;
+  return `start-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function renderNativeContent() {
+  const native = state.native;
+  if (!native || native.destroyed) return;
+  const content = app.querySelector("[data-native-content]");
+  const pausedContainer = app.querySelector("[data-paused-container]");
+  const navigation = app.querySelector(".native-nav");
+  const gameBar = app.querySelector("[data-native-game-bar]");
+  const gameHost = app.querySelector("[data-game-host]");
+  if (!content || !pausedContainer || !navigation || !gameBar || !gameHost) return;
+  const game = native.view === "game";
+  content.hidden = game;
+  navigation.hidden = game;
+  gameBar.hidden = !game;
+  gameHost.hidden = !game;
+  for (const button of navigation.querySelectorAll("[data-native-nav]")) {
+    if (button.dataset.nativeNav === native.view) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+  const paused = !game && native.paused ? native.paused : null;
+  const pausedId = paused?.quizId || paused?.quiz?.quizId || paused?.quiz?.id || "quiz";
+  const pausedTitle = paused?.title || paused?.quiz?.title || pausedId;
+  pausedContainer.innerHTML = paused ? `<section class="panel native-paused" data-paused-quiz="${escapeText(pausedId)}">
+    <p>Quiz en pause : <strong>${escapeText(pausedTitle)}</strong></p>
+    <div class="actions"><button class="primary" id="resume-quiz" type="button">Reprendre</button><button class="secondary" id="abandon-quiz" type="button">Abandonner</button></div>
+  </section>` : "";
+  if (game) {
+    content.innerHTML = "";
+    return;
+  }
+  const notice = native.notice ? `<p class="status ${native.noticeKind === "success" ? "success" : "error"}" data-status role="status">${escapeText(native.notice)}</p>` : '<p class="status" data-status role="status"></p>';
+  if (native.view === "quizzes") {
+    const groups = groupQuizzesBySubject(native.quizzes);
+    content.innerHTML = `<section class="native-view-heading"><h1>Mes quiz / Révisions</h1><p class="muted" data-quiz-source>${escapeText(nativeSourceText(native.quizSource, "quizzes"))}</p></section>
+      ${notice}
+      ${native.invalidQuizCount ? `<p class="status error">${native.invalidQuizCount} document(s) illisible(s) ignoré(s), sans modification.</p>` : ""}
+      ${groups.length ? groups.map(([subject, quizzes]) => `<section class="native-quiz-group"><h2>${escapeText(subject)}</h2><div class="native-card-grid">${quizzes.map(quiz => nativeQuizButton(native, native.quizzes.indexOf(quiz))).join("")}</div></section>`).join("") : `<section class="panel"><p>${native.quizSource === "unavailable" ? "Les quiz ne peuvent pas être actualisés. Réessaie lorsque la connexion sera rétablie." : "Aucun quiz enregistré dans ce profil pour le moment."}</p></section>`}
+      <p class="small muted">Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue.</p>`;
+  } else if (native.view === "progression") {
+    const view = native.projection?.view;
+    content.innerHTML = `<section class="native-view-heading"><h1>Ma progression</h1><p class="muted">Uniquement les récompenses confirmées par le serveur.</p></section>
+      ${notice}${nativeProjectionPanel(native)}
+      <section class="panel native-details"><h2>Repères certifiés</h2><p>Quiz terminés : <strong>${view?.quiz ?? "—"}</strong></p><p>Jours d’activité : <strong>${view?.days ?? "—"}</strong></p><p>Série quotidienne : <strong>${view ? `${view.currentStreak} jour${view.currentStreak > 1 ? "s" : ""}` : "—"}</strong></p></section>`;
+  } else {
+    const activities = native.quizzes.slice(0, 3).map(quiz => nativeQuizButton(native, native.quizzes.indexOf(quiz))).join("");
+    content.innerHTML = `<section class="native-hero"><div><span class="pill">Niveau ${escapeText(native.profile.level || "non renseigné")}</span><h1>Bonjour ${escapeText(native.profile.displayName)}</h1><p class="muted">Retrouve tes quiz et ta progression certifiée.</p></div><img class="native-mascot" src="/illustrations/mascotte-emotion-joy.webp" alt="Flamme, la mascotte Flam’Quiz"></section>
+      ${notice}${nativeProjectionPanel(native)}
+      ${paused ? "" : ""}
+      <section class="native-activities"><div class="native-section-heading"><h2>Mes activités</h2><button class="link-button" type="button" data-native-go="quizzes">Tous mes quiz</button></div>
+        <p class="small muted" data-quiz-source>${escapeText(nativeSourceText(native.quizSource, "quizzes"))}</p>
+        <div class="native-card-grid">${activities || `<p class="panel">${native.quizSource === "unavailable" ? "Les quiz seront affichés après une synchronisation réussie." : "Aucun quiz enregistré pour le moment."}</p>`}</div>
+      </section>
+      <section class="panel feature-pending" data-photo-creation-pending><h2>Création par photo</h2><p><strong>En attente de revue et de l’intégration de P9-R6-D-B.</strong></p><p class="muted">Cette capacité n’est pas disponible dans cet accueil. Aucune création, aucun appel IA et aucun quota opérationnel ne sont simulés.</p></section>`;
+  }
+  for (const button of content.querySelectorAll("[data-native-go]")) {
+    button.addEventListener("click", () => { void showNativeView(button.dataset.nativeGo); });
+  }
+  for (const button of content.querySelectorAll("[data-native-quiz]")) {
+    button.addEventListener("click", () => {
+      const quiz = native.quizzes[Number(button.dataset.nativeQuiz)];
+      if (quiz) void startNativeQuiz(quiz);
+    });
+  }
+  const resume = pausedContainer.querySelector("#resume-quiz");
+  if (resume) resume.addEventListener("click", () => { if (native.paused) void startNativeQuiz(native.paused.quiz, native.paused); });
+  const abandon = pausedContainer.querySelector("#abandon-quiz");
+  if (abandon) abandon.addEventListener("click", () => { void abandonNativeQuiz(); });
+}
+
+function destroyNativeIframe(native) {
+  if (!native) return;
+  native.iframe = null;
+  native.helloReceived = false;
+  native.pendingCommand = null;
+  const host = app.querySelector("[data-game-host]");
+  if (host) {
+    host.replaceChildren();
+    host.hidden = true;
+  }
+}
+
+function ensureNativeIframe(native) {
+  if (native.iframe?.isConnected) return native.iframe;
+  const host = app.querySelector("[data-game-host]");
+  if (!host) throw new Error("Game host is unavailable");
+  const iframe = document.createElement("iframe");
+  iframe.className = "game-frame";
+  iframe.title = `Flam’Quiz pour ${native.profile.displayName}`;
+  iframe.src = `/legacy/index.html?profileId=${encodeURIComponent(native.profile.profileId)}&native=1`;
+  iframe.referrerPolicy = "no-referrer";
+  native.iframe = iframe;
+  native.helloReceived = false;
+  native.pendingCommand = null;
+  host.replaceChildren(iframe);
+  host.hidden = false;
+  return iframe;
+}
+
+function postNativeCommand(native, type, payload) {
+  const message = createSessionMessage(type, native.profile.profileId, payload);
+  if (!parseSessionMessage(message)) {
+    native.notice = "Ce quiz ne peut pas être ouvert : son contenu est invalide.";
+    native.noticeKind = "error";
+    native.view = "home";
+    renderNativeContent();
+    return false;
+  }
+  const iframe = ensureNativeIframe(native);
+  if (native.helloReceived) iframe.contentWindow?.postMessage(message, window.location.origin);
+  else native.pendingCommand = message;
+  return true;
+}
+
+function scheduleNativeSave(native) {
+  const current = state.currentQuizState;
+  if (!current || state.native !== native || state.activeProfileId !== native.profile.profileId) return;
+  const json = JSON.stringify(current);
+  if (json === state.lastSessionSaveJson) return;
+  state.lastSessionSaveJson = json;
+  native.saveChain = native.saveChain.then(() => native.session.pause(current)).catch(() => {});
+}
+
+async function refreshNativeData(native) {
+  const profileId = native.profile.profileId;
+  const [snapshotResult, documentsResult] = await Promise.allSettled([
+    state.runtime.getProfileSnapshot(profileId, "m153"),
+    state.runtime.getProfileDocuments(profileId)
+  ]);
+  if (state.native !== native || native.destroyed) return;
+  if (snapshotResult.status === "fulfilled") {
+    const validated = validateCertifiedProgression(snapshotResult.value?.snapshot?.data?.progression);
+    if (validated) {
+      native.projection = validated;
+      native.projectionSource = "fresh";
+      writeCertifiedProjection(localStorage, profileId, validated.progression, {
+        revision: snapshotResult.value?.snapshot?.revision ?? null,
+        payloadHash: snapshotResult.value?.snapshot?.payloadHash ?? null
+      });
+    } else {
+      native.projection = readCertifiedProjection(localStorage, profileId);
+      native.projectionSource = native.projection ? "cache" : "unavailable";
+    }
+  } else {
+    native.projection = readCertifiedProjection(localStorage, profileId);
+    native.projectionSource = native.projection ? "cache" : "unavailable";
+  }
+  if (documentsResult.status === "fulfilled") {
+    try {
+      const normalized = normalizeQuizDocuments(documentsResult.value, profileId);
+      native.quizzes = normalized.quizzes;
+      native.invalidQuizCount = normalized.invalidCount;
+      native.quizSource = "fresh";
+      writeNativeQuizCache(localStorage, profileId, normalized.quizzes);
+    } catch {
+      const cached = readNativeQuizCache(localStorage, profileId);
+      native.quizzes = cached?.quizzes || [];
+      native.quizSource = cached ? "cache" : "unavailable";
+    }
+  } else {
+    const cached = readNativeQuizCache(localStorage, profileId);
+    native.quizzes = cached?.quizzes || [];
+    native.quizSource = cached ? "cache" : "unavailable";
+  }
+  renderNativeContent();
+}
+
+async function startNativeQuiz(quiz, resumeState = null) {
+  const native = state.native;
+  if (!native || native.destroyed) return;
+  if (native.paused && !resumeState) {
+    native.notice = "Reprends ou abandonne le quiz en pause avant d’en ouvrir un autre.";
+    native.noticeKind = "error";
+    renderNativeContent();
+    return;
+  }
+  if (resumeState) {
+    if (!isValidSessionState(resumeState) || resumeState.status !== "active"
+      || resumeState.profileId !== native.profile.profileId || !isValidQuizForStart(resumeState.quiz)) {
+      native.notice = "Cette ancienne session est illisible. Elle est conservée sans être lancée.";
+      native.noticeKind = "error";
+      renderNativeContent();
+      return;
+    }
+  } else if (!isValidQuizForStart(quiz) || (quiz.profileId !== undefined && quiz.profileId !== native.profile.profileId)) {
+    native.notice = "Ce quiz est incomplet ou illisible. Il n’a pas été modifié.";
+    native.noticeKind = "error";
+    renderNativeContent();
+    return;
+  }
+  native.notice = "";
+  native.view = "game";
+  state.currentQuizState = resumeState;
+  state.lastSessionSaveJson = resumeState ? JSON.stringify(resumeState) : "";
+  renderNativeContent();
+  const started = resumeState
+    ? postNativeCommand(native, SESSION_MESSAGE_TYPES.RESUME, { state: resumeState })
+    : postNativeCommand(native, SESSION_MESSAGE_TYPES.START, {
+        startVersion: SESSION_START_VERSION,
+        startId: createNativeStartId(),
+        quiz
+      });
+  if (!started) destroyNativeIframe(native);
+}
+
+async function pauseNativeGame(native) {
+  if (!native || native.view !== "game") return;
+  const iframe = native.iframe;
+  if (iframe) {
+    const finalState = await requestSessionSnapshot(iframe, native.profile.profileId);
+    if (finalState && isValidSessionState(finalState) && finalState.profileId === native.profile.profileId) {
+      state.currentQuizState = finalState;
+    }
+  }
+  const current = state.currentQuizState;
+  if (current && JSON.stringify(current) !== state.lastSessionSaveJson) {
+    state.lastSessionSaveJson = JSON.stringify(current);
+    native.saveChain = native.saveChain.then(() => native.session.pause(current)).catch(error => {
+      native.notice = "La sauvegarde distante a échoué. La copie locale est conservée.";
+      native.noticeKind = "error";
+      return error;
+    });
+  }
+  await native.saveChain;
+  native.paused = state.currentQuizState;
+  destroyNativeIframe(native);
+}
+
+async function showNativeView(view, refresh = false) {
+  const native = state.native;
+  if (!native || native.destroyed) return;
+  if (native.view === "game" && view !== "game") await pauseNativeGame(native);
+  if (state.native !== native || native.destroyed) return;
+  native.view = view;
+  native.notice = "";
+  renderNativeContent();
+  if (refresh) await refreshNativeData(native);
+}
+
+async function finishNativeReturn(native) {
+  if (state.native !== native || native.destroyed) return;
+  if (state.sessionClearPromise) await state.sessionClearPromise;
+  state.currentQuizState = null;
+  state.lastSessionSaveJson = "";
+  native.paused = null;
+  destroyNativeIframe(native);
+  native.view = "home";
+  renderNativeContent();
+  await refreshNativeData(native);
+}
+
+async function abandonNativeQuiz() {
+  const native = state.native;
+  if (!native) return;
+  state.currentQuizState = null;
+  state.lastSessionSaveJson = "";
+  await native.saveChain;
+  try {
+    await native.session.clear();
+    native.paused = null;
+    native.notice = "";
+  } catch {
+    native.notice = SESSION_CLEAR_ERROR_MESSAGE;
+    native.noticeKind = "error";
+  }
+  destroyNativeIframe(native);
+  native.view = "home";
+  renderNativeContent();
+  await refreshNativeData(native);
+}
+
+function onNativeSessionMessage(event, native) {
+  if (state.native !== native || native.destroyed || !native.iframe) return;
+  const message = acceptParentSessionMessage(event, {
+    iframeWindow: native.iframe.contentWindow,
+    origin: window.location.origin,
+    activeProfileId: native.profile.profileId
+  });
+  if (!message) return;
+  if (message.type === SESSION_MESSAGE_TYPES.HELLO) {
+    if (message.ready === false) {
+      destroyNativeIframe(native);
+      native.view = "home";
+      native.notice = "Le lecteur n’a pas pu s’initialiser. Ta progression et tes quiz restent conservés.";
+      native.noticeKind = "error";
+      renderNativeContent();
+      return;
+    }
+    native.helloReceived = true;
+    const pending = native.pendingCommand;
+    native.pendingCommand = null;
+    if (pending) native.iframe?.contentWindow?.postMessage(pending, window.location.origin);
+    return;
+  }
+  if (message.type === SESSION_MESSAGE_TYPES.STATE) {
+    state.currentQuizState = message.state;
+    scheduleNativeSave(native);
+    return;
+  }
+  if (message.type === SESSION_MESSAGE_TYPES.END) {
+    state.currentQuizState = null;
+    state.lastSessionSaveJson = "";
+    native.paused = null;
+    state.sessionClearError = null;
+    state.sessionClearPromise = native.saveChain.then(() => native.session.clear()).catch(error => {
+      state.sessionClearError = error;
+      native.notice = SESSION_CLEAR_ERROR_MESSAGE;
+      native.noticeKind = "error";
+      renderNativeContent();
+    });
+    return;
+  }
+  if (message.type === SESSION_MESSAGE_TYPES.HOME) void finishNativeReturn(native);
+}
+
+async function leaveNativeSpace() {
+  const native = state.native;
+  if (native?.view === "game") await pauseNativeGame(native);
+  if (native) await native.saveChain;
+  detachSessionListener();
+  state.activeBridge?.dispose?.();
+  state.activeBridge = null;
+  delete window.__FLAMQUIZ_COMPAT__;
+  state.activeProfileId = null;
+  state.quizSession = null;
+  state.currentQuizState = null;
+  state.lastSessionSaveJson = "";
+}
+
 async function enterChildSpace(profile, pinClient) {
   const familyId = state.familySnapshot?.data?.familyId;
   if (!familyId || !profile?.profileId || profile.status !== "active") {
@@ -651,6 +1023,7 @@ async function enterChildSpace(profile, pinClient) {
     return;
   }
   detachSessionListener();
+  state.activeBridge?.dispose?.();
   state.activeProfileId = profile.profileId;
   state.activeBridge = createClaudeCompatibility({
     runtime: state.runtime,
@@ -660,131 +1033,86 @@ async function enterChildSpace(profile, pinClient) {
   });
   window.__FLAMQUIZ_COMPAT__ = state.activeBridge;
   void window.__FLAMQUIZ_COMPAT__.syncPendingCompletions().catch(() => {});
-  void reconcilePendingAiGeneration(profile.profileId);
   const session = createQuizSessionStore({ runtime: state.runtime, profileId: profile.profileId, storage: createBrowserPinStorage() });
   state.quizSession = session;
-  // M169 — au retour réseau, on resynchronise la session SANS action de l'enfant : les réponses
-  // données hors ligne sont poussées et surtout le marqueur « cleared » d'une session terminée
-  // hors ligne est propagé au serveur (sans cela elle ressusciterait sur un autre appareil).
-  // resume() est sérialisé dans la file du store : aucune course avec les sauvegardes en cours.
-  state.sessionOnlineListener = () => { void session.resume().catch(() => {}); };
-  window.addEventListener("online", state.sessionOnlineListener);
   state.currentQuizState = null;
   state.lastSessionSaveJson = "";
   let paused = null;
   try { paused = await session.resume(); } catch { paused = null; }
-  shell(`<section class="game-shell" data-screen="child-space" data-active-profile="${escapeText(profile.profileId)}">
-    <header class="game-toolbar">
-      <button class="secondary" id="switch-profile" type="button">${state.access?.kind === "guest" ? "← Espace invité" : "← Changer de profil"}</button>
-      <span class="game-profile">${escapeText(profile.displayName)}</span>
-      ${state.access?.kind === "guest" ? '<button class="link-button small" id="guest-conversion-game" type="button">Compte adulte</button>' : '<button class="link-button small" id="pin-settings" type="button">Code PIN</button>'}
-    </header>
-    ${paused ? `<div class="panel" data-paused-quiz="${escapeText(paused.quizId || "quiz")}">
-      <p>Quiz en pause restauré : <strong>${escapeText(paused.title || paused.quizId || "quiz")}</strong></p>
-      <div class="actions">
-        <button class="primary" id="resume-quiz" type="button">Reprendre</button>
-        <button class="link-button" id="abandon-quiz" type="button">Abandonner</button>
+  const validPaused = paused && isValidSessionState(paused) && paused.status === "active"
+    && paused.profileId === profile.profileId && isValidQuizForStart(paused.quiz) ? paused : null;
+  const cachedProjection = readCertifiedProjection(localStorage, profile.profileId);
+  const cachedQuizzes = readNativeQuizCache(localStorage, profile.profileId);
+  const native = {
+    profile,
+    pinClient,
+    session,
+    view: "home",
+    destroyed: false,
+    projection: cachedProjection,
+    projectionSource: cachedProjection ? "cache" : "loading",
+    quizzes: cachedQuizzes?.quizzes || [],
+    quizSource: cachedQuizzes ? "cache" : "loading",
+    invalidQuizCount: 0,
+    paused: validPaused,
+    iframe: null,
+    helloReceived: false,
+    pendingCommand: null,
+    saveChain: Promise.resolve(),
+    notice: paused && !validPaused ? "Une ancienne session illisible a été conservée sans être lancée." : "",
+    noticeKind: paused && !validPaused ? "error" : ""
+  };
+  state.native = native;
+  shell(`<section class="game-shell native-shell" data-screen="child-space" data-active-profile="${escapeText(profile.profileId)}">
+    <header class="game-toolbar native-toolbar">
+      <div class="native-brand"><img src="/illustrations/logo.webp" alt=""><strong>Flam’Quiz</strong></div>
+      <span class="game-profile" data-native-profile>${escapeText(profile.displayName)} · Niveau ${escapeText(profile.level || "non renseigné")}</span>
+      <div class="native-toolbar-actions">
+        <button class="secondary" id="switch-profile" type="button">${state.access?.kind === "guest" ? "← Espace invité" : "← Changer de profil"}</button>
+        ${state.access?.kind === "guest" ? '<button class="link-button small" id="guest-conversion-game" type="button">Compte adulte</button>' : '<button class="link-button small" id="pin-settings" type="button">Code PIN</button>'}
       </div>
-    </div>` : ""}
-    <div class="panel" data-ai-recovery hidden></div>
-    ${aiQuotaPanel()}
-    <div class="panel" data-progression-certified hidden>
-      <p>Progression certifiée par le serveur : <strong data-progression-badges></strong> · <span data-progression-stars></span> · <span data-progression-flame></span></p>
-      <p class="small" data-progression-lessons></p>
-    </div>
-    <iframe class="game-frame" title="Flam’Quiz pour ${escapeText(profile.displayName)}" src="/legacy/index.html?profileId=${encodeURIComponent(profile.profileId)}" referrerpolicy="no-referrer"></iframe>
+    </header>
+    <nav class="native-nav" aria-label="Navigation enfant">
+      <button type="button" class="secondary" data-native-nav="home">Accueil</button>
+      <button type="button" class="secondary" data-native-nav="quizzes">Mes quiz / Révisions</button>
+      <button type="button" class="secondary" data-native-nav="progression">Progression</button>
+    </nav>
+    <div class="native-game-bar" data-native-game-bar hidden><span>Lecteur de quiz</span><button class="secondary" id="native-game-home" type="button">Sauvegarder et revenir à l’accueil</button></div>
+    <main class="native-main"><div data-paused-container></div><div data-native-content></div></main>
+    <div class="game-host" data-game-host hidden></div>
   </section>`);
-  void refreshAiQuota(profile.profileId);
-  // M165 — la progression affichée ici provient exclusivement de la projection serveur
-  // (tentatives vérifiées + récompenses calculées serveur) ; aucune valeur locale client.
-  void state.runtime.getProfileSnapshot(profile.profileId, "m153").then(response => {
-    const progression = response?.snapshot?.data?.progression;
-    const panel = app.querySelector("[data-progression-certified]");
-    if (!progression || !panel || state.activeProfileId !== profile.profileId) return;
-    panel.hidden = false;
-    panel.querySelector("[data-progression-badges]").textContent = `${progression.badges.length} / 19 badges`;
-    panel.querySelector("[data-progression-stars]").textContent = `${progression.metrics.stars} étoiles`;
-    panel.querySelector("[data-progression-flame]").textContent = `flamme ${progression.flame.currentStreak}`;
-    panel.querySelector("[data-progression-lessons]").textContent =
-      `${progression.currentProgress.explored} leçons explorées, ${progression.currentProgress.mastered} maîtrisées (meilleurs scores courants)`;
-  }).catch(() => { /* panneau masqué si la projection est indisponible */ });
-  const iframe = app.querySelector("iframe.game-frame");
-  let helloReceived = false;
-  let pendingResume = null;
-  let saveChain = Promise.resolve();
-
-  // Sauvegarde continue au fil du quiz : dédoublonnée et sérialisée, attribuée au profil d'origine.
-  function scheduleSave() {
-    const current = state.currentQuizState;
-    if (!current || state.activeProfileId !== profile.profileId) return;
-    const json = JSON.stringify(current);
-    if (json === state.lastSessionSaveJson) return;
-    state.lastSessionSaveJson = json;
-    saveChain = saveChain.then(() => session.pause(current)).catch(() => { /* la copie locale reste */ });
-  }
-
-  function sendResume(sessionState) {
-    try {
-      iframe.contentWindow?.postMessage(
-        createSessionMessage(SESSION_MESSAGE_TYPES.RESUME, profile.profileId, { state: sessionState }),
-        window.location.origin
-      );
-    } catch { /* iframe indisponible : le bandeau reste proposé */ }
-  }
-
-  function onSessionMessage(event) {
-    const message = acceptParentSessionMessage(event, {
-      iframeWindow: iframe.contentWindow,
-      origin: window.location.origin,
-      activeProfileId: state.activeProfileId
-    });
-    if (!message) return;
-    if (message.type === SESSION_MESSAGE_TYPES.HELLO) {
-      helloReceived = true;
-      if (pendingResume) { sendResume(pendingResume); pendingResume = null; }
-      return;
-    }
-    if (message.type === SESSION_MESSAGE_TYPES.STATE) {
-      state.currentQuizState = message.state;
-      scheduleSave();
-      return;
-    }
-    if (message.type === SESSION_MESSAGE_TYPES.END) {
-      state.currentQuizState = null;
-      state.lastSessionSaveJson = "";
-      state.sessionClearError = null;
-      state.sessionClearPromise = saveChain.then(() => session.clear()).catch(error => {
-        state.sessionClearError = error;
-        status(SESSION_CLEAR_ERROR_MESSAGE, "error");
-      });
-    }
-  }
-  window.addEventListener("message", onSessionMessage);
-  state.sessionListener = onSessionMessage;
-
   app.querySelector("#switch-profile").addEventListener("click", () => switchProfile(profile, pinClient));
   const pinSettings = app.querySelector("#pin-settings");
-  if (pinSettings) pinSettings.addEventListener("click", () => renderPinSettings(profile, pinClient));
+  if (pinSettings) pinSettings.addEventListener("click", async () => {
+    await leaveNativeSpace();
+    renderPinSettings(profile, pinClient);
+  });
   const guestConversion = app.querySelector("#guest-conversion-game");
-  if (guestConversion) guestConversion.addEventListener("click", () => {
+  if (guestConversion) guestConversion.addEventListener("click", async () => {
+    await leaveNativeSpace();
     if (state.access?.state === "adult_conversion_pending_email_confirmation" && state.conversionIntentId) void handleConversionIntent(state.conversionIntentId);
     else renderGuestConversion();
   });
-  const resume = app.querySelector("#resume-quiz");
-  if (resume) resume.addEventListener("click", () => {
-    state.currentQuizState = paused;
-    status("Quiz repris.", "success");
-    if (!helloReceived) { pendingResume = paused; return; }
-    sendResume(paused);
-  });
-  const abandon = app.querySelector("#abandon-quiz");
-  if (abandon) abandon.addEventListener("click", async () => {
-    state.currentQuizState = null;
-    state.lastSessionSaveJson = "";
-    await saveChain;
-    await session.clear();
-    await enterChildSpace(profile, pinClient);
-  });
+  for (const button of app.querySelectorAll("[data-native-nav]")) {
+    button.addEventListener("click", () => { void showNativeView(button.dataset.nativeNav); });
+  }
+  app.querySelector("#native-game-home").addEventListener("click", () => { void showNativeView("home", true); });
+  const listener = event => onNativeSessionMessage(event, native);
+  window.addEventListener("message", listener);
+  state.sessionListener = listener;
+  state.sessionOnlineListener = () => {
+    void session.resume().then(latest => {
+      if (state.native !== native || native.destroyed) return;
+      if (latest && isValidSessionState(latest) && latest.status === "active" && latest.profileId === profile.profileId && isValidQuizForStart(latest.quiz)) {
+        native.paused = latest;
+        if (native.view !== "game") renderNativeContent();
+      }
+    }).catch(() => {});
+    void refreshNativeData(native);
+  };
+  window.addEventListener("online", state.sessionOnlineListener);
+  renderNativeContent();
+  void refreshNativeData(native);
 }
 
 function detachSessionListener() {
@@ -795,6 +1123,11 @@ function detachSessionListener() {
   if (state.sessionOnlineListener) {
     window.removeEventListener("online", state.sessionOnlineListener);
     state.sessionOnlineListener = null;
+  }
+  if (state.native) {
+    state.native.destroyed = true;
+    destroyNativeIframe(state.native);
+    state.native = null;
   }
 }
 
@@ -851,6 +1184,7 @@ async function switchProfile(profile, pinClient) {
   }
   state.currentQuizState = null;
   state.lastSessionSaveJson = "";
+  if (state.native) await state.native.saveChain;
   detachSessionListener();
   pinClient?.switchContext();
   state.activeBridge?.dispose?.();
@@ -1107,8 +1441,13 @@ function renderParentGate() {
 }
 
 async function signOut() {
+  if (state.native) await state.native.saveChain;
   detachSessionListener();
+  state.activeBridge?.dispose?.();
+  state.activeBridge = null;
+  delete window.__FLAMQUIZ_COMPAT__;
   state.activeProfileId = null;
+  state.quizSession = null;
   state.currentQuizState = null;
   state.lastSessionSaveJson = "";
   try {

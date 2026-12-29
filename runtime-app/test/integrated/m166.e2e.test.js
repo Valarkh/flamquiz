@@ -242,54 +242,26 @@ async function backToFamilyHome(page, email) {
 }
 
 async function gameFrame(page, entry) {
-  const frame = page.frameLocator('iframe.game-frame');
   try {
-    // Première utilisation RÉELLE d'un profil : le jeu affiche la modale « L'astuce du jour »
-    // (absente des mocks L2 qui fournissaient un document etoiles à jour). On l'attend puis on
-    // la ferme avant de attendre l'accueil, sinon la tuile « Mes révisions » reste masquée.
-    await Promise.race([
-      frame.getByText('Mes révisions').waitFor({ timeout: 40000 }).then(() => 'home').catch(() => null),
-      frame.getByText(/astuce du jour/).waitFor({ timeout: 40000 }).then(() => 'tip').catch(() => null)
-    ]);
-    const tipButton = frame.getByText(/compris/);
-    if (await tipButton.count() && await tipButton.first().isVisible().catch(() => false)) {
-      await tipButton.first().dispatchEvent('click');
-    }
-    await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
+    await page.locator('.native-hero').waitFor({ timeout: 40000 });
   } catch (error) {
-    const game = page.frames().find(f => f.url().includes('/legacy/index.html'));
-    const url = game ? game.url() : 'iframe absente';
-    const bodyText = game
-      ? await game.evaluate(() => (document.body?.innerText || '').slice(0, 4000)).catch(e => 'lecture impossible: ' + e.message)
-      : 'N/A';
-    const appState = game
-      ? await game.evaluate(() => ({
-          appClass: document.querySelector('#app')?.className,
-          appChildren: document.querySelector('#app')?.children.length,
-          appHtml: (document.querySelector('#app')?.innerHTML || '').slice(0, 2500)
-        })).catch(e => ({ error: e.message }))
-      : 'N/A';
-    const claudeType = game
-      ? await game.evaluate(() => typeof window.claude).catch(() => 'N/A')
-      : 'N/A';
-    const msgTraceGame = game
-      ? await game.evaluate(() => (window.__msgTrace || []).slice(-25)).catch(() => 'N/A')
-      : 'N/A';
-    const msgTraceParent = await page.evaluate(() => (window.__msgTrace || []).slice(-25)).catch(() => 'N/A');
-    throw new Error(
-      `jeu non affiché — url=${url} — typeof window.claude=${claudeType} — ` +
-      `texte=${JSON.stringify(bodyText)} — appState=${JSON.stringify(appState)} — ` +
-      `msgTraceGame=${JSON.stringify(msgTraceGame)} — msgTraceParent=${JSON.stringify(msgTraceParent)} — ` +
-      `pageErrors=${JSON.stringify(entry?.pageErrors || [])} — ` +
-      `consoleErrors=${JSON.stringify(entry?.consoleErrors || [])} — httpErrors=${JSON.stringify(entry?.httpErrors || [])} — cause=${error.message}`
-    );
+    const bodyText = await page.locator('body').innerText().catch(() => 'N/A');
+    throw new Error(`accueil natif non affiché — texte=${JSON.stringify(bodyText.slice(0, 4000))} — pageErrors=${JSON.stringify(entry?.pageErrors || [])} — consoleErrors=${JSON.stringify(entry?.consoleErrors || [])} — httpErrors=${JSON.stringify(entry?.httpErrors || [])} — cause=${error.message}`);
   }
+  const frame = page.frameLocator('iframe.game-frame');
+  frame.nativePage = page;
   return frame;
 }
 
 async function startQuiz(frame, title) {
-  await frame.getByText('Mes derniers quiz').waitFor({ timeout: 30000 });
-  await frame.locator('button', { hasText: title }).first().dispatchEvent('click');
+  const page = frame.nativePage;
+  const resume = page.locator('#resume-quiz');
+  if (await resume.count() && await resume.first().isVisible().catch(() => false)) {
+    await resume.first().dispatchEvent('click');
+  } else {
+    await page.locator('[data-native-quiz]', { hasText: title }).first().dispatchEvent('click');
+  }
+  await frame.locator('canvas[role="img"]').first().waitFor({ timeout: 40000 });
 }
 
 async function answerQuestion(frame, questionFragment, choiceLabel, { last = false } = {}) {
@@ -529,7 +501,7 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
   await leaveChildSpace(page);
   await openChildSpace(page, state.aliceId);
   const panel = page.locator('[data-progression-certified]');
-  await panel.waitFor({ state: 'visible', timeout: 40000 });
+  await page.locator('[data-progression-certified][data-source="fresh"]').waitFor({ state: 'visible', timeout: 40000 });
   assert.match(await panel.locator('[data-progression-stars]').textContent(), /2 étoiles/);
   assert.match(await panel.locator('[data-progression-badges]').textContent(), /[1-9]\d* \/ 19 badges/);
   assertCleanBrowser(app1);
@@ -607,14 +579,15 @@ test('M166 E2E-3 : second appareil (second contexte Chromium réel) synchronisé
   // Seconde, aucun quiz n'a été joué à ce niveau, donc 0 étoile courante ; les badges acquis
   // restent permanents et l'historique 6e est conservé (vérifié en SQL ci-dessous).
   const panel = page.locator('[data-progression-certified]');
-  await panel.waitFor({ state: 'visible', timeout: 40000 });
+  await page.locator('[data-progression-certified][data-source="fresh"]').waitFor({ state: 'visible', timeout: 40000 });
   assert.match(await panel.locator('[data-progression-stars]').textContent(), /0 étoiles/,
     'compteurs du niveau courant (Seconde) isolés de ceux de 6e');
   assert.match(await panel.locator('[data-progression-badges]').textContent(), /[1-9]\d* \/ 19 badges/,
     'badges acquis conservés définitivement après changement de niveau');
   const frame = await gameFrame(page, app2);
-  await frame.getByText('Mes derniers quiz').waitFor({ timeout: 30000 });
-  assert.ok(await frame.locator('button', { hasText: QUIZ_ALICE.document.title }).count() >= 1,
+  const synchronizedQuiz = frame.nativePage.locator('[data-native-quiz]', { hasText: QUIZ_ALICE.document.title });
+  await synchronizedQuiz.first().waitFor({ timeout: 30000 });
+  assert.ok(await synchronizedQuiz.count() >= 1,
     'le quiz synchronisé est visible sur le second appareil');
 
   // Preuve API réelle : le snapshot du second appareil porte la projection du niveau courant.
@@ -737,13 +710,13 @@ test('M166 E2E-6 : isolation inter-familles réelle et anti-falsification côté
   await page.locator('#profile-form').waitFor({ timeout: 40000 });
   assert.match(await page.locator('#profiles').textContent(), /Chloé M166/);
   await openChildSpace(page, state.chloeId);
-  const frame = await gameFrame(page, appB);
-  // « Mes derniers quiz » n est rendu que si des quiz existent : on attend l accueil complet
-  // (« Mes matières », toujours rendu) puis le premier poll de documents du pont.
-  await frame.getByText('Mes matières').waitFor({ timeout: 30000 });
-  await page.waitForTimeout(3000);
-  assert.equal(await frame.locator('button', { hasText: 'Quiz M166' }).count(), 0,
-    'aucun quiz de la famille A visible dans le jeu de la famille B');
+  await gameFrame(page, appB);
+  await page.waitForFunction(() => {
+    const source = document.querySelector('[data-quiz-source]')?.textContent || '';
+    return source && !source.includes('Chargement');
+  }, undefined, { timeout: 30000 });
+  assert.equal(await page.locator('[data-native-quiz]', { hasText: 'Quiz M166' }).count(), 0,
+    'aucun quiz de la famille A visible dans l’accueil natif de la famille B');
   assertCleanBrowser(appB);
 
   // Preuve API réelle : les documents et les versions de quiz sont scopés famille/profil.

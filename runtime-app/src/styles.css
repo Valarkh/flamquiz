@@ -250,3 +250,72 @@ button:focus-visible, a:focus-visible {
 .profile-item .secondary.small {
   margin-left: auto;
 }
+
+.app.native-app {
+  width: min(100% - 24px, 1120px);
+  padding-top: 16px;
+  align-content: start;
+}
+.native-shell { width: 100%; }
+.native-toolbar { position: sticky; top: 0; z-index: 5; }
+.native-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.native-brand img { width: 42px; height: 42px; object-fit: contain; }
+.native-brand strong { font-size: 1.2rem; font-weight: 900; }
+.native-toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.native-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 0;
+}
+.native-nav button { min-width: 0; padding: 12px 8px; }
+.native-nav button[aria-current="page"] { color: var(--fq-gold); border-color: var(--fq-gold-deep); }
+.native-main { width: 100%; display: grid; gap: 16px; align-content: start; padding-bottom: 28px; }
+[data-native-content], [data-paused-container] { display: grid; gap: 16px; min-width: 0; }
+.native-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid var(--fq-line);
+  border-radius: var(--fq-radius-lg);
+  background: linear-gradient(135deg, var(--fq-card-2), var(--fq-card));
+  box-shadow: var(--fq-shadow);
+}
+.native-hero h1, .native-view-heading h1 { margin: 10px 0 6px; text-align: left; overflow-wrap: anywhere; }
+.native-hero p { margin: 6px 0; }
+.native-mascot { width: min(36%, 240px); max-height: 220px; object-fit: contain; flex: 0 0 auto; }
+.native-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.native-section-heading h2 { margin: 0; }
+.native-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; min-width: 0; }
+.quiz-card { display: grid; gap: 8px; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.quiz-card-title { font-size: 1.05rem; font-weight: 900; }
+.quiz-card strong { color: var(--fq-gold-soft); }
+.native-progression p, .native-details p { overflow-wrap: anywhere; }
+.native-progression [data-progression-badges], .native-progression [data-progression-stars] { color: var(--fq-gold); }
+.native-progression [data-progression-flame] { color: var(--fq-flame); }
+.native-paused { border-color: var(--fq-gold-deep); }
+.native-game-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; flex-wrap: wrap; }
+.game-host { width: 100%; min-width: 0; }
+.game-host .game-frame { min-height: calc(100dvh - 170px); }
+.feature-pending { border-style: dashed; }
+.feature-pending p { margin-bottom: 0; }
+.native-details { display: grid; gap: 8px; }
+.native-details h2, .native-details p { margin: 0; }
+.native-quiz-group { display: grid; gap: 12px; min-width: 0; }
+.native-quiz-group h2 { margin: 8px 0 0; }
+
+@media (max-width: 600px) {
+  .app.native-app { width: min(100% - 20px, 1120px); padding-top: 8px; }
+  .native-toolbar { align-items: flex-start; }
+  .native-toolbar-actions { width: 100%; flex-wrap: nowrap; }
+  .native-toolbar-actions button { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
+  .native-nav { gap: 6px; padding: 10px 0; }
+  .native-nav button { min-height: 52px; padding: 9px 5px; font-size: .82rem; }
+  .native-hero { flex-direction: column-reverse; gap: 12px; text-align: center; }
+  .native-hero h1 { text-align: center; }
+  .native-mascot { width: min(68%, 220px); }
+  .native-game-bar { align-items: stretch; flex-direction: column; }
+  .native-section-heading { align-items: flex-start; }
+}

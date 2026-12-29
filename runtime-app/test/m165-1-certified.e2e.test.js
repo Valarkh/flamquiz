@@ -19,7 +19,8 @@ function makeWorld() {
     documents: {
       // Badges LOCAUX forgés : l'écran doit afficher la projection serveur, pas ceux-ci.
       [PROFILE_A]: [
-        { id: 'etoiles', revision: 1, payload: { id: 'etoiles', total: 999, log: [], badges: ['q1', 'q10', 'q50'], done: {}, seen: {}, level: '6e' } }
+        { id: 'etoiles', revision: 1, payload: { id: 'etoiles', total: 999, log: [], badges: ['q1', 'q10', 'q50'], done: {}, seen: {}, level: '6e' } },
+        { id: 'quiz-42', revision: 1, payload: { id: 'quiz-42', quizId: 'quiz-42', quizVersion: 'v1', title: 'Quiz démo', subject: 'Maths', level: '6e', best: null, questions: [{ q: 'Combien font 2+2 ?', choices: ['3', '4', '5'], answer: 1, why: '2+2=4.', tip: 'Compte.' }] } }
       ]
     },
     levelCalls: []
@@ -152,7 +153,12 @@ async function openAlice(page) {
   if (await home.count() && await home.first().isVisible().catch(() => false)) await home.first().click();
   await page.locator(`[data-profile-choice="${PROFILE_A}"]`).click();
   await page.locator('[data-screen=child-space]').waitFor();
-  await page.frameLocator('iframe.game-frame').getByText('Mes révisions').waitFor({ timeout: 20000 });
+  await page.locator('.native-hero').waitFor();
+  const resume = page.locator('#resume-quiz');
+  if (await resume.count() && await resume.first().isVisible().catch(() => false)) await resume.first().dispatchEvent('click');
+  else await page.locator('[data-quiz-id=quiz-42]').dispatchEvent('click');
+  const frame = page.frameLocator('iframe.game-frame');
+  await frame.locator('canvas[aria-label*="2+2"]').waitFor({ timeout: 20000 });
   return page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
 }
 

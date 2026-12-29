@@ -142,9 +142,9 @@ async function loginAndOpenAlice(page) {
   await page.locator('#child-picker').click();
   await page.locator(`[data-profile-choice="${PROFILE_A}"]`).click();
   await page.locator('[data-screen=child-space]').waitFor();
-  const frame = page.frameLocator('iframe.game-frame');
-  await frame.getByText('Mes révisions').waitFor({ timeout: 20000 });
-  return frame;
+  await page.locator('.native-hero').waitFor();
+  await page.locator('[data-progression-certified][data-source="fresh"]').waitFor({ timeout: 20000 });
+  return page.frameLocator('iframe.game-frame');
 }
 
 test('L2 panneau de progression : valeurs certifiées serveur, jamais les valeurs locales', async t => {
@@ -162,16 +162,18 @@ test('L2 panneau de progression : valeurs certifiées serveur, jamais les valeur
 
 test('L2 entraînement réel : le lessonId stable est publié avec la version immuable du quiz', async t => {
   const world = makeWorld();
+  world.documents[PROFILE_A].push({
+    id: 'quiz-calcul', revision: 1,
+    payload: {
+      id: 'quiz-calcul', title: 'Calcul', subject: 'Maths', level: '6e', train: true, bonus: true, best: null,
+      questions: Array.from({ length: 8 }, (_, index) => ({
+        q: `Calcul ${index + 1} ?`, choices: ['1', '2', '3'], answer: 1, why: 'Explication.', tip: 'Astuce.'
+      }))
+    }
+  });
   const { page, pageErrors } = await openApp(t, world);
   const frame = await loginAndOpenAlice(page);
-  const game = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
-  assert.ok(game, 'iframe présente');
-
-  // Lancement d’un vrai entraînement du catalogue historique (leçon « Calcul », 6e).
-  await game.evaluate(() => {
-    const entry = TH().find(t => t[2] === 'Calcul');
-    play({ title: entry[2], bonus: true, train: true, best: null, questions: entry[3]() });
-  });
+  await page.locator('[data-quiz-id=quiz-calcul]').dispatchEvent('click');
   await frame.locator('canvas[role="img"]').first().waitFor({ timeout: 15000 });
 
   // Huit questions : réponse au premier choix puis question suivante (peu importe le score).
