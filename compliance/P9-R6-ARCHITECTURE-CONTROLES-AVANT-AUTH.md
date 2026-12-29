@@ -235,3 +235,15 @@ L'application moderne et son iframe legacy utilisent plusieurs espaces de stocka
 - ancienne registration Service Worker ou Cache Storage : inventaire et nettoyage strictement scoped, si présents.
 
 La durabilité M169 des opérations locales ne signifie pas que le shell redémarre complètement hors ligne : son E2E constate l'absence de service worker et documente l'échec du reload offline. Conserver cette limite dans les critères de livraison.
+
+### Deuxième famille IndexedDB : M153 complétion
+
+L'architecture doit également prendre en compte le store `IndexedDBLocalStore` importé par `runtime/src/claude-compat.js` :
+
+- base `flamquiz-m153-l2:<installationId>:<familyId>:<profileId>` ;
+- stores `meta`, `outbox`, `receipts`, `cacheSnapshot`, `conflicts`, `quarantine` ;
+- scope par installation, famille et profil.
+
+Cette base est distincte de la base legacy `flamquiz-sync-<userId/profileId>` (stores `operations`, `meta`). Les deux peuvent contenir des données en attente de rejeu.
+
+L'effacement doit traiter les deux familles, leurs connexions ouvertes, leurs scopes et leurs listeners de synchronisation. Les tests doivent prouver l'absence des opérations, reçus, snapshots, conflits et quarantaines de l'identité supprimée, tout en conservant intégralement les bases d'un compte témoin.
