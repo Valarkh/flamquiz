@@ -12,7 +12,7 @@ Le module parent `runtime/src/session-protocol.js` validait strictement l'horoda
 
 ## Correction
 
-L'iframe vérifie désormais avant de relancer le quiz :
+Le protocole parent et l'iframe autonome appliquent désormais les mêmes règles de progression cohérente. Avant d'accepter ou de relancer une session :
 - un horodatage ISO avec fuseau, parseable et avec une date calendaire réelle ;
 - un quiz valide ;
 - un index de question entier et dans les bornes ;
@@ -21,17 +21,19 @@ L'iframe vérifie désormais avant de relancer le quiz :
 - aucune réponse renseignée après la question courante ;
 - un score strictement égal au nombre de réponses correctes calculé depuis les réponses et le corrigé du quiz.
 
+Le contrôle parent est dans `runtime/src/session-protocol.js` ; le contrôle autonome équivalent reste embarqué dans `runtime-app/public/legacy/index.html`.
+
 Le comportement est fail-closed : un état invalide est ignoré, sans lancer le quiz. Aucun stockage, contrat de message, version de protocole ou format d'état valide n'est modifié.
 
 ## Tests ajoutés
 
 Un scénario Chromium L2 injecte seize variantes d'états invalides depuis le parent réel vers l'iframe : dates et heures impossibles, fuseaux invalides, horodatage absent, index hors bornes ou fractionnaire, réponses incomplètes, choix hors bornes ou mal typés, réponses futures et score négatif, fractionnaire, supérieur au nombre de réponses ou incohérent avec le corrigé. Il vérifie que la carte de quiz ne s'ouvre jamais.
 
-Workflow dédié : `.github/workflows/legacy-iframe-session-validation.yml`, ciblé sur cette branche.
+Six tests L1 du protocole parent couvrent aussi le nouveau refus des réponses futures et du score incohérent. Le workflow dédié `.github/workflows/legacy-iframe-session-validation.yml` exécute désormais les deux suites, ciblé sur cette branche.
 
 ## Validation
 
-- Build Vite : réussi (70 modules transformés). Chromium L2 : 7/7 tests réussis, 0 échec, 0 ignoré ; le nouveau scénario couvre seize états invalides. CI finale sur le HEAD `d1ceab459ec5235ebb4b1fbcdf4439995adb3a6e` : run `52571012584`, succès. La correction applicative est au commit `1a50fe133a23beb1fa504b2a5cd8ae5e77e2ecbe` ; les cas limites additionnels au commit `d1ceab459ec5235ebb4b1fbcdf4439995adb3a6e`.
+- Build Vite : réussi (70 modules transformés). Chromium L2 : 7/7 tests réussis, 0 échec, 0 ignoré ; le scénario de reprise rejette seize variantes invalides. Protocole parent L1 : 6/6 tests réussis, 0 échec, 0 ignoré. CI finale sur le HEAD `6063a03b115d5757dd6206b57ede8b8c19c17e2e` : run `52571503775`, succès. Correctif de cohérence iframe : `1a50fe133a23beb1fa504b2a5cd8ae5e77e2ecbe` ; correctif du protocole parent : `650c1eed0733f6ffbd8f76f46fad5134031c50e7` ; tests parent : `391f852a684ac42899baba128202fa0075d68b60` ; workflow conjoint : `6063a03b115d5757dd6206b57ede8b8c19c17e2e`.
 - Aucun résultat L3 revendiqué : le scénario utilise le backend mocké déjà présent dans le harnais M164.
 - Aucun test appareil L4 exécuté.
 
