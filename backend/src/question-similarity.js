@@ -25,7 +25,7 @@ function tokensOf(value) {
 
 const CONTRAST_MARKERS = new Set([
   'ne', 'n', 'pas', 'jamais', 'aucun', 'aucune', 'aucuns', 'aucunes',
-  'sans', 'sauf', 'plus', 'moins', 'seulement', 'uniquement',
+  'sans', 'sauf', 'moins', 'seulement', 'uniquement',
   'toujours', 'parfois', 'tous', 'toutes', 'chaque', 'avant', 'apres'
 ]);
 
