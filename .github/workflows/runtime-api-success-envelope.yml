@@ -25,9 +25,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install runtime dependencies
-        working-directory: runtime
-        run: npm ci --no-audit --no-fund
       - name: Runtime syntax checks
         working-directory: runtime
         run: npm run check
