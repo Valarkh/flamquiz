@@ -564,3 +564,7 @@ Complément M153 : le bridge de complétion possède une seconde famille Indexed
 - L'effacement doit purger les deux bases ciblées, empêcher leurs mécanismes de rejeu et préserver les bases d'un compte témoin.
 
 Inventaire détaillé mis à jour sur la branche R6, commit `56a0669f6fc7b31118bca9ad15f8e592422df108`. Aucun changement applicatif. R5 demeure l'unique mission Vibe active.
+
+Limite de couverture Supabase : la configuration locale désactive Google OAuth, Storage, Realtime, Edge Runtime et Analytics, et utilise un SMTP local. Les tests locaux ne prouvent pas l'absence de transferts/services correspondants dans une configuration hébergée. Avant ouverture réelle, inventaire distinct de la configuration de production effective requis (providers Auth, SMTP, buckets/policies, fonctions, logs, analytics et IA), sans exposer de secrets.
+
+Détail dans l'inventaire P9-R6, commit `6955de283803e8f6edcc0d93e41dcad55732d12d`.
