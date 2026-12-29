@@ -11,5 +11,5 @@
 - Objectif : aligner le validateur de reprise autonome de l'iframe avec les contrôles du protocole parent ; refuser dates impossibles, index, scores et réponses incohérents.
 - Validation attendue : build Vite + Chromium L2 ; aucun L3/L4 revendiqué.
 - Risque/dépendance : modification limitée au chemin de reprise iframe ; aucun contrat de session valide, endpoint backend, schéma, identité, conversion, génération IA ou effacement modifié.
-- CI associée au commit de code `7a7ec311753fa89cf58f036a80a1eb2b8eeb7a88` : à vérifier.
+- CI initiale `52568959914` : échec du nouveau test uniquement (variable d'état non transmise dans le payload du test) ; six tests M164 préexistants et build réussis. Correctif du harnais : `30fe992c41e6279a86dabb21838a117800a8b9b5`. CI finale `52569299977` : succès, build Vite et Chromium L2 7/7.
 - Aucun PR, merge ou déploiement ; `main` et `preserved/` non modifiés.
