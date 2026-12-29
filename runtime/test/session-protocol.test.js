@@ -58,6 +58,8 @@ test("L1 protocole : états de session invalides refusés (trous, score impossib
   assert.equal(isValidSessionState(validState({ score: 2 })), false, "score supérieur aux réponses données");
   assert.equal(isValidSessionState(validState({ answers: [0, null] })), false, "réponses incomplètes");
   assert.equal(isValidSessionState(validState({ answers: [0, 9, null] })), false, "réponse négative ou non entière refusée");
+  assert.equal(isValidSessionState(validState({ answers: [0, null, 0] })), false, "réponse future après la question courante refusée");
+  assert.equal(isValidSessionState(validState({ answers: [1, null, null], score: 1 })), false, "score incohérent avec le corrigé refusé");
   assert.equal(isValidSessionState(validState({ quiz: { title: "Quiz", questions: [] } })), false);
   assert.equal(isValidSessionState(validState({ quiz: { title: "Quiz", questions: [{ q: "Q ?", choices: ["a"], answer: 0 }] } })), false);
   assert.equal(isValidSessionState(validState({ profileId: "" })), false);
