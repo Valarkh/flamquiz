@@ -661,3 +661,8 @@ L'inspection exacte de `runtime-app/index.html` et `runtime-app/public/legacy/in
 ### Complément R6 — inventaire exact des clés navigateur pour l'effacement
 
 Le document `P9-R6-INVENTAIRE-APPELS-ET-POINTS-DE-CONTROLE.md` a été complété (commit `2328a7a3deec5ca4f80edc6d794566b0c5c7a248`) avec les clés localStorage exactes (`flamquiz.device-id.v1`, `flamquiz.guest-conversion-intent.v1`, `flamquiz.ai-pending.<profileId>`, `flamquiz.quiz-session.v1.<profileId>`, `flamquiz.pin.v1.<profileId>`) et le nom de base IndexedDB M153 scoped. Le pending IA persiste une empreinte SHA-256 du prompt+images, un generationId et une date, pas le contenu brut. Le nettoyage R5 doit supprimer uniquement le scope ciblé, fermer les onglets/connexions et préserver toutes les autres familles/profils ; aucune suppression globale du navigateur.
+
+
+### Complément R6 — frontière de configuration publique et secrets
+
+Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R6-CONFIGURATION-PUBLIQUE-ET-SECRETS.md` (commit `4e2a52153af73305383d28311e5dafce0360f1ff`). Le générateur CI observé construit une allowlist de champs publics et refuse les clés Supabase secrètes/JWT non anon ; le parseur runtime restitue aussi un objet allowlisté. Limite : le JSON brut est téléchargé avant validation, donc un secret présent dans le fichier serait déjà exposé ; la liste noire de noms est partielle et le pipeline de déploiement réel n'a pas été inspecté. Exigence : allowlist stricte à la génération, contrôle des propriétés supplémentaires, scan du JSON brut et de `dist/` avant publication, secrets serveur exclusivement côté backend.
