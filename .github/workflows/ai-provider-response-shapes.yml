@@ -24,4 +24,4 @@ jobs:
         run: npm ci
       - name: Test provider response shapes
         working-directory: backend
-        run: node --test test/ai-provider-response-shapes.test.js
+        run: npm run test:unit
