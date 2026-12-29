@@ -1,0 +1,27 @@
+name: Progression streak invariant tests
+
+on:
+  push:
+    branches:
+      - "prep/progression-streak-invariants-20261229"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  streak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Test progression streak invariants
+        working-directory: backend
+        run: node --test test/progression-streak-invariants.test.js
