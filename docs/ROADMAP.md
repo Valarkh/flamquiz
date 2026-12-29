@@ -637,3 +637,8 @@ Audit statique des 16 workflows de la baseline R4 publié dans `prep/p9-r6-pre-a
 - Certains workflows n'affichent pas de bloc `permissions` ; les droits effectifs dépendent alors des paramètres par défaut du dépôt/organisation.
 - Recommandations : permissions minimales partout, rétention explicite, sanitation et scan canari uniformes, réduction des logs archivés, inspection des artefacts réels et usage de `npm ci` pour runtime-app si lockfile présent.
 - Audit limité aux YAML et au code versionné : aucun artefact de run, paramètre GitHub, secret du dépôt ou journal hébergé n'a été inspecté.
+
+
+### Précision R6 — configuration Supabase locale et revues de rétention existantes
+
+Après lecture de `backend/supabase/config.jsonc` et des migrations M159–M170-B2 de la baseline R4, le document `P9-R6-FLUX-EXTERNES-ET-CYCLE-DE-VIE-DONNEES.md` a été complété (commit `06ec860d9fa897204ef46e2a6fa4e6026224fb46`). La configuration locale désactive Storage, Analytics, Realtime et Edge Runtime ; les migrations examinées ne déclarent aucun bucket ni politique Storage. Cela décrit uniquement la stack locale versionnée et ne prouve rien sur un projet hébergé. Les revues `P9-REVUE-SCHEMA-M168-M170-RETENTION.md` et `P9-VERIFICATION-TECHNIQUE-RETENTION-IA-ET-SUPPRESSION.md` restent les références pour les champs métier, quotas, conversions et cascades ; R6 les complète sans les dupliquer.
