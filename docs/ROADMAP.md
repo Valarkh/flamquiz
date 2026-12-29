@@ -656,3 +656,8 @@ Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R
 ### Précision R6 — police tierce au démarrage
 
 L'inspection exacte de `runtime-app/index.html` et `runtime-app/public/legacy/index.html` confirme deux chargements directs de Nunito depuis `fonts.googleapis.com`, ainsi que des `preconnect` vers Google Fonts/gstatic dans le shell runtime. Le document `P9-R6-FLUX-EXTERNES-ET-CYCLE-DE-VIE-DONNEES.md` a été complété (commit `1146dfef7721683b294ccd7232b72819fe9c0094`). Option recommandée : auto-héberger localement les fichiers Nunito après vérification de licence, retirer les requêtes externes et prouver sous Chromium l'absence de contact Google Fonts, sans altérer l'interface ni le mode hors ligne. Non implémenté.
+
+
+### Complément R6 — inventaire exact des clés navigateur pour l'effacement
+
+Le document `P9-R6-INVENTAIRE-APPELS-ET-POINTS-DE-CONTROLE.md` a été complété (commit `2328a7a3deec5ca4f80edc6d794566b0c5c7a248`) avec les clés localStorage exactes (`flamquiz.device-id.v1`, `flamquiz.guest-conversion-intent.v1`, `flamquiz.ai-pending.<profileId>`, `flamquiz.quiz-session.v1.<profileId>`, `flamquiz.pin.v1.<profileId>`) et le nom de base IndexedDB M153 scoped. Le pending IA persiste une empreinte SHA-256 du prompt+images, un generationId et une date, pas le contenu brut. Le nettoyage R5 doit supprimer uniquement le scope ciblé, fermer les onglets/connexions et préserver toutes les autres familles/profils ; aucune suppression globale du navigateur.
