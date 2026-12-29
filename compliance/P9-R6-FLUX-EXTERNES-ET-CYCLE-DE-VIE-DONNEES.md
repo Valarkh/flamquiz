@@ -94,3 +94,27 @@ Ce document ne choisit pas :
 - une promesse d'effacement immédiat des backups ou données déjà envoyées à un prestataire.
 
 Ces sujets exigent inventaire de l'environnement réel, choix d'exploitation et validation juridique/contractuelle. Aucun test local ne remplace ces preuves.
+
+
+## 7. Complément après lecture de la configuration Supabase locale
+
+La baseline R4 contient `backend/supabase/config.jsonc` (et non `supabase/config.toml`). Ce fichier est explicitement la configuration du projet local de reconstruction. Il indique :
+- `storage.enabled: false` ;
+- `analytics.enabled: false` ;
+- `realtime.enabled: false` ;
+- `edge_runtime.enabled: false` ;
+- Auth anonyme activée pour le parcours invité local ;
+- confirmations e-mail activées ;
+- fournisseur Google désactivé dans cette configuration locale.
+
+Les migrations SQL M159 à M170-B2 examinées ne déclarent pas de bucket ni de table de métadonnées Storage. Aucun usage de `storage.objects` ni de politique Storage n'a été repéré dans ces migrations.
+
+**Conclusion limitée :** Storage, Analytics, Realtime et Edge Runtime sont désactivés dans la stack locale versionnée et aucun bucket applicatif n'apparaît dans les migrations examinées. Cela ne permet pas de conclure sur les options d'un éventuel projet Supabase hébergé, sur les services externes de la plateforme, ni sur les paramètres de production. Il faudra lire la configuration du projet réellement déployé avant de promettre l'absence de stockage objet ou de télémétrie.
+
+### Documents existants à ne pas dupliquer
+
+Cette analyse complète, sans remplacer, les revues déjà présentes dans la baseline R4 :
+- `compliance/P9-REVUE-SCHEMA-M168-M170-RETENTION.md` : champs M168/M170, intentions de conversion, empreintes et compteurs IA, quotas, cascades et questions de rétention.
+- `compliance/P9-VERIFICATION-TECHNIQUE-RETENTION-IA-ET-SUPPRESSION.md` : minimisation du registre IA, données pédagogiques, cascades et limites de suppression.
+
+Ces deux documents sont les références pour les questions de schéma et rétention des données métier. Le présent document se concentre sur les transferts externes, les couches de plateforme et les systèmes non démontrés par les migrations.
