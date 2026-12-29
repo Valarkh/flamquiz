@@ -627,3 +627,13 @@ Contrôle du dépôt et du workflow R4 publié dans `prep/p9-r6-pre-auth-archite
 - Aucun réglage GitHub, artefact historique, domaine hébergé ou en-tête effectif de production n'a été inspecté.
 
 **À réaliser avant ouverture :** audit des artefacts/actions, secret scanning, vérification des en-têtes servis et politique de rétention explicitement décidée.
+
+
+### Complément R6 — audit transversal CI
+
+Audit statique des 16 workflows de la baseline R4 publié dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R6-AUDIT-TRANSVERSAL-CI.md` (commit `110837cc8ba950f413209d47aaf16bbe15fae74a`).
+- Plusieurs workflows déclarent `contents: read`, utilisent des stacks locales jetables et des clés IA factices ; le serveur n'écrit explicitement que des événements de démarrage/réconciliation dans la console, sans journaliser les corps ou tokens dans le handler examiné.
+- M166/M167/M168/M169 archivent aussi les logs backend/Vite complets ; la plupart des workflows ne fixent pas explicitement la rétention des artefacts, contrairement à M159 (14 jours).
+- Certains workflows n'affichent pas de bloc `permissions` ; les droits effectifs dépendent alors des paramètres par défaut du dépôt/organisation.
+- Recommandations : permissions minimales partout, rétention explicite, sanitation et scan canari uniformes, réduction des logs archivés, inspection des artefacts réels et usage de `npm ci` pour runtime-app si lockfile présent.
+- Audit limité aux YAML et au code versionné : aucun artefact de run, paramètre GitHub, secret du dépôt ou journal hébergé n'a été inspecté.
