@@ -1,0 +1,242 @@
+# P9-R6 — Inventaire vérifié des appels et points de contrôle
+
+**Nature :** inventaire statique du code, en lecture seule ; aucun fichier applicatif modifié.  
+**Branche d'analyse :** `vibe/p9-r4-pre-auth-gates-634a74`.  
+**HEAD étudié :** P9-R4 final `911b8ec3421cfa1a36df43a6ae1c809785571c47`.  
+**Branche documentaire :** `prep/p9-r6-pre-auth-architecture-20261229`.  
+**But :** donner à la future implémentation R6 une carte vérifiable du chemin d'exécution, sans toucher aux fichiers de la mission R5 active.
+
+## 1. Résumé exécutif
+
+L'analyse du code confirme que le contrôle P9 ne peut pas être ajouté à un seul écran ou à une seule route :
+
+1. le document HTML déclenche des connexions et chargements de ressources tierces avant l'exécution de l'application ;
+2. `boot()` charge `/runtime-config.json`, puis construit immédiatement le client Supabase ;
+3. le client Auth conserve les sessions et active le renouvellement automatique ;
+4. une session restaurée entraîne `loadFamily()` sans contrôle P9 préalable ;
+5. le bouton « Découvrir sans compte » appelle directement `signInAnonymously()` ;
+6. l'enrôlement appareil est une étape séparée, déclenchée avant le bootstrap invité ;
+7. les méthodes runtime vérifient principalement session et appareil, mais ne transmettent aucun contexte de finalité/version ;
+8. les contrôles backend existants vérifient Auth, type d'identité, appareil, famille et profil, mais l'inventaire examiné ne montre pas de contrôle transversal P9 par finalité.
+
+La future solution doit donc agir sur les chemins de démarrage, d'Auth, de runtime et du backend, et non uniquement sur le rendu UI.
+
+## 2. Sources et empreintes des fichiers lus
+
+Toutes les sources ci-dessous ont été lues sur `vibe/p9-r4-pre-auth-gates-634a74`, sans modification.
+
+| Fichier | Blob SHA |
+|---|---|
+| `runtime-app/index.html` | `3d1d6147ce5078715ed824326330471e66135ec4` |
+| `runtime-app/src/main.js` | `038276c05bfd99cdb58a4f2f0429c2b0cee2679b` |
+| `runtime/src/config.js` | `964c37df6b9dc966b64eeb5b181fdb025f299f1c` |
+| `runtime/src/supabase-auth.js` | `b3939c6a8204464aeab8e99a76428dc4ced9e4bf` |
+| `runtime/src/runtime.js` | `167bb267ef8fe5d94182b920742e77a32e701f1a` |
+| `runtime/src/api-client.js` | `61b574077856924847959970f1726d73890a7265` |
+| `backend/src/auth.js` | `17c6e498ce4f85d133e2e4b1ff1d1ab69795ce3b` |
+
+Les lignes sont indiquées selon ces versions précises ; elles peuvent changer après R5 ou toute autre livraison. Refaire l'inventaire sur le HEAD réel avant implémentation.
+
+## 3. Graphe du démarrage
+
+### 3.1 Avant JavaScript applicatif
+
+Dans `runtime-app/index.html` :
+
+- `preconnect` vers `fonts.googleapis.com` ;
+- `preconnect` vers `fonts.gstatic.com` ;
+- feuille de style Google Fonts chargée depuis `fonts.googleapis.com` ;
+- logo et ressources locales chargés par le navigateur.
+
+Ces requêtes peuvent se produire avant tout contrôle applicatif. Elles ne sont pas des traitements métier, mais elles doivent figurer dans l'inventaire des destinataires et transferts. Une police système ou embarquée localement permettrait d'éviter cette dépendance réseau tierce ; ce changement reste à planifier séparément, sans être appliqué dans cette mission.
+
+### 3.2 Boot
+
+Dans `runtime-app/src/main.js`, fonction `boot()` (vers lignes 1125–1164) :
+
+1. appelle `loadRuntimeConfig()` ;
+2. construit `createFlamQuizRuntime()` ;
+3. enregistre `auth.onChange()` ;
+4. lit l'intention de conversion locale ;
+5. appelle `getSession()` ;
+6. si session + paramètre conversion, lance `handleConversionIntent()` ;
+7. si session sans conversion, lance immédiatement `loadFamily()` ;
+8. sans session, affiche `renderAuth()`.
+
+Aucun appel à un gate de finalité n'est présent entre les étapes 1 à 7.
+
+### 3.3 Chargement configuration
+
+Dans `runtime/src/config.js` :
+
+- `loadRuntimeConfig()` exécute un GET `/runtime-config.json`, avec `cache: no-store` et `credentials: omit` ;
+- la réponse est validée (URLs, schéma, clé publique, fournisseur IA) ;
+- la fonction n'exige aucune session, ce qui est logique pour récupérer la configuration nécessaire à l'initialisation, mais son contenu et sa provenance restent à inventorier dans la politique de découverte locale.
+
+Le chargement de configuration est distinct de la création d'identité ; il ne faut pas le bloquer arbitrairement si une décision validée le classe comme nécessaire et acceptable.
+
+## 4. Auth et restauration
+
+Dans `runtime/src/supabase-auth.js` :
+
+- le client Supabase est créé avec `persistSession: true` ;
+- `autoRefreshToken: true` ;
+- `detectSessionInUrl: true` ;
+- `getSession()` lit la session ;
+- `signInAnonymously()` appelle directement `client.auth.signInAnonymously()` ;
+- `onChange()` relaie les événements Auth.
+
+Le code client ne distingue pas une session Auth valide d'une session dont les conditions P9 seraient absentes, retirées ou devenues obsolètes. Ce contrôle doit être ajouté comme couche distincte ; il ne faut pas désactiver aveuglément le mécanisme de persistance qui est nécessaire au parcours invité durable validé.
+
+### 4.1 Création invité depuis l'écran
+
+Dans `runtime-app/src/main.js`, gestionnaire `#guest-start` (vers lignes 197–210) :
+
+- efface l'intention de conversion locale ;
+- appelle `state.runtime.signInAnonymously()` ;
+- définit l'accès invité ;
+- appelle `loadFamily()`.
+
+L'appel Auth intervient donc avant l'affichage du formulaire de création du profil invité.
+
+### 4.2 Session déjà présente
+
+Dans `boot()`, une session restaurée entraîne `loadFamily()` ou `handleConversionIntent()`. Le callback Auth traite notamment les événements de récupération de mot de passe et l'absence de session, mais n'impose pas de contrôle P9 avant la restauration métier.
+
+Il faut traiter le cas d'une session déjà existante comme un chemin d'entrée équivalent à une nouvelle connexion : état de règle et version doivent être vérifiés avant tout appel métier protégé.
+
+## 5. Chemin d'enrôlement et bootstrap invité
+
+Dans `runtime/src/runtime.js` :
+
+- `bootstrapGuest()` appelle `requireSession()` ;
+- puis `ensureDevice()` ;
+- si aucun appareil local n'existe, `enrollDevice()` envoie `POST /devices/enroll` ;
+- enfin `bootstrapGuest()` envoie `POST /guest/bootstrap`.
+
+Dans `backend/src/auth.js` :
+
+- `enroll()` authentifie l'identité ;
+- crée au besoin `account_identities` pour un principal invité ;
+- contrôle les appareils invités actifs ;
+- crée `devices` et `session_devices` dans une transaction.
+- `bootstrap()` utilise `authorizeGuest()`, vérifie l'appareil actif, puis crée famille, agrégats, profil et association `guest_profiles` dans une transaction.
+
+Le contrôle R6 doit donc couvrir les deux endpoints et leurs effets, pas uniquement `/guest/bootstrap`. Il faut aussi vérifier le moment où `account_identities` est créé dans `enroll()`.
+
+## 6. Inventaire des méthodes runtime et opérations protégées
+
+Dans `runtime/src/runtime.js`, les méthodes ci-dessous appellent `requireSession()` et, pour la plupart, `ensureDevice()`. L'API client ajoute le JWT et l'identifiant d'appareil, mais aucun identifiant de finalité ou version de règle n'est transmis par ces méthodes dans le code examiné.
+
+| Méthode runtime | Route ou effet | Point de contrôle à couvrir |
+|---|---|---|
+| `signInAnonymously()` | Supabase Auth `signInAnonymously` | Avant création de l'identité |
+| `enrollDevice()` | `POST /devices/enroll` | Avant enrôlement et création identité métier |
+| `bootstrapGuest()` | `POST /guest/bootstrap` | Avant famille/profil/agrégats |
+| `provisionAdult()` | `POST /account/adult/provision` | Finalité/acteur adaptés au compte adulte |
+| `startGuestConversion()` | `POST /account/conversion/start` | Avant demande de rattachement |
+| `getConversionStatus()` | `GET /account/conversion/status` | Accès au statut et minimisation |
+| `completeRegistration()` | `POST /account/complete-registration` | Avant activation des droits parentaux |
+| `createFamily()` | `POST /family` | Création données familiales |
+| `getFamilySnapshot()` | `GET /family/snapshot` | Lecture/synchronisation famille |
+| `createProfile()` | `POST /profiles` | Création profil enfant |
+| `setProfileLevel()` | `POST /profiles/:id/level` | Mutation donnée pédagogique |
+| `getProfileSnapshot()` | `GET /profiles/:id/snapshot` | Lecture donnée enfant |
+| `getProfileDocuments()` | `GET /profiles/:id/documents` | Lecture documents |
+| `publishQuizVersion()` | `POST /profiles/:id/quizzes` | Publication quiz |
+| `updateQuizMetadata()` | `POST /profiles/:id/quizzes/:quiz/metadata` | Mutation quiz |
+| `putProfileDocument()` | `PUT /profiles/:id/documents/:doc` | Écriture document |
+| `completeQuiz()` | `POST /profiles/:id/completions` | Enregistrement résultat |
+| `getAttempt()` | `GET /profiles/:id/attempts/:attempt` | Lecture tentative |
+| `revokeAllDevices()` | `POST /sessions/revoke-all` | Révocation ; prévoir comportement après révocation |
+| `setProfilePin()` / `verifyProfilePin()` / `removeProfilePin()` / `getProfilePinDevice()` | routes PIN | Contrôles distincts d'authentification parent/enfant et accès aux données |
+| `generateQuiz()` | `POST /profiles/:id/ai/quiz` | Avant upload, traitement IA, écriture génération et débit quota |
+| `getAiGeneration()` | `GET /profiles/:id/ai/quiz/:generation` | Lecture résultat IA |
+| `getAiQuota()` | `GET /profiles/:id/ai/quota` | Lecture solde/état de quota |
+
+La table est un inventaire de méthodes du runtime et non une preuve que chaque route a été auditée en profondeur. Les routes backend, tâches asynchrones, webhooks, opérations Storage et autres appels directs doivent être recherchés à nouveau avant l'implémentation.
+
+## 7. Couche API et contrôles backend existants
+
+Dans `runtime/src/api-client.js` :
+
+- chaque requête récupère un access token ;
+- vérifie l'existence d'un device ID sauf option contraire ;
+- envoie `Authorization: Bearer` et `x-device-id` ;
+- utilise `credentials: omit`, `cache: no-store`, `redirect: error`.
+
+Cette couche est un point de contrôle client utile, mais elle n'est pas une autorité de sécurité : un appel direct peut la contourner.
+
+Dans `backend/src/auth.js` :
+
+- `authenticate()` valide le token avec Supabase `getUser()` ;
+- lit les claims session/anonyme ;
+- récupère le type/état d'identité, compte parent et famille ;
+- `authorize()` vérifie l'appareil et la famille, puis éventuellement le profil ;
+- `authorizeGuest()` et `authorizeAdult()` contrôlent le type d'acteur ;
+- `enroll()` et `bootstrap()` utilisent des transactions et des verrous.
+
+Ces protections existantes doivent être conservées. Elles ne remplacent pas un contrôle P9 par finalité. Le futur contrôle doit être ajouté sans affaiblir les garanties d'identité, d'appareil, de famille, de profil, de transaction et d'idempotence déjà présentes.
+
+## 8. Architecture de contrôle à privilégier
+
+Éviter de disperser des appels ad hoc à un endpoint de consentement dans chaque composant UI. Prévoir plutôt :
+
+1. un registre de finalités/version immuable et chargé depuis une source autoritaire ;
+2. un service runtime central qui sait quelle opération requiert quelle finalité ;
+3. un contrôle client préalable pour éviter une requête manifestement interdite et fournir une expérience claire ;
+4. un contrôle backend autoritaire, répété sur chaque endpoint protégé ;
+5. une vérification atomique avec mutation, upload, appel provider ou débit quota ;
+6. une politique de session : le JWT ne vaut pas preuve P9 et une session restaurée est réévaluée ;
+7. un contrôle de chaque opération outbox au moment de sa transmission ;
+8. un mode local qui continue de préserver la progression hors ligne sans autoriser le traitement distant.
+
+Ne pas créer une preuve d'autorisation par un booléen envoyé par le client. Le serveur doit retrouver lui-même la preuve/état versionné et vérifier son périmètre, sa révocation et l'acteur habilité.
+
+## 9. Points d'attention supplémentaires
+
+- La police Google est chargée avant le JS et peut exposer l'adresse IP et des métadonnées de requête à un tiers. Une solution locale/système est un levier technique simple, mais sa qualification doit être documentée.
+- `/runtime-config.json` est chargé avant l'initialisation Auth. Le fichier ne doit contenir que configuration publique et ne pas inclure de données personnelles ou secrets ; sa disponibilité n'est pas une autorisation à appeler d'autres services.
+- `persistSession` et `autoRefreshToken` sont nécessaires au parcours durable, mais imposent une réévaluation des finalités après refresh et avant usage.
+- `deviceStorage` conserve `flamquiz.device-id.v1` dans localStorage. L'effacement R5 doit coordonner cette donnée avec l'état serveur, les outbox et les sessions.
+- Les contrôles uniquement UI sont contournables. Les endpoints doivent refuser même lorsqu'ils sont appelés directement avec un JWT et un device ID valides.
+- Le quota IA doit être débité seulement après le contrôle applicable et dans la même transaction/section critique que l'enregistrement de génération, selon l'architecture backend.
+- Une indisponibilité du registre ne doit jamais être convertie en autorisation implicite ; les opérations locales déjà permises doivent rester utilisables.
+
+## 10. Tests de non-régression et de contournement
+
+La future mission d'implémentation doit prouver :
+
+1. première visite : aucune Auth anonyme avant contrôle requis ;
+2. chargement local de config : aucun appel métier implicite ;
+3. session restaurée valide techniquement mais règle absente : aucun endpoint protégé exécuté ;
+4. session après refresh : état P9 revérifié ;
+5. appel direct à `/devices/enroll` : refus si la finalité correspondante n'est pas active ;
+6. appel direct à `/guest/bootstrap` : refus sans état applicable ;
+7. appel direct IA : zéro upload/provider/génération/quota si contrôle absent ;
+8. outbox créée avant retrait puis reconnectée après retrait : aucun rejeu protégé ;
+9. finalité A autorisée, finalité B non configurée : seules les opérations de A sont possibles ;
+10. compte parent authentifié : pas d'autorisation globale implicite pour les traitements enfant ;
+11. famille témoin : aucune régression d'isolation ;
+12. effacement R5 : session, device ID, outbox et données supprimées ne réapparaissent pas.
+
+## 11. Limites de cet inventaire
+
+- C'est une analyse statique des fichiers listés, pas une capture réseau navigateur.
+- Les appels déclenchés par des modules non lus, les service workers, ressources servies par l'hébergement, SDK externes, stockage objet, logs, backups et tâches de fond restent à inventorier.
+- Les appels directs backend et routes doivent être confirmés sur la version qui résultera de R5.
+- Aucune conclusion juridique n'est formulée.
+- Aucun changement applicatif ni migration n'a été effectué.
+
+## 12. Prochaine étape après R5
+
+Quand Vibe aura livré R5 :
+
+1. récupérer son HEAD exact ;
+2. comparer les fichiers touchés avec les sources de cet inventaire ;
+3. refaire l'inventaire des routes et appels réseau sur le nouveau HEAD ;
+4. corriger les écarts introduits par R5 ;
+5. transformer les points de contrôle de ce document en mission R6 bornée, avec contrats de données et tests L1/L2/L3 ;
+6. maintenir les finalités sans arbitrage en état non configuré et bloqué, sans inventer leur base légale.
+
+**Conclusion :** le graphe réel comporte au moins quatre portes techniques distinctes — chargement de ressources, création/restauration Auth, enrôlement appareil/bootstrap et opérations métier/IA. La conception R6 doit couvrir chacune d'elles, tandis que le backend reste l'autorité finale.
