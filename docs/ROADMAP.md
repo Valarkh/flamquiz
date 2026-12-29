@@ -557,3 +557,10 @@ Lecture complémentaire du jeu iframe `runtime-app/public/legacy/index.html` et 
 Inventaire détaillé : `compliance/P9-R6-INVENTAIRE-APPELS-ET-POINTS-DE-CONTROLE.md`, branche `prep/p9-r6-pre-auth-architecture-20261229`, commit `7927838f21bc6e70d2ac7b1215327fbe0775ad70`.
 
 **Statut :** analyse statique documentée ; aucun code applicatif modifié. R5 reste la seule mission Vibe active. Ces constats seront vérifiés sur son HEAD final avant de figer les critères d'acceptation R6.
+
+Complément M153 : le bridge de complétion possède une seconde famille IndexedDB, distincte du stockage documentaire legacy :
+- `flamquiz-m153-l2:<installationId>:<familyId>:<profileId>`, stores `meta`, `outbox`, `receipts`, `cacheSnapshot`, `conflicts`, `quarantine`.
+- Elle coexiste avec `flamquiz-sync-<userId/profileId>`, stores `operations`, `meta`.
+- L'effacement doit purger les deux bases ciblées, empêcher leurs mécanismes de rejeu et préserver les bases d'un compte témoin.
+
+Inventaire détaillé mis à jour sur la branche R6, commit `56a0669f6fc7b31118bca9ad15f8e592422df108`. Aucun changement applicatif. R5 demeure l'unique mission Vibe active.
