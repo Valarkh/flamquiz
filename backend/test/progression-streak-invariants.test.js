@@ -28,7 +28,7 @@ test("multiple completions on one Paris pedagogical day advance the flame only o
       attempt("d", "2026-03-10T22:30:00Z", { quizType: "bonus", outcome: { earnedPoints: 4, maxScore: 8 } })
     ],
     lessonCatalogue: catalogue,
-    now: "2026-03-10T23:00:00Z"
+    now: "2026-03-10T22:45:00Z"
   });
   assert.equal(projection.flame.currentStreak, 1);
   assert.equal(projection.flame.lostDays, 0);
