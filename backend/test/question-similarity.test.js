@@ -47,6 +47,12 @@ test('empty or non-text inputs never look similar', () => {
   assert.equal(areQuestionsLexicallySimilar('', 'question'), false);
 });
 
+test('zero threshold still requires non-empty lexical overlap', () => {
+  assert.equal(areQuestionsLexicallySimilar('', '', 0), false);
+  assert.equal(areQuestionsLexicallySimilar('chat', 'chien', 0), false);
+  assert.deepEqual(findSimilarQuestionPairs(['chat', 'chien'], 0), []);
+});
+
 test('invalid thresholds are rejected explicitly', () => {
   assert.throws(() => areQuestionsLexicallySimilar('a', 'a', 1.1), RangeError);
   assert.throws(() => areQuestionsLexicallySimilar('a', 'a', Number.NaN), RangeError);
