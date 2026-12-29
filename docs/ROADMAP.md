@@ -676,3 +676,8 @@ Cartographie publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance
 ### Complément R6 — inventaire des destinations réseau
 
 Inventaire statique publié dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R6-INVENTAIRE-DESTINATIONS-RESEAU.md` (commit `b176517ff47215ed4ad8bf454016187166a90635`). Destinations fixes visibles : Google Fonts côté navigateur ; Anthropic/OpenAI côté backend selon configuration. API et Supabase sont dynamiques via `runtime-config.json`. Les manifestes directs n'affichent pas de SDK analytics/crash reporting dédié, sans prouver l'absence de télémétrie transitive ou plateforme. Exigence : capture CDP sur la build finale, parcours complets, allowlist des destinations, contrôle des redirections, comparaison avec finalités et sous-traitants réels.
+
+
+### Complément R6 — session navigateur et protection XSS
+
+Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R6-SESSION-NAVIGATEUR-ET-XSS.md` (commit `0c4e660faeef0f29b03f09cf37d895fa8f334d17`). Le client Supabase active `persistSession`, `autoRefreshToken` et `detectSessionInUrl` ; le runtime ne fournit pas d'adaptateur de stockage personnalisé, et P9-R3 avait observé un résidu de session/token local après effacement. Le bearer est envoyé en en-tête, pas dans l'URL. Un script same-origin peut néanmoins agir au nom de la session persistée : audit des sinks DOM, CSP mesurée puis renforcée, protections d'iframe, révocation serveur et tests multi-onglets/refresh/OAuth sont requis. Une architecture BFF/cookie HttpOnly reste une option à étudier, pas une décision ni un changement à imposer à R5.
