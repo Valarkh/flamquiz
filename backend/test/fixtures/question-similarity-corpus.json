@@ -24,6 +24,22 @@
     "purpose": "Une différence numérique ne doit pas être normalisée."
   },
   {
+    "id": "negation-contradictoire",
+    "left": "Quel animal est un mammifère ?",
+    "right": "Quel animal n'est pas un mammifère ?",
+    "threshold": 0.82,
+    "expectedCandidate": true,
+    "purpose": "Une négation peut inverser le sens : la paire doit rester candidate à revue, jamais être supprimée automatiquement."
+  },
+  {
+    "id": "nombre-critique",
+    "left": "Combien font 4 plus 5 ?",
+    "right": "Combien font 4 plus 6 ?",
+    "threshold": 0.75,
+    "expectedCandidate": true,
+    "purpose": "Une différence numérique peut changer la réponse : elle doit être signalée explicitement."
+  },
+  {
     "id": "question-differente",
     "left": "Quel animal miaule ?",
     "right": "Quelle planète est la plus proche du Soleil ?",
