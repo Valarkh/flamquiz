@@ -26,7 +26,7 @@ test("session protocol accepts valid UTC and offset-aware timestamps", () => {
 });
 
 test("session protocol rejects timestamps that cannot be parsed as dates", async t => {
-  for (const updatedAt of ["", "not-a-date", "2026-99-99T25:61:61Z", "yesterday-ish"]) {
+  for (const updatedAt of ["", "not-a-date", "2026-99-99T25:61:61Z", "2026-02-31T10:00:00Z", "2025-02-29T10:00:00Z", "2026-12-29", "yesterday-ish"]) {
     await t.test(JSON.stringify(updatedAt), () => {
       assert.equal(isValidSessionState(state({ updatedAt })), false);
     });
