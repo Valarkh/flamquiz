@@ -23,6 +23,25 @@ function tokensOf(value) {
   return new Set(normalized ? normalized.split(' ') : []);
 }
 
+const CONTRAST_MARKERS = new Set([
+  'ne', 'n', 'pas', 'jamais', 'aucun', 'aucune', 'aucuns', 'aucunes',
+  'sans', 'sauf', 'plus', 'moins', 'seulement', 'uniquement',
+  'toujours', 'parfois', 'tous', 'toutes', 'chaque', 'avant', 'apres'
+]);
+
+function contrastMarkersOf(value) {
+  return [...tokensOf(value)].filter(token => CONTRAST_MARKERS.has(token) || /^\\d+(?:[.,]\\d+)?$/.test(token)).sort();
+}
+
+function contrastDifferences(left, right) {
+  const leftMarkers = new Set(contrastMarkersOf(left));
+  const rightMarkers = new Set(contrastMarkersOf(right));
+  return [...new Set([
+    ...[...leftMarkers].filter(token => !rightMarkers.has(token)),
+    ...[...rightMarkers].filter(token => !leftMarkers.has(token))
+  ])].sort();
+}
+
 /**
  * Retourne un score Dice lexical entre 0 et 1.
  * Les mots sont comparés sans tenir compte de l'ordre, de la casse,
@@ -69,7 +88,7 @@ export function findSimilarQuestionPairs(questions, threshold = 0.82) {
     for (let rightIndex = leftIndex + 1; rightIndex < questions.length; rightIndex += 1) {
       if (typeof questions[rightIndex] !== 'string' || !questions[rightIndex].trim()) continue;
       const score = questionLexicalSimilarity(questions[leftIndex], questions[rightIndex]);
-      if (score >= threshold) pairs.push({ leftIndex, rightIndex, score });
+      if (score >= threshold) pairs.push({ leftIndex, rightIndex, score, contrastDifferences: contrastDifferences(questions[leftIndex], questions[rightIndex]) });
     }
   }
   return pairs;
