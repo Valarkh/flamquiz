@@ -213,3 +213,50 @@ test('M168 zero retry: exactly one provider call per generation, even on retryab
   await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error => error.code === 'AI_PROVIDER_UNAVAILABLE');
   assert.equal(calls, 1);
 });
+
+
+test('AI quiz validation rejects overlong fields instead of silently truncating meaning', async t => {
+  const cases = [
+    ['title', value => { value.title = 'T'.repeat(121); }],
+    ['question', value => { value.questions[0].q = 'Q'.repeat(601); }],
+    ['choice', value => { value.questions[0].choices[0] = 'C'.repeat(241); }],
+    ['explanation', value => { value.questions[0].why = 'W'.repeat(601); }],
+    ['tip', value => { value.questions[0].tip = 'A'.repeat(401); }]
+  ];
+  for (const [field, mutate] of cases) {
+    await t.test(field, async () => {
+      const value = structuredClone(quiz);
+      mutate(value);
+      const generate = createQuizGenerator({
+        provider: 'openai', apiKey: 'server-side-test-secret', model: 'm',
+        fetchImpl: async () => openAiQuiz(value)
+      });
+      await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error =>
+        error.code === 'AI_QUIZ_INVALID' && error.status === 502);
+    });
+  }
+});
+
+test('AI quiz validation preserves values exactly at every documented text limit', async () => {
+  const value = {
+    title: 'T'.repeat(120),
+    subject: 'Maths',
+    questions: [{
+      q: 'Q'.repeat(600),
+      choices: ['A'.repeat(240), 'B'.repeat(240), 'C'.repeat(240)],
+      answer: 0,
+      why: 'W'.repeat(600),
+      tip: 'P'.repeat(400)
+    }]
+  };
+  const generate = createQuizGenerator({
+    provider: 'openai', apiKey: 'server-side-test-secret', model: 'm',
+    fetchImpl: async () => openAiQuiz(value)
+  });
+  const result = await generate({ prompt: 'p', images: [tinyJpeg] });
+  assert.equal(result.title.length, 120);
+  assert.equal(result.questions[0].q.length, 600);
+  assert.deepEqual(result.questions[0].choices.map(choice => choice.length), [240, 240, 240]);
+  assert.equal(result.questions[0].why.length, 600);
+  assert.equal(result.questions[0].tip.length, 400);
+});
