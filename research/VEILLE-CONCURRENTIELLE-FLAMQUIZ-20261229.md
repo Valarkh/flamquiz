@@ -101,3 +101,40 @@ Pour chaque fonction importante, maintenir une fiche :
 - décision : conserver, simplifier, améliorer, différer ou abandonner.
 
 Les pages marketing sont des déclarations de fonctionnalités, pas des preuves indépendantes de leur efficacité pédagogique. Les comparaisons devront être complétées par des essais pratiques des applications et des retours utilisateurs quand cela apportera une information concrète.
+
+
+## 7. Standards acquis — première version (mise à jour 2026-12-29)
+
+Cette section distingue les standards de conception pédagogique des simples fonctions concurrentes. Les standards sont des critères de qualité à intégrer progressivement, pas une obligation d'ajouter un écran ou une mécanique pour chacun.
+
+| Standard | Pourquoi c'est attendu | Situation Flam’Quiz | Orientation |
+|---|---|---|---|
+| Objectif d'apprentissage clair | Une activité doit aider l'enfant à apprendre une notion identifiable, pas seulement à cliquer ou gagner des points. | Quiz liés au cours et à la matière ; amélioration possible sur l'identification précise des notions. | Acquis : chaque activité doit avoir un objectif pédagogique explicite. |
+| Rappel actif | L'enfant doit essayer de retrouver la réponse avant de la revoir. | Le QCM fait déjà pratiquer le rappel actif. | Acquis : préserver la tentative autonome avant l'explication. |
+| Feedback correctif et explicatif | Dire seulement « faux » ne suffit pas ; une explication aide à comprendre l'erreur. | Explication affichée après réponse. | Acquis : conserver une explication compréhensible, juste et liée à la question. |
+| Réactivation dans le temps | Revoir une notion à plusieurs moments favorise la rétention durable. | Progression certifiée disponible, mais moteur de planification de révisions ciblées à construire/évaluer. | Standard pédagogique à acquérir : proposer de courtes révisions au bon moment. |
+| Révision ciblée des erreurs | Les notions mal maîtrisées doivent revenir davantage que celles acquises. | Historique et résultats certifiés constituent une base ; pas encore une planification adaptative démontrée. | À prévoir après les chantiers bloquants. |
+| Variété au service de l'apprentissage | Plusieurs formats peuvent tester des compétences différentes ; la variété ne doit pas devenir décorative. | QCM dominant actuellement. | À tester plus tard ; ne pas multiplier les formats avant validation de la qualité. |
+| Difficulté et rythme adaptés | Un enfant ne doit être ni constamment bloqué ni artificiellement récompensé. | Niveau scolaire serveur et progression par niveau ; adaptation fine à la performance non démontrée. | Standard à étudier après collecte de retours d'usage. |
+| Interface simple et sans distractions | Les décorations, notifications et animations sans fonction pédagogique peuvent détourner l'attention. | Direction visuelle M167 sobre, fond statique, réduction des animations. | Acquis : toute animation/notification doit avoir une raison pédagogique ou de feedback. |
+| Autonomie de l'enfant | L'enfant doit comprendre quoi faire et pouvoir progresser sans assistance permanente. | Parcours invité et expérience enfant autonome prévus ; validation réelle avec enfants non faite. | Acquis comme principe UX, à tester en L4 encadré après P9. |
+| Accessibilité | Lisibilité, tailles, contraste, temps adapté et commandes compréhensibles doivent servir des enfants différents. | Contraste/focus et responsive testés sur Chromium ; audit accessibilité complet et essais variés non faits. | Standard à acquérir progressivement, au-delà du seul responsive. |
+| Protection et transparence des données | L'enfant et le parent doivent comprendre les données utilisées, leur finalité et les tiers impliqués. | P9 en cours ; ne pas considérer la conformité acquise. | Verrou avant familles, pas simple amélioration facultative. |
+| Mesurer l'apprentissage, pas seulement l'engagement | Temps passé, séries et badges ne prouvent pas que l'enfant apprend. | Étoiles, badges, progression et scores disponibles. | Acquis : les métriques de jeu ne doivent jamais être présentées comme preuve suffisante d'apprentissage. |
+
+### Références pédagogiques importantes
+
+- Le rapport expert de l'American Psychological Association sur l'apprentissage des enfants et adolescents avec les technologies éducatives recommande les stratégies fondées sur la recherche : rappel actif, révisions espacées, mélange raisonné de notions, exemples et explications. Il met en garde contre les produits qui privilégient les clics, récompenses et temps passé plutôt que l'apprentissage. Source : https://www-apa-org.ezproxy.usc.edu.au/pubs/reports/childrens-adolescents-learning-educational-technology.pdf
+- Le même rapport recommande une conception simple qui limite les distractions, et une attention particulière à la protection des données des jeunes. Source : même rapport, recommandations 5 et 9.
+- Knowt présente plusieurs modes d'étude, dont Learn, Matching, Test et répétition espacée, avec retour des questions difficiles : https://knowt.com/teachers/independent-learning-study-skills
+- Kahoot! met en avant des rapports permettant de repérer les lacunes, des exercices à son rythme et des aménagements comme lecture à voix haute, temps supplémentaire et tailles de police dynamiques : https://kahoot.com/schools/
+
+### Règle de décision
+
+Un standard acquis n'implique pas qu'il faille l'implémenter immédiatement. On vérifie d'abord :
+1. le bénéfice réel pour l'apprentissage et l'autonomie de l'enfant ;
+2. le risque de distraction, de culpabilisation ou de complexité ;
+3. le coût et le risque technique par rapport à l'architecture existante ;
+4. le moment approprié dans la roadmap.
+
+Une fonctionnalité concurrente n'est donc jamais ajoutée uniquement parce qu'elle existe chez un concurrent.
