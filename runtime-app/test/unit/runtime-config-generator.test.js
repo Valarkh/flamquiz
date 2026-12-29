@@ -1,0 +1,173 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, existsSync, copyFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const sourceScript = fileURLToPath(new URL('../../scripts/write-runtime-config.mjs', import.meta.url));
+const baseEnv = () => {
+  const env = { ...process.env };
+  for (const key of [
+    'API_BASE_URL', 'SUPABASE_URL', 'API_URL', 'SUPABASE_ANON_KEY',
+    'SUPABASE_PUBLISHABLE_KEY', 'ANON_KEY', 'PUBLISHABLE_KEY',
+    'AI_RUNTIME_PROVIDER', 'DATABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY',
+    'SERVICE_ROLE_KEY', 'SECRET_KEY', 'PIN_PEPPER'
+  ]) delete env[key];
+  return env;
+};
+
+function runGenerator(overrides = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'flamquiz-runtime-config-'));
+  const appDir = join(root, 'runtime-app');
+  const scriptsDir = join(appDir, 'scripts');
+  const publicDir = join(appDir, 'public');
+  mkdirSync(scriptsDir, { recursive: true });
+  mkdirSync(publicDir, { recursive: true });
+  const script = join(scriptsDir, 'write-runtime-config.mjs');
+  copyFileSync(sourceScript, script);
+  const env = baseEnv();
+  for (const [key, value] of Object.entries(overrides)) {
+    if (value === undefined) delete env[key];
+    else env[key] = value;
+  }
+  const result = spawnSync(process.execPath, [script], { cwd: root, env, encoding: 'utf8' });
+  const configPath = join(publicDir, 'runtime-config.json');
+  const config = existsSync(configPath) ? JSON.parse(readFileSync(configPath, 'utf8')) : null;
+  return { root, result, config };
+}
+
+const valid = {
+  SUPABASE_URL: 'http://127.0.0.1:54321',
+  SUPABASE_ANON_KEY: 'sb_publishable_test_key'
+};
+
+test('writes only the public allowlisted shape and defaults AI to unconfigured', () => {
+  const run = runGenerator({
+    ...valid,
+    DATABASE_URL: 'postgres://private-secret',
+    SUPABASE_SERVICE_ROLE_KEY: 'service-role-secret',
+    PIN_PEPPER: 'pepper-secret'
+  });
+  try {
+    assert.equal(run.result.status, 0, run.result.stderr);
+    assert.deepEqual(run.config, {
+      schemaVersion: 1,
+      api: { baseUrl: 'http://127.0.0.1:43229' },
+      supabase: { url: 'http://127.0.0.1:54321', anonKey: 'sb_publishable_test_key' },
+      ai: { provider: 'unconfigured' }
+    });
+    const serialized = JSON.stringify(run.config);
+    for (const secret of ['postgres://private-secret', 'service-role-secret', 'pepper-secret']) {
+      assert.equal(serialized.includes(secret), false);
+    }
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('accepts the documented legacy aliases and only enables the explicit server AI value', () => {
+  const run = runGenerator({
+    API_URL: 'http://localhost:54321/',
+    PUBLISHABLE_KEY: 'sb_publishable_alias',
+    AI_RUNTIME_PROVIDER: 'server'
+  });
+  try {
+    assert.equal(run.result.status, 0, run.result.stderr);
+    assert.equal(run.config.supabase.url, 'http://localhost:54321');
+    assert.equal(run.config.supabase.anonKey, 'sb_publishable_alias');
+    assert.equal(run.config.ai.provider, 'server');
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('rejects a missing public key without creating a config file', () => {
+  const run = runGenerator({ SUPABASE_URL: valid.SUPABASE_URL });
+  try {
+    assert.notEqual(run.result.status, 0);
+    assert.match(run.result.stderr, /anon\/publishable key could not be resolved/);
+    assert.equal(run.config, null);
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('rejects secret-style Supabase keys without creating a config file', () => {
+  const run = runGenerator({ SUPABASE_URL: valid.SUPABASE_URL, SUPABASE_ANON_KEY: 'sb_secret_do_not_publish' });
+  try {
+    assert.notEqual(run.result.status, 0);
+    assert.match(run.result.stderr, /refusing to write a secret key/);
+    assert.equal(run.config, null);
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('rejects a legacy JWT whose role is not anon', () => {
+  const payload = Buffer.from(JSON.stringify({ role: 'service_role' })).toString('base64url');
+  const run = runGenerator({ ...valid, SUPABASE_ANON_KEY: `eyJhbGciOiJub25lIn0.${payload}.signature` });
+  try {
+    assert.notEqual(run.result.status, 0);
+    assert.match(run.result.stderr, /non-anon JWT/);
+    assert.equal(run.config, null);
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('rejects remote, credentialed, queried, and fragmented API URLs', () => {
+  for (const apiBaseUrl of [
+    'https://api.example.com',
+    'http://127.0.0.1:43229@evil.example',
+    'http://user:pass@127.0.0.1:43229',
+    'http://127.0.0.1:43229/?token=secret',
+    'http://127.0.0.1:43229/#fragment'
+  ]) {
+    const run = runGenerator({ ...valid, API_BASE_URL: apiBaseUrl });
+    try {
+      assert.notEqual(run.result.status, 0, `unexpected acceptance: ${apiBaseUrl}`);
+      assert.equal(run.config, null, `config written for: ${apiBaseUrl}`);
+    } finally { rmSync(run.root, { recursive: true, force: true }); }
+  }
+});
+
+test('rejects a non-loopback Supabase URL', () => {
+  const run = runGenerator({ ...valid, SUPABASE_URL: 'https://project.supabase.co' });
+  try {
+    assert.notEqual(run.result.status, 0);
+    assert.equal(run.config, null);
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+
+test('accepts a legacy JWT only when its decoded role is anon', () => {
+  const payload = Buffer.from(JSON.stringify({ role: 'anon' })).toString('base64url');
+  const run = runGenerator({ ...valid, SUPABASE_ANON_KEY: `eyJhbGciOiJub25lIn0.${payload}.signature` });
+  try {
+    assert.equal(run.result.status, 0, run.result.stderr);
+    assert.equal(run.config.supabase.anonKey, `eyJhbGciOiJub25lIn0.${payload}.signature`);
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('rejects a malformed legacy JWT payload without creating a config file', () => {
+  const run = runGenerator({ ...valid, SUPABASE_ANON_KEY: 'eyJhbGciOiJub25lIn0.not-json.signature' });
+  try {
+    assert.notEqual(run.result.status, 0);
+    assert.match(run.result.stderr, /anon key JWT is malformed/);
+    assert.equal(run.config, null);
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('unknown AI provider values remain unconfigured', () => {
+  const run = runGenerator({ ...valid, AI_RUNTIME_PROVIDER: 'third-party-provider' });
+  try {
+    assert.equal(run.result.status, 0, run.result.stderr);
+    assert.equal(run.config.ai.provider, 'unconfigured');
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('rejects Supabase URLs containing credentials, query, or fragment', () => {
+  for (const supabaseUrl of [
+    'http://user:pass@127.0.0.1:54321',
+    'http://127.0.0.1:54321/?apikey=secret',
+    'http://127.0.0.1:54321/#fragment'
+  ]) {
+    const run = runGenerator({ ...valid, SUPABASE_URL: supabaseUrl });
+    try {
+      assert.notEqual(run.result.status, 0, `unexpected acceptance: ${supabaseUrl}`);
+      assert.equal(run.config, null, `config written for: ${supabaseUrl}`);
+    } finally { rmSync(run.root, { recursive: true, force: true }); }
+  }
+});
