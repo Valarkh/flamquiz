@@ -3,8 +3,15 @@ import assert from 'node:assert/strict';
 import {
   normalizeQuestionForComparison,
   questionLexicalSimilarity,
-  areQuestionsLexicallySimilar
+  areQuestionsLexicallySimilar,
+  findSimilarQuestionPairs
 } from '../src/question-similarity.js';
+import { readFileSync } from 'node:fs';
+
+const corpus = JSON.parse(readFileSync(
+  new URL('./fixtures/question-similarity-corpus.json', import.meta.url),
+  'utf8'
+));
 
 test('normalization ignores case, accents, punctuation and repeated whitespace', () => {
   assert.equal(
@@ -43,4 +50,39 @@ test('empty or non-text inputs never look similar', () => {
 test('invalid thresholds are rejected explicitly', () => {
   assert.throws(() => areQuestionsLexicallySimilar('a', 'a', 1.1), RangeError);
   assert.throws(() => areQuestionsLexicallySimilar('a', 'a', Number.NaN), RangeError);
+});
+
+
+test('synthetic reference corpus produces expected candidate decisions', () => {
+  for (const sample of corpus) {
+    const pairs = findSimilarQuestionPairs([sample.left, sample.right], sample.threshold);
+    assert.equal(
+      pairs.length === 1,
+      sample.expectedCandidate,
+      sample.id + ': ' + sample.purpose
+    );
+  }
+});
+
+test('pair finder reports stable indexes and scores without modifying input', () => {
+  const questions = [
+    'Quelle est la capitale de la France ?',
+    'Quelle est la capitale de France !',
+    '',
+    'Quel animal miaule ?'
+  ];
+  const before = [...questions];
+  const pairs = findSimilarQuestionPairs(questions, 0.8);
+  assert.deepEqual(questions, before);
+  assert.equal(pairs.length, 1);
+  assert.deepEqual(
+    { leftIndex: pairs[0].leftIndex, rightIndex: pairs[0].rightIndex },
+    { leftIndex: 0, rightIndex: 1 }
+  );
+  assert.ok(pairs[0].score >= 0.8 && pairs[0].score <= 1);
+});
+
+test('pair finder validates its input and threshold', () => {
+  assert.throws(() => findSimilarQuestionPairs('not-an-array'), TypeError);
+  assert.throws(() => findSimilarQuestionPairs(['a', 'a'], -0.1), RangeError);
 });
