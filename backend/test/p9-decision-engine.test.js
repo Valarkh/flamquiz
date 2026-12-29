@@ -649,3 +649,58 @@ test('P9-R6-B les intentions retournées sont gelées et protégées contre muta
   assert.deepEqual(fresh.subject, subject);
   assert.equal(fresh.subject.accountId, accountId);
 });
+
+test('P9-R6-B1 la transaction mémoire est atomique et un rollback ne laisse aucune intention', async () => {
+  let shouldFail = true;
+  let beforeCommitCalls = 0;
+  const repository = createMemoryRepository({
+    rules: [makeRule()],
+    proofs: [makeProof()],
+    beforeCommit: async () => {
+      beforeCommitCalls += 1;
+      if (shouldFail) throw new Error('synthetic rollback');
+    }
+  });
+  const engine = createDecisionEngine({ repository });
+  const operation = makeOperation({ operationId: 'synthetic-operation-memory-rollback' });
+  const refused = await engine.authorize(operation);
+  assertRefused(refused, 'unknown', 'P9_AUTHORIZATION_UNKNOWN');
+  assert.equal(await repository.countOperations(), 0);
+  assert.equal(beforeCommitCalls, 1);
+  shouldFail = false;
+  const granted = await engine.authorize(operation);
+  assert.equal(granted.state, 'granted');
+  assert.equal(await repository.countOperations(), 1);
+  assert.equal(beforeCommitCalls, 2);
+});
+
+test('P9-R6-B1 deux moteurs partageant le repository mémoire ne dupliquent pas une intention', async () => {
+  const repository = createMemoryRepository({ rules: [makeRule()], proofs: [makeProof()] });
+  const firstEngine = createDecisionEngine({ repository });
+  const secondEngine = createDecisionEngine({ repository });
+  const operation = makeOperation({ operationId: 'synthetic-operation-memory-shared' });
+  const [first, second] = await Promise.all([
+    firstEngine.authorize(operation),
+    secondEngine.authorize(operation)
+  ]);
+  assert.equal(first.state, 'granted');
+  assert.deepEqual(second, first);
+  assert.equal(await repository.countOperations(), 1);
+});
+
+test('P9-R6-B1 la transaction mémoire préserve le premier hash lors d’un conflit inter-moteurs', async () => {
+  const repository = createMemoryRepository({ rules: [makeRule()], proofs: [makeProof()] });
+  const firstEngine = createDecisionEngine({ repository });
+  const secondEngine = createDecisionEngine({ repository });
+  const operationId = 'synthetic-operation-memory-conflict';
+  const [first, second] = await Promise.all([
+    firstEngine.authorize(makeOperation({ operationId, content: { winner: 'first' } })),
+    secondEngine.authorize(makeOperation({ operationId, content: { winner: 'second' } }))
+  ]);
+  assert.equal(first.state, 'granted');
+  assertRefused(second, 'denied', 'P9_OPERATION_CONFLICT_CONTENT');
+  assert.equal(await repository.countOperations(), 1);
+  const intent = await firstEngine.getOperationIntent(operationId);
+  assert.equal(intent.contentHash, first.contentHash);
+  assert.notEqual(intent.contentHash, second.contentHash);
+});

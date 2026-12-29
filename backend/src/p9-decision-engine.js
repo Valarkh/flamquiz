@@ -11,6 +11,14 @@ export const DECISION_STATES = Object.freeze([
   'unknown'
 ]);
 
+export const DECISION_TRANSACTION_CONTRACT = Object.freeze({
+  scope: 'operation+rules+proofs+decision',
+  operationLock: 'required-before-first-read',
+  consistentSnapshot: 'required',
+  intentAndDecisionCommit: 'atomic',
+  ambiguousOutcome: 'unknown'
+});
+
 const ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
 const HASH_PATTERN = /^[a-f0-9]{64}$/;
 const SUBJECT_KEYS = new Set([
@@ -71,6 +79,8 @@ function canonicalJson(value, ancestors = new Set()) {
     ancestors.delete(value);
   }
 }
+
+export { canonicalJson as canonicalizeDecisionJson };
 
 function clone(value) {
   return value === undefined ? undefined : structuredClone(value);
@@ -167,13 +177,7 @@ function proofSubjectCanonical(proof) {
   }
 }
 
-export function createMemoryRepository({ rules = [], proofs = [] } = {}) {
-  assert(Array.isArray(rules), 'rules must be an array');
-  assert(Array.isArray(proofs), 'proofs must be an array');
-  const ruleRecords = clone(rules);
-  const proofRecords = clone(proofs);
-  const operations = new Map();
-
+function createMemoryStore(ruleRecords, proofRecords, operations) {
   return {
     async listRules({ ruleId, operationType }) {
       return clone(ruleRecords.filter(rule => rule?.ruleId === ruleId && rule?.operationType === operationType));
@@ -196,6 +200,40 @@ export function createMemoryRepository({ rules = [], proofs = [] } = {}) {
       return operations.size;
     }
   };
+}
+
+export function createMemoryRepository({ rules = [], proofs = [], beforeCommit = async () => {} } = {}) {
+  assert(Array.isArray(rules), 'rules must be an array');
+  assert(Array.isArray(proofs), 'proofs must be an array');
+  assert(typeof beforeCommit === 'function', 'beforeCommit must be a function');
+  const ruleRecords = clone(rules);
+  const proofRecords = clone(proofs);
+  const operations = new Map();
+  const repository = createMemoryStore(ruleRecords, proofRecords, operations);
+  let queue = Promise.resolve();
+
+  Object.defineProperty(repository, 'transaction', {
+    enumerable: false,
+    value: async (callback, { operationId } = {}) => {
+      assert(typeof callback === 'function', 'transaction callback is required');
+      const previous = queue;
+      let release;
+      queue = new Promise(resolve => { release = resolve; });
+      await previous;
+      const staged = new Map(operations);
+      const view = createMemoryStore(clone(ruleRecords), clone(proofRecords), staged);
+      try {
+        const result = await callback(view, { operationId });
+        await beforeCommit({ operationId });
+        operations.clear();
+        for (const [id, operation] of staged) operations.set(id, operation);
+        return result;
+      } finally {
+        release();
+      }
+    }
+  });
+  return repository;
 }
 
 function validateRule(rule, operation) {
@@ -227,15 +265,17 @@ export function createDecisionEngine({ repository = createMemoryRepository(), ha
   const fingerprint = hashImpl || (value => createHash('sha256').update(value, 'utf8').digest('hex'));
   assert(typeof fingerprint === 'function', 'hashImpl must be a function');
   const locks = new Map();
+  const transactional = typeof repository.transaction === 'function';
 
-  async function evaluateCurrentRule(operation) {
+  async function evaluateCurrentRule(operation, store, inTransaction) {
     let rules;
     try {
-      rules = await repository.listRules({
+      rules = await store.listRules({
         ruleId: operation.ruleId,
         operationType: operation.operationType
       });
-    } catch {
+    } catch (error) {
+      if (inTransaction) throw error;
       return unknownFor(operation);
     }
     if (!Array.isArray(rules)) return unknownFor(operation, 'P9_RULE_CONFIGURATION_UNKNOWN');
@@ -257,13 +297,14 @@ export function createDecisionEngine({ repository = createMemoryRepository(), ha
     }
     let proofs;
     try {
-      proofs = await repository.findProofs({
+      proofs = await store.findProofs({
         operationType: operation.operationType,
         ruleId: operation.ruleId,
         subject: operation.subject,
         subjectCanonical: operation.subjectCanonical
       });
-    } catch {
+    } catch (error) {
+      if (inTransaction) throw error;
       return unknownFor(operation, 'P9_AUTHORIZATION_UNKNOWN', currentRule.version);
     }
     if (!Array.isArray(proofs)) return unknownFor(operation, 'P9_AUTHORIZATION_UNKNOWN', currentRule.version);
@@ -328,32 +369,34 @@ export function createDecisionEngine({ repository = createMemoryRepository(), ha
     return null;
   }
 
-  async function resolveExisting(existing, operation) {
+  async function resolveExisting(existing, operation, store, inTransaction) {
     const conflict = conflictFor(existing, operation);
     if (conflict) return conflict;
-    return evaluateCurrentRule(operation);
+    return evaluateCurrentRule(operation, store, inTransaction);
   }
 
-  async function evaluate(operation) {
+  async function evaluate(operation, store, inTransaction) {
     let existing;
     try {
-      existing = await repository.getOperation(operation.operationId);
-    } catch {
+      existing = await store.getOperation(operation.operationId);
+    } catch (error) {
+      if (inTransaction) throw error;
       return unknownFor(operation);
     }
-    if (existing) return resolveExisting(existing, operation);
+    if (existing) return resolveExisting(existing, operation, store, inTransaction);
 
-    const decision = await evaluateCurrentRule(operation);
+    const decision = await evaluateCurrentRule(operation, store, inTransaction);
     try {
-      await repository.saveOperation(operation.operationId, publicIntent(operation, decision));
-    } catch {
+      await store.saveOperation(operation.operationId, publicIntent(operation, decision));
+    } catch (error) {
+      if (inTransaction) throw error;
       let concurrent = null;
       try {
-        concurrent = await repository.getOperation(operation.operationId);
+        concurrent = await store.getOperation(operation.operationId);
       } catch {
         return unknownFor(operation, 'P9_OPERATION_STORE_UNAVAILABLE', decision.requiredRuleVersion);
       }
-      if (concurrent) return resolveExisting(concurrent, operation);
+      if (concurrent) return resolveExisting(concurrent, operation, store, inTransaction);
       return unknownFor(operation, 'P9_OPERATION_STORE_UNAVAILABLE', decision.requiredRuleVersion);
     }
     return decision;
@@ -362,7 +405,19 @@ export function createDecisionEngine({ repository = createMemoryRepository(), ha
   async function authorize(serverOperation, _clientView = undefined) {
     const operation = normalizeOperation(serverOperation, fingerprint);
     const previous = locks.get(operation.operationId) || Promise.resolve();
-    const run = previous.then(() => evaluate(operation));
+    const run = previous.then(async () => {
+      try {
+        if (transactional) {
+          return await repository.transaction(
+            store => evaluate(operation, store, true),
+            { operationId: operation.operationId }
+          );
+        }
+        return await evaluate(operation, repository, false);
+      } catch {
+        return unknownFor(operation);
+      }
+    });
     const settled = run.then(() => undefined, () => undefined);
     locks.set(operation.operationId, settled);
     try {

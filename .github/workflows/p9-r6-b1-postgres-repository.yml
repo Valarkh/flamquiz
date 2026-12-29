@@ -1,0 +1,114 @@
+name: P9-R6-B1 PostgreSQL decision repository
+
+on:
+  push:
+    branches: [vibe/p9-r6-b1-postgres-repository-634a74]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p9-r6-b1-postgres-repository-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_EXPERIMENTAL_STACK_ENABLED: '1'
+      SUPABASE_HOME: /tmp/flamquiz-p9r6b1-ci-home
+      SUPABASE_LOCAL_LISTEN_ADDRESS: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installation backend
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Syntaxe backend et tests R6-B1
+        working-directory: backend
+        run: |
+          npm run check
+          node --check src/p9-decision-engine.js
+          node --check src/p9-postgres-repository.js
+          node --check test/p9-decision-engine.test.js
+          node --check test/p9-postgres-repository.test.js
+          node --check ../tests/l3/p9_r6_b1.test.js
+          node --check ../tests/l3/p9-r6-b1-child.mjs
+      - name: Tests ciblés R6-B et R6-B1 L1
+        working-directory: backend
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 test/p9-decision-engine.test.js test/p9-postgres-repository.test.js 2>&1 | tee /tmp/p9r6b1-focused.tap
+      - name: Backend L1 complet
+        working-directory: backend
+        run: |
+          set -o pipefail
+          npm run test:unit 2>&1 | tee /tmp/p9r6b1-backend-l1.tap
+      - name: Runtime L1 complet
+        working-directory: runtime
+        run: |
+          npm run check
+          node --check src/guest-erasure.js
+          set -o pipefail
+          node --test --test-concurrency=1 test/*.test.js 2>&1 | tee /tmp/p9r6b1-runtime-l1.tap
+      - name: Stack PostgreSQL jetable et migration
+        working-directory: backend
+        run: |
+          if ! npx supabase stack start --runtime native --stack p9r6b1-ci --workdir ${{ github.workspace }}/backend --preparation on-demand --eager --yes > /tmp/p9r6b1-ci-stack-start.log 2>&1; then
+            echo 'Supabase stack start failed; credential-bearing logs are withheld'
+            exit 1
+          fi
+          if ! npx supabase db reset --local --no-seed --yes --workdir ${{ github.workspace }}/backend --stack p9r6b1-ci > /tmp/p9r6b1-ci-db-reset.log 2>&1; then
+            echo 'Database reset failed; credential-bearing logs are withheld'
+            exit 1
+          fi
+          npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack p9r6b1-ci --output-format text > /tmp/p9r6b1-ci-stack.env 2> /tmp/p9r6b1-ci-stack-status.log
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          values = {}
+          with open('/tmp/p9r6b1-ci-stack.env') as handle:
+              for line in handle:
+                  line = line.rstrip('\r\n')
+                  if '=' not in line:
+                      continue
+                  key, value = line.split('=', 1)
+                  if len(value) >= 2 and value[0] == value[-1] and value[0] in ('\'', '"'):
+                      value = value[1:-1]
+                  values[key] = value
+          database_url = values.get('DATABASE_URL') or values.get('DB_URL')
+          if not database_url:
+              raise SystemExit('DATABASE_URL could not be resolved')
+          parsed = urlparse(database_url)
+          if parsed.scheme not in ('postgres', 'postgresql') or parsed.hostname not in ('127.0.0.1', 'localhost', '::1'):
+              raise SystemExit('DATABASE_URL must be loopback PostgreSQL')
+          with open(os.environ['GITHUB_ENV'], 'a') as target:
+              target.write(f'DATABASE_URL={database_url}\n')
+          PY
+      - name: Tests L3 PostgreSQL réel multi-connexions et multi-processus
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 tests/l3/p9_r6_b1.test.js 2>&1 | tee /tmp/p9r6b1-l3.tap
+      - name: Nettoyage de la stack et des fichiers sensibles
+        if: always()
+        working-directory: backend
+        run: |
+          npx supabase stack stop --workdir ${{ github.workspace }}/backend --stack p9r6b1-ci > /tmp/p9r6b1-ci-stack-stop.log 2>&1 || true
+          npx supabase stack destroy --workdir ${{ github.workspace }}/backend --stack p9r6b1-ci --yes > /tmp/p9r6b1-ci-stack-destroy.log 2>&1 || true
+          rm -rf "$SUPABASE_HOME"
+          rm -f /tmp/p9r6b1-ci-stack.env /tmp/p9r6b1-ci-stack-*.log /tmp/p9r6b1-ci-db-reset.log
+          rm -f supabase/supabase.lock supabase/.supabase.lock.lease .supabase.lock.lease
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p9-r6-b1-tap
+          path: |
+            /tmp/p9r6b1-focused.tap
+            /tmp/p9r6b1-backend-l1.tap
+            /tmp/p9r6b1-runtime-l1.tap
+            /tmp/p9r6b1-l3.tap
+          if-no-files-found: ignore
