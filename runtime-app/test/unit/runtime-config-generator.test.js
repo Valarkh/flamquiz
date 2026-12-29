@@ -130,3 +130,44 @@ test('rejects a non-loopback Supabase URL', () => {
     assert.equal(run.config, null);
   } finally { rmSync(run.root, { recursive: true, force: true }); }
 });
+
+
+test('accepts a legacy JWT only when its decoded role is anon', () => {
+  const payload = Buffer.from(JSON.stringify({ role: 'anon' })).toString('base64url');
+  const run = runGenerator({ ...valid, SUPABASE_ANON_KEY: `eyJhbGciOiJub25lIn0.${payload}.signature` });
+  try {
+    assert.equal(run.result.status, 0, run.result.stderr);
+    assert.equal(run.config.supabase.anonKey, `eyJhbGciOiJub25lIn0.${payload}.signature`);
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('rejects a malformed legacy JWT payload without creating a config file', () => {
+  const run = runGenerator({ ...valid, SUPABASE_ANON_KEY: 'eyJhbGciOiJub25lIn0.not-json.signature' });
+  try {
+    assert.notEqual(run.result.status, 0);
+    assert.match(run.result.stderr, /anon key JWT is malformed/);
+    assert.equal(run.config, null);
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('unknown AI provider values remain unconfigured', () => {
+  const run = runGenerator({ ...valid, AI_RUNTIME_PROVIDER: 'third-party-provider' });
+  try {
+    assert.equal(run.result.status, 0, run.result.stderr);
+    assert.equal(run.config.ai.provider, 'unconfigured');
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('rejects Supabase URLs containing credentials, query, or fragment', () => {
+  for (const supabaseUrl of [
+    'http://user:pass@127.0.0.1:54321',
+    'http://127.0.0.1:54321/?apikey=secret',
+    'http://127.0.0.1:54321/#fragment'
+  ]) {
+    const run = runGenerator({ ...valid, SUPABASE_URL: supabaseUrl });
+    try {
+      assert.notEqual(run.result.status, 0, `unexpected acceptance: ${supabaseUrl}`);
+      assert.equal(run.config, null, `config written for: ${supabaseUrl}`);
+    } finally { rmSync(run.root, { recursive: true, force: true }); }
+  }
+});
