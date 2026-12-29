@@ -394,3 +394,95 @@ Aucune décision utilisateur n'est nécessaire immédiatement. Lorsque le moteur
 - faut-il privilégier des questions nouvelles générées à partir du cours, ou réutiliser d'abord des questions existantes validées ?
 
 Recommandation provisoire : entrée discrète dans l'accueil + accès complet dans Révisions ; réutilisation contrôlée des questions existantes au départ, puis variantes validées si le stock devient insuffisant. Cela évite de relancer inutilement l'IA et limite les coûts.
+
+
+## 10. Veille approfondie — parcours enfant/parent, accessibilité et confiance (2026-12-29)
+
+### 10.1 Khan Academy Kids : simplicité enfant, rôle parent et usage hors ligne
+
+Khan Academy Kids (public cible annoncé : 2–8 ans, donc plus jeune que le cœur de cible scolaire de Flam’Quiz) apporte plusieurs repères intéressants :
+- parcours d'apprentissage guidé avec un personnage récurrent et des retours encourageants ;
+- progression visible dans une section dédiée aux adultes ;
+- contrôles parentaux permettant de limiter certaines sections ;
+- une partie précise de la bibliothèque est accessible hors ligne, mais l'ensemble du contenu nécessite une connexion ;
+- l'offre familiale est gratuite, sans publicité ni achat intégré ; Khan Academy indique ne pas vendre les informations personnelles et recommande un pseudonyme plutôt qu'un nom réel ;
+- la création initiale du compte à domicile repose sur l'adresse e-mail d'un parent, afin de sauvegarder et restaurer la progression.
+
+Sources officielles :
+- Présentation et confidentialité/prix : https://www.khanacademy.org/kids/pricing
+- Parcours, contrôles parentaux et contenu hors ligne : https://khankids.zendesk.com/hc/en-us/articles/360006764812-Parent-and-Home-Account-Users-Getting-Started-and-creating-an-account-with-Khan-Academy-Kids
+- Création de compte et restauration : https://khankids.zendesk.com/hc/en-us/articles/360006537272-How-do-I-set-up-an-account
+- Tableau de bord parent : https://support.khanacademy.org/hc/en-us/articles/360039664491-What-can-I-do-from-the-Khan-Academy-Parent-Dashboard
+
+**Ce que Flam’Quiz peut en retenir :**
+1. Le personnage doit aider à guider et encourager, pas devenir un simple décor. La Flamme a donc une vraie fonction de compagnon, mais elle ne doit pas prendre le pas sur le cours.
+2. L'espace parent doit répondre à des questions simples : qu'a travaillé mon enfant, que maîtrise-t-il, que pourrait-il revoir ?
+3. Les contrôles parentaux doivent être compréhensibles et limités aux décisions utiles.
+4. Le hors-ligne peut être progressif : mieux vaut annoncer précisément les fonctions disponibles hors ligne que prétendre que toute l'application fonctionne sans réseau.
+5. Le pseudonyme et la minimisation doivent être privilégiés ; un nom complet n'est pas nécessaire pour un parcours pédagogique familial.
+
+**Différence de positionnement :** Khan Academy Kids exige une adresse parentale pour créer/restaurer l'espace familial. Flam’Quiz a choisi un démarrage enfant direct et limité, avec rattachement adulte ultérieur. Ce choix est plus fluide au premier lancement, mais augmente les exigences de conception P9 : l'absence de compte adulte ne dispense pas de qualifier les bases légales et les traitements déclenchés par l'enfant.
+
+### 10.2 Wayground (anciennement Quizizz) : différenciation pédagogique et accessibilité
+
+La documentation Wayground décrit :
+- plus de 18 types de questions et plusieurs ressources interactives (quiz, leçons, passages, flashcards, vidéos interactives) ;
+- génération ou import de ressources depuis prompt, document ou URL ;
+- adaptation des ressources, traduction, différenciation par difficulté et analyse des rapports ;
+- aménagements individuels tels que temps supplémentaire, lecture à voix haute et réduction du nombre de choix ;
+- génération IA pouvant produire des erreurs ; les conditions Wayground AI indiquent explicitement que des réponses peuvent être inexactes ;
+- usage de fournisseurs IA externes et journalisation interne de certaines entrées/sorties et métadonnées selon ses conditions.
+
+Sources officielles :
+- Présentation des fonctions : https://help.wayground.com/support/solutions/articles/158000403991-what-is-wayground-
+- Conditions Wayground AI et limites : https://help.wayground.com/support/solutions/articles/158000405101-wayground-ai-terms-of-service
+- Politique de confidentialité : https://wayground.com/privacy?lng=es-ES
+- Conditions d'utilisation et expérience limitée pour moins de 13 ans : https://quizizz.com/tos
+
+**Ce que Flam’Quiz peut en retenir :**
+1. La lecture à voix haute et le temps supplémentaire sont de vrais aménagements d'accessibilité, à considérer au-delà du contraste et du responsive.
+2. Réduire le nombre de choix peut aider certains enfants, mais cela change la difficulté de la question : il faut le traiter comme un aménagement explicite et non comme une correction automatique du score.
+3. Une variété de formats est intéressante pour enseignants et classes, mais n'est pas nécessairement adaptée à l'interface simple de Flam’Quiz. Sélectionner les formats selon le bénéfice pédagogique et la capacité à corriger de façon fiable.
+4. Les concurrents eux-mêmes reconnaissent que l'IA peut se tromper. Flam’Quiz doit être transparent et mettre l'accent sur la validation sémantique, plutôt que promettre des quiz « sans erreur ».
+5. La chaîne de sous-traitance IA et la journalisation doivent être documentées avant de traiter des photos de cours d'enfants.
+
+### 10.3 Anki : référence spécialisée pour la répétition espacée
+
+Anki se concentre sur la mémorisation à long terme :
+- l'apprenant évalue la facilité de rappel ;
+- le système programme la prochaine révision au moment où l'information risque d'être oubliée ;
+- les intervalles sont personnalisables ;
+- synchronisation AnkiWeb entre appareils ;
+- support de médias audio, images et vidéo.
+
+Source officielle : https://apps.ankiweb.net/
+
+**Ce que Flam’Quiz peut en retenir :**
+- Le principe de planification par maîtrise est solide et mérite d'inspirer le futur moteur « À revoir ».
+- Il ne faut pas copier la complexité d'Anki : la plupart des enfants n'ont pas besoin de régler des intervalles, de gérer des paquets ou d'apprendre un système de notation.
+- Le moteur peut rester invisible : l'enfant voit simplement quelques notions à reprendre, tandis que le système calcule les échéances.
+- Il faut distinguer la mémorisation d'une réponse isolée et la compréhension d'une notion ; les signaux de planification ne doivent pas se limiter à un bouton « facile/difficile ».
+
+### 10.4 Mise à jour des standards à intégrer au référentiel
+
+| Standard complémentaire | Classement | État Flam’Quiz | Action recommandée |
+|---|---|---|---|
+| Compagnon visuel au service de l'apprentissage | Recommandé | Flamme déjà présente ; rôle pédagogique/UX à consolider | Conserver la mascotte, limiter les animations décoratives et utiliser des réactions contextuelles utiles. |
+| Tableau de bord parent compréhensible | Indispensable | Progression certifiée disponible, lisibilité parent à évaluer | Présenter acquis, points à revoir et activité récente sans métriques opaques. |
+| Contrôles parentaux limités et utiles | Recommandé | PIN et séparation technique présents ; couverture fonctionnelle à vérifier | Définir les réglages réellement nécessaires, ne pas multiplier les options. |
+| Pseudonyme par défaut | Indispensable pour la minimisation | Décision cohérente avec l'espace enfant ; écrans à vérifier | Ne pas exiger de nom complet ou d'établissement scolaire. |
+| Accès hors ligne explicitement délimité | Indispensable | Quiz déjà ouvert résilient ; shell non rechargeable offline | Afficher ce qui reste disponible, et éviter toute promesse globale d'offline. |
+| Lecture à voix haute / consignes audio | Recommandé, selon cible | Non démontré | Évaluer un mode de lecture des questions et explications, avec contrôle parent/enfant. |
+| Temps supplémentaire | Recommandé, selon besoin | Non démontré | Prévoir une option sans pénalité, sans rendre les exercices chronométrés par défaut. |
+| Réduction du nombre de choix | Option d'accessibilité | Non démontré | À tester avec prudence ; ne pas fausser les statistiques de maîtrise. |
+| Transparence sur les limites IA | Indispensable | À formaliser dans P9 et UX | Informer que les questions peuvent comporter des erreurs et prévoir un signalement simple. |
+| Transparence sous-traitants et journaux IA | Indispensable avant usage réel | P9 en cours | Inventorier fournisseurs, régions, données transmises, logs et rétention. |
+| Paramètres de répétition espacée masqués à l'enfant | Recommandé | Moteur à concevoir | Le système gère les échéances ; l'enfant n'a qu'une tâche courte et claire. |
+
+### 10.5 Arbitrage produit qui commence à émerger
+
+Le benchmark renforce une orientation : **Flam’Quiz devrait rester un outil enfant autonome pour apprendre à partir de son cours, accompagné d'un espace parent léger, et non devenir une plateforme de gestion scolaire pour enseignants.**
+
+Cela implique de ne pas reproduire les 18+ formats de Wayground, le tableau de bord institutionnel de Khan Academy ou la complexité de réglage d'Anki. En revanche, il est pertinent de reprendre leurs principes utiles : accompagnement, contrôle familial, aménagements d'accessibilité, révision espacée et transparence sur les limites de l'IA.
+
+Aucun nouvel arbitrage utilisateur n'est requis à ce stade. Les choix actuels de Flam’Quiz restent cohérents avec ce positionnement ; les écarts sont à traiter progressivement après les verrous P9 et les tests réels.
