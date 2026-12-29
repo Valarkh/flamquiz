@@ -101,30 +101,8 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
         };
         assertOwnership(captured);
         await storage.set(key, JSON.stringify(captured));
-        try {
-          const existing = await readRemote();
-          assertOwnership(existing.payload);
-          // Une session distante strictement plus récente ne doit pas être écrasée.
-          if (existing.payload && !isClearedSession(existing.payload)
-              && sessionStamp(existing.payload) > sessionStamp(captured)) {
-            return existing.payload;
-          }
-          try {
-            await putRemote(captured, existing.revision);
-          } catch (error) {
-            if (error?.code !== "DOCUMENT_REVISION_CONFLICT") throw error;
-            const latest = await readRemote();
-            assertOwnership(latest.payload);
-            if (latest.payload && !isClearedSession(latest.payload)
-                && sessionStamp(latest.payload) > sessionStamp(captured)) {
-              return latest.payload;
-            }
-            await putRemote(captured, latest.revision);
-          }
-        } catch (error) {
-          if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
-          // Hors ligne : la copie locale datée fait foi jusqu'à la prochaine synchronisation.
-        }
+        const result = await synchronizeWithCas(captured, compareActive);
+        if (result.payload !== captured) await storage.set(key, JSON.stringify(result.payload));
         return captured;
       });
     },
