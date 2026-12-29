@@ -216,7 +216,7 @@ test('M168 zero retry: exactly one provider call per generation, even on retryab
 
 
 function streamedProviderResponse(value, { contentLength = null, chunkSize = 16384, onCancel = () => {} } = {}) {
-  const bytes = Buffer.from(typeof value === 'string' ? value : JSON.stringify(value));
+  const bytes = Buffer.isBuffer(value) ? value : Buffer.from(typeof value === 'string' ? value : JSON.stringify(value));
   let offset = 0;
   const body = new ReadableStream({
     pull(controller) {
@@ -239,10 +239,10 @@ function streamedProviderResponse(value, { contentLength = null, chunkSize = 163
 }
 
 test('AI provider response body is parsed from a bounded stream', async () => {
-  const raw = { choices: [{ message: { content: JSON.stringify(quiz) } }] };
+  const raw = { choices: [{ message: { content: JSON.stringify({ ...quiz, title: 'Leçon française – été' }) } }] };
   const generate = createQuizGenerator({
     provider: 'openai', apiKey: 'server-side-test-secret', model: 'm',
-    fetchImpl: async () => streamedProviderResponse(raw, { chunkSize: 7 })
+    fetchImpl: async () => streamedProviderResponse(raw, { chunkSize: 1 })
   });
   const result = await generate({ prompt: 'p', images: [tinyJpeg] });
   assert.equal(result.questions.length, 8);
@@ -280,4 +280,19 @@ test('AI provider response cancels a stream that exceeds the byte limit without 
   await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error =>
     error.code === 'AI_RESPONSE_INVALID' && error.status === 502);
   assert.equal(cancelled, true);
+});
+
+
+test('AI provider response rejects malformed UTF-8 instead of silently replacing bytes', async () => {
+  const malformed = Buffer.from(
+    '{"choices":[{"message":{"content":"Quiz ',
+    'utf8'
+  );
+  const invalidTail = Buffer.concat([malformed, Buffer.from([0xc3, 0x28]), Buffer.from('"}}]}', 'utf8')]);
+  const generate = createQuizGenerator({
+    provider: 'openai', apiKey: 'server-side-test-secret', model: 'm',
+    fetchImpl: async () => streamedProviderResponse(invalidTail, { chunkSize: 1 })
+  });
+  await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error =>
+    error.code === 'AI_RESPONSE_INVALID' && error.status === 502);
 });
