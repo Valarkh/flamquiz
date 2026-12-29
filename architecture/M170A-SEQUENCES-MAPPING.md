@@ -37,7 +37,7 @@ sequenceDiagram
     Note over S,DB: 3 générations puis AI_QUOTA_EXCEEDED ; erreurs techniques non débitées (M168 inchangé)
 ```
 
-## 2. Rattachement à un compte adulte (conversion) — corrigé R1/R3
+## 2. Rattachement d'un espace invité à un compte adulte (R1, C1, C2)
 
 ```mermaid
 sequenceDiagram
@@ -48,7 +48,9 @@ sequenceDiagram
     participant B as Backend
     participant DB as PostgreSQL
 
-    A->>S: Saisit email + mot de passe (écran de rattachement)
+    Note over S: ÉTAT initial : invited (is_anonymous: true)
+    A->>S: Écran 1 : saisit UNIQUEMENT l'adresse email (C2)
+    Note over S: aucun mot de passe demandé à cet écran (C2)
     S->>G: updateUser({email}) — PAS signUp() (doc officielle)
     alt email déjà utilisé
         G-->>S: 422 email_exists (fait documenté)
@@ -57,58 +59,67 @@ sequenceDiagram
         G-->>S: email de confirmation envoyé
         Note over S,G: ÉTAT conversion_pending_email_confirmation :
         Note over S,G: l'utilisateur RESTE anonyme ; espace invité utilisable ;
-        Note over S,G: aucune finalisation, aucun droit parental
+        Note over S,G: aucune finalisation, aucun droit parental ;
+        Note over S,G: seul l'état est persisté, SANS aucun secret (C2)
         A->>G: clique le lien de confirmation (ou OTP email_change)
         Note over S,G: ÉTAT email_confirmed
-        S->>G: updateUser({password}) — possible seulement après confirmation
-        S->>G: refreshSession() — indispensable : l'ancien JWT garde is_anonymous=true
-        Note over S,G: ÉTAT session_refreshed : le nouveau JWT porte is_anonymous=false
-        S->>B: POST /account/complete-registration (token rafraîchi)
-        B->>G: admin.auth.getUser(token)
-        B->>B: VÉRIFICATIONS (R3) : is_anonymous===false ET email confirmé
-        B->>B: ET user.id === identité invitée initiale (strictement identique)
-        alt vérifications échouées
-            B-->>S: refus — aucune finalisation, aucune fusion de données
-        else vérifications OK
-            B->>DB: transaction + verrou advisory(account_id) : parent_accounts,
-            Note over B,DB: converted_at, révision famille +1, session_devices nouveau
-            Note over B,DB: session_id + RÉVOCATION applicative de l'ancien session_device
-            B-->>S: snapshot famille cohérent (DEC-035)
-            S-->>A: compte adulte finalisé ; synchronisation multi-appareil activée
-        end
-    else confirmations email DÉSACTIVÉES (configuration non décidée, P10)
-        G-->>S: conversion immédiate MAIS email non vérifié (risque T7)
-        S->>G: refreshSession() puis même vérifications serveur et finalisation
+    else confirmations email DÉSACTIVÉES (C1)
+        G-->>S: conversion technique immédiate MAIS email non vérifié
+        Note over S,G: ÉTAT email_unverified (C1) : espace invité utilisable,<br/>AUCUN droit parental sur la seule base de is_anonymous===false ;<br/>l'app propose de vérifier l'adresse pour débloquer le rattachement
+        A->>G: vérifie l'adresse (flux de confirmation déclenché par l'app)
+        Note over S,G: ÉTAT email_confirmed
+    end
+    A->>S: Écran 2 : définit le mot de passe (C2, après confirmation uniquement)
+    Note over S: mot de passe en MÉMOIRE uniquement, jamais persisté (C2)
+    S->>G: updateUser({password}) — possible seulement après confirmation
+    S->>G: refreshSession() — indispensable : l'ancien JWT garde is_anonymous=true
+    Note over S,G: ÉTAT session_refreshed : le nouveau JWT porte is_anonymous=false
+    S->>B: POST /account/complete-registration (token rafraîchi)
+    B->>G: admin.auth.getUser(token)
+    B->>B: VÉRIFICATIONS (R3+C1) : is_anonymous===false ET email_confirmed_at<br/>renseigné (condition éliminatoire dans les DEUX configurations)<br/>ET user.id === identité invitée initiale (strictement identique)
+    alt vérifications échouées (dont email non confirmé, C1)
+        B-->>S: refus — aucune finalisation, aucune fusion de données<br/>reste en email_unverified si email non vérifié
+    else vérifications OK
+        B->>DB: transaction + verrou advisory(account_id) : parent_accounts,
+        Note over B,DB: converted_at, révision famille +1, session_devices nouveau
+        Note over B,DB: session_id + RÉVOCATION applicative de l'ancien session_device
+        B-->>S: snapshot famille cohérent (DEC-035)
+        S-->>A: ÉTAT adult_finalized : compte adulte finalisé ;<br/>synchronisation multi-appareil activée
     end
 ```
 
-## 3. Perte de réponse / fermeture / redémarrage pendant le rattachement (R1)
+## 3. Perte de réponse / fermeture / redémarrage pendant le rattachement (R1, C2)
 
 ```mermaid
 sequenceDiagram
     autonumber
+    actor A as Adulte
     participant S as Shell/runtime
     participant G as GoTrue
     participant B as Backend
     participant DB as PostgreSQL
 
-    S->>G: updateUser({email})
-    G-->>S: email de confirmation envoyé (état pending persisté en localStorage)
+    S->>G: updateUser({email}) — écran 1, email seul (C2)
+    G-->>S: email de confirmation envoyé (état pending persisté SANS secret, C2)
     Note over S: FERMETURE / REDÉMARRAGE pendant l'attente de confirmation
-    S->>S: boot suivant : état pending retrouvé
+    S->>S: boot suivant : état pending retrouvé (email NON redemandé, C2)
     S-->>S: propose de reprendre la confirmation (renvoyer l'email si besoin)
     Note over S,B: AUCUNE finalisation n'a eu lieu ; espace invité intact
     A->>G: confirme l'email (lien ou OTP)
-    S->>G: updateUser({password}) puis refreshSession()
+    Note over S: ÉTAT email_confirmed → écran 2 seul présenté (C2)
+    S->>G: updateUser({password}) en mémoire (C2, jamais persisté)
+    S->>G: refreshSession()
+    Note over S,G: ÉTAT session_refreshed
     S->>B: POST /account/complete-registration
     Note over S,B: réponse perdue (coupure) — finalisation peut-être effectuée
     S->>B: retry POST /account/complete-registration (même token rafraîchi)
-    B->>G: getUser(token) : is_anonymous=false, email confirmé, user.id identique
+    B->>G: getUser(token) : is_anonymous=false, email confirmé (C1), user.id identique
     B->>DB: finalisation à l'ÉTAT OBSERVÉ : on conflict do nothing + verrou
     Note over B,DB: advisory(account_id) → une seule finalisation effective, aucun doublon
     B-->>S: snapshot famille (même résultat qu'au premier appel)
     Note over S,DB: Cas « confirmé mais pas encore finalisé » au boot : getUser()
     Note over S,DB: observe déjà l'état adulte → finalisation déclenchée à la volée
+    Note over S,DB: Cas email non vérifié (C1) : reste en email_unverified,<br/>aucune finalisation, aucun droit parental
 ```
 
 ## 4. Second appareil après rattachement (synchronisation activée)
