@@ -369,3 +369,45 @@ test("compatibility completion is durable locally before sync and replays after 
   assert.equal(publishCalls, 0, "server-issued quiz versions must not be republished by the client");
   compat.dispose();
 });
+
+
+test("controlled Supabase refresh persists the rotated token before P9 restoration", async () => {
+  const events = [];
+  const current = { access_token: "old-access", refresh_token: "old-refresh", user: { id: "parent-1" } };
+  const next = { access_token: "new-access", refresh_token: "new-refresh", user: { id: "parent-1" } };
+  const client = { auth: {
+    getSession: async () => ({ data: { session: current }, error: null }),
+    setSession: async input => {
+      events.push(["setSession", input.refresh_token]);
+      return { data: { session: next }, error: null };
+    }
+  } };
+  const auth = createSupabaseAuth({
+    createClient: () => client,
+    config: { url: "https://project.supabase.co", anonKey: "sb_publishable_test_key" },
+    hooks: {
+      beforeRefresh: async () => { events.push(["beforeRefresh"]); },
+      afterRefresh: async () => { events.push(["afterRefresh"]); throw Object.assign(new Error("P9 temporarily unavailable"), { retryable: true }); }
+    },
+    fetchImpl: async () => new Response(JSON.stringify(next), { status: 200 })
+  });
+  await assert.rejects(auth.refreshSession(), /P9 temporarily unavailable/);
+  assert.deepEqual(events, [["beforeRefresh"], ["setSession", "new-refresh"], ["afterRefresh"]]);
+});
+
+test("controlled Supabase refresh treats malformed 2xx as an uncertain rotated-token outcome", async () => {
+  const current = { access_token: "old-access", refresh_token: "old-refresh", user: { id: "parent-1" } };
+  const client = { auth: {
+    getSession: async () => ({ data: { session: current }, error: null }),
+    setSession: async () => { throw new Error("must not persist an invalid token"); }
+  } };
+  const auth = createSupabaseAuth({
+    createClient: () => client,
+    config: { url: "https://project.supabase.co", anonKey: "sb_publishable_test_key" },
+    hooks: { beforeRefresh: async () => {} },
+    fetchImpl: async () => new Response("{not-json", { status: 200 })
+  });
+  await assert.rejects(auth.refreshSession(), error =>
+    error.code === "AUTH_REFRESH_OUTCOME_UNKNOWN" && error.retryable === true && error.status === 200
+  );
+});
