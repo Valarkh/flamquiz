@@ -112,6 +112,9 @@ export function acceptGameSessionMessage(event, { parentWindow, origin, profileI
 export function sessionStamp(session) {
   if (!isRecord(session)) return "";
   const value = session.updatedAt || session.pausedAt || session.clearedAt || "";
+  // Réutiliser la validation stricte : Date.parse normalise certaines dates impossibles
+  // (par exemple le 31 février) au lieu de les rejeter.
+  if (!isValidTimestamp(value)) return "";
   const timestamp = Date.parse(value);
   return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : "";
 }
