@@ -13,8 +13,8 @@ Le protocole de session doit comparer la fraîcheur de sessions locales et dista
 - Métadonnées de message (`v`, `type`, `profileId`) protégées contre un écrasement par le payload appelant.
 
 ## Tests et preuve
-La CI exécute l'ensemble des tests runtime : **105 réussites, 0 échec, 0 skip** (sur le commit code précédent au dernier ajustement de nettoyage des tests ; nouvelle exécution en cours) sur le dernier commit.
-[Run CI](https://github.com/Valarkh/flamquiz/actions/runs/52546315106)
+La CI exécute l'ensemble des tests runtime : **104 réussites, 0 échec, 0 skip** sur le HEAD testé. sur le dernier commit.
+[Run CI](https://github.com/Valarkh/flamquiz/actions/runs/52546719291)
 
 ## Limites
 Cette contribution reste une correction locale du protocole et de ses validations. Elle ne modifie pas la stratégie de réconciliation du store, la persistance, les contrats backend ni l'authentification. Aucun test L2/L3/L4 n'est revendiqué.
