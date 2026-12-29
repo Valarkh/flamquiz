@@ -3,11 +3,11 @@
 - Base exacte : intégration IA M171, branche `vibe/integration-ai-hardening-m171-20261229-634a74`.
 - SHA de base : `3546f0dcd2696cfcd39337c5d9be5aa433195fa4`.
 - Branche de travail : `integration/progression-hardening-m171-20261229`.
-- CI groupée finale : [run 52572794040](https://github.com/Valarkh/flamquiz/actions/runs/52572794040), deux jobs réussis.
+- CI groupée finale : [run 52573076946](https://github.com/Valarkh/flamquiz/actions/runs/52573076946), deux jobs réussis.
 - Tests backend progression/récompenses : 34/34, 0 échec, 0 skip.
 - Tests runtime-config : 11/11, 0 échec, 0 skip.
-- Tests protocole de session : 6/6, 0 échec, 0 skip.
-- Total ciblé : 51/51, 0 échec, 0 skip.
+- Suite runtime complète : 88/88, 0 échec, 0 skip (incluant le protocole de session 6/6).
+- Total ciblé : 133/133, 0 échec, 0 skip.
 
 ## Contenu
 
