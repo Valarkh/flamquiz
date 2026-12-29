@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/runtime-independent-20261228
+      - prep/runtime-api-success-envelope-20261229
     paths:
       - "runtime/**"
       - "runtime-app/**"
