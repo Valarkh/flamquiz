@@ -58,6 +58,12 @@ test("L1 protocole : états de session invalides refusés (trous, score impossib
   assert.equal(isValidSessionState(validState({ score: 2 })), false, "score supérieur aux réponses données");
   assert.equal(isValidSessionState(validState({ answers: [0, null] })), false, "réponses incomplètes");
   assert.equal(isValidSessionState(validState({ answers: [0, 9, null] })), false, "réponse négative ou non entière refusée");
+  assert.equal(isValidSessionState(validState({ updatedAt: "2026-02-31T15:00:00.000Z" })), false, "date calendaire impossible refusée");
+  assert.equal(isValidSessionState(validState({ updatedAt: "2026-13-01T15:00:00.000Z" })), false, "mois impossible refusé");
+  assert.equal(isValidSessionState(validState({ updatedAt: "2026-12-28T25:00:00.000Z" })), false, "heure impossible refusée");
+  assert.equal(isValidSessionState(validState({ updatedAt: "2026-12-28T15:00:00" })), false, "fuseau explicite obligatoire");
+  assert.equal(isValidSessionState(validState({ answers: [0, null, 0] })), false, "réponse future après la question courante refusée");
+  assert.equal(isValidSessionState(validState({ answers: [1, null, null], score: 1 })), false, "score incohérent avec le corrigé refusé");
   assert.equal(isValidSessionState(validState({ quiz: { title: "Quiz", questions: [] } })), false);
   assert.equal(isValidSessionState(validState({ quiz: { title: "Quiz", questions: [{ q: "Q ?", choices: ["a"], answer: 0 }] } })), false);
   assert.equal(isValidSessionState(validState({ profileId: "" })), false);
@@ -107,5 +113,8 @@ test("L1 protocole : fin et abandon sont typés, une session cleared est reconnu
   assert.equal(isClearedSession({ status: "active" }), false);
   assert.equal(sessionStamp({ updatedAt: "2026-12-28T15:00:00.000Z" }), "2026-12-28T15:00:00.000Z");
   assert.equal(sessionStamp({ pausedAt: "2026-12-28T14:00:00.000Z" }), "2026-12-28T14:00:00.000Z", "format historique accepté");
+  assert.equal(sessionStamp({ updatedAt: "2026-02-31T15:00:00.000Z" }), "", "date impossible refusée");
+  assert.equal(sessionStamp({ updatedAt: "2026-12-28T25:00:00.000Z" }), "", "heure impossible refusée");
+  assert.equal(sessionStamp({ updatedAt: "2026-12-28T15:00:00" }), "", "fuseau manquant refusé");
   assert.equal(sessionStamp(null), "");
 });
