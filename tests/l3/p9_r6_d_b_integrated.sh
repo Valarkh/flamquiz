@@ -7,6 +7,7 @@ cd "$repo"
 export API_BASE_URL=http://127.0.0.1:43231
 export AI_BASE_URL=http://127.0.0.1:43330/v1/chat/completions
 export AI_RUNTIME_PROVIDER=server
+export CORS_ALLOWED_ORIGINS=http://127.0.0.1:4173
 export PORT=43231
 backend_pid=''
 vite_pid=''
