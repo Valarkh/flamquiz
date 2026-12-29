@@ -434,7 +434,7 @@ test('L2 iframe legacy refuse les reprises avec horodatage ou progression incoh√
       }, location.origin);
     }, { profileId: PROFILE_A, state });
     await page.waitForTimeout(80);
-    assert.equal(await page.frameLocator('iframe.game-frame').locator('.qcard canvas').count(), 0,
+    assert.equal(await page.frameLocator('iframe.game-frame').locator('.qcard').count(), 0,
       'une reprise invalide ne doit jamais d√©marrer le quiz');
   }
   assert.deepEqual(pageErrors, []);
