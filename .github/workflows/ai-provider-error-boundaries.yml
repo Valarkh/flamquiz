@@ -1,0 +1,27 @@
+name: AI provider error boundary tests
+
+on:
+  push:
+    branches:
+      - "prep/ai-provider-error-boundaries-20261229"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provider-errors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Test AI provider error boundaries
+        working-directory: backend
+        run: node --test test/ai-provider-error-boundaries.test.js
