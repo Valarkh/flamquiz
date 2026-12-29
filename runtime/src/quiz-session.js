@@ -78,6 +78,11 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
     return null;
   }
 
+  function comparePause(existing, candidate) {
+    if (existing && sessionStamp(existing) > sessionStamp(candidate)) return existing;
+    return null;
+  }
+
   function compareCleared(existing, marker) {
     if (!existing || isClearedSession(existing)) return existing || marker;
     if (sessionStamp(existing) > sessionStamp(marker)) return existing;
@@ -101,7 +106,7 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
         };
         assertOwnership(captured);
         await storage.set(key, JSON.stringify(captured));
-        const result = await synchronizeWithCas(captured, compareActive);
+        const result = await synchronizeWithCas(captured, comparePause);
         if (result.payload !== captured) await storage.set(key, JSON.stringify(result.payload));
         return result.payload;
       });
