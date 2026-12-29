@@ -603,3 +603,15 @@ Inventaire technique préparatoire publié sur `prep/p9-r6-pre-auth-architecture
 - Prévoit tests canaris de logs, inventaire Storage, preuve d'absence d'appel fournisseur en cas de refus, contrôle des artefacts CI et vérification contractuelle des fournisseurs.
 
 **Statut : inventaire partiel du code, pas audit de production ni conformité juridique.** À compléter avec la configuration d'hébergement et les contrats réels avant toute ouverture externe.
+
+
+### Complément R6 — observabilité minimale et protection des données en transit
+
+Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R6-OBSERVABILITE-ET-PROTECTION-TRANSIT.md` (commit `33cb9a2bfe27df3fda827ceb25628fc85e6e1dbd`).
+- Constat confirmé dans la baseline R4 : la route de génération IA lit et bufferise jusqu'à 18 MiB de JSON avant de vérifier identité/session/appareil/profil. Les mutations et l'appel fournisseur restent postérieurs à l'autorisation, mais le refus arrive trop tard pour protéger le serveur de la réception et du buffering du corps.
+- Exigence future : préautorisation avant lecture du corps volumineux, limite streaming sur octets réellement reçus, maintien des contrôles transactionnels après lecture, limite/timeout ingress et tests de transfert lent, corps tronqué, révocation pendant lecture et abandon client.
+- Protections déjà observées : réponses API `no-store`, `nosniff`, erreurs internes génériques ; client API avec `credentials: omit`, `cache: no-store`, `redirect: error`.
+- Le endpoint `/health` expose des compteurs globaux en mémoire. Ils ne sont pas individuels mais leur exposition publique est à reconsidérer ; distinguer santé minimale et métriques internes.
+- Contrat de logs proposé : aucun token, photo, prompt, réponse IA brute, contenu pédagogique, pseudonyme, payload ou identifiant stable dans les logs ordinaires ; tests canaris de non-fuite et audit des logs d'ingress/plateforme.
+
+**Priorité :** correction pré-buffering et vérification des journaux/configurations réels avant génération réelle ou exposition à des familles. Analyse statique uniquement ; aucune infrastructure de production ni politique juridique de rétention n'a été validée.
