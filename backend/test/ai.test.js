@@ -229,7 +229,7 @@ function streamedProviderResponse(value, { contentLength = null, chunkSize = 163
       offset = end;
     },
     cancel(reason) { onCancel(reason); }
-  });
+  }, { highWaterMark: 0 });
   return {
     ok: true,
     status: 200,
