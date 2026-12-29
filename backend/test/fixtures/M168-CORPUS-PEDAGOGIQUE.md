@@ -77,3 +77,8 @@ aurait dû être refusée ; données personnelles révélées dans le contenu ou
   par deux évaluateurs indépendants, conserver les justifications.
 4. Rapporter les indicateurs par type de source (jamais une moyenne unique opaque) et les
   critères éliminatoires séparément.
+
+
+## Addendum — évolution du contrat de longueur (branche adaptative)
+
+Le contrat historique M168 ci-dessus imposait exactement huit questions. La décision produit ultérieure précise que huit n'est pas une obligation : le nombre doit s'adapter au contenu exploitable et à la fiabilité des questions. La branche `feature/adaptive-quiz-question-count-20261229` met donc en œuvre un contrat structurel de **1 à 8 questions**, tout en conservant `questions: []` pour une source inutilisable et le refus au-delà de huit. Le prompt demande explicitement de ne pas compléter artificiellement un quiz. Ces tests vérifient la cardinalité et la structure, pas la fiabilité sémantique du modèle : celle-ci reste à évaluer avec un corpus annoté et des contrôles qualité dédiés.
