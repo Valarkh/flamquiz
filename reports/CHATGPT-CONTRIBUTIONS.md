@@ -9,4 +9,4 @@
 - **Tests :** padding malformé, bits de padding non canoniques, entrée encodée surdimensionnée, suite backend complète.
 - **Risques / limites :** ne valide pas sémantiquement/décode pas complètement les images ; aucune canonicalisation ou suppression EXIF serveur ajoutée.
 - **Périmètre exclu :** aucune route, Auth, quota, persistance, schéma, migration, outbox ou P9.
-- **Statut :** contribution isolée en attente de CI et revue Vibe.
+- **CI :** run final `52549897004`, succès ; suite backend complète 78/78, zéro échec et zéro skip. Les premiers runs ont détecté des fixtures de test incorrectes, corrigées avant validation finale.\n- **Statut :** contribution isolée, CI réussie, en attente de revue Vibe.
