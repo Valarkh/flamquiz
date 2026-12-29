@@ -247,3 +247,9 @@ L'architecture doit également prendre en compte le store `IndexedDBLocalStore` 
 Cette base est distincte de la base legacy `flamquiz-sync-<userId/profileId>` (stores `operations`, `meta`). Les deux peuvent contenir des données en attente de rejeu.
 
 L'effacement doit traiter les deux familles, leurs connexions ouvertes, leurs scopes et leurs listeners de synchronisation. Les tests doivent prouver l'absence des opérations, reçus, snapshots, conflits et quarantaines de l'identité supprimée, tout en conservant intégralement les bases d'un compte témoin.
+
+## 14. Configuration locale et production : ne pas extrapoler
+
+La configuration Supabase locale active Auth (inscription anonyme et confirmation e-mail), mais désactive Google OAuth, Storage, Realtime, Edge Runtime et Analytics ; l'e-mail est routé vers SMTP local.
+
+Les tests locaux ne prouvent donc pas l'absence de transferts vers ces services dans un futur environnement hébergé. Avant l'ouverture réelle, établir un inventaire de la configuration de déploiement effective : fournisseurs Auth, SMTP, buckets et policies Storage, fonctions, logs/observabilité, analytics et fournisseurs IA. L'analyse doit porter sur les domaines, politiques et comportements, jamais sur les secrets.
