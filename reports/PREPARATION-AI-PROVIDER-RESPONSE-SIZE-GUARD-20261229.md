@@ -11,7 +11,7 @@ Dans `backend/src/ai.js`, le corps de réponse Fetch est lu progressivement :
 - comptage des octets réellement reçus, même si l'en-tête est absent ou mensonger ;
 - annulation du flux dès dépassement ;
 - plafond technique de 1 Mio ;
-- parsing JSON après lecture complète seulement.
+- décodage UTF-8 strict après lecture complète : les octets invalides sont refusés au lieu d'être remplacés silencieusement par U+FFFD ;\n- parsing JSON après lecture complète seulement.
 
 Le plafond ne modifie ni les limites des images entrantes, ni le format du quiz. Une réponse trop volumineuse est refusée avec `AI_RESPONSE_INVALID`, sans exposer son contenu.
 
@@ -21,12 +21,12 @@ Les doubles de test historiques qui exposent seulement `json()` restent support�
 
 - réponse JSON valide reçue en fragments ;
 - rejet anticipé d'un `Content-Length` supérieur au plafond, sans lecture du flux ;
-- dépassement réel sans en-tête : annulation du flux et refus ;
+- dépassement réel sans en-tête : annulation du flux et refus ;\n- séquence UTF-8 invalide répartie entre fragments : refus ;\n- texte UTF-8 valide multi-octets découpé octet par octet : acceptation.
 - workflow dédié exécutant toute la suite backend.
 
 ## Validation CI
 
-Run final `52550291448` : succès, suite backend complète 79/79, zéro échec et zéro skip. Les premières exécutions ont révélé une prélecture automatique des flux par le banc de test ; les fixtures ont été corrigées pour contrôler explicitement le backpressure, puis la suite complète a été rejouée avec succès.
+Après ajout du décodage UTF-8 strict, run final `52550950469` : succès, suite backend complète 80/80, zéro échec et zéro skip. Run intermédiaire après changement du décodeur mais avant le test additionnel : `52550918155`, 79/79. Les premières exécutions avaient révélé une prélecture automatique des flux par le banc de test ; les fixtures ont été corrigées pour contrôler explicitement le backpressure.
 
 ## Périmètre et limites
 
