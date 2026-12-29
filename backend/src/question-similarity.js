@@ -67,7 +67,8 @@ export function areQuestionsLexicallySimilar(left, right, threshold = 0.82) {
   if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
     throw new RangeError('threshold must be a finite number between 0 and 1');
   }
-  return questionLexicalSimilarity(left, right) >= threshold;
+  const score = questionLexicalSimilarity(left, right);
+  return score > 0 && score >= threshold;
 }
 
 
@@ -88,7 +89,7 @@ export function findSimilarQuestionPairs(questions, threshold = 0.82) {
     for (let rightIndex = leftIndex + 1; rightIndex < questions.length; rightIndex += 1) {
       if (typeof questions[rightIndex] !== 'string' || !questions[rightIndex].trim()) continue;
       const score = questionLexicalSimilarity(questions[leftIndex], questions[rightIndex]);
-      if (score >= threshold) pairs.push({ leftIndex, rightIndex, score, contrastDifferences: contrastDifferences(questions[leftIndex], questions[rightIndex]) });
+      if (score > 0 && score >= threshold) pairs.push({ leftIndex, rightIndex, score, contrastDifferences: contrastDifferences(questions[leftIndex], questions[rightIndex]) });
     }
   }
   return pairs;
