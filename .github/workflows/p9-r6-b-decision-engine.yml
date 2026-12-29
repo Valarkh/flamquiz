@@ -1,0 +1,58 @@
+name: P9-R6-B isolated decision engine
+
+on:
+  push:
+    branches: [vibe/p9-r6-b-decision-engine-634a74]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p9-r6-b-decision-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installation backend
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Syntaxe backend et module R6-B
+        working-directory: backend
+        run: |
+          npm run check
+          node --check src/p9-decision-engine.js
+          node --check test/p9-decision-engine.test.js
+      - name: Tests ciblés R6-B L1
+        working-directory: backend
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 test/p9-decision-engine.test.js 2>&1 | tee /tmp/p9r6b-focused.tap
+      - name: Backend L1 complet avec non-régression R5
+        working-directory: backend
+        run: |
+          set -o pipefail
+          npm run test:unit 2>&1 | tee /tmp/p9r6b-backend-l1.tap
+      - name: Runtime L1 complet avec non-régression R5
+        working-directory: runtime
+        run: |
+          npm run check
+          node --check src/guest-erasure.js
+          set -o pipefail
+          node --test --test-concurrency=1 test/*.test.js 2>&1 | tee /tmp/p9r6b-runtime-l1.tap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p9-r6-b-l1-tap
+          path: |
+            /tmp/p9r6b-focused.tap
+            /tmp/p9r6b-backend-l1.tap
+            /tmp/p9r6b-runtime-l1.tap
+          if-no-files-found: ignore
