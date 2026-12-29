@@ -651,3 +651,8 @@ Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R
 - Limite identifiée dans `backend/src/ai.js` R4 : le serveur vérifie MIME/signature/taille/dimensions mais transmet au fournisseur les octets base64 reçus ; il ne décode/réencode pas et ne retire donc pas les métadonnées d'un appel API direct ou d'un client modifié.
 - Exigence de défense en profondeur : canonisation côté serveur, limites mémoire/pixels/temps, suppression EXIF/IPTC/XMP, validation des octets de sortie et transmission exclusive de l'image réencodée. Échec = aucun provider, aucune réservation/dépense de quota.
 - P9-R2 reste validée dans son périmètre navigateur ; la sanitation serveur n'est ni implémentée ni testée. Lot distinct à planifier après R5/R6, sans élargir la mission R5.
+
+
+### Précision R6 — police tierce au démarrage
+
+L'inspection exacte de `runtime-app/index.html` et `runtime-app/public/legacy/index.html` confirme deux chargements directs de Nunito depuis `fonts.googleapis.com`, ainsi que des `preconnect` vers Google Fonts/gstatic dans le shell runtime. Le document `P9-R6-FLUX-EXTERNES-ET-CYCLE-DE-VIE-DONNEES.md` a été complété (commit `1146dfef7721683b294ccd7232b72819fe9c0094`). Option recommandée : auto-héberger localement les fichiers Nunito après vérification de licence, retirer les requêtes externes et prouver sous Chromium l'absence de contact Google Fonts, sans altérer l'interface ni le mode hors ligne. Non implémenté.
