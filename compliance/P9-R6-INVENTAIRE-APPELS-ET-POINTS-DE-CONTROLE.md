@@ -307,3 +307,61 @@ Un login adulte valide ne doit pas être interprété comme une autorisation glo
 ### 13.3 Portée
 
 Cette liste reflète les routes visibles dans `backend/src/app.js` au HEAD étudié. Elle ne constitue pas encore un inventaire des endpoints Supabase Storage/Auth, des webhooks ou des services externes ; ceux-ci doivent être inspectés séparément lors de l'implémentation R6.
+
+## 14. Persistance locale réelle — application moderne et jeu legacy
+
+Lecture complémentaire de `runtime-app/public/legacy/index.html` (blob SHA `023020a1899f060abe61b1cdf5ac1b7f97bf8bf9`), de `runtime/src/pin.js` et de `runtime-app/src/main.js`.
+
+### 14.1 IndexedDB du jeu legacy
+
+Le jeu intégré dans l'iframe crée une base IndexedDB dont le nom est :
+
+`flamquiz-sync-${encodeURIComponent(JSON.stringify([userId, profileId]))}`
+
+Elle contient deux object stores :
+- `operations` : snapshots de documents et opérations locales, avec état pending/syncing/confirmed/conflict, révision, signature et métadonnées ;
+- `meta` : compteur de révision local.
+
+Le scope est construit avec l'identifiant utilisateur renvoyé par le bridge `window.claude.use('user').id()` et le `profileId` transmis à l'iframe. Les opérations sont rejouées au retour réseau via `flushPendingStores()`, `online`, `pageshow` et `visibilitychange`.
+
+**Conséquence effacement :** il ne suffit pas de supprimer une base nommée en dur ou de vider l'object store `outbox`. Le code observé utilise `operations` et `meta` dans une base par couple utilisateur/profil. Il faut retrouver toutes les bases correspondant à l'identité invitée et son profil, fermer les connexions, supprimer les bases, vérifier leur disparition, puis empêcher le runtime/iframe de recréer ou rejouer des opérations après l'effacement. La preuve R3 mentionne une ancienne base M153 et des opérations legacy ; cette différence de noms d'object stores doit rester explicitement testée.
+
+### 14.2 Clés localStorage observées
+
+Dans les sources étudiées :
+
+| Clé / motif | Usage | Portée |
+|---|---|---|
+| `flamquiz.device-id.v1` | identifiant appareil runtime | origine/navigateur, pas profil |
+| `flamquiz.guest-conversion-intent.v1` | intention de rattachement | origine/navigateur |
+| `flamquiz.quiz-session.v1.<profileId>` | reprise du quiz | profil |
+| `flamquiz.ai-pending.<profileId>` | réconciliation génération IA | profil |
+| `flamquiz.certified-progression.<profileId>` | cache de projection pédagogique | profil |
+| `flamquiz.pin.v1.<profileId>` | cache/verifier PIN local | profil |
+| clé de session Supabase Auth | session et refresh token | identité Auth, configurée par le client Supabase |
+
+La clé Auth effective dépend du projet/configuration Supabase et du comportement du SDK ; elle doit être relevée à l'exécution, pas devinée ou codée en dur.
+
+Le parcours d'effacement doit traiter séparément :
+- les clés profil-scopées de l'identité ciblée ;
+- l'identifiant appareil et l'intention de conversion, seulement si elles appartiennent bien à l'identité supprimée ;
+- la session Auth globale, seulement après confirmation serveur et après vérification que la session active est toujours celle de l'identité cible.
+
+**Protection d'un autre utilisateur :** ne jamais faire un `localStorage.clear()`, supprimer toutes les bases IndexedDB ou appeler un `signOut()` aveugle après une opération asynchrone. Si un autre compte/invité a pris la place entre-temps dans le même navigateur, l'effacement ciblé ne doit pas déconnecter cet autre utilisateur ni effacer ses données. Ajouter un test de changement de session pendant la purge.
+
+### 14.3 Service worker et caches
+
+Le fichier racine `sw.js` (blob SHA `dc18eb4a3f09d22d38ad7ed3dce23a5f726bc05c`) contient une stratégie de cache de navigation sous `flamquiz-v1`, avec fallback sur `FlamQuiz-vivante.html`.
+
+Cependant :
+- `runtime-app/index.html` ne charge pas ni n'enregistre de service worker ;
+- aucune inscription `navigator.serviceWorker.register()` n'a été trouvée dans le runtime moderne et le jeu legacy inspectés ;
+- le test intégré M169 décrit explicitement le bootstrap comme dépourvu de service worker et mesure honnêtement l'échec du rechargement complet hors ligne.
+
+Ne pas conclure que `sw.js` est actif dans le parcours moderne. Vérifier le scope et les registrations réels sur le domaine de déploiement et les anciens chemins d'accès. Le nettoyage R5/R6 doit néanmoins examiner les registrations existantes et Cache Storage, car un ancien déploiement ou une installation antérieure pourrait en avoir laissé.
+
+### 14.4 Limite offline à conserver
+
+M169 prouve la durabilité des opérations locales et leur rejeu après reconnexion, mais pas le démarrage complet de l'application après un rechargement hors ligne. Cette limite est distincte de l'effacement : une donnée peut survivre localement même si l'application ne peut pas redémarrer hors ligne.
+
+R5 doit supprimer les opérations et caches de l'identité ciblée après confirmation serveur ; R6 doit empêcher qu'une session ou outbox résiduelle, éventuellement issue d'un ancien shell, soit rejouée sous une nouvelle identité.
