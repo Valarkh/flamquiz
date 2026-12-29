@@ -430,7 +430,7 @@ test('L2 iframe legacy refuse les reprises avec horodatage ou progression incohÃ
     await page.evaluate(payload => {
       const iframe = document.querySelector('iframe.game-frame');
       iframe.contentWindow.postMessage({
-        v: 1, type: 'flamquiz:session:resume', profileId: payload.profileId, state
+        v: 1, type: 'flamquiz:session:resume', profileId: payload.profileId, state: payload.state
       }, location.origin);
     }, { profileId: PROFILE_A, state });
     await page.waitForTimeout(80);
