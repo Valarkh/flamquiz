@@ -187,7 +187,7 @@ export function createPostgresDecisionRepository({
           return await sql.begin(async tx => {
             await tx`set transaction isolation level serializable`;
             await tx`select pg_advisory_xact_lock(hashtextextended(${operationId}, ${OPERATION_LOCK_SEED}))`;
-            const result = await callback(createStore(tx, true), { operationId, attempt });
+            const result = await callback(createStore(tx, true), { operationId, attempt, tx });
             await beforeCommit({ operationId, attempt });
             return result;
           });

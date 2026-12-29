@@ -80,7 +80,7 @@ async function currentSnapshot(tx, familyId, profileId) {
   return snapshots;
 }
 
-export async function completeQuiz(sql, principal, input, { failAfterReceipt = false, rewardTimeZone = 'Europe/Paris' } = {}) {
+export async function completeQuiz(sql, principal, input, { failAfterReceipt = false, rewardTimeZone = 'Europe/Paris', tx: outerTx = null } = {}) {
   assert(input && typeof input === 'object' && !Array.isArray(input), 400, 'INVALID_OPERATION', 'completion body must be an object');
   if (Object.hasOwn(input, 'sessionToken')) {
     assert(input.sessionToken === principal.token, 401, 'SESSION_INVALID', 'body sessionToken does not match authenticated bearer token');
@@ -103,7 +103,7 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      return await sql.begin(async (tx) => {
+      const execute = async (tx) => {
         await lockActiveSession(tx, principal);
         const aggregateRows = await tx`
           select revision, projection
@@ -475,10 +475,11 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
           receipt: mapReceipt(receipts[0]),
           snapshots: await currentSnapshot(tx, principal.familyId, principal.profileId)
         };
-      });
+      };
+      return outerTx ? await execute(outerTx) : await sql.begin(execute);
     } catch (error) {
       if (error?.code === 'M159_INJECTED_ROLLBACK') throw error;
-      if (retryableTransactionError(error) && attempt < 2) continue;
+      if (!outerTx && retryableTransactionError(error) && attempt < 2) continue;
       if (error?.code === '23505') {
         throw new HttpError(409, 'IDEMPOTENCY_COLLISION', 'operation or attempt identifier collision');
       }

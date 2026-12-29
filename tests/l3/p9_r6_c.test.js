@@ -37,7 +37,7 @@ function contentHash(content) {
 function makeService(sql) {
   const repository = createPostgresDecisionRepository({ sql });
   const engine = createDecisionEngine({ repository });
-  return { repository, engine, service: createP9AuthorizationService({ engine, sql }) };
+  return { repository, engine, service: createP9AuthorizationService({ engine, sql, repository }) };
 }
 
 const sqlA = createDatabase(DATABASE_URL);

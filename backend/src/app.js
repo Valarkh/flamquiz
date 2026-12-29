@@ -48,9 +48,17 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
   const p9AuthHook = p9Authorization
     ? createBeforeUserCreatedHook({ service: p9Authorization, secrets: p9AuthHookSecrets, now: p9Now })
     : null;
+  if (p9Authorization) {
+    assert(typeof p9Authorization.runAuthenticatedTransaction === 'function',
+      500, 'P9_TRANSACTION_SERVICE_REQUIRED', 'transactional P9 service is required');
+  }
+  const p9Status = Object.freeze({
+    active: p9Authorization !== null,
+    hookConfigured: p9AuthHook?.configured === true,
+    transactional: p9Authorization !== null
+  });
 
-  async function authorizeP9(req, principal, body, operationType, content = body) {
-    if (!p9Authorization) return null;
+  function p9Operation(req, body, operationType, content) {
     const headerOperationId = req.headers['x-p9-operation-id'];
     const operationId = headerOperationId || body?.operationId;
     const headerVersion = req.headers['x-p9-rule-version'];
@@ -59,19 +67,25 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       : null;
     assert(typeof operationId === 'string' && Number.isSafeInteger(ruleVersion) && ruleVersion > 0,
       403, 'P9_AUTHORIZATION_REQUIRED', 'P9 operation metadata is required');
-    const decision = await p9Authorization.authorizeAuthenticated(principal, {
-      operationId,
-      operationType,
-      ruleVersion,
-      content
+    return {
+      operation: { operationId, operationType, ruleVersion, content },
+      expectedContentHash: req.headers['x-p9-content-hash'] ?? null
+    };
+  }
+
+  async function runP9(req, principal, body, operationType, content, business, options = {}) {
+    const { operation, expectedContentHash } = p9Operation(req, body, operationType, content);
+    const outcome = await p9Authorization.runAuthenticatedTransaction(principal, operation, {
+      deviceId: options.deviceId === undefined ? principal.deviceId ?? null : options.deviceId,
+      profileId: options.profileId === undefined ? principal.profileId ?? null : options.profileId,
+      expectedContentHash
+    }, business);
+    assert(outcome.decision.allowed === true, 403, 'P9_AUTHORIZATION_REFUSED', 'P9 authorization refused', {
+      details: { state: outcome.decision.state, requiredRuleVersion: outcome.decision.requiredRuleVersion }
     });
-    assert(decision.allowed === true, 403, 'P9_AUTHORIZATION_REFUSED', 'P9 authorization refused', {
-      details: { state: decision.state, requiredRuleVersion: decision.requiredRuleVersion }
-    });
-    const contentHash = req.headers['x-p9-content-hash'];
-    assert(contentHash === undefined || contentHash === decision.contentHash,
+    assert(outcome.contentHashMatches,
       403, 'P9_OPERATION_CONFLICT_CONTENT', 'P9 content fingerprint does not match');
-    return decision;
+    return outcome.result;
   }
 
   async function handle(req, res) {
@@ -85,7 +99,7 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       res.setHeader('access-control-allow-origin', origin);
       res.setHeader('vary', 'Origin');
       res.setHeader('access-control-allow-methods', 'GET, POST, PUT, OPTIONS');
-      res.setHeader('access-control-allow-headers', 'authorization, content-type, x-device-id');
+      res.setHeader('access-control-allow-headers', 'authorization, content-type, x-device-id, x-p9-operation-id, x-p9-operation-type, x-p9-rule-version, x-p9-content-hash');
       res.setHeader('access-control-max-age', '600');
     }
     if (method === 'OPTIONS') {
@@ -125,26 +139,35 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       }
 
       if (method === 'GET' && path === '/health') {
-        return sendJson(res, 200, { ok: true, service: 'flamquiz-m159-reconstruction', metrics });
+        return sendJson(res, 200, { ok: true, service: 'flamquiz-m159-reconstruction', metrics, p9: p9Status });
       }
 
       if (method === 'POST' && path === '/devices/enroll') {
-        const body = await readJson(req);
         if (p9Authorization) {
           const identity = await authenticator.authenticate(req);
-          const principal = await p9Authorization.resolvePrincipal(identity);
-          await authorizeP9(req, principal, body, 'device.enroll');
+          const body = await readJson(req);
+          const result = await runP9(req, identity, body, 'device.enroll', body, async ({ tx, principal }) =>
+            authenticator.enrollInTransaction(tx, principal, body), { deviceId: null, profileId: null });
+          return sendJson(res, 201, { ok: true, ...result });
         }
+        const body = await readJson(req);
         const result = await authenticator.enroll(req, body);
         return sendJson(res, 201, { ok: true, ...result });
       }
 
       if (method === 'POST' && path === '/guest/bootstrap') {
-        const body = await readJson(req);
         if (p9Authorization) {
           const principal = await authenticator.authorizeGuest(req, undefined, { familyRequired: false });
-          await authorizeP9(req, principal, body, 'guest.bootstrap');
+          const body = await readJson(req);
+          const result = await runP9(req, principal, body, 'guest.bootstrap', body, async ({ tx, principal: verified }) =>
+            authenticator.bootstrapInTransaction(tx, verified, body));
+          return sendJson(res, result.duplicate ? 200 : 201, {
+            ok: true,
+            ...result,
+            snapshot: await buildFamilySnapshot(sql, result.family.family_id)
+          });
         }
+        const body = await readJson(req);
         const result = await authenticator.bootstrap(req, body);
         return sendJson(res, result.duplicate ? 200 : 201, {
           ok: true,
@@ -205,7 +228,13 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
 
       if (method === 'GET' && path === '/family/snapshot') {
         const principal = await authenticator.authorize(req);
-        await authorizeP9(req, principal, {}, 'family.read', { method: 'GET', path: '/family/snapshot' });
+        if (p9Authorization) {
+          const result = await runP9(req, principal, {}, 'family.read', { method: 'GET', path: '/family/snapshot' }, async ({ tx, principal: verified }) => ({
+            snapshot: await buildFamilySnapshot(tx, verified.familyId),
+            access: { kind: verified.kind, state: verified.state }
+          }));
+          return sendJson(res, 200, { ok: true, ...result });
+        }
         return sendJson(res, 200, {
           ok: true,
           snapshot: await buildFamilySnapshot(sql, principal.familyId),
@@ -349,16 +378,26 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       const documentsMatch = /^\/profiles\/([0-9a-f-]{36})\/documents$/.exec(path);
       if (method === 'GET' && documentsMatch) {
         const principal = await authenticator.authorize(req, documentsMatch[1]);
-        await authorizeP9(req, principal, {}, 'documents.read', { method: 'GET', path });
+        if (p9Authorization) {
+          const documents = await runP9(req, principal, {}, 'documents.read', { method: 'GET', path }, async ({ tx, principal: verified }) =>
+            listProfileDocuments(tx, verified));
+          return sendJson(res, 200, { ok: true, documents });
+        }
         return sendJson(res, 200, { ok: true, documents: await listProfileDocuments(sql, principal) });
       }
 
       const documentMatch = /^\/profiles\/([0-9a-f-]{36})\/documents\/([A-Za-z0-9_-]{1,128})$/.exec(path);
       if (method === 'PUT' && documentMatch) {
+        if (p9Authorization) {
+          const principal = await authenticator.authorize(req, documentMatch[1]);
+          const body = await readJson(req);
+          const operationType = documentMatch[2] === 'session-quiz' ? 'quiz.session.resume' : 'documents.write';
+          const document = await runP9(req, principal, body, operationType, body, async ({ tx, principal: verified }) =>
+            putProfileDocument(sql, verified, documentMatch[2], body, { tx }));
+          return sendJson(res, 200, { ok: true, document });
+        }
         const body = await readJson(req);
         const principal = await authenticator.authorize(req, documentMatch[1]);
-        const operationType = documentMatch[2] === 'session-quiz' ? 'quiz.session.resume' : 'documents.write';
-        await authorizeP9(req, principal, body, operationType);
         const document = await putProfileDocument(sql, principal, documentMatch[2], body);
         return sendJson(res, 200, { ok: true, document });
       }
@@ -412,7 +451,11 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       const aiQuotaMatch = /^\/profiles\/([0-9a-f-]{36})\/ai\/quota$/.exec(path);
       if (method === 'GET' && aiQuotaMatch) {
         const principal = await authenticator.authorize(req, aiQuotaMatch[1]);
-        await authorizeP9(req, principal, {}, 'ai.quota.read', { method: 'GET', path });
+        if (p9Authorization) {
+          const quota = await runP9(req, principal, {}, 'ai.quota.read', { method: 'GET', path }, async ({ tx, principal: verified }) =>
+            aiGenerations.getQuota(verified, { tx }));
+          return sendJson(res, 200, { ok: true, quota });
+        }
         return sendJson(res, 200, { ok: true, quota: await aiGenerations.getQuota(principal) });
       }
 
@@ -428,29 +471,49 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       if (method === 'GET' && snapshotMatch) {
         const principal = await authenticator.authorize(req, snapshotMatch[1]);
         const format = url.searchParams.get('format') || 'dec035';
-        await authorizeP9(req, principal, {}, 'profile.read', {
+        const content = {
           method: 'GET',
           path: `/profiles/${snapshotMatch[1]}/snapshot`,
           format
-        });
+        };
+        if (p9Authorization) {
+          const snapshot = await runP9(req, principal, {}, 'profile.read', content, async ({ tx, principal: verified }) =>
+            profileSnapshot(tx, verified, format));
+          return sendJson(res, 200, { ok: true, snapshot });
+        }
         return sendJson(res, 200, { ok: true, snapshot: await profileSnapshot(sql, principal, format) });
       }
 
       const completionStatusMatch = /^\/profiles\/([0-9a-f-]{36})\/completions\/status$/.exec(path);
       if (method === 'POST' && completionStatusMatch) {
+        if (p9Authorization) {
+          const principal = await authenticator.authorize(req, completionStatusMatch[1]);
+          const body = await readJson(req);
+          const content = completionDecisionContent(principal, body);
+          const result = await runP9(req, principal, body, 'quiz.completion.replay', content, async ({ tx, principal: verified }) =>
+            completionOperationStatus(tx, verified, body));
+          return sendJson(res, 200, { ok: true, ...result });
+        }
         const body = await readJson(req);
         const principal = await authenticator.authorize(req, completionStatusMatch[1]);
-        await authorizeP9(req, principal, body, 'quiz.completion.replay', completionDecisionContent(principal, body));
         const result = await completionOperationStatus(sql, principal, body);
         return sendJson(res, 200, { ok: true, ...result });
       }
 
       const completionMatch = /^\/profiles\/([0-9a-f-]{36})\/completions$/.exec(path);
       if (method === 'POST' && completionMatch) {
-        const body = await readJson(req);
-        const principal = await authenticator.authorize(req, completionMatch[1]);
-        await authorizeP9(req, principal, body, 'quiz.completion.replay', completionDecisionContent(principal, body));
-        const result = await completeQuiz(sql, principal, body, { rewardTimeZone });
+        let result;
+        if (p9Authorization) {
+          const principal = await authenticator.authorize(req, completionMatch[1]);
+          const body = await readJson(req);
+          const content = completionDecisionContent(principal, body);
+          result = await runP9(req, principal, body, 'quiz.completion.replay', content, async ({ tx, principal: verified }) =>
+            completeQuiz(sql, verified, body, { rewardTimeZone, tx }));
+        } else {
+          const body = await readJson(req);
+          const principal = await authenticator.authorize(req, completionMatch[1]);
+          result = await completeQuiz(sql, principal, body, { rewardTimeZone });
+        }
         if (result.status === 'conflict') {
           return sendJson(res, 409, {
             ok: false,
@@ -506,5 +569,5 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
     }
   }
 
-  return { server: createServer(handle), metrics, authenticator, reconcileAiGenerations: () => aiGenerations.reconcileOrphanedGenerations() };
+  return { server: createServer(handle), metrics, authenticator, p9Status, reconcileAiGenerations: () => aiGenerations.reconcileOrphanedGenerations() };
 }

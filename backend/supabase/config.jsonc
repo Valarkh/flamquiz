@@ -20,6 +20,13 @@
     "jwt_expiry": 3600,
     "enable_signup": true,
     "enable_anonymous_sign_ins": true,
+    "hook": {
+      "before_user_created": {
+        "enabled": true,
+        "uri": "http://127.0.0.1:43229/auth/hooks/before-user-created",
+        "secrets": "env(P9_AUTH_HOOK_SECRET)"
+      }
+    },
     "email": {
       "enabled": true,
       "double_confirm_changes": false,

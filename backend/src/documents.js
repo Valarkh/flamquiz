@@ -184,11 +184,11 @@ export async function listProfileDocuments(sql, principal) {
   return documents;
 }
 
-export async function putProfileDocument(sql, principal, documentId, body) {
+export async function putProfileDocument(sql, principal, documentId, body, { tx: outerTx = null } = {}) {
   assert(body && typeof body === 'object' && !Array.isArray(body), 400, 'INVALID_OPERATION', 'request body is invalid');
   const baseRevision = revisionFromClient(body.baseRevision);
   let { payload, hash } = normalizeDocument(documentId, body.data);
-  return await sql.begin(async tx => {
+  const write = async tx => {
     await lockActiveSession(tx, principal);
     const aggregateRows = await tx`
       select profile_id, projection from flamquiz.profile_aggregates
@@ -266,5 +266,6 @@ export async function putProfileDocument(sql, principal, documentId, body) {
       assert(updated.length === 1, 409, 'DOCUMENT_REVISION_CONFLICT', 'profile document changed during save');
     }
     return { id: documentId, revision: next, payloadHash: hash };
-  });
+  };
+  return outerTx ? await write(outerTx) : await sql.begin(write);
 }

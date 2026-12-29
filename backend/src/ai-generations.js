@@ -399,8 +399,8 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     return { generation: view, quiz: documents[0].payload };
   }
 
-  async function getQuota(principal) {
-    return await sql.begin(async tx => {
+  async function getQuota(principal, { tx: outerTx = null } = {}) {
+    const read = async tx => {
       await lockAccount(tx, principal.accountId);
       await lockActiveSession(tx, principal);
       const allocation = await lockGuestAllocation(tx, principal);
@@ -428,7 +428,8 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         generationInProgress,
         transfer: null
       };
-    });
+    };
+    return outerTx ? await read(outerTx) : await sql.begin(read);
   }
 
   // Réconciliation au démarrage : aucun worker ne survit à un redémarrage. Les opérations

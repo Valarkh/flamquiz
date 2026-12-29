@@ -223,7 +223,7 @@ export function createMemoryRepository({ rules = [], proofs = [], beforeCommit =
       const staged = new Map(operations);
       const view = createMemoryStore(clone(ruleRecords), clone(proofRecords), staged);
       try {
-        const result = await callback(view, { operationId });
+        const result = await callback(view, { operationId, tx: null });
         await beforeCommit({ operationId });
         operations.clear();
         for (const [id, operation] of staged) operations.set(id, operation);
@@ -427,11 +427,19 @@ export function createDecisionEngine({ repository = createMemoryRepository(), ha
     }
   }
 
+  async function authorizeInTransaction(serverOperation, store) {
+    for (const method of ['listRules', 'findProofs', 'getOperation', 'saveOperation']) {
+      assert(store && typeof store[method] === 'function', `store.${method} is required`);
+    }
+    const operation = normalizeOperation(serverOperation, fingerprint);
+    return evaluate(operation, store, true);
+  }
+
   async function getOperationIntent(operationId) {
     assertId(operationId, 'operationId');
     const operation = await repository.getOperation(operationId);
     return operation ? deepFreeze(clone(operation)) : null;
   }
 
-  return { authorize, getOperationIntent };
+  return { authorize, authorizeInTransaction, getOperationIntent };
 }

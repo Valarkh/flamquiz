@@ -279,10 +279,10 @@ test('P9-R5 L3 inventaire réel et absence d’exposition client/admin', async (
   const triggers = await sql`select event_object_schema as schema, event_object_table as table, trigger_name as name from information_schema.triggers where trigger_schema not in ('pg_catalog', 'information_schema') order by 1, 2, 3`;
   const functions = await sql`select ns.nspname as schema, p.proname as name from pg_proc p join pg_namespace ns on ns.oid = p.pronamespace where ns.nspname = 'flamquiz' order by p.proname`;
   const storage = await sql`select table_schema, table_name from information_schema.tables where table_schema = 'storage' and table_type = 'BASE TABLE'`;
-  assert.equal(tables.length, 54);
+  assert.equal(tables.length, 57);
   assert.equal(fks.length, 52);
-  assert.equal(triggers.length, 14);
-  assert.deepEqual(functions.map(row => row.name), ['reject_immutable_mutation', 'touch_updated_at']);
+  assert.equal(triggers.length, 16);
+  assert.deepEqual(functions.map(row => row.name), ['p9_reject_decision_operation_mutation', 'reject_immutable_mutation', 'touch_updated_at']);
   assert.equal(storage.length, 0);
   evidence.inventory = { tables: tables.length, foreignKeys: fks.length, triggers: triggers.length, functions: functions.map(row => row.name), storageObjects: storage.length, tableNames: tables.map(row => `${row.table_schema}.${row.table_name}`) };
   const source = await readFile(new URL('../../backend/src/app.js', import.meta.url), 'utf8');
@@ -338,7 +338,7 @@ test('P9-R5 L3 invité peuplé, rollback SQL à chaque étape, isolation et reje
     evidence.rollback.push({ stage, sqlCode, rollbackVerified: true });
   }
   assert.deepEqual(await snapshotGuest(control), beforeControl);
-  await t.test('purge réussie et aucun résidu dans les 54 tables, JSON inclus', async () => {
+  await t.test('purge réussie et aucun résidu dans les 57 tables, JSON inclus', async () => {
     const result = await service.purgeGuestAccount(target.userId);
     assert.equal(result.ok, true, JSON.stringify(result));
     const after = await snapshotGuest(target);

@@ -81,7 +81,7 @@ function proof(operationType, subject, version = 1, state = 'granted') {
 function harness({ rules = [], proofs = [], beforeCommit } = {}) {
   const repository = createMemoryRepository({ rules, proofs, beforeCommit });
   const engine = createDecisionEngine({ repository });
-  const service = createP9AuthorizationService({ engine });
+  const service = createP9AuthorizationService({ engine, sql: async () => [], repository });
   return { repository, engine, service };
 }
 
@@ -316,4 +316,79 @@ test('P9-R6-C L1 a transaction failure leaves no partial Auth intent', async () 
   assert.equal(decision.state, 'unknown');
   assert.equal(decision.allowed, false);
   assert.equal(await engine.getOperationIntent(operationId), null);
+});
+
+function sagaHarness(options = {}) {
+  const subject = { accountId: principal.accountId, sessionId: principal.sessionId };
+  const context = harness({
+    rules: [rule('family.read')],
+    proofs: [proof('family.read', subject)],
+    ...options
+  });
+  const operation = {
+    operationId: `operation-${randomUUID()}`,
+    operationType: 'family.read',
+    ruleVersion: 1,
+    content: { method: 'GET', path: '/family/snapshot' }
+  };
+  return { ...context, subject, identity: { ...subject, familyId: null }, operation };
+}
+
+test('P9-R6-C L1 saga commits the granted decision and business result in one transaction', async () => {
+  const { service, engine, identity, operation } = sagaHarness();
+  let calls = 0;
+  const outcome = await service.runAuthenticatedTransaction(identity, operation, {
+    deviceId: null,
+    profileId: null
+  }, async () => {
+    calls += 1;
+    return { applied: true };
+  });
+  assert.equal(outcome.decision.state, 'granted');
+  assert.equal(outcome.contentHashMatches, true);
+  assert.deepEqual(outcome.result, { applied: true });
+  assert.equal(calls, 1);
+  assert.equal((await engine.getOperationIntent(operation.operationId)).initialDecision.state, 'granted');
+});
+
+test('P9-R6-C L1 saga refusal and hash mismatch never invoke business', async () => {
+  const empty = harness();
+  const subject = { accountId: principal.accountId, sessionId: principal.sessionId };
+  const operation = {
+    operationId: `operation-${randomUUID()}`,
+    operationType: 'family.read',
+    ruleVersion: 1,
+    content: { method: 'GET', path: '/family/snapshot' }
+  };
+  let refusedCalls = 0;
+  const refused = await empty.service.runAuthenticatedTransaction({ ...subject, familyId: null }, operation, {
+    deviceId: null,
+    profileId: null
+  }, async () => { refusedCalls += 1; });
+  assert.equal(refused.decision.state, 'not_configured');
+  assert.equal(refused.result, undefined);
+  assert.equal(refusedCalls, 0);
+  assert.equal((await empty.engine.getOperationIntent(operation.operationId)).initialDecision.state, 'not_configured');
+
+  const granted = sagaHarness();
+  let mismatchCalls = 0;
+  const mismatch = await granted.service.runAuthenticatedTransaction(granted.identity, granted.operation, {
+    deviceId: null,
+    profileId: null,
+    expectedContentHash: '0'.repeat(64)
+  }, async () => { mismatchCalls += 1; });
+  assert.equal(mismatch.decision.state, 'granted');
+  assert.equal(mismatch.contentHashMatches, false);
+  assert.equal(mismatch.result, undefined);
+  assert.equal(mismatchCalls, 0);
+  assert.equal((await granted.engine.getOperationIntent(granted.operation.operationId)).initialDecision.state, 'granted');
+});
+
+test('P9-R6-C L1 saga business failure rolls back the granted intent', async () => {
+  const { service, engine, identity, operation } = sagaHarness();
+  await assert.rejects(service.runAuthenticatedTransaction(identity, operation, {
+    deviceId: null,
+    profileId: null
+  }, async () => { throw new Error('synthetic business rollback'); }), /synthetic business rollback/);
+  assert.equal(await engine.getOperationIntent(operation.operationId), null);
 });

@@ -83,19 +83,20 @@ export function completionDecisionContent(principal, body) {
   return content;
 }
 
-export function createP9AuthorizationService({ engine, sql, ruleIds: ruleIdOverrides = {} }) {
+export function createP9AuthorizationService({ engine, sql, repository = null, ruleIds: ruleIdOverrides = {} }) {
   assert(engine && typeof engine.authorize === 'function', 500, 'P9_ENGINE_REQUIRED', 'decision engine is required');
   assert(isRecord(ruleIdOverrides), 500, 'P9_CONFIGURATION_INVALID', 'ruleIds must be an object');
   const ruleIds = Object.freeze({ ...P9_OPERATION_RULE_IDS, ...ruleIdOverrides });
 
-  async function resolvePrincipal(identity, { deviceId = null, profileId = null } = {}) {
+  async function resolvePrincipal(identity, { deviceId = null, profileId = null } = {}, query = null) {
+    const db = query || sql;
     assert(isRecord(identity) && UUID_PATTERN.test(identity.accountId || ''), 401, 'SESSION_INVALID', 'authenticated identity is required');
-    assert(sql && typeof sql === 'function', 500, 'P9_REPOSITORY_REQUIRED', 'scope verification repository is required');
-    const familyId = identity.family?.family_id || null;
+    assert(db && typeof db === 'function', 500, 'P9_REPOSITORY_REQUIRED', 'scope verification repository is required');
+    const familyId = identity.family?.family_id || identity.familyId || null;
     let verifiedDeviceId = null;
     if (deviceId !== null && deviceId !== undefined) {
       operationId(deviceId, 'deviceId');
-      const rows = await sql`
+      const rows = await db`
         select sd.device_id
         from flamquiz.session_devices sd
         join flamquiz.devices d on d.device_id = sd.device_id
@@ -112,7 +113,7 @@ export function createP9AuthorizationService({ engine, sql, ruleIds: ruleIdOverr
     if (profileId !== null && profileId !== undefined) {
       operationId(profileId, 'profileId');
       assert(familyId, 403, 'FAMILY_NOT_FOUND', 'family not found for authenticated account');
-      const rows = await sql`
+      const rows = await db`
         select profile_id from flamquiz.profiles
         where family_id = ${familyId} and profile_id = ${profileId} and status = 'active'
       `;
@@ -127,18 +128,45 @@ export function createP9AuthorizationService({ engine, sql, ruleIds: ruleIdOverr
     };
   }
 
-  async function authorizeAuthenticated(principal, operation) {
+  function authenticatedOperation(principal, operation) {
     assert(isRecord(operation), 400, 'P9_OPERATION_INVALID', 'operation must be an object');
     assert(isRecord(operation.content), 400, 'P9_OPERATION_INVALID', 'operation content must be an object');
     const operationType = operationId(operation.operationType, 'operationType');
-    return await engine.authorize({
+    return {
       operationId: operationId(operation.operationId),
       operationType,
       ruleId: ruleIdFor(ruleIds, operationType),
       ruleVersion: ruleVersion(operation.ruleVersion),
       subject: principalSubject(principal),
       content: operation.content
-    });
+    };
+  }
+
+  async function authorizeAuthenticated(principal, operation) {
+    return await engine.authorize(authenticatedOperation(principal, operation));
+  }
+
+  async function authorizeAuthenticatedInTransaction(principal, operation, store) {
+    assert(engine && typeof engine.authorizeInTransaction === 'function', 500, 'P9_TRANSACTION_ENGINE_REQUIRED', 'transactional decision engine is required');
+    return await engine.authorizeInTransaction(authenticatedOperation(principal, operation), store);
+  }
+
+  async function runAuthenticatedTransaction(identity, operation, options = {}, business) {
+    assert(isRecord(operation), 400, 'P9_OPERATION_INVALID', 'operation must be an object');
+    assert(repository && typeof repository.transaction === 'function', 500, 'P9_TRANSACTION_REPOSITORY_REQUIRED', 'transactional repository is required');
+    assert(typeof business === 'function', 500, 'P9_SAGA_CALLBACK_REQUIRED', 'transactional business callback is required');
+    const id = operationId(operation.operationId);
+    const deviceId = options.deviceId === undefined ? identity.deviceId ?? null : options.deviceId;
+    const profileId = options.profileId === undefined ? identity.profileId ?? null : options.profileId;
+    const expectedContentHash = options.expectedContentHash ?? null;
+    return await repository.transaction(async (store, { tx }) => {
+      const principal = await resolvePrincipal(identity, { deviceId, profileId }, tx);
+      const decision = await authorizeAuthenticatedInTransaction(principal, operation, store);
+      const contentHashMatches = expectedContentHash === null || expectedContentHash === decision.contentHash;
+      if (!decision.allowed || !contentHashMatches) return { decision, contentHashMatches, result: undefined };
+      const result = await business({ tx, store, principal, decision });
+      return { decision, contentHashMatches, result };
+    }, { operationId: id });
   }
 
   async function authorizeSignupIntent(operation) {
@@ -193,6 +221,8 @@ export function createP9AuthorizationService({ engine, sql, ruleIds: ruleIdOverr
   return Object.freeze({
     resolvePrincipal,
     authorizeAuthenticated,
+    authorizeAuthenticatedInTransaction,
+    runAuthenticatedTransaction,
     authorizeSignupIntent,
     authorizeAuthUserCreated,
     getOperationIntent: operationIdValue => engine.getOperationIntent(operationId(operationIdValue))
@@ -209,6 +239,11 @@ function decodeSecrets(value) {
     invariant(key.length >= 24, 'webhook secret is too short');
     return key;
   });
+}
+
+export function assertP9AuthHookSecrets(secrets) {
+  decodeSecrets(secrets);
+  return true;
 }
 
 function safeEqual(left, right) {
@@ -306,5 +341,5 @@ export function createBeforeUserCreatedHook({
     res.end(body);
   }
 
-  return Object.freeze({ handle, handleNode });
+  return Object.freeze({ handle, handleNode, configured: configurationError === null });
 }

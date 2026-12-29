@@ -170,56 +170,58 @@ export function createAuthenticator({
     return principal;
   }
 
+  async function enrollInTransaction(tx, identity, body) {
+    assert(typeof body.name === 'string' && body.name.trim().length >= 1 && body.name.length <= 100, 400, 'INVALID_OPERATION', 'device name is invalid');
+    await lockAccount(tx, identity.accountId);
+    if (identity.kind === 'guest') {
+      await tx`
+        insert into flamquiz.account_identities(account_id, kind, state)
+        values (${identity.accountId}, 'guest', 'guest_uninitialized')
+        on conflict (account_id) do nothing
+      `;
+    }
+    const stored = await tx`select kind, state from flamquiz.account_identities where account_id = ${identity.accountId} for update`;
+    const effectiveKind = stored[0]?.kind || identity.kind;
+    if (effectiveKind === 'adult') assert(!identity.tokenIsAnonymous, 401, 'ADULT_REAUTH_REQUIRED', 'adult reauthentication required');
+    const existing = await tx`
+      select sd.device_id, d.name, d.status, sd.status as session_status
+      from flamquiz.session_devices sd
+      join flamquiz.devices d on d.device_id = sd.device_id
+      where sd.session_id = ${identity.sessionId} and sd.account_id = ${identity.accountId}
+      for update of sd
+    `;
+    if (existing[0]) {
+      assert(existing[0].status === 'active' && existing[0].session_status === 'active', 409, 'DEVICE_REVOKED', 'session device is revoked');
+      return { deviceId: existing[0].device_id, name: existing[0].name, duplicate: true };
+    }
+    if (effectiveKind === 'guest') {
+      const activeGuestDevices = await tx`
+        select device_id from flamquiz.devices
+        where guest_account_id = ${identity.accountId} and status = 'active'
+        for update
+      `;
+      assert(!activeGuestDevices[0], 409, 'GUEST_DEVICE_LIMIT', 'guest identity already has an active device');
+    }
+    const devices = await tx`
+      insert into flamquiz.devices(account_id, name, guest_account_id)
+      values (
+        ${identity.accountId},
+        ${body.name.trim()},
+        ${effectiveKind === 'guest' ? identity.accountId : null}
+      )
+      returning device_id, name
+    `;
+    const device = devices[0];
+    await tx`
+      insert into flamquiz.session_devices(session_id, account_id, device_id)
+      values (${identity.sessionId}, ${identity.accountId}, ${device.device_id})
+    `;
+    return { deviceId: device.device_id, name: device.name, duplicate: false };
+  }
+
   async function enroll(req, body) {
     const identity = await authenticate(req);
-    assert(typeof body.name === 'string' && body.name.trim().length >= 1 && body.name.length <= 100, 400, 'INVALID_OPERATION', 'device name is invalid');
-    return await sql.begin(async (tx) => {
-      await lockAccount(tx, identity.accountId);
-      if (identity.kind === 'guest') {
-        await tx`
-          insert into flamquiz.account_identities(account_id, kind, state)
-          values (${identity.accountId}, 'guest', 'guest_uninitialized')
-          on conflict (account_id) do nothing
-        `;
-      }
-      const stored = await tx`select kind, state from flamquiz.account_identities where account_id = ${identity.accountId} for update`;
-      const effectiveKind = stored[0]?.kind || identity.kind;
-      if (effectiveKind === 'adult') assert(!identity.tokenIsAnonymous, 401, 'ADULT_REAUTH_REQUIRED', 'adult reauthentication required');
-      const existing = await tx`
-        select sd.device_id, d.name, d.status, sd.status as session_status
-        from flamquiz.session_devices sd
-        join flamquiz.devices d on d.device_id = sd.device_id
-        where sd.session_id = ${identity.sessionId} and sd.account_id = ${identity.accountId}
-        for update of sd
-      `;
-      if (existing[0]) {
-        assert(existing[0].status === 'active' && existing[0].session_status === 'active', 409, 'DEVICE_REVOKED', 'session device is revoked');
-        return { deviceId: existing[0].device_id, name: existing[0].name, duplicate: true };
-      }
-      if (effectiveKind === 'guest') {
-        const activeGuestDevices = await tx`
-          select device_id from flamquiz.devices
-          where guest_account_id = ${identity.accountId} and status = 'active'
-          for update
-        `;
-        assert(!activeGuestDevices[0], 409, 'GUEST_DEVICE_LIMIT', 'guest identity already has an active device');
-      }
-      const devices = await tx`
-        insert into flamquiz.devices(account_id, name, guest_account_id)
-        values (
-          ${identity.accountId},
-          ${body.name.trim()},
-          ${effectiveKind === 'guest' ? identity.accountId : null}
-        )
-        returning device_id, name
-      `;
-      const device = devices[0];
-      await tx`
-        insert into flamquiz.session_devices(session_id, account_id, device_id)
-        values (${identity.sessionId}, ${identity.accountId}, ${device.device_id})
-      `;
-      return { deviceId: device.device_id, name: device.name, duplicate: false };
-    });
+    return await sql.begin(async tx => enrollInTransaction(tx, identity, body));
   }
 
   async function provisionAdultInTransaction(tx, principal) {
@@ -247,65 +249,67 @@ export function createAuthenticator({
     });
   }
 
-  async function bootstrap(req, body) {
-    const principal = await authorizeGuest(req, undefined, { familyRequired: false });
+  async function bootstrapInTransaction(tx, principal, body) {
     const displayName = body.displayName === undefined ? 'Mon profil' : body.displayName;
     const familyName = body.familyName === undefined ? 'Espace découverte' : body.familyName;
     const level = body.level === undefined ? '6e' : body.level;
     assert(typeof displayName === 'string' && displayName.trim().length >= 1 && displayName.trim().length <= 80, 400, 'INVALID_OPERATION', 'profile displayName is invalid');
     assert(typeof familyName === 'string' && familyName.trim().length >= 1 && familyName.trim().length <= 100, 400, 'INVALID_OPERATION', 'family name is invalid');
     assert(profileLevels.has(level), 400, 'INVALID_OPERATION', 'profile level is invalid');
-    return await sql.begin(async (tx) => {
-      await lockAccount(tx, principal.accountId);
-      await lockActiveSession(tx, principal);
-      const identities = await tx`select kind, state from flamquiz.account_identities where account_id = ${principal.accountId} for update`;
-      assert(identities[0]?.kind === 'guest', 403, 'GUEST_REQUIRED', 'guest identity required');
-      const existing = await tx`
-        select f.family_id, f.name, f.created_at as family_created_at,
-               p.profile_id, p.display_name, p.status, p.level, p.created_at
-        from flamquiz.guest_profiles gp
-        join flamquiz.families f on f.family_id = gp.family_id
-        join flamquiz.profiles p on p.family_id = gp.family_id and p.profile_id = gp.profile_id
-        where gp.account_id = ${principal.accountId}
-      `;
-      if (existing[0]) {
-        const row = existing[0];
-        await lockGuestAllocation(tx, { accountId: principal.accountId, familyId: row.family_id, profileId: row.profile_id });
-        return {
-          duplicate: true,
-          family: { family_id: row.family_id, name: row.name, created_at: row.family_created_at },
-          profile: { profile_id: row.profile_id, display_name: row.display_name, status: row.status, level: row.level, created_at: row.created_at },
-          access: { kind: 'guest', state: identities[0].state }
-        };
-      }
-      const families = await tx`select family_id from flamquiz.families where owner_account_id = ${principal.accountId} for update`;
-      assert(!families[0], 409, 'FAMILY_ALREADY_EXISTS', 'authenticated account already owns a family');
-      const createdFamilies = await tx`
-        insert into flamquiz.families(owner_account_id, name)
-        values (${principal.accountId}, ${familyName.trim()})
-        returning family_id, name, created_at
-      `;
-      const family = createdFamilies[0];
-      await tx`insert into flamquiz.family_aggregates(family_id, revision) values (${family.family_id}, 0)`;
-      const createdProfiles = await tx`
-        insert into flamquiz.profiles(family_id, display_name, level)
-        values (${family.family_id}, ${displayName.trim()}, ${level})
-        returning profile_id, family_id, display_name, status, level, created_at
-      `;
-      const profile = createdProfiles[0];
-      await tx`insert into flamquiz.profile_aggregates(family_id, profile_id, revision) values (${family.family_id}, ${profile.profile_id}, 0)`;
-      await tx`
-        insert into flamquiz.guest_profiles(account_id, family_id, profile_id)
-        values (${principal.accountId}, ${family.family_id}, ${profile.profile_id})
-      `;
-      await lockGuestAllocation(tx, { accountId: principal.accountId, familyId: family.family_id, profileId: profile.profile_id });
-      await tx`
-        update flamquiz.account_identities
-        set state = 'guest_active', updated_at = now()
-        where account_id = ${principal.accountId} and kind = 'guest'
-      `;
-      return { duplicate: false, family, profile, access: { kind: 'guest', state: 'guest_active' } };
-    });
+    await lockAccount(tx, principal.accountId);
+    await lockActiveSession(tx, principal);
+    const identities = await tx`select kind, state from flamquiz.account_identities where account_id = ${principal.accountId} for update`;
+    assert(identities[0]?.kind === 'guest', 403, 'GUEST_REQUIRED', 'guest identity required');
+    const existing = await tx`
+      select f.family_id, f.name, f.created_at as family_created_at,
+             p.profile_id, p.display_name, p.status, p.level, p.created_at
+      from flamquiz.guest_profiles gp
+      join flamquiz.families f on f.family_id = gp.family_id
+      join flamquiz.profiles p on p.family_id = gp.family_id and p.profile_id = gp.profile_id
+      where gp.account_id = ${principal.accountId}
+    `;
+    if (existing[0]) {
+      const row = existing[0];
+      await lockGuestAllocation(tx, { accountId: principal.accountId, familyId: row.family_id, profileId: row.profile_id });
+      return {
+        duplicate: true,
+        family: { family_id: row.family_id, name: row.name, created_at: row.family_created_at },
+        profile: { profile_id: row.profile_id, display_name: row.display_name, status: row.status, level: row.level, created_at: row.created_at },
+        access: { kind: 'guest', state: identities[0].state }
+      };
+    }
+    const families = await tx`select family_id from flamquiz.families where owner_account_id = ${principal.accountId} for update`;
+    assert(!families[0], 409, 'FAMILY_ALREADY_EXISTS', 'authenticated account already owns a family');
+    const createdFamilies = await tx`
+      insert into flamquiz.families(owner_account_id, name)
+      values (${principal.accountId}, ${familyName.trim()})
+      returning family_id, name, created_at
+    `;
+    const family = createdFamilies[0];
+    await tx`insert into flamquiz.family_aggregates(family_id, revision) values (${family.family_id}, 0)`;
+    const createdProfiles = await tx`
+      insert into flamquiz.profiles(family_id, display_name, level)
+      values (${family.family_id}, ${displayName.trim()}, ${level})
+      returning profile_id, family_id, display_name, status, level, created_at
+    `;
+    const profile = createdProfiles[0];
+    await tx`insert into flamquiz.profile_aggregates(family_id, profile_id, revision) values (${family.family_id}, ${profile.profile_id}, 0)`;
+    await tx`
+      insert into flamquiz.guest_profiles(account_id, family_id, profile_id)
+      values (${principal.accountId}, ${family.family_id}, ${profile.profile_id})
+    `;
+    await lockGuestAllocation(tx, { accountId: principal.accountId, familyId: family.family_id, profileId: profile.profile_id });
+    await tx`
+      update flamquiz.account_identities
+      set state = 'guest_active', updated_at = now()
+      where account_id = ${principal.accountId} and kind = 'guest'
+    `;
+    return { duplicate: false, family, profile, access: { kind: 'guest', state: 'guest_active' } };
+  }
+
+  async function bootstrap(req, body) {
+    const principal = await authorizeGuest(req, undefined, { familyRequired: false });
+    return await sql.begin(async tx => bootstrapInTransaction(tx, principal, body));
   }
 
   async function requestEmailUpdate(token, email, redirectTo) {
@@ -569,9 +573,11 @@ export function createAuthenticator({
     authorizeAdult,
     authorizeGuest,
     enroll,
+    enrollInTransaction,
     provisionAdult,
     provisionAdultInTransaction,
     bootstrap,
+    bootstrapInTransaction,
     startConversion,
     conversionStatus,
     completeConversion,
