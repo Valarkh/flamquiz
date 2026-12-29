@@ -76,6 +76,7 @@ jobs:
             echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SECRET_KEY:-$SERVICE_ROLE_KEY}")"
             echo "SUPABASE_PUBLISHABLE_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
             echo "SUPABASE_ANON_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
+            echo "MAILPIT_URL=$(strip_quotes "${MAILPIT_URL:-http://127.0.0.1:54324}")"
           } >> "$GITHUB_ENV"
       - name: L3 backend M168 et M170-B2
         run: |
