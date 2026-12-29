@@ -584,3 +584,113 @@ La comparaison ne justifie pas de concevoir immédiatement un abonnement familia
 **Orientation recommandée :** un abonnement géré par l'adulte, avec un ou plusieurs profils enfants isolés, sans paiement ni message commercial dans l'espace enfant ; fin de l'abonnement = perte des seules fonctions premium à échéance, jamais suppression de la progression.
 
 Cette orientation est cohérente avec les décisions déjà prises sur le compte invité, le rattachement et la conservation de la progression. Elle ne fixe pas encore le prix, les limites premium, la durée de facturation ou le nombre de profils.
+
+
+## 12. Veille approfondie — création de quiz à partir de photos et fidélité à la source (2026-12-29)
+
+### 12.1 Ce que proposent réellement les concurrents
+
+| Produit | Entrées annoncées | Traitement / contrôle proposé | Enseignement pour Flam’Quiz |
+|---|---|---|---|
+| Knowt | Photos PNG/JPG, notes manuscrites, manuels, PDF, vidéos, présentations, audio et liens | Résumé, notes, flashcards, quiz ; réglage langue, structure et niveau de détail ; Knowt indique que l'écriture manuscrite lisible est généralement reconnue mais que le flou et les petits caractères peuvent faire manquer des mots. | Guider vers une photo nette, bien éclairée et prise de face ; traiter l'incertitude de lecture comme un vrai état, pas la masquer par une génération plausible. |
+| Quizlet | Photos de notes manuscrites via mobile, diapositives, notes tapées, PDF et documents | Produit un premier brouillon de flashcards/guides/tests ; l'utilisateur peut modifier les ensembles. | Le brouillon révisable est un standard des outils destinés à des créateurs adultes ; Flam’Quiz doit conserver un parcours enfant simple, mais sa validation interne doit être plus stricte puisque l'enfant ne relit pas un brouillon technique. |
+| Kahoot! | PDF, diapositives, URL, sujets, ressources ; extraction de questions existantes d'un PDF | Aperçu des questions/réponses, sélection/désélection, modification ; avertissement explicite que l'IA peut être inexacte ; distinction entre génération de nouvelles questions et extraction de questions déjà présentes. | Distinguer « générer à partir du cours » de « reprendre des questions qui existent déjà ». Utile pour la fidélité et pour éviter de réinventer des exercices présents dans le document. |
+| StudySmarter | Photo dans l'application, PDF, PowerPoint, Word, liens web et YouTube | Produit plusieurs supports (flashcards, parcours, quiz, examen blanc, audio) et planifie les révisions. | La photo est un point d'entrée parmi d'autres, mais multiplier les formats augmente fortement la complexité. Priorité à la robustesse de la photo actuelle avant PDF ou vidéo. |
+
+Sources officielles :
+- Knowt, fonctionnement et limites de l'image : https://knowt.com/ai-image-summarizer ; centre d'aide : https://help.knowt.com/en/articles/10305785-how-do-i-use-the-ai-summarizers
+- Quizlet, AI Flashcard Generator : https://quizlet.com/features/ai-flashcard-generator
+- Kahoot!, génération IA et aperçu des questions (mise à jour 16 décembre 2026) : https://support.kahoot.com/hc/fr/articles/40803785990675-Comment-g%C3%A9n%C3%A9rer-un-kahoot-avec-l-IA
+- Kahoot!, extracteur de questions et distinction extraction/génération (mise à jour 24 décembre 2026) : https://support.kahoot.com/hc/fr/articles/34251401475101-Comment-choisir-le-bon-format-lors-de-la-cr%C3%A9ation-d-un-kahoot-avec-l-IA
+- StudySmarter AI : https://www.studysmarter.co.uk/ai/
+
+### 12.2 Lecture critique : la photo est la première source d'erreur
+
+Une chaîne de génération à partir d'une photo comprend plusieurs étapes qui peuvent chacune introduire une erreur :
+1. capture (cadrage, perspective, reflet, ombre, flou, rotation, résolution) ;
+2. prétraitement et décodage (format, dimensions, orientation, métadonnées) ;
+3. lecture du texte et des éléments visuels (OCR/vision, colonnes, tableaux, formules, schémas, légendes) ;
+4. sélection des notions pertinentes ;
+5. génération de questions et réponses ;
+6. validation de l'exactitude, de l'univocité et de l'adaptation au niveau ;
+7. explication pédagogique ;
+8. publication du quiz à l'enfant.
+
+Une sortie structurée valide au stade 5 ne prouve pas que les étapes 3 à 7 sont exactes. Un modèle peut produire un QCM convaincant à partir d'un mot mal lu, compléter un schéma absent ou importer une connaissance générale qui contredit le cours fourni.
+
+**Risque principal pour Flam’Quiz :** l'enfant peut faire confiance à une question fausse parce qu'elle est présentée avec assurance et une explication soignée. Le contrôle qualité sémantique est donc plus important que l'ajout rapide de nouveaux formats d'import.
+
+### 12.3 État réel de Flam’Quiz à distinguer
+
+- M168 apporte une validation technique des fichiers (signature/magic bytes, dimensions), du schéma de sortie, du nombre de questions et de la cohérence structurelle. Les tests de fournisseur IA sont simulés : ils ne démontrent pas la qualité du modèle en production.
+- Le contrat courant attend exactement huit questions. C'est utile pour stabiliser le jeu, mais cela ne démontre ni couverture complète du cours ni justesse des réponses.
+- L'interface de création n'expose pas encore de relecture pédagogique adulte systématique ; la conception historique privilégie l'autonomie de l'enfant et affiche l'explication après sa réponse.
+- Le rapport P9-R1 a identifié un risque photo concret : la fonction shrink(file) du shell historique pouvait retourner le fichier original lorsque canvas.toBlob() renvoyait null ou lorsqu'une exception survenait. L'original pouvait donc conserver des métadonnées EXIF/GPS.
+- P9-R2 a été préparée pour imposer un prétraitement fail-closed. Tant que le rapport de livraison et les tests ne sont pas examinés, ce correctif ne doit pas être considéré comme acquis.
+- Il n'existe pas encore de preuve d'évaluation systématique de la fidélité de questions réelles à leurs photos source, sur un échantillon de cours variés.
+- Il n'existe pas de validation L4 sur appareils physiques ni de preuve de qualité sur des photos réelles d'enfants ; aucun vrai contenu d'enfant ne doit être introduit dans les essais préparatoires.
+
+### 12.4 Standards à appliquer à la photo avant génération
+
+| Standard | Niveau | État Flam’Quiz | Critère observable |
+|---|---|---|---|
+| Contrôle du type réel de fichier | Indispensable | Déjà présent techniquement M168 | Refuser les extensions trompeuses et les signatures inconnues. |
+| Limite de dimensions, poids et nombre de photos | Indispensable | Partiel/à vérifier sur tous les chemins | Refus prévisible avant traitement coûteux ; pas de saturation mémoire. |
+| Prétraitement fail-closed | Indispensable | P9-R2 en cours de validation | Aucun octet original transmis si conversion échoue ; aucune réservation ou consommation de crédit. |
+| Suppression des métadonnées non nécessaires | Indispensable | Non prouvée avant R2 | Le fichier transmis est un nouveau JPEG décodé/réencodé, sans EXIF/GPS conservé. |
+| Orientation et rotation correctes | Indispensable | À tester | Texte non renversé après conversion ; orientation EXIF prise en compte avant suppression des métadonnées. |
+| Détection d'image floue, sombre, coupée ou inclinée | Recommandé | Non démontrée | Rejeter ou demander une nouvelle photo plutôt que générer à partir d'un contenu illisible. |
+| Retour de cadrage concret | Recommandé | À améliorer | Conseils simples : rapprocher, éclairer, éviter l'ombre, inclure toute la page. |
+| Lecture des tableaux/formules/schémas | Indispensable si utilisés dans le quiz | Non évaluée systématiquement | Ne pas poser de question dépendant d'un élément visuel mal interprété. |
+| Détection des informations manquantes | Indispensable | À acquérir | Si une partie du cours est tronquée, l'IA doit signaler l'incertitude ou s'abstenir. |
+| Conservation de la provenance interne | Recommandé | Non démontrée | Pour chaque question, conserver une trace interne de la notion ou portion source qui la justifie, sans exposer de données inutiles. |
+| Pas de transmission partielle en cas d'échec | Indispensable | P9-R2 doit le prouver | Si une des photos échoue, aucune requête de génération ne part avec seulement les autres photos. |
+| Prévisualisation enfant simple | Option à étudier | Non présente comme contrôle pédagogique | Une confirmation visuelle des photos avant envoi peut aider ; éviter un éditeur complexe. |
+
+### 12.5 Standards de validation pédagogique du quiz
+
+| Contrôle | Niveau | Critère de réussite |
+|---|---|---|
+| Ancrage à la source | Indispensable | Chaque réponse correcte est justifiée par le cours fourni ou un contenu explicitement signalé comme complémentaire. |
+| Exactitude factuelle | Indispensable | L'énoncé, la bonne réponse et l'explication sont cohérents entre eux et avec la source. |
+| Réponse unique défendable | Indispensable | Aucune autre option ne peut raisonnablement être considérée correcte selon le cours. |
+| Couverture équilibrée | Recommandé | Les questions couvrent plusieurs notions importantes plutôt que huit variantes du même détail. |
+| Niveau et vocabulaire | Indispensable | Le raisonnement demandé et les mots sont adaptés au niveau scolaire. |
+| Diversité cognitive | Recommandé | Quand le cours le permet, alterner compréhension, application et rappel ; éviter uniquement les détails triviaux. |
+| Distracteurs plausibles mais non trompeurs | Recommandé | Les mauvaises réponses testent une confusion pédagogique identifiable sans jouer sur des ambiguïtés de formulation. |
+| Explication après réponse | Indispensable | L'explication est courte, exacte, adaptée et corrige la confusion. |
+| Abstention sur source insuffisante | Indispensable | Le système peut refuser de produire huit questions si la photo ne contient pas assez d'informations fiables. |
+| Contrôle secondaire indépendant | Recommandé à fort impact | Une étape de vérification distincte examine la source, la réponse et l'explication ; ne pas supposer qu'un second appel IA garantit l'indépendance. |
+| Mesure de qualité sur corpus de référence | Indispensable avant ouverture large | Évaluer exactitude, ancrage, niveau, couverture et taux d'abstention sur un corpus synthétique/autorisé annoté. |
+| Signalement d'une erreur | Recommandé | Le parent peut signaler une question problématique sans que l'enfant soit chargé d'un processus de modération. |
+
+### 12.6 Proposition de pipeline cible, sans lancer de chantier code
+
+1. **Réception locale** : vérifier type, taille, nombre et dimensions.
+2. **Assainissement local** : orientation correcte, réduction raisonnable, nouveau JPEG, vérification de signature et absence de métadonnées ; échec = arrêt.
+3. **Analyse de lisibilité** : qualité suffisante, page complète, texte et schémas exploitables ; si incertitude élevée, demander une nouvelle photo.
+4. **Extraction structurée** : produire une représentation interne des notions et éléments du cours, avec signaux d'incertitude.
+5. **Génération** : créer les questions à partir de cette représentation, pas d'un thème générique.
+6. **Vérification** : vérifier chaque question, réponse, distracteur et explication par rapport à la source.
+7. **Seuil qualité** : publier uniquement si le nombre et la qualité attendus sont atteints ; sinon expliquer qu'il faut une meilleure photo ou une autre page.
+8. **Publication atomique** : créer le quiz seulement après validation ; aucun crédit ne doit être débité pour une photo rejetée ou un échec technique selon P1/B2.
+9. **Évaluation continue** : mesurer sur corpus autorisé le taux de rejet, les erreurs de lecture, les réponses non ancrées et les corrections signalées.
+
+Ce pipeline est une cible de conception. Il ne faut pas le présenter comme déjà développé.
+
+### 12.7 Ordre recommandé des améliorations
+
+| Priorité | Amélioration | Justification |
+|---|---|---|
+| P0 sécurité | Finir et vérifier P9-R2 photo fail-closed | Empêcher l'envoi de l'original et les fuites EXIF/GPS. |
+| P0 qualité | Créer un corpus de test synthétique annoté | Sans référence de vérité, impossible de mesurer la qualité des questions. |
+| P1 qualité | Ajouter un contrôle d'ancrage source et d'exactitude | Réduire les questions inventées ou contradictoires. |
+| P1 UX | Détecter les photos inutilisables et expliquer comment les reprendre | Éviter les quiz absurdes ou incomplets. |
+| P1 résilience | Garantir qu'une erreur photo ne consomme aucun crédit et ne laisse aucune génération partielle | Cohérence P1/B2 et confiance utilisateur. |
+| P2 couverture | Tester plusieurs photos/page et la continuité d'un cours | Une page isolée ne représente pas toujours une leçon entière. |
+| P2 formats | Évaluer l'import PDF côté parent | Gain potentiel, mais après fiabilisation du flux photo. |
+| P3 formats | Étudier audio, vidéo et liens | Complexité, coût et exposition de données supplémentaires ; pas justifié aujourd'hui. |
+
+### 12.8 Décision utilisateur non requise
+
+Le benchmark ne justifie pas de demander maintenant à l'utilisateur d'ajouter PDF, OCR séparé ou validation parentale systématique. La recommandation est de **fiabiliser le parcours photo existant avant d'élargir les sources**. La validation interne doit devenir suffisamment robuste pour que l'enfant n'ait pas à relire un rapport technique avant de jouer.
