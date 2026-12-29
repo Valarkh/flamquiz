@@ -13,7 +13,7 @@ Le protocole de session doit comparer la fraîcheur de sessions locales et dista
 - Métadonnées de message (`v`, `type`, `profileId`) protégées contre un écrasement par le payload appelant.
 
 ## Tests et preuve
-La CI exécute l'ensemble des tests runtime : **105 réussites, 0 échec, 0 skip** sur le dernier commit.
+La CI exécute l'ensemble des tests runtime : **105 réussites, 0 échec, 0 skip** (sur le commit code précédent au dernier ajustement de nettoyage des tests ; nouvelle exécution en cours) sur le dernier commit.
 [Run CI](https://github.com/Valarkh/flamquiz/actions/runs/52546315106)
 
 ## Limites
