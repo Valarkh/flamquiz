@@ -6,6 +6,8 @@ on:
     paths:
       - "runtime-app/public/legacy/index.html"
       - "runtime-app/test/m164-session.e2e.test.js"
+      - "runtime/src/session-protocol.js"
+      - "runtime/test/session-protocol.test.js"
       - ".github/workflows/legacy-iframe-session-validation.yml"
   workflow_dispatch:
 
@@ -42,3 +44,5 @@ jobs:
       - name: Run M164 browser session tests
         working-directory: runtime-app
         run: node --test test/m164-session.e2e.test.js
+      - name: Run parent session protocol unit tests
+        run: node --test runtime/test/session-protocol.test.js
