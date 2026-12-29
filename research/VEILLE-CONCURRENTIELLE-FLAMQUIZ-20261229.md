@@ -694,3 +694,119 @@ Ce pipeline est une cible de conception. Il ne faut pas le présenter comme déj
 ### 12.8 Décision utilisateur non requise
 
 Le benchmark ne justifie pas de demander maintenant à l'utilisateur d'ajouter PDF, OCR séparé ou validation parentale systématique. La recommandation est de **fiabiliser le parcours photo existant avant d'élargir les sources**. La validation interne doit devenir suffisamment robuste pour que l'enfant n'ait pas à relire un rapport technique avant de jouer.
+
+
+## 13. Veille approfondie — confiance parentale, confidentialité et sécurité des applications enfant (2026-12-29)
+
+### 13.1 Constats récents des autorités
+
+L'audit coordonné GPEN publié par la CNIL le 25 mars 2026 a examiné des sites et applications utilisés par des enfants. Il relève notamment :
+- 71 % ne présentaient pas d'informations adaptées aux enfants sur les protections mises en place ou dans leur politique de confidentialité ;
+- 36 % ne proposaient pas de moyen facilement accessible pour supprimer un compte ;
+- parmi les services présentant des caractéristiques de traitement à risque, seuls 35 % donnaient une information de confidentialité adaptée incitant l'enfant à demander l'autorisation d'un parent.
+
+Source : CNIL, « Vie privée des enfants : les résultats de l’audit du Global Privacy Enforcement Network », 25 mars 2026 : https://www.cnil.fr/fr/vie-privee-des-enfants-les-resultats-de-laudit-du-global-privacy-enforcement-network
+
+Ces résultats renforcent une idée : une politique de confidentialité juridiquement complète mais incompréhensible pour un enfant ne suffit pas. L'information doit être présentée au bon moment, dans un langage adapté, avec un chemin simple vers le parent.
+
+### 13.2 Apple et Google : exigences de plateforme à anticiper
+
+**Apple — Kids Category**
+- Les achats, liens externes et distractions destinés aux enfants doivent être placés derrière une parental gate.
+- Les apps de la catégorie ne doivent pas transmettre des données personnellement identifiables ou des données appareil à des tiers, sauf consentement parental explicite dans les conditions prévues.
+- Les apps de cette catégorie ne doivent pas intégrer de publicité ni d'analytique tierces.
+- Apple prévoit des tranches d'âge 5 ans et moins, 6–8 et 9–11 pour la catégorie Kids.
+
+Sources : https://developer.apple.com/app-store/review/guidelines/ ; https://developer.apple.com/kids/
+
+**Google Play — Families**
+- La politique couvre les données collectées directement ou par API/SDK.
+- Les applications destinées aux enfants ne doivent pas transmettre certains identifiants persistants ou publicitaires ; les applications exclusivement destinées aux enfants ne doivent pas transmettre les identifiants listés par Google.
+- Les applications doivent déclarer précisément leurs pratiques et utiliser uniquement des API/SDK compatibles avec les services destinés aux enfants.
+- Pour les publics mixtes, Google prévoit des mesures de filtrage d'âge et des exigences spécifiques ; un simple écran d'âge n'autorise pas pour autant l'utilisation d'un SDK inadapté dans le parcours enfant.
+
+Sources : https://support.google.com/googleplay/android-developer/answer/9893335 ; https://support.google.com/googleplay/android-developer/answer/11043825 ; https://support.google.com/googleplay/android-developer/answer/13323374
+
+**Attention :** ces exigences sont celles des programmes et catégories de distribution concernés. Elles ne remplacent pas l'analyse RGPD/CNIL, et il faudra revalider les règles au moment de choisir les stores et le classement d'âge.
+
+### 13.3 Principes CNIL et EDPB à traduire en conception
+
+La recommandation CNIL sur les applications mobiles (version modifiée 2025) rappelle notamment :
+- identifier les traitements et leurs finalités dès la conception ;
+- limiter les données à ce qui est nécessaire ;
+- contrôler les permissions et ne les demander qu'au moment où elles sont utiles ;
+- documenter les accès aux données par l'OS, les SDK et les prestataires ;
+- informer les utilisateurs de manière intelligible ;
+- protéger les sauvegardes et limiter les données exposées dans les notifications.
+
+Sources :
+- CNIL, recommandation applications mobiles modifiée 2025 : https://www.cnil.fr/sites/cnil/files/2025-04/recommandation-applications-mobiles-modifiee.pdf
+- CNIL, permissions dans les applications mobiles, 14 janvier 2025 : https://www.cnil.fr/fr/permissions-applications-mobiles-recommandations-de-la-cnil-pour-respecter-la-vie-privee
+
+L'EDPB rappelle que les enfants bénéficient d'une protection spécifique et que les informations doivent être claires, faciles à comprendre et adaptées à l'âge ; les mécanismes d'assurance de l'âge doivent eux-mêmes respecter la protection des données : https://www.edpb.europa.eu/topics/key-gdpr-concepts/children_ga
+
+### 13.4 Traduction concrète pour Flam’Quiz
+
+| Domaine | Standard | Niveau | État Flam’Quiz | Point de contrôle |
+|---|---|---|---|---|
+| Information enfant | Information courte, concrète, au moment utile | Indispensable | À concevoir dans P9 | L'enfant comprend ce qui part en ligne, pourquoi et comment demander de l'aide. |
+| Information parent | Vue claire des données, finalités, prestataires et durées | Indispensable | P9 documentaire en cours | Le parent peut comprendre les traitements sans lire une notice technique. |
+| Permissions | Caméra/photo uniquement au moment de créer un quiz | Indispensable | À vérifier selon shell et stores | Pas de permission caméra permanente si sélection photo suffit. |
+| Données de localisation | Aucune collecte de localisation précise | Indispensable | Non nécessaire au produit | Vérifier qu'aucun SDK ou métadonnée photo ne la transmet. |
+| Identifiants appareil | Pas d'identifiant publicitaire ni d'identifiant persistant inutile | Indispensable | Anti-abus P1 utilise des signaux à encadrer | Inventorier chaque signal, finalité, durée, accès et nécessité. |
+| SDK tiers | Inventaire et validation de chaque SDK/API | Indispensable | À réaliser avant distribution | Vérifier conditions d'utilisation enfant, données, permissions et sous-traitants. |
+| Analytique | Pas de tracking publicitaire/comportemental enfant | Indispensable | Aucun besoin produit identifié | Préférer métriques techniques agrégées et minimisées si nécessaires. |
+| Notifications | Pas de données sensibles ou de contenu de cours en clair sur écran verrouillé | Recommandé | Notifications non centrales à ce stade | Notification neutre ; contenu consulté dans l'application. |
+| Sauvegardes | Chiffrement et accès strictement limités | Indispensable | À documenter et vérifier sur backend, navigateur et sauvegardes | Tester accès, rotation, restauration et effacement. |
+| Suppression | Parcours accessible et confirmation compréhensible | Indispensable | P9 effacement non implémenté | Distinguer suppression du compte, profil, photos, quiz, logs et facturation. |
+| Assistance | Canal parent pour signaler un problème ou une question fausse | Recommandé | À concevoir | L'enfant ne doit pas être chargé de fournir des informations personnelles au support. |
+| Sécurité enfant | Pas de chat public, partage social ou profil public | Indispensable pour le positionnement actuel | Aucun besoin fonctionnel | Ne pas ajouter de socialisation sans justification forte et analyse de risques. |
+
+### 13.5 Points spécifiques au modèle Flam’Quiz
+
+**L'espace invité enfant**
+- L'accès direct décidé par le produit ne signifie pas que les traitements distants sont juridiquement autorisés sans conditions.
+- Le gate P9 doit précéder le premier traitement distant concerné, et pas seulement l'appel de bootstrap.
+- Il faut distinguer l'usage local de découverte, l'authentification anonyme, l'envoi d'une photo, la génération IA et la création d'un profil persistant : chaque étape peut relever d'une finalité et d'une base juridique différente.
+- Ne pas présenter l'authentification anonyme comme une preuve de consentement parental ou de majorité.
+
+**Les photos de cours**
+- Les photos peuvent contenir, en marge, un nom, un établissement, une classe, un visage, une adresse ou des annotations identifiantes.
+- La minimisation ne se limite pas à EXIF/GPS : il faut éviter de conserver les images brutes, les supprimer rapidement après traitement selon une politique validée, et documenter les flux prestataires.
+- Les prompts et journaux techniques ne doivent pas reproduire inutilement le contenu intégral de la photo.
+- Les journaux d'incident doivent utiliser des identifiants techniques minimisés, pas le prénom de l'enfant ni le texte de son cours.
+
+**Le diagnostic et les logs**
+- Séparer logs de sécurité, métriques de fonctionnement, traces de facturation et données pédagogiques.
+- Éviter les événements détaillés qui reconstitueraient le comportement scolaire d'un enfant sans nécessité.
+- Définir pour chaque type de log : finalité, champs, personnes autorisées, durée, suppression et éventuelle conservation légale.
+- Une métrique agrégée n'est pas automatiquement anonyme : vérifier le risque de réidentification, notamment pour les petits volumes.
+
+### 13.6 Risques à ne pas sous-estimer
+
+1. **SDK indirect** : une bibliothèque intégrée peut collecter des identifiants ou appeler un service non adapté aux enfants, même si Flam’Quiz n'a pas développé cette collecte.
+2. **Photo trop riche** : un cours peut révéler davantage que les seules connaissances scolaires que l'enfant veut réviser.
+3. **Prompts et journaux** : une photo non conservée dans la table métier peut néanmoins rester dans les logs d'un prestataire ou d'observabilité.
+4. **Restauration des sauvegardes** : une suppression exécutée en base active peut être annulée par une restauration si le processus de purge n'est pas conçu.
+5. **Espace adulte insuffisamment séparé** : un simple bouton caché n'est pas une authentification parentale ni une preuve d'autorité.
+6. **Analytique de progression** : des statistiques très détaillées peuvent devenir un profil scolaire comportemental ; ne collecter que ce qui sert réellement à l'enfant et au parent.
+7. **Promesse marketing trop large** : annoncer « aucune donnée conservée » serait faux si des journaux, traces anti-abus ou preuves de consentement subsistent.
+
+### 13.7 Contrôles concrets à ajouter au référentiel de sortie
+
+- Inventaire automatisé des dépendances et SDK, avec propriétaire, version, finalité, données, permissions, sous-traitant, localisation et compatibilité enfant.
+- Vérification réseau sur un appareil de test : destinations contactées, identifiants transmis, appels au démarrage, caméra, génération et suppression.
+- Vérification des permissions : aucune permission non utilisée, demande contextuelle et possibilité de continuer sans permission lorsque le service le permet.
+- Revue des notifications et écrans verrouillés.
+- Tests d'effacement couvrant base active, Auth, IndexedDB/localStorage, stockage objet, prestataire IA, logs et cycle de sauvegarde/restauration.
+- Tests d'accès : enfant, parent, autre profil de la même famille, autre famille, support et administrateur.
+- Revue de la notice enfant et parent par des personnes capables d'évaluer sa compréhension ; pas uniquement une revue juridique du texte.
+- Validation de la fiche de confidentialité du store cohérente avec les flux réellement observés.
+
+### 13.8 Conclusion opérationnelle
+
+Les standards des plateformes convergent vers une règle utile : **le développeur est responsable de l'ensemble de la chaîne, y compris les SDK et prestataires qu'il choisit.** Le fait que Flam’Quiz ne fasse pas de publicité et ne propose pas de réseau social réduit certains risques, mais ne dispense pas de contrôler les identifiants, les photos, les journaux, les sauvegardes et les prestataires IA.
+
+Pour Flam’Quiz, la priorité n'est pas d'ajouter un tableau de bord parental plus complexe. C'est de rendre vérifiables les promesses de confidentialité : savoir exactement ce qui sort de l'appareil, où cela va, combien de temps cela reste et comment l'effacer.
+
+Aucune décision produit nouvelle n'est nécessaire pour cette section. Les éléments juridiques de P9 restent à faire valider par le responsable de traitement et, selon le cas, un DPO ou conseil compétent.
