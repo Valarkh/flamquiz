@@ -136,9 +136,10 @@ function normalizeQuestionText(value) {
 
 function validateQuiz(value) {
   assert(value && typeof value === 'object' && !Array.isArray(value), 502, 'AI_RESPONSE_INVALID', 'AI response must be an object');
-  const title = typeof value.title === 'string' ? value.title.trim().slice(0, 120) : '';
+  const title = typeof value.title === 'string' ? value.title.trim() : '';
   const subject = SUBJECTS.has(value.subject) ? value.subject : 'Autres';
   assert(title.length > 0, 502, 'AI_QUIZ_INVALID', 'AI response title is missing');
+  assert(title.length <= 120, 502, 'AI_QUIZ_INVALID', 'AI response title exceeds the length limit');
   assert(Array.isArray(value.questions), 502, 'AI_RESPONSE_INVALID', 'AI response questions are missing');
   // questions: [] est la sortie convenue pour une source illisible : ce n'est PAS un quiz
   // publiable. La route le traduit en état métier `unusable_source` explicite.
@@ -147,12 +148,16 @@ function validateQuiz(value) {
   const seenQuestions = new Set();
   const questions = value.questions.map((question, index) => {
     assert(question && typeof question === 'object' && !Array.isArray(question), 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' is invalid');
-    const q = typeof question.q === 'string' ? question.q.trim().slice(0, 600) : '';
-    const choices = Array.isArray(question.choices) ? question.choices.map(item => typeof item === 'string' ? item.trim().slice(0, 240) : '') : [];
+    const q = typeof question.q === 'string' ? question.q.trim() : '';
+    const choices = Array.isArray(question.choices) ? question.choices.map(item => typeof item === 'string' ? item.trim() : '') : [];
     const answer = question.answer;
-    const why = typeof question.why === 'string' ? question.why.trim().slice(0, 600) : '';
-    const tip = typeof question.tip === 'string' ? question.tip.trim().slice(0, 400) : '';
+    const why = typeof question.why === 'string' ? question.why.trim() : '';
+    const tip = typeof question.tip === 'string' ? question.tip.trim() : '';
     assert(q && why && tip, 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' is incomplete');
+    assert(q.length <= 600 && why.length <= 600 && tip.length <= 400,
+      502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' text exceeds a length limit');
+    assert(choices.every(choice => choice.length <= 240),
+      502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' choice exceeds a length limit');
     assert(choices.length >= 3 && choices.length <= 4 && choices.every(Boolean), 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' choices are invalid');
     for (let left = 0; left < choices.length; left++) {
       for (let right = left + 1; right < choices.length; right++) {
