@@ -8,6 +8,7 @@ import { HttpError, assert } from './http.js';
 const SUBJECTS = new Set(['Maths', 'Français', 'Histoire', 'Géographie', 'Sciences', 'Anglais', 'Autres']);
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_IMAGE_BASE64_CHARS = 4 * Math.ceil(MAX_IMAGE_BYTES / 3);
 // Protections techniques anti-décompression (pas des décisions produit) : au-delà, le
 // décodage côté fournisseur pourrait consommer une mémoire excessive.
 const MAX_IMAGE_PIXELS = 40_000_000;
@@ -79,11 +80,17 @@ function hasValidMagicBytes(mediaType, bytes) {
 
 function parseImage(value) {
   assert(typeof value === 'string', 400, 'AI_IMAGE_INVALID', 'image must be a data URL');
+  // Refuser une chaîne démesurée avant regex/base64 pour éviter une allocation de décodage
+  // proportionnelle à une entrée arbitrairement grande.
+  assert(value.length <= 23 + MAX_IMAGE_BASE64_CHARS, 413, 'AI_IMAGE_TOO_LARGE', 'image exceeds the size limit');
   const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+=*)$/.exec(value);
   assert(match && IMAGE_TYPES.has(match[1]), 400, 'AI_IMAGE_INVALID', 'image format is not supported');
   let bytes;
   try { bytes = Buffer.from(match[2], 'base64'); }
   catch { fail(400, 'AI_IMAGE_INVALID', 'image base64 is malformed'); }
+  // Buffer.from(base64) est permissif : exiger un encodage canonique évite qu'un même
+  // contenu binaire admette plusieurs représentations ambiguës.
+  assert(bytes.toString('base64') === match[2], 400, 'AI_IMAGE_INVALID', 'image base64 is not canonical');
   assert(bytes.length > 0, 400, 'AI_IMAGE_INVALID', 'image is empty');
   assert(bytes.length <= MAX_IMAGE_BYTES, 413, 'AI_IMAGE_TOO_LARGE', 'image exceeds the size limit');
   // M168 — le type réel est vérifié par les octets, pas seulement par le MIME déclaré.
