@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SESSION_PROTOCOL_VERSION, isValidSessionState, sessionStamp } from "../src/session-protocol.js";
+import { SESSION_PROTOCOL_VERSION, isValidSessionState, sessionStamp, createSessionMessage, SESSION_MESSAGE_TYPES } from "../src/session-protocol.js";
 
 const PROFILE = "22222222-2222-4222-8222-222222222222";
 function state(overrides = {}) {
@@ -62,4 +62,13 @@ test("session stamps normalize offsets before chronological comparison", () => {
   const later = sessionStamp(state({ updatedAt: "2026-12-29T10:30:00Z" }));
   assert.equal(earlier, "2026-12-29T10:00:00.000Z");
   assert.ok(earlier < later, "normalized ISO timestamps preserve chronological ordering");
+});
+
+test("session message metadata cannot be overridden by caller payload", () => {
+  const message = createSessionMessage(SESSION_MESSAGE_TYPES.HELLO, PROFILE, {
+    v: 999, type: "attacker:type", profileId: "foreign-profile"
+  });
+  assert.equal(message.v, SESSION_PROTOCOL_VERSION);
+  assert.equal(message.type, "flamquiz:session:hello");
+  assert.equal(message.profileId, PROFILE);
 });
