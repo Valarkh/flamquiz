@@ -108,6 +108,46 @@ test("API errors are typed and never include bearer credentials", async () => {
   });
 });
 
+test("API client rejects malformed successful JSON instead of returning an empty payload", async () => {
+  for (const body of ["not-json", "", "null"]) {
+    const api = createApiClient({
+      baseUrl: "https://api.example.test",
+      getAccessToken: async () => "jwt",
+      getDeviceId: async () => "d",
+      fetchImpl: async () => new Response(body, { status: 200 })
+    });
+    await assert.rejects(api.request("/family/snapshot"), error =>
+      error instanceof RuntimeApiError && error.code === "API_RESPONSE_INVALID" && error.status === 200
+    );
+  }
+});
+
+test("API client requires an explicit success envelope from the backend", async () => {
+  for (const body of ['{}', '{"ok":false}', '[]', '{"ok":"true"}']) {
+    const api = createApiClient({
+      baseUrl: "https://api.example.test",
+      getAccessToken: async () => "jwt",
+      getDeviceId: async () => "d",
+      fetchImpl: async () => new Response(body, { status: 200 })
+    });
+    await assert.rejects(api.request("/family/snapshot"), error =>
+      error.code === "API_RESPONSE_INVALID"
+    );
+  }
+});
+
+test("API client preserves typed HTTP errors when an error body is malformed", async () => {
+  const api = createApiClient({
+    baseUrl: "https://api.example.test",
+    getAccessToken: async () => "jwt",
+    getDeviceId: async () => "d",
+    fetchImpl: async () => new Response("not-json", { status: 503 })
+  });
+  await assert.rejects(api.request("/family/snapshot"), error =>
+    error instanceof RuntimeApiError && error.status === 503 && error.code === "API_ERROR"
+  );
+});
+
 test("API client converts network failures into retryable typed errors", async () => {
   const api = createApiClient({
     baseUrl: "https://api.example.test", getAccessToken: async () => "jwt",
