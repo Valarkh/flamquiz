@@ -79,7 +79,19 @@ jobs:
       - name: Arrêt du preview L2
         run: |
           kill "$(cat /tmp/p9r6db-l2-vite.pid)" 2>/dev/null || true
+          stopped=0
+          for attempt in $(seq 1 100); do
+            if ! curl --fail --silent http://127.0.0.1:4173/ > /dev/null 2>&1; then
+              stopped=1
+              break
+            fi
+            sleep 0.1
+          done
           rm -f /tmp/p9r6db-l2-vite.pid
+          if [ "$stopped" -ne 1 ]; then
+            echo 'L2 preview port is still busy'
+            exit 1
+          fi
       - name: Secret de hook jetable généré sans affichage
         run: |
           secret="v1,whsec_$(openssl rand -base64 32)"

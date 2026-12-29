@@ -32,11 +32,11 @@ node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strict
 vite_pid=$!
 ready=0
 for attempt in $(seq 1 100); do
-  if curl --fail --silent http://127.0.0.1:43231/health >/dev/null 2>&1 && curl --fail --silent http://127.0.0.1:4173/ >/dev/null 2>&1; then
-    ready=1
+  if ! kill -0 "$backend_pid" 2>/dev/null || ! kill -0 "$vite_pid" 2>/dev/null; then
     break
   fi
-  if ! kill -0 "$backend_pid" 2>/dev/null || ! kill -0 "$vite_pid" 2>/dev/null; then
+  if curl --fail --silent http://127.0.0.1:43231/health >/dev/null 2>&1 && curl --fail --silent http://127.0.0.1:4173/ >/dev/null 2>&1; then
+    ready=1
     break
   fi
   sleep 0.1
