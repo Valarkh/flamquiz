@@ -74,9 +74,11 @@ export function createClaudeCompatibility({
   profileId,
   pollIntervalMs = 5000,
   createLocalStore,
-  hashPort = createWebCryptoHashPort()
+  hashPort = createWebCryptoHashPort(),
+  onAiQuotaChange = null
 }) {
   if (!runtime || typeof runtime.generateQuiz !== "function") throw new TypeError("runtime is required");
+  if (onAiQuotaChange !== null && typeof onAiQuotaChange !== "function") throw new TypeError("onAiQuotaChange must be a function");
   if (typeof familyId !== "string" || !familyId) throw new TypeError("familyId is required");
   if (typeof profileId !== "string" || !profileId) throw new TypeError("profileId is required");
 
@@ -331,6 +333,9 @@ export function createClaudeCompatibility({
           || error?.code === "NETWORK_UNAVAILABLE" || !error?.code;
         if (!keep) writePendingGeneration(null);
         throw error;
+      }
+      if (generated?.quota && typeof onAiQuotaChange === "function") {
+        try { onAiQuotaChange(generated.quota); } catch { }
       }
       writePendingGeneration(null);
       // Tolérance envers les runtimes qui retournent le quiz directement (format historique).

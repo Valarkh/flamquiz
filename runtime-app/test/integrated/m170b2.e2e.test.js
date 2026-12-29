@@ -1,0 +1,279 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import http from 'node:http';
+import { chromium } from 'playwright';
+import { createDatabase } from '../../../backend/src/db.js';
+
+const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.API_URL || '').replace(/\/$/, '');
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SERVICE_ROLE_KEY || process.env.SECRET_KEY;
+const DATABASE_URL = process.env.DATABASE_URL || process.env.DB_URL;
+const API_BASE_URL = (process.env.API_BASE_URL || 'http://127.0.0.1:43229').replace(/\/$/, '');
+const APP_ORIGIN = (process.env.APP_ORIGIN || 'http://127.0.0.1:4173').replace(/\/$/, '');
+const PROVIDER_PORT = Number(process.env.AI_PROVIDER_SIM_PORT || 43330);
+for (const [name, value] of Object.entries({ SUPABASE_URL, SERVICE_KEY, DATABASE_URL, API_BASE_URL, APP_ORIGIN })) assert.ok(value, `${name} is required`);
+for (const [name, value] of Object.entries({ SUPABASE_URL, DATABASE_URL, API_BASE_URL, APP_ORIGIN })) {
+  assert.ok(['127.0.0.1', 'localhost', '::1'].includes(new URL(value).hostname), `${name} must be loopback`);
+}
+
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
+const PUBLIC_FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com']);
+const state = { browser: null, sql: null, providerServer: null, contexts: [] };
+const providerState = { calls: 0, behavior: 'ok', lastHadImage: false };
+
+function providerPayload() {
+  if (providerState.behavior === 'unusable') {
+    return { choices: [{ message: { content: JSON.stringify({ title: 'Illisible', subject: 'Maths', questions: [] }) } }] };
+  }
+  return {
+    choices: [{
+      message: {
+        content: JSON.stringify({
+          title: 'Les fractions B2 Chromium',
+          subject: 'Maths',
+          questions: Array.from({ length: 8 }, (_, index) => ({
+            q: `Question B2 UI ${index + 1} : combien font ${index + 1} plus ${index + 1} ?`,
+            choices: ['choix A', 'choix B', 'choix C'],
+            answer: 0,
+            why: 'Explication bienveillante.',
+            tip: 'Astuce courte.'
+          }))
+        })
+      }
+    }],
+    usage: { prompt_tokens: 10, completion_tokens: 20 }
+  };
+}
+
+async function newAppContext(t, label) {
+  const context = await state.browser.newContext();
+  const page = await context.newPage();
+  page.setDefaultTimeout(30000);
+  const entry = { label, context, page, errors: [], violations: [], consoleErrors: [] };
+  page.on('pageerror', error => entry.errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') entry.consoleErrors.push(message.text().slice(0, 600));
+  });
+  page.on('request', request => {
+    try {
+      const host = new URL(request.url()).hostname;
+      if (!LOOPBACK_HOSTS.has(host) && !PUBLIC_FONT_HOSTS.has(host)) entry.violations.push(request.url());
+    } catch { }
+  });
+  await page.route(url => PUBLIC_FONT_HOSTS.has(new URL(url).hostname), route => route.abort());
+  state.contexts.push(entry);
+  t.after(async () => { await context.close().catch(() => {}); });
+  return entry;
+}
+
+function assertCleanBrowser(entry) {
+  assert.deepEqual(entry.violations, []);
+  assert.deepEqual(entry.errors, []);
+  assert.ok(!entry.consoleErrors.some(text => text.includes('data:image')), 'no lesson image in console errors');
+}
+
+async function startGuest(page, displayName) {
+  await page.goto(APP_ORIGIN + '/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#guest-start').waitFor();
+  await page.locator('#guest-start').click();
+  await page.locator('#guest-bootstrap-form').waitFor({ timeout: 40000 });
+  await page.locator('#guest-bootstrap-form input[name=displayName]').fill(displayName);
+  await page.locator('#guest-bootstrap-form button[type=submit]').click();
+  await page.locator('[data-screen=guest-space]').waitFor({ timeout: 40000 });
+}
+
+async function guestRow(displayName) {
+  const rows = await state.sql`
+    select p.profile_id, p.family_id, f.owner_account_id
+    from flamquiz.profiles p
+    join flamquiz.families f on f.family_id = p.family_id
+    where p.display_name = ${displayName}
+  `;
+  assert.equal(rows.length, 1);
+  return rows[0];
+}
+
+async function browserApi(page, path, method = 'GET', body = undefined) {
+  return await page.evaluate(async ({ base, path, method, body }) => {
+    let token = null;
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      try {
+        const value = JSON.parse(localStorage.getItem(key));
+        token = value?.access_token || value?.currentSession?.access_token || token;
+      } catch { }
+    }
+    const deviceId = localStorage.getItem('flamquiz.device-id.v1');
+    const headers = { authorization: `Bearer ${token}` };
+    if (deviceId) headers['x-device-id'] = deviceId;
+    if (body !== undefined) headers['content-type'] = 'application/json';
+    const response = await fetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: response.status, body: await response.json() };
+  }, { base: API_BASE_URL, path, method, body });
+}
+
+async function gameFrame(page, entry) {
+  const frame = page.frameLocator('iframe.game-frame');
+  try {
+    await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
+  } catch (error) {
+    const game = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
+    const text = game ? await game.evaluate(() => document.body?.innerText || '').catch(() => '') : '';
+    throw new Error(`game unavailable: ${text.slice(0, 1000)} — ${entry.errors.join('; ')} — ${error.message}`);
+  }
+  return frame;
+}
+
+async function makeLessonPng(page, label) {
+  const dataUrl = await page.evaluate(text => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640; canvas.height = 400;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#ffffff'; context.fillRect(0, 0, 640, 400);
+    context.fillStyle = '#000000'; context.font = '28px sans-serif';
+    context.fillText(text, 40, 80);
+    context.fillText('1/2 + 1/4 = 3/4', 40, 140);
+    return canvas.toDataURL('image/png');
+  }, label);
+  return Buffer.from(dataUrl.split(',')[1], 'base64');
+}
+
+async function backToGameHome(frame) {
+  const back = frame.getByText('Retour à l’accueil');
+  if (await back.count() && await back.first().isVisible().catch(() => false)) {
+    await back.first().dispatchEvent('click');
+    await frame.getByText('Mes révisions').waitFor({ timeout: 30000 });
+  }
+}
+
+async function createQuizViaUi(frame, pngBuffer) {
+  await backToGameHome(frame);
+  await frame.locator('input[type=file]').setInputFiles({ name: 'lecon.png', mimeType: 'image/png', buffer: pngBuffer });
+  await frame.getByText('Lancer la création').waitFor({ timeout: 20000 });
+  await frame.getByText('Lancer la création').dispatchEvent('click');
+}
+
+async function waitForSql(description, query, predicate, timeoutMs = 40000) {
+  const deadline = Date.now() + timeoutMs;
+  let last;
+  while (Date.now() < deadline) {
+    last = await query();
+    if (predicate(last)) return last;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  throw new Error(`SQL timeout ${description}: ${JSON.stringify(last)}`);
+}
+
+test.before(async () => {
+  state.providerServer = http.createServer(async (req, res) => {
+    let size = 0;
+    let hadImage = false;
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (!hadImage && chunk.includes(Buffer.from('data:image'))) hadImage = true;
+      if (size > 25 * 1024 * 1024) { res.writeHead(413); res.end(); return; }
+    }
+    providerState.calls += 1;
+    providerState.lastHadImage = hadImage;
+    if (providerState.behavior === '500') {
+      res.writeHead(500, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ error: 'provider failure' }));
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(providerPayload()));
+  });
+  await new Promise(resolve => state.providerServer.listen(PROVIDER_PORT, '127.0.0.1', resolve));
+  state.sql = createDatabase(DATABASE_URL);
+  state.browser = await chromium.launch({ headless: true });
+});
+
+test.after(async () => {
+  for (const entry of state.contexts) await entry.context.close().catch(() => {});
+  await state.browser?.close().catch(() => {});
+  await new Promise(resolve => state.providerServer?.close(resolve));
+  await state.sql?.end().catch(() => {});
+});
+
+test('M170-B2 Chromium+backend réel : solde invité, publication, erreurs et épuisement', async t => {
+  const entry = await newAppContext(t, 'guest-quota');
+  const page = entry.page;
+  const displayName = `Invité B2 UI ${randomUUID()}`;
+  await startGuest(page, displayName);
+  const guest = await guestRow(displayName);
+  const panel = page.locator('[data-ai-quota]');
+  await panel.waitFor({ state: 'visible', timeout: 40000 });
+  assert.match(await panel.textContent(), /3 \/ 3 générations disponibles/);
+  let allocation = await state.sql`select granted_units, debited_units, reserved_units, state from flamquiz.guest_ai_allocations where account_id = ${guest.owner_account_id}`;
+  assert.deepEqual(allocation[0], { granted_units: 3, debited_units: 0, reserved_units: 0, state: 'active' });
+
+  await page.locator('#open-guest-game').click();
+  await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
+  const frame = await gameFrame(page, entry);
+  const firstPng = await makeLessonPng(page, 'Leçon B2 UI 1');
+  let callsBefore = providerState.calls;
+  await createQuizViaUi(frame, firstPng);
+  await frame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
+  await page.waitForFunction(() => document.querySelector('[data-ai-quota]')?.textContent.includes('2 / 3 générations disponibles'), undefined, { timeout: 40000 });
+  assert.equal(providerState.calls - callsBefore, 1);
+  assert.equal(providerState.lastHadImage, true);
+  allocation = await state.sql`select granted_units, debited_units, reserved_units from flamquiz.guest_ai_allocations where account_id = ${guest.owner_account_id}`;
+  assert.deepEqual(allocation[0], { granted_units: 3, debited_units: 1, reserved_units: 0 });
+
+  providerState.behavior = 'unusable';
+  const unusablePng = await makeLessonPng(page, 'Leçon B2 UI illisible');
+  callsBefore = providerState.calls;
+  await createQuizViaUi(frame, unusablePng);
+  await frame.getByText(/Je n’ai pas pu lire la leçon/).waitFor({ timeout: 90000 });
+  assert.equal(providerState.calls - callsBefore, 1);
+  assert.match(await panel.textContent(), /2 \/ 3 générations disponibles/);
+  allocation = await state.sql`select debited_units, reserved_units from flamquiz.guest_ai_allocations where account_id = ${guest.owner_account_id}`;
+  assert.deepEqual(allocation[0], { debited_units: 1, reserved_units: 0 });
+
+  providerState.behavior = 'ok';
+  const secondPng = await makeLessonPng(page, 'Leçon B2 UI 2');
+  await createQuizViaUi(frame, secondPng);
+  await frame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
+  await page.waitForFunction(() => document.querySelector('[data-ai-quota]')?.textContent.includes('1 / 3 générations disponibles'), undefined, { timeout: 40000 });
+  allocation = await state.sql`select debited_units, reserved_units from flamquiz.guest_ai_allocations where account_id = ${guest.owner_account_id}`;
+  assert.deepEqual(allocation[0], { debited_units: 2, reserved_units: 0 });
+
+  const thirdPng = await makeLessonPng(page, 'Leçon B2 UI 3');
+  const thirdBody = {
+    prompt: 'Les images montrent une leçon. Crée 8 questions.',
+    images: ['data:image/png;base64,' + thirdPng.toString('base64')],
+    chapterId: 'fractions',
+    generationId: 'gen-b2-ui-' + randomUUID(),
+    availableUnits: 999
+  };
+  const third = await browserApi(page, `/profiles/${guest.profile_id}/ai/quiz`, 'POST', thirdBody);
+  assert.equal(third.status, 200, JSON.stringify(third.body));
+  assert.equal(third.body.quota.availableUnits, 0);
+  assert.equal(third.body.quota.grantedUnits, 3);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-screen=guest-space]').waitFor({ timeout: 40000 });
+  await panel.waitFor({ state: 'visible', timeout: 40000 });
+  assert.match(await panel.textContent(), /0 \/ 3 générations disponibles/);
+
+  callsBefore = providerState.calls;
+  const fourth = await browserApi(page, `/profiles/${guest.profile_id}/ai/quiz`, 'POST', {
+    ...thirdBody,
+    generationId: 'gen-b2-ui-' + randomUUID()
+  });
+  assert.equal(fourth.status, 429, JSON.stringify(fourth.body));
+  assert.equal(fourth.body.code, 'AI_QUOTA_EXCEEDED');
+  assert.equal(providerState.calls, callsBefore, 'no provider call at zero credit');
+
+  const replay = await browserApi(page, `/profiles/${guest.profile_id}/ai/quiz`, 'POST', thirdBody);
+  assert.equal(replay.status, 200, JSON.stringify(replay.body));
+  assert.equal(replay.body.duplicate, true);
+  assert.equal(providerState.calls, callsBefore, 'idempotent replay needs no provider call');
+  allocation = await state.sql`select granted_units, debited_units, reserved_units from flamquiz.guest_ai_allocations where account_id = ${guest.owner_account_id}`;
+  assert.deepEqual(allocation[0], { granted_units: 3, debited_units: 3, reserved_units: 0 });
+  const completed = await state.sql`select count(*)::int as n from flamquiz.ai_generations where profile_id = ${guest.profile_id} and status = 'completed'`;
+  assert.equal(completed[0].n, 3);
+  const usage = await state.sql`select debited_units, reserved_units from flamquiz.profile_ai_usage where profile_id = ${guest.profile_id}`;
+  assert.deepEqual(usage[0], { debited_units: 3, reserved_units: 0 }, 'M168 metrics remain coherent but are not the guest authority');
+  assertCleanBrowser(entry);
+});

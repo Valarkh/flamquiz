@@ -9,7 +9,14 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { canonicalize } from '../../prototype-local/m153-quiz-completion/src/canonical.js';
 import { assert, HttpError } from './http.js';
-import { lockActiveSession } from './auth.js';
+import { lockAccount, lockActiveSession } from './auth.js';
+import {
+  debitGuestReservation,
+  guestCreditView,
+  lockGuestAllocation,
+  releaseGuestReservation,
+  reserveGuestAllocation
+} from './guest-quota.js';
 import { publishQuizVersion } from './quizzes.js';
 import { revisionFromDatabase } from './db.js';
 import { parseImages, assertProviderConfigured } from './ai.js';
@@ -99,6 +106,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
   const periodKey = typeof quotaPeriod === 'string' && quotaPeriod ? quotaPeriod.slice(0, 64) : 'all';
 
   async function lockProfile(tx, principal) {
+    await lockAccount(tx, principal.accountId);
     await lockActiveSession(tx, principal);
     const aggregates = await tx`
       select profile_id from flamquiz.profile_aggregates
@@ -129,6 +137,9 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
   }
 
   async function releaseReservation(tx, principal) {
+    const allocation = await lockGuestAllocation(tx, principal);
+    await lockUsage(tx, principal);
+    if (allocation) await releaseGuestReservation(tx, allocation);
     await tx`
       update flamquiz.profile_ai_usage set reserved_units = greatest(reserved_units - 1, 0), updated_at = now()
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and period_key = ${periodKey}
@@ -139,13 +150,16 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     const active = await tx`
       select count(*)::int as n from flamquiz.ai_generations
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
-        and status in ('accepted', 'running')
+        and status in ('accepted', 'running', 'outcome_unknown')
     `;
     assert(Number(active[0].n) < concurrentMax, 409, 'AI_GENERATION_IN_PROGRESS',
       'another generation is already running for this profile',
       { retryable: true, details: { generationId } });
+    const allocation = await lockGuestAllocation(tx, principal);
     const usage = await lockUsage(tx, principal);
-    if (limit !== null) {
+    if (allocation) {
+      await reserveGuestAllocation(tx, allocation, generationId);
+    } else if (limit !== null) {
       assert(Number(usage.debited_units) + Number(usage.reserved_units) < limit, 429, 'AI_QUOTA_EXCEEDED',
         'AI generation quota reached for this profile',
         { retryable: false, details: { generationId } });
@@ -235,6 +249,8 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       }
       assert(ACTIVE_STATUSES.includes(row.status), 409, 'AI_GENERATION_STATE_CONFLICT',
         'generation is not in a completable state', { retryable: false, details: { generationId } });
+      const allocation = await lockGuestAllocation(tx, principal);
+      await lockUsage(tx, principal);
       const quizId = row.quiz_id;
       const questions = generated.questions.map((question, index) => {
         const questionId = 'q' + (index + 1);
@@ -275,6 +291,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         insert into flamquiz.profile_documents(family_id, profile_id, document_id, revision, payload, payload_hash)
         values (${principal.familyId}, ${principal.profileId}, ${quizId}, 1, ${documentPayload}, ${documentHash})
       `;
+      if (allocation) await debitGuestReservation(tx, allocation);
       await tx`
         update flamquiz.profile_ai_usage
         set reserved_units = greatest(reserved_units - 1, 0), debited_units = debited_units + 1, updated_at = now()
@@ -382,6 +399,38 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     return { generation: view, quiz: documents[0].payload };
   }
 
+  async function getQuota(principal) {
+    return await sql.begin(async tx => {
+      await lockAccount(tx, principal.accountId);
+      await lockActiveSession(tx, principal);
+      const allocation = await lockGuestAllocation(tx, principal);
+      const active = await tx`
+        select count(*)::int as n from flamquiz.ai_generations
+        where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+          and status in ('accepted', 'running', 'outcome_unknown')
+      `;
+      const generationInProgress = Number(active[0].n) > 0;
+      if (allocation) return guestCreditView(allocation, generationInProgress);
+      const rows = await tx`
+        select debited_units, reserved_units from flamquiz.profile_ai_usage
+        where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and period_key = ${periodKey}
+        for update
+      `;
+      const debitedUnits = Number(rows[0]?.debited_units || 0);
+      const reservedUnits = Number(rows[0]?.reserved_units || 0);
+      return {
+        kind: 'profile_period',
+        periodKey,
+        grantedUnits: limit,
+        debitedUnits,
+        reservedUnits,
+        availableUnits: limit === null ? null : Math.max(limit - debitedUnits - reservedUnits, 0),
+        generationInProgress,
+        transfer: null
+      };
+    });
+  }
+
   // Réconciliation au démarrage : aucun worker ne survit à un redémarrage. Les opérations
   // accepted/running orphelines passent outcome_unknown (jamais de relance aveugle), puis
   // sont réconciliées en failed_retryable : la publication étant atomique avec completed,
@@ -393,18 +442,32 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       const orphaned = await tx`
         select family_id, profile_id, generation_id from flamquiz.ai_generations
         where status in ('accepted', 'running', 'outcome_unknown')
-        for update
       `;
       let reconciled = 0;
-      for (const row of orphaned) {
+      for (const candidate of orphaned) {
+        const owners = await tx`select owner_account_id from flamquiz.families where family_id = ${candidate.family_id}`;
+        if (!owners[0]) continue;
+        await lockAccount(tx, owners[0].owner_account_id);
+        const current = await tx`
+          select status from flamquiz.ai_generations
+          where family_id = ${candidate.family_id} and profile_id = ${candidate.profile_id} and generation_id = ${candidate.generation_id}
+          for update
+        `;
+        if (!current[0] || !['accepted', 'running', 'outcome_unknown'].includes(current[0].status)) continue;
+        const allocation = await lockGuestAllocation(tx, {
+          accountId: owners[0].owner_account_id,
+          familyId: candidate.family_id,
+          profileId: candidate.profile_id
+        });
+        if (allocation) await releaseGuestReservation(tx, allocation);
         await tx`
           update flamquiz.profile_ai_usage set reserved_units = greatest(reserved_units - 1, 0), updated_at = now()
-          where family_id = ${row.family_id} and profile_id = ${row.profile_id} and period_key = ${periodKey}
+          where family_id = ${candidate.family_id} and profile_id = ${candidate.profile_id} and period_key = ${periodKey}
         `;
         await tx`
           update flamquiz.ai_generations set status = 'failed_retryable', retryable = true,
             provider_code = coalesce(provider_code, 'AI_RECONCILED_RESTART'), finished_at = now()
-          where family_id = ${row.family_id} and profile_id = ${row.profile_id} and generation_id = ${row.generation_id}
+          where family_id = ${candidate.family_id} and profile_id = ${candidate.profile_id} and generation_id = ${candidate.generation_id}
         `;
         reconciled += 1;
       }
@@ -430,7 +493,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       // Même clé + même empreinte : restitution sans nouvel appel fournisseur.
       if (row.status === 'completed') {
         const result = await getGeneration(principal, generationId);
-        return { status: 200, body: { ok: true, quiz: result.quiz, generation: result.generation, duplicate: true } };
+        return { status: 200, body: { ok: true, quiz: result.quiz, generation: result.generation, duplicate: true, quota: await getQuota(principal) } };
       }
       if (row.status === 'unusable_source') {
         return {
@@ -485,13 +548,13 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       });
       if (completed.duplicate) {
         const result = await getGeneration(principal, generationId);
-        return { status: 200, body: { ok: true, quiz: result.quiz, generation: result.generation, duplicate: true } };
+        return { status: 200, body: { ok: true, quiz: result.quiz, generation: result.generation, duplicate: true, quota: await getQuota(principal) } };
       }
       return {
         status: 200,
         body: {
           ok: true, quiz: completed.quiz, generation: publicView(completed.generation),
-          documentRevision: completed.documentRevision
+          documentRevision: completed.documentRevision, quota: await getQuota(principal)
         }
       };
     } catch (error) {
@@ -508,5 +571,5 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     }
   }
 
-  return { generate, getGeneration, reconcileOrphanedGenerations, beginGeneration };
+  return { generate, getGeneration, getQuota, reconcileOrphanedGenerations, beginGeneration };
 }

@@ -222,7 +222,8 @@ export function createFlamQuizRuntime({
         quiz: result.quiz,
         generation: result.generation ?? null,
         documentRevision: result.documentRevision ?? null,
-        duplicate: result.duplicate === true
+        duplicate: result.duplicate === true,
+        quota: result.quota ?? null
       };
     },
     async getAiGeneration(profileId, generationId) {
@@ -233,6 +234,13 @@ export function createFlamQuizRuntime({
       // M168 — récupération scopée famille/profil : jamais le résultat d'un autre profil.
       const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quiz/" + encodeURIComponent(generationId));
       return { generation: result.generation ?? null, quiz: result.quiz ?? null };
+    },
+    async getAiQuota(profileId) {
+      await requireSession();
+      await ensureDevice();
+      assert(typeof profileId === "string" && profileId.length > 0, "profileId is required");
+      const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quota");
+      return result.quota ?? null;
     }
   });
 }

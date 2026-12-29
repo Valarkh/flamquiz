@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { bearerToken, deviceId as readDeviceId, assert, HttpError } from './http.js';
+import { assertNoActiveGuestGeneration, lockGuestAllocation, transferGuestAllocation } from './guest-quota.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -269,6 +270,7 @@ export function createAuthenticator({
       `;
       if (existing[0]) {
         const row = existing[0];
+        await lockGuestAllocation(tx, { accountId: principal.accountId, familyId: row.family_id, profileId: row.profile_id });
         return {
           duplicate: true,
           family: { family_id: row.family_id, name: row.name, created_at: row.family_created_at },
@@ -296,6 +298,7 @@ export function createAuthenticator({
         insert into flamquiz.guest_profiles(account_id, family_id, profile_id)
         values (${principal.accountId}, ${family.family_id}, ${profile.profile_id})
       `;
+      await lockGuestAllocation(tx, { accountId: principal.accountId, familyId: family.family_id, profileId: profile.profile_id });
       await tx`
         update flamquiz.account_identities
         set state = 'guest_active', updated_at = now()
@@ -478,11 +481,13 @@ export function createAuthenticator({
         assert(!identity.tokenIsAnonymous && identity.user.is_anonymous === false && currentEmail === intent.email && typeof identity.user.email_confirmed_at === 'string', 401, 'ADULT_REAUTH_REQUIRED', 'adult reauthentication required');
         const principal = principalFrom({ ...identity, kind: 'adult', state: 'adult_finalized' }, deviceId);
         await lockActiveSession(tx, principal);
-        return { duplicate: true, familyId: identity.family?.family_id || null, access: { kind: 'adult', state: 'adult_finalized' } };
+        const transfer = await transferGuestAllocation(tx, { accountId: identity.accountId, intentId });
+        return { duplicate: true, familyId: identity.family?.family_id || null, access: { kind: 'adult', state: 'adult_finalized' }, aiCredit: transfer.credit };
       }
       assert(stored.kind === 'guest', 403, 'GUEST_REQUIRED', 'guest identity required');
       assert(intent.state === 'adult_conversion_pending_email_confirmation' || intent.state === 'adult_email_confirmed', 409, 'EMAIL_CONFIRMATION_PROOF_REQUIRED', 'real email confirmation proof is required');
       assert(hasRealEmailConfirmationProof(identity, intent), 403, 'EMAIL_CONFIRMATION_PROOF_REQUIRED', 'real email confirmation proof is required');
+      await assertNoActiveGuestGeneration(tx, identity.accountId);
       const devices = await tx`
         select device_id, status, guest_account_id from flamquiz.devices
         where device_id = ${deviceId} and account_id = ${identity.accountId}
@@ -519,7 +524,8 @@ export function createAuthenticator({
         set state = 'adult_finalized', proof_session_id = ${identity.sessionId}, confirmed_at = now(), finalized_at = now(), updated_at = now()
         where intent_id = ${intent.intent_id}
       `;
-      return { duplicate: false, familyId: identity.family?.family_id || null, access: { kind: 'adult', state: 'adult_finalized' } };
+      const transfer = await transferGuestAllocation(tx, { accountId: identity.accountId, intentId });
+      return { duplicate: false, familyId: identity.family?.family_id || null, access: { kind: 'adult', state: 'adult_finalized' }, aiCredit: transfer.credit };
     });
   }
 

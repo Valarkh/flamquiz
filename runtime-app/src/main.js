@@ -46,6 +46,33 @@ function status(message = "", kind = "") {
 
 function shell(content) { app.innerHTML = content; }
 
+function aiQuotaPanel() {
+  return `<div class="panel" data-ai-quota hidden>
+    <p>Crédits de découverte : <strong data-ai-quota-balance></strong></p>
+    <p class="small muted" data-ai-quota-pending></p>
+  </div>`;
+}
+
+function updateAiQuotaPanel(quota) {
+  for (const panel of app.querySelectorAll("[data-ai-quota]")) {
+    if (quota?.kind !== "guest_total") {
+      panel.hidden = true;
+      continue;
+    }
+    panel.hidden = false;
+    panel.querySelector("[data-ai-quota-balance]").textContent = `${quota.availableUnits} / ${quota.grantedUnits} générations disponibles`;
+    const transfer = quota.transfer?.state === "transferred" ? " Solde conservé lors du rattachement." : "";
+    panel.querySelector("[data-ai-quota-pending]").textContent = quota.generationInProgress
+      ? "Une création est en cours ou attend sa réconciliation."
+      : `${quota.debitedUnits} génération(s) publiée(s).${transfer}`;
+  }
+}
+
+async function refreshAiQuota(profileId) {
+  try { updateAiQuotaPanel(await state.runtime.getAiQuota(profileId)); }
+  catch { updateAiQuotaPanel(null); }
+}
+
 function brand() {
   return `<header class="brand">
     <img class="logo" src="/illustrations/logo.webp" alt="">
@@ -62,6 +89,8 @@ function errorMessage(error) {
     DEVICE_REVOKED: "Cet appareil n’est plus autorisé. Reconnecte le compte parent.",
     NETWORK_UNAVAILABLE: "Connexion impossible. Vérifie internet puis réessaie.",
     AI_PROVIDER_NOT_CONFIGURED: "La création de quiz sera disponible après configuration du service IA.",
+    AI_QUOTA_EXCEEDED: "Tu as utilisé toutes les créations de découverte. Demande à un adulte pour la suite.",
+    AI_GENERATION_IN_PROGRESS: "Une création est en cours ou attend sa réconciliation. Réessaie après sa résolution.",
     PIN_INCORRECT: "Code incorrect. Réessaie.",
     PIN_LOCKED: "Trop d’essais. Patiente avant de réessayer.",
     PIN_ONLINE_REQUIRED: "Une connexion est nécessaire pour ouvrir ce profil.",
@@ -326,6 +355,7 @@ function renderGuest(message = "") {
       <h2>Bonjour ${escapeText(profile.displayName)}</h2>
       <p class="muted">Ce profil unique est enregistré sur cet appareil. Les fonctions parentales et le PIN reste désactivés tant qu’un adulte n’a pas confirmé son e-mail.</p>
       ${pending ? '<p class="status" data-conversion-pending>Un rattachement adulte est en attente de confirmation e-mail. Ton espace invité reste utilisable.</p>' : ""}
+      ${aiQuotaPanel()}
       <div class="actions">
         <button class="primary" id="open-guest-game" type="button">Ouvrir Flam’Quiz</button>
         <button class="secondary" id="guest-conversion" type="button">Rattacher à un compte adulte</button>
@@ -336,6 +366,7 @@ function renderGuest(message = "") {
       </form>
       <p class="status" data-status role="status">${escapeText(message)}</p>
     </section>`);
+  void refreshAiQuota(profile.profileId);
   app.querySelector("#open-guest-game").addEventListener("click", () => enterChildSpace(profile, null));
   app.querySelector("#guest-conversion").addEventListener("click", () => {
     if (pending && state.conversionIntentId) void handleConversionIntent(state.conversionIntentId);
@@ -621,7 +652,12 @@ async function enterChildSpace(profile, pinClient) {
   }
   detachSessionListener();
   state.activeProfileId = profile.profileId;
-  state.activeBridge = createClaudeCompatibility({ runtime: state.runtime, familyId, profileId: profile.profileId });
+  state.activeBridge = createClaudeCompatibility({
+    runtime: state.runtime,
+    familyId,
+    profileId: profile.profileId,
+    onAiQuotaChange: updateAiQuotaPanel
+  });
   window.__FLAMQUIZ_COMPAT__ = state.activeBridge;
   void window.__FLAMQUIZ_COMPAT__.syncPendingCompletions().catch(() => {});
   void reconcilePendingAiGeneration(profile.profileId);
@@ -651,12 +687,14 @@ async function enterChildSpace(profile, pinClient) {
       </div>
     </div>` : ""}
     <div class="panel" data-ai-recovery hidden></div>
+    ${aiQuotaPanel()}
     <div class="panel" data-progression-certified hidden>
       <p>Progression certifiée par le serveur : <strong data-progression-badges></strong> · <span data-progression-stars></span> · <span data-progression-flame></span></p>
       <p class="small" data-progression-lessons></p>
     </div>
     <iframe class="game-frame" title="Flam’Quiz pour ${escapeText(profile.displayName)}" src="/legacy/index.html?profileId=${encodeURIComponent(profile.profileId)}" referrerpolicy="no-referrer"></iframe>
   </section>`);
+  void refreshAiQuota(profile.profileId);
   // M165 — la progression affichée ici provient exclusivement de la projection serveur
   // (tentatives vérifiées + récompenses calculées serveur) ; aucune valeur locale client.
   void state.runtime.getProfileSnapshot(profile.profileId, "m153").then(response => {
@@ -1008,7 +1046,10 @@ function renderConversionPassword(intentId, email, message = "") {
       storeConversionIntent(null);
       history.replaceState(null, "", "/");
       renderFamily();
-      status("Compte adulte finalisé. Les fonctions parentales sont disponibles.", "success");
+      const credit = result.aiCredit?.kind === "guest_total"
+        ? ` Solde découverte conservé : ${result.aiCredit.availableUnits} / ${result.aiCredit.grantedUnits} générations.`
+        : "";
+      status(`Compte adulte finalisé. Les fonctions parentales sont disponibles.${credit}`, "success");
     } catch (error) {
       status(errorMessage(error), "error");
       button.disabled = false;
