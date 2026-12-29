@@ -890,3 +890,56 @@ L'accueil n'est pas une maquette décorative ni un nouveau prototype isolé : il
 - Faire valider le parcours et la visibilité des fonctionnalités ; reporter les choix esthétiques détaillés à la revue UX dédiée.
 
 **Statut :** objectif adopté ; cartographie et implémentation à planifier. Aucun nouvel écran n'est déclaré livré par cette inscription dans la roadmap.
+
+
+---
+
+## 20. Mise à jour de pilotage et registre des régressions — 29 décembre 2026 (soir)
+
+> Cette section fait foi pour l'état opérationnel postérieur aux sections 19.3–19.7. Elle corrige les statuts devenus obsolètes sans réécrire l'historique des décisions et rapports précédents. Les branches restent séparées : aucune fusion, PR ou mise en production n'est implicite.
+
+### 20.1 État P9-R6 actualisé
+
+| Lot | État vérifié / rapporté | Référence | Suite |
+|---|---|---|---|
+| R6-A | Livré | branche `vibe/p9-r6-a-pre-auth-contract-634a74` | conserver comme contrat |
+| R6-B | Livré | branche `vibe/p9-r6-b-decision-engine-634a74` | vérifier dans la chaîne intégrée |
+| R6-B.1 | Livré, L3 PostgreSQL réel | branche `vibe/p9-r6-b1-postgres-repository-634a74` | conserver les garanties transactionnelles |
+| R6-C | Livraison et rapport final reçus | `vibe/p9-r6-c-completion-634a74`, commit applicatif `721ccda5d369acb742d4fc6b540949404b7fc9ff`, rapport `deed61cf8969b0c33f9b64c9fba08fd0b9a6abcd`, correction documentaire `497...` | vérifier la compatibilité dans la chaîne R6 complète |
+| R6-D-A | Livré | `vibe/p9-r6-d-a-conversion-family-634a74`, HEAD `85bf097fc7b0544c24d405184fba103e9af8a2c5`, commit applicatif `0ffd321005d7b23d6750754cda7d61991524e9d4`, CI applicative `52573764152` et CI HEAD documentaire `52574335256` réussies | conserver comme base de D-B |
+| R6-D-B | Mission transmise à Vibe, en attente de livraison/rapport final | branche attendue `vibe/p9-r6-d-b-ai-generation-634a74`, base D-A `85bf097fc7b0544c24d405184fba103e9af8a2c5` | ne pas modifier ses fichiers ni lancer de mission concurrente |
+
+La mission D-B porte sur le raccordement technique de la génération IA au contrôle P9 : autorisation serveur, réservation et consommation atomiques, idempotence, publication/finalisation, incertitude et reprise. Elle ne constitue pas le moteur de qualité pédagogique des questions.
+
+**Correction explicite :** les formulations antérieures « R6-D non commencée » et « cadrage de R6-D après R6-C.1 » sont historiques et ne décrivent plus la situation. D-A est livrée et D-B est en cours. Cela ne signifie pas que P9 est globalement conforme : les arbitrages juridiques, durées, prestataires/transferts, effacement complet, protections opérationnelles et validation L4 restent à démontrer.
+
+### 20.2 Contrôle des contributions indépendantes de ChatGPT
+
+| Contribution | État CI observé | Conclusion |
+|---|---|---|
+| `prep/quiz-session-cas-retry-20261229` | run `52605906859` terminé avec succès ; run de progression associé `52605906748` également réussi | correctif CAS/clear vérifié par CI sur sa branche ; aucun portage/merge autorisé ou effectué |
+| `prep/auth-refresh-recovery-20261229` | run `52606100187` en échec : 105/106 tests runtime réussis | contribution non validée ; ne pas intégrer en l'état |
+
+Pour la branche Auth, les deux nouveaux tests passent : persistance du refresh token tourné avant le hook de restauration P9 et classification d'une réponse HTTP 2xx malformée comme résultat incertain/réessayable. L'unique échec est un test préexistant dans `runtime/test/p9-gate.test.js` qui attend encore l'ancien `access_token` après restauration P9 incertaine. Cette assertion est en tension avec le nouvel ordre de persistance ; il faut arbitrer le contrat et ajouter une preuve de reprise réelle avant de déclarer le correctif validé. Ne pas modifier ce test pendant D-B si Vibe touche à cette frontière Auth.
+
+### 20.3 Registre des régressions et risques encore ouverts
+
+- **Session de quiz / CAS :** le scénario où un `clear()` ancien ne doit pas écraser une session distante plus récente est couvert dans la branche préparatoire et sa CI est verte. Le comportement doit être rejoué sur la future branche candidate intégrée, avec le backend réellement utilisé.
+- **Refresh Auth :** le comportement de rotation du refresh token avant restauration P9 reste non validé globalement tant que le test 105/106 n'est pas réconcilié et que les scénarios d'interruption/reprise ne sont pas prouvés.
+- **P9 / génération IA :** D-B est la mission active. Ne pas conclure à l'absence de fuite, de débit indu ou de double publication avant ses tests L1/L2/L3 avec PostgreSQL/Auth réels et fournisseur contrôlé.
+- **Stockage offline :** les snapshots JSON peuvent contenir des données personnelles introduites dans des champs texte ; les filtres par nom de propriété ne sont pas une protection sémantique ni un chiffrement. Les schémas allowlistés, tests canaris et limites d'accès au navigateur partagé restent à traiter.
+- **PostgreSQL / RLS :** l'activation RLS et les privilèges effectifs de `profile_badges` doivent être vérifiés après toutes migrations ; le rôle SQL runtime minimal, distinct du rôle migrateur/propriétaire, doit être défini et testé.
+- **Entrée HTTP / anti-abus :** limites générales de débit et timeouts par couche restent à spécifier/tester ; `AI_MAX_CONCURRENT` ne couvre que la génération IA. Les métriques détaillées de `/health` doivent être protégées ou réduites.
+- **Sauvegarde / effacement / conformité :** aucune validation globale de restauration indépendante, d'effacement couvrant tous systèmes, ni de conformité P9 juridique n'est acquise par les succès CI de lots isolés.
+- **L4 :** aucun test navigateur/appareil physique ne doit être assimilé à une preuve L1/L2/L3 ; la campagne sur appareils réels reste à planifier avant bêta.
+
+### 20.4 Ordre de travail actualisé
+
+1. Laisser Vibe terminer D-B et contrôler son rapport, son diff et ses CI avant tout nouveau lot sur les mêmes frontières.
+2. Corriger/qualifier le contrat de refresh Auth dans une mission distincte après D-B, avec tests d'interruption, token tourné, restauration P9 incertaine, redémarrage et session persistée.
+3. Établir une revue transversale de toute la chaîne R6-A → R6-D-B : compatibilité des contrats, transactions, hooks Auth, révocation, migrations, RLS/grants, concurrence, redémarrage et reprise.
+4. Mettre à jour le registre maître des décisions et la matrice de preuves après vérification des livraisons.
+5. Préparer ensuite le chantier autonome de qualité pédagogique IA, distinct de la fiabilité technique D-B : corpus synthétique, exactitude, ambiguïté, adéquation au niveau, retrait des items douteux et mesure des erreurs.
+6. Reprendre les axes continuité/export/effacement, accueil fonctionnel, accessibilité et L4 selon leurs dépendances ; aucun lancement famille/public avant les verrous P9.
+
+**Règle d'audit continu :** une CI verte prouve uniquement les scénarios exécutés sur le commit testé. Pour chaque lot, conserver commit exact, branche, suites exécutées, résultat, scénarios absents et risques résiduels. Toute CI rouge reste visible et bloque la qualification de la contribution ; ne jamais corriger un test en affaiblissant une garantie sans décision explicite.
