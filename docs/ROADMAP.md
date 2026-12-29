@@ -1,7 +1,7 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
 > **Statut :** version de travail reconstituée — à relire et valider.  
-> **Dernière consolidation :** 25 décembre 2026.  
+> **Dernière consolidation :** 29 décembre 2026.  
 > **Références :** `DECISIONS.md`, `VISION.md`, `COORDINATION.md`.
 
 Cette feuille de route organise le travail par étapes cohérentes. Elle ne constitue ni une promesse de calendrier ni une preuve que les éléments sont déjà développés. Les priorités et dépendances peuvent évoluer après les audits et les tests.
@@ -208,3 +208,216 @@ Pour chaque lot :
 - ne pas commencer une modification concurrente sur les mêmes fichiers.
 
 Les phases ne sont pas déclarées terminées sur la seule base d'une PR fusionnée. Leur clôture dépend de critères de sortie vérifiés et de la validation du propriétaire.
+
+
+---
+
+# Compléments issus de la veille concurrentielle et de l'audit de compatibilité — 29 décembre 2026
+
+> Cette mise à jour enrichit la feuille de route existante. Elle ne transforme pas les propositions en décisions adoptées, ne vaut pas validation juridique et ne déclare aucune fonctionnalité développée sans preuve. Les lots sont à confronter au code réel avant chaque mission.
+
+## 7. État de référence technique au 29 décembre 2026
+
+Les livraisons suivantes sont documentées sur des branches dédiées et techniquement validées selon leurs rapports, mais **ne sont pas réputées fusionnées dans main ni déployées** :
+
+- **M166 — intégration E2E** : parcours Chromium + backend/Auth/PostgreSQL réels, reprise quiz, progression, synchronisation, offline, idempotence et isolation. Preuve L3 en CI ; pas de validation sur appareils physiques.
+- **M167 — harmonisation visuelle** : corrections responsive et cohérence visuelle du shell, captures avant/après ; jeu historique non entièrement retouché ; pas de validation d'usage L4.
+- **M168 — fiabilité IA** : validation structurelle, registre durable, idempotence, quotas atomiques et erreurs fournisseur simulées ; la qualité pédagogique réelle des questions reste à mesurer.
+- **M169 — résilience quiz offline** : sauvegarde/reprise et publication différée de complétion, sans doublon ; le shell complet n'est pas encore rechargeable hors ligne et L4 reste ouvert.
+- **M170-B0/B1/B2** : fondations documentées/implémentées pour l'identité invitée, le rattachement et les allocations de générations selon les rapports de mission ; ne pas assimiler cela à une conformité P9.
+- **P9** : spécification et revue de faisabilité disponibles. L'ouverture à de vraies familles reste bloquée jusqu'à cadrage juridique, contrôles effectifs, information, rétention/effacement et validations requises.
+- **P9-R2** : préparation ChatGPT disponible pour le prétraitement photo fail-closed. Son statut est PREPARED tant qu'un rapport Vibe final n'a pas confirmé le code et les tests.
+
+Ces états sont une photographie documentaire. Chaque nouvelle mission doit vérifier les HEAD, les rapports et les preuves les plus récents.
+
+## 8. Lots à ajouter ou préciser dans les phases existantes
+
+### 8.1 Phase 1 — Protection des enfants, identité et contrôles d'accès
+
+Ajouter :
+- Construire un **moteur de contrôles P9 versionné par finalité**, avec état explicite et refus fermé lorsque la configuration nécessaire est absente.
+- Distinguer les preuves : déclaration d'âge/majorité, identité adulte, confirmation e-mail, autorité parentale, choix de l'enfant et autorisations par finalité. Ne jamais déduire automatiquement l'autorité parentale d'un paiement ou d'un simple e-mail confirmé.
+- Contrôler les traitements distants avant toute création de session invitée si la base légale et le parcours le requièrent ; ne pas limiter le contrôle à la seule route de bootstrap.
+- Conserver une approche proportionnée : pas de collecte systématique de pièce d'identité ni de biométrie par défaut ; définir une méthode de vérification raisonnable si le niveau de risque ou le droit applicable l'exige.
+- Appliquer le contrôle P9 avant chaque opération sensible, notamment première transmission photo/IA, rattachement adulte, activation de fonctions parentales et traitement de données facultatives.
+- Ajouter des tests de refus : configuration absente, autorisation manquante/révoquée, mauvais profil, mauvaise finalité, session invitée et tentative d'accès parentale.
+
+Critère de sortie supplémentaire :
+- Aucun traitement réel destiné à des enfants n'est activable tant que les finalités, bases légales, informations, preuves et contrôles correspondants ne sont pas validés par le responsable de traitement et, si nécessaire, un DPO/juriste.
+
+### 8.2 Phase 1 et 2 — Photos, génération IA et cycle de vie des données
+
+Ajouter :
+- **Prétraitement photo fail-closed** : ne jamais transmettre le fichier original en cas d'échec de conversion ; produire un nouveau JPEG vérifié, dimensions maîtrisées, métadonnées sensibles supprimées ; si une photo échoue, interrompre toute la demande sans appel IA, sans publication et sans débit de crédit.
+- Vérifier les octets réellement transmis, pas seulement le résultat visuel du canvas ; utiliser des fixtures synthétiques comportant des métadonnées EXIF/GPS pour les tests.
+- Vérifier les limites de taille, format réel, dimensions, nombre de photos, erreurs de décodage, timeouts et absence de fuite partielle.
+- Inventorier pour chaque prestataire IA : rôle contractuel, région de traitement, sous-traitants, transferts, rétention, journaux, réutilisation éventuelle, suppression et gestion des incidents.
+- Définir les durées et suppressions **par finalité** : photos sources, quiz publiés, progression, compte, traces anti-abus, preuves de consentement, journaux techniques et sauvegardes. Une conservation longue de progression invitée ne justifie pas une conservation identique des photos ou journaux.
+- Construire un workflow d'effacement idempotent et vérifiable couvrant base, Auth, stockage objet, navigateur/IndexedDB, prestataires, logs et restauration ; les tombstones doivent empêcher la résurrection par synchronisation ou backup ancien.
+- Définir et tester l'export parent et la suppression du profil/compte avec contrôle de périmètre et sans exposition de secrets.
+
+Critères de sortie supplémentaires :
+- Toute erreur de prétraitement photo bloque la chaîne complète et ne consomme aucun crédit.
+- Les demandes d'effacement ont un état traçable et une preuve de fin par système concerné.
+- Les exceptions légales de conservation sont identifiées, limitées et expliquées.
+
+### 8.3 Phase 3 — Qualité pédagogique des quiz générés
+
+Ajouter un lot autonome après stabilisation des contrôles photo et P9 :
+- Constituer un corpus **synthétique et représentatif** par niveau, matière, chapitre et type de document ; ne pas utiliser de données personnelles d'enfants.
+- Évaluer séparément : fidélité à la source, exactitude de la réponse, absence d'ambiguïté, adéquation au niveau, qualité des distracteurs, explication, couverture des notions et absence de répétitions.
+- Tester les cas difficiles : photo floue/cadrage incomplet, page contenant plusieurs exercices, schémas/tableaux, consigne négative, unités, calculs, texte manuscrit, informations manquantes et sources contradictoires.
+- Introduire un résultat de contrôle explicite : accepté, rejeté ou à clarifier ; ne pas inventer une question lorsque la source ne permet pas de répondre avec confiance.
+- Conserver la règle des questions courtes et accessibles, sans transformer le contrôle qualité en écran de relecture obligatoire pour l'enfant.
+- Mesurer les taux d'erreurs par matière et difficulté avant d'ajuster prompts ou modèles.
+- Ajouter une procédure de signalement d'une question erronée par le parent, avec retrait/correction ciblée et sans exposer de données d'autres familles.
+
+Critères de sortie :
+- Corpus de référence versionné, résultats reproductibles et seuils d'acceptation documentés.
+- Les erreurs critiques sont rejetées avant publication ; les explications ne contredisent pas la réponse validée.
+- Aucun score global de qualité IA n'est présenté comme preuve de justesse sans analyse par dimension.
+
+### 8.4 Phase 3 — Révisions espacées et apprentissage adaptatif
+
+Ajouter un chantier pédagogique progressif, sans mécanisme culpabilisant :
+1. **Étape initiale — “À revoir”** : proposer une courte file de notions/questions à reprendre à partir des réponses réellement observées, des erreurs et de la fraîcheur des tentatives.
+2. **Étape suivante — réactivation différée** : planifier des rappels espacés simples, réglables et transparents ; commencer par une heuristique explicable plutôt qu'un modèle opaque.
+3. **Étape ultérieure — adaptation** : ajuster difficulté et fréquence selon plusieurs observations, sans conclure à une maîtrise sur un seul QCM.
+4. Distinguer notion découverte, en cours d'acquisition, à consolider et maîtrise suffisamment observée ; expliquer que ces états sont des indicateurs pédagogiques, pas des diagnostics.
+5. Éviter les séries punitives, pertes de progression, notifications insistantes ou obligation quotidienne.
+6. Rendre la fonction facultative et permettre à l'enfant/parent de comprendre pourquoi une notion est proposée.
+7. Utiliser uniquement des tentatives confirmées et des projections serveur ; afficher clairement les opérations en attente hors ligne.
+
+Critères de sortie :
+- Les recommandations sont explicables, stables et reproductibles.
+- Les résultats d'un quiz isolé ne suffisent pas à déclarer une maîtrise.
+- Les rappels n'effacent pas la progression et ne pénalisent pas l'absence d'utilisation.
+
+### 8.5 Phase 3 — Espace parent et compréhension de la progression
+
+Ajouter :
+- Concevoir un tableau parent **léger**, centré sur les informations qui aident à accompagner : activité récente, matières travaillées, quiz terminés, moyenne descriptive, notions à revoir et progression dans le catalogue.
+- Distinguer explicitement moyenne des quiz, meilleur résultat, activité et maîtrise pédagogique ; ne jamais présenter une moyenne comme un niveau scolaire ou une preuve de maîtrise.
+- Afficher la période et le nombre de quiz derrière chaque moyenne ; conserver les règles de calcul déjà décidées sauf arbitrage explicite.
+- Ajouter une lecture des tendances dans le temps seulement si les données sont suffisantes ; éviter les comparaisons entre enfants et les classements familiaux.
+- Permettre au parent de retrouver les informations utiles sans devoir interpréter des indicateurs techniques (révisions, synchronisation, certification).
+- Prévoir les états vides et les explications adaptées lorsque le profil débute ou a peu de données.
+
+Critères de sortie :
+- Les parents comprennent ce que chaque indicateur mesure et ne mesure pas.
+- Les données affichées sont celles du profil et de la période sélectionnés, issues de la projection certifiée.
+- Aucun indicateur ne pousse l'enfant à prolonger artificiellement sa session.
+
+### 8.6 Phase 4 — Design, accessibilité et appareils réels
+
+Ajouter :
+- Poursuivre la direction visuelle hybride retenue comme hypothèse de travail : univers magique reconnaissable, interface moderne, lisible et structurée ; conserver Flamme comme élément d'identité.
+- Réaliser une revue écran par écran avant toute refonte : accueil, sélection de matière, question, réponses/explication, résultat, révisions, badges/progression, espace parent et états d'erreur/chargement.
+- Pour chaque écran, décider explicitement ce qui est conservé, simplifié, hiérarchisé ou remplacé ; comparer à des références actuelles sans copier leurs mécaniques de rétention.
+- Limiter les décorations et effets lumineux lorsqu'ils réduisent la lisibilité ; animations utiles, brèves, sobres et compatibles avec la réduction des mouvements.
+- Tester contraste, tailles de texte, zoom, lecteurs d'écran, labels, ordre de focus, navigation clavier, zones tactiles et compréhension des erreurs.
+- Tester les téléphones et tablettes en portrait/paysage, petits et grands écrans, navigateurs supportés, faible mémoire et performances modestes.
+- Mesurer les temps de chargement, poids des images/animations, consommation mémoire et stabilité des sessions longues.
+- Ajouter une matrice d'appareils représentatifs et un protocole L4 avant toute bêta famille ; les simulations Chromium ne remplacent pas les appareils physiques.
+
+Critères de sortie :
+- Parcours essentiels utilisables au zoom et avec technologies d'assistance retenues.
+- Pas de débordement, contrôle inaccessible ou texte tronqué bloquant sur les tailles ciblées.
+- Animations réduites si l'utilisateur l'a demandé ou si le système le signale.
+- Tests L4 documentés sur appareils physiques représentatifs.
+
+### 8.7 Phase 5 — Modèle économique et distribution respectueuse des enfants
+
+Ajouter :
+- Décider des canaux visés (web, Google Play, Apple App Store/Kids Category) avant de sélectionner un réseau publicitaire.
+- Faire une revue des politiques de chaque store pour les catégories enfants/famille, achats, liens externes, SDK publicitaires, analytics et données transmises.
+- Ne pas supposer qu'une publicité non personnalisée est automatiquement permise dans toutes les catégories ; la catégorie Apple Kids est particulièrement restrictive et Google Families impose des exigences spécifiques aux SDK et formats.
+- Garder comme invariants : aucune publicité dans un quiz, une révision, une explication ou une récompense ; aucune publicité ciblée/profilage enfant ; aucun message de pression à l'achat ; pas de paywall trompeur ni de compte à rebours artificiel.
+- Les achats, abonnements, liens commerciaux et paramètres de paiement restent dans un parcours adulte avec contrôle parental approprié.
+- Prévoir une version sans publicité si nécessaire pour satisfaire les règles de distribution ou préserver la confiance.
+- Mesurer les coûts IA et le coût de service par usage avant de fixer les tarifs ; expliquer les limites gratuites sans pousser l'enfant à acheter.
+
+Critères de sortie :
+- Matrice de conformité store par canal et version datée.
+- SDK et prestataires validés avant intégration ; données envoyées minimisées et documentées.
+- Parcours d'achat inaccessible depuis l'activité enfant et aucune incitation commerciale dans le jeu.
+
+### 8.8 Phase 6 — Préparation bêta et exploitation
+
+Ajouter avant toute ouverture externe :
+- Vérification finale P9 par finalité et revue compétente des bases légales, textes, consentements/autorisation, responsabilités et contrats sous-traitants.
+- Test bout en bout des parcours d'information, retrait, révocation, accès, export et suppression.
+- Tests d'accessibilité et L4 sur appareils physiques représentatifs.
+- Revue de sécurité ciblée sur les surfaces réellement exposées : auth invité, rattachement, photos, génération IA, quotas, stockage et effacement.
+- Procédures de support parent, signalement de contenu, correction de quiz erroné, incident de données, indisponibilité IA et restauration.
+- Procédure de pause/kill switch pour génération photo/IA et pour une version problématique, sans supprimer les données pédagogiques.
+- Test de restauration et de retour arrière avec données synthétiques ; vérifier les migrations et compatibilités.
+- Définir les indicateurs opérationnels minimaux sans collecte excessive : erreurs, latence, taux d'échec photo, qualité IA agrégée, conflits de sync, suppressions en attente.
+
+**Règle de blocage maintenue :** aucune bêta avec de vraies familles, aucun traitement réel de photos d'enfants et aucune ouverture publique avant validation P9 et autorisation explicite du propriétaire. Les tests synthétiques locaux peuvent continuer.
+
+## 9. Ordre opérationnel révisé — du plus urgent au plus différable
+
+Cet ordre tient compte de ce qui a déjà été livré techniquement et des dépendances P9. Il ne lance pas automatiquement les missions et ne suppose pas de fusion des branches.
+
+| Ordre | Lot | Priorité | Dépendance / condition | Statut initial |
+|---:|---|---|---|---|
+| 1 | P9-R2 — prétraitement photo fail-closed | Critique | Mission dédiée ; tests sur octets réellement transmis | PREPARED |
+| 2 | P9 — contrôles par finalité, identité adulte/autorité parentale, information | Critique, bloquant externe | Bases légales et parcours à valider ; tests synthétiques | SPECIFIED / REVIEWED |
+| 3 | P9 — conservation, export, effacement bout en bout | Critique, bloquant externe | Matrice par finalité et tombstones | PARTIALLY SPECIFIED |
+| 4 | Audit de sécurité ciblé M170 invité/rattachement/quota et contrôle avant traitements | Haute | R2 et choix P9 ; aucun fournisseur réel | TO REVIEW |
+| 5 | Corpus de qualité sémantique IA et seuils d'acceptation | Haute | Photos synthétiques ; chaîne IA fail-closed | TO PREPARE |
+| 6 | Moteur « À revoir » v1, basé sur tentatives confirmées | Haute | Projection M165/M166 et décision pédagogique | TO SPECIFY |
+| 7 | Espace parent simplifié et indicateurs bien interprétés | Moyenne | Projection serveur existante ; design à valider | TO DESIGN |
+| 8 | L4 : appareils physiques, tablettes, accessibilité et performance | Haute avant bêta | P9 préalable pour tests externes ; tests internes synthétiques possibles | NOT TESTED |
+| 9 | Revue UI/UX écran par écran et finalisation du système graphique | Moyenne | Captures réelles, base M167, décisions de conservation/modification | PARTIAL |
+| 10 | Décision canaux de distribution et compatibilité publicitaire | Différée | Modèle économique et politiques stores | NOT DECIDED |
+| 11 | Tarification, Premium et mesure des coûts à l'échelle | Différée | Coûts réels et choix de distribution | NOT DECIDED |
+
+### 9.1 Règles de séquencement
+
+- P9-R2 peut être traité comme correctif technique isolé ; il ne valide pas à lui seul la conformité P9.
+- Les lots P9 juridiques et d'effacement doivent avancer en parallèle de la préparation technique, mais aucune interprétation juridique ne doit être décidée par défaut par le développeur.
+- La qualité IA ne doit pas être optimisée avant d'avoir sécurisé les photos et les autorisations de traitement.
+- Le moteur « À revoir » peut être conçu sur données synthétiques et tentatives certifiées, sans attendre la refonte esthétique.
+- L4 interne peut commencer sur appareils de développement avec données synthétiques ; aucune famille externe avant le verrou P9.
+- Le modèle publicitaire reste différé tant que le canal de distribution n'est pas choisi.
+- Une seule mission Vibe active à la fois ; toute préparation indépendante doit rester hors des fichiers/branches de la mission active.
+
+## 10. Tableau de traçabilité avec la veille
+
+| Élément de la veille | Destination roadmap | Résultat attendu |
+|---|---|---|
+| Protection de l'enfant et design non manipulateur | Phases 3, 5, 6 | pas de pression, publicité ou mécanique punitive |
+| Onboarding et accès invité | Phases 1, 3 | accès simple, limites et information compréhensibles |
+| Confidentialité, SDK, fournisseurs et transferts | Phases 1, 2, 5, 6 | inventaire et contrôles vérifiables |
+| Création photo et qualité de génération | Phases 1, 3 | photos assainies, quiz exacts et adaptés |
+| Révisions espacées et mesure de l'apprentissage | Phase 3 | recommandations utiles et non culpabilisantes |
+| Tableau de bord parent | Phase 3 | indicateurs lisibles et correctement interprétés |
+| Accessibilité et design | Phase 4 | interfaces inclusives et lisibles |
+| Tablettes et appareils | Phases 2, 4, 6 | validation physique L4 |
+| Modèle économique et plateformes | Phases 5, 6 | monétisation compatible avec les canaux |
+| Support, signalement et incidents | Phases 3, 6 | correction, retrait et gestion des incidents |
+
+## 11. Éléments explicitement non ajoutés comme exigences immédiates
+
+Pour éviter de transformer chaque pratique concurrente en fonctionnalité obligatoire :
+- pas de classement public ou entre enfants ;
+- pas de séries quotidiennes punitives, perte de progression ou notifications insistantes ;
+- pas de réseau social, messagerie ou partage public de profils enfants ;
+- pas de multiplication des formats d'exercices avant fiabilisation du QCM photo ;
+- pas de personnalisation algorithmique opaque ni de profilage commercial ;
+- pas de refonte totale de Flamme sans analyse et décision ;
+- pas de publicité choisie avant la stratégie de distribution ;
+- pas de lancement famille/public sur la seule base des tests L1-L3.
+
+Ces exclusions sont des garde-fous de périmètre, pas des décisions irréversibles sur toutes les évolutions futures.
+
+## 12. Sources de référence à maintenir liées
+
+- Référentiel de veille concurrentielle : `research/VEILLE-CONCURRENTIELLE-FLAMQUIZ-20261229.md` (sections 1 à 22).
+- Registre des décisions : `project/DECISIONS.md` sur sa branche documentaire de référence ; ne pas créer un second registre.
+- Spécification et faisabilité P9 : documents `compliance/P9-*.md` sur la branche de préparation dédiée.
+- Rapports M166 à M170 : rapports de mission et commits des branches respectives.
+- Les règles Apple App Store Review Guidelines et Google Play Families doivent être relues à la date du choix du canal ; elles évoluent et ne sont pas figées dans cette roadmap.
+
