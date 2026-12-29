@@ -1,0 +1,33 @@
+name: Lexical similarity isolated tests
+
+on:
+  push:
+    branches: [prep/quiz-lexical-similarity-20261229]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lexical-similarity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Backend syntax and complete unit suite
+        working-directory: backend
+        run: |
+          npm run check
+          npm run test:unit
