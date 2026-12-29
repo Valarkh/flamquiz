@@ -152,6 +152,21 @@ async function waitForCondition(condition, timeoutMs = 10000) {
   throw new Error('condition non atteinte dans le délai imparti');
 }
 
+async function waitForStablePutCount(world, quietMs = 300, timeoutMs = 10000) {
+  const start = Date.now();
+  let count = 0;
+  let changedAt = start;
+  while (Date.now() - start < timeoutMs) {
+    if (world.putCalls.length !== count) {
+      count = world.putCalls.length;
+      changedAt = Date.now();
+    }
+    if (count > 0 && Date.now() - changedAt >= quietMs) return count;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  throw new Error(`compteur de sauvegardes instable: ${JSON.stringify(world.putCalls.map(call => ({ title: call.data?.title, status: call.data?.status, questionIndex: call.data?.questionIndex })))}`);
+}
+
 async function startDemoQuiz(page, frame) {
   await page.locator('[data-quiz-id=quiz-42]').dispatchEvent('click');
   await frame.locator('canvas[aria-label*="2+2"]').waitFor({ timeout: 20000 });
@@ -369,8 +384,7 @@ test('L2 isolation du canal : messages forgés ignorés (source, profil, schéma
   await login(page);
   const frame = await openAliceSpace(page);
   await startDemoQuiz(page, frame);
-  await waitForCondition(() => world.putCalls.length > 0);
-  const legitimatePuts = world.putCalls.length;
+  const legitimatePuts = await waitForStablePutCount(world);
   const game = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
   assert.ok(game, 'iframe présente');
 
@@ -397,7 +411,12 @@ test('L2 isolation du canal : messages forgés ignorés (source, profil, schéma
     window.parent.postMessage({ v: 1, type: 'flamquiz:session:state', profileId: PROFIL, state: { sessionVersion: 1, status: 'active', profileId: PROFIL, questionIndex: 0, score: 0, answers: [], quiz: {} } }, location.origin);
   });
   await page.waitForTimeout(600);
-  assert.equal(world.putCalls.length, legitimatePuts, 'aucun message forgé ne déclenche de sauvegarde');
+  const unexpectedPuts = world.putCalls.slice(legitimatePuts).map(call => ({
+    title: call.data?.title, status: call.data?.status, profileId: call.data?.profileId,
+    questionIndex: call.data?.questionIndex, updatedAt: call.data?.updatedAt
+  }));
+  assert.equal(world.putCalls.length, legitimatePuts, `aucun message forgé ne déclenche de sauvegarde: ${JSON.stringify(unexpectedPuts)}`);
+  assert.equal(await frame.locator('canvas[aria-label*="2+2"]').count(), 1, 'le quiz légitime reste actif');
   assert.equal(await page.locator('[data-paused-quiz]').count(), 0);
   assert.deepEqual(pageErrors, []);
 });
