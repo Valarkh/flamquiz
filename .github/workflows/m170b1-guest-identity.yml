@@ -56,13 +56,19 @@ jobs:
           npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack m170b1-ci --output-format text >> "$GITHUB_ENV"
       - name: Alias loopback
         run: |
+          strip_quotes() {
+            local value="$1"
+            value="${value%\"}"; value="${value#\"}"
+            value="${value%\'}"; value="${value#\'}"
+            printf '%s' "$value"
+          }
           {
-            echo "SUPABASE_URL=$API_URL"
-            echo "DATABASE_URL=$DB_URL"
-            echo "SUPABASE_SERVICE_ROLE_KEY=${SECRET_KEY:-$SERVICE_ROLE_KEY}"
-            echo "SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
-            echo "SUPABASE_ANON_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
-            echo "MAILPIT_URL=${MAILPIT_URL:-http://127.0.0.1:54324}"
+            echo "SUPABASE_URL=$(strip_quotes "$API_URL")"
+            echo "DATABASE_URL=$(strip_quotes "$DB_URL")"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SECRET_KEY:-$SERVICE_ROLE_KEY}")"
+            echo "SUPABASE_PUBLISHABLE_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
+            echo "SUPABASE_ANON_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
+            echo "MAILPIT_URL=$(strip_quotes "${MAILPIT_URL:-http://127.0.0.1:54324}")"
           } >> "$GITHUB_ENV"
       - name: L3 réel M160 à M168 et B1
         run: |
@@ -118,13 +124,19 @@ jobs:
           npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack m170b1-ci-off --output-format text >> "$GITHUB_ENV"
       - name: Alias loopback autoconfirmation
         run: |
+          strip_quotes() {
+            local value="$1"
+            value="${value%\"}"; value="${value#\"}"
+            value="${value%\'}"; value="${value#\'}"
+            printf '%s' "$value"
+          }
           {
-            echo "SUPABASE_URL=$API_URL"
-            echo "DATABASE_URL=$DB_URL"
-            echo "SUPABASE_SERVICE_ROLE_KEY=${SECRET_KEY:-$SERVICE_ROLE_KEY}"
-            echo "SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
-            echo "SUPABASE_ANON_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
-            echo "MAILPIT_URL=${MAILPIT_URL:-http://127.0.0.1:54324}"
+            echo "SUPABASE_URL=$(strip_quotes "$API_URL")"
+            echo "DATABASE_URL=$(strip_quotes "$DB_URL")"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SECRET_KEY:-$SERVICE_ROLE_KEY}")"
+            echo "SUPABASE_PUBLISHABLE_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
+            echo "SUPABASE_ANON_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
+            echo "MAILPIT_URL=$(strip_quotes "${MAILPIT_URL:-http://127.0.0.1:54324}")"
           } >> "$GITHUB_ENV"
       - name: Preuves autoconfirmation L3 et Chromium
         working-directory: backend
