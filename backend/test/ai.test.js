@@ -260,3 +260,23 @@ test('AI quiz validation preserves values exactly at every documented text limit
   assert.equal(result.questions[0].why.length, 600);
   assert.equal(result.questions[0].tip.length, 400);
 });
+
+
+test('AI provider termination metadata rejects truncated and filtered output even when JSON parses', async t => {
+  const cases = [
+    ['OpenAI length', 'openai', { choices: [{ finish_reason: 'length', message: { content: JSON.stringify(quiz) } }] }],
+    ['OpenAI content filter', 'openai', { choices: [{ finish_reason: 'content_filter', message: { content: JSON.stringify(quiz) } }] }],
+    ['Anthropic max tokens', 'anthropic', { stop_reason: 'max_tokens', content: [{ type: 'text', text: JSON.stringify(quiz) }] }],
+    ['Anthropic refusal', 'anthropic', { stop_reason: 'refusal', content: [{ type: 'text', text: JSON.stringify(quiz) }] }]
+  ];
+  for (const [label, provider, payload] of cases) {
+    await t.test(label, async () => {
+      const generate = createQuizGenerator({
+        provider, apiKey: 'server-side-test-secret', model: 'm',
+        fetchImpl: async () => openAiOk(payload)
+      });
+      await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error =>
+        error.code === 'AI_RESPONSE_INVALID' && error.status === 502);
+    });
+  }
+});
