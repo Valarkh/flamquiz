@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - "prep/runtime-config-generator-tests-20261229"
-    paths:
-      - "runtime-app/scripts/write-runtime-config.mjs"
-      - "runtime-app/test/unit/runtime-config-generator.test.js"
-      - ".github/workflows/runtime-config-generator.yml"
   workflow_dispatch:
 
 permissions:
