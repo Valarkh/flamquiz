@@ -1,0 +1,460 @@
+{
+  "settings": {
+    "http": 200,
+    "mailerAutoconfirm": false,
+    "disableSignup": false,
+    "externalProviders": [
+      "anonymous_users",
+      "email"
+    ]
+  },
+  "columns": {
+    "refresh_tokens": [
+      "instance_id",
+      "id",
+      "token",
+      "user_id",
+      "revoked",
+      "created_at",
+      "updated_at",
+      "parent",
+      "session_id"
+    ],
+    "sessions": [
+      "id",
+      "user_id",
+      "created_at",
+      "updated_at",
+      "factor_id",
+      "aal",
+      "not_after",
+      "refreshed_at",
+      "user_agent",
+      "ip",
+      "tag",
+      "oauth_client_id",
+      "refresh_token_hmac_key",
+      "refresh_token_counter",
+      "scopes"
+    ],
+    "users": [
+      "instance_id",
+      "id",
+      "aud",
+      "role",
+      "email",
+      "encrypted_password",
+      "email_confirmed_at",
+      "invited_at",
+      "confirmation_token",
+      "confirmation_sent_at",
+      "recovery_token",
+      "recovery_sent_at",
+      "email_change_token_new",
+      "email_change",
+      "email_change_sent_at",
+      "last_sign_in_at",
+      "raw_app_meta_data",
+      "raw_user_meta_data",
+      "is_super_admin",
+      "created_at",
+      "updated_at",
+      "phone",
+      "phone_confirmed_at",
+      "phone_change",
+      "phone_change_token",
+      "phone_change_sent_at",
+      "confirmed_at",
+      "email_change_token_current",
+      "email_change_confirm_status",
+      "banned_until",
+      "reauthentication_token",
+      "reauthentication_sent_at",
+      "is_sso_user",
+      "deleted_at",
+      "is_anonymous"
+    ]
+  },
+  "userStates": [
+    {
+      "isAnonymous": false,
+      "emailConfirmed": true,
+      "count": 4
+    },
+    {
+      "isAnonymous": true,
+      "emailConfirmed": false,
+      "count": 18
+    }
+  ],
+  "refreshTokens": [
+    {
+      "idHash": "c2356069e9d1e79c",
+      "userHash": "b17044786f38facc",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:53:46.380Z",
+      "updatedAt": "2026-12-29T01:53:46.380Z",
+      "parentPresent": false,
+      "sessionHash": "b206b156aeb2ec94"
+    },
+    {
+      "idHash": "535fa30d7e25dd8a",
+      "userHash": "3d10c2e8777a0f6b",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:53:46.373Z",
+      "updatedAt": "2026-12-29T01:53:46.373Z",
+      "parentPresent": false,
+      "sessionHash": "1ae489acc2689b4a"
+    },
+    {
+      "idHash": "785f3ec7eb32f30b",
+      "userHash": "9534f434b623f8eb",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:53:46.367Z",
+      "updatedAt": "2026-12-29T01:53:46.367Z",
+      "parentPresent": false,
+      "sessionHash": "a5b969a54827dddf"
+    },
+    {
+      "idHash": "6f4b6612125fb3a0",
+      "userHash": "a73d0c5ed1e2bbe0",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:53:46.360Z",
+      "updatedAt": "2026-12-29T01:53:46.360Z",
+      "parentPresent": false,
+      "sessionHash": "b076cb3c59ff083f"
+    },
+    {
+      "idHash": "f5ca38f748a1d6ea",
+      "userHash": "94d8db2116604525",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:53:46.353Z",
+      "updatedAt": "2026-12-29T01:53:46.353Z",
+      "parentPresent": false,
+      "sessionHash": "722f45397b330183"
+    },
+    {
+      "idHash": "4523540f1504cd17",
+      "userHash": "a8fd90deeb50281d",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:53:46.302Z",
+      "updatedAt": "2026-12-29T01:53:46.302Z",
+      "parentPresent": false,
+      "sessionHash": "9773f7f3f88f98da"
+    },
+    {
+      "idHash": "b17ef6d19c7a5b1e",
+      "userHash": "21b9a12b056e63ab",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:53:46.225Z",
+      "updatedAt": "2026-12-29T01:53:46.225Z",
+      "parentPresent": false,
+      "sessionHash": "14c3f95e74d7fce1"
+    },
+    {
+      "idHash": "e629fa6598d73276",
+      "userHash": "af4c8472ca549a80",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:53:46.203Z",
+      "updatedAt": "2026-12-29T01:53:46.203Z",
+      "parentPresent": true,
+      "sessionHash": "64c0fa8885cdb9e7"
+    },
+    {
+      "idHash": "3fdba35f04dc8c46",
+      "userHash": "af4c8472ca549a80",
+      "revoked": true,
+      "createdAt": "2026-12-29T01:53:46.036Z",
+      "updatedAt": "2026-12-29T01:53:46.202Z",
+      "parentPresent": false,
+      "sessionHash": "64c0fa8885cdb9e7"
+    },
+    {
+      "idHash": "6b51d431df5d7f14",
+      "userHash": "75958acf09b36265",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:47:32.016Z",
+      "updatedAt": "2026-12-29T01:47:32.016Z",
+      "parentPresent": false,
+      "sessionHash": "506d73538c5ef9be"
+    },
+    {
+      "idHash": "4fc82b26aecb47d2",
+      "userHash": "6576f2e36fef07d6",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:47:32.009Z",
+      "updatedAt": "2026-12-29T01:47:32.009Z",
+      "parentPresent": false,
+      "sessionHash": "9d68f3d760c66273"
+    },
+    {
+      "idHash": "4a44dc15364204a8",
+      "userHash": "6a05b496a81f18b1",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:47:32.001Z",
+      "updatedAt": "2026-12-29T01:47:32.001Z",
+      "parentPresent": false,
+      "sessionHash": "da89730019a38dc0"
+    },
+    {
+      "idHash": "19581e27de7ced00",
+      "userHash": "f5b42d2ee88b9c91",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:47:31.994Z",
+      "updatedAt": "2026-12-29T01:47:31.994Z",
+      "parentPresent": false,
+      "sessionHash": "42fc47639c6de1e5"
+    },
+    {
+      "idHash": "2c624232cdd22177",
+      "userHash": "1691dd6f1db931ab",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:47:31.986Z",
+      "updatedAt": "2026-12-29T01:47:31.986Z",
+      "parentPresent": false,
+      "sessionHash": "826cc5d78546d064"
+    },
+    {
+      "idHash": "e7f6c011776e8db7",
+      "userHash": "695259e10dc5269c",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:47:31.949Z",
+      "updatedAt": "2026-12-29T01:47:31.949Z",
+      "parentPresent": false,
+      "sessionHash": "6278c6739eaf6942"
+    },
+    {
+      "idHash": "ef2d127de37b942b",
+      "userHash": "42fd77a3aec4d0a2",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:47:31.872Z",
+      "updatedAt": "2026-12-29T01:47:31.872Z",
+      "parentPresent": false,
+      "sessionHash": "ebdd7a805a045eb4"
+    },
+    {
+      "idHash": "4b227777d4dd1fc6",
+      "userHash": "223517b30ace0cb5",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:47:31.848Z",
+      "updatedAt": "2026-12-29T01:47:31.848Z",
+      "parentPresent": true,
+      "sessionHash": "b34663f0e7fc5d3c"
+    },
+    {
+      "idHash": "d4735e3a265e16ee",
+      "userHash": "223517b30ace0cb5",
+      "revoked": true,
+      "createdAt": "2026-12-29T01:47:31.698Z",
+      "updatedAt": "2026-12-29T01:47:31.848Z",
+      "parentPresent": false,
+      "sessionHash": "b34663f0e7fc5d3c"
+    },
+    {
+      "idHash": "6b86b273ff34fce1",
+      "userHash": "c4ed346594593c96",
+      "revoked": false,
+      "createdAt": "2026-12-29T01:47:00.790Z",
+      "updatedAt": "2026-12-29T01:47:00.790Z",
+      "parentPresent": false,
+      "sessionHash": "14d470da252fbdfb"
+    }
+  ],
+  "sessions": [
+    {
+      "idHash": "b206b156aeb2ec94",
+      "userHash": "b17044786f38facc",
+      "createdAt": "2026-12-29T01:53:46.380Z",
+      "updatedAt": "2026-12-29T01:53:46.380Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "1ae489acc2689b4a",
+      "userHash": "3d10c2e8777a0f6b",
+      "createdAt": "2026-12-29T01:53:46.373Z",
+      "updatedAt": "2026-12-29T01:53:46.373Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "a5b969a54827dddf",
+      "userHash": "9534f434b623f8eb",
+      "createdAt": "2026-12-29T01:53:46.366Z",
+      "updatedAt": "2026-12-29T01:53:46.366Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "b076cb3c59ff083f",
+      "userHash": "a73d0c5ed1e2bbe0",
+      "createdAt": "2026-12-29T01:53:46.359Z",
+      "updatedAt": "2026-12-29T01:53:46.359Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "722f45397b330183",
+      "userHash": "94d8db2116604525",
+      "createdAt": "2026-12-29T01:53:46.353Z",
+      "updatedAt": "2026-12-29T01:53:46.353Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "9773f7f3f88f98da",
+      "userHash": "a8fd90deeb50281d",
+      "createdAt": "2026-12-29T01:53:46.302Z",
+      "updatedAt": "2026-12-29T01:53:46.302Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "14c3f95e74d7fce1",
+      "userHash": "21b9a12b056e63ab",
+      "createdAt": "2026-12-29T01:53:46.225Z",
+      "updatedAt": "2026-12-29T01:53:46.225Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "64c0fa8885cdb9e7",
+      "userHash": "af4c8472ca549a80",
+      "createdAt": "2026-12-29T01:53:46.033Z",
+      "updatedAt": "2026-12-29T01:53:46.220Z",
+      "refreshedAt": "2026-12-29T01:53:46.220Z",
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "506d73538c5ef9be",
+      "userHash": "75958acf09b36265",
+      "createdAt": "2026-12-29T01:47:32.015Z",
+      "updatedAt": "2026-12-29T01:47:32.015Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "9d68f3d760c66273",
+      "userHash": "6576f2e36fef07d6",
+      "createdAt": "2026-12-29T01:47:32.008Z",
+      "updatedAt": "2026-12-29T01:47:32.008Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "da89730019a38dc0",
+      "userHash": "6a05b496a81f18b1",
+      "createdAt": "2026-12-29T01:47:32.000Z",
+      "updatedAt": "2026-12-29T01:47:32.000Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "42fc47639c6de1e5",
+      "userHash": "f5b42d2ee88b9c91",
+      "createdAt": "2026-12-29T01:47:31.993Z",
+      "updatedAt": "2026-12-29T01:47:31.993Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "826cc5d78546d064",
+      "userHash": "1691dd6f1db931ab",
+      "createdAt": "2026-12-29T01:47:31.985Z",
+      "updatedAt": "2026-12-29T01:47:31.985Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "6278c6739eaf6942",
+      "userHash": "695259e10dc5269c",
+      "createdAt": "2026-12-29T01:47:31.949Z",
+      "updatedAt": "2026-12-29T01:47:31.949Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    },
+    {
+      "idHash": "ebdd7a805a045eb4",
+      "userHash": "42fd77a3aec4d0a2",
+      "createdAt": "2026-12-29T01:47:31.871Z",
+      "updatedAt": "2026-12-29T01:47:31.871Z",
+      "refreshedAt": null,
+      "refreshTokenCounterPresent": false,
+      "ipPresent": true,
+      "ipLoopback": true,
+      "userAgentPresent": true,
+      "tagPresent": false,
+      "scopesPresent": false
+    }
+  ]
+}

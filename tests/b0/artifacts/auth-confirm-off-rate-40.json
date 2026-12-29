@@ -1,0 +1,425 @@
+{
+  "mode": "confirm-off",
+  "observations": {
+    "anonymous": {
+      "error": null,
+      "user": {
+        "idHash": "a4411b2a21076dc8",
+        "isAnonymous": true,
+        "email": null,
+        "emailConfirmedAt": null,
+        "newEmail": null,
+        "emailChange": null,
+        "emailChangeConfirmStatus": null,
+        "metadata": {
+          "emailVerified": null,
+          "isAnonymous": null,
+          "role": null
+        },
+        "identityProviders": []
+      },
+      "session": {
+        "accessJwt": {
+          "subjectHash": "a4411b2a21076dc8",
+          "isAnonymous": true,
+          "sessionIdPresent": true,
+          "sessionIdUuid": true,
+          "sessionIdHash": "58516a9649536558",
+          "issuedAt": 1798509276,
+          "expiresAt": 1798512876,
+          "role": "authenticated"
+        },
+        "refreshTokenPresent": true,
+        "expiresAt": 1798512876
+      }
+    },
+    "originalServer": {
+      "error": null,
+      "user": {
+        "idHash": "a4411b2a21076dc8",
+        "isAnonymous": true,
+        "email": null,
+        "emailConfirmedAt": null,
+        "newEmail": null,
+        "emailChange": null,
+        "emailChangeConfirmStatus": null,
+        "metadata": {
+          "emailVerified": null,
+          "isAnonymous": null,
+          "role": null
+        },
+        "identityProviders": []
+      }
+    },
+    "syntheticEmail": "b0-confirm-off-aab94342-0367-4972-b684-a1ff61bfef19@example.test",
+    "updateEmail": {
+      "error": null,
+      "user": {
+        "idHash": "a4411b2a21076dc8",
+        "isAnonymous": false,
+        "email": "b0-confirm-off-aab94342-0367-4972-b684-a1ff61bfef19@example.test",
+        "emailConfirmedAt": "2026-12-29T01:54:36.683839327Z",
+        "newEmail": null,
+        "emailChange": null,
+        "emailChangeConfirmStatus": null,
+        "metadata": {
+          "emailVerified": true,
+          "isAnonymous": null,
+          "role": null
+        },
+        "identityProviders": [
+          "email"
+        ]
+      },
+      "session": null
+    },
+    "afterEmailOldToken": {
+      "error": null,
+      "user": {
+        "idHash": "a4411b2a21076dc8",
+        "isAnonymous": false,
+        "email": "b0-confirm-off-aab94342-0367-4972-b684-a1ff61bfef19@example.test",
+        "emailConfirmedAt": "2026-12-29T01:54:36.683839Z",
+        "newEmail": null,
+        "emailChange": null,
+        "emailChangeConfirmStatus": null,
+        "metadata": {
+          "emailVerified": true,
+          "isAnonymous": null,
+          "role": null
+        },
+        "identityProviders": [
+          "email"
+        ]
+      }
+    },
+    "afterEmailOldJwt": {
+      "subjectHash": "a4411b2a21076dc8",
+      "isAnonymous": true,
+      "sessionIdPresent": true,
+      "sessionIdUuid": true,
+      "sessionIdHash": "58516a9649536558",
+      "issuedAt": 1798509276,
+      "expiresAt": 1798512876,
+      "role": "authenticated"
+    },
+    "mail": {
+      "found": false
+    },
+    "passwordAfterEmailOrConfirmation": {
+      "error": null,
+      "user": {
+        "idHash": "a4411b2a21076dc8",
+        "isAnonymous": false,
+        "email": "b0-confirm-off-aab94342-0367-4972-b684-a1ff61bfef19@example.test",
+        "emailConfirmedAt": "2026-12-29T01:54:36.683839Z",
+        "newEmail": null,
+        "emailChange": null,
+        "emailChangeConfirmStatus": null,
+        "metadata": {
+          "emailVerified": true,
+          "isAnonymous": null,
+          "role": null
+        },
+        "identityProviders": [
+          "email"
+        ]
+      },
+      "session": null
+    },
+    "refresh": {
+      "error": null,
+      "user": {
+        "idHash": "a4411b2a21076dc8",
+        "isAnonymous": false,
+        "email": "b0-confirm-off-aab94342-0367-4972-b684-a1ff61bfef19@example.test",
+        "emailConfirmedAt": "2026-12-29T01:54:36.683839Z",
+        "newEmail": null,
+        "emailChange": null,
+        "emailChangeConfirmStatus": null,
+        "metadata": {
+          "emailVerified": true,
+          "isAnonymous": null,
+          "role": null
+        },
+        "identityProviders": [
+          "email"
+        ]
+      },
+      "session": {
+        "accessJwt": {
+          "subjectHash": "a4411b2a21076dc8",
+          "isAnonymous": false,
+          "sessionIdPresent": true,
+          "sessionIdUuid": true,
+          "sessionIdHash": "58516a9649536558",
+          "issuedAt": 1798509276,
+          "expiresAt": 1798512876,
+          "role": "authenticated"
+        },
+        "refreshTokenPresent": true,
+        "expiresAt": 1798512876
+      }
+    },
+    "comparisons": {
+      "userIdStable": true,
+      "accessTokenChanged": true,
+      "refreshTokenChanged": true,
+      "sessionIdChanged": false,
+      "oldJwtIsAnonymous": true,
+      "newJwtIsAnonymous": false
+    },
+    "newServer": {
+      "error": null,
+      "user": {
+        "idHash": "a4411b2a21076dc8",
+        "isAnonymous": false,
+        "email": "b0-confirm-off-aab94342-0367-4972-b684-a1ff61bfef19@example.test",
+        "emailConfirmedAt": "2026-12-29T01:54:36.683839Z",
+        "newEmail": null,
+        "emailChange": null,
+        "emailChangeConfirmStatus": null,
+        "metadata": {
+          "emailVerified": true,
+          "isAnonymous": null,
+          "role": null
+        },
+        "identityProviders": [
+          "email"
+        ]
+      }
+    },
+    "oldAccessAfterConversion": {
+      "error": null,
+      "user": {
+        "idHash": "a4411b2a21076dc8",
+        "isAnonymous": false,
+        "email": "b0-confirm-off-aab94342-0367-4972-b684-a1ff61bfef19@example.test",
+        "emailConfirmedAt": "2026-12-29T01:54:36.683839Z",
+        "newEmail": null,
+        "emailChange": null,
+        "emailChangeConfirmStatus": null,
+        "metadata": {
+          "emailVerified": true,
+          "isAnonymous": null,
+          "role": null
+        },
+        "identityProviders": [
+          "email"
+        ]
+      }
+    },
+    "oldRefreshAfterConversion": {
+      "delayMs": 0,
+      "error": null,
+      "user": {
+        "idHash": "a4411b2a21076dc8",
+        "isAnonymous": false,
+        "email": "b0-confirm-off-aab94342-0367-4972-b684-a1ff61bfef19@example.test",
+        "emailConfirmedAt": "2026-12-29T01:54:36.683839Z",
+        "newEmail": null,
+        "emailChange": null,
+        "emailChangeConfirmStatus": null,
+        "metadata": {
+          "emailVerified": true,
+          "isAnonymous": null,
+          "role": null
+        },
+        "identityProviders": [
+          "email"
+        ]
+      },
+      "session": {
+        "accessJwt": {
+          "subjectHash": "a4411b2a21076dc8",
+          "isAnonymous": false,
+          "sessionIdPresent": true,
+          "sessionIdUuid": true,
+          "sessionIdHash": "58516a9649536558",
+          "issuedAt": 1798509276,
+          "expiresAt": 1798512876,
+          "role": "authenticated"
+        },
+        "refreshTokenPresent": true,
+        "expiresAt": 1798512876
+      },
+      "returnedCurrentRefreshToken": true
+    },
+    "clientMetadataSpoof": {
+      "updateError": null,
+      "server": {
+        "error": null,
+        "user": {
+          "idHash": "18f2ff7fede57afc",
+          "isAnonymous": true,
+          "email": null,
+          "emailConfirmedAt": null,
+          "newEmail": null,
+          "emailChange": null,
+          "emailChangeConfirmStatus": null,
+          "metadata": {
+            "emailVerified": null,
+            "isAnonymous": false,
+            "role": "parent"
+          },
+          "identityProviders": []
+        }
+      }
+    },
+    "existingAccountCreate": {
+      "error": null,
+      "user": {
+        "idHash": "7c51adc83b4942ca",
+        "isAnonymous": false,
+        "email": "b0-existing-301f84f1-7894-41b0-b2eb-06d89c4c2531@example.test",
+        "emailConfirmedAt": "2026-12-29T01:54:36.885852689Z",
+        "newEmail": null,
+        "emailChange": null,
+        "emailChangeConfirmStatus": null,
+        "metadata": {
+          "emailVerified": true,
+          "isAnonymous": null,
+          "role": null
+        },
+        "identityProviders": [
+          "email"
+        ]
+      }
+    },
+    "existingEmail": {
+      "before": {
+        "error": null,
+        "user": {
+          "idHash": "497c2998d2809ade",
+          "isAnonymous": true,
+          "email": null,
+          "emailConfirmedAt": null,
+          "newEmail": null,
+          "emailChange": null,
+          "emailChangeConfirmStatus": null,
+          "metadata": {
+            "emailVerified": null,
+            "isAnonymous": null,
+            "role": null
+          },
+          "identityProviders": []
+        }
+      },
+      "updateError": {
+        "name": "AuthApiError",
+        "status": 422,
+        "code": "email_exists",
+        "message": "A user with this email address has already been registered"
+      },
+      "updateUser": null,
+      "after": {
+        "error": null,
+        "user": {
+          "idHash": "497c2998d2809ade",
+          "isAnonymous": true,
+          "email": null,
+          "emailConfirmedAt": null,
+          "newEmail": null,
+          "emailChange": null,
+          "emailChangeConfirmStatus": null,
+          "metadata": {
+            "emailVerified": null,
+            "isAnonymous": null,
+            "role": null
+          },
+          "identityProviders": []
+        }
+      },
+      "sameId": true,
+      "sameAnonymous": true
+    },
+    "adminUnconfirmed": {
+      "createError": null,
+      "user": {
+        "idHash": "a24de6abc516c095",
+        "isAnonymous": false,
+        "email": "b0-unconfirmed-37a2dd06-456f-4535-8219-009ac5604fef@example.test",
+        "emailConfirmedAt": null,
+        "newEmail": null,
+        "emailChange": null,
+        "emailChangeConfirmStatus": null,
+        "metadata": {
+          "emailVerified": null,
+          "isAnonymous": null,
+          "role": null
+        },
+        "identityProviders": [
+          "email"
+        ]
+      },
+      "signInError": {
+        "name": "AuthApiError",
+        "status": 400,
+        "code": "email_not_confirmed",
+        "message": "Email not confirmed"
+      },
+      "sessionIssued": false
+    },
+    "explicit_local_SignOut": {
+      "signOutError": null,
+      "oldAccess": {
+        "error": {
+          "name": "AuthSessionMissingError",
+          "status": 400,
+          "code": null,
+          "message": "Auth session missing!"
+        },
+        "user": null
+      },
+      "oldRefresh": {
+        "error": {
+          "name": "AuthApiError",
+          "status": 400,
+          "code": "refresh_token_not_found",
+          "message": "Invalid Refresh Token: Refresh Token Not Found"
+        },
+        "user": null,
+        "session": null
+      }
+    },
+    "explicit_global_SignOut": {
+      "signOutError": null,
+      "oldAccess": {
+        "error": {
+          "name": "AuthSessionMissingError",
+          "status": 400,
+          "code": null,
+          "message": "Auth session missing!"
+        },
+        "user": null
+      },
+      "oldRefresh": {
+        "error": {
+          "name": "AuthApiError",
+          "status": 400,
+          "code": "refresh_token_not_found",
+          "message": "Invalid Refresh Token: Refresh Token Not Found"
+        },
+        "user": null,
+        "session": null
+      }
+    },
+    "repeatedAnonymous": {
+      "requested": 40,
+      "attempted": 40,
+      "groups": {
+        "success": 40
+      },
+      "firstError": null
+    }
+  },
+  "checks": {
+    "anonymousCreated": true,
+    "serverAnonymousProof": true,
+    "sessionIdPresentAndUuid": true,
+    "userIdStable": true,
+    "oldAccessStillAcceptedByAuth": true,
+    "clientMetadataCannotChangeServerProof": true,
+    "existingEmailRefusedWithoutIdentityChange": true
+  }
+}

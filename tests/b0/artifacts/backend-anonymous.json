@@ -1,0 +1,121 @@
+{
+  "observations": {
+    "anonymous": {
+      "error": null,
+      "userHash": "ad1505c4b73d308c",
+      "sessionHash": "9471e00656e8bc7d"
+    },
+    "firstEnroll": {
+      "status": 201,
+      "ok": true,
+      "code": null,
+      "deviceHash": "48ee443a452cb9aa",
+      "duplicate": false
+    },
+    "parentAccountAfterAnonymousEnroll": {
+      "present": true,
+      "count": 1
+    },
+    "deviceRowsAfterEnroll": [
+      {
+        "deviceHash": "48ee443a452cb9aa",
+        "deviceStatus": "active",
+        "sessionStatus": "active",
+        "sessionHash": "9471e00656e8bc7d",
+        "sessionMatchesJwt": true
+      }
+    ],
+    "duplicateEnroll": {
+      "status": 201,
+      "code": null,
+      "deviceHash": "48ee443a452cb9aa",
+      "duplicate": true,
+      "sameDevice": true,
+      "deviceCount": 1
+    },
+    "concurrentEnroll": {
+      "statuses": {
+        "201": 8
+      },
+      "uniqueReturnedDevices": 1,
+      "databaseDeviceCount": 1
+    },
+    "authBeforeRevoke": {
+      "error": null,
+      "userHash": "ad1505c4b73d308c"
+    },
+    "revokeDevice": {
+      "status": 200,
+      "ok": true,
+      "code": null,
+      "revoked": true
+    },
+    "revokedRows": [
+      {
+        "deviceStatus": "revoked",
+        "sessionStatus": "revoked"
+      }
+    ],
+    "authAfterApplicationRevoke": {
+      "error": null,
+      "userHash": "ad1505c4b73d308c",
+      "stillAcceptedByAuth": true
+    },
+    "replayAfterApplicationRevoke": {
+      "status": 409,
+      "code": "DEVICE_REVOKED",
+      "ok": false
+    },
+    "replayRevokeAfterApplicationRevoke": {
+      "status": 401,
+      "code": "DEVICE_REVOKED",
+      "ok": false
+    },
+    "guestBootstrapRoute": {
+      "statuses": {
+        "404": 6
+      },
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "routeImplemented": false,
+      "idempotenceVerified": false
+    },
+    "completeRegistrationRoute": {
+      "status": 404,
+      "code": "NOT_FOUND"
+    },
+    "flamquizTables": [
+      "ai_generations",
+      "attempts",
+      "conflicts",
+      "devices",
+      "families",
+      "family_aggregates",
+      "operations",
+      "parent_accounts",
+      "profile_aggregates",
+      "profile_ai_usage",
+      "profile_badges",
+      "profile_documents",
+      "profile_pin_credentials",
+      "profile_pin_devices",
+      "profiles",
+      "quiz_versions",
+      "receipts",
+      "reward_events",
+      "session_devices"
+    ],
+    "antiAbuseRegistryTables": []
+  },
+  "checks": {
+    "enrollmentWorksWithAnonymousJwt": true,
+    "duplicateEnrollmentIsIdempotentPerSession": true,
+    "concurrentEnrollmentCreatesOneDevice": true,
+    "applicationRevocationBlocksReplay": true,
+    "authStillAcceptsOldJwtAfterApplicationRevocation": true,
+    "currentBackendPreservesGuestAdultSeparation": false,
+    "guestBootstrapImplemented": false,
+    "completeRegistrationImplemented": false
+  }
+}
