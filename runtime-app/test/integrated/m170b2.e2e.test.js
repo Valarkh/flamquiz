@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import http from 'node:http';
 import { chromium } from 'playwright';
 import { createDatabase } from '../../../backend/src/db.js';
@@ -19,7 +19,59 @@ for (const [name, value] of Object.entries({ SUPABASE_URL, DATABASE_URL, API_BAS
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 const PUBLIC_FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com']);
 const state = { browser: null, sql: null, providerServer: null, contexts: [] };
-const providerState = { calls: 0, behavior: 'ok', lastHadImage: false };
+const providerState = { calls: 0, behavior: 'ok', lastHadImage: false, lastImageMetadata: [] };
+const GPS_MARKER = 'P9R2_GPS_SECRET_48_8566_2_3522';
+
+function hasExifApp1(bytes) {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return false;
+  let offset = 2;
+  while (offset + 4 <= bytes.length) {
+    if (bytes[offset] !== 0xff) return false;
+    const marker = bytes[offset + 1];
+    offset += 2;
+    if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+    if (marker === 0xda) return false;
+    const length = bytes.readUInt16BE(offset);
+    if (length < 2 || offset + length > bytes.length) return false;
+    if (marker === 0xe1 && bytes.subarray(offset + 2, offset + 8).toString('binary') === 'Exif\0\0') return true;
+    offset += length;
+  }
+  return false;
+}
+
+function providerImageMetadata(raw) {
+  try {
+    const payload = JSON.parse(raw.toString('utf8'));
+    const content = payload.messages?.[1]?.content;
+    if (!Array.isArray(content)) return [];
+    return content.flatMap(part => {
+      const url = part?.image_url?.url;
+      if (typeof url !== 'string') return [];
+      const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(url);
+      if (!match) return [];
+      const bytes = Buffer.from(match[2], 'base64');
+      return [{
+        mediaType: match[1],
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+        size: bytes.length,
+        jpegSignature: bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff && bytes[bytes.length - 2] === 0xff && bytes[bytes.length - 1] === 0xd9,
+        hasExif: hasExifApp1(bytes),
+        hasGpsMarker: bytes.includes(Buffer.from(GPS_MARKER))
+      }];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function addExifGps(jpeg) {
+  const payload = Buffer.concat([Buffer.from('Exif\0\0', 'binary'), Buffer.from(GPS_MARKER)]);
+  const segment = Buffer.alloc(4 + payload.length);
+  segment.writeUInt16BE(0xffe1, 0);
+  segment.writeUInt16BE(payload.length + 2, 2);
+  payload.copy(segment, 4);
+  return Buffer.concat([jpeg.subarray(0, 2), segment, jpeg.subarray(2)]);
+}
 
 function providerPayload() {
   if (providerState.behavior === 'unusable') {
@@ -138,6 +190,20 @@ async function makeLessonPng(page, label) {
   return Buffer.from(dataUrl.split(',')[1], 'base64');
 }
 
+async function makeLessonJpegWithExif(page, label) {
+  const dataUrl = await page.evaluate(text => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1800; canvas.height = 1200;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#ffffff'; context.fillRect(0, 0, 1800, 1200);
+    context.fillStyle = '#000000'; context.font = '28px sans-serif';
+    context.fillText(text, 40, 80);
+    context.fillText('1/2 + 1/4 = 3/4', 40, 140);
+    return canvas.toDataURL('image/jpeg', 0.85);
+  }, label);
+  return addExifGps(Buffer.from(dataUrl.split(',')[1], 'base64'));
+}
+
 async function backToGameHome(frame) {
   const back = frame.getByText('Retour à l’accueil');
   if (await back.count() && await back.first().isVisible().catch(() => false)) {
@@ -146,9 +212,10 @@ async function backToGameHome(frame) {
   }
 }
 
-async function createQuizViaUi(frame, pngBuffer) {
+async function createQuizViaUi(frame, image) {
+  const file = Buffer.isBuffer(image) ? { name: 'lecon.png', mimeType: 'image/png', buffer: image } : image;
   await backToGameHome(frame);
-  await frame.locator('input[type=file]').setInputFiles({ name: 'lecon.png', mimeType: 'image/png', buffer: pngBuffer });
+  await frame.locator('input[type=file]').setInputFiles(file);
   await frame.getByText('Lancer la création').waitFor({ timeout: 20000 });
   await frame.getByText('Lancer la création').dispatchEvent('click');
 }
@@ -168,13 +235,16 @@ test.before(async () => {
   state.providerServer = http.createServer(async (req, res) => {
     let size = 0;
     let hadImage = false;
+    const chunks = [];
     for await (const chunk of req) {
+      chunks.push(chunk);
       size += chunk.length;
       if (!hadImage && chunk.includes(Buffer.from('data:image'))) hadImage = true;
       if (size > 25 * 1024 * 1024) { res.writeHead(413); res.end(); return; }
     }
     providerState.calls += 1;
     providerState.lastHadImage = hadImage;
+    providerState.lastImageMetadata = providerImageMetadata(Buffer.concat(chunks));
     if (providerState.behavior === '500') {
       res.writeHead(500, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ error: 'provider failure' }));
@@ -275,5 +345,142 @@ test('M170-B2 Chromium+backend réel : solde invité, publication, erreurs et é
   assert.equal(completed[0].n, 3);
   const usage = await state.sql`select debited_units, reserved_units from flamquiz.profile_ai_usage where profile_id = ${guest.profile_id}`;
   assert.deepEqual(usage[0], { debited_units: 3, reserved_units: 0 }, 'M168 metrics remain coherent but are not the guest authority');
+  assertCleanBrowser(entry);
+});
+
+test('P9-R2 L3 : assainissement fail-closed, zéro effet SQL sur refus et octets provider assainis', async t => {
+  const entry = await newAppContext(t, 'p9-r2-photo');
+  const page = entry.page;
+  const displayName = `Invité P9-R2 ${randomUUID()}`;
+  await startGuest(page, displayName);
+  const guest = await guestRow(displayName);
+  await page.locator('#open-guest-game').click();
+  await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
+  const frame = await gameFrame(page, entry);
+  const game = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
+  assert.ok(game);
+  await game.evaluate(() => {
+    const originalSample = sample;
+    window.__p9r2SampleCalls = 0;
+    sample = {
+      json(...args) {
+        window.__p9r2SampleCalls += 1;
+        return originalSample.json(...args);
+      }
+    };
+  });
+  const aiPosts = [];
+  const onRequest = request => {
+    if (request.method() === 'POST' && /\/profiles\/[0-9a-f-]+\/ai\/quiz$/.test(new URL(request.url()).pathname)) {
+      aiPosts.push(request.url());
+    }
+  };
+  page.on('request', onRequest);
+  t.after(() => page.off('request', onRequest));
+  const providerCallsBefore = providerState.calls;
+  const resetEvidence = async () => {
+    aiPosts.length = 0;
+    await game.evaluate(() => { window.__p9r2SampleCalls = 0; });
+  };
+  const assertNoGeneration = async () => {
+    assert.equal(await game.evaluate(() => window.__p9r2SampleCalls), 0, 'sample.json must not be called');
+    assert.deepEqual(aiPosts, [], 'no generation POST must be emitted');
+    assert.equal(providerState.calls, providerCallsBefore, 'no provider call must be emitted');
+    const evidence = await state.sql`
+      select
+        (select count(*)::int from flamquiz.ai_generations where profile_id = ${guest.profile_id}) as generations,
+        (select coalesce(sum(debited_units), 0)::int from flamquiz.profile_ai_usage where profile_id = ${guest.profile_id}) as debited,
+        (select coalesce(sum(reserved_units), 0)::int from flamquiz.profile_ai_usage where profile_id = ${guest.profile_id}) as reserved
+    `;
+    assert.deepEqual(evidence[0], { generations: 0, debited: 0, reserved: 0 });
+    const allocation = await state.sql`
+      select debited_units, reserved_units from flamquiz.guest_ai_allocations
+      where account_id = ${guest.owner_account_id}
+    `;
+    assert.deepEqual(allocation[0], { debited_units: 0, reserved_units: 0 });
+  };
+  const clearSelectedPhotos = async () => {
+    await backToGameHome(frame);
+    await game.evaluate(() => {
+      for (const photo of enAttente) URL.revokeObjectURL(photo.url);
+      enAttente.length = 0;
+    });
+  };
+  const submitRejected = async files => {
+    await clearSelectedPhotos();
+    await frame.locator('input[type=file]').setInputFiles(files);
+    await frame.getByText('Lancer la création').dispatchEvent('click');
+    try {
+      await frame.getByText(/Une photo n’a pas pu être lue/).waitFor({ timeout: 30000 });
+    } catch (error) {
+      const body = await frame.locator('body').innerText();
+      const sampleCalls = await game.evaluate(() => window.__p9r2SampleCalls);
+      throw new Error(`image_rejected not shown: ${body.slice(0, 1000)} — sampleCalls=${sampleCalls} — aiPosts=${aiPosts.length}`);
+    }
+    await assertNoGeneration();
+  };
+  const validPng = await makeLessonPng(page, 'Leçon P9-R2 valide');
+
+  await resetEvidence();
+  await game.evaluate(() => {
+    window.__p9r2OriginalToBlob = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback) { callback(null); };
+  });
+  await submitRejected([{ name: 'toblob-null.png', mimeType: 'image/png', buffer: validPng }]);
+  await game.evaluate(() => {
+    HTMLCanvasElement.prototype.toBlob = window.__p9r2OriginalToBlob;
+    delete window.__p9r2OriginalToBlob;
+  });
+
+  await resetEvidence();
+  await game.evaluate(() => {
+    window.__p9r2OriginalCreateImageBitmap = window.createImageBitmap;
+    window.createImageBitmap = async () => { throw new DOMException('rejected', 'EncodingError'); };
+  });
+  await submitRejected([{ name: 'decode-failure.png', mimeType: 'image/png', buffer: validPng }]);
+  await game.evaluate(() => {
+    window.createImageBitmap = window.__p9r2OriginalCreateImageBitmap;
+    delete window.__p9r2OriginalCreateImageBitmap;
+  });
+
+  await resetEvidence();
+  await submitRejected([
+    { name: 'valide.png', mimeType: 'image/png', buffer: validPng },
+    { name: 'corrompue.png', mimeType: 'image/png', buffer: Buffer.from('not an image') }
+  ]);
+
+  const original = await makeLessonJpegWithExif(page, 'Leçon P9-R2 EXIF');
+  assert.equal(hasExifApp1(original), true);
+  assert.equal(original.includes(Buffer.from(GPS_MARKER)), true);
+  await resetEvidence();
+  await clearSelectedPhotos();
+  await createQuizViaUi(frame, { name: 'exif-gps.jpg', mimeType: 'image/jpeg', buffer: original });
+  await frame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
+  assert.equal(await game.evaluate(() => window.__p9r2SampleCalls), 1);
+  assert.equal(aiPosts.length, 1);
+  assert.equal(providerState.calls, providerCallsBefore + 1);
+  assert.equal(providerState.lastImageMetadata.length, 1);
+  const metadata = providerState.lastImageMetadata[0];
+  assert.equal(metadata.mediaType, 'image/jpeg');
+  assert.equal(metadata.jpegSignature, true);
+  assert.equal(metadata.hasExif, false);
+  assert.equal(metadata.hasGpsMarker, false);
+  assert.ok(metadata.size > 0);
+  assert.notEqual(metadata.sha256, createHash('sha256').update(original).digest('hex'));
+  const completed = await state.sql`
+    select count(*)::int as n from flamquiz.ai_generations
+    where profile_id = ${guest.profile_id} and status = 'completed'
+  `;
+  assert.equal(completed[0].n, 1);
+  const allocation = await state.sql`
+    select debited_units, reserved_units from flamquiz.guest_ai_allocations
+    where account_id = ${guest.owner_account_id}
+  `;
+  assert.deepEqual(allocation[0], { debited_units: 1, reserved_units: 0 });
+  const usage = await state.sql`
+    select debited_units, reserved_units from flamquiz.profile_ai_usage
+    where profile_id = ${guest.profile_id}
+  `;
+  assert.deepEqual(usage[0], { debited_units: 1, reserved_units: 0 });
   assertCleanBrowser(entry);
 });

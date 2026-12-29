@@ -1926,11 +1926,11 @@ function home(msg){
 
 async function shrink(file){
   try{
-    const img=await createImageBitmap(file),r=Math.min(1,1600/Math.max(img.width,img.height));
-    const c=document.createElement('canvas');c.width=img.width*r;c.height=img.height*r;
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    return await new Promise(ok=>c.toBlob(b=>ok(b||file),'image/jpeg',.85));
-  }catch(e){return file}
+    const {sanitizeImage}=await import('./image-sanitizer.js');
+    return await sanitizeImage(file);
+  }catch(e){
+    const error=new Error('image_rejected');error.code='image_rejected';throw error;
+  }
 }
 
 function loading(photo,level,cancel){
