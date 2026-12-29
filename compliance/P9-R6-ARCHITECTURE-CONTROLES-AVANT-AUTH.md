@@ -192,3 +192,16 @@ Ne pas faire travailler Vibe sur les mêmes fichiers que R5 tant que R5 n'est pa
 - Aucun statut de conformité n'est déclaré sans revue juridique et opérationnelle appropriée.
 
 **Conclusion :** R6 doit devenir une couche transversale d'autorisation des traitements, et non un simple écran d'information placé avant le formulaire enfant. Les bases légales, notices, acteurs habilités et durées restent des décisions externes à renseigner avant activation réelle.
+
+## 11. Constat complémentaire — route IA et réception des photos
+
+L'inventaire statique complémentaire de `backend/src/app.js` révèle que la route `POST /profiles/:id/ai/quiz` lit et parse actuellement le corps JSON (limite 18 MiB) avant d'appeler `authenticator.authorize()`. L'autorisation précède l'orchestration IA et le fournisseur, mais pas la réception/lecture du corps photo par le serveur.
+
+La future implémentation R6 devra :
+- vérifier identité et état de finalité avant lecture/traitement du corps volumineux lorsque le protocole le permet ;
+- côté client, ne jamais envoyer une photo avant le contrôle préalable ;
+- côté serveur, ne jamais stocker/journaliser le corps non autorisé, et rejeter au plus tôt ;
+- distinguer les octets reçus par le serveur du transfert effectif au fournisseur IA ;
+- tester absence d'upload fournisseur, stockage temporaire persistant, génération et débit quota quand la finalité est absente, retirée ou obsolète.
+
+Ce point est une exigence technique supplémentaire issue de la lecture du routeur, pas une conclusion juridique. Il ne remet pas en cause le traitement photo fail-closed R2, qui couvre une autre étape de la chaîne.
