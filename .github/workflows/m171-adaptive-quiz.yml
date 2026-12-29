@@ -157,7 +157,9 @@ jobs:
         working-directory: runtime-app
         run: |
           set -o pipefail
-          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js test/integrated/m168.e2e.test.js test/integrated/m169.e2e.test.js test/integrated/m170b1.e2e.test.js test/integrated/m170b2.e2e.test.js test/integrated/p9-r3.e2e.test.js test/integrated/p9-r4.e2e.test.js test/integrated/p9-r5.e2e.test.js 2>&1 | tee /tmp/m171-integrated.tap
+          for test_file in m166 m168 m169 m170b1 m170b2 p9-r3 p9-r4 p9-r5; do
+            node --test --test-concurrency=1 "test/integrated/${test_file}.e2e.test.js" 2>&1 | tee "/tmp/m171-integrated-${test_file}.tap"
+          done
       - name: Nettoyage garanti et artefacts assainis
         if: always()
         working-directory: backend
