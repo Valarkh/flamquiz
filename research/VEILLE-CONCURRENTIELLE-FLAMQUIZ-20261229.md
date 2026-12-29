@@ -138,3 +138,173 @@ Un standard acquis n'implique pas qu'il faille l'implémenter immédiatement. On
 4. le moment approprié dans la roadmap.
 
 Une fonctionnalité concurrente n'est donc jamais ajoutée uniquement parce qu'elle existe chez un concurrent.
+
+
+## 8. Référentiel élargi des standards — version de travail 2
+
+**Légende de statut**
+- **Acquis comme exigence** : principe retenu pour Flam’Quiz ; cela ne signifie pas que tous les écrans ou tests le démontrent.
+- **Déjà présent, preuve partielle/technique** : fonction existante, mais validation utilisateur ou appareil réel encore nécessaire.
+- **À acquérir** : manque fonctionnel ou contrôle à construire.
+- **À vérifier** : les preuves actuelles ne permettent pas de conclure.
+- **Option** : utile dans certains contextes, pas un standard universel.
+
+### A. Pédagogie et efficacité d'apprentissage
+
+| Standard | Statut Flam’Quiz | Attendu / critère de qualité |
+|---|---|---|
+| Objectif d'apprentissage explicite | Acquis comme exigence | Chaque quiz sert une notion ou compétence identifiable. |
+| Rappel actif avant affichage de la solution | Déjà présent | L'enfant doit chercher avant de recevoir la réponse. |
+| Feedback correctif, explicatif et compréhensible | Déjà présent, qualité à vérifier | Expliquer pourquoi, pas seulement afficher juste/faux ; éviter les explications fausses ou trop complexes. |
+| Réactivation espacée | À acquérir | Faire revenir les notions après un délai adapté, plutôt que seulement proposer de refaire le même quiz immédiatement. |
+| Révision prioritaire des notions fragiles | À acquérir | Identifier les erreurs répétées et proposer une courte reprise ciblée. |
+| Progression cumulative et consolidation | À vérifier | Vérifier qu'une notion déjà vue réapparaît dans de nouveaux contextes et reste maîtrisée. |
+| Mélange raisonné de notions (interleaving) | Option pédagogique à expérimenter | Mélanger des notions proches lorsque cela aide à les distinguer ; éviter le mélange prématuré qui surcharge un débutant. |
+| Exemples et indices gradués | À acquérir/étudier | Aider l'enfant à retrouver la démarche sans lui donner immédiatement la réponse. |
+| Difficulté ajustée au niveau et aux résultats | Partiel | Le niveau scolaire est autoritaire côté serveur ; l'adaptation fine de la difficulté n'est pas démontrée. |
+| Transfert des connaissances | À vérifier | Une bonne performance sur le même QCM ne prouve pas que l'enfant sait appliquer la notion dans un exercice différent. |
+| Évaluation formative sans enjeu excessif | Acquis comme exigence | Les erreurs servent à apprendre ; éviter que chaque essai ressemble à un examen ou à une sanction. |
+| Mesure de rétention, pas seulement score immédiat | À acquérir | Distinguer réussite immédiate, maîtrise durable et simple répétition d'un contenu connu. |
+
+Ces critères s'appuient notamment sur les travaux de synthèse sur le rappel actif, la pratique distribuée et l'entrelacement. Les bénéfices dépendent toutefois du contenu, de l'âge et de la manière dont la pratique est conçue : ne pas appliquer un algorithme uniforme à toutes les notions. [APA](https://www-apa-org.ezproxy.usc.edu.au/pubs/reports/childrens-adolescents-learning-educational-technology.pdf) ; [méta-analyse en contexte scolaire, 2026](https://link.springer.com/article/10.1007/s10648-026-10225-5) ; [revue Nature Reviews Psychology](https://www.nature.com/articles/s44159-022-00089-1).
+
+### B. Qualité, sûreté et transparence de la génération IA
+
+| Standard | Statut Flam’Quiz | Attendu / critère de qualité |
+|---|---|---|
+| Validation structurelle stricte | Déjà présent techniquement | Schéma, nombre de questions, choix et index corrects contrôlés côté serveur. |
+| Absence de questions dupliquées ou ambiguës | Déjà présent techniquement | Les doublons et choix équivalents doivent être détectés ; conserver des tests de non-régression. |
+| Exactitude par rapport au cours fourni | À acquérir / risque majeur | Chaque question et correction doivent être vérifiables à partir de la source ; une sortie JSON valide ne suffit pas. |
+| Respect du niveau scolaire | Partiel | Le niveau est fourni/contrôlé, mais la difficulté réelle et le vocabulaire doivent être évalués. |
+| Refus ou signalement si photo illisible/incomplète | À acquérir et sécuriser | Ne pas inventer le contenu manquant ; demander une nouvelle photo ou expliquer clairement l'échec. |
+| Prétraitement photo sans fuite de l'original | En cours de traitement P9-R2 | Échec de conversion = arrêt complet ; ne jamais retomber sur le fichier original susceptible de contenir des métadonnées. R2 n'est pas considérée livrée tant que son rapport et ses preuves ne sont pas examinés. |
+| Minimisation des données envoyées au modèle | À acquérir / P9 | N'envoyer que ce qui est strictement nécessaire ; éviter nom, établissement, visage et informations personnelles dans les photos/prompts. |
+| Explication de l'usage de l'IA à l'enfant | À acquérir dans P9 | Message bref, compréhensible et honnête : l'IA aide à créer le quiz et peut se tromper. |
+| Gestion sûre des erreurs et indisponibilités | Déjà présent techniquement, UX à vérifier | Pas de perte de travail, pas de débit de crédit indu, pas de boucle de relance coûteuse ; message utile à l'enfant. |
+| Traçabilité sans conservation excessive | Partiel | Conserver les identifiants/états nécessaires à la fiabilité, pas les photos ou réponses brutes sans justification. |
+| Contrôle humain/parental proportionné | À définir selon le parcours | Ne pas imposer à chaque enfant un écran d'administration ; donner au parent des moyens compréhensibles de contrôle. |
+
+### C. Expérience enfant et ergonomie
+
+| Standard | Statut Flam’Quiz | Attendu / critère de qualité |
+|---|---|---|
+| Une action principale clairement identifiable par écran | Acquis comme exigence, à auditer | L'enfant sait immédiatement quoi faire ensuite. |
+| Navigation cohérente et prévisible | À vérifier sur tous les écrans | Même comportement des retours, validations, fermetures et changements d'onglet. |
+| Langage adapté à l'âge/niveau | À vérifier | Consignes courtes, concrètes, sans jargon technique ou messages serveur exposés. |
+| Feedback immédiat sans surcharge | Déjà présent, qualité à vérifier | Confirmer l'action et son résultat sans multiplier les effets visuels. |
+| Prévention des erreurs et récupération simple | À acquérir/renforcer | Annulation ou reprise lorsque possible ; aucune impasse silencieuse. |
+| Pas de culpabilisation ni de pression | Acquis comme exigence | Pas de perte punitive de série, honte, classement humiliant ou urgence artificielle. |
+| Temps de session raisonnable et pauses | À étudier | Encourager des séances courtes et permettre d'arrêter/reprendre sans pénalité. |
+| Animations fonctionnelles et sobres | Acquis comme exigence ; M167 base visuelle | Une animation doit expliquer, confirmer ou récompenser ; respecter réduction des animations. |
+| Cohérence visuelle et hiérarchie | Partiel, chantier esthétique ouvert | Palette, typographie, boutons, cartes et états cohérents entre shell, jeu et espace parent. |
+| Utilisation à une main et zones tactiles confortables | À tester | Boutons suffisamment grands et espacés sur téléphones courants. |
+| États vides, chargement, erreur et hors ligne conçus | À vérifier | Chaque écran doit expliquer quoi faire quand il n'y a pas encore de données ou que le réseau manque. |
+| Pas de dark patterns | Acquis comme exigence | Pas de pièges d'abonnement, faux compte à rebours, consentement précoché ou sortie volontairement difficile. |
+
+### D. Accessibilité et inclusion
+
+| Standard | Statut Flam’Quiz | Attendu / critère de qualité |
+|---|---|---|
+| Contraste suffisant | Partiel | Contrôler tous les textes, états désactivés, badges et éléments graphiques, pas seulement le bouton principal. |
+| Texte redimensionnable sans perte | À tester | Agrandissement du texte sans troncature ni chevauchement. |
+| Navigation clavier et focus visible | Partiel | Toutes les fonctions doivent rester utilisables au clavier ; ordre et focus cohérents. |
+| Alternatives textuelles aux images utiles | À vérifier | Les images porteuses de sens ne doivent pas être uniquement décoratives ou muettes pour les technologies d'assistance. |
+| Information jamais portée par la couleur seule | À vérifier | Ajouter texte, icône ou forme pour les états correct/faux, actif/inactif. |
+| Réduction des animations | Partiellement présent | Respecter prefers-reduced-motion dans tous les composants, y compris le jeu. |
+| Audio non indispensable | À acquérir comme exigence | Toute consigne sonore doit avoir une alternative visuelle ; sous-titres/transcription si audio informatif. |
+| Tolérance aux difficultés de lecture/attention | À étudier | Phrases courtes, mise en page stable, pas de distraction inutile ; ne pas prétendre diagnostiquer un trouble. |
+| Tests avec plusieurs tailles et orientations | Partiel | Les tests Chromium existants ne remplacent pas les appareils physiques ni les tests d'accessibilité. |
+
+Référence normative de travail : WCAG 2.2, qui couvre aussi les usages mobiles et recommande de viser la version la plus récente. La conformité ne se déduit pas d'un test de contraste isolé : [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/) ; [W3C — accessibilité mobile](https://www.w3.org/WAI/standards-guidelines/mobile/).
+
+### E. Espace parent, confiance et contrôle familial
+
+| Standard | Statut Flam’Quiz | Attendu / critère de qualité |
+|---|---|---|
+| Séparation claire espace enfant / espace parent | Déjà présent techniquement, usage à vérifier | Les actions parentales ne doivent pas être accessibles depuis le profil enfant. |
+| Contrôle d'accès parental robuste | Partiel | PIN et contrôles serveur existent ; ergonomie, récupération et appareils réels restent à valider. |
+| Compréhension des progrès | Partiel | Montrer notions maîtrisées/à revoir avec des mots simples, pas seulement des scores et étoiles. |
+| Historique compréhensible | Partiel | Le parent doit pouvoir comprendre ce que l'enfant a fait et quand, sans surveillance excessive. |
+| Paramètres utiles mais limités | À étudier | Niveau, profils et éventuelles limites de session ; éviter un panneau de configuration complexe. |
+| Transparence sur les photos et l'IA | Bloqué par P9 | Dire quelles données sont envoyées, à qui, pourquoi, combien de temps et comment exercer les droits. |
+| Pas de surveillance cachée | Acquis comme exigence | Pas de suivi comportemental publicitaire ni de collecte secrète des habitudes de l'enfant. |
+
+### F. Fiabilité, continuité et qualité logicielle
+
+| Standard | Statut Flam’Quiz | Attendu / critère de qualité |
+|---|---|---|
+| Sauvegarde durable des réponses et sessions | Déjà présent techniquement | M164/M169 apportent des preuves CI ; essais appareils réels encore nécessaires. |
+| Idempotence et absence de doublons | Déjà présent techniquement | Une action rejouée ne doit pas créer plusieurs tentatives ou récompenses. |
+| Synchronisation sans écrasement silencieux | Déjà présent techniquement | Révisions/CAS et conflits traités ; poursuivre la surveillance des cas limites. |
+| Isolation stricte des familles/profils | Déjà présent techniquement | Preuves intégrées M166 ; ne pas confondre tests CI et audit de sécurité complet. |
+| Gestion des migrations et compatibilité des versions | À maintenir | Un client ancien ne doit pas corrompre les données ou contourner une règle serveur. |
+| États hors ligne clairement annoncés | Partiel | Le quiz ouvert résiste à une coupure, mais le shell ne se recharge pas entièrement hors ligne. |
+| Récupération après fermeture/redémarrage | Déjà présent techniquement, L4 à faire | Tester fermeture forcée, redémarrage, stockage saturé et changement de réseau sur vrais appareils. |
+| Surveillance des erreurs et alertes proportionnées | À acquérir/étudier | Détecter les pannes sans collecter le contenu scolaire ou les données personnelles inutiles. |
+| Tests automatisés multi-niveaux | Déjà présent techniquement | L1/L2/L3 CI ; compléter L4 appareils et tests d'usage. |
+| Sauvegarde, export et suppression vérifiables | À acquérir dans P9 | Procédures complètes, idempotentes, y compris données locales, fournisseurs et sauvegardes. |
+
+### G. Protection des mineurs, données et sécurité
+
+| Standard | Statut Flam’Quiz | Attendu / critère de qualité |
+|---|---|---|
+| Protection des données par défaut et minimisation | Verrou P9 | Collecter le minimum ; réglages protecteurs par défaut. |
+| Information adaptée à l'âge | Verrou P9 | Explication enfant courte et information parent complète, accessibles avant le traitement concerné. |
+| Base légale et consentement qualifiés par finalité | Verrou P9 | Ne pas confondre accès au service, création de compte, photo/IA, mesure d'audience et abonnement. |
+| Vérification proportionnée de l'âge/autorité parentale | À cadrer dans P9 | Pas de collecte systématique de pièces d'identité ; la méthode doit néanmoins être juridiquement et techniquement suffisante pour le risque et la finalité. |
+| Durées de conservation documentées par catégorie | À acquérir dans P9 | Distinguer progression, photos, quiz, journaux de sécurité, preuves de consentement et données de facturation. |
+| Effacement complet et démontrable | À acquérir dans P9 | Inclure base, Auth, stockage local, IndexedDB, prestataires et cycle des sauvegardes. |
+| Sécurité des secrets et des sessions | Partiel / à maintenir | Aucun secret fournisseur dans le client ; rotation/révocation et contrôles backend. |
+| Protection contre abus et fraude sans pénaliser les familles | Partiel | Mesures anti-abus à concevoir avec minimisation et seuils proportionnés ; pas de fingerprinting excessif. |
+| Pas de publicité ciblée/profilage commercial des enfants | Acquis comme exigence | Modèle économique sans publicité comportementale destinée aux enfants. |
+| Transparence prestataires et transferts internationaux | Verrou P9 | Identifier sous-traitants, lieux de traitement, garanties et responsabilités. |
+| Analyse d'impact si nécessaire | À évaluer dans P9 | Décision documentée selon les risques réels du traitement. |
+
+Références : [CNIL — recommandation applications mobiles modifiée](https://www.cnil.fr/sites/cnil/files/2025-04/recommandation-applications-mobiles-modifiee.pdf) ; [UNICEF — IA centrée sur l'enfant](https://www.unicef.org/digitalimpact/stories/child-centric-ai) ; [UNICEF — vie privée en ligne](https://www.unicef.org/parenting/child-care/online-privacy).
+
+### H. Modèle économique et relation de confiance
+
+| Standard | Statut Flam’Quiz | Attendu / critère de qualité |
+|---|---|---|
+| Prix et limites visibles avant achat | À concevoir avant abonnement | Pas de surprise au moment du paiement. |
+| Progression non prise en otage par l'abonnement | Décision produit acquise | La progression invitée reste conservée sur l'appareil ; l'abonnement n'est pas une condition de conservation. |
+| Quota IA compréhensible | Déjà spécifié pour invité | Afficher clairement les générations restantes et expliquer ce qui consomme un crédit. |
+| Pas de débit sur échec technique | Déjà spécifié/testé B2 | Une génération échouée ou une photo rejetée ne doit pas être facturée comme une réussite. |
+| Résiliation et suppression simples | À concevoir | Le parent doit pouvoir arrêter le paiement et exercer ses droits sans parcours dissuasif. |
+| Pas d'urgence artificielle ni de vente à l'enfant | Acquis comme exigence | Les décisions financières appartiennent à l'adulte ; aucune pression commerciale sur l'enfant. |
+| Valeur gratuite réellement utile | Décision partiellement acquise | Le mode découverte doit permettre de comprendre le produit sans donner une fausse impression de gratuité illimitée. |
+
+### I. Compatibilité, performance et maintenance
+
+| Standard | Statut Flam’Quiz | Attendu / critère de qualité |
+|---|---|---|
+| Responsive téléphone/tablette/ordinateur | Partiel | M167 a corrigé un débordement mobile ; vérifier tous les écrans et appareils. |
+| Performances sur appareils modestes | À tester | Temps de démarrage, mémoire, traitement photo et fluidité mesurés sur appareils représentatifs. |
+| Compatibilité navigateurs | À vérifier | Définir les navigateurs et versions supportés, puis tester les fonctions critiques. |
+| Résilience réseau variable | Partiel | Coupures pendant quiz gérées ; shell offline complet non disponible. |
+| Mise à jour sûre et réversible | À acquérir/maintenir | Déploiements contrôlés, migrations compatibles, possibilité de retour arrière. |
+| Support et diagnostic compréhensibles | À concevoir | Messages d'erreur non techniques pour les familles et diagnostic minimal côté support. |
+
+### J. Ce qui n'est pas un standard obligatoire
+
+Les fonctionnalités suivantes existent dans certains produits mais ne doivent pas être ajoutées par réflexe :
+- classements publics, compétition entre enfants et partage social ;
+- séries quotidiennes punitives, rappels insistants et notifications de rétention ;
+- avatars/objets cosmétiques payants ;
+- chat libre avec une IA généraliste ;
+- import de tous les formats de fichiers dès la première version ;
+- dizaines de formats d'exercices ;
+- tableau de bord parent avec surveillance détaillée de chaque clic ;
+- adaptation algorithmique opaque ou difficulté qui change sans explication ;
+- audio, vidéo, réalité augmentée ou IA vocale si cela n'apporte pas de bénéfice pédagogique démontré.
+
+### Synthèse du référentiel
+
+Les standards ne sont pas tous au même niveau :
+1. **Fondations déjà solides techniquement** : progression serveur, séparation des profils/familles, idempotence, reprise de quiz, résilience d'une session ouverte, contrôle structurel de génération.
+2. **Exigences de conception déjà retenues** : simplicité enfant, autonomie, feedback explicatif, absence de culpabilisation, sobriété des animations, progression indépendante de l'abonnement, pas de publicité comportementale enfant.
+3. **Écarts pédagogiques les plus importants** : répétition espacée, révision ciblée, mesure de rétention et contrôle sémantique de la qualité IA.
+4. **Verrous avant familles** : P9, assainissement photo fail-closed, conservation/effacement, sous-traitants et bases légales, puis essais L4 sur appareils réels.
+5. **Écarts UX/accessibilité à mesurer** : parcours complet enfant/parent, redimensionnement, clavier/focus, alternatives non visuelles, états d'erreur et tests physiques.
+
+Ce référentiel est volontairement plus large que la première liste, mais il n'est pas encore une certification exhaustive : il doit être affiné par des essais concrets des applications concurrentes, des retours d'utilisateurs et des tests de Flam’Quiz. Les standards de conception ne valent jamais preuve de conformité ni preuve d'implémentation.
