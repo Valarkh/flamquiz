@@ -642,3 +642,12 @@ Audit statique des 16 workflows de la baseline R4 publié dans `prep/p9-r6-pre-a
 ### Précision R6 — configuration Supabase locale et revues de rétention existantes
 
 Après lecture de `backend/supabase/config.jsonc` et des migrations M159–M170-B2 de la baseline R4, le document `P9-R6-FLUX-EXTERNES-ET-CYCLE-DE-VIE-DONNEES.md` a été complété (commit `06ec860d9fa897204ef46e2a6fa4e6026224fb46`). La configuration locale désactive Storage, Analytics, Realtime et Edge Runtime ; les migrations examinées ne déclarent aucun bucket ni politique Storage. Cela décrit uniquement la stack locale versionnée et ne prouve rien sur un projet hébergé. Les revues `P9-REVUE-SCHEMA-M168-M170-RETENTION.md` et `P9-VERIFICATION-TECHNIQUE-RETENTION-IA-ET-SUPPRESSION.md` restent les références pour les champs métier, quotas, conversions et cascades ; R6 les complète sans les dupliquer.
+
+
+### Complément R6 — sanitation photo à la frontière serveur
+
+Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R6-SANITATION-PHOTO-COTE-SERVEUR.md` (commit `e3eb45798ed2e0682fb3e7a2e8e5695ca6651aac`).
+- P9-R2 prouve que le parcours navigateur normal réencode les photos en nouveau JPEG et retire le marqueur EXIF/GPS synthétique testé avant transmission.
+- Limite identifiée dans `backend/src/ai.js` R4 : le serveur vérifie MIME/signature/taille/dimensions mais transmet au fournisseur les octets base64 reçus ; il ne décode/réencode pas et ne retire donc pas les métadonnées d'un appel API direct ou d'un client modifié.
+- Exigence de défense en profondeur : canonisation côté serveur, limites mémoire/pixels/temps, suppression EXIF/IPTC/XMP, validation des octets de sortie et transmission exclusive de l'image réencodée. Échec = aucun provider, aucune réservation/dépense de quota.
+- P9-R2 reste validée dans son périmètre navigateur ; la sanitation serveur n'est ni implémentée ni testée. Lot distinct à planifier après R5/R6, sans élargir la mission R5.
