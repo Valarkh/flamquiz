@@ -905,7 +905,7 @@ L'accueil n'est pas une maquette décorative ni un nouveau prototype isolé : il
 | R6-A | Livré | branche `vibe/p9-r6-a-pre-auth-contract-634a74` | conserver comme contrat |
 | R6-B | Livré | branche `vibe/p9-r6-b-decision-engine-634a74` | vérifier dans la chaîne intégrée |
 | R6-B.1 | Livré, L3 PostgreSQL réel | branche `vibe/p9-r6-b1-postgres-repository-634a74` | conserver les garanties transactionnelles |
-| R6-C | Livraison et rapport final reçus | `vibe/p9-r6-c-completion-634a74`, commit applicatif `721ccda5d369acb742d4fc6b540949404b7fc9ff`, rapport `deed61cf8969b0c33f9b64c9fba08fd0b9a6abcd`, correction documentaire `497...` | vérifier la compatibilité dans la chaîne R6 complète |
+| R6-C | Livraison et rapport final reçus | `vibe/p9-r6-c-completion-634a74`, commit applicatif `721ccda5d369acb742d4fc6b540949404b7fc9ff`, rapport `deed61cf8969b0c33f9b64c9fba08fd0b9a6abcd` | vérifier la compatibilité dans la chaîne R6 complète |
 | R6-D-A | Livré | `vibe/p9-r6-d-a-conversion-family-634a74`, HEAD `85bf097fc7b0544c24d405184fba103e9af8a2c5`, commit applicatif `0ffd321005d7b23d6750754cda7d61991524e9d4`, CI applicative `52573764152` et CI HEAD documentaire `52574335256` réussies | conserver comme base de D-B |
 | R6-D-B | Mission transmise à Vibe, en attente de livraison/rapport final | branche attendue `vibe/p9-r6-d-b-ai-generation-634a74`, base D-A `85bf097fc7b0544c24d405184fba103e9af8a2c5` | ne pas modifier ses fichiers ni lancer de mission concurrente |
 
