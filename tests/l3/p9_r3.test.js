@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { createApp } from '../../backend/src/app.js';
 import { createDatabase } from '../../backend/src/db.js';
 import { FLAMQUIZ_TABLES, TABLE_SCOPES, fingerprintRows } from '../p9-r3/schema.mjs';
+import { redactForEvidence } from '../p9-r3/redact.mjs';
 
 const require = createRequire(new URL('../../backend/package.json', import.meta.url));
 const { createClient } = require('@supabase/supabase-js');
@@ -495,7 +496,7 @@ async function saveEvidence() {
   if (!process.env.P9_R3_EVIDENCE_FILE) return;
   const path = process.env.P9_R3_EVIDENCE_FILE;
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, JSON.stringify(evidence, null, 2) + '\n');
+  await writeFile(path, JSON.stringify(redactForEvidence(evidence), null, 2) + '\n');
 }
 
 const provider = makeProvider();
@@ -632,7 +633,7 @@ test('P9-R3 L3 — effacement Auth synthétique, résidus, cascades et isolation
     const users = await sql`select count(*)::int as n from auth.users where id = ${target.userId}`;
     assert.equal(users[0].n, 0);
     evidence.deletion = deletion;
-    t.diagnostic(`P9_R3_DELETION ${JSON.stringify(deletion)}`);
+    t.diagnostic(`P9_R3_DELETION ${JSON.stringify(redactForEvidence(deletion))}`);
   });
 
   await t.test('résidus, orphelins, isolation exacte et stabilité après rejeu du contrôle', async () => {
@@ -657,7 +658,7 @@ test('P9-R3 L3 — effacement Auth synthétique, résidus, cascades et isolation
       oldTokenStatus: oldToken.status,
       repeatedIdentical: true
     };
-    t.diagnostic(`P9_R3_RESIDUALS ${JSON.stringify(evidence.residuals)}`);
-    t.diagnostic(`P9_R3_TARGET_REMAINING ${JSON.stringify(evidence.guests.target.remainingScopedRows)}`);
+    t.diagnostic(`P9_R3_RESIDUALS ${JSON.stringify(redactForEvidence(evidence.residuals))}`);
+    t.diagnostic(`P9_R3_TARGET_REMAINING ${JSON.stringify(redactForEvidence(evidence.guests.target.remainingScopedRows))}`);
   });
 });

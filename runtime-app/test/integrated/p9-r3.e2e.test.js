@@ -7,6 +7,7 @@ import http from 'node:http';
 import { chromium } from 'playwright';
 import { createDatabase } from '../../../backend/src/db.js';
 import { TABLE_SCOPES, fingerprintRows } from '../../../tests/p9-r3/schema.mjs';
+import { redactForEvidence } from '../../../tests/p9-r3/redact.mjs';
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.API_URL || '').replace(/\/$/, '');
 const DATABASE_URL = process.env.DATABASE_URL || process.env.DB_URL;
@@ -358,7 +359,7 @@ async function saveEvidence() {
   if (!process.env.P9_R3_BROWSER_EVIDENCE_FILE) return;
   const path = process.env.P9_R3_BROWSER_EVIDENCE_FILE;
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, JSON.stringify(state.evidence, null, 2) + '\n');
+  await writeFile(path, JSON.stringify(redactForEvidence(state.evidence), null, 2) + '\n');
 }
 
 test.before(async () => {
@@ -475,18 +476,18 @@ test('P9-R3 L2/L3 navigateur — résidus locaux après suppression serveur et i
     unchanged: true
   };
   state.evidence.providerCalls = state.providerCalls;
-  t.diagnostic(`P9_R3_BROWSER_TARGET_KEYS ${JSON.stringify({
+  t.diagnostic(`P9_R3_BROWSER_TARGET_KEYS ${JSON.stringify(redactForEvidence({
     before: beforeTargetStorage.localStorage.map(row => row.key),
     afterDelete: afterDeleteStorage.localStorage.map(row => row.key),
     afterReconnect: afterReconnectStorage.localStorage.map(row => row.key),
     afterReload: afterReloadStorage.localStorage.map(row => row.key)
-  })}`);
-  t.diagnostic(`P9_R3_BROWSER_DATABASES ${JSON.stringify({
+  }))}`);
+  t.diagnostic(`P9_R3_BROWSER_DATABASES ${JSON.stringify(redactForEvidence({
     before: beforeTargetStorage.indexedDB.map(db => ({ name: db.name, stores: db.stores })),
     afterDelete: afterDeleteStorage.indexedDB.map(db => ({ name: db.name, stores: db.stores })),
     afterReload: afterReloadStorage.indexedDB.map(db => ({ name: db.name, stores: db.stores }))
-  })}`);
-  t.diagnostic(`P9_R3_BROWSER_SERVER ${JSON.stringify({
+  }))}`);
+  t.diagnostic(`P9_R3_BROWSER_SERVER ${JSON.stringify(redactForEvidence({
     remainingAfterDelete: state.evidence.target.remainingAfterDelete,
     remainingAfterReconnect: state.evidence.target.remainingAfterReconnect,
     remainingAfterReload: state.evidence.target.remainingAfterReload,
@@ -494,5 +495,5 @@ test('P9-R3 L2/L3 navigateur — résidus locaux après suppression serveur et i
     pendingOutboxBefore: pendingBefore,
     pendingOutboxAfterReconnect: await outboxCount(targetInspection),
     controlUnchanged: true
-  })}`);
+  }))}`);
 });
