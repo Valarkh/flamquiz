@@ -847,3 +847,181 @@ Ne pas modifier les fichiers pendant la mission Vibe P9-R2 : ce changement doit 
 ### 14.4 Limites de cette vérification
 
 Cette lecture n'a pas inspecté toutes les dépendances transitives, tous les fichiers historiques, la configuration réelle du fournisseur Supabase, l'hébergeur, les journaux, les appels réseau en production, ni les SDK injectés par le build. Une revue de lockfile et une capture réseau contrôlée seront nécessaires avant toute validation P9 ou déclaration publique sur l'absence de tiers.
+
+
+## 15. Accessibilité mobile et cognitive — standards applicables à Flam’Quiz (2026-12-29)
+
+### 15.1 Référentiel de base
+
+Le W3C a publié WCAG 2.2 et développe un guide spécifique à l'application des critères aux applications mobiles. WCAG2Mobile est un document d'accompagnement en cours d'élaboration ; WCAG2ICT explique comment appliquer les critères WCAG aux logiciels et applications non-web. Il faut donc distinguer les critères normatifs applicables au produit de recommandations de conception mobile complémentaires.
+
+Sources :
+- WCAG 2.2 : https://www.w3.org/TR/WCAG22/
+- Guide WCAG2Mobile : https://www.w3.org/TR/wcag2mobile/
+- WCAG2ICT : https://www.w3.org/TR/wcag2ict/
+- Accessibilité mobile W3C : https://www.w3.org/WAI/standards-guidelines/mobile/
+
+### 15.2 Standards visuels et tactiles
+
+| Standard | Niveau | Critère de vérification |
+|---|---|---|
+| Contraste texte normal | Indispensable | Ratio minimal 4,5:1 ; viser davantage pour les petits textes et les environnements lumineux. |
+| Contraste texte large | Indispensable | Ratio minimal 3:1. |
+| Information non portée par la couleur seule | Indispensable | Un statut utilise aussi un libellé, une icône ou une forme. |
+| Zoom et redimensionnement | Indispensable | Le texte reste lisible sans perte d'action ni chevauchement majeur. |
+| Reflow mobile | Indispensable | À largeur étroite, pas de défilement horizontal pour lire le contenu courant. |
+| Cibles tactiles | Indispensable | Boutons suffisamment grands et espacés ; utiliser 44×44 CSS px comme cible de conception pratique, sans confondre cette recommandation avec tous les seuils normatifs. |
+| États pressés et focus | Indispensable | Chaque action est visiblement interactive ; focus clavier clair et non masqué. |
+| Orientation | Recommandé | Le parcours principal reste utilisable en portrait ; paysage ne doit pas casser l'interface. |
+| Réduction des animations | Indispensable | Respecter prefers-reduced-motion et éviter les animations non essentielles. |
+| Clignotements/flash | Indispensable | Aucun contenu clignotant dangereux ; limiter les changements visuels rapides. |
+| Lisibilité en extérieur | Recommandé | Contraste, tailles et surfaces d'action restent exploitables avec reflets. |
+
+Le W3C recommande de réduire les distractions, de faire refluer le contenu sur les petits écrans et de rendre les cibles tactiles faciles à activer. WCAG 2.2 fixe notamment le contraste texte de 4,5:1 (texte courant) et 3:1 (texte large), et interdit d'utiliser la couleur comme seul vecteur d'information. Les contenus animés non essentiels doivent pouvoir être arrêtés/masqués dans les conditions définies par le critère correspondant.
+
+Sources : https://www.w3.org/TR/wcag2mobile/ ; https://www.w3.org/TR/WCAG22/ ; https://www.w3.org/WAI/EO/wiki/DevIntro/Mobile/GuidanceTechniques
+
+### 15.3 Accessibilité cognitive et apprentissage
+
+Les recommandations COGA/W3C et les guides de conception cognitive convergent vers :
+- une navigation stable et prévisible ;
+- des libellés cohérents d'un écran à l'autre ;
+- une action principale identifiable ;
+- des instructions courtes, concrètes et découpées ;
+- un retour immédiat après chaque action ;
+- des erreurs compréhensibles avec une solution ;
+- la possibilité de reprendre sans perdre le travail ;
+- l'absence de surcharge décorative qui concurrence le contenu ;
+- un rythme non imposé lorsque le temps n'est pas une composante pédagogique essentielle.
+
+Pour Flam’Quiz, cela confirme l'intérêt d'une interface ludique mais pas surchargée. La mascotte Flamme peut guider et encourager, mais elle ne doit pas détourner l'attention de la question, masquer un contrôle ou monopoliser l'écran. Les explications après réponse doivent rester courtes, concrètes et visuellement distinctes de la récompense.
+
+Sources :
+- W3C — Cognitive and learning disabilities : https://www.w3.org/WAI/people-use-abilities-barriers/cognitive/
+- UK Government — Cognitive accessibility guidelines : https://apply-the-service-standard.education.gov.uk/guides/cognitive-accessibility-guidelines
+- MDN — Cognitive accessibility : https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Cognitive_accessibility
+
+### 15.4 Application aux écrans déjà connus
+
+Les captures accueil et résultat examinées précédemment, ainsi que M167, conduisent aux points de contrôle suivants :
+- conserver une seule action dominante sur l'accueil ;
+- hiérarchiser objectif du jour, création de quiz et révisions ;
+- réduire les éléments décoratifs concurrents sans supprimer l'identité magique ;
+- ne pas coder les récompenses uniquement par couleur ou halo lumineux ;
+- conserver le contraste des boutons et libellés dans tous les états ;
+- rendre le résultat (score) plus immédiatement lisible que les effets de célébration ;
+- rendre les explications accessibles sans dépendre d'une animation ;
+- vérifier que les cinq entrées de navigation restent identifiables sur un petit écran ;
+- ne pas réduire les contrôles tactiles pour faire tenir davantage de cartes.
+
+Ces points sont des critères de revue UX, pas une déclaration de conformité des captures existantes.
+
+### 15.5 Tests d'accessibilité à intégrer
+
+1. Contraste automatisé sur tous les états des composants (normal, pressé, désactivé, erreur, succès).
+2. Zoom navigateur à 200 % et texte agrandi dans les réglages système lorsque pris en charge.
+3. Parcours complet au clavier : ordre logique, focus visible, absence de piège.
+4. Lecteur d'écran : noms accessibles, état des boutons, ordre de lecture, annonces de résultat sans répétition excessive.
+5. Taille de cibles tactiles et espacement sur téléphone.
+6. Préférence prefers-reduced-motion activée : aucune information essentielle perdue.
+7. Test en portrait, paysage, écran partagé et fenêtres redimensionnées.
+8. Test sur connexion lente et appareil de gamme modeste : l'accessibilité inclut la disponibilité et la réactivité.
+9. Relecture de textes par une personne non technique et, avant ouverture réelle, essais encadrés adaptés à l'âge avec autorisations nécessaires.
+
+### 15.6 État et priorités Flam’Quiz
+
+| Domaine | État observé/documenté | Prochaine preuve attendue |
+|---|---|---|
+| Responsive mobile | M167 a corrigé un débordement de 708 px et validé plusieurs viewports Chromium | Rejouer sur vrais téléphones et tablettes L4. |
+| Contraste | M167 inclut un test WCAG AA pour le bouton de session | Couvrir tous les textes, composants, états et écrans. |
+| Réduction de mouvement | CSS M167 préserve prefers-reduced-motion ; animations flottantes supprimées | Test automatisé de la préférence et revue des animations restantes. |
+| Focus clavier | Style focus visible introduit dans M167 | Parcours intégral clavier et lecteur d'écran à démontrer. |
+| Zoom / texte système | Pas de preuve complète dans les rapports consultés | Tests 200 %, tailles de texte et absence de chevauchement. |
+| Lecteur d'écran | Non démontré | Audit sémantique et parcours VoiceOver/TalkBack. |
+| Cibles tactiles | Non mesuré exhaustivement | Mesure des contrôles prioritaires. |
+| Tablettes et écrans larges | M167 documente 1280×800 mais layout centré max-width 34rem | Décider si l'expérience tablette doit rester centrée ou utiliser une mise en page adaptative plus large. |
+
+### 15.7 Recommandation
+
+Ne pas ajouter un « mode dyslexie » ou un « mode TDAH » superficiel sans besoin démontré. Priorité à des fondamentaux universels : texte réglable, lisibilité, cohérence, réduction des distractions, consignes courtes, feedback explicite, navigation prévisible et absence de pression temporelle. Les besoins individuels varient ; proposer quelques réglages simples est préférable à coller des étiquettes aux enfants.
+
+## 16. Tablettes, appareils modestes et support — exigences de qualité de service
+
+### 16.1 Téléphone et tablette ne sont pas un seul viewport
+
+Les guides Android adaptatifs recommandent des interfaces qui exploitent les grands écrans au lieu d'étirer simplement l'interface téléphone. Les mises en page peuvent afficher davantage de contenu sur tablette (par exemple liste et détail côte à côte) et s'adapter aux fenêtres redimensionnables et au multitâche.
+
+Source : Android Developers — Get started with adaptive apps : https://developer.android.com/develop/adaptive-apps/guides/get-started-with-adaptive-apps
+
+Pour Flam’Quiz :
+- téléphone : parcours une colonne, action principale évidente ;
+- tablette portrait : cartes et navigation plus aérées, sans étirer les lignes de texte ;
+- tablette paysage : espace parent et listes peuvent exploiter deux colonnes si cela simplifie réellement ;
+- jeu : conserver une largeur de lecture confortable, éviter les lignes trop longues ;
+- écran partagé : vérifier les dimensions disponibles, les claviers virtuels et le retour depuis une autre application.
+
+Le layout centré du jeu historique peut rester un choix volontaire : le but n'est pas d'occuper toute la largeur, mais d'utiliser l'espace supplémentaire sans rendre les questions trop longues.
+
+### 16.2 Matrice de compatibilité minimale
+
+| Catégorie | Couverture de validation à viser |
+|---|---|
+| Android petit écran | 360×640 CSS px, portrait |
+| Android courant | 390×844 ou dimensions équivalentes |
+| Android grand écran | 412×915 et plus |
+| Tablette Android | 800×1280 portrait et 1280×800 paysage |
+| iPad/tablette équivalente | portrait et paysage, clavier virtuel |
+| Fenêtre redimensionnée | largeur intermédiaire, écran partagé |
+| Zoom / texte agrandi | 200 % et réglages système disponibles |
+| Réseau | stable, lent, coupure, reprise |
+| Performance | appareil d'entrée de gamme, mémoire limitée, reprise après mise en arrière-plan |
+
+Cette matrice est une cible de recette ; les dimensions sont des profils de viewport et non une liste de modèles de matériel à certifier.
+
+### 16.3 Support et diagnostic sans profiler l'enfant
+
+Le support doit permettre de résoudre un problème sans collecter le contenu scolaire ni le comportement détaillé de l'enfant.
+
+Données de diagnostic recommandées :
+- version application et build ;
+- version runtime et navigateur ;
+- type d'appareil et version OS au niveau de granularité nécessaire ;
+- catégorie d'erreur et identifiant de corrélation aléatoire ;
+- état réseau (en ligne/hors ligne), sans historique détaillé de navigation ;
+- étape technique concernée (chargement, photo, génération, publication, synchronisation) ;
+- horodatage limité et fuseau si nécessaire.
+
+À exclure par défaut :
+- photo de cours ;
+- texte OCR, prompt complet ou réponse brute du fournisseur ;
+- prénom de l'enfant ;
+- nom de l'établissement ;
+- historique détaillé des questions/réponses ;
+- identifiant publicitaire ;
+- localisation précise.
+
+Le support parent peut demander une description libre, mais doit avertir de ne pas y joindre de données personnelles d'enfant ou de photo de cours, sauf procédure explicitement justifiée et sécurisée.
+
+### 16.4 Niveaux de service fonctionnels
+
+| Situation | Comportement attendu |
+|---|---|
+| Génération longue | Message de progression honnête, pas de faux pourcentage si non mesuré. |
+| Génération échouée | Message compréhensible, possibilité de réessayer si l'opération est récupérable, aucun débit injustifié. |
+| Réseau perdu pendant un quiz | Réponses conservées localement, statut de synchronisation visible, reprise sans doublon (M169). |
+| Session terminée | Pas de résurrection au redémarrage ou sur un autre appareil après synchronisation (M169). |
+| Compte invité perdu avec stockage local | Avertissement clair, pas de promesse de récupération (P4). |
+| Erreur de synchronisation | Expliquer si les données sont locales, en attente ou confirmées serveur. |
+| Incident fournisseur | Ne pas exposer les détails techniques ou secrets ; afficher un message utile et un identifiant support non personnel. |
+| Mise à jour | Préserver sessions et progression ; migration vérifiée et retour arrière prévu selon architecture. |
+
+### 16.5 Priorités
+
+1. Terminer P9 et les contrôles de suppression avant tests avec des familles.
+2. Ajouter la matrice L4 appareils réels après disponibilité d'un environnement de recette approprié.
+3. Mesurer l'accessibilité et le responsive au-delà des trois viewports déjà utilisés.
+4. Préparer une collecte de diagnostic minimisée et une page d'aide parent.
+5. Éviter les outils d'analytics commerciaux tant qu'une finalité claire, une base juridique et la compatibilité enfant ne sont pas démontrées.
+6. Évaluer les performances de génération et de reprise sur réseau mobile réel, sans contenu personnel.
+
+Aucune décision produit nouvelle n'est requise pour ces sections ; ce sont des critères de qualité à intégrer au référentiel et à la recette.
