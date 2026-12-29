@@ -6,6 +6,9 @@ mkdir -p "$tap_dir"
 cd "$repo"
 export API_BASE_URL=http://127.0.0.1:43231
 export AI_BASE_URL=http://127.0.0.1:43330/v1/chat/completions
+export AI_PROVIDER=openai
+export AI_API_KEY=p9r6db-integrated-synthetic-key
+export AI_MODEL=p9r6db-integrated-synthetic-model
 export AI_RUNTIME_PROVIDER=server
 export CORS_ALLOWED_ORIGINS=http://127.0.0.1:4173
 export PORT=43231
