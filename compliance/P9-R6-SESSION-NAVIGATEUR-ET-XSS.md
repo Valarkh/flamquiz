@@ -59,3 +59,17 @@ Une CSP stricte peut être difficile à appliquer immédiatement à la page lega
 - Aucun test de pénétration, audit XSS exhaustif, en-tête effectif d'hébergeur ou configuration OAuth Google réelle n'a été réalisé.
 
 **Statut :** persistance de session et token bearer côté navigateur observés ; protections HTTP client favorables ; stratégie CSP et architecture de stockage de session à décider/valider. Aucun code runtime modifié.
+
+
+## 6. Revue statique complémentaire des sinks HTML
+
+Une lecture ciblée de `runtime-app/src/main.js` et du script legacy `runtime-app/public/legacy/index.html` a précisé le risque :
+
+- Dans `main.js`, le rendu principal passe par `shell(content)` qui utilise `app.innerHTML`. Les valeurs dynamiques visibles dans les parcours relus (message, pseudonyme, e-mail, identifiant d'intention, titre de quiz) sont interpolées via `escapeText`; les données de profil/progression injectées après rendu passent majoritairement par `textContent` et les API DOM.
+- Les deux affectations de texte vide dans les listes de profils utilisent une chaîne HTML statique.
+- Dans le script legacy, les occurrences `innerHTML`/ `insertAdjacentHTML` repérées servent principalement à des fragments SVG/HTML constants. Les valeurs dynamiques observées dans ces fragments sont des nombres de combo/étoiles ou des constantes de palette/chemins d'illustrations, pas des contenus de profil ou de quiz.
+- Le jeu legacy utilise aussi des fonctions de création DOM et `textContent` pour afficher les noms/questions/réponses dans les zones relues.
+
+**Conclusion prudente :** cette lecture ciblée n'a pas révélé de flux évident où un pseudonyme, titre ou contenu de quiz distant est directement concaténé dans un sink HTML non échappé. Ce n'est pas un audit XSS exhaustif : le fichier legacy est un grand script monolithique, les dépendances transitives et les comportements runtime ne sont pas couverts, et les templates doivent être retestés avec des charges canaris.
+
+Les tests canaris de toutes les propriétés contrôlables (profil, contenu pédagogique, erreur, données restaurées, message parent/iframe) restent obligatoires avant de conclure.
