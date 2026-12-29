@@ -53,11 +53,24 @@ export function parseRuntimeConfig(input) {
   assert(isPlainObject(ai), "ai configuration must be an object");
   const provider = ai.provider ?? "unconfigured";
   assert(["unconfigured", "server"].includes(provider), "AI provider must be selected and implemented server-side");
+  let p9 = null;
+  if (input.p9 !== undefined) {
+    assert(isPlainObject(input.p9) && input.p9.enabled === true, "p9.enabled must be true when P9 configuration is present");
+    assert(isPlainObject(input.p9.ruleVersions), "p9.ruleVersions must be an object");
+    const ruleVersions = {};
+    for (const [operationType, version] of Object.entries(input.p9.ruleVersions)) {
+      assert(/^[A-Za-z0-9._:-]{1,128}$/.test(operationType), "P9 operation type is invalid");
+      assert(Number.isSafeInteger(version) && version > 0, "P9 rule version is invalid");
+      ruleVersions[operationType] = version;
+    }
+    p9 = Object.freeze({ enabled: true, ruleVersions: Object.freeze(ruleVersions) });
+  }
   return Object.freeze({
     schemaVersion: 1,
     api: Object.freeze({ baseUrl: apiBaseUrl }),
     supabase: Object.freeze({ url: supabaseUrl, anonKey }),
-    ai: Object.freeze({ provider })
+    ai: Object.freeze({ provider }),
+    ...(p9 ? { p9 } : {})
   });
 }
 

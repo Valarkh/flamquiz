@@ -1,5 +1,6 @@
 import { createApiClient } from "./api-client.js";
 import { createSupabaseAuth } from "./supabase-auth.js";
+import { createP9RuntimeGate } from "./p9-gate.js";
 
 function assert(condition, message) {
   if (!condition) throw new TypeError(message);
@@ -10,22 +11,52 @@ export function createFlamQuizRuntime({
   createSupabaseClient,
   fetchImpl = globalThis.fetch,
   deviceStorage,
-  deviceName = "Navigateur"
+  deviceName = "Navigateur",
+  p9Options = {}
 }) {
   assert(config?.api?.baseUrl, "validated runtime config is required");
   assert(config?.supabase?.url && config?.supabase?.anonKey, "validated Supabase config is required");
   assert(deviceStorage && typeof deviceStorage.get === "function" && typeof deviceStorage.set === "function", "deviceStorage adapter is required");
 
-  const auth = createSupabaseAuth({ createClient: createSupabaseClient, config: config.supabase });
+  let p9Gate = null;
+  const auth = createSupabaseAuth({
+    createClient: createSupabaseClient,
+    config: config.supabase,
+    fetchImpl,
+    hooks: config.p9 ? {
+      beforeSignup: () => p9Gate.beforeSignup(),
+      afterSignup: () => p9Gate.afterSignup(),
+      restoreSession: session => p9Gate.restoreSession(session),
+      beforeRefresh: session => p9Gate.beforeRefresh(session),
+      afterRefresh: session => p9Gate.afterRefresh(session)
+    } : null
+  });
   const api = createApiClient({
     baseUrl: config.api.baseUrl,
     getAccessToken: async () => (await auth.getSession())?.access_token ?? null,
+    getSession: options => auth.getSession(options),
     getDeviceId: async () => deviceStorage.get(),
-    fetchImpl
+    fetchImpl,
+    beforeRequest: config.p9 ? context => {
+      if (context.path === "/sessions/logout" || context.path === "/sessions/revoke-all"
+        || /^\/devices\/[0-9a-f-]{36}\/revoke$/.test(context.path)) return {};
+      return p9Gate.beforeRequest(context);
+    } : null
   });
+  if (config.p9) {
+    p9Gate = createP9RuntimeGate({
+      config,
+      fetchImpl,
+      deviceStorage,
+      storage: p9Options.storage ?? globalThis.sessionStorage,
+      channel: p9Options.channel ?? null,
+      hashPort: p9Options.hashPort,
+      operationIdFactory: p9Options.operationIdFactory
+    });
+  }
 
-  async function requireSession() {
-    const session = await auth.getSession();
+  async function requireSession({ bypassP9 = false } = {}) {
+    const session = await auth.getSession({ bypassP9 });
     if (!session?.access_token || !session?.user?.id) {
       const error = new Error("Authentication is required");
       error.code = "SESSION_REQUIRED";
@@ -52,7 +83,7 @@ export function createFlamQuizRuntime({
     return (await enrollDevice()).deviceId;
   }
 
-  return Object.freeze({
+  const runtime = Object.freeze({
     auth,
     async getSession() { return auth.getSession(); },
     async signUp(email, password) { return auth.signUp(email, password); },
@@ -93,12 +124,13 @@ export function createFlamQuizRuntime({
       return api.request("/account/complete-registration", { method: "POST", body: { intentId } });
     },
     async signOut() {
-      const session = await auth.getSession();
+      const session = await auth.getSession({ bypassP9: true });
       if (session?.access_token && await deviceStorage.get()) {
-        await api.request("/sessions/logout", { method: "POST", body: {} });
+        await api.request("/sessions/logout", { method: "POST", body: {}, bypassP9: true });
       }
       await auth.signOut();
       await deviceStorage.set(null);
+      p9Gate?.afterSignup();
     },
     enrollDevice,
     async getDeviceId() {
@@ -162,11 +194,18 @@ export function createFlamQuizRuntime({
         method: "PUT", body: { data, baseRevision }
       });
     },
-    async completeQuiz(profileId, completion) {
+    async completeQuiz(profileId, completion, { p9RuleVersion = undefined } = {}) {
       await requireSession();
       await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/completions", {
-        method: "POST", body: completion
+        method: "POST", body: completion, p9RuleVersion
+      });
+    },
+    async getCompletionOperationStatus(profileId, status, { p9RuleVersion = undefined } = {}) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/completions/status", {
+        method: "POST", body: status, p9RuleVersion
       });
     },
     async getAttempt(profileId, attemptId) {
@@ -175,11 +214,14 @@ export function createFlamQuizRuntime({
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/attempts/" + encodeURIComponent(attemptId));
     },
     async revokeAllDevices() {
-      await requireSession();
-      await ensureDevice();
-      const result = await api.request("/sessions/revoke-all", { method: "POST", body: {} });
+      await requireSession({ bypassP9: true });
+      const existing = await deviceStorage.get();
+      const result = existing
+        ? await api.request("/sessions/revoke-all", { method: "POST", body: {}, bypassP9: true })
+        : { revoked: true, scope: "local" };
       await auth.signOut();
       await deviceStorage.set(null);
+      p9Gate?.afterSignup();
       return result;
     },
     async setProfilePin(profileId, body) {
@@ -241,8 +283,14 @@ export function createFlamQuizRuntime({
       assert(typeof profileId === "string" && profileId.length > 0, "profileId is required");
       const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quota");
       return result.quota ?? null;
-    }
+    },
+    ...(p9Gate ? {
+      p9StampCompletion: entry => p9Gate.stampCompletion(entry),
+      p9BeforeCompletionSend: (operation, send) => p9Gate.beforeCompletionSend(operation, send)
+    } : {})
   });
+  if (p9Gate) p9Gate.attachRuntime(runtime);
+  return runtime;
 }
 
 export function createBrowserDeviceStorage(storage = globalThis.localStorage) {

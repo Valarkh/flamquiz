@@ -495,6 +495,82 @@ export async function profileSnapshot(sql, principal, format = 'dec035') {
   return snapshots.dec035;
 }
 
+export async function completionOperationStatus(sql, principal, input) {
+  assert(input && typeof input === 'object' && !Array.isArray(input), 400, 'INVALID_OPERATION', 'completion status body must be an object');
+  const operation = normalizeCompletion({
+    operationId: input.operationId,
+    attemptId: input.attemptId,
+    quizId: input.quizId,
+    quizVersion: input.quizVersion,
+    answers: input.answers,
+    familyId: principal.familyId,
+    profileId: principal.profileId,
+    sessionToken: 'verified-by-supabase',
+    baseRevision: 0
+  }, principal, { server: true });
+  const payloadHash = await hashCanonical(hashPort, operation.business);
+  const operationFingerprint = await hashCanonical(hashPort, {
+    operationId: operation.operationId,
+    business: operation.business
+  });
+  assert(input.expectedPayloadHash === payloadHash, 409, 'OPERATION_ID_CONFLICT', 'completion payload fingerprint does not match');
+  assert(input.expectedOperationFingerprint === operationFingerprint, 409, 'OPERATION_ID_CONFLICT', 'completion operation fingerprint does not match');
+  const operations = await sql`
+    select * from flamquiz.operations
+    where family_id = ${principal.familyId}
+      and profile_id = ${principal.profileId}
+      and operation_id = ${operation.operationId}
+  `;
+  assert(operations.length <= 1, 500, 'OPERATION_STATUS_AMBIGUOUS', 'operation status is ambiguous');
+  const current = operations[0];
+  if (!current) {
+    const attempts = await sql`
+      select attempt_id from flamquiz.attempts
+      where family_id = ${principal.familyId}
+        and profile_id = ${principal.profileId}
+        and attempt_id = ${operation.attemptId}
+    `;
+    assert(!attempts[0], 409, 'ATTEMPT_ID_CONFLICT', 'attempt identifier belongs to another operation');
+    return { status: 'not_found' };
+  }
+  assert(current.attempt_id === operation.attemptId
+    && current.payload_hash === payloadHash
+    && current.operation_fingerprint === operationFingerprint,
+  409, 'OPERATION_ID_CONFLICT', 'operation identifier belongs to different content');
+  if (current.status === 'applied') {
+    const receipts = await sql`
+      select * from flamquiz.receipts
+      where family_id = ${principal.familyId}
+        and profile_id = ${principal.profileId}
+        and operation_id = ${operation.operationId}
+    `;
+    assert(receipts.length === 1, 500, 'RECEIPT_MISSING', 'applied operation has no durable receipt');
+    return {
+      status: 'completed',
+      receipt: mapReceipt(receipts[0]),
+      snapshot: (await currentSnapshot(sql, principal.familyId, principal.profileId)).m153
+    };
+  }
+  assert(current.status === 'conflict', 409, 'OPERATION_STATUS_AMBIGUOUS', 'operation status requires reconciliation');
+  const conflicts = await sql`
+    select * from flamquiz.conflicts
+    where family_id = ${principal.familyId}
+      and profile_id = ${principal.profileId}
+      and operation_id = ${operation.operationId}
+    order by revision desc, created_at desc
+    limit 1
+  `;
+  assert(conflicts[0], 500, 'CONFLICT_RECORD_MISSING', 'conflicted operation has no conflict record');
+  const conflict = mapConflict(conflicts[0]);
+  return {
+    status: 'conflict',
+    code: conflict.code,
+    conflictId: conflict.conflictId,
+    conflict,
+    snapshot: (await currentSnapshot(sql, principal.familyId, principal.profileId)).m153
+  };
+}
+
 export async function attemptResult(sql, principal, attemptId) {
   assert(typeof attemptId === 'string' && attemptId.length > 0 && attemptId.length <= 128, 400, 'INVALID_OPERATION', 'attemptId is invalid');
   const rows = await sql`

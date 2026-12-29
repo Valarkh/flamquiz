@@ -177,14 +177,24 @@ export function createClaudeCompatibility({
           },
           async send(input) {
             try {
-              const response = await runtime.completeQuiz(profileId, input);
-              return {
-                ok: true,
-                duplicate: response.duplicate === true,
-                duplicateAttempt: response.duplicateAttempt === true,
-                receipt: response.receipt,
-                snapshot: response.snapshot
+              const sendDirect = async ({ p9RuleVersion = undefined } = {}) => {
+                const response = await runtime.completeQuiz(profileId, input, { p9RuleVersion });
+                return {
+                  ok: true,
+                  duplicate: response.duplicate === true,
+                  duplicateAttempt: response.duplicateAttempt === true,
+                  receipt: response.receipt,
+                  snapshot: response.snapshot
+                };
               };
+              if (typeof runtime.p9BeforeCompletionSend === "function") {
+                const entry = await completionStore.read(completionScope, tx => {
+                  const found = tx.state.outbox.find(candidate => candidate.operationId === input.operationId);
+                  return found ? clone(found) : null;
+                });
+                return await runtime.p9BeforeCompletionSend({ input, metadata: entry?.p9, entry }, sendDirect);
+              }
+              return await sendDirect();
             } catch (error) {
               if (error?.status === 409 && error.snapshot) {
                 return {
@@ -194,6 +204,7 @@ export function createClaudeCompatibility({
                   snapshot: error.snapshot
                 };
               }
+              if (error instanceof M153Error) throw error;
               throw new M153Error(
                 error?.code || "NETWORK_UNAVAILABLE",
                 error?.message || "The completion service could not be reached",
@@ -242,6 +253,18 @@ export function createClaudeCompatibility({
       quizVersion: prepared.quizVersion,
       answers
     });
+    if (typeof runtime.p9StampCompletion === "function") {
+      const entry = await completionStore.read(completionScope, tx => {
+        const found = tx.state.outbox.find(candidate => candidate.operationId === operationId);
+        return found ? clone(found) : null;
+      });
+      const metadata = await runtime.p9StampCompletion(entry);
+      await completionStore.transaction(completionScope, tx => {
+        const target = tx.state.outbox.find(candidate => candidate.operationId === operationId);
+        if (!target) throw new M153Error("OPERATION_ID_CONFLICT", "Local completion operation is missing");
+        target.p9 = metadata;
+      });
+    }
 
     let sync = null;
     let syncError = null;

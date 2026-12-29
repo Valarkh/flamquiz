@@ -1,0 +1,137 @@
+name: P9-R6-C Auth session offline
+
+on:
+  push:
+    branches: [vibe/p9-r6-c-auth-session-offline-634a74]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p9-r6-c-auth-session-offline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SUPABASE_EXPERIMENTAL_STACK_ENABLED: '1'
+      SUPABASE_HOME: /tmp/flamquiz-p9r6c-ci-home
+      SUPABASE_LOCAL_LISTEN_ADDRESS: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installation backend
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Syntaxe et tests backend L1 complets
+        working-directory: backend
+        run: |
+          npm run check
+          node --check test/p9-authorization.test.js
+          node --check ../tests/l3/p9_r6_c.test.js
+          set -o pipefail
+          npm run test:unit 2>&1 | tee /tmp/p9r6c-backend-l1.tap
+      - name: Syntaxe et tests runtime L1 complets
+        working-directory: runtime
+        run: |
+          npm run check
+          node --check src/index.js
+          node --check test/p9-gate.test.js
+          set -o pipefail
+          node --test --test-concurrency=1 test/*.test.js 2>&1 | tee /tmp/p9r6c-runtime-l1.tap
+      - name: Installation application et Chromium
+        working-directory: runtime-app
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Build de production et L2 Chromium R6-C
+        working-directory: runtime-app
+        run: |
+          node --check test/fixtures/p9-r6-c-browser-entry.js
+          node --check test/p9-r6-c.e2e.test.js
+          npm run build
+          set -o pipefail
+          node --test --test-concurrency=1 test/p9-r6-c.e2e.test.js 2>&1 | tee /tmp/p9r6c-l2.tap
+      - name: Secret de hook jetable généré sans affichage
+        run: |
+          secret="v1,whsec_$(openssl rand -base64 32)"
+          echo "P9_AUTH_HOOK_SECRET=$secret" >> "$GITHUB_ENV"
+      - name: Stack Supabase native jetable avec hook Auth
+        working-directory: backend
+        run: |
+          rm -rf /tmp/p9r6c-ci-stack
+          mkdir -p /tmp/p9r6c-ci-stack
+          cp -a supabase /tmp/p9r6c-ci-stack/supabase
+          python - <<'PY'
+          from pathlib import Path
+          path = Path('/tmp/p9r6c-ci-stack/supabase/config.jsonc')
+          content = path.read_text()
+          needle = '"enable_anonymous_sign_ins": true,'
+          replacement = '''"enable_anonymous_sign_ins": true,
+            "hook": {
+              "before_user_created": {
+                "enabled": true,
+                "uri": "http://127.0.0.1:43229/auth/hooks/before-user-created",
+                "secrets": "env(P9_AUTH_HOOK_SECRET)"
+              }
+            },'''
+          if content.count(needle) != 1:
+              raise SystemExit('Auth config insertion point is not unique')
+          path.write_text(content.replace(needle, replacement))
+          PY
+          npx supabase config validate --workdir /tmp/p9r6c-ci-stack --resolve-env > /tmp/p9r6c-config.log 2>&1
+          if ! npx supabase stack start --runtime native --stack p9r6c-ci --workdir /tmp/p9r6c-ci-stack --preparation on-demand --eager --yes > /tmp/p9r6c-stack-start.log 2>&1; then
+            echo 'Supabase stack start failed; credential-bearing logs are withheld'
+            exit 1
+          fi
+          if ! npx supabase db reset --local --no-seed --yes --workdir /tmp/p9r6c-ci-stack --stack p9r6c-ci > /tmp/p9r6c-db-reset.log 2>&1; then
+            echo 'Database reset failed; credential-bearing logs are withheld'
+            exit 1
+          fi
+          npx supabase stack status --env --workdir /tmp/p9r6c-ci-stack --stack p9r6c-ci --output-format text >> "$GITHUB_ENV" 2> /tmp/p9r6c-stack-status.log
+      - name: Alias loopback sans affichage
+        run: |
+          strip_quotes() {
+            local value="$1"
+            value="${value%\"}"; value="${value#\"}"
+            value="${value%\'}"; value="${value#\'}"
+            printf '%s' "$value"
+          }
+          {
+            echo "SUPABASE_URL=$(strip_quotes "$API_URL")"
+            echo "DATABASE_URL=$(strip_quotes "$DB_URL")"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SECRET_KEY:-$SERVICE_ROLE_KEY}")"
+            echo "SUPABASE_ANON_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
+          } >> "$GITHUB_ENV"
+      - name: L3 Auth GoTrue PostgreSQL et concurrence R6-C
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 tests/l3/p9_r6_c.test.js 2>&1 | tee /tmp/p9r6c-l3.tap
+      - name: Non-régression L3 repository R6-B1
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 tests/l3/p9_r6_b1.test.js 2>&1 | tee /tmp/p9r6c-r6b1-l3.tap
+      - name: Nettoyage garanti et artefacts TAP
+        if: always()
+        working-directory: backend
+        run: |
+          npx supabase stack stop --workdir /tmp/p9r6c-ci-stack --stack p9r6c-ci > /tmp/p9r6c-stack-stop.log 2>&1 || true
+          npx supabase stack destroy --workdir /tmp/p9r6c-ci-stack --stack p9r6c-ci --yes > /tmp/p9r6c-stack-destroy.log 2>&1 || true
+          rm -rf /tmp/p9r6c-ci-stack "$SUPABASE_HOME"
+          rm -f /tmp/p9r6c-*.log /tmp/p9r6c-dev.env supabase/supabase.lock supabase/.supabase.lock.lease .supabase.lock.lease
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p9-r6-c-tap
+          path: |
+            /tmp/p9r6c-backend-l1.tap
+            /tmp/p9r6c-runtime-l1.tap
+            /tmp/p9r6c-l2.tap
+            /tmp/p9r6c-l3.tap
+            /tmp/p9r6c-r6b1-l3.tap
+          if-no-files-found: ignore
