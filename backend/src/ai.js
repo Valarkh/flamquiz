@@ -8,6 +8,7 @@ import { HttpError, assert } from './http.js';
 const SUBJECTS = new Set(['Maths', 'Français', 'Histoire', 'Géographie', 'Sciences', 'Anglais', 'Autres']);
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_IMAGE_BASE64_CHARS = 4 * Math.ceil(MAX_IMAGE_BYTES / 3);
 // Protections techniques anti-décompression (pas des décisions produit) : au-delà, le
 // décodage côté fournisseur pourrait consommer une mémoire excessive.
 const MAX_IMAGE_PIXELS = 40_000_000;
@@ -79,11 +80,13 @@ function hasValidMagicBytes(mediaType, bytes) {
 
 function parseImage(value) {
   assert(typeof value === 'string', 400, 'AI_IMAGE_INVALID', 'image must be a data URL');
+  assert(value.length <= 23 + MAX_IMAGE_BASE64_CHARS, 413, 'AI_IMAGE_TOO_LARGE', 'image exceeds the size limit');
   const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+=*)$/.exec(value);
   assert(match && IMAGE_TYPES.has(match[1]), 400, 'AI_IMAGE_INVALID', 'image format is not supported');
   let bytes;
   try { bytes = Buffer.from(match[2], 'base64'); }
   catch { fail(400, 'AI_IMAGE_INVALID', 'image base64 is malformed'); }
+  assert(bytes.toString('base64') === match[2], 400, 'AI_IMAGE_INVALID', 'image base64 is not canonical');
   assert(bytes.length > 0, 400, 'AI_IMAGE_INVALID', 'image is empty');
   assert(bytes.length <= MAX_IMAGE_BYTES, 413, 'AI_IMAGE_TOO_LARGE', 'image exceeds the size limit');
   // M168 — le type réel est vérifié par les octets, pas seulement par le MIME déclaré.
@@ -136,9 +139,10 @@ function normalizeQuestionText(value) {
 
 function validateQuiz(value) {
   assert(value && typeof value === 'object' && !Array.isArray(value), 502, 'AI_RESPONSE_INVALID', 'AI response must be an object');
-  const title = typeof value.title === 'string' ? value.title.trim().slice(0, 120) : '';
+  const title = typeof value.title === 'string' ? value.title.trim() : '';
   const subject = SUBJECTS.has(value.subject) ? value.subject : 'Autres';
   assert(title.length > 0, 502, 'AI_QUIZ_INVALID', 'AI response title is missing');
+  assert(title.length <= 120, 502, 'AI_QUIZ_INVALID', 'AI response title exceeds the length limit');
   assert(Array.isArray(value.questions), 502, 'AI_RESPONSE_INVALID', 'AI response questions are missing');
   // questions: [] est la sortie convenue pour une source illisible : ce n'est PAS un quiz
   // publiable. La route le traduit en état métier `unusable_source` explicite.
@@ -147,12 +151,16 @@ function validateQuiz(value) {
   const seenQuestions = new Set();
   const questions = value.questions.map((question, index) => {
     assert(question && typeof question === 'object' && !Array.isArray(question), 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' is invalid');
-    const q = typeof question.q === 'string' ? question.q.trim().slice(0, 600) : '';
-    const choices = Array.isArray(question.choices) ? question.choices.map(item => typeof item === 'string' ? item.trim().slice(0, 240) : '') : [];
+    const q = typeof question.q === 'string' ? question.q.trim() : '';
+    const choices = Array.isArray(question.choices) ? question.choices.map(item => typeof item === 'string' ? item.trim() : '') : [];
     const answer = question.answer;
-    const why = typeof question.why === 'string' ? question.why.trim().slice(0, 600) : '';
-    const tip = typeof question.tip === 'string' ? question.tip.trim().slice(0, 400) : '';
+    const why = typeof question.why === 'string' ? question.why.trim() : '';
+    const tip = typeof question.tip === 'string' ? question.tip.trim() : '';
     assert(q && why && tip, 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' is incomplete');
+    assert(q.length <= 600 && why.length <= 600 && tip.length <= 400,
+      502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' text exceeds a length limit');
+    assert(choices.every(choice => choice.length <= 240),
+      502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' choice exceeds a length limit');
     assert(choices.length >= 3 && choices.length <= 4 && choices.every(Boolean), 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' choices are invalid');
     for (let left = 0; left < choices.length; left++) {
       for (let right = left + 1; right < choices.length; right++) {
@@ -167,6 +175,52 @@ function validateQuiz(value) {
     return { q, choices, answer, why, tip };
   });
   return { title, subject, questions };
+}
+
+const MAX_PROVIDER_RESPONSE_BYTES = 1024 * 1024;
+
+async function readProviderJson(response) {
+  const declaredLength = Number(response.headers?.get?.('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_PROVIDER_RESPONSE_BYTES) {
+    fail(502, 'AI_RESPONSE_INVALID', 'AI provider response exceeds the size limit');
+  }
+
+  if (response.body?.getReader) {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = Buffer.from(value);
+        total += chunk.length;
+        if (total > MAX_PROVIDER_RESPONSE_BYTES) {
+          try { await reader.cancel(); } catch {}
+          fail(502, 'AI_RESPONSE_INVALID', 'AI provider response exceeds the size limit');
+        }
+        chunks.push(chunk);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    try {
+      return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks, total)));
+    } catch {
+      fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned an unreadable response');
+    }
+  }
+
+  try {
+    const value = await response.json();
+    const encoded = JSON.stringify(value);
+    assert(Buffer.byteLength(encoded, 'utf8') <= MAX_PROVIDER_RESPONSE_BYTES,
+      502, 'AI_RESPONSE_INVALID', 'AI provider response exceeds the size limit');
+    return value;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned an unreadable response');
+  }
 }
 
 function extractJson(text) {
@@ -255,11 +309,16 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
         });
       }
       if (!response.ok) throw providerHttpError(response);
-      try { raw = await response.json(); }
-      catch { fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned an unreadable response'); }
+      raw = await readProviderJson(response);
       const text = provider === 'anthropic'
-        ? (raw.content || []).filter(part => part && part.type === 'text').map(part => part.text).join('\n')
-        : raw.choices?.[0]?.message?.content;
+        ? (Array.isArray(raw?.content)
+          ? raw.content.filter(part => part && part.type === 'text' && typeof part.text === 'string').map(part => part.text).join('\n')
+          : null)
+        : raw?.choices?.[0]?.message?.content;
+      const termination = provider === 'anthropic' ? raw?.stop_reason : raw?.choices?.[0]?.finish_reason;
+      if (termination === 'max_tokens' || termination === 'length' || termination === 'content_filter' || termination === 'refusal') {
+        fail(502, 'AI_RESPONSE_INVALID', 'AI provider did not complete an acceptable quiz response');
+      }
       const quiz = validateQuiz(extractJson(text));
       return { ...quiz, usage: usageFrom(provider, raw), images: parsed.map(image => ({ mediaType: image.mediaType, bytes: image.bytes, width: image.width, height: image.height })) };
     } catch (error) {

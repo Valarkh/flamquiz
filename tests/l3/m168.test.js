@@ -80,10 +80,11 @@ function providerQuiz(overrides = {}, count = 8) {
 
 // Fournisseur simulé UNIQUEMENT à la frontière réseau HTTP. Comportement pilotable par test.
 function makeProvider() {
-  const state = { calls: 0, behavior: 'ok', questionCount: 8, lastBody: null, hangReject: null };
+  const state = { calls: 0, behavior: 'ok', questionCount: 8, lastBody: null, hangReject: null, handler: null };
   const fetchImpl = async (url, options) => {
     state.calls += 1;
     state.lastBody = JSON.parse(options.body);
+    if (state.handler) return state.handler(url, options);
     if (state.behavior === 'hang') {
       return await new Promise((resolve, reject) => {
         state.hangReject = reject;
@@ -602,6 +603,128 @@ test('L3 M171 — questions adaptatives conservées dans toute la chaîne réell
       assert.equal(usage.reserved_units, 0);
     });
   } finally {
+    provider.state.behavior = 'ok';
+    provider.state.questionCount = 8;
+  }
+});
+
+test('L3 AI hardening — refus combinés sans fuite ni débit, puis quiz adaptatif idempotent', async t => {
+  const secret = 'l3-provider-secret-must-not-leak';
+  const { runtime, familyId, profileId } = await makeFamily('ai-hardening');
+  const request = generationId => ({
+    profileId,
+    prompt: 'Produis seulement les questions justifiées par cette leçon.',
+    images: [jpegDataUrl()],
+    generationId
+  });
+  const jsonResponse = (payload, status = 200) => new Response(
+    typeof payload === 'string' ? payload : JSON.stringify(payload),
+    { status, headers: { 'content-type': 'application/json' } }
+  );
+  const envelope = (value, finishReason = 'stop') => ({
+    choices: [{ finish_reason: finishReason, message: { content: JSON.stringify(value) } }]
+  });
+  const assertRefusal = async (generationId, expectedStatus, expectedCode) => {
+    const row = await generationRow(familyId, profileId, generationId);
+    assert.equal(row.status, expectedStatus);
+    assert.equal(row.provider_code, expectedCode);
+    assert.equal(row.quota_debited, false);
+    const usage = await usageRow(familyId, profileId);
+    assert.equal(usage.debited_units, 0);
+    assert.equal(usage.reserved_units, 0);
+    const versions = await sql`select count(*)::int as n from flamquiz.quiz_versions where family_id = ${familyId} and profile_id = ${profileId}`;
+    assert.equal(versions[0].n, 0);
+  };
+
+  try {
+    await t.test('base64 non canonique refusé avant registre et avant provider', async () => {
+      const before = provider.state.calls;
+      const generationId = 'gen-hardening-image';
+      await assert.rejects(runtime.generateQuiz({
+        ...request(generationId), images: [jpegDataUrl() + '=']
+      }), error => error.code === 'AI_IMAGE_INVALID' && error.status === 400);
+      assert.equal(provider.state.calls, before);
+      assert.equal(await generationRow(familyId, profileId, generationId), null);
+      const usage = await usageRow(familyId, profileId);
+      assert.equal(usage?.debited_units ?? 0, 0);
+      assert.equal(usage?.reserved_units ?? 0, 0);
+    });
+
+    await t.test('champ trop long refusé sans publication ni débit', async () => {
+      const generationId = 'gen-hardening-long';
+      provider.state.handler = async () => jsonResponse(envelope({ ...providerQuiz({}, 3), title: 'T'.repeat(121) }));
+      await assert.rejects(runtime.generateQuiz(request(generationId)), error =>
+        error.code === 'AI_QUIZ_INVALID' && error.retryable === false);
+      await assertRefusal(generationId, 'failed_final', 'AI_QUIZ_INVALID');
+    });
+
+    await t.test('sortie tronquée refusée malgré un JSON valide', async () => {
+      const generationId = 'gen-hardening-truncated';
+      provider.state.handler = async () => jsonResponse(envelope(providerQuiz({}, 3), 'length'));
+      await assert.rejects(runtime.generateQuiz(request(generationId)), error =>
+        error.code === 'AI_RESPONSE_INVALID' && error.retryable === false);
+      await assertRefusal(generationId, 'failed_final', 'AI_RESPONSE_INVALID');
+    });
+
+    await t.test('enveloppe null refusée comme réponse invalide non réessayable', async () => {
+      const generationId = 'gen-hardening-shape';
+      provider.state.handler = async () => jsonResponse(null);
+      await assert.rejects(runtime.generateQuiz(request(generationId)), error =>
+        error.code === 'AI_RESPONSE_INVALID' && error.retryable === false);
+      await assertRefusal(generationId, 'failed_final', 'AI_RESPONSE_INVALID');
+    });
+
+    await t.test('réponse provider au-delà de 1 Mio refusée sans débit', async () => {
+      const generationId = 'gen-hardening-size';
+      provider.state.handler = async () => jsonResponse({
+        ...envelope(providerQuiz({}, 3)),
+        extra: 'x'.repeat(1024 * 1024)
+      });
+      await assert.rejects(runtime.generateQuiz(request(generationId)), error =>
+        error.code === 'AI_RESPONSE_INVALID' && error.retryable === false);
+      await assertRefusal(generationId, 'failed_final', 'AI_RESPONSE_INVALID');
+    });
+
+    await t.test('erreur HTTP provider assainie, réessayable et non débitée', async () => {
+      const generationId = 'gen-hardening-http';
+      provider.state.handler = async () => jsonResponse({ error: secret }, 500);
+      await assert.rejects(runtime.generateQuiz(request(generationId)), error => {
+        assert.equal(error.code, 'AI_PROVIDER_UNAVAILABLE');
+        assert.equal(error.retryable, true);
+        const exposed = Object.getOwnPropertyNames(error).map(name => {
+          const value = error[name];
+          return typeof value === 'string' ? value : JSON.stringify(value);
+        }).join('\n');
+        assert.ok(!exposed.includes(secret));
+        assert.ok(!exposed.includes('test-provider-key-123456'));
+        return true;
+      });
+      await assertRefusal(generationId, 'failed_retryable', 'AI_PROVIDER_UNAVAILABLE');
+    });
+
+    await t.test('quiz de trois questions publié puis restitué avec un seul débit', async () => {
+      provider.state.handler = async () => jsonResponse(envelope(providerQuiz({}, 3)));
+      const validRequest = request('gen-hardening-valid');
+      const created = await runtime.generateQuiz(validRequest);
+      assert.equal(created.quiz.questions.length, 3);
+      assert.equal(created.generation.status, 'completed');
+      const docs = await sql`select payload from flamquiz.profile_documents where family_id = ${familyId} and profile_id = ${profileId} and document_id = ${created.quiz.quizId}`;
+      assert.equal(docs[0].payload.questions.length, 3);
+      const versions = await sql`select questions from flamquiz.quiz_versions where family_id = ${familyId} and profile_id = ${profileId} and quiz_id = ${created.quiz.quizId}`;
+      assert.equal(versions[0].questions.length, 3);
+      let usage = await usageRow(familyId, profileId);
+      assert.equal(usage.debited_units, 1);
+      assert.equal(usage.reserved_units, 0);
+      const before = provider.state.calls;
+      const duplicate = await runtime.generateQuiz(validRequest);
+      assert.equal(duplicate.duplicate, true);
+      assert.equal(provider.state.calls, before);
+      usage = await usageRow(familyId, profileId);
+      assert.equal(usage.debited_units, 1);
+      assert.equal(usage.reserved_units, 0);
+    });
+  } finally {
+    provider.state.handler = null;
     provider.state.behavior = 'ok';
     provider.state.questionCount = 8;
   }
