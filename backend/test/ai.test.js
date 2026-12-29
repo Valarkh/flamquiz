@@ -216,15 +216,15 @@ test('M168 zero retry: exactly one provider call per generation, even on retryab
 
 
 test('AI images: non-canonical base64 padding and trailing bits are rejected', () => {
-  const malformedPadding = 'data:image/jpeg;base64,' + jpegBytes().toString('base64').replace(/=$/, '===');
+  const malformedPadding = 'data:image/jpeg;base64,' + jpegBytes().toString('base64') + '=';
   assert.throws(() => parseImages([malformedPadding]), error => error.code === 'AI_IMAGE_INVALID');
 
   const paddedBytes = Buffer.concat([jpegBytes(), Buffer.from([0x42])]);
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   const canonical = paddedBytes.toString('base64');
-  const last = alphabet.indexOf(canonical.at(-2));
+  const last = alphabet.indexOf(canonical.at(-3));
   const nonCanonicalIndex = (Math.floor(last / 16) * 16) + ((last % 16 + 1) % 16);
-  const nonCanonical = canonical.slice(0, -2) + alphabet[nonCanonicalIndex] + '=';
+  const nonCanonical = canonical.slice(0, -3) + alphabet[nonCanonicalIndex] + '==';
   assert.equal(Buffer.from(nonCanonical, 'base64').toString('hex'), paddedBytes.toString('hex'));
   assert.notEqual(nonCanonical, canonical);
   assert.throws(() => parseImages(['data:image/jpeg;base64,' + nonCanonical]), error => error.code === 'AI_IMAGE_INVALID');
