@@ -21,6 +21,10 @@ Les limites binaires existantes restent inchangées : 4 Mio, dimensions et pixel
 - dépassement de longueur encodée avant décodage ;
 - suite complète backend dans CI.
 
+## Validation CI
+
+Run final `52549897004` : succès ; suite backend complète 78/78, zéro échec et zéro test ignoré. Les premières exécutions ont révélé un défaut dans les fixtures de test (padding construit incorrectement), corrigé avant cette validation finale.
+
 ## Périmètre et limites
 
 - Branche basée sur M171 `43c9b02519ad6dd2049e36daf5bb267dcb5d5782`.
