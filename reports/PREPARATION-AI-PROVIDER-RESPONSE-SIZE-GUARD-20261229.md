@@ -24,6 +24,10 @@ Les doubles de test historiques qui exposent seulement `json()` restent support�
 - dépassement réel sans en-tête : annulation du flux et refus ;
 - workflow dédié exécutant toute la suite backend.
 
+## Validation CI
+
+Run final `52550291448` : succès, suite backend complète 79/79, zéro échec et zéro skip. Les premières exécutions ont révélé une prélecture automatique des flux par le banc de test ; les fixtures ont été corrigées pour contrôler explicitement le backpressure, puis la suite complète a été rejouée avec succès.
+
 ## Périmètre et limites
 
 - Branche basée sur M171 `43c9b02519ad6dd2049e36daf5bb267dcb5d5782`.
