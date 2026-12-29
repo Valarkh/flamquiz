@@ -1,0 +1,38 @@
+name: Runtime API success envelope
+
+on:
+  push:
+    branches:
+      - prep/runtime-api-success-envelope-20261229
+    paths:
+      - "runtime/src/api-client.js"
+      - "runtime/test/runtime.test.js"
+      - ".github/workflows/runtime-api-success-envelope.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-api-success-envelope-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: runtime/package-lock.json
+      - name: Install runtime dependencies
+        working-directory: runtime
+        run: npm ci --no-audit --no-fund
+      - name: Runtime syntax checks
+        working-directory: runtime
+        run: npm run check
+      - name: Full runtime test suite
+        working-directory: runtime
+        run: npm test
