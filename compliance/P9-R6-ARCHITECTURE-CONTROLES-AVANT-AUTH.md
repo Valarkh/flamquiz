@@ -205,3 +205,33 @@ La future implémentation R6 devra :
 - tester absence d'upload fournisseur, stockage temporaire persistant, génération et débit quota quand la finalité est absente, retirée ou obsolète.
 
 Ce point est une exigence technique supplémentaire issue de la lecture du routeur, pas une conclusion juridique. Il ne remet pas en cause le traitement photo fail-closed R2, qui couvre une autre étape de la chaîne.
+
+## 12. Persistance locale et prévention des résurrections
+
+L'application moderne et son iframe legacy utilisent plusieurs espaces de stockage distincts. La future implémentation doit traiter les éléments suivants sans nettoyage global du navigateur :
+
+- IndexedDB legacy `flamquiz-sync-<scope>`, scope construit à partir de `[userId, profileId]`, avec object stores `operations` et `meta`. Les opérations en attente sont rejouées sur `online`, `pageshow` et `visibilitychange`.
+- `localStorage` : device ID, intention de conversion, session de quiz par profil, génération IA en attente par profil, projection certifiée par profil et cache PIN par profil.
+- Session Supabase Auth persistée : clé effective à relever depuis le SDK à l'exécution, sans supposer son nom.
+- Cache Storage et Service Worker : `sw.js` existe dans le dépôt, mais le runtime moderne et l'iframe examinés ne l'enregistrent pas. Le scope déployé doit néanmoins être vérifié pour les anciennes installations.
+
+### Règles d'effacement
+
+1. Ne jamais utiliser `localStorage.clear()`, supprimer toutes les bases IndexedDB ou purger tous les caches d'origine.
+2. Calculer le scope exact de l'identité invitée et de son profil, puis supprimer seulement ses opérations et données locales.
+3. Fermer les connexions IndexedDB avant `deleteDatabase`, vérifier le résultat et gérer les événements `blocked`/onglets concurrents.
+4. Empêcher les listeners `online`, `pageshow`, `visibilitychange` et l'iframe de rejouer une opération pendant/après l'effacement.
+5. N'effacer la session Auth qu'après confirmation serveur, et seulement si la session courante est toujours celle de l'identité cible.
+6. Si un autre compte/invité prend la place dans le navigateur pendant l'effacement, préserver son token, son device ID, ses bases, ses clés et son cache.
+7. Réouvrir un nouvel invité après effacement doit créer un scope propre, sans importer les anciennes opérations.
+
+### Tests complémentaires obligatoires
+
+- suppression des stores `operations` et `meta` dans la base exacte du scope ;
+- présence d'une seconde base IndexedDB pour un autre profil : elle reste intacte ;
+- changement de session Auth pendant l'opération : le nouvel utilisateur reste connecté ;
+- événement `online`/retour de page pendant purge : aucun replay de l'identité supprimée ;
+- onglet concurrent gardant la base ouverte : échec/attente contrôlé, pas de fausse confirmation d'effacement ;
+- ancienne registration Service Worker ou Cache Storage : inventaire et nettoyage strictement scoped, si présents.
+
+La durabilité M169 des opérations locales ne signifie pas que le shell redémarre complètement hors ligne : son E2E constate l'absence de service worker et documente l'échec du reload offline. Conserver cette limite dans les critères de livraison.
