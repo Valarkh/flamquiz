@@ -50,3 +50,10 @@ test("session stamp normalizes pausedAt and returns empty for malformed legacy v
   assert.equal(sessionStamp({ pausedAt: "2026-12-29T12:00:00+01:00" }), "2026-12-29T11:00:00.000Z");
   assert.equal(sessionStamp({ updatedAt: "not-a-date" }), "");
 });
+
+test("session stamps normalize offsets before chronological comparison", () => {
+  const earlier = sessionStamp(state({ updatedAt: "2026-12-29T11:00:00+01:00" }));
+  const later = sessionStamp(state({ updatedAt: "2026-12-29T10:30:00Z" }));
+  assert.equal(earlier, "2026-12-29T10:00:00.000Z");
+  assert.ok(earlier < later, "normalized ISO timestamps preserve chronological ordering");
+});
