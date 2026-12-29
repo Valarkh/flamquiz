@@ -503,6 +503,12 @@ async function enterChildSpace(profile, pinClient) {
   void reconcilePendingAiGeneration(profile.profileId);
   const session = createQuizSessionStore({ runtime: state.runtime, profileId: profile.profileId, storage: createBrowserPinStorage() });
   state.quizSession = session;
+  // M169 — au retour réseau, on resynchronise la session SANS action de l'enfant : les réponses
+  // données hors ligne sont poussées et surtout le marqueur « cleared » d'une session terminée
+  // hors ligne est propagé au serveur (sans cela elle ressusciterait sur un autre appareil).
+  // resume() est sérialisé dans la file du store : aucune course avec les sauvegardes en cours.
+  state.sessionOnlineListener = () => { void session.resume().catch(() => {}); };
+  window.addEventListener("online", state.sessionOnlineListener);
   state.currentQuizState = null;
   state.lastSessionSaveJson = "";
   let paused = null;
@@ -612,6 +618,10 @@ function detachSessionListener() {
   if (state.sessionListener) {
     window.removeEventListener("message", state.sessionListener);
     state.sessionListener = null;
+  }
+  if (state.sessionOnlineListener) {
+    window.removeEventListener("online", state.sessionOnlineListener);
+    state.sessionOnlineListener = null;
   }
 }
 

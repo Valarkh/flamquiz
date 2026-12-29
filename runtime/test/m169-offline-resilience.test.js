@@ -1,7 +1,10 @@
 // M169 — L1 complémentaire : transition coupure → reconnexion du store de session.
-// Couvre ce que les tests M164 ne couvraient pas : des pauses faites HORS LIGNE puis la
-// resynchronisation au retour réseau, et la protection CAS quand une session distante plus
-// récente existe déjà (autre appareil) au moment de la reconnexion. Aucun test existant modifié.
+//
+// Note de déterminisme : pause() horodate chaque capture avec l'horloge réelle (protection
+// anti-forge de l'iframe, à préserver) avec une résolution d'une milliseconde. Les tests
+// attendent donc quelques millisecondes entre les captures (tick) et utilisent des
+// horodatages RELATIFS à Date.now() pour les injections « autre appareil » — jamais des
+// dates en dur qui dépendraient de l'heure d'exécution.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createQuizSessionStore, QUIZ_SESSION_DOCUMENT_ID } from "../src/quiz-session.js";
@@ -15,6 +18,15 @@ function memoryStorage() {
     async get(key) { return map.has(key) ? map.get(key) : null; },
     async set(key, value) { if (value === null || value === undefined) map.delete(key); else map.set(key, value); }
   };
+}
+
+// Laisse l'horloge réelle avancer d'au moins une milliseconde entre deux captures.
+function tick() {
+  return new Promise(resolve => setTimeout(resolve, 5));
+}
+
+function iso(offsetMs) {
+  return new Date(Date.now() + offsetMs).toISOString();
 }
 
 // Runtime factice avec bascule offline et journal des écritures DISTANTES RÉUSSIES.
@@ -77,12 +89,14 @@ test("M169 L1 : pauses hors ligne resynchronisées au retour réseau, sans doubl
   const storage = memoryStorage();
   const store = createQuizSessionStore({ runtime, profileId: PROFILE_A, storage });
 
-  await store.pause(quizState({ questionIndex: 0, updatedAt: "2026-12-29T10:00:00.000Z" }));
+  await store.pause(quizState({ questionIndex: 0 }));
   assert.equal(runtime.successfulPuts.length, 1, "une écriture distante en ligne");
 
   runtime.setOffline(true);
-  await store.pause(quizState({ questionIndex: 1, score: 1, answers: [0, null, null], updatedAt: "2026-12-29T10:01:00.000Z" }));
-  await store.pause(quizState({ questionIndex: 2, score: 2, answers: [0, 1, null], updatedAt: "2026-12-29T10:02:00.000Z" }));
+  await tick();
+  await store.pause(quizState({ questionIndex: 1, score: 1, answers: [0, null, null] }));
+  await tick();
+  await store.pause(quizState({ questionIndex: 2, score: 2, answers: [0, 1, null] }));
   assert.equal(runtime.successfulPuts.length, 1, "aucune écriture distante ne réussit pendant la coupure");
   const localOffline = JSON.parse(await storage.get(`flamquiz.quiz-session.v1.${PROFILE_A}`));
   assert.equal(localOffline.questionIndex, 2, "copie locale à jour pendant la coupure");
@@ -102,30 +116,78 @@ test("M169 L1 : une session distante plus récente n'est jamais écrasée par un
   const storage = memoryStorage();
   const store = createQuizSessionStore({ runtime, profileId: PROFILE_A, storage });
 
-  await store.pause(quizState({ questionIndex: 0, updatedAt: "2026-12-29T10:00:00.000Z" }));
+  await store.pause(quizState({ questionIndex: 0 }));
   runtime.setOffline(true);
-  await store.pause(quizState({ questionIndex: 1, score: 1, answers: [0, null, null], updatedAt: "2026-12-29T10:01:00.000Z" }));
+  await tick();
+  await store.pause(quizState({ questionIndex: 1, score: 1, answers: [0, null, null] }));
 
-  // Pendant la coupure, un second appareil écrit une session PLUS RÉCENTE (injection déclarée).
+  // Pendant la coupure, un second appareil écrit une session PLUS RÉCENTE (injection déclarée,
+  // horodatage relatif garanti postérieur à la copie locale).
   runtime.injectRemote(quizState({
     questionIndex: 2, score: 2, answers: [0, 1, null],
     profileId: PROFILE_A, status: "active",
-    pausedAt: "2026-12-29T10:03:00.000Z", updatedAt: "2026-12-29T10:03:00.000Z"
+    pausedAt: iso(60000), updatedAt: iso(60000)
   }));
 
   runtime.setOffline(false);
   const resumed = await store.resume();
   assert.equal(resumed.questionIndex, 2, "la copie distante plus récente fait foi");
-  assert.equal(resumed.updatedAt, "2026-12-29T10:03:00.000Z");
   const putsAfterReconnect = runtime.successfulPuts.length;
   assert.equal(putsAfterReconnect, 1, "la copie locale obsolète n'a pas été repoussée vers le serveur");
 
-  // Une pause avec un état PLUS ANCIEN que le distant ne l'écrase pas non plus.
-  const result = await store.pause(quizState({ questionIndex: 0, updatedAt: "2026-12-29T09:59:00.000Z" }));
-  assert.equal(result.questionIndex, 2, "pause obsolète : le distant plus récent est retourné, pas écrasé");
+  // Une pause dont l'horodatage réel est antérieur au distant injecté ne l'écrase pas non plus.
+  const result = await store.pause(quizState({ questionIndex: 0 }));
+  assert.equal(result.questionIndex, 2, "pause plus ancienne que le distant : le distant est retourné, pas écrasé");
   const remote = runtime.documents.find(document => document.id === QUIZ_SESSION_DOCUMENT_ID);
   assert.equal(remote.payload.questionIndex, 2, "document distant intact après pause obsolète");
-  assert.equal(remote.payload.updatedAt, "2026-12-29T10:03:00.000Z");
+});
+
+test("M169 L1 : resume() propage un marqueur cleared local vers le serveur (fin hors ligne)", async () => {
+  const runtime = makeRuntime();
+  const storage = memoryStorage();
+  const store = createQuizSessionStore({ runtime, profileId: PROFILE_A, storage });
+
+  await store.pause(quizState({ questionIndex: 1, score: 1, answers: [0, null, null] }));
+  runtime.setOffline(true);
+  await tick();
+  await store.clear();
+  assert.equal(runtime.successfulPuts.length, 1, "le cleared n'a pas pu être poussé pendant la coupure");
+  const remoteBefore = runtime.documents.find(document => document.id === QUIZ_SESSION_DOCUMENT_ID);
+  assert.equal(remoteBefore.payload.status, "active", "le distant est resté active pendant la coupure");
+
+  runtime.setOffline(false);
+  const resumed = await store.resume();
+  assert.equal(resumed, null, "aucune reprise proposée pour une session terminée");
+  const remote = runtime.documents.find(document => document.id === QUIZ_SESSION_DOCUMENT_ID);
+  assert.equal(remote.payload.status, "cleared", "le marqueur cleared a été propagé au serveur");
+  assert.equal(remote.payload.profileId, PROFILE_A, "propagation scopée au bon profil");
+  assert.equal(runtime.successfulPuts.length, 2, "une seule écriture de propagation");
+  assert.equal(await storage.get(`flamquiz.quiz-session.v1.${PROFILE_A}`), null, "copie locale purgée après propagation");
+});
+
+test("M169 L1 : un marqueur cleared local n'écrase jamais une session distante active plus récente", async () => {
+  const runtime = makeRuntime();
+  const storage = memoryStorage();
+  const store = createQuizSessionStore({ runtime, profileId: PROFILE_A, storage });
+
+  await store.pause(quizState({ questionIndex: 1, score: 1, answers: [0, null, null] }));
+  runtime.setOffline(true);
+  await tick();
+  await store.clear();
+  // Un second appareil a pendant ce temps DEMARRÉ une nouvelle session plus récente.
+  runtime.injectRemote(quizState({
+    questionIndex: 0, score: 0, answers: [null, null, null],
+    profileId: PROFILE_A, status: "active",
+    pausedAt: iso(60000), updatedAt: iso(60000)
+  }));
+
+  runtime.setOffline(false);
+  const resumed = await store.resume();
+  assert.equal(resumed.status, "active", "la session active distante plus récente fait foi");
+  assert.equal(resumed.questionIndex, 0);
+  const remote = runtime.documents.find(document => document.id === QUIZ_SESSION_DOCUMENT_ID);
+  assert.equal(remote.payload.status, "active", "le vieux cleared local n'a pas écrasé la session distante");
+  assert.equal(runtime.successfulPuts.length, 1, "aucune écriture parasite du cleared obsolète");
 });
 
 test("M169 L1 : une session cleared distante ne ressuscite pas à la reconnexion, même avec une copie locale active", async () => {
@@ -133,12 +195,12 @@ test("M169 L1 : une session cleared distante ne ressuscite pas à la reconnexion
   const storage = memoryStorage();
   const store = createQuizSessionStore({ runtime, profileId: PROFILE_A, storage });
 
-  await store.pause(quizState({ questionIndex: 1, score: 1, answers: [0, null, null], updatedAt: "2026-12-29T10:00:00.000Z" }));
+  await store.pause(quizState({ questionIndex: 1, score: 1, answers: [0, null, null] }));
   runtime.setOffline(true);
   // Un autre appareil termine le quiz pendant la coupure (injection déclarée).
   runtime.injectRemote({
     id: QUIZ_SESSION_DOCUMENT_ID, profileId: PROFILE_A, status: "cleared",
-    clearedAt: "2026-12-29T10:05:00.000Z", updatedAt: "2026-12-29T10:05:00.000Z"
+    clearedAt: iso(60000), updatedAt: iso(60000)
   });
   runtime.setOffline(false);
 

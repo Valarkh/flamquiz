@@ -108,6 +108,36 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
           sessionStamp(candidate) > sessionStamp(best) ? candidate : best, remote || local);
         // Une session supprimée ne ressuscite pas : on purge la copie locale et on ne propose rien.
         if (isClearedSession(latest)) {
+          // M169 — une session terminée HORS LIGNE n'a pas pu pousser son marqueur « cleared »
+          // (clear() tolère NETWORK_UNAVAILABLE) : sans propagation, le document distant
+          // resterait « active » et la session terminée ressusciterait sur un autre appareil
+          // (avec un risque de double complétion). On propage donc le marqueur dès qu'un
+          // resume() aboutit en ligne, SANS jamais écraser une session distante plus récente
+          // qui ne serait pas cleared (règle de fraîcheur existante, CAS préservé).
+          if (!isClearedSession(remote)) {
+            try {
+              await putRemote(latest, remoteRevision);
+            } catch (error) {
+              if (error?.code === "DOCUMENT_REVISION_CONFLICT") {
+                // Écriture concurrente entre la lecture et l'écriture : on relit et on ne
+                // force rien si le distant a avancé vers une session active plus récente.
+                try {
+                  const current = await readRemote();
+                  assertOwnership(current.payload);
+                  if (!isClearedSession(current.payload)
+                      && sessionStamp(current.payload) > sessionStamp(latest)) {
+                    await storage.set(key, JSON.stringify(current.payload));
+                    return current.payload;
+                  }
+                  if (!isClearedSession(current.payload)) {
+                    await putRemote(latest, current.revision);
+                  }
+                } catch (readError) {
+                  if (readError?.code !== "NETWORK_UNAVAILABLE") throw readError;
+                }
+              } else if (error?.code !== "NETWORK_UNAVAILABLE") throw error;
+            }
+          }
           await storage.set(key, null);
           return null;
         }

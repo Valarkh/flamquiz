@@ -520,6 +520,24 @@ test('M169 — résilience réelle d’un quiz hors ligne (P0 mid-quiz, P1 compl
     assertCleanBrowser(app1);
   });
 
+  await t.test('P2. une session terminée hors ligne ne ressuscite pas sur un second appareil', async () => {
+    const bobId = state.profiles['Bob M169'];
+    // P1 a terminé le quiz de Bob HORS LIGNE puis reconnecté l'appareil 1 : le listener
+    // « online » (correctif M169) a propagé le marqueur cleared, vérifié en SQL dans P1.
+    // Un second appareil qui ouvre le profil ne doit proposer AUCUNE reprise : sans ce
+    // correctif, le document distant était resté « active » et la session terminée
+    // ressuscitait (avec un risque de double complétion).
+    const app2 = await newAppContext('appareil-2');
+    await loginViaUi(app2.page, state.email);
+    await app2.page.locator('#profile-form').waitFor({ timeout: 40000 });
+    await openChildSpace(app2.page, bobId);
+    assert.equal(await app2.page.locator('[data-paused-quiz]').count(), 0,
+      'une session terminée hors ligne ne ressuscite pas sur un second appareil après propagation');
+    const remote = await sessionDocument(bobId);
+    assert.equal(remote.payload.status, 'cleared', 'le distant porte bien le marqueur cleared');
+    assertCleanBrowser(app2);
+  });
+
   await t.test('D. diagnostic : rechargement complet ALORS QUE le réseau est encore coupé', async () => {
     const chloeId = state.profiles['Chloe M169'];
     await backToFamilyHome(page, state.email);
