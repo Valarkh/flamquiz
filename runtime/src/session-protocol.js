@@ -28,6 +28,16 @@ function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function isValidTimestamp(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.exec(value);
+  if (!match || !Number.isFinite(Date.parse(value))) return false;
+  const [, year, month, day, hour, minute, second] = match.map((part, index) => index === 0 ? part : Number(part));
+  const calendar = new Date(Date.UTC(year, month - 1, day));
+  return calendar.getUTCFullYear() === year && calendar.getUTCMonth() === month - 1
+    && calendar.getUTCDate() === day && hour <= 23 && minute <= 59 && second <= 59;
+}
+
 // Validation stricte de l'état de session sérialisé. Une session reprenable est "active"
 // et porte le quiz complet (questions incluses) pour une restauration fidèle hors ligne.
 export function isValidSessionState(state) {
@@ -35,7 +45,7 @@ export function isValidSessionState(state) {
   if (state.sessionVersion !== SESSION_PROTOCOL_VERSION) return false;
   if (!SESSION_STATUSES.includes(state.status)) return false;
   if (typeof state.profileId !== "string" || !state.profileId) return false;
-  if (typeof state.updatedAt !== "string" || !state.updatedAt) return false;
+  if (!isValidTimestamp(state.updatedAt)) return false;
   if (!Number.isSafeInteger(state.questionIndex) || state.questionIndex < 0) return false;
   if (!Number.isSafeInteger(state.score) || state.score < 0) return false;
   if (!Array.isArray(state.answers)) return false;
@@ -46,6 +56,7 @@ export function isValidSessionState(state) {
   if (state.answers.length !== state.quiz.questions.length) return false;
   if (state.questionIndex >= state.quiz.questions.length) return false;
   if (state.score > state.answers.filter(answer => answer !== null).length) return false;
+  if (state.answers.some((answer, index) => index > state.questionIndex && answer !== null)) return false;
   const questionsValid = state.quiz.questions.every(question => isRecord(question)
     && typeof question.q === "string"
     && Array.isArray(question.choices) && question.choices.length >= 2
@@ -53,7 +64,11 @@ export function isValidSessionState(state) {
     && Number.isSafeInteger(question.answer) && question.answer >= 0 && question.answer < question.choices.length);
   if (!questionsValid) return false;
   // Chaque réponse restaurée doit désigner un choix existant de SA question.
-  return state.answers.every((answer, index) => answer === null || answer < state.quiz.questions[index].choices.length);
+  if (!state.answers.every((answer, index) => answer === null || answer < state.quiz.questions[index].choices.length)) return false;
+  // Le score est une projection des réponses enregistrées, pas une valeur indépendante.
+  const computedScore = state.answers.reduce((sum, answer, index) =>
+    sum + (answer !== null && answer === state.quiz.questions[index].answer ? 1 : 0), 0);
+  return state.score === computedScore;
 }
 
 // Lecture defensive d'un message reçu : retourne null si le message est invalide.
@@ -101,7 +116,11 @@ export function acceptGameSessionMessage(event, { parentWindow, origin, profileI
 // Horodatage comparable d'une session persistée (formats historiques pausedAt acceptés).
 export function sessionStamp(session) {
   if (!isRecord(session)) return "";
-  return String(session.updatedAt || session.pausedAt || session.clearedAt || "");
+  const value = session.updatedAt || session.pausedAt || session.clearedAt || "";
+  // Date.parse normalise certaines dates impossibles (ex. 31 février) : les refuser.
+  if (!isValidTimestamp(value)) return "";
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : "";
 }
 
 export function isClearedSession(session) {
