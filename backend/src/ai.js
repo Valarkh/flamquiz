@@ -258,8 +258,10 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
       try { raw = await response.json(); }
       catch { fail(502, 'AI_RESPONSE_INVALID', 'AI provider returned an unreadable response'); }
       const text = provider === 'anthropic'
-        ? (raw.content || []).filter(part => part && part.type === 'text').map(part => part.text).join('\n')
-        : raw.choices?.[0]?.message?.content;
+        ? (Array.isArray(raw?.content)
+          ? raw.content.filter(part => part && part.type === 'text' && typeof part.text === 'string').map(part => part.text).join('\n')
+          : null)
+        : raw?.choices?.[0]?.message?.content;
       const quiz = validateQuiz(extractJson(text));
       return { ...quiz, usage: usageFrom(provider, raw), images: parsed.map(image => ({ mediaType: image.mediaType, bytes: image.bytes, width: image.width, height: image.height })) };
     } catch (error) {
