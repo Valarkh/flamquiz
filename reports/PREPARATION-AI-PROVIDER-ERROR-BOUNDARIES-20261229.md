@@ -8,8 +8,10 @@ Tests supplémentaires de l'adaptateur fournisseur existant. Aucun changement de
 
 ## Couverture
 - Refus HTTP fournisseur 400/401/403/404 : erreur canonique non réessayable.
+- Erreurs HTTP fournisseur 500/502/503/599 : erreur canonique réessayable et assainie.
 - Réponse 429 Anthropic : même normalisation et Retry-After numérique que l'adaptateur OpenAI.
 - Retry-After invalide, négatif, nul ou date HTTP : aucune durée non sûre transmise.
+- Retry-After décimal : arrondi inférieur ; délais supérieurs à cinq minutes plafonnés à 300 secondes.
 - Exception réseau : erreur canonique réessayable sans divulgation du message fournisseur.
 - Absence de fuite du corps fournisseur et des secrets dans les erreurs.
 
