@@ -3,7 +3,7 @@
 - **Branche** : `feature/m169-offline-resilience-20261229`
 - **Parent exact** : `0aa53ce5fb3f3317887c838d9dcfc54938880ae7` (HEAD final M168)
 - **SHA code** : `35d83877c76c464ea494391107fa754f9f6d7531` (correctif cleared inclus)
-- **SHA final** : commit rapport final sur la branche (section 8)
+- **SHA final** : HEAD de la branche à la livraison (section 8)
 - **main** : intact (`7c66278daa1d6be77b0b0ef79eaebc4660657147`) · branche M168 inchangée ·
   `preserved/` intact · **aucun code applicatif modifié** (mission de preuve : 3 fichiers
   ajoutés, 0 fichier existant modifié)
@@ -182,8 +182,10 @@ mission active.
   (pas de service worker ; limite confirmée et consignée, non masquée). La copie locale a
   survécu au rechargement échoué : après rétablissement, reprise à la question exacte avec
   score et profil d'origine préservés.
-- **SHA final** : commit rapport final `À COMPLÉTER PAR LE COMMIT` sur
-  `feature/m169-offline-resilience-20261229` (parent M168 `0aa53ce5fb3f3317887c838d9dcfc54938880ae7`).
+- **SHA final** : HEAD de `feature/m169-offline-resilience-20261229` au moment de la livraison
+  (commits : preuves `2179107`, correctif cleared `35d8387`, rapport `3b4c42a` + ce commit) ;
+  code applicatif final `35d83877c76c464ea494391107fa754f9f6d7531`, validé par le run vert
+  52420889948. Parent M168 `0aa53ce5fb3f3317887c838d9dcfc54938880ae7`.
 - **Limite résiduelle documentée** : tant que l'appareil ayant terminé un quiz hors ligne ne
   s'est pas reconnecté (listener `online` ou prochaine ouverture de l'espace enfant), un
   second appareil peut encore lire l'ancien état `active` du document session — fenêtre
