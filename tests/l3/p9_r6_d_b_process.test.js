@@ -278,17 +278,48 @@ async function waitForLockWait(relation, marker) {
   let waiter = null;
   await waitFor(async () => {
     const rows = await sql`
-      select pid, xact_start::text as xact_start, query_start::text as query_start
-      from pg_stat_activity
-      where pid <> pg_backend_pid() and wait_event_type = 'Lock'
-        and query ilike ${'%' + relation + '%'} and query ilike ${'%' + marker + '%'}
-      order by xact_start desc
+      select a.pid, a.xact_start::text as xact_start, a.query_start::text as query_start,
+        (select count(*)::int from pg_locks l where l.pid = a.pid and l.locktype = 'advisory') as advisory_locks
+      from pg_stat_activity a
+      where a.pid <> pg_backend_pid() and a.wait_event_type = 'Lock'
+        and a.query ilike ${'%' + relation + '%'} and a.query ilike ${'%' + marker + '%'}
+      order by a.xact_start desc
       limit 1
     `;
     if (!rows[0]) return false;
     waiter = rows[0];
     return true;
   }, `lock wait on ${relation}`);
+  return waiter;
+}
+
+async function waitForFinalizationLockWait(operationId) {
+  let waiter = null;
+  await waitFor(async () => {
+    const rows = await sql`
+      with operation_lock as (
+        select hashtextextended(${operationId}, 1936943411) as key
+      )
+      select a.pid, a.xact_start::text as xact_start, a.query_start::text as query_start,
+        (select count(*)::int from pg_locks l where l.pid = a.pid and l.locktype = 'advisory') as advisory_locks,
+        (select count(*)::int from pg_locks l
+          where l.pid = a.pid and l.relation = 'flamquiz.p9_decision_rules'::regclass) as p9_rule_locks
+      from pg_stat_activity a
+      where a.pid <> pg_backend_pid() and a.wait_event_type = 'Lock'
+        and a.query ilike '%flamquiz.ai_generations%' and a.query ilike '%for update%'
+        and exists (
+          select 1 from pg_locks l cross join operation_lock o
+          where l.pid = a.pid and l.locktype = 'advisory'
+            and l.classid::bigint = ((o.key >> 32) & 4294967295)
+            and l.objid::bigint = (o.key & 4294967295)
+        )
+      order by a.xact_start desc
+      limit 1
+    `;
+    if (!rows[0]) return false;
+    waiter = rows[0];
+    return true;
+  }, 'P9 finalization lock wait');
   return waiter;
 }
 
@@ -815,8 +846,23 @@ test('P9-R6-D-B.2 L3 scenario B lock waits use the real PostgreSQL clock', async
     });
     const beforeWait = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
     context.provider.release();
-    const waiter = await waitForLockWait('flamquiz.ai_generations', 'for update');
-    assert.ok(new Date(waiter.xact_start).getTime() < new Date(beforeWait.lease_expires_at).getTime());
+    const waiter = await waitForFinalizationLockWait(context.operation.operationId);
+    const xactStartMs = new Date(waiter.xact_start).getTime();
+    const leaseExpiryMs = new Date(beforeWait.lease_expires_at).getTime();
+    assert.ok(xactStartMs < leaseExpiryMs);
+    assert.ok(waiter.advisory_locks > 0);
+    assert.ok(waiter.p9_rule_locks > 0);
+    t.diagnostic(`finalization-lock ${JSON.stringify({
+      pid: waiter.pid,
+      xact_start: waiter.xact_start,
+      lease_expires_at: new Date(leaseExpiryMs).toISOString(),
+      xact_start_before_lease: xactStartMs < leaseExpiryMs,
+      lock_relation: 'flamquiz.ai_generations',
+      lock_mode: 'FOR UPDATE',
+      operation_advisory_lock_match: true,
+      advisory_locks: waiter.advisory_locks,
+      p9_rule_locks: waiter.p9_rule_locks
+    })}`);
 
     await suspendChild(context.first.child);
     await waitForLeaseExpiry(context.familyId, context.profileId, context.body.generationId);
@@ -857,7 +903,19 @@ test('P9-R6-D-B.2 L3 scenario B lock waits use the real PostgreSQL clock', async
     });
     const beforeWait = await generationRow(sql, context.familyId, context.profileId, context.body.generationId);
     const waiter = await waitForLockWait('flamquiz.ai_generations', 'for update');
-    assert.ok(new Date(waiter.xact_start).getTime() < new Date(beforeWait.lease_expires_at).getTime());
+    const xactStartMs = new Date(waiter.xact_start).getTime();
+    const leaseExpiryMs = new Date(beforeWait.lease_expires_at).getTime();
+    assert.ok(xactStartMs < leaseExpiryMs);
+    assert.equal(waiter.advisory_locks, 0);
+    t.diagnostic(`heartbeat-lock ${JSON.stringify({
+      pid: waiter.pid,
+      xact_start: waiter.xact_start,
+      lease_expires_at: new Date(leaseExpiryMs).toISOString(),
+      xact_start_before_lease: xactStartMs < leaseExpiryMs,
+      lock_relation: 'flamquiz.ai_generations',
+      lock_mode: 'FOR UPDATE',
+      advisory_locks: waiter.advisory_locks
+    })}`);
 
     await suspendChild(context.first.child);
     await waitForLeaseExpiry(context.familyId, context.profileId, context.body.generationId);
