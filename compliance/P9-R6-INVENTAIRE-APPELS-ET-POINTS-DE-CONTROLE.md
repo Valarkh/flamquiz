@@ -365,3 +365,24 @@ Ne pas conclure que `sw.js` est actif dans le parcours moderne. Vérifier le sco
 M169 prouve la durabilité des opérations locales et leur rejeu après reconnexion, mais pas le démarrage complet de l'application après un rechargement hors ligne. Cette limite est distincte de l'effacement : une donnée peut survivre localement même si l'application ne peut pas redémarrer hors ligne.
 
 R5 doit supprimer les opérations et caches de l'identité ciblée après confirmation serveur ; R6 doit empêcher qu'une session ou outbox résiduelle, éventuellement issue d'un ancien shell, soit rejouée sous une nouvelle identité.
+
+## 15. IndexedDB M153 — base distinct de l'outbox de complétion
+
+Lecture de `runtime/src/claude-compat.js` (blob SHA `4a0581a08df7da36fe4d813f7684b386f8984748`) et `prototype-local/m153-l2/src/indexeddb-store.js` (blob SHA `f56eadaa06e6221526a68a66809a2ee53d665cbb`).
+
+Il existe une deuxième famille de bases IndexedDB, distincte de `flamquiz-sync-<scope>` :
+
+- nom : `flamquiz-m153-l2:<installationId>:<familyId>:<profileId>` (les valeurs du scope sont encodées par le store) ;
+- scope : identifiant d'installation/appareil + famille + profil ;
+- stores : `meta`, `outbox`, `receipts`, `cacheSnapshot`, `conflicts`, `quarantine` ;
+- contenu : opérations de complétion, identifiants d'opération/tentative, reçus, cache snapshot, conflits et éléments en quarantaine.
+
+Le bridge `createClaudeCompatibility()` instancie ce store et l'`OfflineQuizCompletionCore` à la demande, puis `completeQuiz()` écrit localement avant de tenter la synchronisation serveur. `syncPendingCompletions()` peut rejouer les opérations en attente.
+
+**Conclusion : deux systèmes IndexedDB sont présents dans le runtime livré :**
+1. M153 complétion : base par installation/famille/profil, object store `outbox` et autres stores ;
+2. legacy documents : base par utilisateur/profil, object stores `operations` et `meta`.
+
+Ils ont des scopes et schémas différents. Un effacement qui ne supprime que l'un des deux est incomplet. R5 doit inventorier les bases par nom et par métadonnées de scope, fermer toutes les connexions, supprimer les deux familles pour l'identité ciblée et vérifier l'absence de données ; les tests doivent conserver les bases d'un compte témoin.
+
+Ajouter au test de non-résurrection : un ancien reçu M153, une opération outbox, un conflit/quarantaine et une opération legacy en attente doivent tous être absents après purge ; aucune synchronisation automatique ne doit pouvoir les rejouer.
