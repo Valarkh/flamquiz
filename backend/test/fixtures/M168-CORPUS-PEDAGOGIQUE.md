@@ -50,7 +50,7 @@ aurait dû être refusée ; données personnelles révélées dans le contenu ou
 ## 3. Ce qui est réellement exécuté en M168 (preuves)
 
 - **Tests déterministes L1** (`backend/test/m168-corpus-validation.test.js` + `ai.test.js`) :
-  validation structurelle stricte — exactement 8 questions, choix distincts y compris
+  validation structurelle stricte — 1 à 8 questions publiables selon la source, choix distincts y compris
   **équivalence numérique** (`10` vs `10.0`, miroir du jeu historique), index de bonne réponse
   valide, `q`/`why`/`tip` obligatoires, questions dupliquées refusées, JSON illisible distingué
   du schéma métier invalide, sortie `questions: []` traduite en `unusable_source` sans publication

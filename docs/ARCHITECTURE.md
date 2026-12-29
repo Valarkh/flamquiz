@@ -38,7 +38,7 @@ L'application est principalement construite en HTML, CSS et JavaScript, sous for
 - Redimensionnement à 1600 pixels maximum sur le plus grand côté, proportions conservées.
 - Conversion en JPEG qualité 0,85.
 - Envoi des photos et instructions au mécanisme de génération.
-- Structure attendue : exactement huit questions, avec choix, index de bonne réponse, explication et astuce.
+- Structure attendue : 1 à 8 questions selon le contenu exploitable, avec choix, index de bonne réponse, explication et astuce ; aucune complétion artificielle pour atteindre huit.
 - Les contrôles observés vérifient principalement la structure des données, pas la justesse pédagogique.
 - Les URL d'objets utilisées pour l'aperçu sont révoquées après réussite de la génération.
 - **INCONNUE** — La rétention effective des photos côté prestataire n'est pas établie.

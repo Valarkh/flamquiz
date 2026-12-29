@@ -45,7 +45,7 @@ function openAiQuiz(value = quiz) {
   return openAiOk({ choices: [{ message: { content: JSON.stringify(value) } }], usage: { prompt_tokens: 12, completion_tokens: 34 } });
 }
 
-test('OpenAI adapter sends images server-side and validates exactly eight questions', async () => {
+test('OpenAI adapter sends images server-side and accepts eight questions as the upper bound', async () => {
   let request;
   const generate = createQuizGenerator({
     provider: 'openai',
@@ -151,7 +151,7 @@ test('M168 provider errors: unreadable JSON is AI_RESPONSE_INVALID, invalid quiz
   await assert.rejects(badJson({ prompt: 'p', images: [tinyJpeg] }), error => error.code === 'AI_RESPONSE_INVALID');
   const badQuiz = createQuizGenerator({
     provider: 'openai', apiKey: 'server-side-test-secret', model: 'm',
-    fetchImpl: async () => openAiQuiz({ title: 'T', subject: 'Maths', questions: quiz.questions.slice(0, 7) })
+    fetchImpl: async () => openAiQuiz({ title: 'T', subject: 'Maths', questions: [...quiz.questions, { ...quiz.questions[0], q: 'Question 9' }] })
   });
   await assert.rejects(badQuiz({ prompt: 'p', images: [tinyJpeg] }), error => error.code === 'AI_QUIZ_INVALID');
 });

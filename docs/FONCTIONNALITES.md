@@ -67,7 +67,7 @@ Ce document distingue les fonctionnalités observées dans le code, les objectif
 - Conversion en JPEG qualité 0,85.
 - Envoi des photos et instructions au mécanisme de génération.
 - Une génération à la fois.
-- Structure attendue : exactement huit questions.
+- Structure attendue : 1 à 8 questions selon le contenu réellement exploitable, sans complétion artificielle pour atteindre huit.
 - Chaque question comporte des choix, un index de réponse correcte, une explication et une astuce.
 - Validation structurelle du résultat.
 - Les URL d'objets d'aperçu sont révoquées après réussite.
@@ -115,7 +115,7 @@ Les classes visibles dans le profil incluent 6e et Seconde. Les classes proposé
 ## 6. Quiz, exercices et réponses
 
 ### État observé
-- Génération prévue de huit questions.
+- Génération de 1 à 8 questions selon la quantité de contenu exploitable et la qualité des questions possibles.
 - Réponses à choix multiples.
 - Explication et astuce associées aux questions.
 - L'explication intervient dans le parcours de jeu après la réponse.

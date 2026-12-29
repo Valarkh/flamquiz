@@ -246,7 +246,7 @@ Ces éléments sont des constats d'audit, pas des décisions produit.
 ### 15.2 Génération de quiz
 - Le code accepte de 1 à 3 photos.
 - Les images sont redimensionnées à 1600 px maximum sur le plus grand côté, proportions conservées, puis converties en JPEG qualité 0,85.
-- La génération attend exactement huit questions avec choix, index de réponse correcte, explication et astuce.
+- La génération attend 1 à 8 questions avec choix, index de réponse correcte, explication et astuce, sans complétion artificielle pour atteindre huit.
 - Les contrôles observés vérifient principalement la structure, pas la qualité pédagogique.
 - **INCONNUE** — Une réponse réelle du service IA en conditions de production n'a pas été démontrée par les tests disponibles.
 

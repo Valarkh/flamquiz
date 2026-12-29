@@ -63,11 +63,11 @@ function jpegDataUrl(width = 32, height = 16) {
 
 const PROMPT = 'Les images montrent une leçon. Crée 8 questions.';
 
-function providerQuiz(overrides = {}) {
+function providerQuiz(overrides = {}, count = 8) {
   return {
     title: 'Les fractions',
     subject: 'Maths',
-    questions: Array.from({ length: 8 }, (_, index) => ({
+    questions: Array.from({ length: count }, (_, index) => ({
       q: `Question ${index + 1} ?`,
       choices: ['choix A', 'choix B', 'choix C'],
       answer: 0,
@@ -80,7 +80,7 @@ function providerQuiz(overrides = {}) {
 
 // Fournisseur simulé UNIQUEMENT à la frontière réseau HTTP. Comportement pilotable par test.
 function makeProvider() {
-  const state = { calls: 0, behavior: 'ok', lastBody: null, hangReject: null };
+  const state = { calls: 0, behavior: 'ok', questionCount: 8, lastBody: null, hangReject: null };
   const fetchImpl = async (url, options) => {
     state.calls += 1;
     state.lastBody = JSON.parse(options.body);
@@ -105,7 +105,7 @@ function makeProvider() {
     }
     return {
       ok: true, status: 200, headers: { get: () => null },
-      json: async () => ({ choices: [{ message: { content: JSON.stringify(providerQuiz()) } }], usage: { prompt_tokens: 10, completion_tokens: 20 } })
+      json: async () => ({ choices: [{ message: { content: JSON.stringify(providerQuiz({}, state.questionCount)) } }], usage: { prompt_tokens: 10, completion_tokens: 20 } })
     };
   };
   return { state, fetchImpl };
@@ -489,4 +489,120 @@ test('L3 M168 — publication, idempotence, concurrence, reprise, récupération
     assert.ok(!/request_hash/.test(JSON.stringify(recovered)), 'pas d’empreinte dans la récupération');
     assert.ok(!JSON.stringify(recovered).includes('data:image'));
   });
+});
+
+test('L3 M171 — questions adaptatives conservées dans toute la chaîne réelle', async t => {
+  try {
+    await t.test('1, 2, 5, 7 et 8 questions : publication, document, reprise et idempotence', async () => {
+      for (const count of [1, 2, 5, 7, 8]) {
+        provider.state.behavior = 'ok';
+        provider.state.questionCount = count;
+        const { runtime, familyId, profileId } = await makeFamily(`m171-${count}`);
+        const generationId = `gen-m171-${count}`;
+        const request = { profileId, prompt: 'Produis seulement les questions justifiées par cette leçon.', images: [jpegDataUrl()], generationId };
+        const created = await runtime.generateQuiz(request);
+        assert.equal(created.quiz.questions.length, count, `réponse ${count}`);
+        const docs = await sql`select payload from flamquiz.profile_documents where family_id = ${familyId} and profile_id = ${profileId} and document_id = ${created.quiz.quizId}`;
+        assert.equal(docs.length, 1);
+        assert.equal(docs[0].payload.questions.length, count, `document ${count}`);
+        const versions = await sql`select questions from flamquiz.quiz_versions where family_id = ${familyId} and profile_id = ${profileId} and quiz_id = ${created.quiz.quizId}`;
+        assert.equal(versions.length, 1);
+        assert.equal(versions[0].questions.length, count, `version ${count}`);
+        const recovered = await runtime.getAiGeneration(profileId, generationId);
+        assert.equal(recovered.quiz.questions.length, count, `reprise ${count}`);
+        const callsBefore = provider.state.calls;
+        const duplicate = await runtime.generateQuiz(request);
+        assert.equal(duplicate.duplicate, true);
+        assert.equal(provider.state.calls, callsBefore, `aucun nouvel appel ${count}`);
+        const usage = await usageRow(familyId, profileId);
+        assert.equal(usage.debited_units, 1, `un seul débit ${count}`);
+        assert.equal(usage.reserved_units, 0);
+
+        if (count === 2) {
+          const answers = versions[0].questions.map(question => ({ questionId: question.id, choiceId: question.correctChoiceId }));
+          const completion = { operationId: 'op-m171-short', attemptId: 'attempt-m171-short', quizId: created.quiz.quizId, quizVersion: created.quiz.quizVersion, baseRevision: 0, answers };
+          const completed = await runtime.completeQuiz(profileId, completion);
+          assert.equal(completed.outcome.earnedPoints, 2);
+          assert.equal(completed.outcome.maxScore, 2);
+          assert.equal(completed.outcome.percent, 100);
+          const replay = await runtime.completeQuiz(profileId, completion);
+          assert.equal(replay.duplicate, true);
+          const attempts = await sql`select count(*)::int as n from flamquiz.attempts where family_id = ${familyId} and profile_id = ${profileId} and quiz_id = ${created.quiz.quizId}`;
+          assert.equal(attempts[0].n, 1, 'une seule tentative pour le quiz court');
+        }
+      }
+    });
+
+    await t.test('0 question et 9 questions : aucun quiz publié et aucun débit indu', async () => {
+      provider.state.behavior = 'ok';
+      provider.state.questionCount = 0;
+      const empty = await makeFamily('m171-empty');
+      await assert.rejects(
+        empty.runtime.generateQuiz({ profileId: empty.profileId, prompt: 'Source sans contenu exploitable', images: [jpegDataUrl()], generationId: 'gen-m171-empty' }),
+        error => error.code === 'AI_SOURCE_UNUSABLE' && error.status === 422
+      );
+      const emptyRow = await generationRow(empty.familyId, empty.profileId, 'gen-m171-empty');
+      assert.equal(emptyRow.status, 'unusable_source');
+      assert.equal(emptyRow.quota_debited, false);
+      const emptyUsage = await usageRow(empty.familyId, empty.profileId);
+      assert.equal(emptyUsage.debited_units, 0);
+      assert.equal(emptyUsage.reserved_units, 0);
+      const emptyVersions = await sql`select count(*)::int as n from flamquiz.quiz_versions where family_id = ${empty.familyId} and profile_id = ${empty.profileId}`;
+      assert.equal(emptyVersions[0].n, 0);
+
+      provider.state.questionCount = 9;
+      const nine = await makeFamily('m171-nine');
+      await assert.rejects(
+        nine.runtime.generateQuiz({ profileId: nine.profileId, prompt: 'Neuf questions interdites', images: [jpegDataUrl()], generationId: 'gen-m171-nine' }),
+        error => error.code === 'AI_QUIZ_INVALID'
+      );
+      const nineRow = await generationRow(nine.familyId, nine.profileId, 'gen-m171-nine');
+      assert.equal(nineRow.status, 'failed_final');
+      assert.equal(nineRow.provider_code, 'AI_QUIZ_INVALID');
+      assert.equal(nineRow.quota_debited, false);
+      const nineUsage = await usageRow(nine.familyId, nine.profileId);
+      assert.equal(nineUsage.debited_units, 0);
+      assert.equal(nineUsage.reserved_units, 0);
+      const nineVersions = await sql`select count(*)::int as n from flamquiz.quiz_versions where family_id = ${nine.familyId} and profile_id = ${nine.profileId}`;
+      assert.equal(nineVersions[0].n, 0);
+    });
+
+    await t.test('5xx, timeout et réponse perdue : reprise du nombre réel sans double débit', async () => {
+      provider.state.behavior = '500';
+      provider.state.questionCount = 3;
+      const { runtime, familyId, profileId } = await makeFamily('m171-retry');
+      const request = { profileId, prompt: 'Reprise adaptative', images: [jpegDataUrl()], generationId: 'gen-m171-retry' };
+      await assert.rejects(runtime.generateQuiz(request), error => error.code === 'AI_PROVIDER_UNAVAILABLE');
+      const failed = await generationRow(familyId, profileId, 'gen-m171-retry');
+      assert.equal(failed.status, 'failed_retryable');
+      assert.equal((await usageRow(familyId, profileId)).debited_units, 0);
+
+      provider.state.behavior = 'hang';
+      provider.state.questionCount = 6;
+      const interruptedRequest = { ...request, generationId: 'gen-m171-interrupted' };
+      await assert.rejects(runtime.generateQuiz(interruptedRequest), error => error.code === 'AI_PROVIDER_TIMEOUT' && error.status === 504);
+      const interrupted = await generationRow(familyId, profileId, 'gen-m171-interrupted');
+      assert.equal(interrupted.status, 'failed_retryable');
+      assert.equal(interrupted.quota_debited, false);
+      assert.equal((await usageRow(familyId, profileId)).debited_units, 0);
+      assert.equal((await usageRow(familyId, profileId)).reserved_units, 0);
+
+      provider.state.behavior = 'ok';
+      provider.state.questionCount = 4;
+      const created = await runtime.generateQuiz(request);
+      assert.equal(created.quiz.questions.length, 4);
+      const recovered = await runtime.getAiGeneration(profileId, 'gen-m171-retry');
+      assert.equal(recovered.quiz.questions.length, 4, 'réponse perdue reconstruite avec le nombre réel');
+      const callsBefore = provider.state.calls;
+      const duplicate = await runtime.generateQuiz(request);
+      assert.equal(duplicate.duplicate, true);
+      assert.equal(provider.state.calls, callsBefore);
+      const usage = await usageRow(familyId, profileId);
+      assert.equal(usage.debited_units, 1);
+      assert.equal(usage.reserved_units, 0);
+    });
+  } finally {
+    provider.state.behavior = 'ok';
+    provider.state.questionCount = 8;
+  }
 });

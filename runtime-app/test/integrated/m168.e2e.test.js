@@ -62,7 +62,7 @@ async function authAdmin(path, body) {
 
 // Fournisseur IA simulé à la frontière réseau HTTP uniquement. Les corps (images, prompts) ne
 // sont jamais conservés : on compte les appels et on mémorise seulement le comportement servi.
-const providerState = { calls: 0, behavior: 'ok', lastHadImage: false };
+const providerState = { calls: 0, behavior: 'ok', questionCount: 8, lastHadImage: false };
 function providerPayload() {
   if (providerState.behavior === 'unusable') {
     return { choices: [{ message: { content: JSON.stringify({ title: 'Illisible', subject: 'Maths', questions: [] }) } }] };
@@ -73,7 +73,7 @@ function providerPayload() {
         content: JSON.stringify({
           title: QUIZ_TITLE,
           subject: 'Maths',
-          questions: Array.from({ length: 8 }, (_, index) => ({
+          questions: Array.from({ length: providerState.questionCount }, (_, index) => ({
             q: `Question M168 ${index + 1} : combien font ${index + 1} plus ${index + 1} ?`,
             choices: ['choix A', 'choix B', 'choix C'],
             answer: 0,
@@ -436,5 +436,43 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
       error => error.code === 'AI_GENERATION_NOT_FOUND' && error.status === 404
     );
     assertCleanBrowser(appB);
+  });
+
+  await t.test('7. M171 : quiz court affiché, terminable, scoré et récupéré avec son nombre réel', async () => {
+    providerState.behavior = 'ok';
+    providerState.questionCount = 2;
+    try {
+      const png = await makeLessonPng(page);
+      await createQuizViaUi(aliceFrame, page, png);
+      await aliceFrame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
+      const generation = await state.sql`select generation_id, quiz_id from flamquiz.ai_generations where profile_id = ${state.aliceId} order by created_at desc limit 1`;
+      assert.equal(generation.length, 1);
+      state.quizId = generation[0].quiz_id;
+      const docs = await state.sql`select payload from flamquiz.profile_documents where profile_id = ${state.aliceId} and document_id = ${state.quizId}`;
+      assert.equal(docs[0].payload.questions.length, 2, 'document court persisté');
+      const versions = await state.sql`select questions from flamquiz.quiz_versions where profile_id = ${state.aliceId} and quiz_id = ${state.quizId}`;
+      assert.equal(versions[0].questions.length, 2, 'version courte persistée');
+
+      await aliceFrame.getByText('Faire le quiz ici').dispatchEvent('click');
+      for (let index = 1; index <= 2; index++) {
+        await answerQuestion(aliceFrame, `Question M168 ${index}`, 'choix A', { last: index === 2 });
+      }
+      await aliceFrame.getByText('2 / 2').waitFor({ timeout: 30000 });
+      await waitForSql('tentative M171 certifiée', async () => await state.sql`select outcome from flamquiz.attempts where profile_id = ${state.aliceId} and quiz_id = ${state.quizId}`, rows => rows.length === 1);
+      const attempts = await state.sql`select outcome from flamquiz.attempts where profile_id = ${state.aliceId} and quiz_id = ${state.quizId}`;
+      assert.equal(attempts.length, 1);
+      assert.equal(attempts[0].outcome.earnedPoints, 2);
+      assert.equal(attempts[0].outcome.maxScore, 2);
+      assert.equal(attempts[0].outcome.percent, 100);
+
+      const nodeA = makeNodeRuntime();
+      await nodeA.signIn(state.emailA, PARENT_PASSWORD);
+      await nodeA.enrollDevice('m171-recovery');
+      const recovered = await nodeA.getAiGeneration(state.aliceId, generation[0].generation_id);
+      assert.equal(recovered.quiz.questions.length, 2, 'nombre conservé à la reprise runtime');
+      assertCleanBrowser(app1);
+    } finally {
+      providerState.questionCount = 8;
+    }
   });
 });

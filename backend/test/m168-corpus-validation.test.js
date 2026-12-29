@@ -55,10 +55,11 @@ test('Corpus cas 19/20/21 (hors sujet) : questions vides = source inutilisable, 
   assert.deepEqual(result.questions, [], 'la route traduira en unusable_source sans publication');
 });
 
-test('Corpus structure : exactement 8 questions, sinon refus (quiz incomplet jamais présenté comme prêt)', async () => {
+test('Corpus structure : 1 à 8 questions publiables, 9 refusé', async () => {
   const seven = validQuiz();
   seven.questions = seven.questions.slice(0, 7);
-  await assert.rejects(generatorFor(seven)({ prompt: 'p', images: [image] }), error => error.code === 'AI_QUIZ_INVALID');
+  const accepted = await generatorFor(seven)({ prompt: 'p', images: [image] });
+  assert.equal(accepted.questions.length, 7);
   const nine = validQuiz();
   nine.questions = [...nine.questions, { q: 'Q9 ?', choices: ['a', 'b', 'c'], answer: 0, why: 'w', tip: 't' }];
   await assert.rejects(generatorFor(nine)({ prompt: 'p', images: [image] }), error => error.code === 'AI_QUIZ_INVALID');

@@ -1,0 +1,180 @@
+on:
+  push:
+    branches: [vibe/m171-adaptive-quiz-634a74]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m171-adaptive-quiz-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_EXPERIMENTAL_STACK_ENABLED: '1'
+      SUPABASE_HOME: /tmp/flamquiz-m171-ci-home
+      SUPABASE_LOCAL_LISTEN_ADDRESS: 127.0.0.1
+      API_BASE_URL: http://127.0.0.1:43229
+      APP_ORIGIN: http://127.0.0.1:4173
+      PIN_PEPPER: m171-ci-test-pepper-0123456789
+      P9_R5_EVIDENCE_FILE: /tmp/p9-r5-backend-evidence.json
+      P9_R5_BROWSER_EVIDENCE_FILE: /tmp/p9-r5-browser-evidence.json
+      P9_R3_EVIDENCE_FILE: /tmp/p9-r3-backend-evidence.json
+      P9_R3_BROWSER_EVIDENCE_FILE: /tmp/p9-r3-browser-evidence.json
+      P9_R4_EVIDENCE_DIR: /tmp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Backend L1
+        working-directory: backend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          node --check src/guest-erasure.js
+          set -o pipefail
+          npm run test:unit 2>&1 | tee /tmp/m171-backend-l1.tap
+      - name: Runtime L1
+        working-directory: runtime
+        run: |
+          npm run check
+          node --check src/guest-erasure.js
+          set -o pipefail
+          node --test --test-concurrency=1 test/*.test.js 2>&1 | tee /tmp/m171-runtime-l1.tap
+      - name: Installation application et Chromium
+        working-directory: runtime-app
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Syntaxe et module photo L1
+        working-directory: runtime-app
+        run: |
+          set -o pipefail
+          node --check test/integrated/m168.e2e.test.js
+          node --check test/integrated/p9-r5.e2e.test.js
+          node --check test/integrated/p9-r3.e2e.test.js
+          node --check ../backend/test/m171-adaptive.test.js
+          node --check ../tests/l3/m168.test.js
+          node --check ../tests/l3/p9_r5.test.js
+          node --check ../tests/l3/p9_r3.test.js
+          node --check ../tests/p9-r3/redact.mjs
+          node --test --test-concurrency=1 test/unit/*.test.js 2>&1 | tee /tmp/m171-app-l1.tap
+      - name: Build et suite L2 Chromium complète
+        working-directory: runtime-app
+        run: |
+          set -o pipefail
+          npm run build
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m171-vite-l2.log 2>&1 &
+          echo $! > /tmp/m171-vite.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ > /dev/null
+          node --test --test-concurrency=1 test/*.test.js 2>&1 | tee /tmp/m171-l2.tap
+      - name: Arrêt du preview L2
+        run: |
+          if [ -f /tmp/m171-vite.pid ]; then kill "$(cat /tmp/m171-vite.pid)" 2>/dev/null || true; fi
+      - name: Stack Supabase native jetable
+        working-directory: backend
+        run: |
+          show_sanitized_failure() {
+            python - "$1" <<'PY'
+          import re, sys
+          lines = open(sys.argv[1], errors='replace').read().splitlines()
+          def clean(line):
+            line = re.sub(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', '<JWT>', line)
+            line = re.sub(r'sb_(?:secret|publishable)_[A-Za-z0-9_]+', '<KEY>', line)
+            line = re.sub(r'(?i)(Bearer\s+)[^\s]+', r'\1<redacted>', line)
+            line = re.sub(r'(?i)(://)[^/\s:@]+:[^\s@]+@', r'\1<redacted>@', line)
+            line = re.sub(r'postgres(?:ql)?://[^\s]+', '<DB_URL>', line)
+            line = re.sub(r'(?i)\b((?:SUPABASE_[A-Z0-9_]+|[A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASS|DB_URL|DATABASE_URL|API_URL)[A-Z0-9_]*))=.*$', r'\1=<redacted>', line)
+            line = re.sub(r'(?i)("[a-z0-9_]*(?:key|token|secret|password)[a-z0-9_]*"\s*:\s*")[^"]*(")', r'\1<redacted>\2', line)
+            return line
+          for line in lines[-80:]:
+            print(clean(line)[:1500])
+          PY
+          }
+          if ! npx supabase stack start --runtime native --stack m171-ci --workdir ${{ github.workspace }}/backend --preparation on-demand --eager --yes > /tmp/m171-stack-start.log 2>&1; then
+            show_sanitized_failure /tmp/m171-stack-start.log
+            exit 1
+          fi
+          if ! npx supabase db reset --local --no-seed --yes --workdir ${{ github.workspace }}/backend --stack m171-ci > /tmp/m171-db-reset.log 2>&1; then
+            show_sanitized_failure /tmp/m171-db-reset.log
+            exit 1
+          fi
+          if ! npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack m171-ci --output-format text >> "$GITHUB_ENV" 2> /tmp/m171-stack-status.log; then
+            show_sanitized_failure /tmp/m171-stack-status.log
+            exit 1
+          fi
+      - name: Alias loopback
+        run: |
+          strip_quotes() {
+            local value="$1"
+            value="${value%\"}"; value="${value#\"}"
+            value="${value%\'}"; value="${value#\'}"
+            printf '%s' "$value"
+          }
+          {
+            echo "SUPABASE_URL=$(strip_quotes "$API_URL")"
+            echo "DATABASE_URL=$(strip_quotes "$DB_URL")"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SECRET_KEY:-$SERVICE_ROLE_KEY}")"
+            echo "SUPABASE_PUBLISHABLE_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
+            echo "SUPABASE_ANON_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
+            echo "MAILPIT_URL=$(strip_quotes "${MAILPIT_URL:-http://127.0.0.1:54324}")"
+          } >> "$GITHUB_ENV"
+      - name: L3 backend M160 à B2 et P9-R3/R4/R5
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m170b2.test.js tests/l3/p9_r3.test.js tests/l3/p9_r4.test.js tests/l3/p9_r5.test.js 2>&1 | tee /tmp/m171-l3.tap
+      - name: Backend et application intégrés
+        working-directory: backend
+        env:
+          CORS_ALLOWED_ORIGINS: http://127.0.0.1:4173
+          PORT: '43229'
+          AI_PROVIDER: openai
+          AI_API_KEY: m171-synthetic-provider-key
+          AI_MODEL: m171-synthetic-model
+          AI_BASE_URL: http://127.0.0.1:43330/v1/chat/completions
+          AI_RUNTIME_PROVIDER: server
+        run: |
+          node src/server.js > /tmp/m171-backend.log 2>&1 &
+          echo $! > /tmp/m171-backend.pid
+          cd ../runtime-app
+          node scripts/write-runtime-config.mjs > /tmp/m171-runtime-config.log 2>&1
+          npm run build > /tmp/m171-build-integrated.log 2>&1
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m171-vite.log 2>&1 &
+          echo $! > /tmp/m171-vite.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:43229/health > /dev/null && curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Parcours intégrés M166 M168 M169 B1 B2 et P9-R3/R4/R5
+        working-directory: runtime-app
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js test/integrated/m168.e2e.test.js test/integrated/m169.e2e.test.js test/integrated/m170b1.e2e.test.js test/integrated/m170b2.e2e.test.js test/integrated/p9-r3.e2e.test.js test/integrated/p9-r4.e2e.test.js test/integrated/p9-r5.e2e.test.js 2>&1 | tee /tmp/m171-integrated.tap
+      - name: Nettoyage garanti et artefacts assainis
+        if: always()
+        working-directory: backend
+        run: |
+          for pidfile in /tmp/m171-backend.pid /tmp/m171-vite.pid; do
+            if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
+          done
+          npx supabase stack stop --workdir ${{ github.workspace }}/backend --stack m171-ci > /tmp/m171-stack-stop.log 2>&1 || true
+          npx supabase stack destroy --workdir ${{ github.workspace }}/backend --stack m171-ci --yes > /tmp/m171-stack-destroy.log 2>&1 || true
+          rm -f ../runtime-app/public/runtime-config.json supabase/supabase.lock supabase/.supabase.lock.lease .supabase.lock.lease
+          rm -rf /tmp/flamquiz-m171-ci-home
+          mkdir -p /tmp/m171-artifacts
+          cp /tmp/m171-*.tap /tmp/m171-artifacts/ 2>/dev/null || true
+          cp /tmp/p9-r5-backend-evidence.json /tmp/p9-r5-browser-evidence.json /tmp/p9-r3-backend-evidence.json /tmp/p9-r3-browser-evidence.json /tmp/p9-r4-backend-evidence.json /tmp/p9-r4-browser-evidence.json /tmp/m171-artifacts/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m171-adaptive-quiz-proof
+          path: /tmp/m171-artifacts/
+          if-no-files-found: ignore

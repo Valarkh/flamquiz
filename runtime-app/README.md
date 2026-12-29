@@ -29,7 +29,7 @@ La génération est désactivée par défaut. Pour l'activer, configurer uniquem
 - `AI_MODEL` ;
 - facultativement `AI_BASE_URL` pour un endpoint compatible.
 
-La clé n'est jamais transmise au navigateur. Le contrat de sortie est validé par le backend : 8 questions, 3 ou 4 choix, indice de réponse, explication et astuce. L'interface publique ne choisit que `ai.provider=server` lorsque le backend est configuré.
+La clé n'est jamais transmise au navigateur. Le contrat de sortie est validé par le backend : 1 à 8 questions selon le contenu exploitable, 3 ou 4 choix, indice de réponse, explication et astuce. L'interface publique ne choisit que `ai.provider=server` lorsque le backend est configuré.
 
 ## Pont M136/M138
 
