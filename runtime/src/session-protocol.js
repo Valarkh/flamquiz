@@ -35,7 +35,7 @@ export function isValidSessionState(state) {
   if (state.sessionVersion !== SESSION_PROTOCOL_VERSION) return false;
   if (!SESSION_STATUSES.includes(state.status)) return false;
   if (typeof state.profileId !== "string" || !state.profileId) return false;
-  if (typeof state.updatedAt !== "string" || !state.updatedAt) return false;
+  if (typeof state.updatedAt !== "string" || !state.updatedAt || !Number.isFinite(Date.parse(state.updatedAt))) return false;
   if (!Number.isSafeInteger(state.questionIndex) || state.questionIndex < 0) return false;
   if (!Number.isSafeInteger(state.score) || state.score < 0) return false;
   if (!Array.isArray(state.answers)) return false;
