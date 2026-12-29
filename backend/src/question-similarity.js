@@ -30,7 +30,7 @@ const CONTRAST_MARKERS = new Set([
 ]);
 
 function contrastMarkersOf(value) {
-  return [...tokensOf(value)].filter(token => CONTRAST_MARKERS.has(token) || /^\\d+(?:[.,]\\d+)?$/.test(token)).sort();
+  return [...tokensOf(value)].filter(token => CONTRAST_MARKERS.has(token) || /^\d+(?:[.,]\d+)?$/.test(token)).sort();
 }
 
 function contrastDifferences(left, right) {
