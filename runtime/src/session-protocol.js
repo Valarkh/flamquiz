@@ -21,7 +21,7 @@ export function sessionMessageType(type) {
 export function createSessionMessage(type, profileId, payload = {}) {
   if (!Object.values(SESSION_MESSAGE_TYPES).includes(type)) throw new TypeError("unknown session message type");
   if (typeof profileId !== "string" || !profileId) throw new TypeError("profileId is required");
-  return { v: SESSION_PROTOCOL_VERSION, type: sessionMessageType(type), profileId, ...payload };
+  return { ...payload, v: SESSION_PROTOCOL_VERSION, type: sessionMessageType(type), profileId };
 }
 
 function isRecord(value) {
