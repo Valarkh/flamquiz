@@ -544,3 +544,16 @@ L'inventaire vérifié du runtime et du backend est publié sur `prep/p9-r6-pre-
 - L'inventaire n'est pas encore un audit réseau dynamique exhaustif : service workers, Storage, logs, backups, webhooks et services tiers doivent être vérifiés après R5 sur le HEAD réel.
 
 **Statut : analyse statique documentée ; aucun code applicatif modifié.** R5 reste la seule mission Vibe active. L'inventaire sera revalidé après R5 avant de figer le prompt d'implémentation R6.
+
+### Complément R5/R6 — stockage navigateur et outbox legacy
+
+Lecture complémentaire du jeu iframe `runtime-app/public/legacy/index.html` et du runtime moderne :
+- Le jeu legacy utilise une base IndexedDB par couple `[userId, profileId]`, nommée `flamquiz-sync-<scope>`, avec stores `operations` et `meta` (pas seulement un store nommé `outbox`). Les opérations peuvent être rejouées au retour réseau, au retour de page et au changement de visibilité.
+- Clés localStorage repérées : device ID, intention de conversion, session quiz, génération IA en attente, projection certifiée et cache PIN ; plusieurs sont profil-scopées, d'autres sont globales à l'origine ou à la session Auth.
+- Ne jamais faire de nettoyage global `localStorage.clear()`, supprimer toutes les bases IndexedDB ou déconnecter aveuglément une session qui aurait changé pendant l'effacement. La suppression doit être ciblée et protéger un autre compte/profil sur le même navigateur.
+- Le dépôt contient un `sw.js` historique, mais aucun enregistrement de service worker n'a été repéré dans le runtime moderne ou l'iframe examinés. L'E2E M169 confirme que le reload complet hors ligne échoue en l'absence de service worker ; les données et outbox locales survivent néanmoins.
+- R5/R6 doivent vérifier les connexions IndexedDB concurrentes, listeners de replay, changement de session pendant purge et anciennes registrations/caches du domaine réel.
+
+Inventaire détaillé : `compliance/P9-R6-INVENTAIRE-APPELS-ET-POINTS-DE-CONTROLE.md`, branche `prep/p9-r6-pre-auth-architecture-20261229`, commit `7927838f21bc6e70d2ac7b1215327fbe0775ad70`.
+
+**Statut :** analyse statique documentée ; aucun code applicatif modifié. R5 reste la seule mission Vibe active. Ces constats seront vérifiés sur son HEAD final avant de figer les critères d'acceptation R6.
