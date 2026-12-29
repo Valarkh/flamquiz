@@ -101,6 +101,7 @@ test('near-duplicate candidates expose changed negation and numeric markers', ()
   ], 0.82);
   assert.equal(negation.length, 1);
   assert.deepEqual(negation[0].contrastDifferences, ['n', 'pas']);
+  assert.deepEqual(negation[0].contrastBySide, { left: [], right: ['n', 'pas'] });
 
   const numeric = findSimilarQuestionPairs([
     'Combien font 4 plus 5 ?',
@@ -108,4 +109,5 @@ test('near-duplicate candidates expose changed negation and numeric markers', ()
   ], 0.75);
   assert.equal(numeric.length, 1);
   assert.deepEqual(numeric[0].contrastDifferences, ['5', '6']);
+  assert.deepEqual(numeric[0].contrastBySide, { left: ['4', '5'], right: ['4', '6'] });
 });
