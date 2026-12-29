@@ -1,0 +1,27 @@
+name: AI image base64 strictness
+
+on:
+  push:
+    branches:
+      - "prep/ai-image-base64-strictness-20261229"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ai-image-base64-strictness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Run complete backend unit suite
+        working-directory: backend
+        run: npm run test:unit
