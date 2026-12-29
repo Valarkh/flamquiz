@@ -17,19 +17,21 @@ L'iframe vérifie désormais avant de relancer le quiz :
 - un quiz valide ;
 - un index de question entier et dans les bornes ;
 - un score entier, positif et inférieur ou égal au nombre de réponses renseignées ;
-- un tableau de réponses de longueur exacte, chaque réponse pointant vers un choix existant.
+- un tableau de réponses de longueur exacte, chaque réponse pointant vers un choix existant ;
+- aucune réponse renseignée après la question courante ;
+- un score strictement égal au nombre de réponses correctes calculé depuis les réponses et le corrigé du quiz.
 
 Le comportement est fail-closed : un état invalide est ignoré, sans lancer le quiz. Aucun stockage, contrat de message, version de protocole ou format d'état valide n'est modifié.
 
 ## Tests ajoutés
 
-Un scénario Chromium L2 injecte sept états invalides depuis le parent réel vers l'iframe : date impossible, mois impossible, horodatage absent, index hors bornes, tableau de réponses incomplet, score impossible et choix hors bornes. Il vérifie que la carte de quiz ne s'ouvre jamais.
+Un scénario Chromium L2 injecte seize variantes d'états invalides depuis le parent réel vers l'iframe : dates et heures impossibles, fuseaux invalides, horodatage absent, index hors bornes ou fractionnaire, réponses incomplètes, choix hors bornes ou mal typés, réponses futures et score négatif, fractionnaire, supérieur au nombre de réponses ou incohérent avec le corrigé. Il vérifie que la carte de quiz ne s'ouvre jamais.
 
 Workflow dédié : `.github/workflows/legacy-iframe-session-validation.yml`, ciblé sur cette branche.
 
 ## Validation
 
-- Build Vite : réussi (70 modules transformés). Chromium L2 : 7/7 scénarios réussis, dont les six scénarios M164 préexistants et le nouveau scénario couvrant sept états invalides. CI finale : run `52569299977`, succès ; correctif du harnais de test : commit `30fe992c41e6279a86dabb21838a117800a8b9b5`.
+- Build Vite : réussi (70 modules transformés). Chromium L2 : 7/7 tests réussis, 0 échec, 0 ignoré ; le nouveau scénario couvre seize états invalides. CI finale sur le HEAD `d1ceab459ec5235ebb4b1fbcdf4439995adb3a6e` : run `52571012584`, succès. La correction applicative est au commit `1a50fe133a23beb1fa504b2a5cd8ae5e77e2ecbe` ; les cas limites additionnels au commit `d1ceab459ec5235ebb4b1fbcdf4439995adb3a6e`.
 - Aucun résultat L3 revendiqué : le scénario utilise le backend mocké déjà présent dans le harnais M164.
 - Aucun test appareil L4 exécuté.
 
