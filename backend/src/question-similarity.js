@@ -1,0 +1,52 @@
+/**
+ * Détection lexicale déterministe de questions proches.
+ *
+ * Ce module est volontairement indépendant du contrat de quiz et n'est pas branché
+ * sur la génération IA. Il sert à repérer des candidats à une revue/régénération ;
+ * il ne prétend pas détecter les équivalences sémantiques ni décider seul d'un rejet.
+ */
+
+export function normalizeQuestionForComparison(value) {
+  if (typeof value !== 'string') return '';
+  return value
+    .normalize('NFKC')
+    .toLocaleLowerCase('fr-FR')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function tokensOf(value) {
+  const normalized = normalizeQuestionForComparison(value);
+  return new Set(normalized ? normalized.split(' ') : []);
+}
+
+/**
+ * Retourne un score Dice lexical entre 0 et 1.
+ * Les mots sont comparés sans tenir compte de l'ordre, de la casse,
+ * des accents et de la ponctuation. Les nombres restent significatifs.
+ */
+export function questionLexicalSimilarity(left, right) {
+  const leftTokens = tokensOf(left);
+  const rightTokens = tokensOf(right);
+  if (leftTokens.size === 0 || rightTokens.size === 0) return 0;
+
+  let intersection = 0;
+  for (const token of leftTokens) {
+    if (rightTokens.has(token)) intersection += 1;
+  }
+  return (2 * intersection) / (leftTokens.size + rightTokens.size);
+}
+
+/**
+ * Indique seulement qu'une paire mérite un contrôle complémentaire.
+ * Le seuil est fourni par l'appelant ; aucun seuil produit n'est imposé ici.
+ */
+export function areQuestionsLexicallySimilar(left, right, threshold = 0.82) {
+  if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+    throw new RangeError('threshold must be a finite number between 0 and 1');
+  }
+  return questionLexicalSimilarity(left, right) >= threshold;
+}
