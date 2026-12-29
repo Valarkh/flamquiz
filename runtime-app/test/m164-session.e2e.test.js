@@ -397,3 +397,45 @@ test('L2 isolation du canal : messages forgés ignorés (source, profil, schéma
   assert.equal(await page.locator('[data-paused-quiz]').count(), 0);
   assert.deepEqual(pageErrors, []);
 });
+
+
+test('L2 iframe legacy refuse les reprises avec horodatage ou progression incohérents', async t => {
+  const world = makeWorld();
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+  await openAliceSpace(page);
+  const base = {
+    sessionVersion: 1, status: 'active', profileId: PROFILE_A,
+    updatedAt: new Date().toISOString(), quizId: 'quiz-42', title: 'Reprise invalide',
+    questionIndex: 0, score: 0, answers: [null, null, null],
+    quiz: {
+      title: 'Reprise invalide',
+      questions: [
+        { q: 'Q1 ?', choices: ['a', 'b'], answer: 0 },
+        { q: 'Q2 ?', choices: ['a', 'b'], answer: 1 },
+        { q: 'Q3 ?', choices: ['a', 'b'], answer: 0 }
+      ]
+    }
+  };
+  const invalidStates = [
+    { ...base, updatedAt: '2026-02-31T12:00:00.000Z' },
+    { ...base, updatedAt: '2026-13-01T12:00:00.000Z' },
+    { ...base, updatedAt: undefined },
+    { ...base, questionIndex: 3 },
+    { ...base, answers: [null] },
+    { ...base, score: 1 },
+    { ...base, answers: [8, null, null] }
+  ];
+  for (const state of invalidStates) {
+    await page.evaluate(payload => {
+      const iframe = document.querySelector('iframe.game-frame');
+      iframe.contentWindow.postMessage({
+        v: 1, type: 'flamquiz:session:resume', profileId: payload.profileId, state
+      }, location.origin);
+    }, { profileId: PROFILE_A, state });
+    await page.waitForTimeout(80);
+    assert.equal(await page.frameLocator('iframe.game-frame').locator('canvas.qcard').count(), 0,
+      'une reprise invalide ne doit jamais démarrer le quiz');
+  }
+  assert.deepEqual(pageErrors, []);
+});
