@@ -29,7 +29,7 @@ Deux exécutions du workflow dédié ont été vérifiées :
 - run `52548841558` : succès ;
 - run `52548848933` : succès sur le HEAD final.
 
-Chaque exécution a installé les dépendances puis exécuté toute la suite backend : 83 tests, 83 réussites, zéro échec et zéro test ignoré sur le premier état de la contribution. Une nouvelle exécution complète est déclenchée pour le durcissement des métadonnées de terminaison fournisseur.
+Chaque exécution a installé les dépendances puis exécuté toute la suite backend : Après le durcissement des métadonnées de terminaison fournisseur, les runs finaux `52549205920` et `52549231001` ont réussi : 88 tests, 88 réussites, zéro échec et zéro test ignoré. Toutes les étapes de la CI sont vertes.
 
 ## Périmètre et limites
 
