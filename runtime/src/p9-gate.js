@@ -135,9 +135,49 @@ function completionContent(input, profileId = null) {
 }
 
 function requestDescriptor(context) {
-  const { path, method, body } = context;
+  const { path, method, body, deviceId = null } = context;
   const url = new URL(path, "http://p9.local");
   const pathname = url.pathname;
+  if (method === "POST" && pathname === "/account/adult/provision") {
+    return { operationType: "account.adult.provision", content: {}, profileId: null };
+  }
+  if (method === "POST" && pathname === "/account/conversion/start") {
+    assert(typeof body?.email === "string", "P9_OPERATION_INVALID", "Conversion email is invalid", { state: "unknown" });
+    return {
+      operationType: "account.conversion.start",
+      content: { intentId: body?.intentId, email: body.email.trim().toLowerCase(), resend: body?.resend === true },
+      profileId: null
+    };
+  }
+  if (method === "GET" && pathname === "/account/conversion/status") {
+    return {
+      operationType: "account.conversion.status",
+      content: { intentId: url.searchParams.get("intent") || "" },
+      profileId: null
+    };
+  }
+  if (method === "POST" && pathname === "/account/complete-registration") {
+    return {
+      operationType: "account.conversion.complete",
+      content: { intentId: body?.intentId, deviceId },
+      profileId: null,
+      deviceInSubject: false
+    };
+  }
+  if (method === "POST" && pathname === "/family") {
+    return { operationType: "family.create", content: { name: body?.name }, profileId: null };
+  }
+  if (method === "POST" && pathname === "/profiles") {
+    return {
+      operationType: "profile.create",
+      content: {
+        displayName: body?.displayName,
+        level: body?.level === undefined ? "6e" : body.level,
+        baseRevision: body?.baseRevision
+      },
+      profileId: null
+    };
+  }
   if (method === "POST" && pathname === "/devices/enroll") {
     return { operationType: "device.enroll", content: body, profileId: null };
   }
@@ -151,6 +191,13 @@ function requestDescriptor(context) {
   assert(profile, "P9_OPERATION_TYPE_UNKNOWN", "P9 operation type is not configured", { state: "not_configured" });
   const profileId = profile[1];
   const suffix = profile[2] || "";
+  if (method === "POST" && suffix === "level") {
+    return {
+      operationType: "profile.level.change",
+      content: { profileId, level: body?.level, baseRevision: body?.baseRevision },
+      profileId
+    };
+  }
   if (method === "GET" && suffix === "snapshot") {
     return {
       operationType: "profile.read",
@@ -337,6 +384,7 @@ export function createP9RuntimeGate({
       accountId: scope.accountId,
       sessionId: scope.sessionId
     }))).slice(0, 48)}`;
+    const subjectDeviceId = descriptor.deviceInSubject === false ? null : context.deviceId;
     const operation = {
       operationId,
       operationType: descriptor.operationType,
@@ -345,14 +393,14 @@ export function createP9RuntimeGate({
         : context.p9RuleVersion,
       subject: {
         ...scope,
-        ...(context.deviceId ? { deviceId: context.deviceId } : {}),
+        ...(subjectDeviceId ? { deviceId: subjectDeviceId } : {}),
         ...(descriptor.profileId ? { profileId: descriptor.profileId } : {})
       },
       content: descriptor.content
     };
     const decision = await authorize(operation, {
       token: context.session.access_token,
-      deviceId: context.deviceId,
+      deviceId: subjectDeviceId,
       profileId: descriptor.profileId,
       expectedSubject: operation.subject
     });

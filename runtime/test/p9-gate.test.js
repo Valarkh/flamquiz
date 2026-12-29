@@ -49,7 +49,14 @@ function config(ruleVersions = {}) {
         "auth.session.refresh": 1,
         "device.enroll": 1,
         "guest.bootstrap": 1,
+        "account.adult.provision": 1,
+        "account.conversion.start": 1,
+        "account.conversion.status": 1,
+        "account.conversion.complete": 1,
+        "family.create": 1,
         "family.read": 1,
+        "profile.create": 1,
+        "profile.level.change": 1,
         "profile.read": 1,
         "documents.read": 1,
         "documents.write": 1,
@@ -510,4 +517,36 @@ test("P9-R6-C L1 receipt scope or fingerprint mismatch remains reconciling", asy
   let sent = false;
   await assert.rejects(gate.beforeCompletionSend({ input, metadata: entry.p9, entry }, async () => { sent = true; }), error => error.code === "P9_RECONCILING");
   assert.equal(sent, false);
+});
+
+test("P9-R6-D-A L1 conversion and family operations use dedicated server content and scopes", async () => {
+  const server = createServer();
+  const harness = createRuntimeHarness({ server });
+  const intentId = "88888888-8888-4888-8888-888888888888";
+  await harness.runtime.provisionAdult();
+  await harness.runtime.createFamily("Famille");
+  await harness.runtime.createProfile("Enfant", 0);
+  await harness.runtime.setProfileLevel(PROFILE, "Seconde", 0);
+  await harness.runtime.startGuestConversion("Parent@Example.TEST", intentId);
+  await harness.runtime.getConversionStatus(intentId);
+  harness.session = session({ access_token: token(ACCOUNT, OTHER_SESSION) });
+  await harness.runtime.completeRegistration(intentId);
+  const preflights = server.calls.filter(call => call.path === "/p9/preflight");
+  const byType = type => preflights.find(call => call.body.operationType === type);
+  assert.deepEqual(byType("account.adult.provision").body.content, {});
+  assert.deepEqual(byType("family.create").body.content, { name: "Famille" });
+  assert.deepEqual(byType("profile.create").body.content, { displayName: "Enfant", level: "6e", baseRevision: 0 });
+  assert.deepEqual(byType("profile.level.change").body.content, { profileId: PROFILE, level: "Seconde", baseRevision: 0 });
+  assert.deepEqual(byType("account.conversion.start").body.content, {
+    intentId,
+    email: "parent@example.test",
+    resend: false
+  });
+  assert.deepEqual(byType("account.conversion.status").body.content, { intentId });
+  const complete = byType("account.conversion.complete");
+  assert.deepEqual(complete.body.content, { intentId, deviceId: DEVICE });
+  assert.equal(complete.headers.has("x-device-id"), false);
+  const actualComplete = server.calls.find(call => call.path === "/account/complete-registration");
+  assert.equal(actualComplete.headers.get("x-device-id"), DEVICE);
+  assert.equal(actualComplete.headers.get("x-p9-operation-type"), "account.conversion.complete");
 });

@@ -2,17 +2,14 @@ import { createServer } from 'node:http';
 import { createAuthenticator, lockAccount, lockActiveSession } from './auth.js';
 import { completeQuiz, completionOperationStatus, profileSnapshot, attemptResult } from './completions.js';
 import { completionDecisionContent, createBeforeUserCreatedHook } from './p9-authorization.js';
-import { revisionFromClient, revisionFromDatabase } from './db.js';
-import { assert, errorResponse, readJson, sendJson } from './http.js';
+import { createFamilyInTransaction, createProfileInTransaction, PROFILE_LEVELS, setProfileLevelInTransaction } from './family.js';
+import { assert, deviceId as readDeviceId, errorResponse, readJson, sendJson } from './http.js';
 import { buildFamilySnapshot } from './snapshots.js';
 import { listProfileDocuments, putProfileDocument } from './documents.js';
 import { createQuizGenerator } from './ai.js';
 import { createAiGenerationService, GENERATION_ID_PATTERN } from './ai-generations.js';
 import { publishQuizVersion, updateQuizMetadata } from './quizzes.js';
 import { createPinService } from './pin.js';
-
-// M165.1 — liste blanche des niveaux de profil (miroir de la contrainte SQL profiles.level).
-const PROFILE_LEVELS = new Set(['6e', 'Seconde']);
 
 export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride, pinPepper = '', reauthParent = null, p9Authorization = null, p9AuthHookSecrets = [], p9Now = () => Date.now() }) {
   const authenticator = createAuthenticator({
@@ -177,21 +174,51 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       }
 
       if (method === 'POST' && path === '/account/adult/provision') {
-        await readJson(req);
+        const body = await readJson(req);
+        if (p9Authorization) {
+          const principal = await authenticator.authorize(req, undefined, { familyRequired: false });
+          const result = await runP9(req, principal, body, 'account.adult.provision', {}, async ({ tx, principal: verified }) => {
+            await lockAccount(tx, verified.accountId);
+            await lockActiveSession(tx, verified);
+            return { access: await authenticator.provisionAdultInTransaction(tx, verified) };
+          });
+          return sendJson(res, 200, { ok: true, ...result });
+        }
         return sendJson(res, 200, { ok: true, ...await authenticator.provisionAdult(req) });
       }
 
       if (method === 'POST' && path === '/account/conversion/start') {
         const body = await readJson(req);
-        return sendJson(res, 200, { ok: true, ...await authenticator.startConversion(req, body) });
+        const result = await authenticator.startConversion(req, body, p9Authorization ? {
+          runTransaction: (principal, operationType, content, business) =>
+            runP9(req, principal, body, operationType, content, async ({ tx }) => business(tx))
+        } : {});
+        return sendJson(res, 200, { ok: true, ...result });
       }
 
       if (method === 'GET' && path === '/account/conversion/status') {
-        return sendJson(res, 200, { ok: true, ...await authenticator.conversionStatus(req, url.searchParams.get('intent') || '') });
+        const intentId = url.searchParams.get('intent') || '';
+        if (p9Authorization) {
+          const identity = await authenticator.authenticate(req);
+          const result = await runP9(req, identity, {}, 'account.conversion.status', { intentId }, async ({ tx, principal }) =>
+            authenticator.conversionStatusInTransaction(tx, principal, intentId), { deviceId: null, profileId: null });
+          return sendJson(res, 200, { ok: true, ...result });
+        }
+        return sendJson(res, 200, { ok: true, ...await authenticator.conversionStatus(req, intentId) });
       }
 
       if (method === 'POST' && path === '/account/complete-registration') {
         const body = await readJson(req);
+        if (p9Authorization) {
+          const identity = await authenticator.authenticate(req);
+          const currentDeviceId = readDeviceId(req);
+          const content = { intentId: body.intentId, deviceId: currentDeviceId };
+          const result = await runP9(req, identity, body, 'account.conversion.complete', content, async ({ tx, principal }) => {
+            const completed = await authenticator.completeConversionInTransaction(tx, principal, currentDeviceId, body.intentId);
+            return { ...completed, snapshot: await buildFamilySnapshot(tx, completed.familyId) };
+          }, { deviceId: null, profileId: null });
+          return sendJson(res, 200, { ok: true, ...result });
+        }
         const result = await authenticator.completeConversion(req, body.intentId);
         return sendJson(res, 200, {
           ok: true,
@@ -206,24 +233,19 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         assert(principal.kind !== 'guest', 403, 'GUEST_MANAGEMENT_FORBIDDEN', 'guest identities cannot manage a parental family');
         assert(!principal.familyId, 409, 'FAMILY_ALREADY_EXISTS', 'authenticated account already owns a family');
         assert(typeof body.name === 'string' && body.name.trim().length >= 1 && body.name.trim().length <= 100, 400, 'INVALID_OPERATION', 'family name is invalid');
-        const result = await sql.begin(async (tx) => {
-          await lockAccount(tx, principal.accountId);
-          await lockActiveSession(tx, principal);
-          await authenticator.provisionAdultInTransaction(tx, principal);
-          const existing = await tx`
-            select family_id from flamquiz.families where owner_account_id = ${principal.accountId} for update
-          `;
-          assert(!existing[0], 409, 'FAMILY_ALREADY_EXISTS', 'authenticated account already owns a family');
-          const families = await tx`
-            insert into flamquiz.families(owner_account_id, name)
-            values (${principal.accountId}, ${body.name.trim()})
-            returning family_id, name, created_at
-          `;
-          const family = families[0];
-          await tx`insert into flamquiz.family_aggregates(family_id, revision) values (${family.family_id}, 0)`;
-          return family;
-        });
-        return sendJson(res, 201, { ok: true, family: result, snapshot: await buildFamilySnapshot(sql, result.family_id) });
+        if (p9Authorization) {
+          const result = await runP9(req, principal, body, 'family.create', { name: body.name }, async ({ tx, principal: verified }) => {
+            const family = await createFamilyInTransaction(tx, verified, body, {
+              provisionAdult: authenticator.provisionAdultInTransaction
+            });
+            return { family, snapshot: await buildFamilySnapshot(tx, family.family_id) };
+          });
+          return sendJson(res, 201, { ok: true, ...result });
+        }
+        const family = await sql.begin(tx => createFamilyInTransaction(tx, principal, body, {
+          provisionAdult: authenticator.provisionAdultInTransaction
+        }));
+        return sendJson(res, 201, { ok: true, family, snapshot: await buildFamilySnapshot(sql, family.family_id) });
       }
 
       if (method === 'GET' && path === '/family/snapshot') {
@@ -245,44 +267,19 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       if (method === 'POST' && path === '/profiles') {
         const body = await readJson(req);
         const principal = await authenticator.authorizeAdult(req);
-        assert(typeof body.displayName === 'string' && body.displayName.trim().length >= 1 && body.displayName.trim().length <= 80, 400, 'INVALID_OPERATION', 'profile displayName is invalid');
-        // M165.1 — niveau choisi par le parent parmi la liste blanche serveur (jamais libre).
-        const level = body.level === undefined ? '6e' : body.level;
-        assert(PROFILE_LEVELS.has(level), 400, 'INVALID_OPERATION', 'profile level is invalid');
-        const baseRevision = revisionFromClient(body.baseRevision);
-        const profile = await sql.begin(async (tx) => {
-          await lockActiveSession(tx, principal);
-          const aggregateRows = await tx`
-            select revision from flamquiz.family_aggregates
-            where family_id = ${principal.familyId}
-            for update
-          `;
-          assert(aggregateRows[0], 404, 'FAMILY_NOT_FOUND', 'family aggregate not found');
-          const currentRevision = revisionFromDatabase(aggregateRows[0].revision);
-          assert(baseRevision === currentRevision, 409, 'FAMILY_REVISION_CONFLICT', 'family snapshot is stale', {
-            details: { baseRevision, currentRevision }
+        if (p9Authorization) {
+          const content = {
+            displayName: body.displayName,
+            level: body.level === undefined ? '6e' : body.level,
+            baseRevision: body.baseRevision
+          };
+          const result = await runP9(req, principal, body, 'profile.create', content, async ({ tx, principal: verified }) => {
+            const profile = await createProfileInTransaction(tx, verified, body);
+            return { profile, familySnapshot: await buildFamilySnapshot(tx, verified.familyId) };
           });
-          const nextRevision = currentRevision + 1;
-          assert(Number.isSafeInteger(nextRevision), 507, 'REVISION_EXHAUSTED', 'family revision limit reached');
-          const rows = await tx`
-            insert into flamquiz.profiles(family_id, display_name, level)
-            values (${principal.familyId}, ${body.displayName.trim()}, ${level})
-            returning profile_id, family_id, display_name, status, level, created_at
-          `;
-          const created = rows[0];
-          await tx`
-            insert into flamquiz.profile_aggregates(family_id, profile_id, revision)
-            values (${principal.familyId}, ${created.profile_id}, 0)
-          `;
-          const cas = await tx`
-            update flamquiz.family_aggregates
-            set revision = ${nextRevision}
-            where family_id = ${principal.familyId} and revision = ${currentRevision}
-            returning revision
-          `;
-          assert(cas.length === 1, 409, 'FAMILY_REVISION_CAS_FAILED', 'family revision changed during profile creation');
-          return created;
-        });
+          return sendJson(res, 201, { ok: true, ...result });
+        }
+        const profile = await sql.begin(tx => createProfileInTransaction(tx, principal, body));
         return sendJson(res, 201, {
           ok: true,
           profile,
@@ -297,63 +294,15 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       if (method === 'POST' && profileLevelMatch) {
         const body = await readJson(req);
         const principal = await authenticator.authorize(req, profileLevelMatch[1]);
-        assert(PROFILE_LEVELS.has(body.level), 400, 'INVALID_OPERATION', 'profile level is invalid');
-        const baseRevision = revisionFromClient(body.baseRevision);
-        const result = await sql.begin(async (tx) => {
-          await lockActiveSession(tx, principal);
-          const aggregateRows = await tx`
-            select revision from flamquiz.profile_aggregates
-            where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
-            for update
-          `;
-          assert(aggregateRows[0], 404, 'PROFILE_NOT_FOUND', 'profile aggregate not found');
-          const currentRevision = revisionFromDatabase(aggregateRows[0].revision);
-          assert(baseRevision === currentRevision, 409, 'PROFILE_REVISION_CONFLICT', 'profile snapshot is stale', {
-            details: { baseRevision, currentRevision }
+        if (p9Authorization) {
+          const content = { profileId: principal.profileId, level: body.level, baseRevision: body.baseRevision };
+          const result = await runP9(req, principal, body, 'profile.level.change', content, async ({ tx, principal: verified }) => {
+            const changed = await setProfileLevelInTransaction(tx, verified, body);
+            return { ...changed, familySnapshot: await buildFamilySnapshot(tx, verified.familyId) };
           });
-          // M165.1.1 — profiles.level appartient aux données canoniques du snapshot de famille :
-          // la révision de famille est verrouillée puis incrémentée dans la MÊME transaction.
-          const familyRows = await tx`
-            select revision from flamquiz.family_aggregates
-            where family_id = ${principal.familyId}
-            for update
-          `;
-          assert(familyRows[0], 404, 'FAMILY_NOT_FOUND', 'family aggregate not found');
-          const familyRevision = revisionFromDatabase(familyRows[0].revision);
-          const currentRows = await tx`
-            select level from flamquiz.profiles
-            where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
-            for update
-          `;
-          assert(currentRows[0], 404, 'PROFILE_NOT_FOUND', 'profile not found');
-          // Même niveau demandé : aucune mutation, aucune incrémentation (comportement défini,
-          // cohérent DEC-035) ; le CAS profil ci-dessus reste obligatoire dans tous les cas.
-          if (currentRows[0].level === body.level) {
-            return { level: currentRows[0].level, revision: currentRevision, familyRevision, unchanged: true };
-          }
-          const nextRevision = currentRevision + 1;
-          const nextFamilyRevision = familyRevision + 1;
-          assert(Number.isSafeInteger(nextRevision) && Number.isSafeInteger(nextFamilyRevision), 507, 'REVISION_EXHAUSTED', 'revision limit reached');
-          const updated = await tx`
-            update flamquiz.profiles set level = ${body.level}
-            where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
-            returning level
-          `;
-          assert(updated[0], 404, 'PROFILE_NOT_FOUND', 'profile not found');
-          const cas = await tx`
-            update flamquiz.profile_aggregates set revision = ${nextRevision}
-            where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and revision = ${currentRevision}
-            returning revision
-          `;
-          assert(cas.length === 1, 409, 'REVISION_CAS_FAILED', 'profile revision changed during level change');
-          const familyCas = await tx`
-            update flamquiz.family_aggregates set revision = ${nextFamilyRevision}
-            where family_id = ${principal.familyId} and revision = ${familyRevision}
-            returning revision
-          `;
-          assert(familyCas.length === 1, 409, 'REVISION_CAS_FAILED', 'family revision changed during level change');
-          return { level: updated[0].level, revision: nextRevision, familyRevision: nextFamilyRevision, unchanged: false };
-        });
+          return sendJson(res, 200, { ok: true, ...result });
+        }
+        const result = await sql.begin(tx => setProfileLevelInTransaction(tx, principal, body));
         return sendJson(res, 200, { ok: true, ...result, familySnapshot: await buildFamilySnapshot(sql, principal.familyId) });
       }
 

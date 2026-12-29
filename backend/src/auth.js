@@ -78,7 +78,8 @@ export function createAuthenticator({
   profileLevels = new Set(['6e', 'Seconde'])
 }) {
   const admin = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: fetchImpl }
   });
 
   async function authenticate(req) {
@@ -348,59 +349,47 @@ export function createAuthenticator({
     return { response, payload };
   }
 
-  async function markConversionPending(accountId, intentId, duplicate, extra = {}) {
-    return await sql.begin(async (tx) => {
-      await lockAccount(tx, accountId);
-      const updated = await tx`
-        update flamquiz.conversion_intents
-        set state = 'adult_conversion_pending_email_confirmation', updated_at = now()
-        where intent_id = ${intentId} and account_id = ${accountId} and state <> 'adult_finalized'
-        returning state
-      `;
-      const rows = updated.length > 0 ? updated : await tx`
-        select state from flamquiz.conversion_intents
-        where intent_id = ${intentId} and account_id = ${accountId}
-      `;
-      assert(rows[0], 404, 'CONVERSION_INTENT_NOT_FOUND', 'conversion intent not found');
-      const state = rows[0].state;
-      if (state !== 'adult_finalized') {
-        await tx`
-          update flamquiz.account_identities
-          set state = 'adult_conversion_pending_email_confirmation', updated_at = now()
-          where account_id = ${accountId} and kind = 'guest'
-        `;
-      }
-      return {
-        intentId,
-        state,
-        duplicate: duplicate || state === 'adult_finalized',
-        emailConfirmationRequired: state !== 'adult_finalized',
-        ...extra
-      };
-    });
+  function conversionExternalState(intent) {
+    if (intent.state === 'adult_finalized') return 'accepted';
+    if (intent.external_call_state && intent.external_call_state !== 'not_started') return intent.external_call_state;
+    if (['adult_conversion_pending_email_confirmation', 'adult_email_confirmed'].includes(intent.state)) return 'accepted';
+    if (intent.state === 'conversion_rejected_existing_email') return 'rejected';
+    return 'not_started';
   }
 
-  async function startConversion(req, body) {
-    const principal = await authorizeGuest(req, undefined, { familyRequired: true });
-    assert(UUID.test(body.intentId || ''), 400, 'INVALID_OPERATION', 'conversion intentId is invalid');
-    const email = normalizeEmail(body.email);
-    const origin = allowedOrigins[0];
-    assert(typeof origin === 'string' && origin.length > 0, 503, 'CONVERSION_REDIRECT_NOT_CONFIGURED', 'conversion redirect origin is not configured');
-    const redirectTo = new URL(`/?intent=${encodeURIComponent(body.intentId)}`, origin.endsWith('/') ? origin : origin + '/').toString();
-    const prepared = await sql.begin(async (tx) => {
-      await lockAccount(tx, principal.accountId);
-      await lockActiveSession(tx, principal);
-      const identities = await tx`select kind, state from flamquiz.account_identities where account_id = ${principal.accountId} for update`;
-      assert(identities[0]?.kind === 'guest', 403, 'GUEST_REQUIRED', 'guest identity required');
-      const existing = await tx`select * from flamquiz.conversion_intents where intent_id = ${body.intentId} for update`;
-      if (existing[0]) {
-        const intent = existing[0];
-        assert(intent.account_id === principal.accountId && intent.email === email && intent.redirect_to === redirectTo, 409, 'CONVERSION_INTENT_CONFLICT', 'conversion intent does not match its original request');
-        assert(intent.state !== 'conversion_rejected_existing_email', 409, 'EMAIL_EXISTS', 'email address already exists');
-        if (intent.state === 'adult_finalized') return { intent, finished: true };
-        if (!body.resend && intent.state !== 'conversion_intent_created') return { intent, finished: true };
-        return { intent, finished: false };
+  function conversionResult(intent, extra = {}) {
+    const externalCallState = conversionExternalState(intent);
+    return {
+      intentId: intent.intent_id,
+      state: intent.state,
+      emailConfirmationRequired: intent.state !== 'adult_finalized',
+      externalCallState,
+      reconciliationRequired: externalCallState === 'in_flight' || externalCallState === 'unknown',
+      ...extra
+    };
+  }
+
+  async function prepareConversionStartInTransaction(tx, principal, input) {
+    await lockAccount(tx, principal.accountId);
+    await lockActiveSession(tx, principal);
+    const identities = await tx`select kind, state from flamquiz.account_identities where account_id = ${principal.accountId} for update`;
+    assert(identities[0]?.kind === 'guest', 403, 'GUEST_REQUIRED', 'guest identity required');
+    const existing = await tx`select * from flamquiz.conversion_intents where intent_id = ${input.intentId} for update`;
+    if (existing[0]) {
+      const intent = existing[0];
+      assert(intent.account_id === principal.accountId && intent.email === input.email && intent.redirect_to === input.redirectTo,
+        409, 'CONVERSION_INTENT_CONFLICT', 'conversion intent does not match its original request');
+      assert(intent.state !== 'conversion_rejected_existing_email', 409, 'EMAIL_EXISTS', 'email address already exists');
+      if (intent.state === 'adult_finalized') {
+        return { action: 'duplicate', result: conversionResult(intent, { duplicate: true }) };
       }
+      const externalState = conversionExternalState(intent);
+      if (externalState === 'in_flight') return { action: 'reconcile_in_flight', intent };
+      if (externalState === 'unknown' && !input.resend) return { action: 'reconcile', intent };
+      if (!input.resend && (externalState === 'accepted' || intent.state !== 'conversion_intent_created')) {
+        return { action: 'duplicate', result: conversionResult(intent, { duplicate: true }) };
+      }
+    } else {
       const active = await tx`
         select intent_id from flamquiz.conversion_intents
         where account_id = ${principal.accountId}
@@ -412,125 +401,258 @@ export function createAuthenticator({
         insert into flamquiz.conversion_intents(
           intent_id, account_id, email, original_session_id, redirect_to, state
         ) values (
-          ${body.intentId}, ${principal.accountId}, ${email}, ${principal.sessionId}, ${redirectTo}, 'conversion_intent_created'
+          ${input.intentId}, ${principal.accountId}, ${input.email}, ${principal.sessionId}, ${input.redirectTo}, 'conversion_intent_created'
         )
       `;
-      const created = await tx`select * from flamquiz.conversion_intents where intent_id = ${body.intentId}`;
-      return { intent: created[0], finished: false };
-    });
-    if (prepared.finished) {
-      return { intentId: body.intentId, state: prepared.intent.state, duplicate: true, emailConfirmationRequired: prepared.intent.state !== 'adult_finalized' };
     }
-    const current = await admin.auth.getUser(principal.token);
-    assert(!current.error && current.data?.user?.id === principal.accountId, 401, 'SESSION_INVALID', 'session rejected by Supabase Auth');
-    const currentEmail = typeof current.data.user.email === 'string' && current.data.user.email.length > 0 ? normalizeEmail(current.data.user.email) : null;
-    const pendingEmail = typeof current.data.user.new_email === 'string' && current.data.user.new_email.length > 0 ? normalizeEmail(current.data.user.new_email) : null;
-    if ((currentEmail === email || pendingEmail === email) && !body.resend) {
-      return await markConversionPending(principal.accountId, body.intentId, true);
+    const updated = await tx`
+      update flamquiz.conversion_intents
+      set external_call_state = 'in_flight', external_call_started_at = now(), external_call_settled_at = null, updated_at = now()
+      where intent_id = ${input.intentId} and account_id = ${principal.accountId}
+      returning *
+    `;
+    assert(updated[0], 409, 'CONVERSION_STATE_CONFLICT', 'conversion intent state changed');
+    return { action: 'external', intent: updated[0] };
+  }
+
+  async function finalizeConversionExternalInTransaction(tx, principal, input, outcome) {
+    await lockAccount(tx, principal.accountId);
+    const intents = await tx`select * from flamquiz.conversion_intents where intent_id = ${input.intentId} and account_id = ${principal.accountId} for update`;
+    const intent = intents[0];
+    assert(intent, 404, 'CONVERSION_INTENT_NOT_FOUND', 'conversion intent not found');
+    assert(intent.email === input.email && intent.redirect_to === input.redirectTo,
+      409, 'CONVERSION_INTENT_CONFLICT', 'conversion intent does not match its original request');
+    const expectedState = input.phase === 'reconcile' ? 'unknown' : 'in_flight';
+    if (outcome.kind === 'accepted' && intent.external_call_state === 'accepted') {
+      return { result: conversionResult(intent, { duplicate: true }) };
     }
-    if (currentEmail === email && current.data.user.is_anonymous === false && typeof current.data.user.email_confirmed_at === 'string' && body.resend) {
-      const { response } = await requestOtpLink(email, redirectTo);
-      assert(response.ok, 502, 'AUTH_CONVERSION_FAILED', 'Supabase Auth rejected the recovery request', { retryable: true });
-      return await markConversionPending(principal.accountId, body.intentId, true, { recoveryLinkSent: true });
+    assert(intent.external_call_state === expectedState, 409, 'CONVERSION_STATE_CONFLICT', 'conversion external call state changed');
+    if (outcome.kind === 'accepted') {
+      const updated = await tx`
+        update flamquiz.conversion_intents
+        set state = 'adult_conversion_pending_email_confirmation', external_call_state = 'accepted',
+          external_call_settled_at = now(), updated_at = now()
+        where intent_id = ${input.intentId} and account_id = ${principal.accountId} and external_call_state = ${expectedState}
+        returning *
+      `;
+      assert(updated[0], 409, 'CONVERSION_STATE_CONFLICT', 'conversion external call state changed');
+      await tx`
+        update flamquiz.account_identities
+        set state = 'adult_conversion_pending_email_confirmation', updated_at = now()
+        where account_id = ${principal.accountId} and kind = 'guest'
+      `;
+      return {
+        result: conversionResult(updated[0], {
+          duplicate: outcome.duplicate === true,
+          ...(outcome.recoveryLinkSent ? { recoveryLinkSent: true } : {})
+        })
+      };
     }
-    const { response, payload } = await requestEmailUpdate(principal.token, email, redirectTo);
+    if (outcome.kind === 'rejected_email') {
+      await tx`
+        update flamquiz.conversion_intents
+        set state = 'conversion_rejected_existing_email', external_call_state = 'rejected',
+          external_call_settled_at = now(), updated_at = now()
+        where intent_id = ${input.intentId} and account_id = ${principal.accountId} and external_call_state = ${expectedState}
+      `;
+      await tx`
+        update flamquiz.account_identities
+        set state = 'conversion_rejected_existing_email', updated_at = now()
+        where account_id = ${principal.accountId} and kind = 'guest'
+      `;
+      return { error: outcome.error };
+    }
+    const externalState = outcome.kind === 'rejected' ? 'rejected' : 'unknown';
+    await tx`
+      update flamquiz.conversion_intents
+      set external_call_state = ${externalState}, external_call_settled_at = now(), updated_at = now()
+      where intent_id = ${input.intentId} and account_id = ${principal.accountId} and external_call_state = ${expectedState}
+    `;
+    return { error: outcome.error };
+  }
+
+  function uncertainConversionOutcome(input, status = 502, code = 'AUTH_CONVERSION_OUTCOME_UNKNOWN', message = 'Supabase Auth conversion outcome is uncertain') {
+    return {
+      kind: 'unknown',
+      error: new HttpError(status, code, message, {
+        retryable: status >= 500,
+        details: { intentId: input.intentId, externalCallState: 'unknown', reconciliationRequired: true }
+      })
+    };
+  }
+
+  async function performConversionExternal(principal, input, { reconcileOnly = false } = {}) {
+    let current;
+    try {
+      current = await admin.auth.getUser(principal.token);
+    } catch {
+      return uncertainConversionOutcome(input);
+    }
+    if (current.error || current.data?.user?.id !== principal.accountId) {
+      const status = Number(current.error?.status);
+      if (Number.isSafeInteger(status) && status > 0 && status < 500) {
+        return uncertainConversionOutcome(input, 401, 'SESSION_INVALID', 'session rejected by Supabase Auth');
+      }
+      return uncertainConversionOutcome(input);
+    }
+    let currentEmail;
+    let pendingEmail;
+    try {
+      currentEmail = typeof current.data.user.email === 'string' && current.data.user.email.length > 0 ? normalizeEmail(current.data.user.email) : null;
+      pendingEmail = typeof current.data.user.new_email === 'string' && current.data.user.new_email.length > 0 ? normalizeEmail(current.data.user.new_email) : null;
+    } catch {
+      return uncertainConversionOutcome(input);
+    }
+    if ((currentEmail === input.email || pendingEmail === input.email) && !input.resend) {
+      return { kind: 'accepted', duplicate: true };
+    }
+    if (reconcileOnly) return uncertainConversionOutcome(input);
+    if (currentEmail === input.email && current.data.user.is_anonymous === false
+      && typeof current.data.user.email_confirmed_at === 'string' && input.resend) {
+      let response;
+      try {
+        ({ response } = await requestOtpLink(input.email, input.redirectTo));
+      } catch {
+        return uncertainConversionOutcome(input);
+      }
+      if (!response.ok) {
+        return { kind: 'rejected', error: new HttpError(502, 'AUTH_CONVERSION_FAILED', 'Supabase Auth rejected the recovery request', { retryable: true }) };
+      }
+      return { kind: 'accepted', duplicate: true, recoveryLinkSent: true };
+    }
+    let response;
+    let payload;
+    try {
+      ({ response, payload } = await requestEmailUpdate(principal.token, input.email, input.redirectTo));
+    } catch {
+      return uncertainConversionOutcome(input);
+    }
     if (!response.ok) {
       const code = payload.error_code || (typeof payload.code === 'string' ? payload.code : '');
       if (response.status === 422 && code === 'email_exists') {
-        await sql.begin(async (tx) => {
-          await lockAccount(tx, principal.accountId);
-          await tx`update flamquiz.conversion_intents set state = 'conversion_rejected_existing_email', updated_at = now() where intent_id = ${body.intentId} and account_id = ${principal.accountId} and state <> 'adult_finalized'`;
-          await tx`update flamquiz.account_identities set state = 'conversion_rejected_existing_email', updated_at = now() where account_id = ${principal.accountId} and kind = 'guest'`;
-        });
-        throw new HttpError(409, 'EMAIL_EXISTS', 'email address already exists');
+        return { kind: 'rejected_email', error: new HttpError(409, 'EMAIL_EXISTS', 'email address already exists') };
       }
-      throw new HttpError(502, 'AUTH_CONVERSION_FAILED', 'Supabase Auth rejected the conversion request', { retryable: true });
+      return { kind: 'rejected', error: new HttpError(502, 'AUTH_CONVERSION_FAILED', 'Supabase Auth rejected the conversion request', { retryable: true }) };
     }
-    assert(payload.id === principal.accountId, 502, 'CONVERSION_IDENTITY_CHANGED', 'Supabase Auth returned a different identity');
-    return await markConversionPending(principal.accountId, body.intentId, false);
+    if (payload.id !== principal.accountId) {
+      return { kind: 'rejected', error: new HttpError(502, 'CONVERSION_IDENTITY_CHANGED', 'Supabase Auth returned a different identity') };
+    }
+    return { kind: 'accepted', duplicate: false };
   }
 
-  async function conversionStatus(req, intentId) {
-    const identity = await authenticate(req);
+  async function startConversion(req, body, { runTransaction = null } = {}) {
+    const principal = await authorizeGuest(req, undefined, { familyRequired: true });
+    assert(UUID.test(body.intentId || ''), 400, 'INVALID_OPERATION', 'conversion intentId is invalid');
+    const email = normalizeEmail(body.email);
+    const origin = allowedOrigins[0];
+    assert(typeof origin === 'string' && origin.length > 0, 503, 'CONVERSION_REDIRECT_NOT_CONFIGURED', 'conversion redirect origin is not configured');
+    const redirectTo = new URL(`/?intent=${encodeURIComponent(body.intentId)}`, origin.endsWith('/') ? origin : origin + '/').toString();
+    const input = { intentId: body.intentId, email, redirectTo, resend: body.resend === true };
+    const content = { intentId: input.intentId, email: input.email, resend: input.resend };
+    const runTx = business => runTransaction
+      ? runTransaction(principal, 'account.conversion.start', content, business)
+      : sql.begin(business);
+    const prepared = await runTx(tx => prepareConversionStartInTransaction(tx, principal, input));
+    if (prepared.result) return prepared.result;
+    const outcome = await performConversionExternal(principal, input, {
+      reconcileOnly: prepared.action === 'reconcile' || prepared.action === 'reconcile_in_flight'
+    });
+    if (prepared.action === 'reconcile_in_flight' && outcome.kind !== 'accepted') {
+      return conversionResult(prepared.intent, { duplicate: true });
+    }
+    const finalized = await runTx(tx => finalizeConversionExternalInTransaction(tx, principal, {
+      ...input,
+      phase: prepared.action
+    }, outcome));
+    if (finalized.error) throw finalized.error;
+    return finalized.result;
+  }
+
+  async function conversionStatusInTransaction(tx, identity, intentId) {
     assert(UUID.test(intentId || ''), 400, 'INVALID_OPERATION', 'conversion intentId is invalid');
-    const intents = await sql`
+    const intents = await tx`
       select * from flamquiz.conversion_intents
       where intent_id = ${intentId} and account_id = ${identity.accountId}
     `;
     assert(intents[0], 404, 'CONVERSION_INTENT_NOT_FOUND', 'conversion intent not found');
     return {
-      intentId,
-      state: intents[0].state,
-      emailConfirmationRequired: intents[0].state !== 'adult_finalized',
+      ...conversionResult(intents[0]),
       readyForFinalization: hasRealEmailConfirmationProof(identity, intents[0]),
       access: { kind: identity.kind, state: identity.state }
     };
   }
 
+  async function conversionStatus(req, intentId) {
+    const identity = await authenticate(req);
+    return await conversionStatusInTransaction(sql, identity, intentId);
+  }
+
+  async function completeConversionInTransaction(tx, identity, deviceId, intentId) {
+    assert(UUID.test(intentId || ''), 400, 'INVALID_OPERATION', 'conversion intentId is invalid');
+    await lockAccount(tx, identity.accountId);
+    const intents = await tx`select * from flamquiz.conversion_intents where intent_id = ${intentId} and account_id = ${identity.accountId} for update`;
+    const intent = intents[0];
+    assert(intent, 404, 'CONVERSION_INTENT_NOT_FOUND', 'conversion intent not found');
+    const identities = await tx`select * from flamquiz.account_identities where account_id = ${identity.accountId} for update`;
+    const stored = identities[0];
+    assert(stored, 403, 'GUEST_REQUIRED', 'guest identity required');
+    const currentEmail = typeof identity.user.email === 'string' && identity.user.email.length > 0 ? normalizeEmail(identity.user.email) : null;
+    if (intent.state === 'adult_finalized' || stored.kind === 'adult') {
+      assert(intent.state === 'adult_finalized' && stored.kind === 'adult' && stored.state === 'adult_finalized', 409, 'CONVERSION_STATE_CONFLICT', 'conversion state is inconsistent');
+      assert(!identity.tokenIsAnonymous && identity.user.is_anonymous === false && currentEmail === intent.email && typeof identity.user.email_confirmed_at === 'string', 401, 'ADULT_REAUTH_REQUIRED', 'adult reauthentication required');
+      const principal = principalFrom({ ...identity, kind: 'adult', state: 'adult_finalized' }, deviceId);
+      await lockActiveSession(tx, principal);
+      const transfer = await transferGuestAllocation(tx, { accountId: identity.accountId, intentId });
+      return { duplicate: true, familyId: identity.family?.family_id || null, access: { kind: 'adult', state: 'adult_finalized' }, aiCredit: transfer.credit };
+    }
+    assert(stored.kind === 'guest', 403, 'GUEST_REQUIRED', 'guest identity required');
+    assert(intent.state === 'adult_conversion_pending_email_confirmation' || intent.state === 'adult_email_confirmed', 409, 'EMAIL_CONFIRMATION_PROOF_REQUIRED', 'real email confirmation proof is required');
+    assert(hasRealEmailConfirmationProof(identity, intent), 403, 'EMAIL_CONFIRMATION_PROOF_REQUIRED', 'real email confirmation proof is required');
+    await assertNoActiveGuestGeneration(tx, identity.accountId);
+    const devices = await tx`
+      select device_id, status, guest_account_id from flamquiz.devices
+      where device_id = ${deviceId} and account_id = ${identity.accountId}
+      for update
+    `;
+    assert(devices[0]?.status === 'active', 401, 'DEVICE_REVOKED', 'session or device is revoked');
+    const originalRegistration = await tx`
+      select device_id from flamquiz.session_devices
+      where session_id = ${intent.original_session_id} and account_id = ${identity.accountId} and device_id = ${deviceId}
+    `;
+    assert(devices[0].guest_account_id === identity.accountId || originalRegistration[0], 401, 'SESSION_INVALID', 'session device is not enrolled');
+    const callbackRegistration = await tx`select status, device_id from flamquiz.session_devices where session_id = ${identity.sessionId} for update`;
+    assert(!callbackRegistration[0] || (callbackRegistration[0].status === 'active' && callbackRegistration[0].device_id === deviceId), 401, 'DEVICE_REVOKED', 'session or device is revoked');
+    await tx`
+      update flamquiz.session_devices
+      set status = 'revoked', revoked_at = now()
+      where account_id = ${identity.accountId} and session_id <> ${identity.sessionId} and status = 'active'
+    `;
+    await tx`update flamquiz.devices set guest_account_id = null where account_id = ${identity.accountId}`;
+    if (!callbackRegistration[0]) {
+      await tx`
+        insert into flamquiz.session_devices(session_id, account_id, device_id)
+        values (${identity.sessionId}, ${identity.accountId}, ${deviceId})
+      `;
+    }
+    await tx`insert into flamquiz.parent_accounts(account_id) values (${identity.accountId}) on conflict (account_id) do nothing`;
+    await tx`
+      update flamquiz.account_identities
+      set kind = 'adult', state = 'adult_finalized', finalized_at = now(), updated_at = now()
+      where account_id = ${identity.accountId}
+    `;
+    await tx`
+      update flamquiz.conversion_intents
+      set state = 'adult_finalized', proof_session_id = ${identity.sessionId}, confirmed_at = now(), finalized_at = now(), updated_at = now()
+      where intent_id = ${intent.intent_id}
+    `;
+    const transfer = await transferGuestAllocation(tx, { accountId: identity.accountId, intentId });
+    return { duplicate: false, familyId: identity.family?.family_id || null, access: { kind: 'adult', state: 'adult_finalized' }, aiCredit: transfer.credit };
+  }
+
   async function completeConversion(req, intentId) {
     const identity = await authenticate(req);
     const deviceId = readDeviceId(req);
-    assert(UUID.test(intentId || ''), 400, 'INVALID_OPERATION', 'conversion intentId is invalid');
-    return await sql.begin(async (tx) => {
-      await lockAccount(tx, identity.accountId);
-      const intents = await tx`select * from flamquiz.conversion_intents where intent_id = ${intentId} and account_id = ${identity.accountId} for update`;
-      const intent = intents[0];
-      assert(intent, 404, 'CONVERSION_INTENT_NOT_FOUND', 'conversion intent not found');
-      const identities = await tx`select * from flamquiz.account_identities where account_id = ${identity.accountId} for update`;
-      const stored = identities[0];
-      assert(stored, 403, 'GUEST_REQUIRED', 'guest identity required');
-      const currentEmail = typeof identity.user.email === 'string' && identity.user.email.length > 0 ? normalizeEmail(identity.user.email) : null;
-      if (intent.state === 'adult_finalized' || stored.kind === 'adult') {
-        assert(intent.state === 'adult_finalized' && stored.kind === 'adult' && stored.state === 'adult_finalized', 409, 'CONVERSION_STATE_CONFLICT', 'conversion state is inconsistent');
-        assert(!identity.tokenIsAnonymous && identity.user.is_anonymous === false && currentEmail === intent.email && typeof identity.user.email_confirmed_at === 'string', 401, 'ADULT_REAUTH_REQUIRED', 'adult reauthentication required');
-        const principal = principalFrom({ ...identity, kind: 'adult', state: 'adult_finalized' }, deviceId);
-        await lockActiveSession(tx, principal);
-        const transfer = await transferGuestAllocation(tx, { accountId: identity.accountId, intentId });
-        return { duplicate: true, familyId: identity.family?.family_id || null, access: { kind: 'adult', state: 'adult_finalized' }, aiCredit: transfer.credit };
-      }
-      assert(stored.kind === 'guest', 403, 'GUEST_REQUIRED', 'guest identity required');
-      assert(intent.state === 'adult_conversion_pending_email_confirmation' || intent.state === 'adult_email_confirmed', 409, 'EMAIL_CONFIRMATION_PROOF_REQUIRED', 'real email confirmation proof is required');
-      assert(hasRealEmailConfirmationProof(identity, intent), 403, 'EMAIL_CONFIRMATION_PROOF_REQUIRED', 'real email confirmation proof is required');
-      await assertNoActiveGuestGeneration(tx, identity.accountId);
-      const devices = await tx`
-        select device_id, status, guest_account_id from flamquiz.devices
-        where device_id = ${deviceId} and account_id = ${identity.accountId}
-        for update
-      `;
-      assert(devices[0]?.status === 'active', 401, 'DEVICE_REVOKED', 'session or device is revoked');
-      const originalRegistration = await tx`
-        select device_id from flamquiz.session_devices
-        where session_id = ${intent.original_session_id} and account_id = ${identity.accountId} and device_id = ${deviceId}
-      `;
-      assert(devices[0].guest_account_id === identity.accountId || originalRegistration[0], 401, 'SESSION_INVALID', 'session device is not enrolled');
-      const callbackRegistration = await tx`select status, device_id from flamquiz.session_devices where session_id = ${identity.sessionId} for update`;
-      assert(!callbackRegistration[0] || (callbackRegistration[0].status === 'active' && callbackRegistration[0].device_id === deviceId), 401, 'DEVICE_REVOKED', 'session or device is revoked');
-      await tx`
-        update flamquiz.session_devices
-        set status = 'revoked', revoked_at = now()
-        where account_id = ${identity.accountId} and session_id <> ${identity.sessionId} and status = 'active'
-      `;
-      await tx`update flamquiz.devices set guest_account_id = null where account_id = ${identity.accountId}`;
-      if (!callbackRegistration[0]) {
-        await tx`
-          insert into flamquiz.session_devices(session_id, account_id, device_id)
-          values (${identity.sessionId}, ${identity.accountId}, ${deviceId})
-        `;
-      }
-      await tx`insert into flamquiz.parent_accounts(account_id) values (${identity.accountId}) on conflict (account_id) do nothing`;
-      await tx`
-        update flamquiz.account_identities
-        set kind = 'adult', state = 'adult_finalized', finalized_at = now(), updated_at = now()
-        where account_id = ${identity.accountId}
-      `;
-      await tx`
-        update flamquiz.conversion_intents
-        set state = 'adult_finalized', proof_session_id = ${identity.sessionId}, confirmed_at = now(), finalized_at = now(), updated_at = now()
-        where intent_id = ${intent.intent_id}
-      `;
-      const transfer = await transferGuestAllocation(tx, { accountId: identity.accountId, intentId });
-      return { duplicate: false, familyId: identity.family?.family_id || null, access: { kind: 'adult', state: 'adult_finalized' }, aiCredit: transfer.credit };
-    });
+    return await sql.begin(tx => completeConversionInTransaction(tx, identity, deviceId, intentId));
   }
 
   async function revokeDevice(req, targetDeviceId) {
@@ -580,7 +702,9 @@ export function createAuthenticator({
     bootstrapInTransaction,
     startConversion,
     conversionStatus,
+    conversionStatusInTransaction,
     completeConversion,
+    completeConversionInTransaction,
     revokeDevice,
     revokeSessions
   };
