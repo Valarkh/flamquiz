@@ -527,3 +527,9 @@ L'investigation R4 est terminée et le propriétaire a autorisé les travaux tec
 ### Mission préparatoire P9-R5
 
 La mission d'implémentation technique de l'effacement invité est préparée sur `prep/p9-r5-guest-erasure-implementation-20261229`, depuis le HEAD final R4 `911b8ec3421cfa1a36df43a6ae1c809785571c47`. Document : `missions/P9-R5-IMPLEMENTATION-EFFACEMENT-INVITE.md`. Elle exige stack locale jetable, données synthétiques, primitive serveur interne non exposée aux utilisateurs, nettoyage navigateur après succès serveur, rollback/idempotence/isolation du témoin et non-régression R2/R3/R4/M170. Les questions juridiques de conservation et l'activation d'un parcours public restent hors périmètre.
+
+### Préparation P9-R6 — contrôles avant authentification et avant traitement
+
+Une architecture indépendante est préparée sur `prep/p9-r6-pre-auth-architecture-20261229`, commit `5055186dae49a839644a2e76a804ee3e54323e18`, document `compliance/P9-R6-ARCHITECTURE-CONTROLES-AVANT-AUTH.md`. Elle détaille la découverte locale sans identité distante, l'inventaire des requêtes tierces, un registre de finalités versionné, les contrôles avant création/restauration de session, les vérifications backend avant toute mutation/appel IA/débit quota, le retrait, les sessions persistées, l'outbox offline et l'intégration avec l'effacement R5.
+
+**Statut : architecture préparée, non implémentée.** R6 ne doit pas démarrer sur les mêmes fichiers que R5. Après livraison et revue R5, reprendre cette architecture sur le HEAD réel R5. Les finalités, bases légales, textes d'information, acteurs habilités et durées restent non configurés tant que les arbitrages nécessaires ne sont pas obtenus. Aucun test technique ne vaut validation juridique.
