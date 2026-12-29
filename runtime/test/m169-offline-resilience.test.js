@@ -209,3 +209,50 @@ test("M169 L1 : une session cleared distante ne ressuscite pas à la reconnexion
   const local = await storage.get(`flamquiz.quiz-session.v1.${PROFILE_A}`);
   assert.equal(local, null, "copie locale active purgée pour éviter toute résurrection");
 });
+
+
+test("M169 L1 : pause() retente trois conflits CAS successifs avant de réussir", async () => {
+  const base = makeRuntime();
+  let attempts = 0;
+  const runtime = {
+    get documents() { return base.documents; },
+    get successfulPuts() { return base.successfulPuts; },
+    getProfileDocuments: base.getProfileDocuments.bind(base),
+    async putProfileDocument(...args) {
+      attempts += 1;
+      if (attempts <= 2) {
+        const error = new Error("conflit CAS transitoire");
+        error.code = "DOCUMENT_REVISION_CONFLICT";
+        throw error;
+      }
+      return await base.putProfileDocument(...args);
+    }
+  };
+  const store = createQuizSessionStore({ runtime, profileId: PROFILE_A, storage: memoryStorage() });
+  const result = await store.pause(quizState({ questionIndex: 1, score: 1, answers: [0, null, null] }));
+  assert.equal(attempts, 3, "trois tentatives CAS bornées");
+  assert.equal(base.successfulPuts.length, 1, "une seule écriture distante réussie");
+  assert.equal(result.questionIndex, 1, "la capture gagnante est retournée");
+});
+
+test("M169 L1 : pause() échoue proprement après trois conflits CAS", async () => {
+  const base = makeRuntime();
+  let attempts = 0;
+  const runtime = {
+    get documents() { return base.documents; },
+    get successfulPuts() { return base.successfulPuts; },
+    getProfileDocuments: base.getProfileDocuments.bind(base),
+    async putProfileDocument() {
+      attempts += 1;
+      const error = new Error("conflit CAS persistant");
+      error.code = "DOCUMENT_REVISION_CONFLICT";
+      throw error;
+    }
+  };
+  const store = createQuizSessionStore({ runtime, profileId: PROFILE_A, storage: memoryStorage() });
+  await assert.rejects(
+    store.pause(quizState()),
+    error => error.code === "DOCUMENT_REVISION_CONFLICT"
+  );
+  assert.equal(attempts, 3, "aucune boucle infinie en cas de contention persistante");
+});
