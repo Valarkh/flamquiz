@@ -18,3 +18,11 @@ La CI exécute l'ensemble des tests runtime : **104 réussites, 0 échec, 0 skip
 
 ## Limites
 Cette contribution reste une correction locale du protocole et de ses validations. Elle ne modifie pas la stratégie de réconciliation du store, la persistance, les contrats backend ni l'authentification. Aucun test L2/L3/L4 n'est revendiqué.
+
+## Correctif complémentaire — validation stricte de sessionStamp
+
+Une revue complémentaire a identifié que `sessionStamp()` utilisait encore directement `Date.parse()`, qui peut normaliser certaines dates calendaires impossibles. La fonction réutilise maintenant le validateur ISO strict avant normalisation UTC. Les tests couvrent notamment le 31 février, le 29 février d'une année non bissextile, une heure impossible et un offset invalide.
+
+- Correctif : `d805afa960f693014c560ccf24a15f9fd0e3950c`.
+- Tests : `30720c73d5e32bf78346c6a44ebe4bd014064ff2`.
+- CI complète runtime : [run 52562338050](https://github.com/Valarkh/flamquiz/actions/runs/52562338050), **104/104 réussites, 0 échec, 0 skip**.
