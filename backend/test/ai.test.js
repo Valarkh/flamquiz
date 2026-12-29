@@ -45,7 +45,7 @@ function openAiQuiz(value = quiz) {
   return openAiOk({ choices: [{ message: { content: JSON.stringify(value) } }], usage: { prompt_tokens: 12, completion_tokens: 34 } });
 }
 
-test('OpenAI adapter sends images server-side and validates exactly eight questions', async () => {
+test('OpenAI adapter sends images server-side and validates adaptive question counts', async () => {
   let request;
   const generate = createQuizGenerator({
     provider: 'openai',
@@ -141,6 +141,21 @@ test('M168 provider errors: 5xx is retryable and never leaks the provider body',
     assert.ok(!JSON.stringify(error).includes('provider-internal-detail'));
     return true;
   });
+});
+
+test('Adaptive quiz length: one to eight structurally valid questions are accepted', async () => {
+  for (const count of [1, 3, 5, 8]) {
+    const value = { ...quiz, questions: quiz.questions.slice(0, count) };
+    const generate = createQuizGenerator({ provider: 'openai', apiKey: 'server-side-test-secret', model: 'm', fetchImpl: async () => openAiQuiz(value) });
+    const result = await generate({ prompt: 'p', images: [tinyJpeg] });
+    assert.equal(result.questions.length, count);
+  }
+});
+
+test('Adaptive quiz length: more than eight questions are refused', async () => {
+  const tooMany = { ...quiz, questions: [...quiz.questions, { q: 'Q9', choices: ['a', 'b', 'c'], answer: 0, why: 'w', tip: 't' }] };
+  const generate = createQuizGenerator({ provider: 'openai', apiKey: 'server-side-test-secret', model: 'm', fetchImpl: async () => openAiQuiz(tooMany) });
+  await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error => error.code === 'AI_QUIZ_INVALID');
 });
 
 test('M168 provider errors: unreadable JSON is AI_RESPONSE_INVALID, invalid quiz is AI_QUIZ_INVALID', async () => {
