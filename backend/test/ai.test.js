@@ -213,3 +213,71 @@ test('M168 zero retry: exactly one provider call per generation, even on retryab
   await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error => error.code === 'AI_PROVIDER_UNAVAILABLE');
   assert.equal(calls, 1);
 });
+
+
+function streamedProviderResponse(value, { contentLength = null, chunkSize = 16384, onCancel = () => {} } = {}) {
+  const bytes = Buffer.from(typeof value === 'string' ? value : JSON.stringify(value));
+  let offset = 0;
+  const body = new ReadableStream({
+    pull(controller) {
+      if (offset >= bytes.length) {
+        controller.close();
+        return;
+      }
+      const end = Math.min(offset + chunkSize, bytes.length);
+      controller.enqueue(bytes.subarray(offset, end));
+      offset = end;
+    },
+    cancel(reason) { onCancel(reason); }
+  });
+  return {
+    ok: true,
+    status: 200,
+    body,
+    headers: { get: name => name.toLowerCase() === 'content-length' ? contentLength : null }
+  };
+}
+
+test('AI provider response body is parsed from a bounded stream', async () => {
+  const raw = { choices: [{ message: { content: JSON.stringify(quiz) } }] };
+  const generate = createQuizGenerator({
+    provider: 'openai', apiKey: 'server-side-test-secret', model: 'm',
+    fetchImpl: async () => streamedProviderResponse(raw, { chunkSize: 7 })
+  });
+  const result = await generate({ prompt: 'p', images: [tinyJpeg] });
+  assert.equal(result.questions.length, 8);
+});
+
+test('AI provider response rejects an oversized declared Content-Length before reading', async () => {
+  let pulls = 0;
+  const response = {
+    ok: true, status: 200,
+    headers: { get: name => name.toLowerCase() === 'content-length' ? String(1024 * 1024 + 1) : null },
+    body: new ReadableStream({ pull() { pulls += 1; } })
+  };
+  const generate = createQuizGenerator({
+    provider: 'openai', apiKey: 'server-side-test-secret', model: 'm',
+    fetchImpl: async () => response
+  });
+  await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error =>
+    error.code === 'AI_RESPONSE_INVALID' && error.status === 502);
+  assert.equal(pulls, 0);
+});
+
+test('AI provider response cancels a stream that exceeds the byte limit without a length header', async () => {
+  let cancelled = false;
+  const oversized = {
+    choices: [{ message: { content: JSON.stringify(quiz) } }],
+    extra: 'x'.repeat(1024 * 1024)
+  };
+  const generate = createQuizGenerator({
+    provider: 'openai', apiKey: 'server-side-test-secret', model: 'm',
+    fetchImpl: async () => streamedProviderResponse(oversized, {
+      chunkSize: 32768,
+      onCancel: () => { cancelled = true; }
+    })
+  });
+  await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error =>
+    error.code === 'AI_RESPONSE_INVALID' && error.status === 502);
+  assert.equal(cancelled, true);
+});
