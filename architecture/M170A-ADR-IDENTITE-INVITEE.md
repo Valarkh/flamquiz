@@ -5,7 +5,8 @@
 - **Baseline** : HEAD M169 `c4916a37b53305bacf37b3cb261e6bb65b78f1fe` (parent M168 `0aa53ce5fb3f3317887c838d9dcfc54938880ae7`)
 - **Révision** : M170-A.1 — corrections R1 (parcours de conversion/confirmation email), R2 (bootstrap invité vs gestion parentale), R3 (preuve de conversion observée), R4 (révocation des sessions à prouver). Sources : revue indépendante `architecture/REVUE-INDEPENDANTE-M170A-20261229.md` et documentation officielle Supabase [Convert an anonymous user](https://supabase.com/docs/guides/auth/auth-anonymous/convert) (consultée le 2026-12-29, page mise à jour le 2026-12-17).
 - **Documents associés** : `architecture/M170A-SEQUENCES-MAPPING.md` (schémas de séquence + mapping des données), `reports/M170A-RAPPORT-FINAL-20261229.md`, `reports/M170A-1-RAPPORT-CORRECTIF-20261229.md`.
-- **Périmètre** : conception uniquement. Aucun code applicatif, aucune migration SQL, aucun secret, aucun appel fournisseur.
+- **Périmètre initial** : conception uniquement. Aucun code applicatif, aucune migration SQL, aucun secret, aucun appel fournisseur.
+- **Addendum normatif M170-B1** : la section 10 décrit le contrat réellement implémenté et testé sur `vibe/m170b1-guest-identity-634a74`. Elle prévaut sur les hypothèses antérieures contredites par B0/B1, notamment P7, l'autoconfirmation, la preuve OTP et les révisions de snapshot.
 
 ## 1. Contexte et décisions produit déjà validées (rappel, non remis en cause)
 
@@ -52,7 +53,7 @@ Un vrai utilisateur `auth.users` marqué anonyme (`user.is_anonymous`, claim JWT
 - **Anti-reset structurel** : l'identité anonyme vit dans le stockage du navigateur ; le supprimer (ou réinstaller) crée un **nouveau** compte anonyme donc de **nouveaux crédits**. Aucune option à secret navigateur ne résout cela (voir §7, question P4). Atténuations possibles : avertissement clair, détection de réinstallation impossible de façon fiable sans empreinte invasive — **limite à assumer et à arbitrer**, pas à dissimuler.
 - **Anti-abus** : création massive de comptes anonymes → rate limits Supabase + contrôles métier à ajouter (Lot B4).
 - **Activation du provider « anonymous »** dans la configuration Supabase du projet : **changement de configuration d'un service distant, nécessitant l'autorisation explicite du propriétaire** avant M170-B.
-- **Conversion non instantanée (fait documenté, R1)** : avec confirmations email activées, `updateUser({email})` laisse l'utilisateur **anonyme jusqu'à confirmation** et le mot de passe n'est définissable qu'ensuite ; **sans** confirmations, la conversion est immédiate mais l'email n'est pas vérifié. Dans les deux cas, **le token détenu garde `is_anonymous: true` jusqu'au `refreshSession()`**. Le contrat §5 en tient compte (machine à états).
+- **Conversion non instantanée (fait documenté, R1)** : avec confirmations email activées, `updateUser({email})` laisse l'utilisateur **anonyme jusqu'à confirmation** et le mot de passe n'est définissable qu'ensuite ; **sans** confirmations, la conversion est immédiate et GoTrue peut autoconfirmer l'email ; cela ne prouve pas la possession de l'adresse (constat B0). Dans les deux cas, **le token détenu garde `is_anonymous: true` jusqu'au `refreshSession()`**. Le contrat §5 en tient compte (machine à états).
 - **Email déjà existant** : `updateUser()` retourne **422 `email_exists`** (fait documenté) → cas « rattachement à un compte existant » traité en §5.6 (P5).
 - Vérifications Supabase à faire en M170-B (non vérifiables ici sans service réel) : présence du claim `session_id` dans les JWT anonymes, comportement exact de `updateUser` sur utilisateur anonyme (rotation des tokens, révocation des refresh tokens antérieurs), limites du provider anonyme.
 
@@ -118,7 +119,7 @@ Deux sources d'autorité (JWT Supabase + jeton maison) pour les opérations invi
 | `POST /devices/enroll` | oui | oui | oui | oui |
 | `POST /guest/bootstrap` (famille + profil unique, atomique/idempotent) | **oui (une seule fois)** | non (déjà fait, retry sans effet) | non | non (déjà adulte) |
 | `POST /families`, `POST /profiles` (gestion) | non | **non** | **non** | oui |
-| `POST /profiles/:id/level` (M165.1.1) | non | **non** (niveau fixé au bootstrap, P7) | non | oui |
+| `POST /profiles/:id/level` (M165.1.1) | non | **oui, avec CAS et révisions profil + famille (P7)** | **oui, avec CAS** | oui |
 | `POST /profiles/:id/pin/*` (PIN enfant + suppression parentale) | non | **non** (P7 : PIN désactivé en invité, à valider) | non | oui |
 | `GET/POST /profiles/:id/ai/quiz` (génération IA, crédits invité) | non (pas de profil) | **oui** (quota serveur) | **oui** (l'espace reste utilisable pendant l'attente) | oui (quota profil) |
 | Quiz, documents, complétions, snapshot, reprise de session M164/M169 | non (pas de profil) | oui | oui | oui |
@@ -136,7 +137,7 @@ Avec l'option A, la « migration » est une **conversion d'identité à `account
 
 Le comportement de conversion **dépend de la configuration du projet Supabase**, qui n'est **pas décidée** à ce stade :
 - **confirmations email ACTIVÉES** : `updateUser({email})` envoie un email de confirmation (« Change email address ») ; **l'utilisateur reste anonyme jusqu'au clic** ; le mot de passe ne peut être défini **qu'après** confirmation.
-- **confirmations email DÉSACTIVÉES** : l'utilisateur devient permanent **immédiatement**, mais l'email n'est **pas vérifié** → le risque T7 (rattachement à un email non possédé) augmente.
+- **confirmations email DÉSACTIVÉES** : l'utilisateur devient permanent **immédiatement** et GoTrue peut renseigner `email_confirmed_at` par autoconfirmation. B0 a mesurée ce comportement : cette timestamp ne prouve **pas** la possession de l'adresse et ne suffit pas à ouvrir les droits parentaux.
 
 **Recommandation (C1)** : confirmations **activées** en production (condition de F1 « email vérifié »), à arbitrer explicitement (P10). **Règle impérative (C1)** : la finalisation du compte adulte **exige une adresse email effectivement confirmée**. Si les confirmations sont désactivées, le compte peut techniquement devenir non anonyme, mais **les autorisations parentales ne sont JAMAIS ouvertes sur la seule base de `is_anonymous === false`** : tant que l'adresse n'est pas vérifiée, l'application reste dans l'état intermédiaire **`email_unverified`** définie en §5.1 (espace invité utilisable, aucun droit parental, proposition de vérifier l'adresse). **Les deux configurations restent couvertes par les tests B0** pour documenter leur comportement réel ; **aucune configuration Supabase distante n'est modifiée dans cette mission**.
 
@@ -148,22 +149,22 @@ Le comportement de conversion **dépend de la configuration du projet Supabase**
 | `conversion_pending_email_confirmation` | `updateUser({email})` avec confirmations activées | email **lié**, email de confirmation envoyé ; **l'utilisateur reste anonyme** (`is_anonymous === true`) ; l'espace invité reste utilisable (F4) | finalisation métier, autorisations parentales, définition du mot de passe (possible **seulement après** confirmation) |
 | `email_confirmed` | clic sur le lien de confirmation **ou** OTP 6 chiffres vérifié par `verifyOtp({type: 'email_change'})` | email confirmé ; l'utilisateur peut devenir permanent | finaliser **sans avoir rafraîchi la session** : le token détenu porte encore `is_anonymous: true` |
 | `session_refreshed` | `refreshSession()` après confirmation | le **nouveau JWT** porte `is_anonymous: false` ; le mot de passe peut être défini (`updateUser({password})`, après confirmation ; immédiatement si confirmations désactivées) | considérer l'ancien token comme preuve de conversion |
-| `email_unverified` (C1, cas confirmations désactivées) | conversion technique faite **sans** confirmation d'email | `is_anonymous === false` possible **mais email NON vérifié** ; **comportement de l'application** : espace invité **toujours utilisable** (quiz, documents, sessions, crédits restants), **aucune autorisation parentale**, aucun `parent_accounts`, aucune finalisation ; l'écran propose de **vérifier l'adresse** (renvoi d'email de confirmation / OTP) pour débloquer le rattachement | ouvrir les autorisations parentales sur la seule base de `is_anonymous === false` ; finaliser le compte métier |
+| `email_unverified` (C1, cas confirmations désactivées) | conversion technique immédiate **sans preuve OTP** | `is_anonymous === false` et `email_confirmed_at` possibles **par autoconfirmation, sans preuve de possession** ; **comportement de l'application** : espace invité **toujours utilisable** (quiz, documents, sessions, crédits restants), **aucune autorisation parentale**, aucun `parent_accounts`, aucune finalisation ; l'écran propose de **vérifier l'adresse** (renvoi d'email de confirmation / OTP) pour débloquer le rattachement | ouvrir les autorisations parentales sur la seule base de `is_anonymous === false` ; finaliser le compte métier |
 | `adult_finalized` | finalisation backend (§5.2) après **vérifications serveur** | compte métier adulte, autorisations parentales ouvertes ; **exige dans TOUS les cas un email effectivement confirmé** (C1) | finaliser avec un email non confirmé, quelle que soit la configuration |
 
-**Vérifications serveur obligatoires avant toute finalisation (R3 + C1)** : `admin.auth.getUser(token)` doit retourner `is_anonymous === false`, un email **effectivement confirmé** (`email_confirmed_at` renseigné — **condition éliminatoire dans les deux configurations**, C1), et un **`user.id` strictement identique à l'identité invitée initiale** (mémorisée côté client au bootstrap et revérifiée côté serveur via la famille existante dont `owner_account_id` = ce même id). Si l'id diffère → refus (aucune finalisation, aucune fusion de données).
+**Vérifications serveur obligatoires avant toute finalisation (R3 + C1 + B1)** : `admin.auth.getUser(token)` doit retourner le même `user.id`, `is_anonymous === false`, l'email attendu et `email_confirmed_at`. B1 exige **en plus** un JWT non anonyme avec `amr=otp` et un `session_id` différent de la session invitée d'origine. Si l'id diffère ou si l'une de ces preuves manque → refus, aucune finalisation et aucune fusion. `email_confirmed_at` seul ne suffit jamais.
 
-**Cas confirmations désactivées (C1)** : la conversion technique est immédiate, mais **sans email confirmé l'application reste en `email_unverified`** (comportement défini ci-dessus) : pas de finalisation, pas de droits parentaux. La séquence ne peut aboutir à `adult_finalized` qu'après **vérification effective de l'adresse** (par exemple via un flux de confirmation déclenché par l'application) puis `refreshSession()` et vérifications serveur. **Dans les deux configurations, le refresh de session, la confirmation d'email et les vérifications serveur restent obligatoires** (le token initial porte encore l'ancien claim).
+**Cas confirmations désactivées (C1 + B0/B1)** : la conversion technique et l'autoconfirmation peuvent être immédiates, mais le principal métier **reste invité** tant qu'une preuve OTP réelle n'est pas présentée : pas de finalisation et pas de droits parentaux. Un renvoi explicite de lien OTP à l'adresse confirmée permet la reprise ; seul son callback, suivi du refresh et des vérifications serveur, peut aboutir à `adult_finalized`.
 
 ### 5.2 Séquence normative et finalisation idempotente
 
-1. **Écran 1 — adresse email seule (C2)** : l'adulte saisit **uniquement son adresse email** (session anonyme courante) et lance `updateUser({email})`. **N.B. documentation officielle** : il faut `updateUser()`, **pas `signUp()`** (qui créerait un second utilisateur en laissant les données anonymes sur le premier). **Aucun mot de passe n'est demandé à cet écran.**
+1. **Écran 1 — adresse email seule (C2)** : l'adulte saisit **uniquement son adresse email**. Le runtime appelle `POST /account/conversion/start`, qui persiste l'intention puis effectue le `PUT /auth/v1/user` équivalent à `updateUser({email})` avec le token de l'utilisateur. **N.B. documentation officielle** : il faut `updateUser()`, **pas `signUp()`** (qui créerait un second utilisateur en laissant les données anonymes sur le premier). **Aucun mot de passe n'est demandé à cet écran.**
 2. `updateUser({email})` → état `conversion_pending_email_confirmation` (ou conversion technique immédiate si confirmations désactivées, §5.0 → état `email_unverified`, C1). **Attente** : l'espace invité reste **pleinement utilisable**. **Persistance** : seul l'**état** « conversion en attente » (sans aucun secret) est mémorisé côté client (localStorage) pour survivre à une fermeture/redémarrage ; côté serveur, la famille invitée existe déjà. **Interdiction formelle (C2)** : le mot de passe n'est **jamais** stocké dans `localStorage`, `IndexedDB`, ni aucun état persistant destiné à survivre au redémarrage — il n'existe qu'en mémoire le temps de l'appel `updateUser({password})` à l'écran 2.
 3. L'adulte clique le lien de confirmation (ou saisit le code OTP `email_change`) → `email_confirmed`.
 4. **Écran 2 — définition du mot de passe (C2, après confirmation uniquement)** : le client demande le mot de passe **une seule fois**, à l'écran dédié, le transmet à `updateUser({password})` **en mémoire uniquement**, puis **rafraîchit la session** (`refreshSession()`) → `session_refreshed`. Le mot de passe n'est ni affiché, ni journalisé, ni persisté.
 5. Le client appelle `POST /account/complete-registration` avec le **token rafraîchi**. Le backend **revérifie tout** (§5.1) puis **finalise** dans une transaction unique (verrou `pg_advisory_xact_lock(account_id)`) :
    - insert `parent_accounts` (`on conflict do nothing`) ;
-   - `families.converted_at` + révision famille +1 (snapshot DEC-035) ;
+   - `account_identities=adult/adult_finalized` + `conversion_intents=adult_finalized` avec `proof_session_id` ; aucune modification des données canoniques de famille, donc aucune incrémentation de révision ;
    - **rattachement du device courant à la nouvelle session** : insert `session_devices(nouveau session_id, account_id, device_id)` + révocation de l'ancien `session_devices` de la session anonyme (C3) ;
    - retourne un **snapshot famille cohérent**.
 6. Le client remplace la session, recharge le snapshot ; la **synchronisation multi-appareil s'active**.
@@ -173,7 +174,7 @@ Le comportement de conversion **dépend de la configuration du projet Supabase**
 La conversion Supabase et la finalisation backend ne partagent pas de transaction. Le contrat est **à état observé** :
 - **Perte de réponse** à l'étape 5 : au retry, les vérifications §5.1 passent déjà → la finalisation rejoue **sans effet de bord** (inserts `on conflict do nothing`, rattachement device idempotent, verrou advisory contre les doubles finalisations concurrentes).
 - **Fermeture/redémarrage pendant `conversion_pending_email_confirmation`** : au boot suivant, le client retrouve l'état persistant et propose de **reprendre la confirmation** (renvoyer l'email si besoin) ; **aucune finalisation n'a eu lieu**, l'espace invité est intact.
-- **Fermeture après confirmation mais avant refresh/finalisation** : au boot, `getUser()` côté serveur observe déjà `is_anonymous === false` + email confirmé + même id → la **finalisation est déclenchée à la volée** (état observé), puis le client rafraîchit sa session. Aucun blocage, aucun doublon.
+- **Fermeture après confirmation mais avant refresh/finalisation** : `getUser()` seul ne déclenche **jamais** la finalisation. Le statut B1 vérifie la preuve OTP ; si le callback a été perdu, un nouveau lien OTP est demandé avec `create_user=false`. Après callback, le mot de passe est défini en mémoire, la session rafraîchie et la finalisation transactionnelle rejouée sans doublon.
 - **Reprise sans ressaisie inutile (C2)** : l'**email déjà saisi/confirmé n'est jamais redemandé** — l'état persisté (sans secret) permet de reprendre au bon écran. Si la ferme­ture a eu lieu **pendant l'attente de confirmation**, l'écran propose de renvoyer l'email de confirmation puis reprend à l'écran 2 ; si elle a eu lieu **après confirmation mais avant définition du mot de passe**, seul l'**écran 2** (mot de passe) est présenté, l'email étant déjà confirmé ; si le mot de passe a été défini mais la finalisation pas terminée, la finalisation à l'état observé suffit (§5.3). **Le mot de passe n'est jamais persisté** : en cas de session expirée, la reconnexion passe par les mécanismes Supabase (lien magique/OTP) puis `refreshSession()` — à spécifier précisément en B3 avec les parcours réels testés en B0.
 - **Jamais de réinitialisation des crédits** : `profile_ai_usage.debited_units` n'est **pas** modifié par la finalisation (recommandation P6).
 
@@ -223,7 +224,7 @@ La documentation officielle confirme : si l'adresse appartient à un autre compt
 | P4 | Perte de l'espace invité (stockage perdu) | irrécupérable assumé + avertissement / code de récupération | **avertissement clair AVANT le premier usage et AVANT chaque génération** (pas après, précision de la revue) + irrécupérabilité acceptée ; un code de récupération = nouveau système de secret à sécuriser (reprend B) |
 | P5 | Rattachement à un compte adulte **existant** | refus clair / migration entre comptes | **refus clair non destructif** (§5.6) : fait documenté 422 `email_exists`, retour possible à l'espace invité intact, aucun effacement ni rattachement partiel ; le flux officiel de copie entre comptes reste une évolution ultérieure avec contrat dédié |
 | P6 | Crédits consommés après rattachement | conservés / réinitialisés | **conservés** (pas de renouvellement) — cohérent avec « quotas synchronisés côté serveur après rattachement » |
-| P7 | Réglages en invité : niveau du profil, PIN enfant | modifiables / figés / PIN désactivé | niveau **fixé à la création** du profil invité ; PIN **désactivé** en invité (pas d'adulte pour débloquer, T13) — à arbitrer |
+| P7 | Réglages en invité : niveau du profil, PIN enfant | modifiables / figés / PIN désactivé | **Décision courante validée** : niveau **modifiable à tout moment**, y compris en invité, avec CAS/révisions et historique conservé ; PIN **désactivé** en invité |
 | P8 | **Activation du provider Supabase « anonymous sign-ins »** (configuration du service distant) | autoriser / refuser | **autorisation explicite requise avant M170-B lot B1** ; alternative si refus : reconsidérer B |
 | P9 | Conformité mineurs sans adulte présent (âge, consentement, photos de leçons) | à définir par le propriétaire | **bloquant produit** : cadrage juridique/confidentialité mineurs France/UE requis (information, base légale/consentement selon l'âge, minimisation, rétention, sous-traitants, traitement des images) **avant tout usage réel** (précision de la revue) |
 | P10 | **Configuration de confirmation email** du projet Supabase (activée/désactivée) — conditionne la machine à états §5.1 et la vérification d'email (T7) | activées / désactivées | **activées recommandées** (condition de F1 « email vérifié ») ; **non modifiée à ce stade**, à décider avec P8 |
@@ -248,3 +249,49 @@ La documentation officielle confirme : si l'adresse appartient à un autre compt
 | **B4** | Durcissement : anti-abus (T2/T3), tests de menace T1–T13, L4 avec le propriétaire, documentation exploitation | B2+B3 |
 
 **Critère de sortie de M170-A** : la recommandation A est argumentée à partir du code réel, les frontières F1–F5 et le contrat §5 sont assez précis pour développer B1–B3 sans ambiguïté, et les arbitrages P1–P10 sont isolés pour le propriétaire. **Les lots B1+ ne démarrent qu'après validation de ce document, clôture de B0 et arbitrages nécessaires** (revue indépendante).
+
+## 10. Addendum normatif M170-B1 — contrat implémenté et preuve réelle
+
+Cet addendum décrit le code de `vibe/m170b1-guest-identity-634a74`. La mission B1 explicite a également autorisé le rattachement adulte initialement planifié en B3. **B2 reste exclu** : aucun quota invité de trois générations ni registre anti-abus n'est implémenté dans ce lot.
+
+### 10.1 Séparation des principaux
+
+- `authenticate()` vérifie le bearer avec `admin.auth.getUser(token)` et ne crée **aucune** ligne métier. Il lit `account_identities`, `parent_accounts` et la famille pour résoudre un principal `guest`, `adult` ou `adult_candidate`.
+- `parent_accounts` est créé uniquement par `POST /account/adult/provision`, par la création explicite `POST /family` d'un adulte, ou par la finalisation d'une conversion invitée. Un JWT anonyme ne provisionne donc jamais un compte parent.
+- `authorizeAdult()` exige `kind=adult`, `state=adult_finalized` et un token non anonyme. Les routes de gestion de famille, de profils supplémentaires et toutes les routes PIN utilisent ce garde. Les quiz, documents, completions, snapshots et changements de niveau restent accessibles au profil unique invité.
+- P7 courant s'applique : le niveau invité est modifiable avec le CAS existant ; une mutation incrémente les révisions profil **et** famille dans la même transaction. Un niveau identique est un no-op. Le PIN est refusé en invité.
+
+### 10.2 Bootstrap et mono-appareil
+
+`POST /guest/bootstrap` exige une identité invitée et un device actif. Une transaction verrouillée par `account_id` crée la famille technique, le profil unique et leurs agrégats. `guest_profiles(account_id)` et les contraintes d'unicité de famille/profil rendent le retry concurrent idempotent. Le retry retourne les mêmes identifiants canoniques sans créer de `parent_accounts`.
+
+Pour les identités créées par B1, `devices.guest_account_id` et l'index partiel `devices_one_active_per_guest` imposent un seul device actif invité, en plus du verrou applicatif. Après finalisation, ce marqueur est retiré et le multi-appareil adulte redevient possible. **Une migration vers un environnement contenant déjà des identités anonymes antérieures à B1 nécessite un audit/backfill dédié** : la migration additive ne devine pas le statut historique de ces comptes.
+
+### 10.3 Preuve de confirmation réelle
+
+B0 a infirmé l'hypothèse selon laquelle la désactivation des confirmations laisserait nécessairement l'email non vérifié : en autoconfirmation, GoTrue peut renseigner immédiatement `email_confirmed_at`. Cette timestamp ne prouve donc pas la possession de l'adresse.
+
+Le contrat B1 exige cumulativement :
+
+1. une intention persistée dans `conversion_intents`, liée au même `account_id`, à l'email normalisé et au `session_id` invité d'origine ;
+2. `admin.auth.getUser(token)` renvoyant le même `user.id`, `is_anonymous=false`, l'email attendu et `email_confirmed_at` ;
+3. un JWT non anonyme contenant `amr` avec la méthode `otp` ;
+4. un `session_id` différent de la session invitée d'origine.
+
+Le callback réel du lien GoTrue produit cette nouvelle session OTP. `GET /account/conversion/status` indique seulement si cette preuve est disponible ; il ne finalise rien. Le mot de passe est ensuite défini en mémoire, la session est rafraîchie, puis `POST /account/complete-registration` vérifie à nouveau toutes les conditions dans une transaction. **Ni `email_confirmed_at`, ni `is_anonymous=false`, ni une métadonnée client ne suffisent seuls.**
+
+En autoconfirmation, l'appel initial reste sans preuve OTP : la finalisation est refusée et le principal demeure invité. Un renvoi explicite peut envoyer un lien OTP de récupération à l'adresse déjà confirmée ; seul le callback de ce lien peut ensuite fournir la preuve. Aucun utilisateur supplémentaire n'est créé (`create_user=false`).
+
+### 10.4 Finalisation, révocation et snapshots
+
+La finalisation insère `parent_accounts`, passe `account_identities` à `adult/adult_finalized`, marque l'intention finalisée avec le `proof_session_id`, révoque les anciennes `session_devices` et associe la nouvelle session OTP au device invité existant. Les anciens access/refresh tokens peuvent rester acceptés par GoTrue : ils sont néanmoins refusés par le backend, car leur session applicative est révoquée et un ancien JWT anonyme ne satisfait pas le garde adulte.
+
+`families`, `family_aggregates`, les profils et leurs données pédagogiques ne sont pas modifiés par la finalisation. L'état d'accès est retourné **à côté** du snapshot dans `access`, pas injecté dans ses données canoniques. **Aucune révision famille n'est incrémentée et aucun `converted_at` n'est ajouté en B1**, puisque le contenu canonique du snapshot ne change pas ; DEC-035 et les hashes existants sont préservés.
+
+### 10.5 Reprise et limites
+
+- L'identifiant d'intention, non secret, est conservé dans `localStorage` pour retrouver l'attente après rechargement. Aucun mot de passe n'y est stocké.
+- Un retry de `complete-registration` avec la même preuve retourne le même résultat sans doublon. Si le callback est perdu après confirmation, un nouveau lien OTP peut être demandé depuis la session invitée.
+- Le rattachement doit être terminé sur le device invité enrôlé. La perte du stockage/device invité reste irrécupérable en mode découverte (P4) ; aucun mécanisme de récupération n'est ajouté.
+- Les quotas invité P1/P6 et l'anti-abus restent à implémenter en B2. La conformité mineurs P9 et l'activation du provider anonyme distant restent des verrous externes. Aucun réglage distant n'a été modifié.
+- L4 sur appareils physiques reste à exécuter. Les preuves B1 sont L1, L2 Chromium et L3/intégré avec GoTrue/PostgreSQL réels locaux, dans les deux modes de confirmation.

@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { createAuthenticator, lockActiveSession } from './auth.js';
+import { createAuthenticator, lockAccount, lockActiveSession } from './auth.js';
 import { completeQuiz, profileSnapshot, attemptResult } from './completions.js';
 import { revisionFromClient, revisionFromDatabase } from './db.js';
 import { assert, errorResponse, readJson, sendJson } from './http.js';
@@ -14,7 +14,14 @@ import { createPinService } from './pin.js';
 const PROFILE_LEVELS = new Set(['6e', 'Seconde']);
 
 export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride, pinPepper = '', reauthParent = null }) {
-  const authenticator = createAuthenticator({ sql, supabaseUrl, serviceRoleKey });
+  const authenticator = createAuthenticator({
+    sql,
+    supabaseUrl,
+    serviceRoleKey,
+    fetchImpl: fetchImpl || globalThis.fetch,
+    allowedOrigins,
+    profileLevels: PROFILE_LEVELS
+  });
   const generateQuiz = generateQuizOverride || createQuizGenerator({ ...aiConfig, fetchImpl });
   const aiGenerations = createAiGenerationService({
     sql,
@@ -72,13 +79,50 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         return sendJson(res, 201, { ok: true, ...result });
       }
 
+      if (method === 'POST' && path === '/guest/bootstrap') {
+        const body = await readJson(req);
+        const result = await authenticator.bootstrap(req, body);
+        return sendJson(res, result.duplicate ? 200 : 201, {
+          ok: true,
+          ...result,
+          snapshot: await buildFamilySnapshot(sql, result.family.family_id)
+        });
+      }
+
+      if (method === 'POST' && path === '/account/adult/provision') {
+        await readJson(req);
+        return sendJson(res, 200, { ok: true, ...await authenticator.provisionAdult(req) });
+      }
+
+      if (method === 'POST' && path === '/account/conversion/start') {
+        const body = await readJson(req);
+        return sendJson(res, 200, { ok: true, ...await authenticator.startConversion(req, body) });
+      }
+
+      if (method === 'GET' && path === '/account/conversion/status') {
+        return sendJson(res, 200, { ok: true, ...await authenticator.conversionStatus(req, url.searchParams.get('intent') || '') });
+      }
+
+      if (method === 'POST' && path === '/account/complete-registration') {
+        const body = await readJson(req);
+        const result = await authenticator.completeConversion(req, body.intentId);
+        return sendJson(res, 200, {
+          ok: true,
+          ...result,
+          snapshot: await buildFamilySnapshot(sql, result.familyId)
+        });
+      }
+
       if (method === 'POST' && path === '/family') {
         const body = await readJson(req);
         const principal = await authenticator.authorize(req, undefined, { familyRequired: false });
+        assert(principal.kind !== 'guest', 403, 'GUEST_MANAGEMENT_FORBIDDEN', 'guest identities cannot manage a parental family');
         assert(!principal.familyId, 409, 'FAMILY_ALREADY_EXISTS', 'authenticated account already owns a family');
         assert(typeof body.name === 'string' && body.name.trim().length >= 1 && body.name.trim().length <= 100, 400, 'INVALID_OPERATION', 'family name is invalid');
         const result = await sql.begin(async (tx) => {
+          await lockAccount(tx, principal.accountId);
           await lockActiveSession(tx, principal);
+          await authenticator.provisionAdultInTransaction(tx, principal);
           const existing = await tx`
             select family_id from flamquiz.families where owner_account_id = ${principal.accountId} for update
           `;
@@ -97,12 +141,16 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
 
       if (method === 'GET' && path === '/family/snapshot') {
         const principal = await authenticator.authorize(req);
-        return sendJson(res, 200, { ok: true, snapshot: await buildFamilySnapshot(sql, principal.familyId) });
+        return sendJson(res, 200, {
+          ok: true,
+          snapshot: await buildFamilySnapshot(sql, principal.familyId),
+          access: { kind: principal.kind, state: principal.state }
+        });
       }
 
       if (method === 'POST' && path === '/profiles') {
         const body = await readJson(req);
-        const principal = await authenticator.authorize(req);
+        const principal = await authenticator.authorizeAdult(req);
         assert(typeof body.displayName === 'string' && body.displayName.trim().length >= 1 && body.displayName.trim().length <= 80, 400, 'INVALID_OPERATION', 'profile displayName is invalid');
         // M165.1 — niveau choisi par le parent parmi la liste blanche serveur (jamais libre).
         const level = body.level === undefined ? '6e' : body.level;
@@ -250,27 +298,27 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       const pinSetMatch = /^\/profiles\/([0-9a-f-]{36})\/pin\/set$/.exec(path);
       if (method === 'POST' && pinSetMatch) {
         const body = await readJson(req);
-        const principal = await authenticator.authorize(req, pinSetMatch[1]);
+        const principal = await authenticator.authorizeAdult(req, pinSetMatch[1]);
         return sendJson(res, 200, await pinService.setOwnPin(principal, body));
       }
 
       const pinVerifyMatch = /^\/profiles\/([0-9a-f-]{36})\/pin\/verify$/.exec(path);
       if (method === 'POST' && pinVerifyMatch) {
         const body = await readJson(req);
-        const principal = await authenticator.authorize(req, pinVerifyMatch[1]);
+        const principal = await authenticator.authorizeAdult(req, pinVerifyMatch[1]);
         return sendJson(res, 200, await pinService.verifyOnline(principal, body));
       }
 
       const pinRemoveMatch = /^\/profiles\/([0-9a-f-]{36})\/pin\/remove$/.exec(path);
       if (method === 'POST' && pinRemoveMatch) {
         const body = await readJson(req);
-        const principal = await authenticator.authorize(req, pinRemoveMatch[1]);
+        const principal = await authenticator.authorizeAdult(req, pinRemoveMatch[1]);
         return sendJson(res, 200, await pinService.removePin(principal, body));
       }
 
       const pinDeviceMatch = /^\/profiles\/([0-9a-f-]{36})\/pin\/device$/.exec(path);
       if (method === 'GET' && pinDeviceMatch) {
-        const principal = await authenticator.authorize(req, pinDeviceMatch[1]);
+        const principal = await authenticator.authorizeAdult(req, pinDeviceMatch[1]);
         return sendJson(res, 200, await pinService.getDeviceVerifier(principal));
       }
 

@@ -27,7 +27,7 @@ export function createFlamQuizRuntime({
   async function requireSession() {
     const session = await auth.getSession();
     if (!session?.access_token || !session?.user?.id) {
-      const error = new Error("Parent sign-in is required");
+      const error = new Error("Authentication is required");
       error.code = "SESSION_REQUIRED";
       throw error;
     }
@@ -57,6 +57,41 @@ export function createFlamQuizRuntime({
     async getSession() { return auth.getSession(); },
     async signUp(email, password) { return auth.signUp(email, password); },
     async signIn(email, password) { return auth.signIn(email, password); },
+    async signInAnonymously() { return auth.signInAnonymously(); },
+    async bootstrapGuest({ displayName, familyName, level } = {}) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/guest/bootstrap", {
+        method: "POST",
+        body: { displayName, familyName, level }
+      });
+    },
+    async provisionAdult() {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/account/adult/provision", { method: "POST", body: {} });
+    },
+    async startGuestConversion(email, intentId, { resend = false } = {}) {
+      await requireSession();
+      await ensureDevice();
+      assert(typeof email === "string" && email.trim(), "email is required");
+      assert(typeof intentId === "string" && /^[0-9a-f-]{36}$/i.test(intentId), "valid conversion intentId is required");
+      return api.request("/account/conversion/start", {
+        method: "POST",
+        body: { email: email.trim(), intentId, ...(resend ? { resend: true } : {}) }
+      });
+    },
+    async getConversionStatus(intentId) {
+      await requireSession();
+      assert(typeof intentId === "string" && /^[0-9a-f-]{36}$/i.test(intentId), "valid conversion intentId is required");
+      return api.request("/account/conversion/status?intent=" + encodeURIComponent(intentId), { requireDevice: false });
+    },
+    async completeRegistration(intentId) {
+      await requireSession();
+      await ensureDevice();
+      assert(typeof intentId === "string" && /^[0-9a-f-]{36}$/i.test(intentId), "valid conversion intentId is required");
+      return api.request("/account/complete-registration", { method: "POST", body: { intentId } });
+    },
     async signOut() {
       const session = await auth.getSession();
       if (session?.access_token && await deviceStorage.get()) {

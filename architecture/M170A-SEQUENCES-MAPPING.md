@@ -1,8 +1,10 @@
 # M170-A — Schémas de séquence et mapping des données
 
-Complément de `architecture/M170A-ADR-IDENTITE-INVITEE.md` (option recommandée : **A — Supabase Auth anonyme**). Baseline M169 `c4916a37b53305bacf37b3cb261e6bb65b78f1fe`. Conception uniquement. **Révision M170-A.1** : diagrammes corrigés R1–R4 (bootstrap contrôlé, confirmation email, refresh de session, vérifications serveur, révocation à prouver).
+Complément de `architecture/M170A-ADR-IDENTITE-INVITEE.md` (option recommandée : **A — Supabase Auth anonyme**). Baseline M169 `c4916a37b53305bacf37b3cb261e6bb65b78f1fe`. Conception initiale, **révision M170-A.1** R1–R4. **Addendum normatif M170-B1 ci-dessous** : les sections 2, 3, 5 et 6 décrivent le flux réellement implémenté et testé.
 
 ## 1.Premier lancement invité et générations IA (avant rattachement)
+
+**Limite B1 :** le quota invité de trois générations et l’anti-abus décrits dans ce diagramme initial appartiennent à **B2**, exclu de B1. Le bootstrap, lui, est bien implémenté et testé en B1.
 
 ```mermaid
 sequenceDiagram
@@ -37,7 +39,7 @@ sequenceDiagram
     Note over S,DB: 3 générations puis AI_QUOTA_EXCEEDED ; erreurs techniques non débitées (M168 inchangé)
 ```
 
-## 2. Rattachement d'un espace invité à un compte adulte (R1, C1, C2)
+## 2. Rattachement d'un espace invité à un compte adulte — contrat B1 réel
 
 ```mermaid
 sequenceDiagram
@@ -48,47 +50,42 @@ sequenceDiagram
     participant B as Backend
     participant DB as PostgreSQL
 
-    Note over S: ÉTAT initial : invited (is_anonymous: true)
-    A->>S: Écran 1 : saisit UNIQUEMENT l'adresse email (C2)
-    Note over S: aucun mot de passe demandé à cet écran (C2)
-    S->>G: updateUser({email}) — PAS signUp() (doc officielle)
+    A->>S: Écran 1 : adresse email uniquement
+    S->>B: POST /account/conversion/start (intentId, email)
+    B->>DB: conversion_intents + verrou advisory(account_id)
+    B->>G: PUT /auth/v1/user (email, redirect_to avec intentId)
     alt email déjà utilisé
-        G-->>S: 422 email_exists (fait documenté)
-        S-->>A: message clair ; espace invité INTACT et réutilisable (P5a)
-    else confirmations email ACTIVÉES (P10, recommandé)
-        G-->>S: email de confirmation envoyé
-        Note over S,G: ÉTAT conversion_pending_email_confirmation :
-        Note over S,G: l'utilisateur RESTE anonyme ; espace invité utilisable ;
-        Note over S,G: aucune finalisation, aucun droit parental ;
-        Note over S,G: seul l'état est persisté, SANS aucun secret (C2)
-        A->>G: clique le lien de confirmation (ou OTP email_change)
-        Note over S,G: ÉTAT email_confirmed
-    else confirmations email DÉSACTIVÉES (C1)
-        G-->>S: conversion technique immédiate MAIS email non vérifié
-        Note over S,G: ÉTAT email_unverified (C1) : espace invité utilisable,<br/>AUCUN droit parental sur la seule base de is_anonymous===false ;<br/>l'app propose de vérifier l'adresse pour débloquer le rattachement
-        A->>G: vérifie l'adresse (flux de confirmation déclenché par l'app)
-        Note over S,G: ÉTAT email_confirmed
+        G-->>B: 422 error_code=email_exists
+        B->>DB: conversion_rejected_existing_email
+        B-->>S: 409 EMAIL_EXISTS — aucun parent_accounts, aucune fusion
+    else demande acceptée
+        G-->>B: identité stable, email pending ou autoconfirmé
+        B->>DB: adult_conversion_pending_email_confirmation
+        B-->>S: attente — espace invité utilisable, aucun droit parental
     end
-    A->>S: Écran 2 : définit le mot de passe (C2, après confirmation uniquement)
-    Note over S: mot de passe en MÉMOIRE uniquement, jamais persisté (C2)
-    S->>G: updateUser({password}) — possible seulement après confirmation
-    S->>G: refreshSession() — indispensable : l'ancien JWT garde is_anonymous=true
-    Note over S,G: ÉTAT session_refreshed : le nouveau JWT porte is_anonymous=false
-    S->>B: POST /account/complete-registration (token rafraîchi)
-    B->>G: admin.auth.getUser(token)
-    B->>B: VÉRIFICATIONS (R3+C1) : is_anonymous===false ET email_confirmed_at<br/>renseigné (condition éliminatoire dans les DEUX configurations)<br/>ET user.id === identité invitée initiale (strictement identique)
-    alt vérifications échouées (dont email non confirmé, C1)
-        B-->>S: refus — aucune finalisation, aucune fusion de données<br/>reste en email_unverified si email non vérifié
-    else vérifications OK
-        B->>DB: transaction + verrou advisory(account_id) : parent_accounts,
-        Note over B,DB: converted_at, révision famille +1, session_devices nouveau
-        Note over B,DB: session_id + RÉVOCATION applicative de l'ancien session_device
-        B-->>S: snapshot famille cohérent (DEC-035)
-        S-->>A: ÉTAT adult_finalized : compte adulte finalisé ;<br/>synchronisation multi-appareil activée
+    A->>G: clique le lien de confirmation réelle
+    G-->>S: callback avec NOUVELLE session amr=otp, même user.id
+    S->>B: GET /account/conversion/status?intent=intentId
+    B->>G: getUser(token) + vérification email et claims
+    B-->>S: readyForFinalization=true uniquement si OTP + nouveau session_id
+    A->>S: Écran 2 : mot de passe en mémoire uniquement
+    S->>G: updateUser({password}) puis refreshSession()
+    S->>B: POST /account/complete-registration (intentId, token OTP)
+    B->>G: getUser(token)
+    B->>B: même user.id + email confirmé + amr=otp + nouveau session_id
+    alt preuve absente ou autoconfirmation seule
+        B-->>S: 403 EMAIL_CONFIRMATION_PROOF_REQUIRED — principal toujours invité
+    else preuve valide
+        B->>DB: transaction : parent_accounts + account_identities=adult
+        Note over B,DB: conversion_intents=adult_finalized + proof_session_id
+        Note over B,DB: anciennes session_devices révoquées ; nouvelle session OTP attachée au device
+        B-->>S: snapshot inchangé + access={kind:adult,state:adult_finalized}
     end
 ```
 
-## 3. Perte de réponse / fermeture / redémarrage pendant le rattachement (R1, C2)
+En autoconfirmation, `email_confirmed_at` peut être renseigné immédiatement sans preuve de possession. Sans callback OTP, le statut reste `readyForFinalization=false` et aucune autorisation parentale n'est ouverte.
+
+## 3. Perte de réponse / fermeture / redémarrage — contrat B1 réel
 
 ```mermaid
 sequenceDiagram
@@ -99,27 +96,25 @@ sequenceDiagram
     participant B as Backend
     participant DB as PostgreSQL
 
-    S->>G: updateUser({email}) — écran 1, email seul (C2)
-    G-->>S: email de confirmation envoyé (état pending persisté SANS secret, C2)
-    Note over S: FERMETURE / REDÉMARRAGE pendant l'attente de confirmation
-    S->>S: boot suivant : état pending retrouvé (email NON redemandé, C2)
-    S-->>S: propose de reprendre la confirmation (renvoyer l'email si besoin)
-    Note over S,B: AUCUNE finalisation n'a eu lieu ; espace invité intact
-    A->>G: confirme l'email (lien ou OTP)
-    Note over S: ÉTAT email_confirmed → écran 2 seul présenté (C2)
-    S->>G: updateUser({password}) en mémoire (C2, jamais persisté)
-    S->>G: refreshSession()
-    Note over S,G: ÉTAT session_refreshed
+    Note over S,DB: intentId persisté dans localStorage, aucun mot de passe persisté
+    S->>B: GET /account/conversion/status après rechargement
+    alt confirmation encore absente
+        B-->>S: readyForFinalization=false
+        S-->>A: espace invité + renvoi explicite de l'email
+    else callback initial perdu après confirmation
+        S->>B: POST /account/conversion/start avec resend=true
+        B->>G: POST /auth/v1/otp (email, create_user=false)
+        G-->>A: nouveau lien OTP de récupération, même user.id
+        A->>G: clique le nouveau lien
+        G-->>S: nouvelle session amr=otp
+    end
+    A->>S: définit le mot de passe en mémoire
+    S->>G: updateUser({password}) + refreshSession()
     S->>B: POST /account/complete-registration
-    Note over S,B: réponse perdue (coupure) — finalisation peut-être effectuée
-    S->>B: retry POST /account/complete-registration (même token rafraîchi)
-    B->>G: getUser(token) : is_anonymous=false, email confirmé (C1), user.id identique
-    B->>DB: finalisation à l'ÉTAT OBSERVÉ : on conflict do nothing + verrou
-    Note over B,DB: advisory(account_id) → une seule finalisation effective, aucun doublon
-    B-->>S: snapshot famille (même résultat qu'au premier appel)
-    Note over S,DB: Cas « confirmé mais pas encore finalisé » au boot : getUser()
-    Note over S,DB: observe déjà l'état adulte → finalisation déclenchée à la volée
-    Note over S,DB: Cas email non vérifié (C1) : reste en email_unverified,<br/>aucune finalisation, aucun droit parental
+    Note over S,B: réponse perdue après transaction possible
+    S->>B: retry avec la même intentId et la même preuve
+    B->>DB: état adult_finalized déjà présent + verrou advisory(account_id)
+    B-->>S: duplicate=true, même snapshot, aucun doublon
 ```
 
 ## 4. Second appareil après rattachement (synchronisation activée)
@@ -151,8 +146,8 @@ Règle directrice de l'option A : **`auth.users.id` est stable à la conversion*
 | Table / donnée | Clé actuelle | Devenir au rattachement | Justification |
 |---|---|---|---|
 | `parent_accounts` | `account_id` | **créé à la finalisation** (F1 : absent pendant l'invité) | marque le compte comme adulte métier |
-| `families` | `family_id`, `owner_account_id` | **conservée** ; ajout `converted_at` | même owner (id stable) ; la famille « invitée » devient adulte |
-| `family_aggregates` | `family_id`, `revision` | conservée ; **révision +1** à la finalisation (snapshot famille, DEC-035) | le snapshot change d'état (adulte) |
+| `families` | `family_id`, `owner_account_id` | **conservée sans ajout de colonne en B1** | même owner ; le changement d'accès est porté par `account_identities` |
+| `family_aggregates` | `family_id`, `revision` | **conservée sans incrément à la finalisation** | les données canoniques du snapshot ne changent pas ; `access` est retourné à côté, DEC-035 préservé |
 | `profiles` | `(family_id, profile_id)` | **conservés** (display_name, level, status) | aucune raison de changer |
 | `profile_aggregates` | `(family_id, profile_id)`, projection | **conservés** (révision, projection) | progression certifiée M165 intacte |
 | `quiz_versions` | `(family_id, profile_id, quiz_id, quiz_version)` | **conservées** (versions immuables) | historique pédagogique |
@@ -165,7 +160,7 @@ Règle directrice de l'option A : **`auth.users.id` est stable à la conversion*
 | `devices` | `device_id`, `account_id` | **conservés** (même account_id) | appareil déjà enrôlé |
 | `session_devices` | `(session_id, account_id, device_id)` | **remappé uniquement après finalisation vérifiée** (§5.1 ADR) : nouveau `session_id` + **révocation applicative** de l'ancien `session_device` (coupe l'accès immédiatement, R4) | seul vrai remapping d'identité |
 | Tokens Supabase | session anonyme | **nouvelle session après `refreshSession()`** ; l'ancien JWT peut rester valide **jusqu'à expiration** (fait documenté R4) → protection par la révocation applicative ci-dessus ; sort des refresh tokens **à tester en B0**, non garanti | T11 |
-| État de conversion (nouveau) | localStorage client + état observé serveur | **`conversion_pending_email_confirmation` persisté** pour reprise après fermeture/redémarrage ; aucune finalisation pendant l'attente | R1 |
+| `account_identities`, `guest_profiles`, `conversion_intents` | `account_id`, `intent_id` | **créés en B1** ; intention et preuve OTP persistées serveur, `intentId` non secret conservé dans localStorage | séparation invité/adulte, idempotence et reprise |
 | Outbox IndexedDB (M153/M169) | operationId/attemptId scopés profil | **conservée** ; se synchronise après rattachement sans doublon (idempotence serveur) | T12 |
 | Copie locale session M169 (`localStorage`) | `flamquiz.quiz-session.v1.<profileId>` | **conservée** ; listener `online` et reprise inchangés | chantier offline intact |
 | Pending IA M168 (`flamquiz.ai-pending.<profileId>`) | generationId + empreinte | **conservé** ; `getAiGeneration` fonctionne post-conversion (mêmes clés) | récupération après perte de réponse |
@@ -176,7 +171,7 @@ Règle directrice de l'option A : **`auth.users.id` est stable à la conversion*
 
 1. `authenticate()` doit exposer `isAnonymous` (depuis `user.is_anonymous`) et **ne pas** insérer `parent_accounts` pour un anonyme **ni pour une conversion en attente**.
 2. **Bootstrap** : `POST /guest/bootstrap` atomique et idempotent (famille + profil unique, verrou advisory) ; après bootstrap, **aucune** création de profil supplémentaire ni gestion parentale en invité (matrice F3 de l'ADR).
-3. Les routes parentales (famille, profils, niveau, PIN parental, révocations, achats) vérifient le statut **adulte finalisé** : `is_anonymous === false` **observé après confirmation ET `refreshSession()`**, email confirmé, **`user.id` strictement identique** à l'identité invitée — jamais la seule saisie d'un email ou le retour initial de `updateUser()` (R3).
-4. La finalisation `complete-registration` est **idempotente et déclenchée par l'état observé** (§5.2/§5.3 de l'ADR), verrouillée par `pg_advisory_xact_lock(account_id)`, avec reprise après perte de réponse, fermeture ou redémarrage pendant la confirmation.
+3. Les routes parentales (famille, profils supplémentaires, PIN) exigent **adulte finalisé**. Le niveau reste modifiable en invité avec CAS/révisions (P7). La conversion exige même `user.id`, email confirmé, `amr=otp` et nouveau `session_id` — jamais la seule timestamp ou métadonnée client.
+4. La finalisation `complete-registration` est **idempotente et conditionnée à la preuve OTP**, verrouillée par `pg_advisory_xact_lock(account_id)`. `GET /account/conversion/status` ne finalise jamais ; un renvoi OTP `create_user=false` couvre le callback perdu.
 5. **Révocation (R4)** : ne pas compter sur une invalidation Supabase instantanée (l'ancien JWT reste valide jusqu'à expiration) ; **révoquer les `session_devices` applicatifs** à la finalisation — revérifiés à chaque requête — et tester le rejeu de l'ancien token en B0.
 6. Aucun changement des mécanismes M164/M165/M168/M169 : mêmes clés, mêmes CAS, mêmes files, mêmes marqueurs ; l'espace invité reste utilisable pendant `conversion_pending_email_confirmation`.

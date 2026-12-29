@@ -36,6 +36,9 @@ export function createSupabaseAuth({ createClient, config, storage }) {
       assert(typeof password === "string" && password.length > 0, "password is required");
       return unwrap(await client.auth.signInWithPassword({ email: email.trim(), password }));
     },
+    async signInAnonymously() {
+      return unwrap(await client.auth.signInAnonymously());
+    },
     async resetPassword(email, redirectTo) {
       assert(typeof email === "string" && email.trim(), "email is required");
       const options = typeof redirectTo === "string" && redirectTo
@@ -46,6 +49,9 @@ export function createSupabaseAuth({ createClient, config, storage }) {
     async updatePassword(password) {
       assert(typeof password === "string" && password.length > 0, "password is required");
       return unwrap(await client.auth.updateUser({ password }));
+    },
+    async refreshSession() {
+      return unwrap(await client.auth.refreshSession());
     },
     async signOut() {
       return unwrap(await client.auth.signOut());

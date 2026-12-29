@@ -24,7 +24,7 @@ export function createApiClient({ baseUrl, getAccessToken, getDeviceId, fetchImp
   async function request(path, { method = "GET", body, signal, requireDevice = true } = {}) {
     assert(typeof path === "string" && path.startsWith("/") && !path.startsWith("//"), "API path must be absolute-path relative");
     const token = await getAccessToken();
-    if (!token) throw new RuntimeApiError(401, "SESSION_REQUIRED", "Parent sign-in is required");
+    if (!token) throw new RuntimeApiError(401, "SESSION_REQUIRED", "Authentication is required");
     const headers = new Headers({ accept: "application/json", authorization: "Bearer " + token });
     if (requireDevice) {
       const deviceId = await getDeviceId();

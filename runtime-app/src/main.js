@@ -11,8 +11,23 @@ const state = {
   runtime: null, familySnapshot: null, selectedProfileId: null, busy: false,
   parentEmail: null, activeProfileId: null, pinClients: new Map(),
   quizSession: null, currentQuizState: null, activeBridge: null,
-  sessionListener: null, lastSessionSaveJson: ""
+  sessionListener: null, lastSessionSaveJson: "",
+  access: null, conversionIntentId: null
 };
+
+const CONVERSION_INTENT_KEY = "flamquiz.guest-conversion-intent.v1";
+
+function storedConversionIntent() {
+  try { return localStorage.getItem(CONVERSION_INTENT_KEY); } catch { return null; }
+}
+
+function storeConversionIntent(intentId) {
+  state.conversionIntentId = intentId;
+  try {
+    if (intentId) localStorage.setItem(CONVERSION_INTENT_KEY, intentId);
+    else localStorage.removeItem(CONVERSION_INTENT_KEY);
+  } catch { }
+}
 
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -53,7 +68,15 @@ function errorMessage(error) {
     PIN_CURRENT_REQUIRED: "Le code actuel est nécessaire.",
     PIN_REVISION_CONFLICT: "Le profil a changé sur un autre appareil. Recharge puis réessaie.",
     REAUTH_FAILED: "Mot de passe parental incorrect.",
-    PIN_CONFIRMATION_REQUIRED: "Confirmation parentale requise."
+    PIN_CONFIRMATION_REQUIRED: "Confirmation parentale requise.",
+    GUEST_DEVICE_LIMIT: "L’espace invité est déjà associé à un appareil. Retrouve cet appareil pour terminer le rattachement.",
+    EMAIL_EXISTS: "Cette adresse est déjà utilisée. Aucun compte n’a été fusionné.",
+    EMAIL_CONFIRMATION_PROOF_REQUIRED: "La confirmation réelle de l’e-mail est requise avant l’ouverture des fonctions parentales.",
+    CONVERSION_INTENT_CONFLICT: "Cette demande de rattachement ne correspond plus à son intention d’origine.",
+    CONVERSION_ALREADY_PENDING: "Un rattachement est déjà en attente.",
+    GUEST_CONVERSION_REQUIRED: "Le rattachement invité nécessite une confirmation e-mail vérifiée.",
+    ADULT_REQUIRED: "Cette fonction est réservée à un compte adulte finalisé.",
+    GUEST_MANAGEMENT_FORBIDDEN: "La gestion parentale n’est pas disponible en mode invité."
   };
   return known[error?.code] || "Une difficulté est survenue. Réessaie ou demande à un adulte.";
 }
@@ -93,6 +116,7 @@ async function profileBaseRevision(profileId) {
 
 async function refreshFamily() {
   const response = await state.runtime.getFamilySnapshot();
+  state.access = response.access || { kind: "adult", state: "adult_finalized" };
   // M165.1.1 — un snapshot de famille plus ancien ne remplace jamais un plus récent ;
   // à révision identique, seul un contenu identique est acceptable (DEC-035).
   const decision = resolveSnapshotApplication(state.familySnapshot, response.snapshot);
@@ -113,6 +137,7 @@ function renderAuth(message = "") {
       </form>
       <div class="actions">
         <button class="secondary" id="create-account" type="button">Créer le compte parent</button>
+        <button class="secondary" id="guest-start" type="button">Découvrir sans compte</button>
         <button class="link-button" id="forgot-password" type="button">Mot de passe oublié ?</button>
       </div>
       <p class="status" data-status role="status">${escapeText(message)}</p>
@@ -138,6 +163,20 @@ function renderAuth(message = "") {
     }
   });
   app.querySelector("#create-account").addEventListener("click", () => renderSignUp());
+  app.querySelector("#guest-start").addEventListener("click", async () => {
+    const button = app.querySelector("#guest-start");
+    button.disabled = true;
+    status("Création de l’espace découverte…");
+    try {
+      storeConversionIntent(null);
+      await state.runtime.signInAnonymously();
+      state.access = { kind: "guest", state: "guest_uninitialized" };
+      await loadFamily();
+    } catch (error) {
+      status(errorMessage(error), "error");
+      button.disabled = false;
+    }
+  });
   app.querySelector("#forgot-password").addEventListener("click", () => renderRecovery());
 }
 
@@ -229,11 +268,93 @@ async function loadFamily() {
   shell(`${brand()}<section class="panel"><p>Chargement de l’espace familial…</p></section>`);
   try {
     await refreshFamily();
-    renderFamily();
+    if (state.access?.kind === "guest") renderGuest();
+    else renderFamily();
   } catch (error) {
-    if (error?.code === "FAMILY_NOT_FOUND") renderCreateFamily();
-    else renderAuth(errorMessage(error));
+    if (error?.code === "FAMILY_NOT_FOUND") {
+      const session = await state.runtime.getSession();
+      if (session?.user?.is_anonymous === true || state.access?.kind === "guest") renderGuestBootstrap();
+      else renderCreateFamily();
+    } else renderAuth(errorMessage(error));
   }
+}
+
+function renderGuestBootstrap() {
+  shell(`${brand()}
+    <section class="panel" data-screen="guest-bootstrap">
+      <span class="pill">Mode découverte</span>
+      <h2>Crée ton espace invité</h2>
+      <p class="muted">Un seul profil enfant et un seul appareil sont associés à cet espace. Aucun compte parent n’est créé.</p>
+      <form class="form" id="guest-bootstrap-form">
+        <label>Prénom ou pseudonyme<input name="displayName" required maxlength="80" value="Mon profil"></label>
+        <label>Niveau<select name="level"><option value="6e">6e</option><option value="Seconde">Seconde</option></select></label>
+        <button class="primary" type="submit">Commencer à découvrir</button>
+      </form>
+      <button class="link-button" id="signout" type="button">Quitter le mode invité</button>
+      <p class="status" data-status role="status"></p>
+    </section>`);
+  app.querySelector("#guest-bootstrap-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector("button");
+    button.disabled = true;
+    const data = new FormData(event.currentTarget);
+    try {
+      const result = await state.runtime.bootstrapGuest({
+        displayName: String(data.get("displayName")),
+        level: String(data.get("level"))
+      });
+      state.familySnapshot = result.snapshot;
+      state.access = result.access;
+      renderGuest();
+    } catch (error) {
+      status(errorMessage(error), "error");
+      button.disabled = false;
+    }
+  });
+  app.querySelector("#signout").addEventListener("click", signOut);
+}
+
+function renderGuest(message = "") {
+  const profile = state.familySnapshot?.data?.profiles?.[0];
+  if (!profile) return renderGuestBootstrap();
+  const pending = state.access?.state === "adult_conversion_pending_email_confirmation";
+  shell(`${brand()}
+    <section class="panel" data-screen="guest-space" data-profile-id="${escapeText(profile.profileId)}">
+      <div class="topline"><span class="pill">Espace invité</span><button class="link-button small" id="signout" type="button">Quitter</button></div>
+      <h2>Bonjour ${escapeText(profile.displayName)}</h2>
+      <p class="muted">Ce profil unique est enregistré sur cet appareil. Les fonctions parentales et le PIN reste désactivés tant qu’un adulte n’a pas confirmé son e-mail.</p>
+      ${pending ? '<p class="status" data-conversion-pending>Un rattachement adulte est en attente de confirmation e-mail. Ton espace invité reste utilisable.</p>' : ""}
+      <div class="actions">
+        <button class="primary" id="open-guest-game" type="button">Ouvrir Flam’Quiz</button>
+        <button class="secondary" id="guest-conversion" type="button">Rattacher à un compte adulte</button>
+      </div>
+      <form class="form" id="guest-level-form">
+        <label>Niveau scolaire<select name="level"><option value="6e" ${profile.level === "6e" ? "selected" : ""}>6e</option><option value="Seconde" ${profile.level === "Seconde" ? "selected" : ""}>Seconde</option></select></label>
+        <button class="secondary" type="submit">Changer le niveau</button>
+      </form>
+      <p class="status" data-status role="status">${escapeText(message)}</p>
+    </section>`);
+  app.querySelector("#open-guest-game").addEventListener("click", () => enterChildSpace(profile, null));
+  app.querySelector("#guest-conversion").addEventListener("click", () => {
+    if (pending && state.conversionIntentId) void handleConversionIntent(state.conversionIntentId);
+    else renderGuestConversion();
+  });
+  app.querySelector("#guest-level-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector("button");
+    button.disabled = true;
+    const level = String(new FormData(event.currentTarget).get("level"));
+    try {
+      const profileSnapshot = await state.runtime.getProfileSnapshot(profile.profileId);
+      const result = await state.runtime.setProfileLevel(profile.profileId, level, profileSnapshot.snapshot.revision);
+      state.familySnapshot = result.familySnapshot;
+      renderGuest("Niveau mis à jour. L’historique des anciens niveaux est conservé.");
+    } catch (error) {
+      status(errorMessage(error), "error");
+      button.disabled = false;
+    }
+  });
+  app.querySelector("#signout").addEventListener("click", signOut);
 }
 
 function renderCreateFamily() {
@@ -401,6 +522,7 @@ function renderProfilePicker(message = "") {
 }
 
 async function openProfileFlow(profile) {
+  if (state.access?.kind === "guest") return enterChildSpace(profile, null);
   const pinClient = pinClientFor(profile.profileId);
   try {
     await pinClient.syncFromFamilySnapshot(state.familySnapshot);
@@ -515,9 +637,9 @@ async function enterChildSpace(profile, pinClient) {
   try { paused = await session.resume(); } catch { paused = null; }
   shell(`<section class="game-shell" data-screen="child-space" data-active-profile="${escapeText(profile.profileId)}">
     <header class="game-toolbar">
-      <button class="secondary" id="switch-profile" type="button">← Changer de profil</button>
+      <button class="secondary" id="switch-profile" type="button">${state.access?.kind === "guest" ? "← Espace invité" : "← Changer de profil"}</button>
       <span class="game-profile">${escapeText(profile.displayName)}</span>
-      <button class="link-button small" id="pin-settings" type="button">Code PIN</button>
+      ${state.access?.kind === "guest" ? '<button class="link-button small" id="guest-conversion-game" type="button">Compte adulte</button>' : '<button class="link-button small" id="pin-settings" type="button">Code PIN</button>'}
     </header>
     ${paused ? `<div class="panel" data-paused-quiz="${escapeText(paused.quizId || "quiz")}">
       <p>Quiz en pause restauré : <strong>${escapeText(paused.title || paused.quizId || "quiz")}</strong></p>
@@ -597,7 +719,13 @@ async function enterChildSpace(profile, pinClient) {
   state.sessionListener = onSessionMessage;
 
   app.querySelector("#switch-profile").addEventListener("click", () => switchProfile(profile, pinClient));
-  app.querySelector("#pin-settings").addEventListener("click", () => renderPinSettings(profile, pinClient));
+  const pinSettings = app.querySelector("#pin-settings");
+  if (pinSettings) pinSettings.addEventListener("click", () => renderPinSettings(profile, pinClient));
+  const guestConversion = app.querySelector("#guest-conversion-game");
+  if (guestConversion) guestConversion.addEventListener("click", () => {
+    if (state.access?.state === "adult_conversion_pending_email_confirmation" && state.conversionIntentId) void handleConversionIntent(state.conversionIntentId);
+    else renderGuestConversion();
+  });
   const resume = app.querySelector("#resume-quiz");
   if (resume) resume.addEventListener("click", () => {
     state.currentQuizState = paused;
@@ -675,14 +803,15 @@ async function switchProfile(profile, pinClient) {
   state.currentQuizState = null;
   state.lastSessionSaveJson = "";
   detachSessionListener();
-  pinClient.switchContext();
+  pinClient?.switchContext();
   state.activeBridge?.dispose?.();
   state.activeBridge = null;
   delete window.__FLAMQUIZ_COMPAT__;
   state.activeProfileId = null;
   state.quizSession = null;
-  try { await refreshFamily(); } catch { /* sélecteur avec le dernier état connu */ }
-  renderProfilePicker();
+  try { await refreshFamily(); } catch { }
+  if (state.access?.kind === "guest") renderGuest();
+  else renderProfilePicker();
 }
 
 function renderPinSettings(profile, pinClient, message = "") {
@@ -775,6 +904,129 @@ function renderParentalRemove(profile) {
   });
 }
 
+function renderGuestConversion(message = "") {
+  shell(`${brand()}
+    <section class="panel" data-screen="guest-conversion">
+      <h2>Rattacher un compte adulte</h2>
+      <p class="muted">Saisis l’adresse e-mail du parent. Les droits parentaux resteront fermés jusqu’à la confirmation réelle de cette adresse sur l’appareil invité.</p>
+      <form class="form" id="guest-conversion-form">
+        <label>Adresse e-mail du parent<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        <button class="primary" type="submit">Envoyer le lien de confirmation</button>
+      </form>
+      <button class="link-button" id="back-guest" type="button">Retour à l’espace invité</button>
+      <p class="status" data-status role="status">${escapeText(message)}</p>
+    </section>`);
+  app.querySelector("#back-guest").addEventListener("click", () => renderGuest());
+  app.querySelector("#guest-conversion-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector("button");
+    button.disabled = true;
+    const email = String(new FormData(event.currentTarget).get("email")).trim();
+    const intentId = crypto.randomUUID();
+    storeConversionIntent(intentId);
+    status("Envoi de la demande de confirmation…");
+    try {
+      await state.runtime.startGuestConversion(email, intentId);
+      renderGuestConversionPending(email, intentId);
+    } catch (error) {
+      if (error?.code === "EMAIL_EXISTS") storeConversionIntent(null);
+      status(errorMessage(error), "error");
+      button.disabled = false;
+    }
+  });
+}
+
+function renderGuestConversionPending(email, intentId, message = "") {
+  storeConversionIntent(intentId);
+  shell(`${brand()}
+    <section class="panel" data-screen="guest-conversion-pending" data-intent-id="${escapeText(intentId)}">
+      <h2>Confirmation e-mail en attente</h2>
+      <p class="muted">Consulte <strong>${escapeText(email)}</strong> et ouvre le lien de confirmation. Ton espace invité reste utilisable et aucun droit parental n’est ouvert pendant l’attente.</p>
+      <div class="actions">
+        <button class="secondary" id="conversion-refresh" type="button">J’ai ouvert le lien</button>
+        <button class="link-button" id="conversion-resend" type="button">Renvoyer l’e-mail</button>
+        <button class="link-button" id="back-guest" type="button">Retour à l’espace invité</button>
+      </div>
+      <p class="status" data-status role="status">${escapeText(message)}</p>
+    </section>`);
+  app.querySelector("#back-guest").addEventListener("click", () => renderGuest());
+  app.querySelector("#conversion-refresh").addEventListener("click", () => handleConversionIntent(intentId, email));
+  app.querySelector("#conversion-resend").addEventListener("click", async () => {
+    const button = app.querySelector("#conversion-resend");
+    button.disabled = true;
+    try {
+      await state.runtime.startGuestConversion(email, intentId, { resend: true });
+      status("E-mail de confirmation renvoyé.", "success");
+    } catch (error) {
+      status(errorMessage(error), "error");
+    } finally {
+      const current = app.querySelector("#conversion-resend");
+      if (current) current.disabled = false;
+    }
+  });
+}
+
+function renderConversionPassword(intentId, email, message = "") {
+  shell(`${brand()}
+    <section class="panel" data-screen="conversion-password" data-intent-id="${escapeText(intentId)}">
+      <h2>Choisir le mot de passe parent</h2>
+      <p class="muted">L’adresse ${escapeText(email)} est confirmée. Définis maintenant le mot de passe du compte adulte. Il ne sera jamais enregistré dans le stockage de l’application.</p>
+      <form class="form" id="conversion-password-form">
+        <label>Nouveau mot de passe<input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="256"></label>
+        <label>Confirmer le mot de passe<input name="confirmation" type="password" autocomplete="new-password" required minlength="10" maxlength="256"></label>
+        <button class="primary" type="submit">Finaliser le compte adulte</button>
+      </form>
+      <p class="status" data-status role="status">${escapeText(message)}</p>
+    </section>`);
+  app.querySelector("#conversion-password-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector("button");
+    const data = new FormData(event.currentTarget);
+    const password = String(data.get("password"));
+    if (password !== String(data.get("confirmation"))) return status("Les deux mots de passe ne correspondent pas.", "error");
+    button.disabled = true;
+    status("Finalisation du compte adulte…");
+    try {
+      await state.runtime.auth.updatePassword(password);
+      await state.runtime.auth.refreshSession();
+      const result = await state.runtime.completeRegistration(intentId);
+      state.access = result.access;
+      state.familySnapshot = result.snapshot;
+      storeConversionIntent(null);
+      history.replaceState(null, "", "/");
+      renderFamily();
+      status("Compte adulte finalisé. Les fonctions parentales sont disponibles.", "success");
+    } catch (error) {
+      status(errorMessage(error), "error");
+      button.disabled = false;
+    }
+  });
+}
+
+async function handleConversionIntent(intentId, knownEmail = "") {
+  shell(`${brand()}<section class="panel"><p>Vérification de la confirmation e-mail…</p></section>`);
+  try {
+    storeConversionIntent(intentId);
+    const result = await state.runtime.getConversionStatus(intentId);
+    const session = await state.runtime.getSession();
+    const email = knownEmail || session?.user?.new_email || session?.user?.email || "";
+    if (result.state === "adult_finalized") {
+      state.access = result.access;
+      storeConversionIntent(null);
+      history.replaceState(null, "", "/");
+      await loadFamily();
+      return;
+    }
+    if (result.readyForFinalization) {
+      renderConversionPassword(intentId, email);
+      return;
+    }
+    renderGuestConversionPending(email, intentId, "La preuve de confirmation n’est pas encore disponible. Les fonctions parentales restent fermées.");
+  } catch (error) {
+    renderGuestConversion(errorMessage(error));
+  }
+}
+
 function renderParentGate() {
   shell(`${brand()}
     <section class="panel" data-screen="parent-gate">
@@ -808,6 +1060,7 @@ async function signOut() {
   try {
     await state.runtime.signOut();
     state.familySnapshot = null;
+    state.access = null;
     state.pinClients.clear();
     renderAuth("Déconnexion effectuée.");
   } catch (error) {
@@ -833,8 +1086,13 @@ async function boot() {
         renderAuth();
       }
     });
+    state.conversionIntentId = storedConversionIntent();
     const session = await state.runtime.getSession();
-    if (session) {
+    const conversionIntent = new URLSearchParams(window.location.search).get("intent");
+    if (session && conversionIntent) {
+      state.parentEmail = state.parentEmail || session.user?.email || null;
+      await handleConversionIntent(conversionIntent);
+    } else if (session) {
       state.parentEmail = state.parentEmail || session.user?.email || null;
       await loadFamily();
     } else renderAuth();
