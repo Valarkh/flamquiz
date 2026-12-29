@@ -568,3 +568,15 @@ Inventaire détaillé mis à jour sur la branche R6, commit `56a0669f6fc7b31118b
 Limite de couverture Supabase : la configuration locale désactive Google OAuth, Storage, Realtime, Edge Runtime et Analytics, et utilise un SMTP local. Les tests locaux ne prouvent pas l'absence de transferts/services correspondants dans une configuration hébergée. Avant ouverture réelle, inventaire distinct de la configuration de production effective requis (providers Auth, SMTP, buckets/policies, fonctions, logs, analytics et IA), sans exposer de secrets.
 
 Détail dans l'inventaire P9-R6, commit `6955de283803e8f6edcc0d93e41dcad55732d12d`.
+
+
+### Complément R6 — matrice des contrôles par opération
+
+Une matrice d'implémentation a été établie en lecture seule contre les routes réelles de la baseline R4 :
+- Document : `compliance/P9-R6-MATRICE-CONTROLES-PAR-OPERATION.md`, branche `prep/p9-r6-pre-auth-architecture-20261229`, commit `3be7461e4f21f84a057993af2ca66d8ae9e985bf`.
+- Elle couvre découverte, création d'identité invitée, enrôlement appareil, bootstrap, conversion adulte, famille/profils, documents, quiz, PIN, génération IA, quotas, complétions, lectures, révocations et rejeu outbox.
+- Constat transversal : de nombreuses routes lisent le corps JSON avant authentification ; pour l'IA, le corps de 18 MiB est lu avant l'autorisation du profil. La conception cible authentifie et contrôle d'abord à partir des en-têtes/paramètres, puis lit le corps, tout en conservant les validations métier et contrôles atomiques.
+- Précision : le handler ne peut empêcher les octets d'atteindre le serveur au niveau transport. Le client doit bloquer avant l'envoi de la photo ; le serveur doit bloquer avant buffering, parsing, stockage, fournisseur, mutation et débit de quota, avec limites ingress.
+- Les endpoints de logout/révocation doivent rester accessibles même si les traitements pédagogiques sont bloqués.
+
+**Statut : matrice technique préparatoire publiée ; aucune modification applicative.** R5 reste l'unique mission Vibe active. La matrice devra être revalidée contre son HEAD final avant implémentation R6.
