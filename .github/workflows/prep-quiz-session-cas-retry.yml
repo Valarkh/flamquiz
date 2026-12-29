@@ -1,0 +1,32 @@
+name: Préparation runtime — protection clear/CAS des sessions
+
+on:
+  push:
+    branches:
+      - prep/quiz-session-cas-retry-20261229
+    paths:
+      - "runtime/**"
+      - ".github/workflows/prep-quiz-session-cas-retry.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prep-quiz-session-cas-retry-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Vérifications syntaxiques runtime
+        working-directory: runtime
+        run: npm run check
+      - name: Tests runtime complets
+        working-directory: runtime
+        run: npm test
