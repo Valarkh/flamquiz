@@ -1,8 +1,8 @@
 # P9-R6-C — Completion : activation standard et saga transactionnelle
 
-**Date : 2026-12-29**  
-**Dépôt : `Valarkh/flamquiz`**  
-**Branche : `vibe/p9-r6-c-completion-634a74`**  
+**Date : 2026-12-29**
+**Dépôt : `Valarkh/flamquiz`**
+**Branche : `vibe/p9-r6-c-completion-634a74`**
 **Statut : activation du serveur standard et saga des routes R6-C implémentées et prouvées ; limites Auth, produit et juridiques conservées. Aucune conformité P9 n’est déclarée.**
 
 ## 1. Base, commits et critère d’activation
@@ -11,7 +11,7 @@
 - HEAD de départ exact : `2c4c8793ffdb81ddc5a16f72ff2c7a52d91f7336`.
 - Commit applicatif, de tests et de CI : `721ccda5d369acb742d4fc6b540949404b7fc9ff` (`feat: activer les contrôles P9 R6-C standard`).
 - Parent de ce commit : `2c4c8793ffdb81ddc5a16f72ff2c7a52d91f7336`.
-- Commit documentaire : le présent commit, séparé du commit applicatif. Son SHA et le run CI du HEAD final sont consignés dans la réponse de clôture, car ils ne peuvent pas être connus avant sa création.
+- Commits documentaires : changements séparés après le commit applicatif, dont le présent HEAD. Les SHA et le run CI du HEAD final sont consignés dans la réponse de clôture, car ils ne peuvent pas être connus avant sa création.
 - CI du commit applicatif : [run `52565994556` — success](https://github.com/Valarkh/flamquiz/actions/runs/52565994556), HEAD `721ccda5d369acb742d4fc6b540949404b7fc9ff`.
 
 Le critère demandé est rempli au niveau du code livrable : `backend/src/server.js` instancie désormais systématiquement le repository PostgreSQL, le moteur et le service P9 ; `backend/supabase/config.jsonc` déclare le hook `before_user_created` ; les routes du périmètre R6-C utilisent la saga transactionnelle. Cela ne signifie ni activation d’un projet hébergé, ni déploiement, ni configuration de règles réelles.
