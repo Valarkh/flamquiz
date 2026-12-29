@@ -44,6 +44,19 @@ async function waitForStatus(familyId, profileId, generationId, status) {
   throw new Error(`generation ${generationId} did not reach ${status}`);
 }
 
+async function waitForLeaseExpiry(familyId, profileId, generationId) {
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const rows = await sql`
+      select (lease_expires_at is null or lease_expires_at <= now()) as expired
+      from flamquiz.ai_generations
+      where family_id = ${familyId} and profile_id = ${profileId} and generation_id = ${generationId}
+    `;
+    if (rows[0]?.expired === true) return;
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  throw new Error(`generation ${generationId} lease did not expire`);
+}
+
 test('P9-R6-D-B L3 granted generation, replay, read, quota and profile isolation', async t => {
   const { provider, app, user, deviceId, familyId, profileId, revision } = await fixture(t, 'granted');
   const token = user.session.access_token;
@@ -118,7 +131,7 @@ test('P9-R6-D-B L3 granted generation, replay, read, quota and profile isolation
 });
 
 test('P9-R6-D-B L3 provider failure, uncertain outcome and restart reconciliation preserve quota', async t => {
-  const { provider, app, user, deviceId, familyId, profileId } = await fixture(t, 'recovery');
+  const { provider, app, user, deviceId, familyId, profileId } = await fixture(t, 'recovery', { leaseMs: 2000, heartbeatMs: 100 });
   const token = user.session.access_token;
   const firstOperation = await grant(sql, 'ai.generation.start', token, user.userId, { deviceId, familyId, profileId });
   const firstBody = generationBody('gen-r6db-retry');
@@ -170,6 +183,11 @@ test('P9-R6-D-B L3 provider failure, uncertain outcome and restart reconciliatio
   assert.equal(provider.state.calls, callsAfterAbort);
   assert.equal((await usageRow(sql, familyId, profileId)).reserved_units, 1);
 
+  const deferred = await app.app.reconcileAiGenerations();
+  assert.equal(deferred.reconciled, 0);
+  assert.equal((await generationRow(sql, familyId, profileId, secondBody.generationId)).status, 'outcome_unknown');
+  assert.equal((await usageRow(sql, familyId, profileId)).reserved_units, 1);
+  await waitForLeaseExpiry(familyId, profileId, secondBody.generationId);
   const reconciled = await app.app.reconcileAiGenerations();
   assert.ok(reconciled.reconciled >= 1);
   assert.equal((await generationRow(sql, familyId, profileId, secondBody.generationId)).status, 'failed_retryable');
@@ -277,4 +295,48 @@ test('P9-R6-D-B L3 bad hash, stale rule and revoked session never call provider'
   assert.equal(revoked.body.code, 'DEVICE_REVOKED');
   assert.equal(provider.state.calls, 0);
   assert.equal(await generationRow(sql, familyId, profileId, body.generationId), null);
+});
+
+test('P9-R6-D-B.1 L3 owned technical failure cleanup survives device revocation without publication', async t => {
+  const { provider, app, user, deviceId, familyId, profileId } = await fixture(t, 'cleanup-revoked-failure');
+  const token = user.session.access_token;
+  const operation = await grant(sql, 'ai.generation.start', token, user.userId, { deviceId, familyId, profileId });
+  const body = generationBody('gen-r6db1-cleanup-failure');
+  provider.state.behavior = '500';
+  provider.state.onCall = async () => {
+    await sql`update flamquiz.session_devices set status = 'revoked', revoked_at = now() where device_id = ${deviceId}`;
+  };
+  const response = await api(app.base, `/profiles/${profileId}/ai/quiz`, {
+    token, deviceId, method: 'POST', body, operation
+  });
+  assert.equal(response.status, 502, JSON.stringify(response.body));
+  const row = await generationRow(sql, familyId, profileId, body.generationId);
+  assert.equal(row.status, 'failed_retryable');
+  assert.equal(row.quota_released, true);
+  assert.equal(row.quota_debited, false);
+  assert.equal(row.owner_token, null);
+  assert.equal(await publicationCount(sql, familyId, profileId), 0);
+  assert.deepEqual(await usageRow(sql, familyId, profileId), { debited_units: 0, reserved_units: 0 });
+});
+
+test('P9-R6-D-B.1 L3 owned unusable-source cleanup survives device revocation without publication', async t => {
+  const { provider, app, user, deviceId, familyId, profileId } = await fixture(t, 'cleanup-revoked-unusable');
+  const token = user.session.access_token;
+  const operation = await grant(sql, 'ai.generation.start', token, user.userId, { deviceId, familyId, profileId });
+  const body = generationBody('gen-r6db1-cleanup-unusable');
+  provider.state.behavior = 'unusable';
+  provider.state.onCall = async () => {
+    await sql`update flamquiz.session_devices set status = 'revoked', revoked_at = now() where device_id = ${deviceId}`;
+  };
+  const response = await api(app.base, `/profiles/${profileId}/ai/quiz`, {
+    token, deviceId, method: 'POST', body, operation
+  });
+  assert.equal(response.status, 422, JSON.stringify(response.body));
+  const row = await generationRow(sql, familyId, profileId, body.generationId);
+  assert.equal(row.status, 'unusable_source');
+  assert.equal(row.quota_released, true);
+  assert.equal(row.quota_debited, false);
+  assert.equal(row.owner_token, null);
+  assert.equal(await publicationCount(sql, familyId, profileId), 0);
+  assert.deepEqual(await usageRow(sql, familyId, profileId), { debited_units: 0, reserved_units: 0 });
 });

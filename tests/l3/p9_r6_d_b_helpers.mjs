@@ -104,7 +104,7 @@ export function makeProvider() {
   return { state, fetchImpl };
 }
 
-export async function startApp(t, sql, provider, { quotaLimit = null, maxConcurrent = 1 } = {}) {
+export async function startApp(t, sql, provider, { quotaLimit = null, maxConcurrent = 1, leaseMs = 30000, heartbeatMs = 5000 } = {}) {
   const repository = createPostgresDecisionRepository({ sql });
   const engine = createDecisionEngine({ repository });
   const service = createP9AuthorizationService({ engine, sql, repository });
@@ -123,7 +123,9 @@ export async function startApp(t, sql, provider, { quotaLimit = null, maxConcurr
       baseUrl: 'http://127.0.0.1:9/v1/chat/completions',
       timeoutMs: 1500,
       quotaLimit,
-      maxConcurrent
+      maxConcurrent,
+      leaseMs,
+      heartbeatMs
     }
   });
   app.server.listen(0, '127.0.0.1');
@@ -198,7 +200,8 @@ export function generationBody(generationId, overrides = {}) {
 
 export async function generationRow(sql, familyId, profileId, generationId) {
   const rows = await sql`
-    select status, quiz_id, quiz_version, document_id, quota_debited, provider_code, retryable, request_hash
+    select status, quiz_id, quiz_version, document_id, quota_debited, quota_released, provider_code, retryable, request_hash,
+      owner_id, owner_token, lease_expires_at
     from flamquiz.ai_generations
     where family_id = ${familyId} and profile_id = ${profileId} and generation_id = ${generationId}
   `;

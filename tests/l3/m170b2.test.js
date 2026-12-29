@@ -360,6 +360,8 @@ test('M170-B2 L3 — quota total, concurrence, récupération et transfert adult
     assert.equal(row.reserved_units, 1);
     assert.equal((await quota(guest)).generationInProgress, true);
 
+    await sql`update flamquiz.ai_generations set lease_expires_at = now() - interval '1 millisecond'
+      where profile_id = ${guest.profileId} and generation_id = 'gen-b2-unknown'`;
     const reconciled = await primary.app.reconcileAiGenerations();
     assert.equal(reconciled.reconciled, 1);
     row = await allocation(guest.userId);
@@ -396,6 +398,8 @@ test('M170-B2 L3 — quota total, concurrence, récupération et transfert adult
     controller.abort();
     await assert.rejects(activeRequest);
     await waitFor('active generation unknown', async () => (await sql`select status from flamquiz.ai_generations where profile_id = ${guest.profileId} and generation_id = 'gen-b2-conversion-active'`)[0]?.status, status => status === 'outcome_unknown');
+    await sql`update flamquiz.ai_generations set lease_expires_at = now() - interval '1 millisecond'
+      where profile_id = ${guest.profileId} and generation_id = 'gen-b2-conversion-active'`;
     await primary.app.reconcileAiGenerations();
     provider.state.behavior = 'ok';
     provider.state.hangReject = null;

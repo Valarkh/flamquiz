@@ -25,6 +25,10 @@ const quotaLimit = quotaLimitRaw === undefined || quotaLimitRaw === '' ? null : 
 if (quotaLimit !== null && (!Number.isSafeInteger(quotaLimit) || quotaLimit <= 0)) throw new Error('AI_QUOTA_LIMIT is invalid');
 const maxConcurrentRaw = Number(process.env.AI_MAX_CONCURRENT || '1');
 if (!Number.isSafeInteger(maxConcurrentRaw) || maxConcurrentRaw <= 0) throw new Error('AI_MAX_CONCURRENT is invalid');
+const leaseMs = Number(process.env.AI_GENERATION_LEASE_MS || '30000');
+const heartbeatMs = Number(process.env.AI_GENERATION_HEARTBEAT_MS || '5000');
+if (!Number.isSafeInteger(leaseMs) || leaseMs <= 0) throw new Error('AI_GENERATION_LEASE_MS is invalid');
+if (!Number.isSafeInteger(heartbeatMs) || heartbeatMs <= 0 || heartbeatMs >= leaseMs) throw new Error('AI_GENERATION_HEARTBEAT_MS is invalid');
 const { server, reconcileAiGenerations } = createApp({
   sql,
   supabaseUrl: process.env.SUPABASE_URL,
@@ -41,7 +45,9 @@ const { server, reconcileAiGenerations } = createApp({
     baseUrl: process.env.AI_BASE_URL,
     quotaLimit,
     quotaPeriod: process.env.AI_QUOTA_PERIOD || 'all',
-    maxConcurrent: maxConcurrentRaw
+    maxConcurrent: maxConcurrentRaw,
+    leaseMs,
+    heartbeatMs
   }
 });
 // M168 — réconciliation des générations orphelines AVANT d'accepter du trafic : jamais de

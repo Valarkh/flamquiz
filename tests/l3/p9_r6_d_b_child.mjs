@@ -19,6 +19,8 @@ const service = createP9AuthorizationService({
 const quotaRaw = process.env.AI_QUOTA_LIMIT;
 const quotaLimit = quotaRaw === undefined || quotaRaw === '' ? null : Number(quotaRaw);
 const maxConcurrent = Number(process.env.AI_MAX_CONCURRENT || '1');
+const leaseMs = Number(process.env.AI_GENERATION_LEASE_MS || '30000');
+const heartbeatMs = Number(process.env.AI_GENERATION_HEARTBEAT_MS || '5000');
 const app = createApp({
   sql,
   supabaseUrl: process.env.SUPABASE_URL,
@@ -33,7 +35,9 @@ const app = createApp({
     baseUrl: process.env.PROVIDER_BASE_URL,
     timeoutMs: 60000,
     quotaLimit,
-    maxConcurrent
+    maxConcurrent,
+    leaseMs,
+    heartbeatMs
   }
 });
 const reconciliation = await app.reconcileAiGenerations();

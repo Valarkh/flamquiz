@@ -33,7 +33,9 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
     providerConfig: aiConfig,
     quotaLimit: aiConfig.quotaLimit ?? null,
     quotaPeriod: aiConfig.quotaPeriod || 'all',
-    maxConcurrent: aiConfig.maxConcurrent ?? 1
+    maxConcurrent: aiConfig.maxConcurrent ?? 1,
+    leaseMs: aiConfig.leaseMs,
+    heartbeatMs: aiConfig.heartbeatMs
   });
   const pinService = createPinService({
     sql,
