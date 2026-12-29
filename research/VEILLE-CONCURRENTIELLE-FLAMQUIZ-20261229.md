@@ -308,3 +308,89 @@ Les standards ne sont pas tous au même niveau :
 5. **Écarts UX/accessibilité à mesurer** : parcours complet enfant/parent, redimensionnement, clavier/focus, alternatives non visuelles, états d'erreur et tests physiques.
 
 Ce référentiel est volontairement plus large que la première liste, mais il n'est pas encore une certification exhaustive : il doit être affiné par des essais concrets des applications concurrentes, des retours d'utilisateurs et des tests de Flam’Quiz. Les standards de conception ne valent jamais preuve de conformité ni preuve d'implémentation.
+
+
+## 9. Veille approfondie — révisions adaptatives et qualité de l'apprentissage (2026-12-29)
+
+### 9.1 Comparaison plus précise des mécanismes de révision
+
+| Produit | Mécanisme observé dans la documentation officielle | Enseignement pour Flam’Quiz | Limite de la comparaison |
+|---|---|---|---|
+| Knowt | L'apprenant classe chaque carte « Again / Hard / Good / Easy » ; les cartes difficiles reviennent plus tôt et les faciles plus tard ; possibilité de choisir le nombre de nouvelles cartes quotidiennes et les intervalles. | Une planification par difficulté et intervalles est devenue une fonction identifiable des outils de révision. | L'auto-évaluation d'une carte n'est pas forcément adaptée à un jeune enfant ; les intervalles doivent être adaptés aux notions et aux âges. |
+| Quizlet Learn | Questions adaptatives fondées sur le comportement d'étude ; formats QCM, vrai/faux et écrit ; difficulté accrue lorsque les réponses sont correctes ; sessions ciblées sur les notions difficiles. | L'adaptation peut être intégrée à une session courte sans créer un tableau de bord compliqué. | Fonctionnalités et accès varient selon l'abonnement ; ne pas assimiler une adaptation commerciale à une preuve d'efficacité supérieure. |
+| StudySmarter | Parcours par chapitres, leçons courtes, test de chapitre, planning jusqu'à une échéance ; le parcours peut être actualisé si les supports changent. | Une organisation par notions/chapitres donne du sens aux résultats et permet de décider quoi réviser. | Produit davantage orienté étudiants/planification d'examens ; trop lourd pour le parcours enfant simple de Flam’Quiz. |
+| Kahoot! | Modes individuels Learn et Flashcards ; les questions ratées peuvent être répétées ; sessions commencées conservées pour reprise. | La reprise et le retour ciblé des erreurs peuvent être proposés sans imposer une session collective. | Les rapports détaillés ne sont pas générés dans certains modes solo ; les mécaniques swipe ne sont pas nécessairement pertinentes pour l'apprentissage de chaque matière. |
+
+Sources officielles :
+- Knowt, Spaced Repetition Mode (27 octobre 2026) : https://help.knowt.com/en/articles/10714645-how-do-i-use-spaced-repetition-mode
+- Quizlet, Learn : https://quizlet.com/features/learn ; modes d'étude : https://quizlet.com/features/study-modes
+- StudySmarter, Study Plan : https://www.studysmarter.co.uk/features/study-plan/
+- Kahoot!, modes d'étude individuels (mise à jour septembre 2026) : https://support.kahoot.com/hc/en-us/articles/360021489353-How-to-use-self-study-modes-in-the-Kahoot-app
+
+### 9.2 Ce que dit la recherche sur l'apprentissage scolaire
+
+Une méta-analyse de 2026 portant sur 53 études et 7 303 élèves en contexte scolaire (primaire et secondaire) rapporte des effets moyens positifs :
+- rappel actif / testing effect : g = 0,37 ;
+- pratique espacée : g = 0,20 ;
+- entrelacement : g = 0,40.
+
+Les auteurs soulignent que ces effets sont conditionnés par le type de connaissance, la forme de l'évaluation, les délais et la qualité/le moment du feedback. La conclusion opérationnelle est de ne pas utiliser une méthode unique et uniforme pour tous les apprentissages.
+
+Source : Camp et al., *A Meta-Analysis of the Effectiveness and Boundary Conditions of Retrieval Practice, Distributed Practice, and Interleaved Practice in Authentic School Classrooms* (2026), https://link.springer.com/article/10.1007/s10648-026-10225-5
+
+Une revue méta-analytique publiée en 2025 sur la pratique distribuée en classe rapporte également un effet favorable à la pratique distribuée par rapport à la pratique massée (d = 0,54 ; 22 rapports, plus de 3 000 participants), tout en indiquant que les données ne permettent pas une analyse complète de tous les modérateurs.
+
+Source : *The Distributed Practice Effect on Classroom Learning: A Meta-Analytic Review of Applied Research* (2025), https://pmc.ncbi.nlm.nih.gov/articles/PMC12189222/
+
+**Conséquence :** Flam’Quiz devrait favoriser de petites reprises réparties dans le temps, mais ne doit pas imposer un calendrier arbitraire identique à toutes les notions. Le bon délai dépend du contenu, de la difficulté et du niveau de maîtrise observé.
+
+### 9.3 Recommandation produit : une file « À revoir » discrète
+
+Proposition de conception à évaluer, pas décision de développement :
+1. À partir des tentatives certifiées, identifier les leçons fragiles (erreurs répétées, réussite irrégulière, absence de réussite récente).
+2. Constituer une petite sélection de révision, limitée en durée et en nombre de questions, plutôt qu'un nouveau long quiz systématique.
+3. Faire revenir les notions fragiles plus tôt ; espacer celles qui sont maîtrisées.
+4. Varier progressivement la formulation ou le contexte pour vérifier la compréhension, pas seulement la mémorisation de la réponse.
+5. Montrer à l'enfant une consigne positive (« Quelques notions à revoir »), sans badge rouge, dette, série perdue ou message culpabilisant.
+6. Laisser l'enfant terminer une session et revenir plus tard ; ne pas transformer la révision en obligation quotidienne.
+
+**Données nécessaires :** leçon stable, date de tentative, réponse/résultat par question, nombre d'expositions, niveau scolaire et contexte de génération. Le moteur doit s'appuyer sur des résultats fiables et ne jamais accepter une déclaration cliente comme preuve de maîtrise.
+
+**Prudence technique :** la projection M165/M165.1 certifie progression, leçons et badges ; elle ne constitue pas encore, à elle seule, un moteur de planification de répétition espacée. Il faut vérifier si le détail des réponses par question et les versions de quiz suffisent à reconstruire des signaux pédagogiques stables. Ne pas déduire une maîtrise d'une seule bonne réponse ou d'un score global.
+
+### 9.4 Recommandation produit : qualité sémantique du quiz IA
+
+Les concurrents permettent de choisir des formats, de prévisualiser ou de modifier des questions. Cela répond à un problème différent de la validation de schéma.
+
+Pour Flam’Quiz, une validation pédagogique devrait examiner chaque question selon les critères suivants :
+- **ancrage source** : la réponse est-elle réellement soutenue par la photo/le cours transmis ?
+- **exactitude** : l'énoncé, la bonne réponse et l'explication sont-ils factuellement corrects ?
+- **univocité** : une seule réponse est-elle défendable, sans ambiguïté ?
+- **niveau** : vocabulaire, calcul et raisonnement sont-ils adaptés au niveau demandé ?
+- **couverture** : le quiz couvre-t-il plusieurs notions importantes plutôt que répéter la même information ?
+- **valeur cognitive** : la question vérifie-t-elle une compréhension ou seulement un détail trivial, lorsque le cours s'y prête ?
+- **feedback** : l'explication corrige-t-elle réellement l'erreur et ne révèle-t-elle pas une règle fausse ?
+- **incertitude** : si la source est illisible ou insuffisante, le système doit s'abstenir plutôt que compléter par invention.
+
+Piste technique à étudier : validation secondaire indépendante de la génération, avec référence à la source ou extrait justificatif interne pour chaque réponse. La référence ne doit pas nécessairement être montrée à l'enfant. Toute question rejetée doit être régénérée ou conduire à une erreur explicite ; ne jamais abaisser les critères pour atteindre artificiellement huit questions.
+
+### 9.5 Ce que je recommande de retenir maintenant
+
+| Sujet | Classement | Décision proposée |
+|---|---|---|
+| Révisions espacées | Standard à acquérir | Ajouter au référentiel fonctionnel, après les verrous P9 et fiabilité. |
+| Retour ciblé des notions fragiles | Bonne pratique à adopter | Priorité pédagogique élevée ; commencer simple et déterministe. |
+| File de révision courte | Différenciateur possible | Préférer une file utile à un système complexe de cartes ou un planning d'étude adulte. |
+| Auto-évaluation Again/Hard/Good/Easy par l'enfant | Option non prioritaire | Ne pas copier Knowt directement ; utiliser d'abord les réponses observées et un vocabulaire enfant. |
+| Variété QCM / vrai-faux / réponse courte | Bonne pratique à étudier | Ne pas l'ajouter avant de vérifier la qualité, l'accessibilité et le coût de correction. |
+| Planificateur d'examens complet | Option non prioritaire | Inadapté au positionnement familial enfant actuel. |
+| Vérification sémantique indépendante des questions IA | Priorité qualité élevée | À étudier avant ouverture familles ; le contrôle de structure seul est insuffisant. |
+| Répétition du même QCM jusqu'à réussite | À éviter comme seule stratégie | Risque de mémoriser les réponses sans comprendre la notion. |
+
+### 9.6 Questions ouvertes à réserver à un arbitrage ultérieur
+
+Aucune décision utilisateur n'est nécessaire immédiatement. Lorsque le moteur de révision sera prêt à être conçu, deux choix auront un impact réel :
+- faut-il proposer les révisions automatiquement sur l'accueil enfant, ou uniquement dans l'onglet « Révisions » ?
+- faut-il privilégier des questions nouvelles générées à partir du cours, ou réutiliser d'abord des questions existantes validées ?
+
+Recommandation provisoire : entrée discrète dans l'accueil + accès complet dans Révisions ; réutilisation contrôlée des questions existantes au départ, puis variantes validées si le stock devient insuffisant. Cela évite de relancer inutilement l'IA et limite les coûts.
