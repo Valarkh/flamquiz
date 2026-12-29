@@ -10,7 +10,7 @@ Ce registre décrit les contributions propres à cette branche. Il ne constitue 
 - **Objectif :** rejeter les champs IA au-delà des limites de taille plutôt que tronquer silencieusement leur contenu avant publication ; refuser aussi les sorties dont le fournisseur signale une troncature, un filtrage ou un refus même si le JSON est syntaxiquement valide.
 - **Limites conservées :** titre 120, question 600, choix 240, explication 600, astuce 400 caractères.
 - **Tests :** dépassement individuel des cinq champs, acceptation aux limites exactes, OpenAI `length`/`content_filter`, Anthropic `max_tokens`/`refusal`.
-- **CI :** runs initiaux `52548841558` et `52548848933`, succès (83/83) ; une nouvelle exécution complète est requise après ajout des tests de terminaison fournisseur.
+- **CI :** runs finaux `52549205920` et `52549231001`, succès ; suite backend 88/88, zéro échec et zéro skip.
 - **Risques / limites :** validation structurelle seulement ; aucun fournisseur IA réel ni qualité pédagogique évalués. Une sortie trop longue est refusée et n'est pas automatiquement raccourcie/régénérée.
 - **Périmètre exclu :** aucune route, Auth, quota, repository, schéma, migration, outbox ou P9 modifiés.
 - **Statut :** contribution isolée, non intégrée ; revue Vibe non effectuée.
