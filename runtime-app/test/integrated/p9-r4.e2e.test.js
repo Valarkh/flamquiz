@@ -1,0 +1,380 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { createDatabase } from '../../../backend/src/db.js';
+
+const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.API_URL || '').replace(/\/$/, '');
+const DATABASE_URL = process.env.DATABASE_URL || process.env.DB_URL;
+const API_BASE_URL = (process.env.API_BASE_URL || 'http://127.0.0.1:43229').replace(/\/$/, '');
+const APP_ORIGIN = (process.env.APP_ORIGIN || 'http://127.0.0.1:4173').replace(/\/$/, '');
+const EVIDENCE_DIR = process.env.P9_R4_EVIDENCE_DIR || '/tmp';
+const API_ORIGIN = new URL(API_BASE_URL).origin;
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
+
+for (const [name, value] of Object.entries({ SUPABASE_URL, DATABASE_URL, API_BASE_URL, APP_ORIGIN })) {
+  assert.ok(value, `${name} is required`);
+}
+for (const [name, value] of Object.entries({ SUPABASE_URL, DATABASE_URL, API_BASE_URL, APP_ORIGIN })) {
+  assert.ok(LOOPBACK_HOSTS.has(new URL(value).hostname), `${name} must be loopback`);
+}
+
+const state = { browser: null, sql: null, contexts: [] };
+const evidence = {
+  kind: 'P9-R4 Chromium investigation baseline; not a target specification',
+  externalRequestPolicy: 'Non-loopback HTTP requests are logged without query and aborted; loopback traffic is not mocked',
+  phases: {},
+  storage: {},
+  databaseDeltas: {},
+  direct: {},
+  offline: {},
+  requests: []
+};
+
+function hostOf(value) {
+  return new URL(value).hostname.replace(/^\[|\]$/g, '');
+}
+
+function requestFact(request, phase) {
+  const url = new URL(request.url());
+  return {
+    phase,
+    method: request.method(),
+    origin: url.origin,
+    path: url.pathname.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi, ':uuid'),
+    resourceType: request.resourceType(),
+    external: !LOOPBACK_HOSTS.has(hostOf(request.url()))
+  };
+}
+
+async function newAppContext(t) {
+  const context = await state.browser.newContext();
+  const page = await context.newPage();
+  page.setDefaultTimeout(30000);
+  const entry = { context, page, phase: 'setup', records: [], requestRecords: new WeakMap(), pageErrors: [], consoleErrorCount: 0 };
+  page.on('request', request => {
+    if (!/^https?:$/.test(new URL(request.url()).protocol)) return;
+    const record = requestFact(request, entry.phase);
+    entry.records.push(record);
+    entry.requestRecords.set(request, record);
+  });
+  page.on('response', response => {
+    const record = entry.requestRecords.get(response.request());
+    if (record) record.status = response.status();
+  });
+  page.on('requestfailed', request => {
+    const record = entry.requestRecords.get(request);
+    if (record) record.failed = true;
+  });
+  page.on('pageerror', error => entry.pageErrors.push(error.message.slice(0, 300)));
+  page.on('console', message => {
+    if (message.type() === 'error') entry.consoleErrorCount += 1;
+  });
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (['http:', 'https:'].includes(url.protocol) && !LOOPBACK_HOSTS.has(hostOf(route.request().url()))) {
+      await route.abort('blockedbyclient');
+      return;
+    }
+    await route.continue();
+  });
+  state.contexts.push(entry);
+  t.after(async () => { await context.close().catch(() => {}); });
+  return entry;
+}
+
+async function databaseCounts() {
+  const rows = await state.sql`
+    select
+      (select count(*)::int from auth.users) as auth_users,
+      (select count(*)::int from flamquiz.families) as families,
+      (select count(*)::int from flamquiz.profiles) as profiles,
+      (select count(*)::int from flamquiz.devices) as devices,
+      (select count(*)::int from flamquiz.guest_profiles) as guest_profiles,
+      (select count(*)::int from flamquiz.guest_ai_allocations) as allocations
+  `;
+  return rows[0];
+}
+
+function delta(baseline, current) {
+  return Object.fromEntries(Object.keys(baseline).map(key => [key, current[key] - baseline[key]]));
+}
+
+async function storageFact(page) {
+  return await page.evaluate(async () => {
+    async function sha256(value) {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+      return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+    const values = [];
+    let hasAuthSession = false;
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      const value = localStorage.getItem(key) || '';
+      try {
+        const parsed = JSON.parse(value);
+        if (parsed?.access_token || parsed?.currentSession?.access_token) hasAuthSession = true;
+      } catch {}
+      let classification = 'hashed-key';
+      if (key === 'flamquiz.device-id.v1') classification = 'flamquiz.device-id.v1';
+      else if (key === 'flamquiz.guest-conversion-intent.v1') classification = 'flamquiz.guest-conversion-intent.v1';
+      else if (key.startsWith('sb-')) classification = 'supabase.auth-storage';
+      values.push({
+        key: classification,
+        keySha256: classification === 'hashed-key' ? await sha256(key) : null,
+        valueLength: value.length,
+        valueSha256: await sha256(value)
+      });
+    }
+    const databases = indexedDB.databases ? await indexedDB.databases() : [];
+    const registrations = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+    return {
+      localStorage: values.sort((a, b) => String(a.key).localeCompare(String(b.key))),
+      hasAuthSession,
+      hasDeviceId: localStorage.getItem('flamquiz.device-id.v1') !== null,
+      hasConversionIntent: localStorage.getItem('flamquiz.guest-conversion-intent.v1') !== null,
+      indexedDBCount: databases.length,
+      indexedDBNameHashes: await Promise.all(databases.map(database => sha256(database.name || ''))),
+      serviceWorkerCount: registrations.length
+    };
+  });
+}
+
+async function browserApi(page, path, method = 'GET', body = undefined) {
+  return await page.evaluate(async ({ base, path, method, body }) => {
+    let token = null;
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      try {
+        const value = JSON.parse(localStorage.getItem(key));
+        token = value?.access_token || value?.currentSession?.access_token || token;
+      } catch {}
+    }
+    const deviceId = localStorage.getItem('flamquiz.device-id.v1');
+    const headers = { authorization: `Bearer ${token}` };
+    if (deviceId) headers['x-device-id'] = deviceId;
+    if (body !== undefined) headers['content-type'] = 'application/json';
+    const response = await fetch(base + path, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    return { status: response.status, body: await response.json().catch(() => ({})) };
+  }, { base: API_BASE_URL, path, method, body });
+}
+
+async function waitForSql(description, query, predicate, timeoutMs = 30000) {
+  const deadline = Date.now() + timeoutMs;
+  let last;
+  while (Date.now() < deadline) {
+    last = await query();
+    if (predicate(last)) return last;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  throw new Error(`SQL timeout ${description}: ${JSON.stringify(last)}`);
+}
+
+function phaseRequests(entry, phase) {
+  return entry.records.filter(record => record.phase === phase);
+}
+
+function apiRequests(entry, phase) {
+  return phaseRequests(entry, phase).filter(record => record.origin === API_ORIGIN);
+}
+
+async function attemptCount(profileId) {
+  const rows = await state.sql`
+    select count(*)::int as count from flamquiz.attempts where profile_id = ${profileId}
+  `;
+  return rows[0].count;
+}
+
+test.before(async () => {
+  state.sql = createDatabase(DATABASE_URL);
+  state.browser = await chromium.launch({ headless: true });
+});
+
+test.after(async () => {
+  for (const entry of state.contexts) await entry.context.close().catch(() => {});
+  await state.browser?.close().catch(() => {});
+  await state.sql?.end().catch(() => {});
+  evidence.requests = state.contexts.flatMap(entry => entry.records);
+  evidence.pageErrors = state.contexts.flatMap(entry => entry.pageErrors);
+  evidence.consoleErrorCounts = state.contexts.map(entry => entry.consoleErrorCount);
+  mkdirSync(EVIDENCE_DIR, { recursive: true });
+  writeFileSync(`${EVIDENCE_DIR}/p9-r4-browser-evidence.json`, JSON.stringify(evidence, null, 2) + '\n', { mode: 0o600 });
+});
+
+test('P9-R4 Chromium — découverte, identité, restauration et interruption réseau réelles', async t => {
+  const baseline = await databaseCounts();
+  const entry = await newAppContext(t);
+  const { page, context } = entry;
+  const displayName = `Investigation R4 ${randomUUID()}`;
+
+  entry.phase = 'discovery';
+  await page.goto(APP_ORIGIN + '/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#guest-start').waitFor({ timeout: 40000 });
+  await page.waitForTimeout(750);
+  const discoveryCounts = await databaseCounts();
+  evidence.databaseDeltas.discovery = delta(baseline, discoveryCounts);
+  assert.deepEqual(evidence.databaseDeltas.discovery, {
+    auth_users: 0, families: 0, profiles: 0, devices: 0, guest_profiles: 0, allocations: 0
+  });
+  evidence.storage.discovery = await storageFact(page);
+  assert.equal(evidence.storage.discovery.hasAuthSession, false);
+  assert.equal(evidence.storage.discovery.hasDeviceId, false);
+  assert.equal(evidence.storage.discovery.serviceWorkerCount, 0);
+  const discoveryRequests = phaseRequests(entry, 'discovery');
+  assert.ok(discoveryRequests.some(record => record.path === '/runtime-config.json'));
+  assert.ok(discoveryRequests.some(record => record.external && record.origin === 'https://fonts.googleapis.com'));
+  assert.equal(discoveryRequests.some(record => record.path.startsWith('/auth/v1/')), false);
+  assert.equal(apiRequests(entry, 'discovery').some(record => /^\/(devices|guest|family|profiles|account|sessions)/.test(record.path)), false);
+  evidence.phases.discovery = {
+    configRequests: discoveryRequests.filter(record => record.path === '/runtime-config.json').length,
+    authRequests: discoveryRequests.filter(record => record.path.startsWith('/auth/v1/')).length,
+    businessApiRequests: apiRequests(entry, 'discovery').length,
+    externalOrigins: [...new Set(discoveryRequests.filter(record => record.external).map(record => record.origin))]
+  };
+
+  entry.phase = 'guest-start';
+  await page.locator('#guest-start').click();
+  await page.locator('#guest-bootstrap-form').waitFor({ timeout: 40000 });
+  await page.waitForTimeout(250);
+  const startCounts = await databaseCounts();
+  evidence.databaseDeltas.guestStart = delta(baseline, startCounts);
+  assert.deepEqual(evidence.databaseDeltas.guestStart, {
+    auth_users: 1, families: 0, profiles: 0, devices: 1, guest_profiles: 0, allocations: 0
+  });
+  evidence.storage.guestStart = await storageFact(page);
+  assert.equal(evidence.storage.guestStart.hasAuthSession, true);
+  assert.equal(evidence.storage.guestStart.hasDeviceId, true);
+  assert.equal(evidence.storage.guestStart.hasConversionIntent, false);
+  const startRequests = phaseRequests(entry, 'guest-start');
+  assert.ok(startRequests.some(record => record.path.startsWith('/auth/v1/')));
+  assert.ok(apiRequests(entry, 'guest-start').some(record => record.method === 'POST' && record.path === '/devices/enroll' && record.status === 201));
+  assert.ok(apiRequests(entry, 'guest-start').some(record => record.method === 'GET' && record.path === '/family/snapshot' && record.status === 403));
+  evidence.phases.guestStart = {
+    authPaths: startRequests.filter(record => record.path.startsWith('/auth/v1/')).map(record => ({ method: record.method, path: record.path, status: record.status ?? null })),
+    api: apiRequests(entry, 'guest-start').map(record => ({ method: record.method, path: record.path, status: record.status ?? null }))
+  };
+
+  entry.phase = 'bootstrap';
+  await page.locator('#guest-bootstrap-form input[name=displayName]').fill(displayName);
+  await page.locator('#guest-bootstrap-form button[type=submit]').click();
+  await page.locator('[data-screen=guest-space]').waitFor({ timeout: 40000 });
+  await page.locator('[data-ai-quota]').waitFor({ state: 'visible', timeout: 40000 });
+  const bootstrapCounts = await databaseCounts();
+  evidence.databaseDeltas.bootstrap = delta(baseline, bootstrapCounts);
+  assert.deepEqual(evidence.databaseDeltas.bootstrap, {
+    auth_users: 1, families: 1, profiles: 1, devices: 1, guest_profiles: 1, allocations: 1
+  });
+  assert.ok(apiRequests(entry, 'bootstrap').some(record => record.method === 'POST' && record.path === '/guest/bootstrap' && record.status === 201));
+  const guestRows = await state.sql`
+    select p.profile_id, p.family_id, f.owner_account_id
+    from flamquiz.profiles p
+    join flamquiz.families f on f.family_id = p.family_id
+    where p.display_name = ${displayName}
+  `;
+  assert.equal(guestRows.length, 1);
+  const guest = guestRows[0];
+  evidence.phases.bootstrap = {
+    api: apiRequests(entry, 'bootstrap').map(record => ({ method: record.method, path: record.path, status: record.status ?? null }))
+  };
+
+  entry.phase = 'restore';
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-screen=guest-space]').waitFor({ timeout: 40000 });
+  await page.locator('[data-ai-quota]').waitFor({ state: 'visible', timeout: 40000 });
+  const restoredCounts = await databaseCounts();
+  evidence.databaseDeltas.restore = delta(baseline, restoredCounts);
+  assert.deepEqual(evidence.databaseDeltas.restore, evidence.databaseDeltas.bootstrap);
+  evidence.storage.restore = await storageFact(page);
+  assert.equal(evidence.storage.restore.hasAuthSession, true);
+  assert.equal(evidence.storage.restore.hasDeviceId, true);
+  const restoreRequests = phaseRequests(entry, 'restore');
+  assert.ok(apiRequests(entry, 'restore').some(record => record.method === 'GET' && record.path === '/family/snapshot' && record.status === 200));
+  assert.equal(restoreRequests.some(record => record.path === '/auth/v1/signup'), false);
+  assert.equal(apiRequests(entry, 'restore').some(record => record.method === 'POST' && record.path === '/devices/enroll'), false);
+  const restoredDirect = await browserApi(page, '/family/snapshot');
+  assert.equal(restoredDirect.status, 200);
+  evidence.direct.restoredSnapshot = { status: restoredDirect.status, access: restoredDirect.body.access };
+  evidence.phases.restore = {
+    auth: restoreRequests.filter(record => record.path.startsWith('/auth/v1/')).map(record => ({ method: record.method, path: record.path, status: record.status ?? null })),
+    api: apiRequests(entry, 'restore').map(record => ({ method: record.method, path: record.path, status: record.status ?? null }))
+  };
+
+  entry.phase = 'online-game-setup';
+  const quizId = `p9r4-${randomUUID()}`;
+  const published = await browserApi(page, `/profiles/${guest.profile_id}/quizzes`, 'POST', {
+    quizId,
+    chapterId: 'investigation-p9-r4',
+    title: 'Quiz synthétique P9-R4',
+    subject: 'Maths',
+    quizType: 'training',
+    questions: [
+      { id: 'q1', choices: [{ id: 'q1-c1' }, { id: 'q1-c2' }], correctChoiceId: 'q1-c1' },
+      { id: 'q2', choices: [{ id: 'q2-c1' }, { id: 'q2-c2' }], correctChoiceId: 'q2-c2' }
+    ]
+  });
+  assert.equal(published.status, 201);
+  const quizVersion = published.body.quiz.quizVersion;
+  await page.locator('#open-guest-game').click();
+  await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
+  await page.frameLocator('iframe.game-frame').getByText('Mes révisions').waitFor({ timeout: 40000 });
+  await page.waitForFunction(() => Boolean(window.__FLAMQUIZ_COMPAT__));
+  await page.evaluate(async () => {
+    await window.__FLAMQUIZ_COMPAT__.syncPendingCompletions();
+    return true;
+  });
+
+  entry.phase = 'offline';
+  await context.setOffline(true);
+  const offlineResult = await page.evaluate(async ({ quizId, quizVersion }) => {
+    const result = await window.__FLAMQUIZ_COMPAT__.completeQuiz({
+      quizId,
+      quizVersion,
+      subject: 'Maths',
+      questions: [
+        { choices: ['A', 'B'], answer: 0, choiceIds: ['q1-c1', 'q1-c2'] },
+        { choices: ['A', 'B'], answer: 1, choiceIds: ['q2-c1', 'q2-c2'] }
+      ]
+    }, [0, 1]);
+    return {
+      remoteStatus: result.remoteStatus,
+      syncError: result.syncError,
+      localDurable: result.localDurable === true
+    };
+  }, { quizId, quizVersion });
+  assert.deepEqual(offlineResult, { remoteStatus: 'pending', syncError: 'NETWORK_UNAVAILABLE', localDurable: true });
+  const attemptsOffline = await attemptCount(guest.profile_id);
+  assert.equal(attemptsOffline, 0);
+  evidence.storage.offline = await storageFact(page);
+  assert.ok(evidence.storage.offline.indexedDBCount > 0);
+  evidence.offline.during = { ...offlineResult, serverAttempts: attemptsOffline };
+
+  entry.phase = 'reconnect';
+  await context.setOffline(false);
+  await page.evaluate(async () => {
+    await window.__FLAMQUIZ_COMPAT__.syncPendingCompletions();
+    return true;
+  });
+  await waitForSql('reconnected attempt', () => attemptCount(guest.profile_id), count => count === 1);
+  const attemptsReconnected = await attemptCount(guest.profile_id);
+  const reconnectedDirect = await browserApi(page, '/family/snapshot');
+  assert.equal(reconnectedDirect.status, 200);
+  evidence.offline.afterReconnect = {
+    serverAttempts: attemptsReconnected,
+    directSnapshotStatus: reconnectedDirect.status,
+    completionPostStatuses: apiRequests(entry, 'reconnect')
+      .filter(record => record.method === 'POST' && record.path.endsWith('/completions'))
+      .map(record => record.status ?? null)
+  };
+  evidence.phases.offline = {
+    failedLoopbackRequests: phaseRequests(entry, 'offline').filter(record => record.failed).map(record => ({ method: record.method, origin: record.origin, path: record.path }))
+  };
+  evidence.phases.reconnect = {
+    api: apiRequests(entry, 'reconnect').map(record => ({ method: record.method, path: record.path, status: record.status ?? null }))
+  };
+  assert.deepEqual(entry.pageErrors, []);
+});
