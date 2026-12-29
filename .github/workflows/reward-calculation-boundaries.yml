@@ -1,0 +1,21 @@
+name: Reward calculation boundary tests
+
+on:
+  push:
+    branches:
+      - "prep/reward-calculation-boundaries-20261229"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rewards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test reward calculation boundaries
+        run: node --test backend/test/reward-calculation-boundaries.test.js
