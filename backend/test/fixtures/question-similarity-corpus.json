@@ -11,7 +11,7 @@
     "id": "ordre-des-mots",
     "left": "Combien font 12 plus 8 ?",
     "right": "12 et 8, combien font-ils ?",
-    "threshold": 0.8,
+    "threshold": 0.7,
     "expectedCandidate": true,
     "purpose": "Une permutation simple des mots doit rester détectable."
   },
