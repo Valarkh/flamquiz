@@ -681,3 +681,8 @@ Inventaire statique publié dans `prep/p9-r6-pre-auth-architecture-20261229/comp
 ### Complément R6 — session navigateur et protection XSS
 
 Analyse publiée dans `prep/p9-r6-pre-auth-architecture-20261229/compliance/P9-R6-SESSION-NAVIGATEUR-ET-XSS.md` (commit `0c4e660faeef0f29b03f09cf37d895fa8f334d17`). Le client Supabase active `persistSession`, `autoRefreshToken` et `detectSessionInUrl` ; le runtime ne fournit pas d'adaptateur de stockage personnalisé, et P9-R3 avait observé un résidu de session/token local après effacement. Le bearer est envoyé en en-tête, pas dans l'URL. Un script same-origin peut néanmoins agir au nom de la session persistée : audit des sinks DOM, CSP mesurée puis renforcée, protections d'iframe, révocation serveur et tests multi-onglets/refresh/OAuth sont requis. Une architecture BFF/cookie HttpOnly reste une option à étudier, pas une décision ni un changement à imposer à R5.
+
+
+### Précision R6 — revue préliminaire des sinks HTML
+
+Le document `P9-R6-SESSION-NAVIGATEUR-ET-XSS.md` a été complété (commit `910a923cac54a4e0c16874a8405fa6b44c8ce583`) : les parcours ciblés du shell runtime échappent les valeurs dynamiques interpolées et utilisent `textContent` pour les données profil/progression ; les sinks HTML repérés dans le legacy semblent surtout alimentés par fragments SVG/HTML constants et valeurs numériques/palettes. Aucun flux direct évident de contenu distant vers HTML non échappé n'a été repéré dans cet échantillon, mais le grand script legacy n'a pas fait l'objet d'un audit exhaustif. Tests XSS canaris sur tous les champs contrôlables et messages iframe restent requis.
