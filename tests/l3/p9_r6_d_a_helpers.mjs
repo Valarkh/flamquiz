@@ -54,7 +54,8 @@ export async function api(base, path, {
   operation = null,
   operationId = null,
   contentHash = null,
-  ruleVersion = 1
+  ruleVersion = 1,
+  signal = null
 } = {}) {
   const headers = {};
   if (token) headers.authorization = `Bearer ${token}`;
@@ -70,7 +71,8 @@ export async function api(base, path, {
   const response = await fetch(`${base}${path}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body)
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal
   });
   const text = await response.text();
   let payload = {};

@@ -13,6 +13,8 @@ const FAMILY = "44444444-4444-4444-8444-444444444444";
 const PROFILE = "55555555-5555-4555-8555-555555555555";
 const OTHER_ACCOUNT = "66666666-6666-4666-8666-666666666666";
 const OTHER_SESSION = "77777777-7777-4777-8777-777777777777";
+const OTHER_PROFILE = "88888888-8888-4888-8888-888888888888";
+const OTHER_DEVICE = "99999999-9999-4999-8999-999999999999";
 
 const nodeHashPort = {
   async sha256(value) {
@@ -34,12 +36,12 @@ function session(overrides = {}) {
   };
 }
 
-function config(ruleVersions = {}) {
+function config(ruleVersions = {}, aiProvider = "unconfigured") {
   return parseRuntimeConfig({
     schemaVersion: 1,
     api: { baseUrl: "https://api.example.test" },
     supabase: { url: "https://project.supabase.co", anonKey: "sb_publishable_test_key-123456789" },
-    ai: { provider: "unconfigured" },
+    ai: { provider: aiProvider },
     p9: {
       enabled: true,
       ruleVersions: {
@@ -62,6 +64,8 @@ function config(ruleVersions = {}) {
         "documents.write": 1,
         "quiz.session.resume": 1,
         "quiz.completion.replay": 1,
+        "ai.generation.start": 1,
+        "ai.generation.read": 1,
         "ai.quota.read": 1,
         ...ruleVersions
       }
@@ -138,7 +142,7 @@ function createServer({ state = "granted", mutateDecision = null, onCall = null 
   return { fetchImpl, calls };
 }
 
-function createRuntimeHarness({ server, initialSession = session(), deviceId = DEVICE, storage = memoryStorage() } = {}) {
+function createRuntimeHarness({ server, initialSession = session(), deviceId = DEVICE, storage = memoryStorage(), aiProvider = "unconfigured" } = {}) {
   let currentSession = initialSession;
   let device = deviceId;
   let authOptions;
@@ -172,7 +176,7 @@ function createRuntimeHarness({ server, initialSession = session(), deviceId = D
     onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; }
   } };
   const runtime = createFlamQuizRuntime({
-    config: config(),
+    config: config({}, aiProvider),
     createSupabaseClient: (_url, _key, options) => { authOptions = options; return client; },
     deviceStorage: {
       async get() { return device; },
@@ -187,6 +191,7 @@ function createRuntimeHarness({ server, initialSession = session(), deviceId = D
     authOptions,
     storage,
     get device() { return device; },
+    set device(value) { device = value; },
     get session() { return currentSession; },
     set session(value) { currentSession = value; }
   };
@@ -549,4 +554,74 @@ test("P9-R6-D-A L1 conversion and family operations use dedicated server content
   const actualComplete = server.calls.find(call => call.path === "/account/complete-registration");
   assert.equal(actualComplete.headers.get("x-device-id"), DEVICE);
   assert.equal(actualComplete.headers.get("x-p9-operation-type"), "account.conversion.complete");
+});
+
+test("P9-R6-D-B L1 AI descriptors hash image bytes and isolate replay scopes", async () => {
+  const server = createServer();
+  const harness = createRuntimeHarness({ server, aiProvider: "server" });
+  const bytes = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+  const input = {
+    profileId: PROFILE,
+    prompt: "Une leçon de fractions",
+    images: [`data:image/jpeg;base64,${bytes.toString("base64")}`],
+    level: "6e",
+    chapterId: "fractions",
+    generationId: "gen-p9-l1"
+  };
+  await harness.runtime.generateQuiz(input);
+  await harness.runtime.generateQuiz(input);
+  await harness.runtime.getAiGeneration(PROFILE, input.generationId);
+  await harness.runtime.getAiQuota(PROFILE);
+  await harness.runtime.generateQuiz({ ...input, profileId: OTHER_PROFILE });
+  harness.device = OTHER_DEVICE;
+  await harness.runtime.generateQuiz(input);
+  const preflights = server.calls.filter(call => call.path === "/p9/preflight");
+  const starts = preflights.filter(call => call.body.operationType === "ai.generation.start");
+  assert.equal(starts.length, 4);
+  assert.deepEqual(starts[0].body.content, {
+    generationId: input.generationId,
+    prompt: input.prompt,
+    images: [{
+      mediaType: "image/jpeg",
+      bytes: bytes.length,
+      sha256: createHash("sha256").update(bytes).digest("hex")
+    }],
+    level: "6e",
+    chapterId: "fractions"
+  });
+  assert.equal(starts[0].body.operationId, starts[1].body.operationId);
+  assert.notEqual(starts[0].body.operationId, starts[2].body.operationId);
+  assert.notEqual(starts[0].body.operationId, starts[3].body.operationId);
+  assert.equal(starts[0].body.profileId, PROFILE);
+  assert.equal(starts[2].body.profileId, OTHER_PROFILE);
+  assert.equal(starts[0].headers.get("x-device-id"), DEVICE);
+  assert.equal(starts[3].headers.get("x-device-id"), OTHER_DEVICE);
+  const read = preflights.find(call => call.body.operationType === "ai.generation.read");
+  assert.deepEqual(read.body.content, { method: "GET", generationId: input.generationId });
+  assert.equal(read.body.profileId, PROFILE);
+  assert.ok(preflights.some(call => call.body.operationType === "ai.quota.read"));
+  const actual = server.calls.find(call => call.path === `/profiles/${PROFILE}/ai/quiz`);
+  assert.equal(actual.headers.get("x-p9-operation-type"), "ai.generation.start");
+  assert.equal(actual.headers.get("x-p9-operation-id"), starts[0].body.operationId);
+  assert.match(actual.headers.get("x-p9-content-hash"), /^[a-f0-9]{64}$/);
+});
+
+test("P9-R6-D-B L1 refused or malformed AI decisions never reach generation routes", async () => {
+  const input = {
+    profileId: PROFILE,
+    prompt: "Leçon",
+    images: [`data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xd9]).toString("base64")}`],
+    generationId: "gen-p9-refused"
+  };
+  for (const scenario of [
+    { state: "not_configured", code: "P9_NOT_CONFIGURED" },
+    { state: "denied", code: "P9_AUTHORIZATION_DENIED" },
+    { state: "granted", code: "P9_OPERATION_CONFLICT", mutate: decision => { decision.contentHash = "0".repeat(64); } },
+    { state: "granted", code: "P9_OPERATION_CONFLICT_SCOPE", mutate: decision => { decision.subject.profileId = OTHER_PROFILE; } }
+  ]) {
+    const server = createServer({ state: scenario.state, mutateDecision: scenario.mutate });
+    const harness = createRuntimeHarness({ server, aiProvider: "server" });
+    await assert.rejects(harness.runtime.generateQuiz(input), error => error.code === scenario.code);
+    assert.equal(server.calls.some(call => call.path === `/profiles/${PROFILE}/ai/quiz`), false);
+  }
 });

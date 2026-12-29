@@ -30,7 +30,7 @@ export class P9RuntimeError extends Error {
   }
 }
 
-function createOperationId() {
+export function createOperationId() {
   const crypto = globalThis.crypto;
   if (crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
   if (crypto && typeof crypto.getRandomValues === "function") {
@@ -45,7 +45,9 @@ function createHashPort() {
     async sha256(value) {
       const subtle = globalThis.crypto?.subtle;
       assert(subtle, "CRYPTO_UNAVAILABLE", "Secure hashing is unavailable");
-      const digest = await subtle.digest("SHA-256", new TextEncoder().encode(value));
+      const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+      assert(bytes instanceof Uint8Array, "CRYPTO_UNAVAILABLE", "Hash input must be text or bytes");
+      const digest = await subtle.digest("SHA-256", bytes);
       return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
     }
   };
@@ -134,7 +136,38 @@ function completionContent(input, profileId = null) {
   return content;
 }
 
-function requestDescriptor(context) {
+async function aiGenerationContent(body, hashPort) {
+  assert(isRecord(body) && typeof body.generationId === "string" && ID_PATTERN.test(body.generationId),
+    "P9_OPERATION_INVALID", "AI generationId is invalid", { state: "unknown" });
+  assert(typeof body.prompt === "string", "P9_OPERATION_INVALID", "AI prompt is invalid", { state: "unknown" });
+  assert(Array.isArray(body.images) && body.images.length >= 1 && body.images.length <= 3,
+    "P9_OPERATION_INVALID", "AI images are invalid", { state: "unknown" });
+  const images = [];
+  for (const value of body.images) {
+    assert(typeof value === "string", "AI_IMAGE_INVALID", "AI image must be a data URL", { state: "unknown" });
+    const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+=*)$/.exec(value);
+    assert(match, "AI_IMAGE_INVALID", "AI image format is invalid", { state: "unknown" });
+    let binary;
+    try { binary = atob(match[2]); } catch {
+      throw new P9RuntimeError("AI_IMAGE_INVALID", "AI image base64 is invalid", { state: "unknown" });
+    }
+    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+    images.push({
+      mediaType: match[1],
+      bytes: bytes.length,
+      sha256: await hashPort.sha256(bytes)
+    });
+  }
+  return {
+    generationId: body.generationId,
+    prompt: body.prompt,
+    images,
+    level: typeof body.level === "string" ? body.level : null,
+    chapterId: typeof body.chapterId === "string" ? body.chapterId : null
+  };
+}
+
+async function requestDescriptor(context, hashPort) {
   const { path, method, body, deviceId = null } = context;
   const url = new URL(path, "http://p9.local");
   const pathname = url.pathname;
@@ -218,6 +251,23 @@ function requestDescriptor(context) {
   }
   if (method === "POST" && (suffix === "completions" || suffix === "completions/status")) {
     return { operationType: "quiz.completion.replay", content: completionContent(body, profileId), profileId };
+  }
+  if (method === "POST" && suffix === "ai/quiz") {
+    return {
+      operationType: "ai.generation.start",
+      content: await aiGenerationContent(body, hashPort),
+      profileId,
+      operationIdScope: { profileId }
+    };
+  }
+  const aiGeneration = /^ai\/quiz\/([A-Za-z0-9._:-]{1,128})$/.exec(suffix);
+  if (method === "GET" && aiGeneration) {
+    return {
+      operationType: "ai.generation.read",
+      content: { method, generationId: aiGeneration[1] },
+      profileId,
+      operationIdScope: { profileId }
+    };
   }
   if (method === "GET" && suffix === "ai/quota") {
     return { operationType: "ai.quota.read", content: { method, path: pathname }, profileId };
@@ -375,16 +425,17 @@ export function createP9RuntimeGate({
   }
 
   async function beforeRequest(context) {
-    const descriptor = requestDescriptor(context);
+    const descriptor = await requestDescriptor(context, hashPort);
     const scope = sessionScope(context.session);
     const contentHash = await hashCanonical(hashPort, descriptor.content);
+    const subjectDeviceId = descriptor.deviceInSubject === false ? null : context.deviceId;
     const operationId = context.body?.operationId || `p9-${(await hashPort.sha256(canonicalize({
       operationType: descriptor.operationType,
       content: descriptor.content,
       accountId: scope.accountId,
-      sessionId: scope.sessionId
+      sessionId: scope.sessionId,
+      ...(descriptor.operationIdScope ? { ...descriptor.operationIdScope, deviceId: subjectDeviceId } : {})
     }))).slice(0, 48)}`;
-    const subjectDeviceId = descriptor.deviceInSubject === false ? null : context.deviceId;
     const operation = {
       operationId,
       operationType: descriptor.operationType,

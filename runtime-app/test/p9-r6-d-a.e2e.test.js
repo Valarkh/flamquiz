@@ -171,6 +171,8 @@ async function installHelpers(page, origin) {
           'documents.write': 1,
           'quiz.session.resume': 1,
           'quiz.completion.replay': 1,
+          'ai.generation.start': 1,
+          'ai.generation.read': 1,
           'ai.quota.read': 1
         }
       }

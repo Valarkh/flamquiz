@@ -21,6 +21,8 @@ export const P9_OPERATION_RULE_IDS = Object.freeze({
   'documents.write': 'p9-documents-write',
   'quiz.session.resume': 'p9-quiz-session-resume',
   'quiz.completion.replay': 'p9-quiz-completion-replay',
+  'ai.generation.start': 'p9-ai-generation-start',
+  'ai.generation.read': 'p9-ai-generation-read',
   'ai.quota.read': 'p9-ai-quota-read'
 });
 

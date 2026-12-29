@@ -1,6 +1,6 @@
 import { createApiClient } from "./api-client.js";
 import { createSupabaseAuth } from "./supabase-auth.js";
-import { createP9RuntimeGate } from "./p9-gate.js";
+import { createOperationId as createP9OperationId, createP9RuntimeGate } from "./p9-gate.js";
 
 function assert(condition, message) {
   if (!condition) throw new TypeError(message);
@@ -254,9 +254,12 @@ export function createFlamQuizRuntime({
         throw error;
       }
       // M168 — generationId porte l'idempotence durable de l'intention (registre serveur).
+      const effectiveGenerationId = typeof generationId === "string" && generationId
+        ? generationId
+        : config.p9 ? `gen-${createP9OperationId()}` : null;
       const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quiz", {
         method: "POST",
-        body: { prompt, images, level, chapterId, ...(typeof generationId === "string" && generationId ? { generationId } : {}) },
+        body: { prompt, images, level, chapterId, ...(effectiveGenerationId ? { generationId: effectiveGenerationId } : {}) },
         signal
       });
       if (typeof onProgress === "function") onProgress("completed");

@@ -26,6 +26,37 @@ const HASH_VERSION = 1;
 const MAX_DISPLAY_DOCUMENT_BYTES = 48 * 1024;
 const ACTIVE_STATUSES = ['accepted', 'running'];
 
+export function prepareGenerationRequest(body, providerConfig = {}) {
+  const prompt = body?.prompt;
+  assert(typeof prompt === 'string' && prompt.trim().length > 0 && prompt.length <= 12000,
+    400, 'AI_PROMPT_INVALID', 'quiz prompt is invalid');
+  const images = parseImages(body?.images);
+  assertProviderConfigured(providerConfig);
+  return { prompt, images };
+}
+
+export function generationDecisionContent(body, images) {
+  assert(typeof body?.generationId === 'string' && GENERATION_ID_PATTERN.test(body.generationId),
+    400, 'AI_GENERATION_ID_INVALID', 'generation id is invalid');
+  return {
+    generationId: body.generationId,
+    prompt: String(body.prompt),
+    images: images.map(image => ({
+      mediaType: image.mediaType,
+      bytes: image.bytes,
+      sha256: image.sha256
+    })),
+    level: typeof body.level === 'string' ? body.level : null,
+    chapterId: typeof body.chapterId === 'string' ? body.chapterId : null
+  };
+}
+
+export function generationReadDecisionContent(generationId) {
+  const id = String(generationId);
+  assert(GENERATION_ID_PATTERN.test(id), 400, 'AI_GENERATION_ID_INVALID', 'generation id is invalid');
+  return { method: 'GET', generationId: id };
+}
+
 export function hashGenerationRequest({ prompt, images, level }) {
   // Empreinte versionnée : prompt utile + niveau autoritaire serveur + octets d'image
   // (SHA-256 par image, dans l'ordre de la requête). Les octets eux-mêmes ne sont pas stockés.
@@ -171,9 +202,15 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
   }
 
   // Étape 1 — enregistrement atomique de l'intention (ou restitution de l'existant).
-  async function beginGeneration(principal, { generationId, prompt, images }) {
-    return await sql.begin(async tx => {
+  async function beginGeneration(principal, { generationId, prompt, images, levelHint }, { runTransaction = null } = {}) {
+    const run = runTransaction || (business => sql.begin(business));
+    return await run(async tx => {
       const level = await lockProfile(tx, principal);
+      if (levelHint !== undefined && levelHint !== null) {
+        assert(levelHint === level, 409, 'AI_LEVEL_CONFLICT', 'client level does not match the authoritative profile level', {
+          retryable: false, details: { generationId: generationId || null }
+        });
+      }
       const requestHash = hashGenerationRequest({ prompt, images, level });
       const id = generationId === undefined || generationId === null ? 'gen-' + randomUUID() : String(generationId);
       assert(GENERATION_ID_PATTERN.test(id), 400, 'AI_GENERATION_ID_INVALID', 'generation id is invalid');
@@ -216,25 +253,32 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     });
   }
 
-  async function markRunning(principal, generationId, requestHash) {
-    const updated = await sql`
-      update flamquiz.ai_generations set status = 'running', started_at = now()
-      where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
-        and generation_id = ${generationId} and request_hash = ${requestHash} and status = 'accepted'
-      returning *
-    `;
-    assert(updated[0], 409, 'AI_GENERATION_STATE_CONFLICT', 'generation is no longer in a startable state', {
-      retryable: false, details: { generationId }
+  async function markRunning(principal, generationId, requestHash, { runTransaction = null } = {}) {
+    const run = runTransaction || (business => sql.begin(business));
+    return await run(async tx => {
+      const updated = await tx`
+        update flamquiz.ai_generations set status = 'running', started_at = now()
+        where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+          and generation_id = ${generationId} and request_hash = ${requestHash} and status = 'accepted'
+        returning *
+      `;
+      assert(updated[0], 409, 'AI_GENERATION_STATE_CONFLICT', 'generation is no longer in a startable state', {
+        retryable: false, details: { generationId }
+      });
+      return updated[0];
     });
-    return updated[0];
   }
 
   // Étape 3 — finalisation atomique : publication immuable + document affichable + registre
   // completed + débit du quota, dans UNE transaction. Publication et completed ne peuvent
   // donc jamais exister l'un sans l'autre (plus de fenêtre de crash intermédiaire).
-  async function completeGeneration(principal, { generationId, requestHash, generated, chapterId, level }) {
-    return await sql.begin(async tx => {
-      await lockProfile(tx, principal);
+  async function completeGeneration(principal, { generationId, requestHash, generated, chapterId, level }, { runTransaction = null } = {}) {
+    const run = runTransaction || (business => sql.begin(business));
+    return await run(async tx => {
+      const currentLevel = await lockProfile(tx, principal);
+      assert(currentLevel === level, 409, 'AI_LEVEL_CONFLICT', 'profile level changed during generation', {
+        retryable: false, details: { generationId }
+      });
       const rows = await tx`
         select * from flamquiz.ai_generations
         where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${generationId}
@@ -379,9 +423,10 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
   }
 
   // Lecture scopée famille/profil : jamais de résultat récupérable par un autre profil.
-  async function getGeneration(principal, generationId) {
+  async function getGeneration(principal, generationId, { tx: outerTx = null } = {}) {
     assert(GENERATION_ID_PATTERN.test(String(generationId)), 400, 'AI_GENERATION_ID_INVALID', 'generation id is invalid');
-    const rows = await sql`
+    const db = outerTx || sql;
+    const rows = await db`
       select * from flamquiz.ai_generations
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${String(generationId)}
     `;
@@ -389,7 +434,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     const row = rows[0];
     const view = publicView(row);
     if (row.status !== 'completed') return { generation: view, quiz: null };
-    const documents = await sql`
+    const documents = await db`
       select payload from flamquiz.profile_documents
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and document_id = ${row.document_id}
     `;
@@ -477,25 +522,22 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
   }
 
   // Orchestration complète d'une génération (POST /profiles/:id/ai/quiz).
-  async function generate(principal, body, { signal } = {}) {
-    const prompt = body.prompt;
-    assert(typeof prompt === 'string' && prompt.trim().length > 0 && prompt.length <= 12000,
-      400, 'AI_PROMPT_INVALID', 'quiz prompt is invalid');
-    // Validation complète AVANT toute écriture au registre : une requête invalide n'est pas
-    // une génération et ne laisse aucune trace.
-    const images = parseImages(body.images);
-    assertProviderConfigured(providerConfig);
+  async function generate(principal, body, { signal, preparation = null, levelHint, runTransaction = null } = {}) {
+    const { prompt, images } = preparation || prepareGenerationRequest(body, providerConfig);
+    const run = runTransaction || (business => sql.begin(business));
     const begun = await beginGeneration(principal, {
-      generationId: body.generationId, prompt, images
-    });
+      generationId: body.generationId, prompt, images, levelHint
+    }, { runTransaction: run });
     const generationId = begun.generationId;
     const row = begun.generation;
+    const completedResult = () => run(async tx => {
+      const result = await getGeneration(principal, generationId, { tx });
+      const quota = await getQuota(principal, { tx });
+      return { status: 200, body: { ok: true, quiz: result.quiz, generation: result.generation, duplicate: true, quota } };
+    });
     if (!begun.created) {
       // Même clé + même empreinte : restitution sans nouvel appel fournisseur.
-      if (row.status === 'completed') {
-        const result = await getGeneration(principal, generationId);
-        return { status: 200, body: { ok: true, quiz: result.quiz, generation: result.generation, duplicate: true, quota: await getQuota(principal) } };
-      }
+      if (row.status === 'completed') return await completedResult();
       if (row.status === 'unusable_source') {
         return {
           status: 422,
@@ -532,7 +574,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       };
     }
     try {
-      if (!begun.resumed) await markRunning(principal, generationId, begun.requestHash);
+      if (!begun.resumed) await markRunning(principal, generationId, begun.requestHash, { runTransaction: run });
       const generated = await generateQuiz({ prompt, parsedImages: images, signal });
       if (!Array.isArray(generated.questions) || generated.questions.length === 0) {
         const unusable = await markUnusableSource(principal, { generationId, requestHash: begun.requestHash });
@@ -546,16 +588,13 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         .replace(/[^a-z0-9._:-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 128) || 'sans-chapitre';
       const completed = await completeGeneration(principal, {
         generationId, requestHash: begun.requestHash, generated, chapterId, level: begun.level
-      });
-      if (completed.duplicate) {
-        const result = await getGeneration(principal, generationId);
-        return { status: 200, body: { ok: true, quiz: result.quiz, generation: result.generation, duplicate: true, quota: await getQuota(principal) } };
-      }
+      }, { runTransaction: run });
+      if (completed.duplicate) return await completedResult();
       return {
         status: 200,
         body: {
           ok: true, quiz: completed.quiz, generation: publicView(completed.generation),
-          documentRevision: completed.documentRevision, quota: await getQuota(principal)
+          documentRevision: completed.documentRevision, quota: await run(tx => getQuota(principal, { tx }))
         }
       };
     } catch (error) {

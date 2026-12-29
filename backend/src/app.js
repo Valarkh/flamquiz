@@ -7,7 +7,13 @@ import { assert, deviceId as readDeviceId, errorResponse, readJson, sendJson } f
 import { buildFamilySnapshot } from './snapshots.js';
 import { listProfileDocuments, putProfileDocument } from './documents.js';
 import { createQuizGenerator } from './ai.js';
-import { createAiGenerationService, GENERATION_ID_PATTERN } from './ai-generations.js';
+import {
+  createAiGenerationService,
+  GENERATION_ID_PATTERN,
+  generationDecisionContent,
+  generationReadDecisionContent,
+  prepareGenerationRequest
+} from './ai-generations.js';
 import { publishQuizVersion, updateQuizMetadata } from './quizzes.js';
 import { createPinService } from './pin.js';
 
@@ -390,7 +396,18 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         req.once('aborted', onAborted);
         res.once('close', () => { if (!res.writableFinished) onAborted(); });
         try {
-          const result = await aiGenerations.generate(principal, body, { signal: clientAbort.signal });
+          const options = { signal: clientAbort.signal };
+          if (p9Authorization) {
+            const preparation = prepareGenerationRequest(body, aiConfig);
+            const content = generationDecisionContent(body, preparation.images);
+            options.preparation = preparation;
+            options.levelHint = content.level;
+            options.runTransaction = business => runP9(
+              req, principal, body, 'ai.generation.start', content,
+              async ({ tx }) => business(tx)
+            );
+          }
+          const result = await aiGenerations.generate(principal, body, options);
           return sendJson(res, result.status, result.body);
         } finally {
           req.removeListener('aborted', onAborted);
@@ -412,7 +429,14 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       if (method === 'GET' && aiGenerationMatch) {
         const principal = await authenticator.authorize(req, aiGenerationMatch[1]);
         assert(GENERATION_ID_PATTERN.test(aiGenerationMatch[2]), 400, 'AI_GENERATION_ID_INVALID', 'generation id is invalid');
-        const result = await aiGenerations.getGeneration(principal, decodeURIComponent(aiGenerationMatch[2]));
+        const generationId = decodeURIComponent(aiGenerationMatch[2]);
+        if (p9Authorization) {
+          const content = generationReadDecisionContent(generationId);
+          const result = await runP9(req, principal, {}, 'ai.generation.read', content, async ({ tx }) =>
+            aiGenerations.getGeneration(principal, generationId, { tx }));
+          return sendJson(res, 200, { ok: true, generation: result.generation, ...(result.quiz ? { quiz: result.quiz } : {}) });
+        }
+        const result = await aiGenerations.getGeneration(principal, generationId);
         return sendJson(res, 200, { ok: true, generation: result.generation, ...(result.quiz ? { quiz: result.quiz } : {}) });
       }
 

@@ -82,6 +82,7 @@ function providerQuiz(overrides = {}) {
 function makeProvider() {
   const state = { calls: 0, behavior: 'ok', lastBody: null, hangReject: null };
   const fetchImpl = async (url, options) => {
+    if (new URL(String(url)).port !== '9') return globalThis.fetch(url, options);
     state.calls += 1;
     state.lastBody = JSON.parse(options.body);
     if (state.behavior === 'hang') {
