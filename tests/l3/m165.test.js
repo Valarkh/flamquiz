@@ -5,11 +5,14 @@
 // Seul le storage local est en mémoire (déclaré) ; le quiz photo est semé en SQL (contour documenté M163).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { createApp } from '../../backend/src/app.js';
 import { createDatabase } from '../../backend/src/db.js';
 import { parseRuntimeConfig, createFlamQuizRuntime, createClaudeCompatibility } from '../../runtime/src/index.js';
 import { createLocalStore } from '../../prototype-local/m153-quiz-completion/src/simulated-adapters.js';
+import { validateServerSnapshot } from '../../runtime/src/snapshot-guard.js';
+import { validateCertifiedProgression } from '../../runtime-app/src/native-home.js';
 
 const require = createRequire(new URL('../../backend/package.json', import.meta.url));
 const { createClient } = require('@supabase/supabase-js');
@@ -483,4 +486,25 @@ test('L3 A05 : un quiz conserve son chapitre à travers toutes ses versions', as
     questions: trainingQuestions(2)
   });
   assert.equal(moved.quiz.chapterId, changedChapter);
+});
+
+
+test('L3 A02 : le snapshot PostgreSQL réel passe la validation de scope, digest et progression native', async () => {
+  const suffix = Date.now();
+  const email = `m165-a02-native-${suffix}@example.test`;
+  await createParent(email);
+  const runtime = makeRuntime({ storage: memoryStorage(), deviceStorage: memoryDeviceStorage() });
+  await runtime.signIn(email, PARENT_PASSWORD);
+  await runtime.enrollDevice('l3-a02-native-device');
+  const family = await runtime.createFamily('Famille A02 native');
+  const familyId = family.family.family_id;
+  const familySnapshot = await runtime.getFamilySnapshot();
+  const created = await runtime.createProfile('Alice A02', familySnapshot.snapshot.revision, '6e');
+  const profileId = created.profile.profile_id;
+  const response = await runtime.getProfileSnapshot(profileId, 'm153');
+  const snapshot = await validateServerSnapshot(response.snapshot, { familyId, profileId }, webcrypto);
+  const validated = validateCertifiedProgression(snapshot.data.progression);
+  assert.ok(validated, 'progression serveur rejetée : ' + JSON.stringify(snapshot.data.progression));
+  assert.equal(validated.view.stars, 0);
+  assert.equal(validated.view.badgeCount, 0);
 });
