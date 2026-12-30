@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 1,
+  "mission": "M175",
+  "documentStatus": "pending_human_review",
+  "consultedAt": "2026-12-30",
+  "lesson": {
+    "lessonId": "6e.maths.geometrie-et-mesures.solides-et-volumes",
+    "level": "6e",
+    "subjectId": "Maths",
+    "chapterId": "Géométrie et mesures",
+    "title": "Solides et volumes",
+    "catalogueSource": "backend/src/lesson-catalogue.js"
+  },
+  "publication": {
+    "submittedToCurator": false,
+    "humanValidated": false,
+    "rightsConfirmed": false,
+    "officiallyPublished": false,
+    "rule": "Aucune question ne peut être soumise ou publiée sans revue humaine nominative et autorisation explicite des droits."
+  },
+  "rights": {
+    "status": "à_confirmer_par_propriétaire",
+    "rightsConfirmed": false,
+    "note": "Les propositions sont des brouillons originaux ou des adaptations des items applicatifs. Aucun droit de reprise des sources secondaires n'est acquis par leur consultation. Le propriétaire doit confirmer la provenance et les droits de chaque item retenu."
+  },
+  "programme": {
+    "primaryReference": "Programme de mathématiques du cycle 3, BO n° 16 du 17 avril 2025, NOR MENE2504620A",
+    "articleUrl": "https://www.education.gouv.fr/bo/2025/Hebdo16/MENE2504620A",
+    "pdfUrl": "https://www.education.gouv.fr/sites/default/files/programme-de-math-matiques-pour-le-cycle-3-439827.pdf",
+    "dateNuance": "L'article 3 indique CM1 et 6e à la rentrée 2025-2026, puis CM2 à la rentrée 2026-2027. La page Éduscol présente les ressources pour une application à tous les niveaux à la rentrée 2026-2027.",
+    "objectives": [
+      {
+        "objectiveId": "cm3-unit",
+        "label": "Connaître l'unité centimètre cube",
+        "sourceRef": "S1",
+        "locator": "PDF pages 19-20"
+      },
+      {
+        "objectiveId": "compare-volumes",
+        "label": "Comparer des volumes",
+        "sourceRef": "S1",
+        "locator": "PDF page 20"
+      },
+      {
+        "objectiveId": "determine-volume",
+        "label": "Déterminer un volume par dénombrement d'assemblages de cubes",
+        "sourceRef": "S1",
+        "locator": "PDF pages 19-20"
+      },
+      {
+        "objectiveId": "vision-space",
+        "label": "Voir dans l'espace des assemblages de cubes et passer entre objet et représentation",
+        "sourceRef": "S1",
+        "locator": "PDF pages 23-24"
+      },
+      {
+        "objectiveId": "solid-vocabulary",
+        "label": "Vocabulaire et représentations des solides",
+        "sourceRef": "S1",
+        "locator": "PDF pages 23-24 ; adéquation précise à faire valider"
+      }
+    ],
+    "reservation": "Les formules générales du cube et du pavé ainsi que 1 L = 1 dm³ ne sont pas explicites dans les objectifs 6e cités. Elles ne sont pas déclarées interdites ; leur éventuelle introduction exige une décision pédagogique documentée."
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "title": "Programme officiel de mathématiques du cycle 3",
+      "url": "https://www.education.gouv.fr/sites/default/files/programme-de-math-matiques-pour-le-cycle-3-439827.pdf",
+      "role": "autorité de programme",
+      "consultedAt": "2026-12-30",
+      "readLimit": "Pages 19-20 et 23-24 lues par OCR ; aucune validation pédagogique déduite automatiquement."
+    },
+    {
+      "sourceId": "S2",
+      "title": "Éduscol — exemples d'activités du programme de cycle 3",
+      "url": "https://eduscol.education.fr/document/64878/download",
+      "role": "ressource d'accompagnement à vérifier",
+      "consultedAt": "2026-12-30",
+      "readLimit": "PDF complet non lu ; seuls des extraits de recherche ont été visibles. Ne pas considérer cette source comme intégralement corroborée."
+    },
+    {
+      "sourceId": "S3",
+      "title": "Volumes — mathématiques collège lycée",
+      "url": "https://www.mathematiques-college-lycee.fr/sixieme/grandeurs-et-mesures/volumes/cours/",
+      "role": "contre-vérification mathématique secondaire",
+      "consultedAt": "2026-12-30",
+      "readLimit": "Ne constitue pas une autorité de programme ni une preuve de droits de réutilisation."
+    },
+    {
+      "sourceId": "S4",
+      "title": "Solides, vocabulaire et patrons — Maths collège",
+      "url": "https://www.maths-college.fr/cours-maths-6eme/solides-vocabulaire-patrons-cube-pave-6e.html",
+      "role": "contre-vérification secondaire du vocabulaire",
+      "consultedAt": "2026-12-30",
+      "readLimit": "Page affichant Hélène Marvier comme auteur et une mise à jour de septembre 2026 ; aucun droit de reprise déduit."
+    },
+    {
+      "sourceId": "S5",
+      "title": "Kartable — volumes et contenances",
+      "url": "https://www.kartable.fr/ressources/mathematiques/cours/les-volumes-et-les-contenances/60175",
+      "role": "contre-vérification factuelle seulement",
+      "consultedAt": "2026-12-30",
+      "readLimit": "Contient des éléments d'anciens programmes ; ne tranche pas l'adéquation au BO 2025."
+    }
+  ],
+  "originalCandidates": [
+    {
+      "candidateId": "C1",
+      "sourceLocator": "runtime-app/public/legacy/index.html:1046",
+      "prompt": "Volume d’un cube de 2 cm de côté ?",
+      "answer": "8 cm³",
+      "decision": "revise",
+      "reason": "Exact mathématiquement, mais fondé sur une formule non explicite dans les objectifs retenus ; remplacer par un dénombrement de cubes unité.",
+      "replacementQuestionId": "m175-solides-q02"
+    },
+    {
+      "candidateId": "C2",
+      "sourceLocator": "runtime-app/public/legacy/index.html:1047",
+      "prompt": "Volume d’un cube de 3 cm de côté ?",
+      "answer": "27 cm³",
+      "decision": "revise",
+      "reason": "Exact mais redondant avec C1 et fondé sur la même formule ; remplacer par un assemblage à dénombrer.",
+      "replacementQuestionId": "m175-solides-q03"
+    },
+    {
+      "candidateId": "C3",
+      "sourceLocator": "runtime-app/public/legacy/index.html:1048",
+      "prompt": "Volume d’un pavé de 4 × 3 × 2 cm ?",
+      "answer": "24 cm³",
+      "decision": "revise",
+      "reason": "Exact mais application directe d'une formule ; rendre la structuration en couches et rangées explicite.",
+      "replacementQuestionId": "m175-solides-q04"
+    },
+    {
+      "candidateId": "C4",
+      "sourceLocator": "runtime-app/public/legacy/index.html:1049",
+      "prompt": "1 litre correspond à…",
+      "answer": "1 dm³",
+      "decision": "exclude_from_this_lot",
+      "reason": "Exact mathématiquement, mais conversion non explicite dans les objectifs cités et hors de la séquence cm³/comparaison ; ne pas conclure à une interdiction générale.",
+      "replacementQuestionId": "m175-solides-q05"
+    },
+    {
+      "candidateId": "C5",
+      "sourceLocator": "runtime-app/public/legacy/index.html:1050",
+      "prompt": "Combien de faces a un cube ?",
+      "answer": "6",
+      "decision": "merge",
+      "reason": "Item de vocabulaire isolé ; fusionner avec C6 et C7.",
+      "replacementQuestionId": "m175-solides-q07"
+    },
+    {
+      "candidateId": "C6",
+      "sourceLocator": "runtime-app/public/legacy/index.html:1051",
+      "prompt": "Combien d’arêtes a un cube ?",
+      "answer": "12",
+      "decision": "merge",
+      "reason": "Exact mais redondant avec C5 ; fusionner les trois notions dans un triplet.",
+      "replacementQuestionId": "m175-solides-q07"
+    },
+    {
+      "candidateId": "C7",
+      "sourceLocator": "runtime-app/public/legacy/index.html:1052",
+      "prompt": "Combien de sommets a un pavé droit ?",
+      "answer": "8",
+      "decision": "merge",
+      "reason": "Exact ; harmoniser le vocabulaire sur le cube pour éviter une variation inutile.",
+      "replacementQuestionId": "m175-solides-q07"
+    },
+    {
+      "candidateId": "C8",
+      "sourceLocator": "runtime-app/public/legacy/index.html:1053",
+      "prompt": "Le volume mesure…",
+      "answer": "l’espace occupé",
+      "decision": "clarify",
+      "reason": "Pertinent ; clarifier les distracteurs pour distinguer volume, contour, aire et masse.",
+      "replacementQuestionId": "m175-solides-q08"
+    }
+  ],
+  "proposedQuestions": [
+    {
+      "questionId": "m175-solides-q01",
+      "version": "2026-12-30-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Quel est le volume d'un cube dont chaque arête mesure 1 cm ?",
+      "choices": [
+        { "choiceId": "q01-a", "label": "1 cm" },
+        { "choiceId": "q01-b", "label": "1 cm²" },
+        { "choiceId": "q01-c", "label": "1 cm³" },
+        { "choiceId": "q01-d", "label": "1 m³" }
+      ],
+      "correctChoiceId": "q01-c",
+      "answer": "1 cm³",
+      "explanation": "Un cube de 1 cm de côté est le cube unité qui sert à mesurer les volumes. Son volume est 1 centimètre cube, écrit 1 cm³.",
+      "objectiveIds": ["cm3-unit"],
+      "sourceRefs": ["S1", "S3"],
+      "provenance": { "kind": "original_draft", "originCandidateIds": [], "externalTextCopied": false },
+      "rights": { "status": "à_confirmer_par_propriétaire", "rightsConfirmed": false },
+      "distractorReview": "Faire vérifier que cm, cm², cm³ et m³ sont distingués sans introduire de conversion non enseignée.",
+      "reservations": ["Revue de l'adéquation des distracteurs d'unités au niveau 6e."],
+      "humanReview": { "correctness": null, "levelFit": null, "ambiguity": null, "distractors": null, "explanation": null, "sources": null, "rights": null, "decision": null, "reviewer": null, "reviewedAt": null }
+    },
+    {
+      "questionId": "m175-solides-q02",
+      "version": "2026-12-30-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Un assemblage est formé de deux couches. Chaque couche contient 2 rangées de 2 cubes identiques de 1 cm de côté. Quel est le volume total de l'assemblage ?",
+      "choices": [
+        { "choiceId": "q02-a", "label": "4 cm³" },
+        { "choiceId": "q02-b", "label": "6 cm³" },
+        { "choiceId": "q02-c", "label": "8 cm³" },
+        { "choiceId": "q02-d", "label": "16 cm³" }
+      ],
+      "correctChoiceId": "q02-c",
+      "answer": "8 cm³",
+      "explanation": "Une couche contient 2 × 2 = 4 cubes. Il y a deux couches, donc 4 + 4 = 8 cubes. Chaque cube a un volume de 1 cm³ : le volume total est 8 cm³.",
+      "objectiveIds": ["determine-volume", "cm3-unit"],
+      "sourceRefs": ["S1", "S3"],
+      "provenance": { "kind": "adapted_application_item", "originCandidateIds": ["C1"], "externalTextCopied": false },
+      "rights": { "status": "à_confirmer_par_propriétaire", "rightsConfirmed": false },
+      "distractorReview": "4 correspond à une couche, 6 à une addition incorrecte et 16 à une double multiplication ; faire valider leur lisibilité.",
+      "reservations": ["Ajouter et relire un schéma des deux couches avant acceptation."],
+      "humanReview": { "correctness": null, "levelFit": null, "ambiguity": null, "distractors": null, "explanation": null, "sources": null, "rights": null, "decision": null, "reviewer": null, "reviewedAt": null }
+    },
+    {
+      "questionId": "m175-solides-q03",
+      "version": "2026-12-30-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Un assemblage comporte trois couches. Chaque couche est un carré de 3 rangées de 3 cubes de 1 cm de côté. Quel est le volume total ?",
+      "choices": [
+        { "choiceId": "q03-a", "label": "9 cm³" },
+        { "choiceId": "q03-b", "label": "18 cm³" },
+        { "choiceId": "q03-c", "label": "27 cm³" },
+        { "choiceId": "q03-d", "label": "54 cm³" }
+      ],
+      "correctChoiceId": "q03-c",
+      "answer": "27 cm³",
+      "explanation": "Chaque couche contient 3 × 3 = 9 cubes. Les trois couches contiennent 9 + 9 + 9 = 27 cubes. Comme chaque cube occupe 1 cm³, le volume total est 27 cm³.",
+      "objectiveIds": ["determine-volume", "cm3-unit"],
+      "sourceRefs": ["S1", "S3"],
+      "provenance": { "kind": "adapted_application_item", "originCandidateIds": ["C2"], "externalTextCopied": false },
+      "rights": { "status": "à_confirmer_par_propriétaire", "rightsConfirmed": false },
+      "distractorReview": "9 correspond à une couche, 18 à deux couches et 54 au double du total ; vérifier qu'ils diagnostiquent le dénombrement sans ambiguïté.",
+      "reservations": ["Faire valider la formulation « carré de 3 rangées de 3 cubes » et lui associer une représentation relue."],
+      "humanReview": { "correctness": null, "levelFit": null, "ambiguity": null, "distractors": null, "explanation": null, "sources": null, "rights": null, "decision": null, "reviewer": null, "reviewedAt": null }
+    },
+    {
+      "questionId": "m175-solides-q04",
+      "version": "2026-12-30-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Un assemblage possède deux couches identiques. Dans chaque couche, il y a 4 rangées de 3 cubes de 1 cm de côté. Quel est le volume total ?",
+      "choices": [
+        { "choiceId": "q04-a", "label": "7 cm³" },
+        { "choiceId": "q04-b", "label": "12 cm³" },
+        { "choiceId": "q04-c", "label": "24 cm³" },
+        { "choiceId": "q04-d", "label": "48 cm³" }
+      ],
+      "correctChoiceId": "q04-c",
+      "answer": "24 cm³",
+      "explanation": "Dans une couche, il y a 4 rangées de 3 cubes, soit 12 cubes. Les deux couches contiennent 12 + 12 = 24 cubes. Le volume total est donc 24 cm³.",
+      "objectiveIds": ["determine-volume", "cm3-unit"],
+      "sourceRefs": ["S1", "S3"],
+      "provenance": { "kind": "adapted_application_item", "originCandidateIds": ["C3"], "externalTextCopied": false },
+      "rights": { "status": "à_confirmer_par_propriétaire", "rightsConfirmed": false },
+      "distractorReview": "7 additionne les nombres affichés, 12 compte une couche et 48 double le total ; validation humaine requise.",
+      "reservations": ["Confirmer que le distracteur 7 cm³ est utile sans rendre l'énoncé confus."],
+      "humanReview": { "correctness": null, "levelFit": null, "ambiguity": null, "distractors": null, "explanation": null, "sources": null, "rights": null, "decision": null, "reviewer": null, "reviewedAt": null }
+    },
+    {
+      "questionId": "m175-solides-q05",
+      "version": "2026-12-30-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Le solide A est formé de deux couches de 3 cubes. Le solide B est formé d'une seule couche de 6 cubes. Tous ces cubes sont identiques et ont un volume de 1 cm³. Que peut-on dire des volumes des deux solides ?",
+      "choices": [
+        { "choiceId": "q05-a", "label": "A a un volume plus grand" },
+        { "choiceId": "q05-b", "label": "B a un volume plus grand" },
+        { "choiceId": "q05-c", "label": "Les deux solides ont le même volume" },
+        { "choiceId": "q05-d", "label": "On ne peut pas comparer sans connaître leur forme" }
+      ],
+      "correctChoiceId": "q05-c",
+      "answer": "Les deux solides ont le même volume, 6 cm³",
+      "explanation": "A contient 2 × 3 = 6 cubes et B contient 6 cubes. Ils ont donc le même nombre de cubes unité et le même volume, 6 cm³, même si leur forme est différente.",
+      "objectiveIds": ["compare-volumes", "determine-volume"],
+      "sourceRefs": ["S1", "S3"],
+      "provenance": { "kind": "original_draft", "originCandidateIds": ["C4"], "externalTextCopied": false },
+      "rights": { "status": "à_confirmer_par_propriétaire", "rightsConfirmed": false },
+      "distractorReview": "Les trois premières réponses couvrent les comparaisons possibles ; la dernière teste la confusion entre forme et volume.",
+      "reservations": ["Fournir un schéma définissant précisément les deux constructions.", "C4 est écartée du lot ; Q05 est un nouvel item et non une conversion de la question sur les litres."],
+      "humanReview": { "correctness": null, "levelFit": null, "ambiguity": null, "distractors": null, "explanation": null, "sources": null, "rights": null, "decision": null, "reviewer": null, "reviewedAt": null }
+    },
+    {
+      "questionId": "m175-solides-q06",
+      "version": "2026-12-30-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Sur une vue de face, un assemblage montre trois piles côte à côte. Leur hauteur est respectivement de 2, 1 et 2 cubes. Il n'y a pas d'autre rangée derrière ces piles. Combien de cubes contient l'assemblage ?",
+      "choices": [
+        { "choiceId": "q06-a", "label": "3" },
+        { "choiceId": "q06-b", "label": "4" },
+        { "choiceId": "q06-c", "label": "5" },
+        { "choiceId": "q06-d", "label": "6" }
+      ],
+      "correctChoiceId": "q06-c",
+      "answer": "5 cubes",
+      "explanation": "La première pile contient 2 cubes, la deuxième 1 cube et la troisième 2 cubes. Le total est 2 + 1 + 2 = 5 cubes.",
+      "objectiveIds": ["vision-space"],
+      "sourceRefs": ["S1"],
+      "provenance": { "kind": "original_draft", "originCandidateIds": [], "externalTextCopied": false },
+      "rights": { "status": "à_confirmer_par_propriétaire", "rightsConfirmed": false },
+      "distractorReview": "3 compte les piles et non les cubes ; 4 et 6 sont des erreurs de total à faire évaluer.",
+      "reservations": ["L'absence de rangée arrière doit être illustrée ; sans schéma relu, le risque de cubes cachés rend l'item ambigu.", "S2 doit être lu intégralement avant de l'ajouter comme corroboration."],
+      "humanReview": { "correctness": null, "levelFit": null, "ambiguity": null, "distractors": null, "explanation": null, "sources": null, "rights": null, "decision": null, "reviewer": null, "reviewedAt": null }
+    },
+    {
+      "questionId": "m175-solides-q07",
+      "version": "2026-12-30-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Pour un cube, quel triplet donne, dans l'ordre, le nombre de faces, d'arêtes et de sommets ?",
+      "choices": [
+        { "choiceId": "q07-a", "label": "(6, 12, 8)" },
+        { "choiceId": "q07-b", "label": "(6, 8, 12)" },
+        { "choiceId": "q07-c", "label": "(8, 12, 6)" },
+        { "choiceId": "q07-d", "label": "(4, 8, 6)" }
+      ],
+      "correctChoiceId": "q07-a",
+      "answer": "(6 faces, 12 arêtes, 8 sommets)",
+      "explanation": "Un cube a 6 faces : le dessus, le dessous et 4 faces latérales. Il a 12 arêtes : 4 en haut, 4 en bas et 4 verticales. Il a 8 sommets : 4 en haut et 4 en bas.",
+      "objectiveIds": ["solid-vocabulary"],
+      "sourceRefs": ["S1", "S4"],
+      "provenance": { "kind": "merged_application_items", "originCandidateIds": ["C5", "C6", "C7"], "externalTextCopied": false },
+      "rights": { "status": "à_confirmer_par_propriétaire", "rightsConfirmed": false },
+      "distractorReview": "Les triplets permutent faces, arêtes et sommets ; vérifier que l'ordre de la question est bien compris.",
+      "reservations": ["Valider que les termes face, arête et sommet ont été rencontrés avant l'activité.", "L'adéquation précise de cet item au BO doit être documentée par le relecteur."],
+      "humanReview": { "correctness": null, "levelFit": null, "ambiguity": null, "distractors": null, "explanation": null, "sources": null, "rights": null, "decision": null, "reviewer": null, "reviewedAt": null }
+    },
+    {
+      "questionId": "m175-solides-q08",
+      "version": "2026-12-30-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Que mesure le volume d'un solide ?",
+      "choices": [
+        { "choiceId": "q08-a", "label": "La longueur de son contour" },
+        { "choiceId": "q08-b", "label": "L'espace qu'il occupe" },
+        { "choiceId": "q08-c", "label": "La surface de son enveloppe" },
+        { "choiceId": "q08-d", "label": "Sa masse" }
+      ],
+      "correctChoiceId": "q08-b",
+      "answer": "L'espace qu'il occupe",
+      "explanation": "Le volume correspond à la place qu'occupe un solide dans l'espace. On le mesure ici en centimètres cubes. Deux solides de formes différentes peuvent occuper le même volume.",
+      "objectiveIds": ["cm3-unit", "compare-volumes"],
+      "sourceRefs": ["S1", "S3"],
+      "provenance": { "kind": "clarified_application_item", "originCandidateIds": ["C8"], "externalTextCopied": false },
+      "rights": { "status": "à_confirmer_par_propriétaire", "rightsConfirmed": false },
+      "distractorReview": "Contour, surface et masse sont des grandeurs distinctes ; faire vérifier que les formulations sont comprises en 6e.",
+      "reservations": ["Faire valider la distinction volume/aire/masse et l'apport réel de la deuxième phrase de l'explication."],
+      "humanReview": { "correctness": null, "levelFit": null, "ambiguity": null, "distractors": null, "explanation": null, "sources": null, "rights": null, "decision": null, "reviewer": null, "reviewedAt": null }
+    }
+  ],
+  "technicalFixtureSeparation": {
+    "realQuestionsUsedInTests": false,
+    "syntheticFixtureTitleMarker": "TEST SYNTHÉTIQUE M175 — NE PAS PUBLIER HORS TEST",
+    "environment": "stack Supabase/PostgreSQL jetable, loopback uniquement, détruite après les tests",
+    "accountsDomain": "example.test",
+    "offlinePolicy": {
+      "decisionDate": "2026-12-30",
+      "officialAuthorizationsCached": false,
+      "gracePeriod": false,
+      "deferredRevocation": false,
+      "rule": "Le catalogue des leçons peut être lu en cache ; aucun nouveau quiz officiel n'est présenté ou démarré hors ligne sans revalidation serveur. La politique M173/M174 est conservée."
+    },
+    "note": "La fixture synthétique prouve uniquement le parcours technique en ligne et le refus hors ligne conforme à la politique. Elle ne valide ni ne publie les questions réelles de ce dossier."
+  }
+}
