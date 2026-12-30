@@ -218,7 +218,13 @@ export function createPinClient({ runtime, profileId, storage, scryptPort, now =
         state.failures = 0;
         state.lockedUntil = 0;
       } else {
+        // Une rotation distante rend l'ancien vérificateur hors ligne obsolète.
+        // Le nouveau matériel ne sera réinstallé qu'après une vérification en ligne
+        // réussie du nouveau PIN via unlock().
         state.pinEnabled = true;
+        state.deviceVerifier = null;
+        state.failures = 0;
+        state.lockedUntil = 0;
       }
       await save();
       return { applied: true, pinEnabled: state.pinEnabled };

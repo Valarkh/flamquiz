@@ -204,3 +204,39 @@ test("attribution des opérations : le profil d'origine est capturé et stable",
   assert.equal(after.profileContextVersion, version + 1);
   assert.equal(context.profileId, "profile-A");
 });
+
+
+test("rotation distante du PIN invalide immédiatement l’ancien vérificateur hors ligne", async () => {
+  const h = makeHarness();
+  const client = h.makeClient();
+
+  // L'appareil possède initialement un vérificateur synchronisé pour 1234.
+  await client.unlock("1234");
+  assert.equal((await client.getState()).hasOfflineVerifier, true);
+
+  // Le PIN change sur un autre appareil : le snapshot familial apporte une révision plus récente.
+  h.server.pin = "5678";
+  h.server.revision = 2;
+  const applied = await client.syncFromFamilySnapshot({
+    data: { profiles: [{ profileId: "profile-A", pinEnabled: true, pinRevision: 2 }] }
+  });
+  assert.equal(applied.applied, true);
+  assert.equal((await client.getState()).hasOfflineVerifier, false);
+
+  // Tant que le nouveau PIN n'a pas été vérifié en ligne, aucun PIN ne peut ouvrir hors ligne.
+  h.server.online = false;
+  await assert.rejects(() => client.unlock("1234"), error => error.code === "PIN_ONLINE_REQUIRED");
+  await assert.rejects(() => client.unlock("5678"), error => error.code === "PIN_ONLINE_REQUIRED");
+
+  // La vérification en ligne du nouveau PIN installe un nouveau vérificateur local.
+  h.server.online = true;
+  const online = await client.unlock("5678");
+  assert.equal(online.opened, true);
+  assert.equal((await client.getState()).hasOfflineVerifier, true);
+
+  // Après resynchronisation, seul le nouveau PIN fonctionne hors ligne.
+  h.server.online = false;
+  const offline = await client.unlock("5678");
+  assert.equal(offline.offline, true);
+  await assert.rejects(() => client.unlock("1234"), error => error.code === "PIN_INCORRECT");
+});
