@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../../backend/src/app.js';
 import { createDatabase } from '../../backend/src/db.js';
+import { verifyPinHash } from '../../backend/src/pin.js';
 
 function envValue(...names) {
   for (const name of names) {
@@ -93,6 +94,33 @@ async function profileRevision(parent, deviceId, profileId) {
   return snapshot.payload.snapshot.revision;
 }
 
+const CRYPTO_PATHS = new Set([
+  'payload.deviceVerifier.deviceSalt',
+  'payload.deviceVerifier.verifierHash'
+]);
+const NON_SECRET_NUMBER_PATHS = new Set([
+  'payload.pinRevision',
+  'payload.deviceVerifier.pinRevision',
+  'payload.deviceVerifier.credentialVersion'
+]);
+
+function assertPinNotDisclosed(value, pin, path = 'payload') {
+  if (CRYPTO_PATHS.has(path)) return;
+  if (typeof value === 'string') {
+    assert.equal(value.includes(pin), false, `${path} divulgue le PIN brut`);
+    return;
+  }
+  if (typeof value === 'number') {
+    assert.ok(String(value) !== pin || NON_SECRET_NUMBER_PATHS.has(path), `${path} divulgue le PIN brut`);
+    return;
+  }
+  if (value === null || typeof value !== 'object') return;
+  for (const [key, child] of Object.entries(value)) {
+    assert.equal(key.includes(pin), false, `${path}.${key} divulgue le PIN brut dans son nom`);
+    assertPinNotDisclosed(child, pin, `${path}.${key}`);
+  }
+}
+
 test('L3 cycle PIN complet : set, verrouillage persistant, isolation inter-familles, CAS, suppression parentale réauthentifiée, propagation', async () => {
   const suffix = Date.now();
   const parent1 = await createParent(`m160-p1-${suffix}@example.test`);
@@ -105,10 +133,25 @@ test('L3 cycle PIN complet : set, verrouillage persistant, isolation inter-famil
     newPin: '2468', confirmNewPin: '2468', baseRevision: rev0
   });
   assert.equal(set.status, 200, JSON.stringify(set.payload));
+  assert.equal(set.payload.ok, true);
   assert.equal(set.payload.pinEnabled, true);
   assert.equal(set.payload.pinRevision, rev0 + 1);
-  assert.ok(set.payload.deviceVerifier?.deviceSalt, 'matériel appareil attendu');
-  assert.equal(JSON.stringify(set.payload).includes('2468'), false, 'aucun PIN brut dans la réponse');
+  assert.ok(Number.isInteger(set.payload.pinRevision));
+  const verifier = set.payload.deviceVerifier;
+  assert.ok(verifier && typeof verifier === 'object' && !Array.isArray(verifier), 'matériel appareil attendu');
+  assert.equal(verifier.pinRevision, set.payload.pinRevision);
+  assert.equal(verifier.credentialVersion, 1);
+  assert.equal(typeof verifier.deviceSalt, 'string');
+  assert.equal(typeof verifier.verifierHash, 'string');
+  assert.match(verifier.deviceSalt, /^[a-f0-9]{32}$/);
+  assert.match(verifier.verifierHash, /^[a-f0-9]{128}$/);
+  assert.equal(await verifyPinHash('2468', verifier.deviceSalt, verifier.verifierHash), true);
+  assert.equal(await verifyPinHash('0000', verifier.deviceSalt, verifier.verifierHash), false);
+  assertPinNotDisclosed(set.payload, '2468');
+  assert.throws(() => assertPinNotDisclosed({ clear: '2468' }, '2468'), /divulgue le PIN brut/);
+  assert.throws(() => assertPinNotDisclosed({ clear: 2468 }, '2468'), /divulgue le PIN brut/);
+  assert.throws(() => assertPinNotDisclosed({ nested: [{ clear: '2468' }] }, '2468'), /divulgue le PIN brut/);
+  assert.throws(() => assertPinNotDisclosed({ '2468': 'clear' }, '2468'), /divulgue le PIN brut/);
 
   // Donnée pédagogique témoin.
   const note = await api(parent1, device1, 'PUT', `/profiles/${profileId}/documents/note`, {
