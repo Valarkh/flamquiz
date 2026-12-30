@@ -207,6 +207,8 @@ test('completeQuiz avec quizId/quizVersion : métadonnées sans republication', 
   assert.equal(runtime.calls.publish.length, 0, 'toujours pas de republication');
   assert.equal(runtime.calls.metadata.length, 1);
   assert.equal(runtime.calls.metadata[0].metadata.quizVersion, 'v3');
+  assert.equal(Object.hasOwn(runtime.calls.metadata[0].metadata, 'chapterId'), false,
+    'un quiz historique sans chapitre explicite laisse le serveur préserver le chapitre canonique');
   compat.dispose();
 });
 
