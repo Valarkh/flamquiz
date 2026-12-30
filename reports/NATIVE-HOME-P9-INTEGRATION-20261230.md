@@ -3,8 +3,9 @@
 - **Date :** 2026-12-30
 - **Dépôt :** `Valarkh/flamquiz`
 - **Branche réutilisée :** `vibe/p9-r6-d-b-ai-generation-634a74`
-- **HEAD au moment de ce rapport :** `8b0aa399f1de8142d2623996a57593c87c2cfaeb`
-- **Statut :** validation CI du HEAD final en cours. Ce rapport ne déclare ni la mission terminée ni une conformité P9 globale.
+- **HEAD final de la livraison applicative :** `394d8a150b8e92c6e1203ecc36b13157c25d954c`
+- **Dernier commit applicatif :** `394d8a150b8e92c6e1203ecc36b13157c25d954c` — `fix: rétablir le quota dans l’espace invité`
+- **Statut :** livraison applicative validée par la CI `52653898275` (`success`). Cette validation ne constitue pas une déclaration de conformité P9 globale.
 
 ## 1. Stratégie de consolidation
 
@@ -66,6 +67,7 @@ Après l’arrêt du serveur standard et la destruction de la stack locale, les 
 | [52651479587](https://github.com/Valarkh/flamquiz/actions/runs/52651479587) | `349299ea290af165b54f96fafb58e4ed8520e5e7` | L2 56/56 et toutes les étapes L3 vertes. M166 6/6, M169 6/6 ; M168 attendait encore l’ancien accueil et échouait 0/7. M170 non exécuté après l’arrêt. |
 | [52652716955](https://github.com/Valarkh/flamquiz/actions/runs/52652716955) | `8b0aa399f1de8142d2623996a57593c87c2cfaeb` | L2 56/56. Arrêt dans R6-C/R6-B.1 sur `EADDRINUSE 127.0.0.1:43230` dans le hook, avant les assertions métier : 9 réussites, 6 échecs de hook. |
 | [52653183012](https://github.com/Valarkh/flamquiz/actions/runs/52653183012) | `2cc81f8d7fbd4460602eb9e07e2ce404967d6c59` | L2 56/56 et L3 verts. M166 6/6, M169 6/6, M168 7/7. M170-B2 échoue sur le panneau de quota invité masqué ; P9-R2 intégré réussit. |
+| [52653898275](https://github.com/Valarkh/flamquiz/actions/runs/52653898275) | `394d8a150b8e92c6e1203ecc36b13157c25d954c` | **success** — validation CI finale complète du HEAD applicatif ; résultats détaillés en section 5. |
 
 Corrections depuis ces runs :
 
@@ -76,8 +78,39 @@ Corrections depuis ces runs :
 
 La relance du run `52652716955` a été refusée par GitHub : `Resource not accessible by integration`. Aucune relance non autorisée, modification de workflow ou contournement n’est utilisé. Le présent rapport documentaire est poussé sur la branche existante pour emprunter le mécanisme push → CI déjà autorisé.
 
-## 5. Limites
+## 5. Validation CI finale
 
-- La CI complète du HEAD final reste obligatoire avant de déclarer la mission terminée.
-- L4 et les essais sur appareils réels restent hors périmètre.
+- **Run :** [52653898275](https://github.com/Valarkh/flamquiz/actions/runs/52653898275)
+- **Conclusion :** `success`
+- **HEAD associé :** `394d8a150b8e92c6e1203ecc36b13157c25d954c`
+- **Job :** `validate`, ID `162945547323`, `success`
+- **Preuves :** les 15 fichiers TAP de l’artefact `p9-r6-d-b-tap` ont été inspectés.
+
+| Suite | Résultat final |
+|---|---:|
+| Backend L1 | **124/124** |
+| Runtime L1 | **110/110** |
+| Tests unitaires application | **31/31** |
+| Chromium L2 | **56/56** |
+| R6-C / R6-B.1 | **15/15** |
+| R6-C standard | **4/4** |
+| D-B principal | **7/7** |
+| D-B multiprocessus, scénarios A–E | **18/18** |
+| Legacy L3 | **28 réussites, 0 échec, 1 skip** |
+| D-A | **7/7** |
+| R5 | **7/7** |
+| M166 intégré | **6/6** |
+| M169 intégré | **6/6** |
+| M168 intégré | **7/7** |
+| M170 intégré | **3 réussites, 0 échec, 1 skip** |
+
+Les deux skips OTP restent explicitement documentés et ne sont pas présentés comme des réussites :
+
+- legacy L3 : `M170-B1 L3: autoconfirmation never grants adult rights without OTP proof # SKIP` ;
+- M170 intégré : `M170-B1 Chromium+backend réel : autoconfirmation sans preuve OTP reste invitée # SKIP`.
+
+## 6. Limites et réserves
+
+- La CI verte du run `52653898275` valide le HEAD applicatif `394d8a150b8e92c6e1203ecc36b13157c25d954c` ; elle ne constitue pas une déclaration de conformité P9 globale.
+- L4 et les essais sur appareils réels ne sont pas réalisés et restent hors périmètre.
 - Aucun merge, aucune PR, aucun déploiement et aucune modification de service hébergé ou de secret n’ont été effectués.
