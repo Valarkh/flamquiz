@@ -47,8 +47,8 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 
 Sur le commit applicatif `fbbc13467d4764c4fafad8d80cab16913e15bf1b` :
 
-- Progression/runtime : run `52754914177`, succès (backend boundaries 34/34 ; runtime config 34/34).
-- HOME-NATIVE : run `52754914169`, succès.
+- Progression/runtime : run `52783562811`, succès (backend boundaries 34/34 ; runtime config 11/11 ; runtime L1 116/116).
+- HOME-NATIVE : run `52783562507`, succès.
 - Backend L1 : 170/170.
 - Runtime L1 : 116/116.
 - Application unit L1 : 40/40.
