@@ -1,7 +1,7 @@
 # DECISIONS.md — Registre des décisions Flam’Quiz
 
 > **Statut :** version de travail reconstituée à partir des décisions conservées dans les échanges et des audits disponibles.  
-> **Dernière consolidation :** 25 décembre 2026.  
+> **Dernière consolidation :** 30 décembre 2026.  
 > **Décisionnaire final :** propriétaire du projet.
 
 Ce document centralise les décisions produit, pédagogiques, techniques, économiques et organisationnelles. Il constitue la référence commune des intervenants. Une décision validée n'est pas une preuve d'implémentation ; une fonctionnalité présente dans le code n'est pas nécessairement terminée, fiable ou validée.
@@ -57,15 +57,17 @@ Ce document centralise les décisions produit, pédagogiques, techniques, écono
 ### 4.1 Catalogue scolaire
 - **VALIDÉE** — Structurer le catalogue par pays, programme, niveau, classe, matière et chapitre.
 - **VALIDÉE** — Couvrir progressivement le programme français, de l'école primaire au lycée.
-- **VALIDÉE** — Les leçons officielles sont contrôlées et validées humainement avant leur mise à disposition.
-- **VALIDÉE** — L'IA peut aider à produire des contenus, mais ne publie jamais automatiquement une nouvelle leçon officielle.
+- **VALIDÉE — validation pédagogique graduée :** la validation humaine systématique de chaque fait vérifiable n'est pas obligatoire. Une validation automatisée est admissible pour les faits simples lorsque plusieurs sources pertinentes, fiables et adaptées au domaine concordent, qu'au moins deux sources sont réellement indépendantes, que réponses et explications sont corroborées, et que contexte, dates et contradictions sont contrôlés. Les références et dates de consultation doivent être conservées.
+- **VALIDÉE — recours humain obligatoire :** les contenus sensibles, ambigus, complexes, contradictoires ou insuffisamment corroborés nécessitent une revue humaine. La validation se fait question par question ; les questions en attente sont exclues de la variante autorisée.
+- **VALIDÉE — distinction génération/publication :** une génération IA, une empreinte d'intégrité ou une version techniquement publiée ne vaut jamais autorisation pédagogique. Seule une autorisation explicite, traçable et encore valide issue du backend peut rendre un contenu visible dans le catalogue.
+- **VALIDÉE** — L'IA peut aider à produire des contenus, mais la génération ne déclenche jamais à elle seule une publication officielle.
 - **VALIDÉE** — Versionner les leçons afin de préserver l'historique des résultats ; une mise à jour ne modifie pas rétroactivement les résultats obtenus sur une ancienne version.
 - **VALIDÉE** — Les langues de l'interface sont indépendantes des programmes scolaires. Traduire les menus ne rend pas automatiquement disponible le programme d'un autre pays.
 
 ### 4.2 Quiz et exercices générés par IA
 - **VALIDÉE** — L'IA peut produire des quiz et exercices à partir de leçons approuvées ou de supports fournis par la famille.
 - **VALIDÉE** — Les contenus générés subissent des contrôles pédagogiques et de sécurité automatisés avant présentation à l'enfant.
-- **VALIDÉE** — Les contrôles automatisés ne remplacent pas la validation humaine des leçons officielles.
+- **VALIDÉE** — Les contrôles automatisés de structure, de sécurité ou de cohérence ne valent pas à eux seuls validation pédagogique. Pour les faits simples, une validation automatisée avec provenance indépendante suffisante est admise selon la règle 4.1 ; sinon, revue humaine obligatoire.
 - **VALIDÉE** — Une anomalie corrigeable peut entraîner un nombre limité de nouvelles tentatives de génération.
 - **VALIDÉE** — Si le contenu reste incorrect ou douteux, il est refusé avec un message adapté à l'âge.
 - **VALIDÉE** — Prévoir plusieurs formats : QCM, réflexion, mémorisation, défis et exercices.
@@ -84,7 +86,7 @@ Ce document centralise les décisions produit, pédagogiques, techniques, écono
 - **VALIDÉE** — Une famille peut proposer volontairement un contenu à la communauté.
 - **VALIDÉE** — Une autorisation explicite, préalable et distincte est nécessaire avant toute publication.
 - **VALIDÉE** — Le contributeur conserve ses droits et peut retirer son autorisation.
-- **VALIDÉE** — Toute publication fait l'objet d'un contrôle humain et d'une traçabilité.
+- **VALIDÉE** — Toute contribution communautaire exige un contrôle humain de l'origine, des droits et des autorisations, ainsi qu'une traçabilité. La validation pédagogique de chaque question suit la règle graduée de la section 4.1 ; le contrôle des droits et consentements ne peut pas être remplacé par une simple corroboration factuelle.
 - **VALIDÉE** — Les contributions collectives nécessitent l'accord explicite de tous les contributeurs concernés.
 - **VALIDÉE** — Statuts minimaux : candidat, vérifié, autorisé, suspendu et révoqué.
 - **VALIDÉE** — Aucun contributeur ne publie seul dans le catalogue officiel.
@@ -363,3 +365,13 @@ Toute évolution d'une décision précise la décision précédente, la nouvelle
 - **Limite explicite de preuve :** ce provisioning technique ne démontre ni majorité, ni autorité parentale, ni consentement. Aucune de ces preuves ne doit être inférée de la confirmation d'e-mail ou de l'AMR. Toute exigence juridique/produit supplémentaire devra faire l'objet d'un contrat et d'un parcours distincts.
 - **Tests exécutés — 30 décembre 2026** : le test L3 M170-B1 d'auto-révocation invitée (logout, revoke-all, révocation ciblée et isolation cross-account) a réussi dans HOME-NATIVE `52796554165`. Le parcours normal de provisioning/famille est également couvert.
 - **Test restant** : preuve explicite du rollback atomique de `POST /family` en cas d'échec de création de famille après provisioning.
+
+
+## 24. Validation pédagogique graduée et autorisation du catalogue — 30 décembre 2026
+
+- **DÉCISION VALIDÉE — validation question par question.** Les faits simples et vérifiables peuvent être validés automatiquement si plusieurs sources pertinentes et adaptées au domaine concordent, avec au moins deux sources réellement indépendantes. Les réponses et explications doivent être corroborées ; contexte, actualité, ambiguïtés et contradictions doivent être contrôlés. Les URLs, éditeurs, dates de consultation et éléments de provenance sont conservés.
+- **DÉCISION VALIDÉE — sources.** Priorité aux sources institutionnelles, éducatives, scientifiques et professionnelles pertinentes. Wikipédia peut orienter ou compléter une recherche, mais ne compte pas comme source indépendante dans le seuil de corroboration. Plusieurs sites qui recopient la même source ne constituent pas plusieurs confirmations indépendantes.
+- **DÉCISION VALIDÉE — revue humaine obligatoire.** Toute question sensible, complexe, ambiguë, contradictoire ou insuffisamment corroborée reste en attente d'une revue humaine. Une question en attente ou révoquée n'entre pas dans la variante autorisée. Une validation partielle ne publie que les questions approuvées.
+- **DÉCISION VALIDÉE — séparation des états.** Quiz personnel, version techniquement publiée et contenu autorisé pour le catalogue sont trois états distincts. Les documents personnels, `ai_generations.status = completed` et les empreintes IA ne prouvent pas une approbation pédagogique.
+- **IMPLÉMENTÉ — M172, commit `b506e9e963be40778c37d72f0cb2230d994d2d92`.** Tables serveur `catalogue_quiz_authorizations` et `catalogue_question_validations`, variante immuable limitée aux questions approuvées, révocation/expiration et endpoint de lecture profil-scopé. Le runtime ne retient pas les autorisations catalogue en cache et ne se replie pas sur les quiz personnels. CI HOME-NATIVE `52819613706` et Progression/runtime `52819613726` réussies sur le SHA exact.
+- **LIMITES M172 — non résolues.** Les tables sont vides ; aucun contenu n'est approuvé par défaut. Le serveur contrôle la forme et la cohérence des preuves déclarées, mais ne consulte pas lui-même les sources et ne prouve ni leur véracité ni leur indépendance réelle. Il n'existe pas encore d'interface curateur ni de processus opérationnel complet d'identification/habilitation des registrateurs. Les autorisations sont famille/profil-scopées et indisponibles hors ligne. Une bibliothèque partagée nécessitera une décision distincte.
