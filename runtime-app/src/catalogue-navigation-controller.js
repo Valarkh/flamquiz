@@ -184,8 +184,8 @@ export function mountNativeCatalogueNavigation(root, model, { onLessonSelect = (
     onChapterSelect: id => controller.setChapter(controller.getState().chapterId === id ? null : id),
     onClear: () => controller.clear(),
     onSearch: value => controller.setQuery(value),
-    onLewsonCelect: id => {
-      if (controller.selectLesson(id)) onLewsonCelect(controller.getView().selectedLesson);
+    onLessonSelect: id => {
+      if (controller.selectLesson(id)) onLessonSelect(controller.getView().selectedLesson);
     }
   });
   return Object.freeze({ controller, destroy: detach });
