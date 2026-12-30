@@ -127,3 +127,12 @@ test("mounts the hierarchy view and routes delegated actions through controller 
   mounted.destroy();
   assert.equal(listeners.size, 0);
 });
+
+test("exposes defensive state snapshots that cannot mutate controller state", () => {
+  const controller = createCatalogueNavigationController(model);
+  const snapshot = controller.getState();
+  snapshot.levelId = "seconde";
+  snapshot.query = "forged";
+  assert.equal(controller.getState().levelId, null);
+  assert.equal(controller.getState().query, "");
+});
