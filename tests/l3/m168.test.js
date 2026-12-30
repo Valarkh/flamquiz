@@ -449,10 +449,28 @@ test('L3 M168 — publication, idempotence, concurrence, reprise, récupération
     `;
     assert.equal(Number(stored[0].revision), 1, 'aucune mutation invalide ne doit avancer la révision');
     assert.deepEqual(stored[0].payload, original, 'le document publié reste intact');
+    // Le meilleur score reste calculé par le serveur à partir d'une tentative réelle.
+    // Six réponses correctes sur huit doivent donc autoriser best=6, sans faire confiance
+    // à une valeur arbitraire envoyée par le client.
+    const beforeAttempt = await runtime.getProfileSnapshot(profileId, 'm153');
+    const answers = original.questions.map((question, index) => ({
+      questionId: 'q' + (index + 1),
+      choiceId: question.choiceIds[index < 6
+        ? question.answer
+        : (question.answer + 1) % question.choiceIds.length]
+    }));
+    await runtime.completeQuiz(profileId, {
+      operationId: 'm168-bestguard-operation',
+      attemptId: 'm168-bestguard-attempt',
+      quizId: original.quizId,
+      quizVersion: original.quizVersion,
+      answers,
+      baseRevision: beforeAttempt.snapshot.revision
+    });
     const valid = { ...original, best: 6 };
     await runtime.putProfileDocument(profileId, original.quizId, valid, 1);
     const recovered = await runtime.getAiGeneration(profileId, 'gen-l3-8bestguard');
-    assert.equal(recovered.quiz.best, 6, 'une mise à jour best seule reste autorisée');
+    assert.equal(recovered.quiz.best, 6, 'une mise à jour best seule reflète le score confirmé par le serveur');
   });
 
   await t.test('8b. hash recalculé après altération du contenu à révision constante reste refusé', async () => {
