@@ -94,7 +94,9 @@ function cleanFlamQuizStorage(storage, scope, failures) {
     `flamquiz.ai-pending.${scope.profileId}`,
     `flamquiz.quiz-session.v1.${scope.profileId}`,
     `flamquiz.certified-progression.${scope.profileId}`,
-    `flamquiz.pin.v1.${scope.profileId}`
+    `flamquiz.pin.v1.${scope.profileId}`,
+    // Native child-home quiz documents are cached per profile in localStorage.
+    `flamquiz.native-quizzes.${scope.profileId}`
   ] : [];
   const identifiers = [scope.accountId, scope.familyId, scope.profileId, scope.deviceId, scope.conversionIntentId].filter(Boolean);
   for (const key of keysOf(storage)) {
