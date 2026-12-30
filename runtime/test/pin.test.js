@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { scrypt as scryptCallback, randomBytes } from "node:crypto";
 import { promisify } from "node:util";
-import { createPinClient, createMemoryPinStorage, checkPinPolicy, lockDurationMs } from "../src/pin.js";
+import { createPinClient, createMemoryPinStorage, createBrowserPinStorage, checkPinPolicy, lockDurationMs } from "../src/pin.js";
 
 const scrypt = promisify(scryptCallback);
 const SCRYPT_OPTIONS = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
@@ -205,6 +205,54 @@ test("attribution des opérations : le profil d'origine est capturé et stable",
   assert.equal(context.profileId, "profile-A");
 });
 
+
+
+test("rotation distante : échec setItem ne restaure jamais l'ancien vérificateur après redémarrage", async () => {
+  const h = makeHarness();
+  const seedClient = h.makeClient();
+  await seedClient.unlock("1234");
+  const key = "flamquiz.pin.v1.profile-A";
+  const oldState = JSON.parse((await h.storage.get(key)));
+  assert.ok(oldState.deviceVerifier);
+
+  const values = new Map([[key, JSON.stringify(oldState)]]);
+  const failingStorage = {
+    getItem(name) { return values.get(name) ?? null; },
+    removeItem(name) { values.delete(name); },
+    setItem() { throw new Error("quota exceeded"); }
+  };
+  const client = h.makeClient(createBrowserPinStorage(failingStorage));
+  h.server.pin = "5678";
+  h.server.revision = 2;
+
+  await assert.rejects(
+    () => client.syncFromFamilySnapshot({ data: { profiles: [{ profileId: "profile-A", pinEnabled: true, pinRevision: 2 }] } }),
+    error => error.code === "PIN_STORAGE_UNAVAILABLE"
+  );
+  assert.equal(values.has(key), false, "l'ancien vérificateur est supprimé avant la tentative d'écriture");
+
+  // Un nouveau contexte ne peut plus utiliser l'ancien matériel, même hors ligne.
+  const restarted = h.makeClient(createBrowserPinStorage(failingStorage));
+  h.server.online = false;
+  await assert.rejects(() => restarted.unlock("1234"), error => error.code === "PIN_ONLINE_REQUIRED");
+});
+
+test("stockage PIN navigateur : une révocation est persistée avant toute écriture facultative", async () => {
+  const key = "flamquiz.pin.v1.profile-A";
+  const values = new Map([[key, JSON.stringify({
+    pinEnabled: true, appliedPinRevision: 1, deviceVerifier: { deviceSalt: "aa", verifierHash: "bb", pinRevision: 1 }
+  })]]);
+  const storage = {
+    getItem(name) { return values.get(name) ?? null; },
+    removeItem(name) { values.delete(name); },
+    setItem(name, value) { values.set(name, value); }
+  };
+  const adapter = createBrowserPinStorage(storage);
+  await adapter.set(key, JSON.stringify({ pinEnabled: true, appliedPinRevision: 2, deviceVerifier: null }));
+  assert.equal(values.has(key), true);
+  assert.equal(JSON.parse(values.get(key)).deviceVerifier, null);
+  assert.equal(JSON.parse(values.get(key)).appliedPinRevision, 2);
+});
 
 test("rotation distante du PIN invalide immédiatement l’ancien vérificateur hors ligne", async () => {
   const h = makeHarness();

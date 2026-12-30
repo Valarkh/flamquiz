@@ -40,9 +40,21 @@ export function createBrowserPinStorage(storage = globalThis.localStorage) {
     },
     async set(key, value) {
       try {
-        if (value == null) storage?.removeItem(key);
-        else storage?.setItem(key, JSON.stringify(value));
-      } catch { /* stockage indisponible : l'état reste en mémoire */ }
+        const parsed = typeof value === "string" ? JSON.parse(value) : value;
+        // Révocation fail-closed : supprimer l'ancien vérificateur AVANT d'écrire
+        // le nouvel état. Si setItem échoue, l'ancien PIN ne survit pas au redémarrage.
+        if (parsed?.deviceVerifier == null || parsed?.pinEnabled === false || value == null) {
+          storage?.removeItem(key);
+          if (parsed?.pinEnabled === false || value == null) return;
+        }
+        if (value == null) return;
+        storage?.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
+      } catch (cause) {
+        const error = new Error("PIN state cannot be safely persisted");
+        error.code = "PIN_STORAGE_UNAVAILABLE";
+        error.cause = cause;
+        throw error;
+      }
     }
   };
 }
