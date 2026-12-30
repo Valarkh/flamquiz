@@ -91,24 +91,20 @@ export async function publishQuizVersion(sql, principal, body, { levelOverride, 
       );
       return { quizId: quiz.id, quizVersion: quiz.version, chapterId: quiz.chapterId, questionCount: quiz.questions.length, duplicate: true };
     }
-    // A quiz identity keeps one chapter across its entire attempt history. The profile
-    // aggregate lock above serializes this check with completeQuiz before another attempt
-    // can be committed, preventing rebuildProjection(PROJECTION_CONFLICT).
-    const attemptedChapters = await tx`
-      select distinct q.chapter_id
-      from flamquiz.attempts a
-      join flamquiz.quiz_versions q
-        on q.family_id = a.family_id
-       and q.profile_id = a.profile_id
-       and q.quiz_id = a.quiz_id
-       and q.quiz_version = a.quiz_version
-      where a.family_id = ${principal.familyId}
-        and a.profile_id = ${principal.profileId}
-        and a.quiz_id = ${quiz.id}
+    // A quiz identity keeps one chapter across every published version. Older versions
+    // can still be played from an offline cache after a metadata update, so allowing a
+    // chapter move before the first recorded attempt could still create mixed history later.
+    // The profile aggregate lock serializes concurrent publications and completions.
+    const priorChapters = await tx`
+      select distinct chapter_id
+      from flamquiz.quiz_versions
+      where family_id = ${principal.familyId}
+        and profile_id = ${principal.profileId}
+        and quiz_id = ${quiz.id}
     `;
     assert(
-      attemptedChapters.every(row => row.chapter_id === quiz.chapterId),
-      409, 'QUIZ_CHAPTER_IMMUTABLE', 'quiz chapter cannot change after an attempt has been recorded'
+      priorChapters.every(row => row.chapter_id === quiz.chapterId),
+      409, 'QUIZ_CHAPTER_IMMUTABLE', 'quiz chapter is immutable across versions; publish a new quiz identity to move chapters'
     );
     await tx`
       insert into flamquiz.quiz_versions(
