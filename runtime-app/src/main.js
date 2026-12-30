@@ -4,7 +4,7 @@ import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatib
 import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
 import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
 import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, SESSION_START_VERSION } from "../../runtime/src/session-protocol.js";
-import { resolveSnapshotApplication, snapshotGuardError } from "../../runtime/src/snapshot-guard.js";
+import { resolveSnapshotApplication, snapshotGuardError, validateServerSnapshot } from "../../runtime/src/snapshot-guard.js";
 import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache, normalizeCatalogueResponse, readNativeCatalogueCache, writeNativeCatalogueCache } from "./native-home.js";
 import { buildCatalogueNavigationModel } from "./catalogue-roadmap-primitives.js";
 import { mountNativeCatalogueNavigation } from "./catalogue-navigation-controller.js";
@@ -658,23 +658,25 @@ async function reconcilePendingAiGeneration(profileId) {
 
 function nativeSourceText(source, subject) {
   const projection = subject === "progression";
-  if (source === "loading") return projection ? "Chargement de la projection certifiée…" : "Chargement des quiz enregistrés…";
-  if (source === "fresh") return projection ? "Projection fraîche issue du snapshot serveur." : "Quiz à jour depuis le serveur.";
+  if (source === "loading") return projection ? "Vérification de la progression auprès du serveur…" : "Chargement des quiz enregistrés…";
+  if (source === "fresh") return projection ? "Snapshot serveur vérifié pour ce profil." : "Quiz à jour depuis le serveur.";
   if (source === "cache") {
     const offline = navigator.onLine === false ? "Hors ligne · " : "Actualisation impossible · ";
-    return offline + (projection ? "dernière projection certifiée synchronisée." : "derniers quiz synchronisés.");
+    return offline + (projection ? "copie locale de la dernière progression reçue ; elle n'est pas revalidée hors ligne." : "derniers quiz synchronisés.");
   }
-  return projection
-    ? "Aucune projection certifiée disponible. Aucun compteur local n’est affiché."
-    : "Aucun quiz synchronisé disponible pour le moment.";
+  return projection ? "Aucune progression serveur vérifiable. Aucun compteur local n’est affiché." : "Aucun quiz synchronisé disponible pour le moment.";
 }
 
 function nativeProjectionPanel(native) {
   const view = native.projection?.view || null;
+  const sourceLabel = native.projectionSource === "fresh" ? "Serveur vérifié"
+    : native.projectionSource === "cache" ? "Copie locale" : "Indisponible";
+  const sourceDescription = native.projectionSource === "fresh" ? "Progression vérifiée par le serveur :"
+    : native.projectionSource === "cache" ? "Dernière progression connue sur cet appareil :" : "Progression indisponible :";
   return `<section class="panel native-progression" data-progression-certified data-source="${escapeText(native.projectionSource)}">
-    <div class="native-section-heading"><h2>Ma progression certifiée</h2><span class="pill">Serveur</span></div>
-    <p>Progression certifiée par le serveur : <strong data-progression-badges>${view ? `${view.badgeCount} / 19 badges` : "—"}</strong> · <span data-progression-stars>${view ? `${view.stars} étoiles` : "—"}</span> · <span data-progression-flame>${view ? `flamme ${view.currentStreak}` : "—"}</span></p>
-    <p class="small" data-progression-lessons>${view ? `${view.explored} leçons explorées, ${view.mastered} maîtrisées (meilleurs scores courants)` : "Progression certifiée indisponible"}</p>
+    <div class="native-section-heading"><h2>Ma progression</h2><span class="pill">${sourceLabel}</span></div>
+    <p>${sourceDescription} <strong data-progression-badges>${view ? `${view.badgeCount} / 19 badges` : "—"}</strong> · <span data-progression-stars>${view ? `${view.stars} étoiles` : "—"}</span> · <span data-progression-flame>${view ? `flamme ${view.currentStreak}` : "—"}</span></p>
+    <p class="small" data-progression-lessons>${view ? `${view.explored} leçons explorées, ${view.mastered} maîtrisées (meilleurs scores courants)` : "Progression indisponible"}</p>
     <p class="small muted" data-projection-state>${escapeText(nativeSourceText(native.projectionSource, "progression"))}</p>
   </section>`;
 }
@@ -802,9 +804,9 @@ function renderNativeContent() {
       <p class="small muted">Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue.</p>`;
   } else if (native.view === "progression") {
     const view = native.projection?.view;
-    content.innerHTML = `<section class="native-view-heading"><h1>Ma progression</h1><p class="muted">Uniquement les récompenses confirmées par le serveur.</p></section>
+    content.innerHTML = `<section class="native-view-heading"><h1>Ma progression</h1><p class="muted">Valeurs reçues du serveur ou dernière copie locale sur cet appareil.</p></section>
       ${notice}${nativeProjectionPanel(native)}
-      <section class="panel native-details"><h2>Repères certifiés</h2><p>Quiz terminés : <strong>${view?.quiz ?? "—"}</strong></p><p>Jours d’activité : <strong>${view?.days ?? "—"}</strong></p><p>Série quotidienne : <strong>${view ? `${view.currentStreak} jour${view.currentStreak > 1 ? "s" : ""}` : "—"}</strong></p></section>`;
+      <section class="panel native-details"><h2>Repères</h2><p>Quiz terminés : <strong>${view?.quiz ?? "—"}</strong></p><p>Jours d’activité : <strong>${view?.days ?? "—"}</strong></p><p>Série quotidienne : <strong>${view ? `${view.currentStreak} jour${view.currentStreak > 1 ? "s" : ""}` : "—"}</strong></p></section>`;
   } else if (native.view === "catalogue") {
     content.innerHTML = `<section class="native-view-heading"><h1>Catalogue</h1><p class="muted" data-catalogue-source>${escapeText(nativeCatalogueSourceText(native.catalogueSource))}</p></section>
       ${notice}
@@ -812,7 +814,7 @@ function renderNativeContent() {
       <section class="panel native-catalogue-detail" data-catalogue-lesson-detail aria-live="polite"><p>Choisis une leçon pour consulter son chemin dans le catalogue.</p></section>`;
   } else {
     const activities = native.quizzes.slice(0, 3).map(quiz => nativeQuizButton(native, native.quizzes.indexOf(quiz))).join("");
-    content.innerHTML = `<section class="native-hero"><div><span class="pill">Niveau ${escapeText(native.profile.level || "non renseigné")}</span><h1>Bonjour ${escapeText(native.profile.displayName)}</h1><p class="muted">Retrouve tes quiz et ta progression certifiée.</p></div><img class="native-mascot" src="/illustrations/mascotte-emotion-joy.webp" alt="Flamme, la mascotte Flam’Quiz"></section>
+    content.innerHTML = `<section class="native-hero"><div><span class="pill">Niveau ${escapeText(native.profile.level || "non renseigné")}</span><h1>Bonjour ${escapeText(native.profile.displayName)}</h1><p class="muted">Retrouve tes quiz et ta progression.</p></div><img class="native-mascot" src="/illustrations/mascotte-emotion-joy.webp" alt="Flamme, la mascotte Flam’Quiz"></section>
       ${notice}${nativeProjectionPanel(native)}
       ${paused ? "" : ""}
       <section class="native-activities"><div class="native-section-heading"><h2>Mes activités</h2><button class="link-button" type="button" data-native-go="quizzes">Tous mes quiz</button></div>
@@ -898,15 +900,20 @@ async function refreshNativeData(native) {
   ]);
   if (state.native !== native || native.destroyed) return;
   if (snapshotResult.status === "fulfilled") {
-    const validated = validateCertifiedProgression(snapshotResult.value?.snapshot?.data?.progression);
-    if (validated) {
+    try {
+      const snapshot = await validateServerSnapshot(snapshotResult.value?.snapshot, {
+        familyId: state.familySnapshot?.data?.familyId,
+        profileId
+      });
+      const validated = validateCertifiedProgression(snapshot.data.progression);
+      if (!validated) throw new TypeError("Server progression payload is invalid");
       native.projection = validated;
       native.projectionSource = "fresh";
       writeCertifiedProjection(localStorage, profileId, validated.progression, {
-        revision: snapshotResult.value?.snapshot?.revision ?? null,
-        payloadHash: snapshotResult.value?.snapshot?.payloadHash ?? null
+        revision: snapshot.revision,
+        payloadHash: snapshot.payloadHash
       });
-    } else {
+    } catch {
       native.projection = readCertifiedProjection(localStorage, profileId);
       native.projectionSource = native.projection ? "cache" : "unavailable";
     }

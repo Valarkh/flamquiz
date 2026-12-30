@@ -1,7 +1,8 @@
 // M165 — L1 backend : extension additive des snapshots (progression certifiée) sans casser l'existant.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeSnapshots, validateDec035Snapshot, validateHistoricalSnapshot, historicalState } from "../src/snapshots.js";
+import { makeSnapshots, validateDec035Snapshot, validateHistoricalSnapshot, historicalState, hashPort } from "../src/snapshots.js";
+import { hashCanonical } from "../../prototype-local/m153-quiz-completion/src/canonical.js";
 
 const scope = { familyId: "11111111-1111-4111-8111-111111111111", profileId: "22222222-2222-4222-8222-222222222222" };
 
@@ -51,3 +52,18 @@ test("L1 snapshots : historicalState porte la progression des rows", () => {
   assert.equal(state.progression.metrics.quiz, 1);
   assert.deepEqual(state.projection, rows().projection);
 });
+test("L1 snapshots : scope interne DEC-035 vérifié même si le digest étranger est recalculé", async () => {
+  const state = { familyId: scope.familyId, profileId: scope.profileId, revision: 3, history: [], rewardEvents: [], conflicts: [], projection: rows().projection };
+  const { dec035 } = await makeSnapshots(state, rows());
+  for (const [field, foreignId] of [
+    ["familyId", "33333333-3333-4333-8333-333333333333"],
+    ["profileId", "55555555-5555-4555-8555-555555555555"]
+  ]) {
+    const forged = structuredClone(dec035);
+    forged.data[field] = foreignId;
+    forged.payloadHash = await hashCanonical(hashPort, { scope: forged.scope, revision: forged.revision, data: forged.data });
+    await assert.rejects(() => validateDec035Snapshot(forged, scope),
+      error => error?.status === 403 && error?.code === "SNAPSHOT_FOREIGN");
+  }
+});
+

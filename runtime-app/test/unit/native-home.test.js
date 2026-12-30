@@ -33,10 +33,21 @@ function memoryStorage() {
 function progression() {
   return {
     schemaVersion: 1,
-    metrics: { quiz: 3, days: 2, stars: 7 },
+    timeZone: "Europe/Paris",
+    asOfDay: "2026-12-29",
+    badgeBasis: "current",
+    metrics: { quiz: 3, days: 2, perfect: 0, up: 0, stars: 7, rev: 0, explored: 1, maths: 1, fr: 0, mastered: 1 },
+    eligibleBadges: ["q1"],
+    acquiredBadges: ["p1"],
     badges: ["q1", "p1"],
     flame: { currentStreak: 4, lostDays: 0, activeToday: true, lastActivityDay: "2026-12-29" },
-    currentProgress: { explored: 2, mastered: 1 }
+    currentProgress: { explored: 1, maths: 1, fr: 0, mastered: 1 },
+    revisionDays: [],
+    personalization: { avatarRevisionTier: 0, colorRevisionTier: 0 },
+    lessons: [{
+      lessonId: "lesson-calcul", subjectId: "Maths", chapterId: "nombres-et-calculs", title: "Calcul",
+      currentBest: 6, everBest: 6, attempts: 1, lastAttemptAt: "2026-12-29T10:00:00.000Z", explored: true, mastered: true
+    }]
   };
 }
 
@@ -78,7 +89,14 @@ test("progression native : validation défensive et valeurs certifiées", () => 
     { ...progression(), metrics: { stars: -1 } },
     { ...progression(), badges: ["q1", "q1"] },
     { ...progression(), flame: { currentStreak: "4" } },
-    { ...progression(), currentProgress: { explored: "2", mastered: 1 } }
+    { ...progression(), currentProgress: { explored: "2", maths: 1, fr: 0, mastered: 1 } },
+    { ...progression(), lessons: "malformed" },
+    { ...progression(), metrics: { ...progression().metrics, maths: -1 } },
+    { ...progression(), flame: { ...progression().flame, lastActivityDay: "not-a-date" } },
+    { ...progression(), badges: ["unknown-badge"] },
+    { ...progression(), lessons: [{ ...progression().lessons[0], attempts: -1 }] },
+    { ...progression(), personalization: { avatarRevisionTier: 99, colorRevisionTier: 0 } },
+    { ...progression(), unexpected: true }
   ];
   for (const value of invalid) assert.equal(validateCertifiedProgression(value), null);
 });

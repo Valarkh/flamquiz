@@ -57,6 +57,8 @@ export async function validateDec035Snapshot(snapshot, expectedScope) {
   assert(snapshot.source === 'server', 400, 'SERVER_RESPONSE_INVALID', 'invalid snapshot source');
   assert(snapshot.scope?.type === 'profile', 400, 'SERVER_RESPONSE_INVALID', 'invalid snapshot scope');
   assert(snapshot.scope.familyId === expectedScope.familyId && snapshot.scope.profileId === expectedScope.profileId, 403, 'SNAPSHOT_FOREIGN', 'snapshot scope mismatch');
+  assert(snapshot.data && typeof snapshot.data === 'object' && !Array.isArray(snapshot.data), 400, 'SERVER_RESPONSE_INVALID', 'invalid snapshot data');
+  assert(snapshot.data.familyId === expectedScope.familyId && snapshot.data.profileId === expectedScope.profileId, 403, 'SNAPSHOT_FOREIGN', 'snapshot data scope mismatch');
   revisionFromClient(snapshot.revision);
   const expected = await hashCanonical(hashPort, {
     scope: snapshot.scope,
