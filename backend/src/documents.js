@@ -71,39 +71,76 @@ function serverProgressLog(rows, profileId) {
   }));
 }
 
-function mergeProgressLog(localLog, authoritativeLog) {
+function safeLogText(value, maxLength) {
+  return typeof value === 'string'
+    && value.length <= maxLength
+    && !/[\\u0000-\\u001f\\u007f]/.test(value);
+}
+
+function normalizePendingProgressEntry(entry, profileId) {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)
+    || entry.pending !== true || entry.confirmed === true
+    || typeof profileId !== 'string' || entry.p !== profileId) return null;
+  const identity = value => typeof value === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(value);
+  if (!Number.isSafeInteger(entry.t) || entry.t < 0
+    || !Number.isSafeInteger(entry.s) || entry.s < 0 || entry.s > 100
+    || !Number.isSafeInteger(entry.ok) || entry.ok < 0
+    || !Number.isSafeInteger(entry.n) || entry.n < 1 || entry.ok > entry.n
+    || !(entry.u === true || entry.u === false || entry.u === 0 || entry.u === 1)
+    || !identity(entry.a) || !identity(entry.o) || !identity(entry.i)
+    || !safeLogText(entry.c ?? '', 32)
+    || !safeLogText(entry.ti, 80)
+    || !safeLogText(entry.ch ?? '', 80)
+    || !safeLogText(entry.m ?? '', 80)
+    || !['photo', 'training', 'revision', 'bonus'].includes(entry.quizType ?? 'photo')) return null;
+  return {
+    t: entry.t,
+    s: entry.s,
+    ok: entry.ok,
+    n: entry.n,
+    u: entry.u === true || entry.u === 1 ? 1 : 0,
+    c: entry.c ?? '',
+    p: profileId,
+    ti: entry.ti,
+    i: entry.i,
+    ch: entry.ch ?? '',
+    m: entry.m ?? '',
+    a: entry.a,
+    o: entry.o,
+    pending: true,
+    confirmed: false,
+    quizType: entry.quizType ?? 'photo'
+  };
+}
+
+export function mergeProgressLog(localLog, authoritativeLog, profileId) {
   const byAttempt = new Map(authoritativeLog.map(entry => [entry.a, entry]));
   const merged = [];
+  const seenAttempts = new Set();
   for (const entry of Array.isArray(localLog) ? localLog : []) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
-    if (typeof entry.a === 'string') {
-      const authoritative = byAttempt.get(entry.a);
-      if (authoritative) {
-        merged.push({
-          ...entry,
-          ...authoritative,
-          ti: authoritative.ti || entry.ti,
-          m: authoritative.m || entry.m,
-          c: authoritative.c || entry.c,
-          ch: entry.ch || authoritative.ch
-        });
-        byAttempt.delete(entry.a);
-      } else if (entry.pending === true) {
-        merged.push(entry);
-      }
-    } else {
-      merged.push(entry);
+    const attemptId = typeof entry.a === 'string' ? entry.a : null;
+    if (attemptId && byAttempt.has(attemptId)) {
+      if (!seenAttempts.has(attemptId)) merged.push(byAttempt.get(attemptId));
+      seenAttempts.add(attemptId);
+      byAttempt.delete(attemptId);
+      continue;
     }
+    const pending = normalizePendingProgressEntry(entry, profileId);
+    if (!pending || seenAttempts.has(pending.a)) continue;
+    merged.push(pending);
+    seenAttempts.add(pending.a);
   }
-  merged.push(...byAttempt.values());
-  merged.sort((left, right) => Number(left.t || 0) - Number(right.t || 0));
+  for (const entry of byAttempt.values()) {
+    if (!seenAttempts.has(entry.a)) merged.push(entry);
+  }
+  merged.sort((left, right) => left.t - right.t);
   let bounded = merged.slice(-1500);
   while (bounded.length > 1 && Buffer.byteLength(JSON.stringify(bounded), 'utf8') > MAX_STARS_DOCUMENT_BYTES) {
     bounded = bounded.slice(1);
   }
   return bounded;
 }
-
 async function loadServerProgress(sql, principal) {
   const rows = await sql`
     select
@@ -162,7 +199,7 @@ export async function listProfileDocuments(sql, principal) {
       payload = {
         ...payload,
         total: starsTotal,
-        log: mergeProgressLog(payload.log, authoritativeLog)
+        log: mergeProgressLog(payload.log, authoritativeLog, principal.profileId)
       };
     } else if (Array.isArray(payload?.questions) && Object.hasOwn(payload, 'best')) {
       const quizId = typeof payload.quizId === 'string' ? payload.quizId : row.document_id;
