@@ -5,6 +5,16 @@ import { createLocalStore, createHashPort } from '../../prototype-local/m153-qui
 
 const FAMILY = 'family-1';
 const PROFILE = 'profile-1';
+const defaultStorage = new Map();
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: {
+    getItem: key => defaultStorage.get(key) ?? null,
+    setItem: (key, value) => defaultStorage.set(key, String(value)),
+    removeItem: key => defaultStorage.delete(key)
+  }
+});
+test.beforeEach(() => defaultStorage.clear());
 
 function makeRuntime(overrides = {}) {
   const calls = { publish: [], put: [], metadata: [], generate: [] };
@@ -120,4 +130,60 @@ test('completeQuiz avec quizId/quizVersion : métadonnées sans republication', 
   assert.equal(runtime.calls.metadata.length, 1);
   assert.equal(runtime.calls.metadata[0].metadata.quizVersion, 'v3');
   compat.dispose();
+});
+
+
+test('sample.json : enveloppe completed malformée conserve la même intention de reprise', async () => {
+  const values = new Map();
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, String(value)),
+      removeItem: key => values.delete(key)
+    }
+  });
+  try {
+    const runtime = makeRuntime({
+      async generateQuiz(args) {
+        this.calls.generate.push(args);
+        return {
+          quiz: null,
+          documentRevision: 1,
+          generation: { generationId: args.generationId, status: 'completed' }
+        };
+      }
+    });
+    const compat = makeCompat(runtime);
+    await assert.rejects(compat.use('sample').json('Une leçon', { images: [] }),
+      error => error.code === 'SERVER_RESPONSE_INVALID');
+    await assert.rejects(compat.use('sample').json('Une leçon', { images: [] }),
+      error => error.code === 'SERVER_RESPONSE_INVALID');
+    assert.equal(runtime.calls.generate.length, 2);
+    assert.equal(runtime.calls.generate[0].generationId, runtime.calls.generate[1].generationId);
+    compat.dispose();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  }
+});
+
+test('sample.json : stockage durable indisponible bloque la requête avant génération', async () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: () => null, setItem: () => { throw new Error('quota exceeded'); }, removeItem() {} }
+  });
+  try {
+    const runtime = makeRuntime();
+    const compat = makeCompat(runtime);
+    await assert.rejects(compat.use('sample').json('Une leçon', { images: [] }),
+      error => error.code === 'AI_RECOVERY_STORAGE_UNAVAILABLE');
+    assert.equal(runtime.calls.generate.length, 0);
+    compat.dispose();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  }
 });

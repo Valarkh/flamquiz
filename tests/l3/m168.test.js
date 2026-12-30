@@ -373,6 +373,19 @@ test('L3 M168 — publication, idempotence, concurrence, reprise, récupération
     const again = await runtime.generateQuiz({ profileId, prompt: PROMPT, images: [jpegDataUrl()], generationId: 'gen-l3-8' });
     assert.equal(again.duplicate, true);
     assert.equal(callsBefore(), before, 'aucun nouvel appel fournisseur après perte de réponse');
+    // Une modification du document après finalisation ne doit pas être restituée comme
+    // le résultat original de cette génération.
+    await sql`
+      update flamquiz.profile_documents
+      set revision = revision + 1,
+          payload = jsonb_set(payload, '{questions,0,q}', '"Texte altéré"')
+      where family_id = ${familyId} and profile_id = ${profileId}
+        and document_id = ${created.quiz.quizId}
+    `;
+    await assert.rejects(
+      runtime.getAiGeneration(profileId, 'gen-l3-8'),
+      error => error.code === 'AI_GENERATION_RESULT_UNAVAILABLE' && error.status === 409
+    );
     const usage = await usageRow(familyId, profileId);
     assert.equal(usage.debited_units, 1);
   });

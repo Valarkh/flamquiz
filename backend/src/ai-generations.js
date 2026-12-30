@@ -390,13 +390,26 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     const view = publicView(row);
     if (row.status !== 'completed') return { generation: view, quiz: null };
     const documents = await sql`
-      select payload from flamquiz.profile_documents
+      select revision, payload, payload_hash from flamquiz.profile_documents
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and document_id = ${row.document_id}
     `;
-    assert(documents[0], 409, 'AI_GENERATION_RESULT_UNAVAILABLE', 'published quiz document is unavailable', {
-      retryable: false, details: { generationId: row.generation_id }
-    });
-    return { generation: view, quiz: documents[0].payload };
+    const document = documents[0];
+    const validRevision = document && row.document_revision !== null
+      && revisionFromDatabase(document.revision) === revisionFromDatabase(row.document_revision);
+    const validPayload = document?.payload && typeof document.payload === 'object'
+      && !Array.isArray(document.payload)
+      && document.payload.id === row.quiz_id
+      && document.payload.quizId === row.quiz_id
+      && document.payload.quizVersion === row.quiz_version;
+    const canonicalJson = validPayload ? JSON.stringify(canonical(document.payload)) : '';
+    const validHash = validPayload && typeof document.payload_hash === 'string'
+      && /^[a-f0-9]{64}$/.test(document.payload_hash)
+      && createHash('sha256').update(canonicalJson).digest('hex') === document.payload_hash;
+    assert(validRevision && validPayload && validHash, 409, 'AI_GENERATION_RESULT_UNAVAILABLE',
+      'published quiz document no longer matches its completed generation', {
+        retryable: false, details: { generationId: row.generation_id }
+      });
+    return { generation: view, quiz: document.payload };
   }
 
   async function getQuota(principal) {

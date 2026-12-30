@@ -293,10 +293,24 @@ export function createClaudeCompatibility({
     } catch { return null; }
   }
   function writePendingGeneration(value) {
+    const storage = globalThis.localStorage;
+    if (!storage || (value && typeof storage.setItem !== "function")
+      || (!value && typeof storage.removeItem !== "function")) {
+      if (value) throw new M153Error("AI_RECOVERY_STORAGE_UNAVAILABLE",
+        "Durable generation recovery is unavailable on this device");
+      return false;
+    }
     try {
-      if (value) globalThis.localStorage?.setItem(pendingKey, JSON.stringify(value));
-      else globalThis.localStorage?.removeItem(pendingKey);
-    } catch { /* stockage indisponible : la génération reste possible, sans reprise durable */ }
+      if (value) storage.setItem(pendingKey, JSON.stringify(value));
+      else storage.removeItem(pendingKey);
+      return true;
+    } catch {
+      if (value) throw new M153Error("AI_RECOVERY_STORAGE_UNAVAILABLE",
+        "The generation intent could not be saved for recovery");
+      // A completed result remains valid if cleanup fails. Keeping the old key is safe:
+      // the server returns the same completed generation on the next identical request.
+      return false;
+    }
   }
 
   const sample = Object.freeze({
@@ -334,14 +348,35 @@ export function createClaudeCompatibility({
         if (!keep) writePendingGeneration(null);
         throw error;
       }
+      // Un runtime historique peut retourner directement le quiz. Toute enveloppe de
+      // génération doit cependant être complète avant suppression de l'intention durable.
+      const hasGenerationEnvelope = generated && typeof generated === "object"
+        && (Object.hasOwn(generated, "generation") || Object.hasOwn(generated, "documentRevision")
+          || Object.hasOwn(generated, "quiz"));
+      const isEnvelope = hasGenerationEnvelope && generated.quiz && typeof generated.quiz === "object"
+        && !Array.isArray(generated.quiz);
+      const quiz = isEnvelope ? generated.quiz : generated;
+      if (hasGenerationEnvelope) {
+        const generation = generated.generation;
+        const validQuiz = isEnvelope && typeof quiz.quizId === "string" && quiz.quizId.length > 0
+          && typeof quiz.quizVersion === "string" && quiz.quizVersion.length > 0
+          && Array.isArray(quiz.questions) && quiz.questions.length === 8;
+        const validGeneration = generation && generation.status === "completed"
+          && generation.generationId === pending.generationId;
+        const validRevision = Number.isSafeInteger(generated.documentRevision) && generated.documentRevision > 0;
+        if (!validQuiz || !validGeneration || !validRevision) {
+          throw new M153Error("SERVER_RESPONSE_INVALID",
+            "Completed generation response is incomplete; recovery intent was preserved");
+        }
+      }
+      if (!hasGenerationEnvelope && (!quiz || typeof quiz !== "object" || Array.isArray(quiz))) {
+        throw new M153Error("SERVER_RESPONSE_INVALID", "Generated quiz response is invalid");
+      }
       if (generated?.quota && typeof onAiQuotaChange === "function") {
         try { onAiQuotaChange(generated.quota); } catch { }
       }
       writePendingGeneration(null);
-      // Tolérance envers les runtimes qui retournent le quiz directement (format historique).
-      const isEnvelope = generated && typeof generated === "object" && generated.quiz && typeof generated.quiz === "object";
-      const quiz = isEnvelope ? generated.quiz : generated;
-      if (!isEnvelope || !quiz || typeof quiz !== "object") return quiz;
+      if (!hasGenerationEnvelope) return quiz;
       // M168 — documentRevision signale que le serveur a déjà publié ET persisté le document
       // affichable : le jeu ne doit ni re-mélanger ni re-storer ce quiz (pas de doublon).
       return {
