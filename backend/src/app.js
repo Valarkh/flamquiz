@@ -11,6 +11,7 @@ import { publishQuizVersion, updateQuizMetadata } from './quizzes.js';
 import { createPinService } from './pin.js';
 import { LESSON_CATALOGUE } from './lesson-catalogue.js';
 import { listCatalogueAuthorizedQuizzes } from './catalogue-authorizations.js';
+import { handleCuratorRequest } from './catalogue-curator.js';
 
 // M165.1 — liste blanche des niveaux de profil (miroir de la contrainte SQL profiles.level).
 const PROFILE_LEVELS = new Set(['6e', 'Seconde']);
@@ -271,6 +272,20 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         const principal = await authenticator.authorize(req, quizMetadataMatch[1]);
         const quiz = await updateQuizMetadata(sql, principal, decodeURIComponent(quizMetadataMatch[2]), body);
         return sendJson(res, 201, { ok: true, quiz });
+      }
+
+      if (path === '/curator/session' || path.startsWith('/curator/')) {
+        const principal = await authenticator.authorize(req, undefined, { familyRequired: false });
+        const body = method === 'GET' ? null : await readJson(req);
+        const result = await handleCuratorRequest({
+          sql,
+          principal,
+          method,
+          path,
+          query: url.searchParams,
+          body
+        });
+        return sendJson(res, result.status, { ok: true, ...result.body });
       }
 
       const quizzesMatch = /^\/profiles\/([0-9a-f-]{36})\/quizzes$/.exec(path);

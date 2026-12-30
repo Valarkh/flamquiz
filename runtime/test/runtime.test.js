@@ -483,3 +483,40 @@ test("runtime annule une mutation PIN/conversion invalidée avant son envoi rés
     assert.equal(fetches, 0, "une opération invalidée avant l'envoi ne doit pas atteindre l'API");
   }
 });
+
+test("runtime curateur transmet session, device, filtres et confirmations sur les routes dédiées", async () => {
+  const session = { access_token: "jwt", user: { id: "curator-id" } };
+  const client = { auth: {
+    getSession: async () => ({ data: { session }, error: null }),
+    signOut: async () => ({ data: {}, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+  }};
+  const requests = [];
+  const runtime = createFlamQuizRuntime({
+    config: parseRuntimeConfig(configInput),
+    createSupabaseClient: () => client,
+    deviceStorage: { get: async () => "device-1", set: async () => {} },
+    fetchImpl: async (url, init) => {
+      requests.push({ url: String(url), method: init.method || "GET", body: init.body, headers: init.headers });
+      return new Response(JSON.stringify({ ok: true, contributions: [], events: [], duplicate: true }), { status: 200 });
+    }
+  });
+  await runtime.getCuratorContributions({ status: "pending", lessonId: "", from: null, to: "2026-12-30" });
+  await runtime.reviewCuratorQuestion("11111111-1111-4111-8111-111111111111", { sourceQuestionId: "q1", decision: "rejected" });
+  await runtime.publishCuratorContribution("11111111-1111-4111-8111-111111111111", "PUBLIER");
+  await runtime.getCuratorAudit({ quizId: "catalogue-1", limit: 25 });
+  assert.equal(new URL(requests[0].url).pathname, "/curator/contributions");
+  assert.equal(new URL(requests[0].url).searchParams.get("status"), "pending");
+  assert.equal(new URL(requests[0].url).searchParams.has("lessonId"), false);
+  assert.equal(new URL(requests[0].url).searchParams.get("to"), "2026-12-30");
+  assert.equal(new URL(requests[1].url).pathname, "/curator/contributions/11111111-1111-4111-8111-111111111111/reviews");
+  assert.equal(requests[1].method, "POST");
+  assert.deepEqual(JSON.parse(requests[1].body), { sourceQuestionId: "q1", decision: "rejected" });
+  assert.deepEqual(JSON.parse(requests[2].body), { confirmation: "PUBLIER" });
+  assert.equal(new URL(requests[3].url).searchParams.get("quizId"), "catalogue-1");
+  assert.equal(new URL(requests[3].url).searchParams.get("limit"), "25");
+  for (const request of requests) {
+    assert.equal(request.headers.get("authorization"), "Bearer jwt");
+    assert.equal(request.headers.get("x-device-id"), "device-1");
+  }
+});

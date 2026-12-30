@@ -52,6 +52,15 @@ export function createFlamQuizRuntime({
     return (await enrollDevice()).deviceId;
   }
 
+  async function curatorRequest(path, { method = "GET", body, filters = null } = {}) {
+    await requireSession();
+    await ensureDevice();
+    assert(typeof path === "string" && path.startsWith("/curator/"), "invalid curator path");
+    const query = filters ? new URLSearchParams(Object.entries(filters).filter(([_key, value]) => value !== undefined && value !== null && value !== "")) : null;
+    const suffix = query && [...query].length > 0 ? `?${query}` : "";
+    return api.request(path + suffix, { method, ...(body === undefined ? {} : { body }) });
+  }
+
   return Object.freeze({
     auth,
     async getSession() { return auth.getSession(); },
@@ -162,6 +171,46 @@ export function createFlamQuizRuntime({
       await requireSession();
       await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/catalogue/quizzes");
+    },
+    async getCuratorSession() {
+      return curatorRequest("/curator/session");
+    },
+    async getCuratorContributions(filters = {}) {
+      return curatorRequest("/curator/contributions", { filters });
+    },
+    async getCuratorContribution(submissionId) {
+      return curatorRequest("/curator/contributions/" + encodeURIComponent(submissionId));
+    },
+    async submitCuratorContribution(input) {
+      return curatorRequest("/curator/contributions", { method: "POST", body: input });
+    },
+    async reviewCuratorQuestion(submissionId, input) {
+      return curatorRequest("/curator/contributions/" + encodeURIComponent(submissionId) + "/reviews", { method: "POST", body: input });
+    },
+    async publishCuratorContribution(submissionId, confirmation) {
+      return curatorRequest("/curator/contributions/" + encodeURIComponent(submissionId) + "/publish", {
+        method: "POST", body: { confirmation }
+      });
+    },
+    async revokeCuratorAuthorization(quizId, quizVersion, input) {
+      return curatorRequest("/curator/authorizations/" + encodeURIComponent(quizId) + "/" + encodeURIComponent(quizVersion) + "/revoke", {
+        method: "POST", body: input
+      });
+    },
+    async getCuratorAudit(filters = {}) {
+      return curatorRequest("/curator/audit", { filters });
+    },
+    async getCuratorRegistrars() {
+      return curatorRequest("/curator/registrars");
+    },
+    async registerCuratorRegistrar(input) {
+      return curatorRequest("/curator/registrars", { method: "POST", body: input });
+    },
+    async setCuratorRegistrarPermission(registrarId, input) {
+      return curatorRequest("/curator/registrars/" + encodeURIComponent(registrarId) + "/permissions", { method: "POST", body: input });
+    },
+    async setCuratorRegistrarStatus(registrarId, input) {
+      return curatorRequest("/curator/registrars/" + encodeURIComponent(registrarId) + "/status", { method: "POST", body: input });
     },
     async publishQuizVersion(profileId, quiz) {
       await requireSession();

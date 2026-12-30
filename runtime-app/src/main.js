@@ -8,6 +8,7 @@ import { resolveSnapshotApplication, snapshotGuardError, validateServerSnapshot 
 import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache, normalizeCatalogueResponse, normalizeCatalogueQuizzesResponse, readNativeCatalogueCache, writeNativeCatalogueCache } from "./native-home.js";
 import { buildCatalogueNavigationModel, resolveCatalogueLessonQuizzes } from "./catalogue-roadmap-primitives.js";
 import { mountNativeCatalogueNavigation } from "./catalogue-navigation-controller.js";
+import { mountCurator } from "./curator.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -17,7 +18,7 @@ const state = {
   quizSession: null, currentQuizState: null, activeBridge: null,
   sessionListener: null, lastSessionSaveJson: "",
   sessionClearPromise: null, sessionClearError: null, profileFlowGeneration: 0,
-  access: null, conversionIntentId: null, native: null
+  access: null, conversionIntentId: null, native: null, curatorCleanup: null
 };
 
 const CONVERSION_INTENT_KEY = "flamquiz.guest-conversion-intent.v1";
@@ -49,8 +50,13 @@ function status(message = "", kind = "") {
 }
 
 function shell(content) {
+  if (state.curatorCleanup) {
+    state.curatorCleanup();
+    state.curatorCleanup = null;
+  }
   app.innerHTML = content;
   app.classList.toggle("native-app", Boolean(app.querySelector(".game-shell")));
+  app.classList.toggle("curator-app", Boolean(app.querySelector("#curator-root")));
 }
 
 function aiQuotaPanel() {
@@ -403,6 +409,23 @@ function renderGuest(message = "") {
   app.querySelector("#signout").addEventListener("click", signOut);
 }
 
+function renderCurator() {
+  state.profileFlowGeneration += 1;
+  const generation = state.profileFlowGeneration;
+  shell(`${brand()}<div id="curator-root"></div>`);
+  const root = app.querySelector("#curator-root");
+  state.curatorCleanup = mountCurator({
+    root,
+    runtime: state.runtime,
+    isCurrent: () => generation === state.profileFlowGeneration,
+    onExit: () => {
+      if (generation !== state.profileFlowGeneration) return;
+      if (state.familySnapshot) renderFamily();
+      else renderCreateFamily();
+    }
+  });
+}
+
 function renderCreateFamily() {
   shell(`${brand()}
     <section class="panel">
@@ -413,9 +436,11 @@ function renderCreateFamily() {
         <label>Nom de la famille<input name="name" required maxlength="100" placeholder="Ex. : Famille Martin"></label>
         <button class="primary" type="submit">Créer l’espace familial</button>
       </form>
+      <div class="actions"><button class="secondary" id="open-curator" type="button">Administration du catalogue</button></div>
       <button class="link-button" id="signout" type="button">Se déconnecter</button>
       <p class="status" data-status role="status"></p>
     </section>`);
+  app.querySelector("#open-curator").addEventListener("click", renderCurator);
   app.querySelector("#family-form").addEventListener("submit", async event => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -437,7 +462,8 @@ function renderFamily() {
       <div class="topline"><span class="pill">Compte parent connecté</span><button class="link-button small" id="signout" type="button">Déconnexion</button></div>
       <h2>${escapeText(familyName)}</h2>
       <p class="muted">Les profils enfants sont gérés ici par le parent.</p>
-      <div class="actions"><button class="secondary" id="child-picker" type="button">Espace enfants (sélecteur de profils)</button></div>
+      <div class="actions"><button class="secondary" id="child-picker" type="button">Espace enfants (sélecteur de profils)</button>
+        <button class="secondary" id="open-curator" type="button">Administration du catalogue</button></div>
       <div class="profile-list" id="profiles"></div>
       <div class="divider"></div>
       <h2>Ajouter un profil enfant</h2>
@@ -516,6 +542,7 @@ function renderFamily() {
     list.append(row);
   }
   app.querySelector("#child-picker").addEventListener("click", () => renderProfilePicker());
+  app.querySelector("#open-curator").addEventListener("click", renderCurator);
   app.querySelector("#profile-form").addEventListener("submit", async event => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);

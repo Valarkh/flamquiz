@@ -124,7 +124,7 @@ jobs:
       - name: Real L3 regression suites
         run: |
           set -o pipefail
-          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m172.test.js tests/l3/m173.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/l3.tap
+          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m172.test.js tests/l3/m173.test.js tests/l3/m174.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/l3.tap
       - name: Integrated backend and application
         working-directory: backend
         env:
@@ -148,12 +148,13 @@ jobs:
             sleep 1
           done
           exit 1
-      - name: Integrated M166 and M169
+      - name: Integrated M166, M169 and M174
         working-directory: runtime-app
         run: |
           set -o pipefail
           node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m166.tap
           node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m169.tap
+          node --test --test-concurrency=1 test/integrated/m174-curator.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m174.tap
       - name: Cleanup and collect proof
         if: always()
         working-directory: backend
