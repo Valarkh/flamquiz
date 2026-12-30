@@ -1659,7 +1659,9 @@ async function signOut() {
     state.pinClients.clear();
     renderAuth("Déconnexion effectuée.");
   } catch (error) {
-    status(errorMessage(error), "error");
+    if (generation === state.profileFlowGeneration && state.native === native) {
+      status(errorMessage(error), "error");
+    }
   }
 }
 

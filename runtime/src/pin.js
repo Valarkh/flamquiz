@@ -150,25 +150,29 @@ export function createPinClient({ runtime, profileId, storage, scryptPort, now =
     throw error;
   }
 
-  async function applyDeviceVerifier(deviceVerifier) {
+  async function applyDeviceVerifier(deviceVerifier, isCurrent = () => true) {
     if (!deviceVerifier) return;
     const state = await load();
+    if (!isCurrent()) return { cancelled: true };
     // Application atomique et monotone : un matériel plus ancien n'écrase jamais le courant.
     if (Number(deviceVerifier.pinRevision) < state.appliedPinRevision) return;
     state.deviceVerifier = { ...deviceVerifier };
     state.appliedPinRevision = Math.max(state.appliedPinRevision, Number(deviceVerifier.pinRevision) || 0);
     state.pinEnabled = true;
     await save();
+    return isCurrent() ? undefined : { cancelled: true };
   }
 
-  async function clearPinState(pinRevision) {
+  async function clearPinState(pinRevision, isCurrent = () => true) {
     const state = await load();
+    if (!isCurrent()) return { cancelled: true };
     state.pinEnabled = false;
     state.deviceVerifier = null;
     state.failures = 0;
     state.lockedUntil = 0;
     state.appliedPinRevision = Math.max(state.appliedPinRevision, Number(pinRevision) || 0);
     await save();
+    return isCurrent() ? undefined : { cancelled: true };
   }
 
   return Object.freeze({
@@ -196,16 +200,16 @@ export function createPinClient({ runtime, profileId, storage, scryptPort, now =
         const result = await runtime.verifyProfilePin(profileId, pin, { isCurrent: current });
         if (!current() || result?.cancelled) return { cancelled: true };
         if (!result.pinEnabled) {
-          await clearPinState(result.pinRevision);
-          return current() ? { opened: true, pinEnabled: false } : { cancelled: true };
+          const cleared = await clearPinState(result.pinRevision, current);
+          return cleared?.cancelled || !current() ? { cancelled: true } : { opened: true, pinEnabled: false };
         }
         state.failures = 0;
         state.lockedUntil = 0;
         if (!current()) return { cancelled: true };
         await save();
         if (!current()) return { cancelled: true };
-        await applyDeviceVerifier(result.deviceVerifier);
-        return current() ? { opened: true, pinEnabled: true } : { cancelled: true };
+        const applied = await applyDeviceVerifier(result.deviceVerifier, current);
+        return applied?.cancelled || !current() ? { cancelled: true } : { opened: true, pinEnabled: true };
       } catch (error) {
         if (!current()) return { cancelled: true };
         if (error?.code === "NETWORK_UNAVAILABLE") {
@@ -251,8 +255,8 @@ export function createPinClient({ runtime, profileId, storage, scryptPort, now =
       state.lockedUntil = 0;
       await save();
       if (!current()) return { cancelled: true };
-      await applyDeviceVerifier(result.deviceVerifier);
-      return current() ? result : { cancelled: true };
+      const applied = await applyDeviceVerifier(result.deviceVerifier, current);
+      return applied?.cancelled || !current() ? { cancelled: true } : result;
     },
 
     async removeOwnPin({ currentPin, baseRevision, isCurrent = () => true }) {
@@ -260,8 +264,8 @@ export function createPinClient({ runtime, profileId, storage, scryptPort, now =
       const current = () => isCurrent() && capturedContext === contextVersion;
       const result = await runtime.removeProfilePin(profileId, { mode: "child", currentPin, baseRevision }, { isCurrent: current });
       if (result?.cancelled || !current()) return { cancelled: true };
-      await clearPinState(result.pinRevision);
-      return current() ? result : { cancelled: true };
+      const cleared = await clearPinState(result.pinRevision, current);
+      return cleared?.cancelled || !current() ? { cancelled: true } : result;
     },
 
     async removeParentalPin({ confirmation, reauthPassword, isCurrent = () => true }) {
@@ -269,8 +273,8 @@ export function createPinClient({ runtime, profileId, storage, scryptPort, now =
       const current = () => isCurrent() && capturedContext === contextVersion;
       const result = await runtime.removeProfilePin(profileId, { mode: "parent", confirmation, reauthPassword }, { isCurrent: current });
       if (result?.cancelled || !current()) return { cancelled: true };
-      await clearPinState(result.pinRevision);
-      return current() ? result : { cancelled: true };
+      const cleared = await clearPinState(result.pinRevision, current);
+      return cleared?.cancelled || !current() ? { cancelled: true } : result;
     },
 
     async syncFromFamilySnapshot(snapshot) {
