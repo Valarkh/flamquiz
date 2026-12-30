@@ -1,210 +1,292 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
-> **Statut :** version de travail reconstituée — à relire et valider.  
-> **Dernière consolidation :** 25 décembre 2026.  
-> **Références :** `DECISIONS.md`, `VISION.md`, `COORDINATION.md`.
+> **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 30 décembre 2026.  
+> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, HEAD `eaa8baf7f147bcfa598e4dbcc9f87537e815884c`.  
+> **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
-Cette feuille de route organise le travail par étapes cohérentes. Elle ne constitue ni une promesse de calendrier ni une preuve que les éléments sont déjà développés. Les priorités et dépendances peuvent évoluer après les audits et les tests.
+Cette roadmap distingue les fonctionnalités livrées, les intégrations en cours, les validations encore nécessaires et les objectifs futurs. Une fonctionnalité présente dans le code ou couverte par un test isolé n'est pas automatiquement considérée comme terminée.
 
-## Principes de pilotage
-- Sécuriser les fondations avant d'ajouter de nombreuses fonctions.
-- Privilégier les solutions gratuites ou peu coûteuses, sans sacrifier sécurité, fiabilité ou réversibilité.
-- Travailler par lots limités et vérifiables.
-- Distinguer systématiquement l'existant, la cible, les inconnues et les validations requises.
-- Aucun déploiement ou changement durable de production sans autorisation explicite du propriétaire.
-- La fusion d'une PR ne vaut pas validation fonctionnelle.
-- Les documents de référence doivent rester synchronisés avec les décisions et l'état réel.
+## 1. État synthétique au 30 décembre 2026
 
-## Phase 0 — Référentiel et gouvernance
+| Domaine | État actuel | Ce qui reste à faire |
+|---|---|---|
+| Référentiel et gouvernance | En consolidation | Synchroniser les documents avec les livraisons et faire valider les décisions encore ouvertes. |
+| Runtime et architecture native | Base avancée | Poursuivre l'intégration fonctionnelle ; ne pas revenir aux limites de l'ancien prototype. |
+| Authentification et profils | Partiellement implémentés et testés | Terminer les parcours parent/famille/appareils et les validations réelles. |
+| Persistance et progression | Base serveur et parcours majeurs testés | Compléter les tests de restauration, conflits, multi-appareils et audit P9 global. |
+| Hors ligne | Plusieurs parcours validés | Compléter les scénarios appareils réels, cache, reprise et révocation. |
+| Génération IA | Fiabilisation avancée | Finaliser l'intégration pédagogique, fournisseur réel, supervision et coût. |
+| Catalogue pédagogique | Modules et validations disponibles | Raccorder le catalogue à l'accueil enfant ; génération par leçon non activée. |
+| Accueil enfant natif | Première intégration livrée | Terminer le parcours de bout en bout et raccorder les fonctionnalités restantes. |
+| Espace parental | Fondations partielles | Construire et intégrer le véritable espace parent. |
+| Design, Flamme et accessibilité | À reprendre après intégration | Harmoniser l'expérience et tester sur appareils représentatifs. |
+| Bêta familiale et lancement | Non démarrés | Tests physiques, conformité, bêta privée et autorisation explicite. |
 
-**Objectif :** donner à tous les intervenants une source commune et réduire les pertes de contexte.
+## 2. Livraisons techniques confirmées
 
-**État au 25 décembre 2026 : en cours.** Le dossier `docs/` et les sept documents de référence ont été créés et publiés sur `main`. Les versions actuellement publiées sont reconstituées à partir des décisions et audits conservés ; elles restent à relire et à valider par le propriétaire. La publication ne vaut donc pas validation définitive du contenu.
+Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette liste ne vaut pas validation globale de P9.
+
+- M166 : parcours E2E réel avec Chromium, GoTrue et PostgreSQL, 6/6.
+- M167 : validations runtime, backend, Chromium et régressions intégrées.
+- M168 : fiabilisation de la génération IA, validation stricte des réponses et reprise.
+- M169 : résilience hors ligne et reprise, avec limites du shell offline documentées.
+- P9-R6-C, P9-R6-B.1 et P9-R6-D-B.2 : travaux serveur transactionnels, concurrence, verrouillage et leases livrés et testés sur leurs périmètres respectifs. Leur conformité globale reste soumise à l'audit de l'ensemble des routes et parcours.
+- HOME-NATIVE-V1 / NATIVE-HOME-P9-INTEGRATION : accueil natif, navigation, données de profil, quiz, progression, sessions et génération photo raccordés progressivement.
+- Catalogue : modules de validation et contrôleur catalogue livrés sur une branche de travail ; le raccordement au nouvel accueil enfant reste à faire.
+- A01 : jointure des tentatives et opérations corrigée pour isoler deux profils d'une même famille utilisant le même operation_id ; scénario PostgreSQL L3 réussi.
+- A06 : synchronisation du PIN distant et invalidation du vérificateur local durcies. Le risque résiduel après double échec de stockage suivi d'un redémarrage hors ligne est explicitement accepté pour préserver la continuité pédagogique.
+- A11 : intégrité du document IA protégée par document_content_hash, contrôle avant écriture côté compatibility layer et backend ; seules les évolutions autorisées de best sont acceptées. Les générations historiques sans empreinte restent volontairement fail-closed.
+- A12 : identité des générations et validation des enveloppes completed durcies ; le pending est préservé en cas d'identité ambiguë. Un HTTP 404 pendant un retry peut laisser une intention en attente, comportement conservateur à arbitrer séparément si nécessaire.
+
+### Dernière validation connue
+
+Sur le HEAD `eaa8baf7f147bcfa598e4dbcc9f87537e815884c` :
+
+- Progression/runtime : run `52739536193`, succès.
+- HOME-NATIVE : run `52739536235`, succès.
+- Backend L1 : 165/165.
+- Runtime L1 : 112/112.
+- Application unit L1 : 38/38.
+- Chromium L2 : 29/29.
+- PostgreSQL L3 : 37/37.
+- M166 : 6/6.
+- M169 : 6/6.
+- Contre-vérification Vibe A06/A11/A12 : conforme pour ces trois réserves, avec limites résiduelles documentées.
+
+Ces résultats ne remplacent pas les validations non réalisées : appareils physiques, fournisseur IA réel, restauration complète, audit global P9, conformité réglementaire et bêta familiale.
+
+## 3. Phase 0 — Référentiel et gouvernance
+
+**État : en cours.**
+
+Objectif : maintenir une source commune, actuelle et vérifiable pour le propriétaire, ChatGPT et Vibe.
 
 Travaux :
-- Consolider les documents de référence dans `docs/`.
-- Vérifier leur cohérence entre eux.
-- Identifier clairement les décisions validées, propositions, inconnues et éléments à tester.
-- Documenter les rôles Mistral, Claude, GPT et propriétaire.
-- Définir les règles de mission, d'autorisation, de revue et de transmission.
-- Tenir un historique des changements et décisions.
+- Synchroniser roadmap, décisions, architecture, fonctionnalités et rapports après chaque livraison significative.
+- Séparer clairement les décisions validées, propositions, risques acceptés et inconnues.
+- Maintenir les règles de coordination, d'autorisation et de protection de `main` et `preserved/`.
+- Associer les déclarations de statut à un commit, un test, une CI ou un rapport.
 
 Critères de sortie :
-- Les documents de référence sont présents, relus et approuvés par le propriétaire.
-- Les intervenants savent où retrouver les règles et l'état du projet.
-- Les autorisations de modification et de publication sont sans ambiguïté.
+- Documents cohérents et relus.
+- Statuts datés et rattachés à des preuves.
+- Aucune conformité globale déclarée sans audit complet.
 
-## Phase 1 — Fondations techniques, sécurité et infrastructure
+## 4. Phase 1 — Fondations techniques, sécurité et infrastructure
 
-**Priorité : critique.**
+**État : avancé, mais non clôturé. Priorité critique.**
 
-**Objectif :** comprendre précisément le fonctionnement actuel et rendre l'application maîtrisable avant d'étendre ses capacités.
+Travaux réalisés :
+- Runtime et services applicatifs structurés.
+- Authentification, profils et isolation côté serveur développés.
+- Opérations transactionnelles, snapshots, progression et récompenses développés.
+- Contrôles de génération IA, idempotence, quotas et récupération renforcés.
+- Plusieurs tests réels avec PostgreSQL, GoTrue et Chromium.
 
-Travaux :
-1. Identifier le runtime `window.claude`, son fournisseur réel, le modèle, les endpoints, l'authentification et le mécanisme d'injection.
-2. Identifier les services réellement utilisés : hébergement, base de données, stockage, IA, authentification, statistiques et éventuels prestataires.
-3. Déterminer le rôle réel de Cloudflare, Netlify et GitHub Pages et identifier la production actuelle.
-4. Mettre en place ou confirmer les environnements distincts développement, test/préproduction et production.
-5. Établir le modèle de données cible : comptes adultes, profils enfants, quiz, résultats, progression, catalogue et quotas.
-6. Concevoir l'isolation des profils côté serveur avant l'ouverture du multi-profil.
-7. Vérifier la sécurité des accès, secrets, règles de base de données, chiffrement et limitation des abus.
-8. Définir la persistance fiable, la sauvegarde indépendante, l'export, la restauration et la purge.
-9. Définir une couche d'accès IA centralisée, contrôlable et remplaçable.
-10. Mettre en place des tests automatisés de base, journalisation technique et alertes administratives.
-
-Critères de sortie :
-- Runtime et services identifiés et documentés.
-- Production et environnements identifiés sans ambiguïté.
-- Risques critiques de sécurité et de données traités ou explicitement bloquants.
-- Stratégie de sauvegarde et restauration testée.
-- Modèle de données et stratégie d'isolation approuvés.
-- Aucun secret dans le code ou les documents.
-
-## Phase 2 — Fiabilité, persistance et continuité
-
-**Priorité : critique.**
-
-**Objectif :** éviter la perte de données et garantir la continuité des usages essentiels.
-
-Travaux :
-- Rendre les erreurs d'enregistrement et de synchronisation visibles et traitées.
-- Éviter les écrasements de données et les conflits de synchronisation.
-- Définir le comportement hors ligne et la reprise de synchronisation.
-- Permettre l'utilisation des quiz déjà enregistrés sans accès au service IA.
-- Mettre en place sauvegardes automatiques, copie indépendante et tests réguliers de restauration.
-- Définir export, suppression et purge des données.
-- Tester les objectifs RPO/RTO retenus : progression et résultats RPO 15 minutes ; quiz et leçons personnels 1 heure ; comptes et paramètres 1 heure ; RTO 4 heures pour incident courant et 24 heures pour incident majeur.
-- Vérifier le fonctionnement sur appareils réels et connexions instables.
+Travaux restants :
+1. Terminer l'audit P9 global : couverture de toutes les routes, décisions et exceptions.
+2. Vérifier le cycle complet compte adulte → famille → profil → appareil → révocation.
+3. Vérifier les procédures d'export, suppression, purge et restauration.
+4. Confirmer l'hébergement, les environnements, les sauvegardes et les responsabilités de chaque prestataire.
+5. Compléter les tests de sécurité et les scénarios multi-appareils.
+6. Arbitrer les limites connues de reprise IA et des données historiques sans empreinte.
+7. Documenter les procédures d'exploitation et de retour arrière.
 
 Critères de sortie :
-- Les parcours de sauvegarde, restauration et synchronisation sont démontrés.
-- Les erreurs ne sont plus silencieuses pour les opérations critiques.
-- Les scénarios hors ligne et de reprise sont testés.
-- Les objectifs de continuité sont mesurés ; les écarts sont documentés.
+- Isolation et autorisations démontrées sur les parcours complets.
+- Routes serveur couvertes par une matrice explicite.
+- Export, purge, sauvegarde et restauration réellement testés.
+- Risques résiduels acceptés ou corrigés.
+- Aucune confusion entre succès de CI et conformité globale.
 
-## Phase 3 — Parcours utilisateurs et fonctions pédagogiques
+## 5. Phase 2 — Fiabilité, persistance et continuité
 
-**Objectif :** construire une expérience cohérente pour l'enfant et sa famille sur des fondations fiables.
+**État : avancé sur les parcours principaux ; validation opérationnelle restante.**
 
-Travaux :
-- Finaliser la gestion de plusieurs profils enfants sur un appareil.
-- Mettre en œuvre pseudonyme et code secret, renouvellement et récupération.
-- Mettre en place le compte adulte et le rattachement des profils.
-- Construire l'isolation stricte des données et la synchronisation multi-appareils.
-- Clarifier les parcours de création, consultation, révision et suppression des quiz.
-- Structurer le catalogue par pays, programme, niveau, classe, matière et chapitre.
-- Déployer progressivement le programme français, avec validation humaine des leçons officielles.
-- Versionner les leçons et préserver l'historique.
-- Renforcer les contrôles pédagogiques et de sécurité automatisés des quiz/exercices IA.
-- Ajouter difficulté adaptative, répétition espacée et retour des notions fragiles.
-- Construire un tableau de progression visuel et compréhensible.
-- Mettre en place signalement, traitement administratif et suivi des contenus.
-- Prévoir l'export des données et la suppression complète des profils/comptes.
+Travaux réalisés :
+- Persistance serveur et opérations idempotentes.
+- Progression et récompenses avec séparation des profils.
+- Reprise des générations IA et conservation des intentions en cas d'incertitude.
+- Parcours de quiz hors ligne et synchronisation différée.
+- Tests de concurrence et de reprise sur les périmètres livrés.
 
-Critères de sortie :
-- Parcours enfant et adulte testés avec plusieurs profils.
-- Isolation vérifiée par des tests dédiés.
-- Contenus officiels contrôlés avant publication.
-- Quiz IA contrôlés avant présentation à l'enfant.
-- Progression et historique cohérents après synchronisation et mises à jour.
+Travaux restants :
+- Tester sauvegarde indépendante et restauration complète.
+- Vérifier export puis réimport de données représentatives.
+- Tester les conflits multi-appareils et multi-onglets.
+- Compléter les scénarios de suppression et purge de toutes les données locales et distantes.
+- Tester sur appareils physiques et réseaux instables.
+- Mesurer les objectifs RPO/RTO retenus : progression et résultats RPO 15 minutes ; quiz et leçons personnels 1 heure ; comptes et paramètres 1 heure ; RTO 4 heures pour incident courant et 24 heures pour incident majeur.
+- Vérifier les mises à jour du shell et du cache hors ligne.
 
-## Phase 4 — Interface, Flamme, accessibilité et internationalisation
-
-**Objectif :** aboutir à une expérience agréable, cohérente, accessible et performante.
-
-Travaux :
-- Stabiliser le système graphique et les composants de l'application.
-- Vérifier visuellement les modifications graphiques déjà fusionnées, notamment les accessoires après PR #60.
-- Tester les animations de Flamme sur appareils modestes et écrans de tailles différentes.
-- Vérifier les états d'expression, transitions, clignements, mouvements et superpositions.
-- Vérifier la prise en compte du paramètre de réduction des animations.
-- Contrôler les performances, le poids des ressources et les interactions tactiles.
-- Corriger les problèmes d'accessibilité : contraste, tailles, lecteurs d'écran, alternatives textuelles, navigation et compréhension.
-- Séparer proprement les textes de l'interface des contenus pédagogiques.
-- Préparer l'architecture multilingue et les catalogues propres à chaque pays.
-
-Contraintes :
-- Ne pas refondre le rig de Flamme sans analyse et décision préalable.
-- Ne pas ajouter d'animations décoratives qui gênent la lecture ou la compréhension.
-- Les changements graphiques restent coordonnés avec Mistral.
+Décision produit à préserver :
+- L'apprentissage hors ligne reste prioritaire.
+- Une révocation de sécurité qui ne peut pas être persistée doit produire un état d'erreur explicite ; elle ne doit pas être présentée comme appliquée.
+- Ne pas imposer une connexion réseau au démarrage ni bloquer globalement l'enfant à cause d'une panne Internet.
 
 Critères de sortie :
-- Validation visuelle sur appareils et tailles d'écran représentatifs.
-- Réduction des animations vérifiée.
-- Accessibilité évaluée sur les parcours essentiels.
-- Aucun problème majeur de performance ou de superposition.
+- Sauvegarde/restauration démontrées.
+- Erreurs critiques explicites.
+- Reprise et synchronisation testées sur appareils représentatifs.
+- Risques hors ligne résiduels documentés.
 
-## Phase 5 — Économie, publicité et maîtrise des coûts IA
+## 6. Phase 3 — Parcours enfant et fonctions pédagogiques
 
-**Objectif :** vérifier la viabilité économique sans dégrader l'expérience ni la confidentialité.
+**État : en cours d'intégration. Priorité produit immédiate.**
+
+### 3.1 Accueil enfant natif
+
+Déjà raccordé progressivement :
+- Accueil natif et sélection de profil.
+- Quiz disponibles et sessions en pause.
+- Progression et récompenses issues des services existants.
+- Création photo et suivi de génération sur le parcours intégré.
+
+À terminer :
+- Parcours complet et cohérent depuis l'accueil jusqu'à l'activité, aux résultats et à la progression.
+- États vides, chargement, erreur, mode hors ligne et reprise.
+- Navigation claire entre accueil, catalogue, quiz et progression.
+- Non-régression du changement de profil et des sessions interrompues.
+
+### 3.2 Catalogue pédagogique
+
+**Prochaine intégration prioritaire.**
 
 Travaux :
-- Mesurer les coûts réels de génération par modèle et type de tâche.
+- Réutiliser les modules catalogue déjà livrés ; ne pas créer un second modèle ou contrôleur.
+- Raccorder l'accès au catalogue à l'accueil natif.
+- Naviguer matière → chapitre → leçon, en respectant le niveau du profil.
+- Vérifier l'autorisation côté serveur et l'isolation des profils.
+- Distinguer une référence de leçon d'un contenu pédagogique complet réellement disponible.
+- Ne pas déclencher de génération IA ni consommer de quota en consultant le catalogue.
+
+Limite actuelle :
+- La génération par leçon reste désactivée tant que lessonId, subjectId et les références nécessaires ne sont pas transportés, persistés et vérifiés de bout en bout.
+
+### 3.3 Fonctions pédagogiques
+
+À construire ou compléter après raccordement du catalogue :
+- Démarrage sécurisé d'un quiz depuis une leçon.
+- Association durable du quiz à la leçon, à la matière et au chapitre.
+- Résultats, corrections, explications et progression.
+- Difficulté adaptative et répétition espacée.
+- Identification des notions à revoir.
+- Validation humaine des contenus officiels et contrôle des contenus IA.
+- Historique versionné sans altération des résultats anciens.
+
+Critères de sortie :
+- Un enfant peut sélectionner son profil, consulter le catalogue, ouvrir un contenu réellement disponible, jouer, consulter son résultat et retrouver sa progression.
+- Aucun contenu fictif ou non validé n'est présenté comme une leçon officielle.
+- Aucun appel IA ou débit de quota involontaire.
+- Parcours hors ligne préservé pour les contenus déjà disponibles.
+
+## 7. Phase 4 — Espace parental et famille
+
+**État : fondations partielles ; véritable interface à intégrer.**
+
+Travaux :
+- Construire le parcours de connexion adulte et de gestion familiale.
+- Afficher les profils de la famille et leurs paramètres autorisés.
+- Permettre la consultation des résultats et de l'activité pédagogique, sans modifier les réponses ou résultats de l'enfant.
+- Gérer les paramètres de sécurité des profils, dont le PIN, avec confirmation et réauthentification adaptées.
+- Gérer rattachement des appareils, sessions et révocations.
+- Prévoir export, suppression de profil et suppression de compte.
+- Présenter clairement synchronisation, état hors ligne et erreurs de sauvegarde.
+- Ne pas exposer les données d'un autre profil.
+- Ne pas créer de messagerie ou de réseau social.
+
+Critères de sortie :
+- Un parent peut se connecter, retrouver sa famille, gérer les paramètres autorisés et consulter les informations attendues.
+- Les limites de supervision sont respectées.
+- Parcours parent testé avec plusieurs profils et appareils.
+
+## 8. Phase 5 — Interface, Flamme, accessibilité et internationalisation
+
+**État : à reprendre après stabilisation des parcours fonctionnels.**
+
+Travaux :
+- Harmoniser l'interface native et ses composants.
+- Réutiliser les éléments utiles de l'ancien accueil, notamment Flamme, la baguette magique et les étoiles.
+- Ne pas conserver les anciens mécanismes incompatibles avec l'architecture actuelle.
+- Revoir hiérarchie visuelle, lisibilité, navigation tactile et états de l'interface.
+- Vérifier les animations de Flamme sans refondre son rig sans analyse.
+- Respecter la réduction des animations.
+- Tester contraste, tailles, lecteurs d'écran et alternatives textuelles.
+- Vérifier performances et superpositions sur appareils modestes.
+- Séparer langue d'interface et programme scolaire du pays.
+
+Critères de sortie :
+- Parcours enfant et parent visuellement cohérents.
+- Validation sur plusieurs tailles d'écran et appareils.
+- Accessibilité et performances vérifiées.
+- Aucune animation ne gêne la compréhension ou l'apprentissage.
+
+## 9. Phase 6 — Économie, publicité et maîtrise des coûts IA
+
+**État : conception cible, réalisation ultérieure.**
+
+Travaux :
+- Mesurer les coûts réels de génération par modèle et tâche.
 - Comparer les fournisseurs selon qualité, coût, latence, confidentialité et réversibilité.
-- Centraliser les appels IA et les limites de consommation.
-- Mettre en place quotas par profil, synchronisation serveur et gestion des erreurs.
+- Centraliser les appels IA, quotas et plafonds.
 - Garantir qu'une erreur technique ne consomme pas de tentative.
-- Définir les prix et quotas Premium après observation des coûts.
-- Concevoir les emplacements publicitaires discrets, non personnalisés et indépendants.
-- Vérifier qu'aucune donnée pédagogique n'est accessible aux annonceurs.
-- Mettre en place le paiement réservé aux adultes.
-- Prévoir alertes de coûts, limites et mécanismes de prévention des abus.
+- Définir les prix et quotas Premium après mesure.
+- Prévoir des publicités discrètes et non personnalisées uniquement hors activités pédagogiques.
+- Réserver paiement et abonnement aux adultes.
+- Séparer strictement les données pédagogiques des prestataires publicitaires.
 
 Critères de sortie :
-- Coûts réels documentés et contrôlables.
-- Quotas testés, cohérents et résistants aux abus.
+- Coûts mesurés et maîtrisés.
+- Quotas résistants aux abus.
+- Confidentialité des enfants préservée.
 - Parcours gratuit et Premium compréhensibles.
-- Publicités absentes des activités pédagogiques et sans ciblage individuel des enfants.
-- Prestataires remplaçables sans refonte majeure.
 
-## Phase 6 — Bêta familiale, conformité et lancement
+## 10. Phase 7 — Bêta familiale, conformité et lancement
 
-**Objectif :** vérifier le produit dans des conditions réelles avant toute ouverture publique.
+**État : non démarré.**
 
 Travaux :
-- Tests familiaux privés sur plusieurs appareils et profils.
+- Tests privés sur plusieurs appareils et profils.
 - Bêta fermée avec un groupe limité de familles.
-- Collecte de retours minimaux sur bugs, pédagogie, explications, ergonomie et accessibilité.
-- Audit de sécurité et tests de restauration.
-- Audit pédagogique des leçons et des contrôles IA.
-- Vérification RGPD/CNIL, DSA, publicité destinée aux enfants, consentements, sous-traitants, transferts et conservation.
+- Analyse des retours sur bugs, pédagogie, explications, ergonomie et accessibilité.
+- Audit de sécurité et restauration.
+- Vérification RGPD/CNIL, DSA, consentements, sous-traitants, transferts et conservation.
 - Évaluer la nécessité d'une AIPD/DPIA.
-- Vérifier les droits sur la marque, le nom de domaine, le logo, les contenus et les ressources.
-- Finaliser la rubrique de transparence destinée aux parents.
-- Préparer support, signalements, gestion des incidents et procédures de suppression.
-- Vérifier la procédure de retour arrière et la compatibilité des données.
+- Vérifier droits sur marque, nom, logo, contenus et ressources.
+- Préparer support, signalements, gestion des incidents et suppression.
+- Vérifier retour arrière et compatibilité des données.
 - Obtenir l'accord explicite du propriétaire avant ouverture publique.
 
 Critères de sortie :
-- Aucun défaut bloquant connu sur les parcours essentiels.
-- Restauration et continuité démontrées.
-- Audits et obligations applicables traités.
+- Aucun défaut bloquant connu.
+- Continuité et restauration démontrées.
+- Obligations applicables traitées.
 - Retours de bêta analysés et corrections prioritaires effectuées.
-- Procédures de support et d'incident prêtes.
 - Autorisation explicite du propriétaire.
 
-## Ordre de priorité transversal
+## 11. Ordre opérationnel des prochains lots
 
-1. Sécurité, confidentialité et maîtrise des accès.
-2. Intégrité des données, sauvegarde et restauration.
-3. Identification des services et séparation des environnements.
-4. Parcours enfant et isolation des profils.
-5. Qualité pédagogique et fiabilité de la génération.
-6. Accessibilité et expérience utilisateur.
-7. Gamification et enrichissements graphiques.
-8. Modèle économique et ouverture publique.
+1. **Catalogue dans l'accueil enfant** : réutiliser les modules existants et livrer la navigation réelle.
+2. **Parcours enfant de bout en bout** : accueil → profil → catalogue/quiz → jeu → résultats → progression.
+3. **Espace parental** : construire et raccorder les vues et actions autorisées.
+4. **Cycle famille et appareils** : compléter rattachement, récupération, révocation, export et suppression.
+5. **Sauvegarde, restauration et audit P9 global** : fermer les preuves opérationnelles et les lacunes restantes.
+6. **Génération pédagogique par leçon** : seulement après transport et persistance complets des identifiants.
+7. **UI/UX et Flamme** : passe esthétique cohérente sur des parcours déjà fonctionnels.
+8. **Appareils physiques et bêta familiale**.
+9. **Économie, conformité finale et lancement**.
 
-L'ordre peut être ajusté par le propriétaire si un risque ou une dépendance le justifie.
+L'ordre peut être réajusté si un défaut de sécurité ou de données devient bloquant. Les lots doivent rester non concurrents : un seul intervenant modifie un ensemble de fichiers donné à la fois.
 
-## Règles de suivi
+## 12. Gouvernance et règles de livraison
 
-Pour chaque lot :
-- définir un périmètre limité ;
-- identifier les fichiers et services concernés ;
-- annoncer les interdictions et les risques ;
-- préciser les tests et preuves attendus ;
-- documenter le résultat et les limites ;
-- mettre à jour les documents après validation ;
-- ne pas commencer une modification concurrente sur les mêmes fichiers.
-
-Les phases ne sont pas déclarées terminées sur la seule base d'une PR fusionnée. Leur clôture dépend de critères de sortie vérifiés et de la validation du propriétaire.
+- Réutiliser les branches existantes ; ne pas créer de branche préparatoire sans nécessité démontrée.
+- `main` et `preserved/` restent intouchables sans autorisation explicite.
+- Aucun merge, PR, déploiement, suppression, modification de secrets ou de services hébergés sans autorisation explicite.
+- Ne pas modifier un lot pendant qu'une CI correspondante est en cours.
+- Ne pas lancer deux missions concurrentes sur les mêmes fichiers ou parcours.
+- Vibe livre directement sur GitHub ; éviter les archives ZIP/TAR comme relais.
+- Vérifier chaque livraison : HEAD, diff, tests, CI, rapport et limites.
+- Une CI verte prouve uniquement les scénarios exécutés.
+- Ne jamais déclarer P9 globalement conforme sans couverture de toutes les routes, décisions, exceptions et scénarios nécessaires.
+- Mettre à jour cette roadmap après les livraisons significatives, en indiquant date, commit et preuves.
