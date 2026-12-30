@@ -110,7 +110,7 @@ Deux sources d'autorité (JWT Supabase + jeton maison) pour les opérations invi
 
 ### 4.2 Frontières (règles d'autorisation cible, corrigées R2)
 
-- **F1 — Invité ≠ adulte métier** : `parent_accounts` n'est **pas** créé pour un anonyme ni pour une conversion en attente (correctif de C1 en M170-B) ; il n'est créé qu'à la **finalisation vérifiée** (§5). Les routes « parentales » exigent le statut **adulte finalisé** (§4.1), jamais la seule saisie d'un email.
+- **F1 — Invité ≠ adulte métier** : `parent_accounts` n'est **pas** créé pour un anonyme ni pour une conversion en attente (correctif de C1 en M170-B). Il est créé à la finalisation vérifiée de conversion ou par le provisioning adulte direct. La création de famille `POST /family` peut effectuer ce provisioning atomiquement pour un `adult_candidate` satisfaisant les preuves techniques décrites en §10.6. Les autres routes de gestion parentale exigent le statut **adulte finalisé**, jamais la seule saisie d'un email.
 - **F2 — Bootstrap invité contrôlé (R2)** : la création de l'espace invité n'est **pas** une gestion parentale. Elle passe par un **bootstrap initial unique et contrôlé** : `POST /guest/bootstrap` crée **atomiquement** (une transaction, verrou `pg_advisory_xact_lock(account_id)` comme `enroll()` C3) **une famille + un profil unique + leurs agrégats**. Le bootstrap est **idempotent** : un retry ou un double clic **ne crée ni seconde famille ni second profil** (contrôle « déjà bootstrappé » dans la même transaction). **Après le bootstrap**, l'invité ne peut **plus** créer de profil supplémentaire, renommer/supprimer la famille ou le profil : ces opérations redeviennent des routes parentales réservées à l'adulte finalisé.
 - **F3 — Matrice d'autorisation route × état du principal (R2, sans ambiguïté)** :
 
@@ -124,7 +124,8 @@ Deux sources d'autorité (JWT Supabase + jeton maison) pour les opérations invi
 | `GET/POST /profiles/:id/ai/quiz` (génération IA, crédits invité) | non (pas de profil) | **oui** (quota serveur) | **oui** (l'espace reste utilisable pendant l'attente) | oui (quota profil) |
 | Quiz, documents, complétions, snapshot, reprise de session M164/M169 | non (pas de profil) | oui | oui | oui |
 | `POST /account/complete-registration` (finalisation) | non | non | **non** (email non confirmé : pending **ou** `email_unverified`, C1) | **oui, après vérifications §5 dont email confirmé** (aussi déclenchée à l'état observé) |
-| Révocation devices/sessions, gestion du compte, achats | non | non | non | oui |
+| Révocation personnelle (`/sessions/logout`, `/sessions/revoke-all`, `/devices/:id/revoke`) | **oui** | **oui** | **oui** | oui |
+| Gestion parentale du compte, achats | non | non | non | oui |
 
 - **F4 — Synchronisation** : avant rattachement, mono-appareil de facto (aucun secret partageable) ; les mécanismes M164/M169 (copie locale, outbox, cleared, listener `online`) fonctionnent **à l'identique** sur le compte anonyme — aucun changement du chantier offline. **Pendant `conversion_pending_email_confirmation`, l'espace invité reste pleinement utilisable** (l'enfant ne perd pas son travail en attendant le clic de confirmation).
 - **F5 — Isolation** : les contrôles famille/profil/device existants (C2) s'appliquent **à l'identique** aux invités ; un invité ne peut jamais lire l'espace d'un autre invité ni d'une famille adulte.
@@ -258,7 +259,7 @@ Cet addendum décrit le code de `vibe/m170b1-guest-identity-634a74`. La mission 
 
 - `authenticate()` vérifie le bearer avec `admin.auth.getUser(token)` et ne crée **aucune** ligne métier. Il lit `account_identities`, `parent_accounts` et la famille pour résoudre un principal `guest`, `adult` ou `adult_candidate`.
 - `parent_accounts` est créé uniquement par `POST /account/adult/provision`, par la création explicite `POST /family` d'un adulte, ou par la finalisation d'une conversion invitée. Un JWT anonyme ne provisionne donc jamais un compte parent.
-- `authorizeAdult()` exige `kind=adult`, `state=adult_finalized` et un token non anonyme. Les routes de gestion de famille, de profils supplémentaires et toutes les routes PIN utilisent ce garde. Les quiz, documents, completions, snapshots et changements de niveau restent accessibles au profil unique invité.
+- `authorizeAdult()` exige `kind=adult`, `state=adult_finalized` et un token non anonyme. Les routes de gestion parentale, de profils supplémentaires et toutes les routes PIN utilisent ce garde, à l'exception de `POST /family` qui réalise le provisioning atomique d'un `adult_candidate`. Les routes personnelles de révocation restent accessibles à tout principal authentifié disposant d'une session et d'un device actifs. Les quiz, documents, completions, snapshots et changements de niveau restent accessibles au profil unique invité.
 - P7 courant s'applique : le niveau invité est modifiable avec le CAS existant ; une mutation incrémente les révisions profil **et** famille dans la même transaction. Un niveau identique est un no-op. Le PIN est refusé en invité.
 
 ### 10.2 Bootstrap et mono-appareil
@@ -295,3 +296,11 @@ La finalisation insère `parent_accounts`, passe `account_identities` à `adult/
 - Le rattachement doit être terminé sur le device invité enrôlé. La perte du stockage/device invité reste irrécupérable en mode découverte (P4) ; aucun mécanisme de récupération n'est ajouté.
 - Les quotas invité P1/P6 et l'anti-abus restent à implémenter en B2. La conformité mineurs P9 et l'activation du provider anonyme distant restent des verrous externes. Aucun réglage distant n'a été modifié.
 - L4 sur appareils physiques reste à exécuter. Les preuves B1 sont L1, L2 Chromium et L3/intégré avec GoTrue/PostgreSQL réels locaux, dans les deux modes de confirmation.
+
+### 10.6 Décisions produit D03 — révocation invitée et provisioning famille
+
+**D03-A — Auto-révocation invitée (validée le 30 décembre 2026).** Les routes `POST /sessions/logout`, `POST /sessions/revoke-all` et `POST /devices/:id/revoke` sont des mécanismes de sécurité personnels, distincts des routes de gestion parentale. Tout principal authentifié, y compris un invité non bootstrappé, bootstrappé ou en conversion, doit présenter une session et un device courants actifs. Il ne peut révoquer que les sessions et devices rattachés à son propre `account_id`. `logout` révoque la session courante ; `revoke-all` révoque toutes les sessions et tous les devices actifs du compte ; la révocation device cible un device du même compte et ses `session_devices`. Ces opérations ne créent pas `parent_accounts`, n'accordent aucun droit parental et n'effacent pas les données pédagogiques. Si `revoke-all` est ultérieurement exposé dans l'UI, sa portée multi-appareils devra être explicitée. La révocation d'un appareil n'est pas assimilée à un effacement.
+
+**D03-B — Provisioning adulte atomique par `POST /family` (validé le 30 décembre 2026).** `POST /family` est une route de provisioning atomique ouverte à un principal non invité sans famille, authentifié par une session et un device actifs. Pour un `adult_candidate`, elle exige une identité Supabase non anonyme, un e-mail confirmé, un JWT non anonyme et une méthode AMR `password` ou `otp`. Dans la même transaction, elle crée `parent_accounts` et `account_identities adult/adult_finalized`, puis la famille et son agrégat ; tout échec annule l'ensemble. `POST /account/adult/provision` reste une alternative de provisioning sans création de famille. Les autres routes de gestion parentale exigent ensuite `authorizeAdult()`.
+
+**Limite de portée :** le provisioning décrit ici est une preuve technique d'identité/authentification, pas une preuve de majorité, d'autorité parentale ou de consentement. Aucun de ces éléments n'est actuellement collecté ou attesté par ce parcours ; toute exigence supplémentaire doit être définie séparément avant d'être présentée comme satisfaite.

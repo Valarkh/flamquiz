@@ -1,7 +1,7 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
 > **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 30 décembre 2026.  
-> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, dernier commit applicatif validé en CI `425b09194d33032121dde7c4a1119f810d7cad52`.  
+> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, dernier commit applicatif `e007815f3018b2447212ca082122b1cd94566c31` ; validation CI intégrée incomplète (voir §2).  
 > **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
 Cette roadmap distingue les fonctionnalités livrées, les intégrations en cours, les validations encore nécessaires et les objectifs futurs. Une fonctionnalité présente dans le code ou couverte par un test isolé n'est pas automatiquement considérée comme terminée.
@@ -40,18 +40,25 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 - A04 : journal local de progression filtré par profil et normalisé ; seules les entrées explicitement pending, non confirmées et structurellement valides sont fusionnées. Une tentative confirmée est remplacée par la ligne serveur, qui reste autoritaire pour le total d'étoiles. Test L3 PostgreSQL dédié.
 - A07/A08 : une session de quiz étrangère est rejetée avant attribution du profil courant ; un clear ne remplace plus, dès la première lecture, une session distante strictement plus récente. Tests runtime et L3 de fraîcheur/CAS.
 - A09 : les transitions asynchrones de profil, la sortie de l'espace natif, la déconnexion et les actions PIN/conversion invité sont invalidées ou gardées par génération de flux ; une mutation PIN en attente ne peut pas réouvrir les réglages après retour à l'espace enfant. CI HOME-NATIVE `52788287897` réussie sur `425b091` ; audit indépendant A09 encore à obtenir.
+- D01 : contrôle d'appareil actif ajouté à `GET /account/conversion/status` sur `e007815`. Le workflow Progression/runtime `52789720077` a réussi ; le workflow HOME-NATIVE `52789720209` s'est arrêté sur le test Chromium M165-1 avant les suites L3. Validation intégrée D01 incomplète ; audit indépendant A15 attendu.
+- D03-A/D03-B : arbitrages propriétaire validés le 30 décembre 2026 ; documentation de l'auto-révocation invitée et du provisioning atomique par `POST /family` mise à jour dans DECISIONS et les documents M170-A. Tests L3 dédiés encore à ajouter.
 - A06 : synchronisation du PIN distant et invalidation du vérificateur local durcies. Le risque résiduel après double échec de stockage suivi d'un redémarrage hors ligne est explicitement accepté pour préserver la continuité pédagogique.
 - A11 : intégrité du document IA protégée par document_content_hash, contrôle avant écriture côté compatibility layer et backend ; seules les évolutions autorisées de best sont acceptées. Les générations historiques sans empreinte restent volontairement fail-closed.
 - A12 : identité des générations et validation des enveloppes completed durcies ; le pending est préservé en cas d'identité ambiguë. Un HTTP 404 pendant un retry peut laisser une intention en attente, comportement conservateur à arbitrer séparément si nécessaire.
 
 ### Dernière validation connue
 
-Sur le commit applicatif `425b09194d33032121dde7c4a1119f810d7cad52` :
+Sur le commit applicatif précédent `425b09194d33032121dde7c4a1119f810d7cad52` :
 
 - HOME-NATIVE-V1 : run [52788287897](https://github.com/Valarkh/flamquiz/actions/runs/52788287897), succès.
 - Backend L1 : 170/170 ; Runtime L1 : 116/116 ; Application unit L1 : 40/40.
 - Chromium L2 : 75/75 ; PostgreSQL L3 : 41/41.
 - M166 : 6/6 ; M169 : 6/6.
+
+Sur `e007815f3018b2447212ca082122b1cd94566c31` :
+
+- Progression/runtime : run [52789720077](https://github.com/Valarkh/flamquiz/actions/runs/52789720077), succès.
+- HOME-NATIVE-V1 : run [52789720209](https://github.com/Valarkh/flamquiz/actions/runs/52789720209), échec au test Chromium `m165-1-certified.e2e.test.js` (« opération pending signalée »). Les étapes PostgreSQL L3, M166 et M169 ont été ignorées ; aucune preuve L3 de ce run ne peut être revendiquée.
 - A09 : tests de transitions concurrentes et d'annulation des mutations PIN obsolètes inclus dans le périmètre validé ; la clôture indépendante reste à confirmer.
 - `main` demeure sur `7c66278daa1d6be77b0b0ef79eaebc4660657147`. Aucune fusion ni PR.
 
