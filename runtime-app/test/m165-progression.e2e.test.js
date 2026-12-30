@@ -142,9 +142,9 @@ async function loginAndOpenAlice(page) {
   await page.locator('#child-picker').click();
   await page.locator(`[data-profile-choice="${PROFILE_A}"]`).click();
   await page.locator('[data-screen=child-space]').waitFor();
-  const frame = page.frameLocator('iframe.game-frame');
-  await frame.getByText('Mes révisions').waitFor({ timeout: 20000 });
-  return frame;
+  await page.locator('.native-hero').waitFor();
+  await page.locator('[data-progression-certified][data-source="fresh"]').waitFor({ timeout: 20000 });
+  return page.frameLocator('iframe.game-frame');
 }
 
 test('L2 panneau de progression : valeurs certifiées serveur, jamais les valeurs locales', async t => {
@@ -164,8 +164,16 @@ test('L2 entraînement réel : le lessonId stable est publié avec la version im
   const world = makeWorld();
   const { page, pageErrors } = await openApp(t, world);
   const frame = await loginAndOpenAlice(page);
+  await page.evaluate(profileId => {
+    const iframe = document.createElement('iframe');
+    iframe.className = 'game-frame standalone-legacy';
+    iframe.src = `/legacy/index.html?profileId=${encodeURIComponent(profileId)}`;
+    iframe.referrerPolicy = 'no-referrer';
+    document.querySelector('#app').replaceChildren(iframe);
+  }, PROFILE_A);
+  await frame.getByText('Mes révisions').waitFor({ timeout: 20000 });
   const game = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
-  assert.ok(game, 'iframe présente');
+  assert.ok(game, 'iframe legacy autonome présente');
 
   // Lancement d’un vrai entraînement du catalogue historique (leçon « Calcul », 6e).
   await game.evaluate(() => {

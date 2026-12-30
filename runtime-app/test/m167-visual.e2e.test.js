@@ -157,8 +157,7 @@ test('M167 L2 : aucun débordement horizontal sur téléphone étroit et large (
 
     await page.locator(`[data-profile-choice="${PROFILE_A}"]`).click();
     await page.locator('[data-screen=child-space]').waitFor({ timeout: 20000 });
-    const frame = page.frameLocator('iframe.game-frame');
-    await frame.getByText('Mes révisions').waitFor({ timeout: 30000 });
+    await page.locator('.native-hero').waitFor({ timeout: 30000 });
     await noHorizontalOverflow(page, `${tag} espace enfant`);
 
     assert.deepEqual(pageErrors, [], `${tag} : aucune erreur de page`);
@@ -174,7 +173,9 @@ test('M167 L2 : continuité nuit entre shell et jeu, contraste des contrôles de
   await page.locator('[data-screen=profile-picker]').waitFor();
   await page.locator(`[data-profile-choice="${PROFILE_A}"]`).click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 20000 });
-  await page.frameLocator('iframe.game-frame').getByText('Mes révisions').waitFor({ timeout: 30000 });
+  await page.locator('.native-hero').waitFor();
+  await page.locator('[data-quiz-id=quiz-42]').dispatchEvent('click');
+  await page.frameLocator('iframe.game-frame').locator('canvas[aria-label*="Combien font"]').waitFor({ timeout: 30000 });
 
   const styles = await page.evaluate(() => {
     const backgroundOf = selector => getComputedStyle(document.querySelector(selector)).backgroundColor;
@@ -238,8 +239,10 @@ test('M167 L2 : les 74 illustrations historiques sont présentes et les principa
   await page.locator('[data-screen=profile-picker]').waitFor();
   await page.locator(`[data-profile-choice="${PROFILE_A}"]`).click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 20000 });
+  await page.locator('.native-hero').waitFor();
+  await page.locator('[data-quiz-id=quiz-42]').dispatchEvent('click');
   const frame = page.frameLocator('iframe.game-frame');
-  await frame.getByText('Mes révisions').waitFor({ timeout: 30000 });
+  await frame.locator('canvas[aria-label*="Combien font"]').waitFor({ timeout: 30000 });
   await page.waitForTimeout(1500);
 
   for (const name of ['logo.webp', 'mascotte-emotion-joy.webp', 'matiere-maths.webp', 'nav-accueil.webp', 'accueil-hero.webp']) {

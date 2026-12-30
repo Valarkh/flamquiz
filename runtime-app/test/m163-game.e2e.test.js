@@ -141,8 +141,11 @@ test('L2 jeu historique raccordé : accueil, quiz réel, explication, fin hors l
   await openProfile(page, PROFILE_A);
   await page.locator('[data-screen=child-space]').waitFor();
 
+  await page.locator('.native-hero').waitFor();
+  await page.locator('[data-quiz-id=quiz-42]').click();
   const frame = page.frameLocator('iframe.game-frame');
-  await frame.getByText('Mes révisions').waitFor({ timeout: 20000 });
+  const canvas = frame.locator('canvas[aria-label*="Combien font"]');
+  await canvas.waitFor({ timeout: 20000 });
   const game = page.frames().find(f => f.url().includes('/legacy/index.html'));
   assert.ok(game, 'iframe du jeu présente');
 
@@ -150,12 +153,6 @@ test('L2 jeu historique raccordé : accueil, quiz réel, explication, fin hors l
   assert.equal(await game.evaluate(() => typeof window.claude?.completeQuiz), 'function');
   assert.equal(await game.evaluate(async () => await window.claude.use('user').id()), FAMILY_ID);
   assert.equal(await game.evaluate(() => PROFIL), PROFILE_A);
-
-  // Quiz disponible depuis les documents du profil, lancement réel.
-  await frame.getByText('Mes derniers quiz').waitFor({ timeout: 15000 });
-  await frame.locator('button', { hasText: 'Quiz démo' }).first().dispatchEvent('click');
-  const canvas = frame.locator('canvas[aria-label*="Combien font"]');
-  await canvas.waitFor();
   assert.match(await canvas.getAttribute('aria-label'), /Combien font 2\+2/);
 
   // Réponse réelle + explication affichée.
@@ -184,11 +181,10 @@ test('L2 jeu historique raccordé : accueil, quiz réel, explication, fin hors l
   await page.locator('[data-pin-input]').fill('2468');
   await page.locator('#pin-submit').click();
   await page.locator('[data-screen=child-space]').waitFor();
-  await page.frameLocator('iframe.game-frame').getByText('Mes révisions').waitFor({ timeout: 20000 });
-  const gameB = page.frames().find(f => f.url().includes('/legacy/index.html'));
-  assert.ok(gameB, 'iframe du jeu présente pour Bob');
-  assert.equal(await gameB.evaluate(() => PROFIL), PROFILE_B);
-  assert.equal(await gameB.getByText('Quiz démo').count(), 0, 'aucune fuite du quiz d’Alice vers Bob');
+  await page.locator('.native-hero').waitFor();
+  assert.equal(await page.locator('[data-screen=child-space]').getAttribute('data-active-profile'), PROFILE_B);
+  assert.equal(await page.locator('[data-quiz-id=quiz-42]').count(), 0, 'aucune fuite du quiz d’Alice vers Bob');
+  assert.equal(await page.locator('iframe.game-frame').count(), 0);
   assert.deepEqual(pageErrors, []);
 });
 
@@ -197,9 +193,10 @@ test('L2 déconnexion et changement de profil pendant un quiz : pas de fuite, op
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   await openProfile(page, PROFILE_A);
+  await page.locator('.native-hero').waitFor();
+  await page.locator('[data-quiz-id=quiz-42]').click();
   const frame = page.frameLocator('iframe.game-frame');
-  await frame.getByText('Mes révisions').waitFor({ timeout: 20000 });
-  await frame.locator('button', { hasText: 'Quiz démo' }).first().dispatchEvent('click');
+  await frame.locator('canvas[aria-label*="Combien font"]').waitFor({ timeout: 20000 });
   await frame.locator('button.hit[aria-label="4"]').dispatchEvent('click');
 
   // Changement de profil en plein quiz : retour au sélecteur, aucune donnée d’Alice chez Bob.
@@ -209,10 +206,10 @@ test('L2 déconnexion et changement de profil pendant un quiz : pas de fuite, op
   await page.locator('[data-pin-input]').fill('2468');
   await page.locator('#pin-submit').click();
   await page.locator('[data-screen=child-space]').waitFor();
-  await page.frameLocator('iframe.game-frame').getByText('Mes révisions').waitFor({ timeout: 20000 });
-  const gameB2 = page.frames().find(f => f.url().includes('/legacy/index.html'));
-  assert.ok(gameB2, 'iframe du jeu présente pour Bob');
-  assert.equal(await gameB2.getByText('Quiz démo').count(), 0);
+  await page.locator('.native-hero').waitFor();
+  assert.equal(await page.locator('[data-screen=child-space]').getAttribute('data-active-profile'), PROFILE_B);
+  assert.equal(await page.locator('[data-quiz-id=quiz-42]').count(), 0);
+  assert.equal(await page.locator('iframe.game-frame').count(), 0);
 
   // Déconnexion : retour au sélecteur puis à l’écran de connexion.
   await page.locator('#switch-profile').click();

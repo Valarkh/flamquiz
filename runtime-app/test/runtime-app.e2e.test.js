@@ -35,7 +35,7 @@ test('browser app presents parent login and account creation without requiring p
   assert.deepEqual(pageErrors, []);
 });
 
-test('parent login opens the preserved quiz UI inside the selected child profile', async t => {
+test('parent login opens the native home inside the selected child profile', async t => {
   const { page, pageErrors } = await openBrowserPage(t);
   await page.route('**/auth/v1/token*', route => route.fulfill({
     status: 200,
@@ -82,8 +82,10 @@ test('parent login opens the preserved quiz UI inside the selected child profile
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.getByText('Lina').waitFor();
   await page.getByRole('button', { name: 'Ouvrir Flam’Quiz' }).click();
-  const frame = page.frameLocator('iframe[title="Flam’Quiz pour Lina"]');
-  await frame.getByText('Créer un quiz').waitFor();
-  await frame.getByText('Photographie ta leçon').waitFor();
+  await page.locator('.native-hero').waitFor();
+  assert.match(await page.locator('[data-native-profile]').textContent(), /Lina/);
+  assert.equal(await page.locator('iframe.game-frame').count(), 0);
+  await page.locator('[data-native-photo-creation]').waitFor();
+  assert.equal(await page.locator('[data-native-photo-input]').count(), 1);
   assert.deepEqual(pageErrors, []);
 });

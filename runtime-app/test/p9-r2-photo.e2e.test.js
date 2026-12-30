@@ -216,6 +216,13 @@ async function openLegacyFlow(t, initScript = null) {
   await page.getByRole('button', { name: 'Ouvrir Flam’Quiz' }).waitFor({ timeout: 30000 });
   await page.getByRole('button', { name: 'Ouvrir Flam’Quiz' }).click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 30000 });
+  await page.evaluate(profileId => {
+    const iframe = document.createElement('iframe');
+    iframe.className = 'game-frame standalone-legacy';
+    iframe.src = `/legacy/index.html?profileId=${encodeURIComponent(profileId)}`;
+    iframe.referrerPolicy = 'no-referrer';
+    document.querySelector('#app').replaceChildren(iframe);
+  }, PROFILE_ID);
   const frame = page.frameLocator('iframe.game-frame');
   await frame.locator('input[type=file]').waitFor({ timeout: 30000 });
   const game = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));

@@ -496,7 +496,7 @@ test("HOME-NATIVE-P9 L2 : outcome_unknown survit au rechargement et au changemen
   assert.equal(await page.locator("[data-native-photo-submit]").isDisabled(), true);
   assert.equal(world.aiCalls, 1);
   await page.reload();
-  await login(page);
+  await page.locator("#child-picker").waitFor();
   await openNativeHome(page);
   await page.getByText(/Le résultat de la dernière création est incertain/).waitFor({ timeout: 20000 });
   assert.equal((await pendingGeneration(page, PROFILE_A)).generationId, pending.generationId);
