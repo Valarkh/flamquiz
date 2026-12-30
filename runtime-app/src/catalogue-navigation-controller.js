@@ -30,7 +30,7 @@ function filterTree(tree, state) {
         if (state.chapterId && chapter.id !== state.chapterId) return [];
         const lessons = (chapter.lessons || []).filter(lesson =>
           !query || normalizeQuery(`${lesson.title} ${lesson.id}`).includes(query));
-        return lessoms.length ? [{ ...chapter, lessons }] : [];
+        return lessons.length ? [{ ...chapter, lessons }] : [];
       });
       return chapters.length ? [{ ...subject, chapters }] : [];
     });
@@ -42,6 +42,13 @@ function filterTree(tree, state) {
 function findUnique(items, id) {
   const matches = items.filter(item => item.id === id);
   return matches.length === 1 ? matches[0] : null;
+}
+
+function findConsistent(items, id) {
+  const matches = items.filter(item => item.id === id);
+  if (!matches.length) return null;
+  const title = matches[0].title;
+  return matches.every(item => item.title === title) ? matches[0] : null;
 }
 
 export function createCatalogueNavigationController(model, { onChange = () => {} } = {}) {
@@ -70,7 +77,7 @@ export function createCatalogueNavigationController(model, { onChange = () => {}
       visibleLessons,
       selectedLesson,
       counts: {
-        visible: visibleLessoms.length,
+        visible: visibleLessons.length,
         total: flatten(allLevels(model)).length
       }
     };
@@ -103,7 +110,7 @@ export function createCatalogueNavigationController(model, { onChange = () => {}
       }
       const levels = allLevels(model).filter(level => !state.levelId || level.id === state.levelId);
       const subjects = levels.flatMap(level => level.subjects || []);
-      if (!findUnique(subjects, subjectId)) return false;
+      if (!findConsistent(subjects, subjectId)) return false;
       state.subjectId = subjectId;
       state.chapterId = null;
       state.selectedLessonId = null;
@@ -120,7 +127,7 @@ export function createCatalogueNavigationController(model, { onChange = () => {}
       const levels = allLevels(model).filter(level => !state.levelId || level.id === state.levelId);
       const subjects = levels.flatMap(level => (level.subjects || []).filter(subject => !state.subjectId || subject.id === state.subjectId));
       const chapters = subjects.flatMap(subject => subject.chapters || []);
-      if (!findUnique(chapters, chapterId)) return false;
+      if (!findConsistent(chapters, chapterId)) return false;
       state.chapterId = chapterId;
       state.selectedLessonId = null;
       notify();
