@@ -1,8 +1,8 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
 > **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 30 décembre 2026.  
-> **Branche de suivi :** `integration/progression-hardening-m171-20261229`. HEAD applicatif vérifié avant consolidation documentaire : `b506e9e963be40778c37d72f0cb2230d994d2d92`. Dernier SHA applicatif validé par CI : `b506e9e963be40778c37d72f0cb2230d994d2d92` (M172). Les commits documentaires qui suivent ce SHA ne modifient pas le code applicatif et ne sont pas présentés comme revalidés par ces CI.  
-> **CI M172 :** HOME-NATIVE [52819613706](https://github.com/Valarkh/flamquiz/actions/runs/52819613706) et Progression/runtime [52819613726](https://github.com/Valarkh/flamquiz/actions/runs/52819613726), toutes deux réussies sur le SHA applicatif exact. `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147`. La conformité P9 globale reste ouverte.  
+> **Branche de suivi :** `integration/progression-hardening-m171-20261229`. HEAD applicatif vérifié avant consolidation documentaire : `512dfc72a1e44c43b8bb8beff2c9444eef0fc231`. Dernier SHA applicatif validé par CI : `512dfc72a1e44c43b8bb8beff2c9444eef0fc231` (M173). Les commits documentaires qui suivent ce SHA ne modifient pas le code applicatif et ne sont pas présentés comme revalidés par ces CI.  
+> **CI M173 :** HOME-NATIVE [52824217685](https://github.com/Valarkh/flamquiz/actions/runs/52824217685) et Progression/runtime [52824217659](https://github.com/Valarkh/flamquiz/actions/runs/52824217659), toutes deux réussies sur le SHA applicatif exact. `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147`. La conformité P9 globale reste ouverte.  
 > **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
 Cette roadmap distingue les fonctionnalités livrées, les intégrations en cours, les validations encore nécessaires et les objectifs futurs. Une fonctionnalité présente dans le code ou couverte par un test isolé n'est pas automatiquement considérée comme terminée.
@@ -17,7 +17,7 @@ Cette roadmap distingue les fonctionnalités livrées, les intégrations en cour
 | Persistance et progression | Base serveur et parcours majeurs testés | Compléter les tests de restauration, conflits, multi-appareils et audit P9 global. |
 | Hors ligne | Plusieurs parcours validés | Compléter les scénarios appareils réels, cache, reprise et révocation. |
 | Génération IA | Fiabilisation avancée | Finaliser l'intégration pédagogique, fournisseur réel, supervision et coût. |
-| Catalogue pédagogique | Navigation intégrée et autorisation serveur M172 livrées ; 56 références | Construire le processus curateur, enregistrer les premières validations question par question et publier de vrais contenus ; aucun contenu n'est actuellement autorisé. |
+| Catalogue pédagogique | Navigation intégrée et registre global partagé M173 livrés ; 56 références | Mettre en place le processus curateur et ses habilitations opérationnelles, arbitrer les politiques résiduelles et publier les premiers contenus réels validés ; aucun contenu n'est actuellement autorisé. |
 | Accueil enfant natif | Première intégration livrée | Terminer le parcours de bout en bout et raccorder les fonctionnalités restantes. |
 | Espace parental | Fondations partielles | Construire et intégrer le véritable espace parent. |
 | Design, Flamme et accessibilité | À reprendre après intégration | Harmoniser l'expérience et tester sur appareils représentatifs. |
@@ -33,7 +33,7 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 - M169 : résilience hors ligne et reprise, avec limites du shell offline documentées.
 - P9-R6-C, P9-R6-B.1 et P9-R6-D-B.2 : travaux serveur transactionnels, concurrence, verrouillage et leases livrés et testés sur leurs périmètres respectifs. Leur conformité globale reste soumise à l'audit de l'ensemble des routes et parcours.
 - HOME-NATIVE-V1 / NATIVE-HOME-P9-INTEGRATION : accueil natif, navigation, données de profil, quiz, progression, sessions et génération photo raccordés progressivement.
-- Catalogue : raccordé à l'accueil enfant natif ; navigation matière → chapitre → leçon et résolution des quiz liés à une leçon livrées. M172 ajoute une API serveur profil-scopée qui ne retourne que les variantes `training` explicitement autorisées pédagogiquement ; les documents personnels ne servent plus de repli. Les 56 entrées (33 en 6e, 23 en Seconde) restent des références, pas des leçons complètes. Les autorisations sont profil/famille-scopées et ne sont pas mises en cache hors ligne.
+- Catalogue : raccordé à l'accueil enfant natif ; navigation matière → chapitre → leçon et résolution des quiz liés à une leçon livrées. M172 puis M173 établissent une API d'éligibilité par profil et un registre éditorial global partagé : les variantes `training` autorisées sont communes à toutes les familles, tandis que documents, quiz personnels, tentatives, snapshots et progressions restent isolés par famille/profil. Les 56 entrées (33 en 6e, 23 en Seconde) restent des références, pas des leçons complètes. Les autorisations officielles exigent une preuve serveur fraîche et ne sont pas disponibles hors ligne.
 - A02/A03 : le client vérifie l'enveloppe M153 complète (scope externe/interne et SHA-256) avant d'utiliser une projection serveur ; le validateur vérifie tout le schéma de progression v1. Le cache hors ligne est présenté comme une copie locale non revalidée, jamais comme une projection certifiée. Le serveur DEC-035 contrôle aussi data.familyId et data.profileId, même si le digest étranger est recalculé.
 - A05 : `quizId` conserve un seul `chapterId` à travers toutes ses versions ; un déplacement de chapitre renvoie `QUIZ_CHAPTER_IMMUTABLE`. Les anciennes versions pouvant rester jouables hors ligne, un déplacement exige une nouvelle identité `quizId`. Les métadonnées legacy sans chapitre explicite conservent le chapitre canonique serveur.
 - A14 : purge invitée étendue aux caches natifs des quiz et du catalogue, avec tests démontrant que les caches des autres profils sont conservés.
@@ -46,9 +46,21 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 - A06 : synchronisation du PIN distant et invalidation du vérificateur local durcies. Le risque résiduel après double échec de stockage suivi d'un redémarrage hors ligne est explicitement accepté pour préserver la continuité pédagogique.
 - A11 : intégrité du document IA protégée par document_content_hash, contrôle avant écriture côté compatibility layer et backend ; seules les évolutions autorisées de best sont acceptées. Les générations historiques sans empreinte restent volontairement fail-closed.
 - A12 : identité des générations et validation des enveloppes completed durcies ; le pending est préservé en cas d'identité ambiguë. Un HTTP 404 pendant un retry peut laisser une intention en attente, comportement conservateur à arbitrer séparément si nécessaire.
-- M172 : autorisation pédagogique serveur du catalogue livrée sur `b506e9e963be40778c37d72f0cb2230d994d2d92`. Migration dédiée, tables d'autorisations et validations par question, variante technique immuable pour les seules questions approuvées, révocation/expiration et endpoint de lecture profil-scopé. Les statuts fournis dans un document client ne valent pas autorisation ; aucun repli sur `profile_documents`. CI HOME-NATIVE `52819613706` et Progression/runtime `52819613726` réussies sur ce SHA exact. **Limites :** tables vides, aucun contenu existant approuvé, pas encore d'interface/processus curateur ni de gestion opérationnelle des identités/habilitations des registrateurs ; les preuves automatisées sont contrôlées structurellement mais leurs sources et leur indépendance réelle ne sont pas vérifiées par le serveur. Autorisations non disponibles hors ligne ; pas de conformité P9 globale.
+- M172 : autorisation pédagogique serveur initiale du catalogue livrée sur `b506e9e963be40778c37d72f0cb2230d994d2d92` ; séparation des documents personnels, versions techniques et autorisations. Cette portée famille/profil a été remplacée par M173 avant toute alimentation réelle.
+- M173 : registre éditorial global partagé livré sur `512dfc72a1e44c43b8bb8beff2c9444eef0fc231`. Identité canonique leçon/quiz/version/question ; versions immuables et hashes ; contributions et attestations de droits séparées ; registrateurs liés à des comptes authentifiés, permissions serveur et audit append-only ; RLS et privilèges publics fermés. Les autorisations officielles ne portent plus de famille/profil ; quiz personnels, documents, tentatives, snapshots et progression restent privés. Dix scénarios métier PostgreSQL réels couvrent deux familles, déduplication des contributions, complétions, isolation, versions, révocations, expirations et permissions. CI HOME-NATIVE [52824217685](https://github.com/Valarkh/flamquiz/actions/runs/52824217685) et Progression/runtime [52824217659](https://github.com/Valarkh/flamquiz/actions/runs/52824217659) réussies sur le SHA exact. Backend L1 175/175, runtime L1 138/138, unit 41/41, Chromium L2 86/86, L3 63 pass / 0 fail / 1 skip conditionnel préexistant M170-B1 ; M166 6/6 et M169 6/6. **Limites :** aucune autorisation ni aucun contenu existant approuvé ; pas d'interface curateur ni de routes HTTP d'administration ; amorçage initial des administrateurs par opération SQL de confiance à encadrer ; les preuves automatisées ne démontrent ni vérité ni indépendance réelle des sources, et les attestations de droits ne sont pas vérifiées juridiquement. La révocation d'une question invalide actuellement toute la variante ; politique à arbitrer. Migration M173 refusée si les tables d'autorisation M172 ne sont pas vides : précondition à vérifier avant migration d'un environnement existant. Les autorisations ne sont pas disponibles hors ligne ; le shell/lecteur legacy conserve sa limite M169. La politique d'effacement/anonymisation des contributeurs face aux journaux append-only reste à arbitrer. Aucun déploiement hébergé ; pas de conformité P9 globale.
 
 ### Dernière validation connue
+
+Sur le commit applicatif M173 `512dfc72a1e44c43b8bb8beff2c9444eef0fc231` :
+
+- HOME-NATIVE-V1 : run [52824217685](https://github.com/Valarkh/flamquiz/actions/runs/52824217685), succès.
+- Backend L1 : 175/175 ; Runtime L1 : 138/138 ; Application unit L1 : 41/41.
+- Chromium L2 : 86/86 ; PostgreSQL L3 : 63 pass, 0 fail, 1 skip conditionnel préexistant (M170-B1).
+- M166 : 6/6 ; M169 : 6/6.
+- Progression/runtime : run [52824217659](https://github.com/Valarkh/flamquiz/actions/runs/52824217659), succès ; suite runtime 120/120, boundaries progression/récompenses 34/34.
+- Le skip M170-B1 est lié à AUTOCONFIRM désactivé et n'a pas été introduit par M173.
+
+Les validations antérieures ci-dessous sont conservées comme historique, et non comme dernière validation connue.
 
 Sur le commit applicatif précédent `425b09194d33032121dde7c4a1119f810d7cad52` :
 
@@ -161,29 +173,36 @@ Déjà raccordé progressivement :
 
 ### 3.2 Catalogue pédagogique
 
-**État : navigation intégrée et verrou d'autorisation serveur livrés ; contenu réel et processus éditorial à construire.**
+**État : navigation intégrée et registre officiel global partagé livrés ; processus curateur opérationnel et contenus réels encore à construire.**
 
 Travaux livrés :
 - Réutilisation des modules catalogue existants ; pas de second modèle ou contrôleur.
 - Navigation native matière → chapitre → leçon et raccordement des quiz liés à une leçon.
-- API `GET /profiles/:id/catalogue/quizzes` profil-scopée ; elle ne retourne que des variantes canoniques `training` disposant d'une autorisation pédagogique serveur active.
-- Séparation stricte entre quiz personnels (`profile_documents`), versions techniquement publiées (`quiz_versions`) et autorisations pédagogiques (`catalogue_quiz_authorizations` / `catalogue_question_validations`).
-- Validation par question, variantes immuables ne contenant que les questions approuvées, révocation et expiration ; aucun repli vers les quiz personnels.
+- API `GET /profiles/:id/catalogue/quizzes` : le profil authentifié sert uniquement à contrôler l'éligibilité et le niveau ; le contenu officiel est partagé globalement et n'appartient à aucun profil.
+- Séparation stricte entre quiz personnels (`profile_documents` / `quiz_versions`), contributions privées (`catalogue_contributions`) et registre officiel global (`catalogue_quiz_authorizations` / `catalogue_question_validations`).
+- Identités canoniques de leçon, quiz éditorial, version et question ; nouvelle version immuable pour chaque évolution du contenu.
+- Provenance et attestations de droits tracées dans des contributions privées, distinctes du payload public.
+- Registrateurs liés à des comptes authentifiés, permissions vérifiées à chaque écriture et lecture, journal d'audit append-only.
+- Validation par question, variantes immuables ne contenant que les questions approuvées, révocation/expiration globales ; aucun repli vers les quiz personnels.
+- RLS activée et privilèges `public`, `anon`, `authenticated` révoqués sur les tables éditoriales.
 - Aucun statut client tel que `pedagogicalStatus` ou `catalogueApproved` ne crée une autorisation.
 
 À faire :
-- Construire le processus opérationnel curateur : identité, habilitations, revue, attribution et audit des registrateurs. Aucune interface curateur n'est livrée.
-- Concevoir et migrer le modèle d'autorisations vers un registre éditorial global partagé : identités canoniques, provenance et droits contributeurs séparés, validations question par question, révocation globale et audit. Ne jamais exposer les quiz personnels ou documents d'une famille à une autre.
-- Définir comment les preuves et les sources sont réellement vérifiées avant qu'un service backend de confiance enregistre une autorisation.
-- Alimenter le catalogue avec des contenus réels validés, sans déclarer les contenus historiques approuvés.
-- Faire évoluer le registre M172 famille/profil vers un registre éditorial global partagé avant toute alimentation du catalogue officiel commun ; les quiz personnels, documents, résultats et caches restent strictement privés par famille/profil.
+- Construire le processus opérationnel curateur : identité, habilitations, revue, attribution et audit des registrateurs. Aucune interface curateur ni route HTTP d'administration n'est livrée ; l'amorçage initial d'un administrateur reste une opération SQL de confiance à encadrer.
+- Définir comment les preuves et les sources sont réellement vérifiées avant qu'un service backend de confiance enregistre une autorisation ; le contrôle automatisé actuel ne prouve ni vérité ni indépendance réelle des sources.
+- Alimenter le catalogue avec des contenus réels validés, sans déclarer les contenus historiques ou les données de test approuvés.
+- Vérifier la précondition de migration M173 (tables M172 d'autorisations vides) sur chaque environnement avant toute application ; aucune migration hébergée n'a été exécutée.
+- Arbitrer la révocation d'une question (qui masque actuellement toute la variante), ainsi que la politique d'effacement/anonymisation des contributeurs face aux journaux append-only.
+- Préserver l'isolation stricte des quiz personnels, documents, résultats, tentatives, snapshots et caches par famille/profil ; le contenu officiel seul est partagé globalement.
 - Ne pas déclencher de génération IA ni consommer de quota en consultant le catalogue.
 
 Limites actuelles :
-- Les tables d'autorisation sont vides ; aucun contenu existant n'est autorisé.
-- La validation automatisée vérifie la structure des preuves déclarées, pas la véracité des sources ni leur indépendance effective.
+- Les tables officielles sont vides ; aucun contenu existant n'est autorisé ni approuvé.
+- La validation automatisée vérifie la structure des preuves déclarées, pas la véracité des sources ni leur indépendance effective ; l'attestation de droits est tracée mais non vérifiée juridiquement.
 - Les autorisations ne sont pas mises en cache : hors ligne ou en cas d'erreur serveur, aucun quiz officiel du catalogue n'est présenté comme autorisé. Les quiz personnels et leur cache restent distincts.
 - La reprise complète du shell/lecteur legacy après une coupure réelle du réseau reste une limite séparée.
+- La révocation d'une question masque actuellement toute la variante ; décision de granularité à prendre avant exploitation éditoriale.
+- L'effacement/anonymisation d'un compte contributeur doit être concilié avec la conservation des traces append-only.
 - La génération par leçon reste désactivée tant que le processus de validation et l'alimentation éditoriale ne sont pas opérationnels.
 
 ### 3.3 Fonctions pédagogiques
