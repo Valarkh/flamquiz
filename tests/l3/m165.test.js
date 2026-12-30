@@ -376,3 +376,95 @@ test('L3 catalogue natif : niveau serveur, leçons canoniques et autorisation in
   await assert.rejects(() => otherRuntime.getProfileCatalogue(profileAId), error => error?.status === 403);
   await assert.rejects(() => otherRuntime.getProfileCatalogue(profileBId), error => error?.status === 403);
 });
+
+
+test('L3 A05 : un quiz conserve son chapitre après sa première tentative', async () => {
+  const suffix = Date.now();
+  const email = `m165-a05-${suffix}@example.test`;
+  await createParent(email);
+  const runtime = makeRuntime({ storage: memoryStorage(), deviceStorage: memoryDeviceStorage() });
+  await runtime.signIn(email, PARENT_PASSWORD);
+  await runtime.enrollDevice('l3-a05-appareil');
+  await runtime.createFamily('Famille A05');
+  const familySnapshot = await runtime.getFamilySnapshot();
+  const created = await runtime.createProfile('Alice A05', familySnapshot.snapshot.revision, '6e');
+  const profileId = created.profile.profile_id;
+  const quizId = 'a05-chapter-immutable';
+  const originalChapter = 'nombres-et-calculs';
+  const changedChapter = 'geometrie-et-mesures';
+
+  const published = await runtime.publishQuizVersion(profileId, {
+    quizId,
+    chapterId: originalChapter,
+    title: 'Quiz A05',
+    subject: 'Maths',
+    quizType: 'training',
+    lessonId: LESSON_ID,
+    questions: trainingQuestions(8)
+  });
+  const before = await runtime.getProfileSnapshot(profileId, 'm153');
+  await runtime.completeQuiz(profileId, {
+    operationId: 'a05-chapter-operation',
+    attemptId: 'a05-chapter-attempt',
+    quizId,
+    quizVersion: published.quiz.quizVersion,
+    answers: trainingQuestions(8).map(question => ({ questionId: question.id, choiceId: question.correctChoiceId })),
+    baseRevision: before.snapshot.revision
+  });
+
+  await assert.rejects(
+    () => runtime.updateQuizMetadata(profileId, quizId, {
+      quizVersion: published.quiz.quizVersion,
+      chapterId: changedChapter
+    }),
+    error => error?.status === 409 && error?.code === 'QUIZ_CHAPTER_IMMUTABLE'
+  );
+  await assert.rejects(
+    () => runtime.publishQuizVersion(profileId, {
+      quizId,
+      chapterId: changedChapter,
+      title: 'Quiz A05 déplacé',
+      subject: 'Maths',
+      quizType: 'training',
+      lessonId: LESSON_ID,
+      questions: trainingQuestions(8)
+    }),
+    error => error?.status === 409 && error?.code === 'QUIZ_CHAPTER_IMMUTABLE'
+  );
+
+  // Une évolution de titre/version reste permise si le chapitre historique est conservé.
+  const sameChapterUpdate = await runtime.updateQuizMetadata(profileId, quizId, {
+    quizVersion: published.quiz.quizVersion,
+    chapterId: originalChapter,
+    title: 'Quiz A05 actualisé'
+  });
+  assert.notEqual(sameChapterUpdate.quiz.quizVersion, published.quiz.quizVersion);
+  const after = await runtime.getProfileSnapshot(profileId, 'm153');
+  assert.equal(after.snapshot.data.history.length, 1);
+  assert.equal(after.snapshot.data.history[0].quizVersion, published.quiz.quizVersion);
+  assert.equal(after.snapshot.data.history[0].chapterId, originalChapter);
+
+  // Avant toute tentative, le déplacement de chapitre reste possible.
+  const unplayedId = 'a05-chapter-before-attempt';
+  const unplayed = await runtime.publishQuizVersion(profileId, {
+    quizId: unplayedId,
+    chapterId: originalChapter,
+    title: 'Quiz sans tentative',
+    subject: 'Maths',
+    quizType: 'training',
+    questions: trainingQuestions(2)
+  });
+  const moved = await runtime.updateQuizMetadata(profileId, unplayedId, {
+    quizVersion: unplayed.quiz.quizVersion,
+    chapterId: changedChapter
+  });
+  assert.notEqual(moved.quiz.quizVersion, unplayed.quiz.quizVersion);
+  const versions = await sql`
+    select distinct chapter_id
+    from flamquiz.quiz_versions
+    where family_id = ${familySnapshot.family.family_id}
+      and profile_id = ${profileId}
+      and quiz_id = ${unplayedId}
+  `;
+  assert.deepEqual(versions.map(row => row.chapter_id), [originalChapter, changedChapter]);
+});
