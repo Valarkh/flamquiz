@@ -21,6 +21,16 @@ Object.defineProperty(globalThis, "localStorage", {
 });
 test.beforeEach(() => testLocalStorage.clear());
 
+function makeValidGeneratedQuiz() {
+  return {
+    id: "quiz-1", quizId: "quiz-1", quizVersion: "v1", title: "Quiz",
+    questions: Array.from({ length: 8 }, (_value, index) => ({
+      q: "Question " + (index + 1) + " ?", choices: ["Réponse A", "Réponse B", "Réponse C"],
+      answer: 1, why: "Explication.", tip: "Indice."
+    }))
+  };
+}
+
 const configInput = {
   schemaVersion: 1,
   api: { baseUrl: "https://api.example.test" },
@@ -193,6 +203,34 @@ test("runtime enrolls device without device header and then requires it for fami
   assert.equal(requests[1].headers.get("x-device-id"), "device-1");
 });
 
+
+test("runtime generation uses the revision carried by a duplicate generation record", async () => {
+  const session = { access_token: "jwt", user: { id: "parent-id" } };
+  const client = { auth: {
+    getSession: async () => ({ data: { session }, error: null }),
+    signOut: async () => ({ data: {}, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+  }};
+  const runtime = createFlamQuizRuntime({
+    config: parseRuntimeConfig({ ...configInput, ai: { provider: "server" } }),
+    createSupabaseClient: () => client,
+    deviceStorage: { get: async () => "device-1", set: async () => {} },
+    fetchImpl: async () => new Response(JSON.stringify({
+      ok: true, quiz: makeValidGeneratedQuiz(),
+      generation: {
+        generationId: "gen-1", status: "completed", quizId: "quiz-1",
+        quizVersion: "v1", documentRevision: 3
+      },
+      duplicate: true
+    }), { status: 200 })
+  });
+  const result = await runtime.generateQuiz({
+    profileId: "profile-1", prompt: "Leçon", images: [], generationId: "gen-1"
+  });
+  assert.equal(result.documentRevision, 3);
+  assert.equal(result.generation.documentRevision, 3);
+});
+
 test("runtime does not call protected API without an authenticated session", async () => {
   const client = { auth: {
     signUp: async () => ({ data: {}, error: null }),
@@ -235,7 +273,7 @@ test("legacy compatibility adapter scopes documents to one family and profile", 
   const calls = [];
   let remote = [{ id: "quiz-1", revision: 4, payload: { id: "quiz-1", title: "Initial" } }];
   const runtime = {
-    generateQuiz: async input => { calls.push(["generate", input]); return { title: "Quiz", questions: [] }; },
+    generateQuiz: async input => { calls.push(["generate", input]); return makeValidGeneratedQuiz(); },
     getProfileDocuments: async profileId => {
       calls.push(["list", profileId]);
       return { documents: remote };
@@ -259,7 +297,7 @@ test("legacy compatibility adapter scopes documents to one family and profile", 
 test("legacy compatibility adapter emits snapshots and surfaces remote document conflicts", async () => {
   let remote = [{ id: "quiz-2", revision: 7, payload: { id: "quiz-2", title: "Remote" } }];
   const runtime = {
-    generateQuiz: async () => ({}),
+    generateQuiz: async () => makeValidGeneratedQuiz(),
     getProfileDocuments: async () => ({ documents: remote }),
     putProfileDocument: async () => {
       const error = new Error("conflict");
@@ -284,7 +322,7 @@ test("legacy compatibility adapter emits snapshots and surfaces remote document 
 test("legacy compatibility adapter converts browser image blobs and sends active profile scope", async () => {
   let input;
   const runtime = {
-    generateQuiz: async value => { input = value; return { title: "Test", questions: [] }; },
+    generateQuiz: async value => { input = value; return makeValidGeneratedQuiz(); },
     getProfileDocuments: async () => ({ documents: [] }),
     putProfileDocument: async () => ({ document: { revision: 1 } })
   };

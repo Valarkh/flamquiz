@@ -20,15 +20,21 @@ function makeRuntime(overrides = {}) {
     async generateQuiz(args) {
       calls.generate.push(args);
       return {
-        quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({ q: `Question ${index + 1}` })) },
-        generation: { generationId: args.generationId, status: 'completed' },
+        quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({
+          q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
+          answer: 1, why: 'Explication courte', tip: 'Indice utile'
+        })) },
+        generation: { generationId: args.generationId, status: 'completed', quizId: 'quiz-test', quizVersion: 'v1', documentRevision: 1 },
         documentRevision: 1,
         duplicate: false
       };
     },
     async getAiGeneration(profileId, generationId) {
       calls.get.push([profileId, generationId]);
-      return { generation: { generationId, status: 'completed' }, quiz: { title: 'Récupéré', questions: [] } };
+      return { generation: { generationId, status: 'completed', quizId: 'quiz-test', quizVersion: 'v1', documentRevision: 1 }, quiz: { id: 'quiz-test', quizId: 'quiz-test', quizVersion: 'v1', title: 'Récupéré', questions: Array.from({ length: 8 }, (_, index) => ({
+          q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
+          answer: 1, why: 'Explication courte', tip: 'Indice utile'
+        })) } };
     },
     ...overrides
   };
@@ -70,6 +76,10 @@ test('M168 sample.json: a retryable error keeps the pending intent for recovery'
   await withStorage(storage, async () => {
     let fail = true;
     const runtime = makeRuntime({
+      async getAiGeneration(_profileId, generationId) {
+        this.calls.get.push([_profileId, generationId]);
+        return { generation: { generationId, status: 'failed_final' }, quiz: null };
+      },
       async generateQuiz(args) {
         this.calls.generate.push(args);
         if (fail) {
@@ -78,7 +88,10 @@ test('M168 sample.json: a retryable error keeps the pending intent for recovery'
           error.retryable = true;
           throw error;
         }
-        return { quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({ q: `Question ${index + 1}` })) }, generation: { generationId: args.generationId, status: 'completed' }, documentRevision: 1 };
+        return { quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({
+          q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
+          answer: 1, why: 'Explication courte', tip: 'Indice utile'
+        })) }, generation: { generationId: args.generationId, status: 'completed' }, documentRevision: 1 };
       }
     });
     const compat = makeCompat(runtime);
@@ -108,7 +121,10 @@ test('M168 sample.json: a different content is a new intent (new generationId)',
           error.retryable = true;
           throw error;
         }
-        return { quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({ q: `Question ${index + 1}` })) }, generation: { generationId: args.generationId, status: 'completed' }, documentRevision: 1 };
+        return { quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({
+          q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
+          answer: 1, why: 'Explication courte', tip: 'Indice utile'
+        })) }, generation: { generationId: args.generationId, status: 'completed' }, documentRevision: 1 };
       }
     });
     const compat = makeCompat(runtime);
@@ -143,7 +159,10 @@ test('M168 sample.json: historical runtimes returning a bare quiz keep working',
   const storage = memoryStorage();
   await withStorage(storage, async () => {
     const runtime = makeRuntime({
-      async generateQuiz() { return { title: 'Ancien format', questions: [] }; }
+      async generateQuiz() { return { id: 'quiz-old', title: 'Ancien format', questions: Array.from({ length: 8 }, (_, index) => ({
+          q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
+          answer: 1, why: 'Explication courte', tip: 'Indice utile'
+        })) }; }
     });
     const compat = makeCompat(runtime);
     const quiz = await compat.use('sample').json('Une leçon', { images: [] });

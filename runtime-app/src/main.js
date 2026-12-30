@@ -637,15 +637,17 @@ async function reconcilePendingAiGeneration(profileId) {
       banner.hidden = false;
       banner.textContent = `Ton quiz « ${result.quiz.title || "sans titre"} » est prêt : retrouve-le dans « Mes derniers quiz ».`;
     }
-  } else if (generationStatus === "unusable_source" || generationStatus === "failed_final" || generationStatus === "outcome_unknown") {
+  } else if (generationStatus === "unusable_source" || generationStatus === "failed_final") {
     try { localStorage.removeItem(key); } catch { /* stockage indisponible */ }
     if (banner) {
       banner.hidden = false;
       banner.textContent = "La dernière création de quiz n’a pas abouti. Tu peux réessayer avec une nouvelle photo, ou demander à un adulte.";
     }
+  } else if (generationStatus === "outcome_unknown" && banner) {
+    banner.hidden = false;
+    banner.textContent = "La création précédente est encore en cours de vérification. Garde cette intention : ne relance pas une nouvelle génération pour le moment.";
   }
-  // failed_retryable, accepted, running : le pending est conservé (réessai de la même
-  // intention ou génération encore en cours sur un autre appareil).
+  // failed_retryable, accepted, running et outcome_unknown conservent le pending.
 }
 
 function nativeSourceText(source, subject) {

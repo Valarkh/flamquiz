@@ -372,6 +372,8 @@ test('L3 M168 — publication, idempotence, concurrence, reprise, récupération
     // Nouveau POST avec la même clé : restitution, pas de nouvel appel fournisseur.
     const again = await runtime.generateQuiz({ profileId, prompt: PROMPT, images: [jpegDataUrl()], generationId: 'gen-l3-8' });
     assert.equal(again.duplicate, true);
+    assert.equal(again.documentRevision, created.documentRevision, 'le rejeu duplicate restitue la révision durable du résultat');
+    assert.equal(again.generation.documentRevision, created.documentRevision);
     assert.equal(callsBefore(), before, 'aucun nouvel appel fournisseur après perte de réponse');
     // Une modification du document après finalisation ne doit pas être restituée comme
     // le résultat original de cette génération.

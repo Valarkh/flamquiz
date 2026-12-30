@@ -506,7 +506,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       // Même clé + même empreinte : restitution sans nouvel appel fournisseur.
       if (row.status === 'completed') {
         const result = await getGeneration(principal, generationId);
-        return { status: 200, body: { ok: true, quiz: result.quiz, generation: result.generation, duplicate: true, quota: await getQuota(principal) } };
+        return { status: 200, body: { ok: true, quiz: result.quiz, generation: result.generation, documentRevision: result.generation.documentRevision, duplicate: true, quota: await getQuota(principal) } };
       }
       if (row.status === 'unusable_source') {
         return {
@@ -561,7 +561,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       });
       if (completed.duplicate) {
         const result = await getGeneration(principal, generationId);
-        return { status: 200, body: { ok: true, quiz: result.quiz, generation: result.generation, duplicate: true, quota: await getQuota(principal) } };
+        return { status: 200, body: { ok: true, quiz: result.quiz, generation: result.generation, documentRevision: result.generation.documentRevision, duplicate: true, quota: await getQuota(principal) } };
       }
       return {
         status: 200,

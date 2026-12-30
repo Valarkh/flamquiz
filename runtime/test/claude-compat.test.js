@@ -16,6 +16,27 @@ Object.defineProperty(globalThis, 'localStorage', {
 });
 test.beforeEach(() => defaultStorage.clear());
 
+function makeGeneratedQuiz(overrides = {}) {
+  return {
+    id: "quiz-1", quizId: "quiz-1", quizVersion: "v1", title: "Généré",
+    questions: Array.from({ length: 8 }, (_value, index) => ({
+      q: "Question " + (index + 1) + " ?", choices: ["Réponse A", "Réponse B", "Réponse C"],
+      answer: 1, why: "Explication de la réponse.", tip: "Indice utile."
+    })),
+    ...overrides
+  };
+}
+function makeGenerationEnvelope(generationId, quiz = makeGeneratedQuiz(), overrides = {}) {
+  return {
+    quiz,
+    generation: {
+      generationId, status: "completed", quizId: "quiz-1", quizVersion: "v1",
+      documentRevision: 1, ...overrides.generation
+    },
+    documentRevision: Object.hasOwn(overrides, "documentRevision") ? overrides.documentRevision : 1
+  };
+}
+
 function makeRuntime(overrides = {}) {
   const calls = { publish: [], put: [], metadata: [], generate: [] };
   const documents = new Map();
@@ -42,7 +63,7 @@ function makeRuntime(overrides = {}) {
       calls.metadata.push({ profileId, quizId, metadata });
       return { quiz: { quizId, quizVersion: metadata.quizVersion || 'v1' } };
     },
-    async generateQuiz(args) { calls.generate.push(args); return { title: 'Généré', questions: [] }; },
+    async generateQuiz(args) { calls.generate.push(args); return makeGeneratedQuiz(); },
     ...overrides
   };
   return runtime;
@@ -162,6 +183,143 @@ test('sample.json : enveloppe completed malformée conserve la même intention d
       error => error.code === 'SERVER_RESPONSE_INVALID');
     assert.equal(runtime.calls.generate.length, 2);
     assert.equal(runtime.calls.generate[0].generationId, runtime.calls.generate[1].generationId);
+    compat.dispose();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  }
+});
+
+test('sample.json : outcome_unknown conserve la même clé d’idempotence', async () => {
+  let attempt = 0;
+  const runtime = makeRuntime({
+    async generateQuiz(args) {
+      this.calls.generate.push(args);
+      if (++attempt === 1) {
+        const error = new Error('outcome uncertain');
+        error.code = 'AI_GENERATION_OUTCOME_UNKNOWN';
+        error.retryable = false;
+        error.status = 409;
+        throw error;
+      }
+      return makeGenerationEnvelope(args.generationId);
+    }
+  });
+  const compat = makeCompat(runtime);
+  await assert.rejects(compat.use('sample').json('Même leçon', { images: [] }),
+    error => error.code === 'AI_GENERATION_OUTCOME_UNKNOWN');
+  assert.ok(globalThis.localStorage.getItem('flamquiz.ai-pending.' + PROFILE));
+  await compat.use('sample').json('Même leçon', { images: [] });
+  assert.equal(runtime.calls.generate.length, 2);
+  assert.equal(runtime.calls.generate[0].generationId, runtime.calls.generate[1].generationId);
+  compat.dispose();
+});
+
+test('sample.json : erreur de lecture et état JSON invalide bloquent toute nouvelle génération', async () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  let writes = 0;
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem() { throw new Error('storage read denied'); }, setItem() { writes += 1; }, removeItem() {} }
+  });
+  try {
+    const runtime = makeRuntime();
+    const compat = makeCompat(runtime);
+    await assert.rejects(compat.use('sample').json('Leçon', { images: [] }),
+      error => error.code === 'AI_RECOVERY_STORAGE_UNAVAILABLE');
+    assert.equal(runtime.calls.generate.length, 0);
+    assert.equal(writes, 0);
+    compat.dispose();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  }
+  for (const raw of ['{broken-json', JSON.stringify({ generationId: 'bad id', fingerprint: 'a'.repeat(64) })]) {
+    const values = new Map([['flamquiz.ai-pending.' + PROFILE, raw]]);
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: key => values.get(key) ?? null,
+        setItem: (key, value) => values.set(key, String(value)),
+        removeItem: key => values.delete(key)
+      }
+    });
+    const runtime = makeRuntime();
+    const compat = makeCompat(runtime);
+    await assert.rejects(compat.use('sample').json('Leçon', { images: [] }),
+      error => error.code === 'AI_RECOVERY_STATE_INVALID');
+    assert.equal(runtime.calls.generate.length, 0);
+    assert.equal(values.get('flamquiz.ai-pending.' + PROFILE), raw);
+    compat.dispose();
+  }
+  if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+  else delete globalThis.localStorage;
+});
+
+test('sample.json : quiz vide ou identifiants contradictoires conservent le pending', async () => {
+  const invalidQuizzes = [
+    makeGeneratedQuiz({ questions: Array.from({ length: 8 }, () => ({})) }),
+    makeGeneratedQuiz({ quizId: 'other-quiz', quizVersion: 'other-version' })
+  ];
+  for (const quiz of invalidQuizzes) {
+    const values = new Map();
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: key => values.get(key) ?? null,
+        setItem: (key, value) => values.set(key, String(value)),
+        removeItem: key => values.delete(key)
+      }
+    });
+    try {
+      const runtime = makeRuntime({
+        async generateQuiz(args) {
+          this.calls.generate.push(args);
+          return makeGenerationEnvelope(args.generationId, quiz);
+        }
+      });
+      const compat = makeCompat(runtime);
+      await assert.rejects(compat.use('sample').json('Leçon invalide', { images: [] }),
+        error => error.code === 'SERVER_RESPONSE_INVALID');
+      assert.ok(values.has('flamquiz.ai-pending.' + PROFILE));
+      compat.dispose();
+    } finally {
+      if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+      else delete globalThis.localStorage;
+    }
+  }
+});
+
+test('sample.json : duplicate après échec de nettoyage restitue le quiz avec le même generationId', async () => {
+  const values = new Map();
+  let removeFailures = 1;
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, String(value)),
+      removeItem(key) {
+        if (removeFailures-- > 0) throw new Error('storage cleanup denied');
+        values.delete(key);
+      }
+    }
+  });
+  try {
+    const runtime = makeRuntime({
+      async generateQuiz(args) {
+        this.calls.generate.push(args);
+        return makeGenerationEnvelope(args.generationId, makeGeneratedQuiz(), { documentRevision: null });
+      }
+    });
+    const compat = makeCompat(runtime);
+    assert.equal((await compat.use('sample').json('Leçon duplicate', { images: [] })).title, 'Généré');
+    assert.ok(values.has('flamquiz.ai-pending.' + PROFILE));
+    assert.equal((await compat.use('sample').json('Leçon duplicate', { images: [] })).title, 'Généré');
+    assert.equal(runtime.calls.generate.length, 2);
+    assert.equal(runtime.calls.generate[0].generationId, runtime.calls.generate[1].generationId);
+    assert.equal(values.has('flamquiz.ai-pending.' + PROFILE), false);
     compat.dispose();
   } finally {
     if (previous) Object.defineProperty(globalThis, 'localStorage', previous);

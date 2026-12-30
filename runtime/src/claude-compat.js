@@ -1,6 +1,7 @@
 import { OfflineQuizCompletionCore } from "../../prototype-local/m153-quiz-completion/src/offline-core.js";
 import { M153Error } from "../../prototype-local/m153-quiz-completion/src/errors.js";
 import { IndexedDBLocalStore } from "../../prototype-local/m153-l2/src/indexeddb-store.js";
+import { isValidQuizForStart } from "./session-protocol.js";
 
 function hashId(value) {
   let hash = 2166136261;
@@ -284,13 +285,47 @@ export function createClaudeCompatibility({
   // une nouvelle intention (nouveau generationId) : aucun conflit de clé n'est subi silencieusement.
   const pendingKey = "flamquiz.ai-pending." + profileId;
   function readPendingGeneration() {
+    const storage = globalThis.localStorage;
+    if (!storage || typeof storage.getItem !== "function") {
+      throw new M153Error("AI_RECOVERY_STORAGE_UNAVAILABLE", "The saved generation intent cannot be read on this device");
+    }
+    let raw;
+    try { raw = storage.getItem(pendingKey); }
+    catch {
+      throw new M153Error("AI_RECOVERY_STORAGE_UNAVAILABLE", "The saved generation intent could not be read; no new generation was started");
+    }
+    if (raw === null || raw === undefined) return null;
+    let value;
     try {
-      const raw = globalThis.localStorage?.getItem(pendingKey);
-      if (!raw) return null;
-      const value = JSON.parse(raw);
-      if (!value || typeof value.generationId !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(value.generationId)) return null;
-      return value;
-    } catch { return null; }
+      if (typeof raw !== "string" || !raw) throw new Error("empty recovery record");
+      value = JSON.parse(raw);
+    } catch {
+      throw new M153Error("AI_RECOVERY_STATE_INVALID", "The saved generation intent is unreadable; it was preserved for recovery");
+    }
+    if (!value || typeof value !== "object" || Array.isArray(value)
+      || typeof value.generationId !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(value.generationId)
+      || typeof value.fingerprint !== "string" || !/^[a-f0-9]{64}$/i.test(value.fingerprint)) {
+      throw new M153Error("AI_RECOVERY_STATE_INVALID", "The saved generation intent is invalid; it was preserved for recovery");
+    }
+    return value;
+  }
+
+  function isValidCompletedGeneration(result, expectedGenerationId) {
+    const quiz = result?.quiz;
+    const generation = result?.generation;
+    const revision = result?.documentRevision ?? generation?.documentRevision;
+    return Boolean(
+      quiz && typeof quiz === "object" && !Array.isArray(quiz)
+      && isValidQuizForStart(quiz) && quiz.questions.length === 8
+      && generation && generation.status === "completed"
+      && generation.generationId === expectedGenerationId
+      && generation.quizId === quiz.quizId
+      && generation.quizVersion === quiz.quizVersion
+      && Number.isSafeInteger(revision) && revision > 0
+      && Number.isSafeInteger(generation.documentRevision)
+      && generation.documentRevision === revision
+      && (!quiz.profileId || quiz.profileId === profileId)
+    );
   }
   function writePendingGeneration(value) {
     const storage = globalThis.localStorage;
@@ -320,9 +355,35 @@ export function createClaudeCompatibility({
       const images = await Promise.all(sourceImages.map(imageBlobToDataUrl));
       const fingerprint = await hashPort.sha256(prompt + "\n" + images.join("\n"));
       let pending = readPendingGeneration();
-      if (!pending || pending.fingerprint !== fingerprint) {
+      if (pending && pending.fingerprint !== fingerprint) {
+        // Never overwrite an intent whose publication or quota outcome is uncertain.
+        let previous;
+        try {
+          if (typeof runtime.getAiGeneration !== "function") throw new Error("recovery unavailable");
+          previous = await runtime.getAiGeneration(profileId, pending.generationId);
+        } catch (error) {
+          if (error?.code === "AI_GENERATION_NOT_FOUND" && Number(error.status) === 404) {
+            previous = { generation: { status: "not_found" } };
+          } else {
+            throw new M153Error("AI_RECOVERY_PENDING", "A previous quiz generation still needs recovery; the saved intent was preserved");
+          }
+        }
+        const previousStatus = previous?.generation?.status;
+        const previousResolved = previousStatus === "not_found"
+          || previousStatus === "unusable_source" || previousStatus === "failed_final"
+          || (previousStatus === "completed" && isValidCompletedGeneration(previous, pending.generationId));
+        if (!previousResolved) {
+          throw new M153Error("AI_RECOVERY_PENDING", "A previous quiz generation is not yet resolved; its recovery intent was preserved");
+        }
+        if (!writePendingGeneration(null)) {
+          throw new M153Error("AI_RECOVERY_STORAGE_UNAVAILABLE", "The previous generation intent could not be cleared safely");
+        }
+        pending = null;
+      }
+      if (!pending) {
         pending = {
-          generationId: typeof options.generationId === "string" && options.generationId ? options.generationId : createOperationId("gen"),
+          generationId: typeof options.generationId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(options.generationId)
+            ? options.generationId : createOperationId("gen"),
           fingerprint,
           createdAt: new Date().toISOString()
         };
@@ -343,8 +404,18 @@ export function createClaudeCompatibility({
       } catch (error) {
         // Échec définitif : l'intention est close. Erreur temporaire, réseau ou annulation :
         // le pending est conservé pour permettre récupération ou réessai de la même intention.
-        const keep = error?.retryable === true || error?.code === "AI_GENERATION_IN_PROGRESS"
-          || error?.code === "NETWORK_UNAVAILABLE" || !error?.code;
+        const uncertainCodes = new Set([
+          "AI_GENERATION_IN_PROGRESS", "AI_GENERATION_OUTCOME_UNKNOWN",
+          "AI_GENERATION_RESULT_UNAVAILABLE", "NETWORK_UNAVAILABLE",
+          "AI_RECOVERY_STORAGE_UNAVAILABLE", "AI_RECOVERY_PENDING"
+        ]);
+        const definitiveCodes = new Set([
+          "AI_SOURCE_UNUSABLE", "AI_PROMPT_INVALID", "AI_IMAGE_INVALID",
+          "AI_QUOTA_EXCEEDED", "AI_PROVIDER_NOT_CONFIGURED"
+        ]);
+        const keep = error?.retryable === true || uncertainCodes.has(error?.code)
+          || error?.name === "AbortError" || Number(error?.status) >= 500
+          || !error?.code || !definitiveCodes.has(error.code);
         if (!keep) writePendingGeneration(null);
         throw error;
       }
@@ -357,20 +428,14 @@ export function createClaudeCompatibility({
         && !Array.isArray(generated.quiz);
       const quiz = isEnvelope ? generated.quiz : generated;
       if (hasGenerationEnvelope) {
-        const generation = generated.generation;
-        const validQuiz = isEnvelope && typeof quiz.quizId === "string" && quiz.quizId.length > 0
-          && typeof quiz.quizVersion === "string" && quiz.quizVersion.length > 0
-          && Array.isArray(quiz.questions) && quiz.questions.length === 8;
-        const validGeneration = generation && generation.status === "completed"
-          && generation.generationId === pending.generationId;
-        const validRevision = Number.isSafeInteger(generated.documentRevision) && generated.documentRevision > 0;
-        if (!validQuiz || !validGeneration || !validRevision) {
+        if (!isEnvelope || !isValidCompletedGeneration(generated, pending.generationId)) {
           throw new M153Error("SERVER_RESPONSE_INVALID",
-            "Completed generation response is incomplete; recovery intent was preserved");
+            "Completed generation response is invalid or contradictory; recovery intent was preserved");
         }
-      }
-      if (!hasGenerationEnvelope && (!quiz || typeof quiz !== "object" || Array.isArray(quiz))) {
-        throw new M153Error("SERVER_RESPONSE_INVALID", "Generated quiz response is invalid");
+      } else if (!quiz || typeof quiz !== "object" || Array.isArray(quiz)
+        || !isValidQuizForStart(quiz) || quiz.questions.length !== 8
+        || (quiz.profileId && quiz.profileId !== profileId)) {
+        throw new M153Error("SERVER_RESPONSE_INVALID", "Generated quiz response is invalid; recovery intent was preserved");
       }
       if (generated?.quota && typeof onAiQuotaChange === "function") {
         try { onAiQuotaChange(generated.quota); } catch { }

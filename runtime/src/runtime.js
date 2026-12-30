@@ -221,7 +221,7 @@ export function createFlamQuizRuntime({
       return {
         quiz: result.quiz,
         generation: result.generation ?? null,
-        documentRevision: result.documentRevision ?? null,
+        documentRevision: result.documentRevision ?? result.generation?.documentRevision ?? null,
         duplicate: result.duplicate === true,
         quota: result.quota ?? null
       };
