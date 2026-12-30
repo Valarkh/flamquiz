@@ -195,10 +195,21 @@ test('L3 session de quiz : persistance réelle, sync inter-appareils, attributio
     error => error?.code === 'DOCUMENT_REVISION_CONFLICT' || error?.status === 409
   );
 
-  // 6. Clear réel puis reprise : plus rien à reprendre, la session ne ressuscite pas.
+  // 6. Clear respecte d'abord une session distante strictement plus récente.
+  const storeClearStale = createQuizSessionStore({ runtime: runtime1, profileId: profileIdA, storage: memoryKeyValueStorage() });
+  const preservedByClear = await storeClearStale.clear();
+  assert.equal(preservedByClear.quizId, 'session-recente', 'un clear local ne détruit pas une session distante plus récente');
+  assert.equal((await storeClearStale.resume()).quizId, 'session-recente');
+
+  // Une session distante plus ancienne peut ensuite être effacée par une intention locale plus récente.
+  const beforeClear = await remoteSession(runtime1, profileIdA);
+  await runtime1.putProfileDocument(profileIdA, QUIZ_SESSION_DOCUMENT_ID, {
+    ...beforeClear.payload,
+    updatedAt: '2000-01-01T00:00:00.000Z'
+  }, beforeClear.revision);
   const storeClear = createQuizSessionStore({ runtime: runtime1, profileId: profileIdA, storage: memoryKeyValueStorage() });
   await storeClear.clear();
-  assert.equal(await storeClear.resume(), null, 'session supprimée : resume null');
+  assert.equal(await storeClear.resume(), null, 'session plus ancienne supprimée : resume null');
   const cleared = await remoteSession(runtime1, profileIdA);
   assert.equal(cleared.payload.status, 'cleared');
 
