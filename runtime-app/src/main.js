@@ -152,11 +152,12 @@ async function profileBaseRevision(profileId) {
   return response.snapshot.revision;
 }
 
-async function refreshFamily() {
+async function refreshFamily({ isCurrent = () => true } = {}) {
   const generation = state.profileFlowGeneration;
+  const current = () => generation === state.profileFlowGeneration && isCurrent();
   const response = await state.runtime.getFamilySnapshot();
-  // Ne jamais appliquer l'état d'un refresh lancé depuis un profil/écran désormais obsolète.
-  if (generation !== state.profileFlowGeneration) return state.familySnapshot;
+  // Aucun état global ne doit être muté si l'écran appelant a été remplacé pendant le réseau.
+  if (!current()) return null;
   state.access = response.access || { kind: "adult", state: "adult_finalized" };
   // M165.1.1 — un snapshot de famille plus ancien ne remplace jamais un plus récent ;
   // à révision identique, seul un contenu identique est acceptable (DEC-035).
@@ -306,9 +307,11 @@ function renderRecovery() {
 }
 
 async function loadFamily() {
+  const generation = state.profileFlowGeneration;
   shell(`${brand()}<section class="panel"><p>Chargement de l’espace familial…</p></section>`);
   try {
-    await refreshFamily();
+    const snapshot = await refreshFamily({ isCurrent: () => generation === state.profileFlowGeneration });
+    if (!snapshot || generation !== state.profileFlowGeneration) return;
     if (state.access?.kind === "guest") renderGuest();
     else renderFamily();
   } catch (error) {
@@ -1351,7 +1354,7 @@ async function switchProfile(profile, pinClient) {
   delete window.__FLAMQUIZ_COMPAT__;
   state.activeProfileId = null;
   state.quizSession = null;
-  try { await refreshFamily(); } catch { }
+  try { await refreshFamily({ isCurrent: () => generation === state.profileFlowGeneration }); } catch { }
   if (generation !== state.profileFlowGeneration) return;
   const message = state.sessionClearError ? SESSION_CLEAR_ERROR_MESSAGE : "";
   state.sessionClearError = null;
@@ -1394,8 +1397,8 @@ function renderPinSettings(profile, pinClient, message = "", generation = ++stat
         if (generation !== state.profileFlowGeneration) return;
         const result = await pinClient.setOwnPin({ newPin: String(data.get("newPin")), confirmNewPin: String(data.get("confirmNewPin")), baseRevision, isCurrent: () => generation === state.profileFlowGeneration });
         if (result?.cancelled || generation !== state.profileFlowGeneration) return;
-        await refreshFamily();
-        if (generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Code PIN activé.", generation);
+        const refreshed = await refreshFamily({ isCurrent: () => generation === state.profileFlowGeneration });
+        if (refreshed && generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Code PIN activé.", generation);
       } catch (error) { if (generation === state.profileFlowGeneration) status(errorMessage(error), "error"); }
     });
     const change = app.querySelector("#pin-change-form");
@@ -1407,8 +1410,8 @@ function renderPinSettings(profile, pinClient, message = "", generation = ++stat
         if (generation !== state.profileFlowGeneration) return;
         const result = await pinClient.setOwnPin({ currentPin: String(data.get("currentPin")), newPin: String(data.get("newPin")), confirmNewPin: String(data.get("confirmNewPin")), baseRevision, isCurrent: () => generation === state.profileFlowGeneration });
         if (result?.cancelled || generation !== state.profileFlowGeneration) return;
-        await refreshFamily();
-        if (generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Code PIN modifié.", generation);
+        const refreshed = await refreshFamily({ isCurrent: () => generation === state.profileFlowGeneration });
+        if (refreshed && generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Code PIN modifié.", generation);
       } catch (error) { if (generation === state.profileFlowGeneration) status(errorMessage(error), "error"); }
     });
     const remove = app.querySelector("#pin-remove-form");
@@ -1420,8 +1423,8 @@ function renderPinSettings(profile, pinClient, message = "", generation = ++stat
         if (generation !== state.profileFlowGeneration) return;
         const result = await pinClient.removeOwnPin({ currentPin: String(data.get("currentPin")), baseRevision, isCurrent: () => generation === state.profileFlowGeneration });
         if (result?.cancelled || generation !== state.profileFlowGeneration) return;
-        await refreshFamily();
-        if (generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Protection PIN retirée.", generation);
+        const refreshed = await refreshFamily({ isCurrent: () => generation === state.profileFlowGeneration });
+        if (refreshed && generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Protection PIN retirée.", generation);
       } catch (error) { if (generation === state.profileFlowGeneration) status(errorMessage(error), "error"); }
     });
   });
@@ -1454,8 +1457,8 @@ function renderParentalRemove(profile) {
         isCurrent
       });
       if (!isCurrent() || result?.cancelled) return;
-      await refreshFamily();
-      if (!isCurrent()) return;
+      const refreshed = await refreshFamily({ isCurrent });
+      if (!isCurrent() || !refreshed) return;
       renderFamily();
       status("PIN supprimé. Aucune donnée pédagogique n’a été modifiée.", "success");
     } catch (error) { if (isCurrent()) status(errorMessage(error), "error"); }
@@ -1594,8 +1597,8 @@ async function handleConversionIntent(intentId, knownEmail = "") {
       state.access = result.access;
       storeConversionIntent(null);
       history.replaceState(null, "", "/");
-      await refreshFamily();
-      if (!isCurrent()) return;
+      const refreshed = await refreshFamily({ isCurrent });
+      if (!isCurrent() || !refreshed) return;
       renderFamily();
       return;
     }
