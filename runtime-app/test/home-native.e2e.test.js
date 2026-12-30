@@ -54,6 +54,7 @@ function makeWorld() {
     putCalls: [],
     aiCalls: 0,
     completionCalls: 0,
+    pinSetCalls: 0,
     catalogueCalls: [],
     catalogueError: null,
     catalogueEmpty: null
@@ -469,6 +470,14 @@ test("HOME-NATIVE-V1 L2 : une action PIN en attente ne réouvre pas les réglage
   await login(page);
   await openNativeHome(page);
 
+  await page.route(`**/profiles/${PROFILE_A}/pin/set`, route => {
+    world.pinSetCalls += 1;
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, pinEnabled: true, pinRevision: 1, deviceVerifier: { pinRevision: 1, deviceSalt: "test-salt", verifierHash: "test-hash" } })
+    });
+  });
   await page.route(`**/profiles/${PROFILE_A}/snapshot**`, async route => {
     if (route.request().url().includes("format=m153")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, snapshot: m153Snapshot(PROFILE_A) }) });
     markRevisionStarted();
@@ -497,6 +506,7 @@ test("HOME-NATIVE-V1 L2 : une action PIN en attente ne réouvre pas les réglage
   releaseRevision();
   await page.waitForTimeout(100);
 
+  assert.equal(world.pinSetCalls, 0, "une action PIN devenue obsolète ne doit pas être envoyée");
   assert.equal(await page.locator("[data-screen=pin-settings]").count(), 0);
   assert.match(await page.locator("[data-native-profile]").textContent(), /Alice · Niveau 6e/);
   assert.deepEqual(pageErrors, []);
