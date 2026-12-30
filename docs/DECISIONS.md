@@ -342,3 +342,12 @@ Toute évolution d'une décision précise la décision précédente, la nouvelle
 - La comparaison s'appuie sur les horodatages du protocole de session et sur la révision CAS du document ; les tests L1 et PostgreSQL L3 couvrent les deux directions.
 - Ce choix remplace l'ancien arbitrage implicite « cleared gagne toujours » : la fraîcheur d'une session active plus récente prévaut afin qu'un appareil en retard ne supprime pas le travail courant d'un autre appareil.
 - Preuves : tests `runtime/test/quiz-session.test.js` et `tests/l3/m164.test.js`, CI HOME-NATIVE run `52754914169`.
+
+
+## 11. Révocation des appareils — décision D01
+
+- **VALIDÉE — 30 décembre 2026** — Toute requête adressée au serveur doit vérifier que l'appareil présenté est toujours actif dans le registre applicatif. Un JWT Supabase encore valide ne suffit pas à autoriser un appareil révoqué.
+- **VALIDÉE** — Cette règle s'applique également à `GET /account/conversion/status` : la consultation de l'état de conversion requiert un appareil actif.
+- **VALIDÉE** — La révocation bloque les services en ligne et la synchronisation depuis l'appareil concerné, jusqu'à sa réautorisation. Elle ne bloque pas l'apprentissage hors ligne ni l'accès aux données locales déjà disponibles.
+- **À IMPLÉMENTER / TESTER** — Transmettre l'identifiant de l'appareil sur la route de statut de conversion, appliquer le contrôle commun d'autorisation d'appareil et couvrir en L3 le cas d'un JWT encore valide après révocation, ainsi que l'isolation inter-comptes.
+

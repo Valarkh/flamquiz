@@ -1,7 +1,7 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
 > **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 30 décembre 2026.  
-> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, base de validation applicative `fbbc13467d4764c4fafad8d80cab16913e15bf1b`.  
+> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, dernier commit applicatif validé en CI `425b09194d33032121dde7c4a1119f810d7cad52`.  
 > **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
 Cette roadmap distingue les fonctionnalités livrées, les intégrations en cours, les validations encore nécessaires et les objectifs futurs. Une fonctionnalité présente dans le code ou couverte par un test isolé n'est pas automatiquement considérée comme terminée.
@@ -39,24 +39,23 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 - A01 : jointure des tentatives et opérations corrigée pour isoler deux profils d'une même famille utilisant le même operation_id ; scénario PostgreSQL L3 réussi.
 - A04 : journal local de progression filtré par profil et normalisé ; seules les entrées explicitement pending, non confirmées et structurellement valides sont fusionnées. Une tentative confirmée est remplacée par la ligne serveur, qui reste autoritaire pour le total d'étoiles. Test L3 PostgreSQL dédié.
 - A07/A08 : une session de quiz étrangère est rejetée avant attribution du profil courant ; un clear ne remplace plus, dès la première lecture, une session distante strictement plus récente. Tests runtime et L3 de fraîcheur/CAS.
+- A09 : les transitions asynchrones de profil, la sortie de l'espace natif, la déconnexion et les actions PIN/conversion invité sont invalidées ou gardées par génération de flux ; une mutation PIN en attente ne peut pas réouvrir les réglages après retour à l'espace enfant. CI HOME-NATIVE `52788287897` réussie sur `425b091` ; audit indépendant A09 encore à obtenir.
 - A06 : synchronisation du PIN distant et invalidation du vérificateur local durcies. Le risque résiduel après double échec de stockage suivi d'un redémarrage hors ligne est explicitement accepté pour préserver la continuité pédagogique.
 - A11 : intégrité du document IA protégée par document_content_hash, contrôle avant écriture côté compatibility layer et backend ; seules les évolutions autorisées de best sont acceptées. Les générations historiques sans empreinte restent volontairement fail-closed.
 - A12 : identité des générations et validation des enveloppes completed durcies ; le pending est préservé en cas d'identité ambiguë. Un HTTP 404 pendant un retry peut laisser une intention en attente, comportement conservateur à arbitrer séparément si nécessaire.
 
 ### Dernière validation connue
 
-Sur le commit applicatif `fbbc13467d4764c4fafad8d80cab16913e15bf1b` :
+Sur le commit applicatif `425b09194d33032121dde7c4a1119f810d7cad52` :
 
-- Progression/runtime : run `52783562811`, succès (backend boundaries 34/34 ; runtime config 11/11 ; runtime L1 116/116).
-- HOME-NATIVE : run `52783562507`, succès.
-- Backend L1 : 170/170.
-- Runtime L1 : 116/116.
-- Application unit L1 : 40/40.
-- Chromium L2 : 73/73.
-- PostgreSQL L3 : 41/41, dont A01, A02, A04, A05, catalogue natif, sessions et génération IA.
-- M166 : 6/6.
-- M169 : 6/6.
-- A01/A02/A03/A04/A05/A06/A07/A08/A11/A12/A14 ont des corrections ciblées et des preuves CI sur leurs périmètres respectifs. La conformité globale P9 reste ouverte.
+- HOME-NATIVE-V1 : run [52788287897](https://github.com/Valarkh/flamquiz/actions/runs/52788287897), succès.
+- Backend L1 : 170/170 ; Runtime L1 : 116/116 ; Application unit L1 : 40/40.
+- Chromium L2 : 75/75 ; PostgreSQL L3 : 41/41.
+- M166 : 6/6 ; M169 : 6/6.
+- A09 : tests de transitions concurrentes et d'annulation des mutations PIN obsolètes inclus dans le périmètre validé ; la clôture indépendante reste à confirmer.
+- `main` demeure sur `7c66278daa1d6be77b0b0ef79eaebc4660657147`. Aucune fusion ni PR.
+
+La réussite de cette CI ne constitue pas une preuve exhaustive de couverture des routes ni une conformité globale P9.
 
 ## 3. Phase 0 — Référentiel et gouvernance
 
