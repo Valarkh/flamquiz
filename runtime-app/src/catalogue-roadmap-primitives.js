@@ -56,22 +56,24 @@ function decorate(node, progress, available) {
 }
 export function buildCatalogueNavigationModel(catalogue, certifiedProgression, options={}) {
   const {tree,invalidCount,lessonCount}=buildCatalogueTree(catalogue,options);
-  const available=Array.isArray(certifiedProgression?.lessons), progress=new Map();
-  if(available) for(const item of certifiedProgression.lessons) if(item && typeof item.lessonId==="string" && !progress.has(item.lessonId)) progress.set(item.lessonId,item);
+  const progressionLessons=certifiedProgression?.lessons;
+  const available=Array.isArray(progressionLessons) && progressionLessons.every(item => isRecord(item) && validId(item.lessonId) && typeof item.mastered==="boolean" && typeof item.explored==="boolean" && Number.isSafeInteger(item.attempts) && item.attempts>=0);
+  const progress=new Map();
+  if(available) for(const item of progressionLessons) if(!progress.has(item.lessonId)) progress.set(item.lessonId,item);
   const decorated=tree.map(node=>decorate(node,progress,available)), lessons=flattenLessons(decorated);
   return {tree:decorated,lessons,lessonCount,invalidCount,progressionSource:available?"certified":"unavailable",counts:{total:lessons.length,mastered:lessons.filter(x=>x.status==="mastered").length,explored:lessons.filter(x=>x.status==="explored").length,notStarted:lessons.filter(x=>x.status==="notStarted").length}};
 }
 export function searchCatalogueNavigation(model, query) { const q=normalize(query).trim(); return !q?[...(model?.lessons||[])]: (model?.lessons||[]).filter(x=>normalize(x.title+" "+x.id).includes(q)); }
 
 export function renderNativeCatalogueView(model, {selectedLevel=null,selectedSubject=null,selectedChapter=null,query=""}={}) {
-  const all=model?.lessons||[], q=normalize(query), visible=all.filter(x=>(!q||normalize(x.title+" "+x.id).includes(q))&&(!selectedLevel||x.levelId===selectedLevel)&&(!selectedSubject||x.subjectId===selectedSubject)&&(!selectedChapter||x.chapterId===selectedChapter));
+  const all=model?.lessons||[], q=normalize(query).trim(), visible=all.filter(x=>(!q||normalize(x.title+" "+x.id).includes(q))&&(!selectedLevel||x.levelId===selectedLevel)&&(!selectedSubject||x.subjectId===selectedSubject)&&(!selectedChapter||x.chapterId===selectedChapter));
   const levels=(model?.tree||[]).map(x=>`<button type="button" data-catalogue-level="${esc(x.id)}">${esc(x.title)}</button>`).join("");
   const rows=visible.map(x=>`<li><button type="button" data-catalogue-lesson="${esc(x.id)}">${esc(x.title)} <small>${esc(x.status||"unavailable")}</small></button></li>`).join("");
   return `<section class="native-catalogue"><label>Rechercher une leçon<input type="search" data-catalogue-search value="${esc(query)}"></label><nav>${levels}</nav><p data-catalogue-count>${visible.length} leçon(s)</p><ul>${rows||"<li>Aucune leçon trouvée.</li>"}</ul></section>`;
 }
 export function attachNativeCatalogueEvents(root, handlers={}) {
   if(!root||typeof root.addEventListener!=="function") throw new TypeError("root must support events");
-  const click=event=>{ const lesson=event.target.closest?.("[data-catalogue-lesson]"); if(lesson){handlers.onLessonSelect?.(lesson.dataset.catalogueLesson);return;} const level=event.target.closest?.("[data-catalogue-level]"); if(level) handlers.onLevelSelect?.(level.dataset.catalogueLevel); };
+  const click=event=>{ const lesson=event.target.closest?.("[data-catalogue-lesson]"); const level=event.target.closest?.("[data-catalogue-level]"); const target=lesson||level; if(!target || (typeof root.contains==="function" && !root.contains(target))) return; if(lesson){handlers.onLessonSelect?.(lesson.dataset.catalogueLesson);return;} if(level) handlers.onLevelSelect?.(level.dataset.catalogueLevel); };
   const input=event=>{if(event.target.matches?.("[data-catalogue-search]"))handlers.onSearch?.(event.target.value);};
   root.addEventListener("click",click);root.addEventListener("input",input);return()=>{root.removeEventListener("click",click);root.removeEventListener("input",input);};
 }
