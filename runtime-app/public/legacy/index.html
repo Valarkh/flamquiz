@@ -2085,7 +2085,7 @@ async function create(files,level){
     // (documentRevision) : le quiz est déjà prêt, choix mélangés côté serveur avec des
     // choiceIds cohérents. Ne ni re-mélanger ni re-storer : aucun doublon de document,
     // aucune republication, et le quiz reste récupérable après une perte de réponse.
-    if(brut&&typeof brut.documentRevision==='number'&&typeof brut.quizId==='string'&&Array.isArray(brut.questions)&&brut.questions.length){
+    if(brut&&typeof brut.documentRevision==='number'&&Number.isSafeInteger(brut.documentRevision)&&brut.documentRevision>0&&typeof brut.quizId==='string'&&/^[A-Za-z0-9._:-]{1,128}$/.test(brut.quizId)&&typeof brut.quizVersion==='string'&&/^[A-Za-z0-9._:-]{1,128}$/.test(brut.quizVersion)&&Array.isArray(brut.questions)&&brut.questions.length===8){
       sauve=true;
       enAttente.forEach(p=>URL.revokeObjectURL(p.url));enAttente.length=0;
       const q={id:brut.quizId,quizId:brut.quizId,quizVersion:brut.quizVersion,title:brut.title,subject:brut.subject,level:brut.level||level,chapterId:brut.chapterId,chapitre:brut.chapitre||brut.chapterId,questions:brut.questions,best:null};

@@ -291,6 +291,98 @@ test('sample.json : quiz vide ou identifiants contradictoires conservent le pend
   }
 });
 
+test('sample.json : completed exige tous les identifiants obligatoires et cohérents', async () => {
+  const invalidEnvelope = [
+    envelope => { delete envelope.quiz.id; },
+    envelope => { delete envelope.quiz.quizId; },
+    envelope => { delete envelope.quiz.quizVersion; },
+    envelope => { delete envelope.generation.quizId; },
+    envelope => { delete envelope.generation.quizVersion; },
+    envelope => { envelope.quiz.id = 'other-quiz'; },
+    envelope => { envelope.quiz.quizId = ' '; },
+    envelope => { envelope.generation.quizVersion = 'bad version'; }
+  ];
+  for (const corrupt of invalidEnvelope) {
+    const values = new Map();
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: key => values.get(key) ?? null,
+        setItem: (key, value) => values.set(key, String(value)),
+        removeItem: key => values.delete(key)
+      }
+    });
+    try {
+      const runtime = makeRuntime({
+        async generateQuiz(args) {
+          this.calls.generate.push(args);
+          const envelope = makeGenerationEnvelope(args.generationId);
+          corrupt(envelope);
+          return envelope;
+        }
+      });
+      const compat = makeCompat(runtime);
+      await assert.rejects(compat.use('sample').json('Leçon avec identité invalide', { images: [] }),
+        error => error.code === 'SERVER_RESPONSE_INVALID');
+      assert.equal(runtime.calls.generate.length, 1);
+      assert.equal(runtime.calls.publish.length, 0);
+      assert.ok(values.has('flamquiz.ai-pending.' + PROFILE), 'pending conservé après réponse completed malformée');
+      compat.dispose();
+    } finally {
+      if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+      else delete globalThis.localStorage;
+    }
+  }
+});
+
+test('sample.json : completed malformé ne résout pas une intention incertaine', async () => {
+  const values = new Map();
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, String(value)),
+      removeItem: key => values.delete(key)
+    }
+  });
+  try {
+    let generateCalls = 0;
+    let lookupCalls = 0;
+    const runtime = makeRuntime({
+      async generateQuiz(args) {
+        this.calls.generate.push(args);
+        generateCalls += 1;
+        const error = new Error('outcome uncertain');
+        error.code = 'AI_GENERATION_OUTCOME_UNKNOWN';
+        throw error;
+      },
+      async getAiGeneration(_profileId, generationId) {
+        lookupCalls += 1;
+        const envelope = makeGenerationEnvelope(generationId);
+        delete envelope.quiz.quizVersion;
+        delete envelope.generation.quizVersion;
+        return envelope;
+      }
+    });
+    const compat = makeCompat(runtime);
+    await assert.rejects(compat.use('sample').json('Intention initiale', { images: [] }),
+      error => error.code === 'AI_GENERATION_OUTCOME_UNKNOWN');
+    const before = values.get('flamquiz.ai-pending.' + PROFILE);
+    await assert.rejects(compat.use('sample').json('Contenu différent', { images: [] }),
+      error => error.code === 'AI_RECOVERY_PENDING');
+    assert.equal(generateCalls, 1, 'aucune nouvelle génération après completed malformé');
+    assert.equal(lookupCalls, 1);
+    assert.equal(runtime.calls.publish.length, 0, 'aucune republication legacy');
+    assert.equal(values.get('flamquiz.ai-pending.' + PROFILE), before, 'generationId initial conservé');
+    compat.dispose();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  }
+});
+
 test('sample.json : duplicate après échec de nettoyage restitue le quiz avec le même generationId', async () => {
   const values = new Map();
   let removeFailures = 1;

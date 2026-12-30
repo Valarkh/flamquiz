@@ -319,7 +319,15 @@ export function createClaudeCompatibility({
       && isValidQuizForStart(quiz) && quiz.questions.length === 8
       && generation && generation.status === "completed"
       && generation.generationId === expectedGenerationId
-      && (quiz.id === undefined || quiz.id === quiz.quizId)
+      // A completed generation is a durable published result, not a legacy bare quiz:
+      // every identity field must be present, valid and mutually consistent before
+      // the recovery intent can be cleared or replaced.
+      && typeof quiz.id === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(quiz.id)
+      && typeof quiz.quizId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(quiz.quizId)
+      && typeof quiz.quizVersion === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(quiz.quizVersion)
+      && typeof generation.quizId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(generation.quizId)
+      && typeof generation.quizVersion === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(generation.quizVersion)
+      && quiz.id === quiz.quizId
       && generation.quizId === quiz.quizId
       && generation.quizVersion === quiz.quizVersion
       && Number.isSafeInteger(revision) && revision > 0
