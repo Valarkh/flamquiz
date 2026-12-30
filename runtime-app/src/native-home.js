@@ -25,49 +25,6 @@ function validTimestamp(value) {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
-const BADGE_IDS = Object.freeze([
-  "q1", "q10", "q50", "j5", "j30", "p1", "p10", "u1", "u10",
-  "s25", "s100", "r1", "r10", "r30", "e3", "em", "ef", "ea", "ex"
-]);
-const METRIC_KEYS = Object.freeze(["quiz", "days", "perfect", "up", "stars", "rev", "explored", "maths", "fr", "mastered"]);
-const PROGRESSION_KEYS = Object.freeze([
-  "schemaVersion", "timeZone", "asOfDay", "badgeBasis", "metrics", "eligibleBadges",
-  "acquiredBadges", "currentProgress", "badges", "flame", "revisionDays", "personalization", "lessons"
-]);
-
-function exactKeys(value, expected) {
-  return isRecord(value)
-    && Object.keys(value).sort().join(",") === [...expected].sort().join(",");
-}
-
-function validDay(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(value + "T00:00:00.000Z");
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
-
-function validIsoTimestamp(value) {
-  if (typeof value !== "string") return false;
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) && date.toISOString() === value;
-}
-
-function validBadgeList(value) {
-  return Array.isArray(value)
-    && value.every(id => typeof id === "string" && BADGE_IDS.includes(id))
-    && new Set(value).size === value.length;
-}
-
-function validTimeZone(value) {
-  if (typeof value !== "string" || value.length < 1 || value.length > 128) return false;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: value }).format(new Date(0));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 const BADGE_IDS = ["q1","q10","q50","j5","j30","p1","p10","u1","u10","s25","s100","r1","r10","r30","e3","em","ef","ea","ex"];
 const METRIC_KEYS = ["quiz","days","perfect","up","stars","rev","explored","maths","fr","mastered"];
 const PROGRESSION_KEYS = ["schemaVersion","timeZone","asOfDay","badgeBasis","metrics","eligibleBadges","acquiredBadges","currentProgress","badges","flame","revisionDays","personalization","lessons"];
@@ -133,7 +90,7 @@ export function validateCertifiedProgression(progression) {
       || typeof lesson.chapterId !== "string" || lesson.chapterId.length > 128 || typeof lesson.title !== "string" || lesson.title.length > 256
       || !nonNegativeInteger(lesson.currentBest) || !nonNegativeInteger(lesson.everBest) || lesson.currentBest > lesson.everBest
       || !nonNegativeInteger(lesson.attempts) || (lesson.lastAttemptAt !== null && !validIso(lesson.lastAttemptAt))
-      || typeof lesson.explored !== "boolean" || typeof lesson.mastered !== "boolean'
+      || typeof lesson.explored !== "boolean" || typeof lesson.mastered !== "boolean"
       ) return null;
     if ((lesson.attempts === 0 && (lesson.currentBest !== 0 || lesson.everBest !== 0 || lesson.lastAttemptAt !== null))
       || (lesson.attempts > 0 && lesson.lastAttemptAt === null)) return null;

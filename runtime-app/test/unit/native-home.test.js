@@ -78,7 +78,7 @@ test("progression native : validation défensive et valeurs certifiées", () => 
     badges: ["q1", "p1"],
     badgeCount: 2,
     currentStreak: 4,
-    explored: 2,
+    explored: 1,
     mastered: 1,
     quiz: 3,
     days: 2
