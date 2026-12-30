@@ -77,3 +77,31 @@ test("generation context rejects profile-level and pre-existing metadata conflic
     ), /conflicts|another profile/);
   }
 });
+
+
+test("malformed certified progression is unavailable rather than trusted", () => {
+  const malformed = buildCatalogueNavigationModel(catalogue, {
+    lessons: [{ lessonId: "l1", mastered: "false", explored: false, attempts: -4 }]
+  });
+  assert.equal(malformed.progressionSource, "unavailable");
+  assert.ok(malformed.lessons.every(lesson => lesson.status === "unavailable"));
+});
+
+test("simple renderer trims whitespace and delegated events ignore outside targets", () => {
+  const model = buildCatalogueNavigationModel(catalogue, { lessons: [] });
+  assert.match(renderNativeCatalogueView(model, { query: "   " }), /2 leçon\(s\)/);
+  let listener;
+  const root = {
+    addEventListener: (_name, fn) => { listener = fn; },
+    removeEventListener() {},
+    contains: target => target.inside === true
+  };
+  const selected = [];
+  const detach = attachNativeCatalogueEvents(root, { onLessonSelect: id => selected.push(id) });
+  listener({ target: {
+    inside: false,
+    closest: () => ({ dataset: { catalogueLesson: "outside" } })
+  } });
+  assert.deepEqual(selected, []);
+  detach();
+});
