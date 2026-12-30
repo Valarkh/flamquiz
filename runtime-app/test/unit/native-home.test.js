@@ -119,7 +119,7 @@ test("quiz natifs : documents réels validés, isolation et regroupement par mat
     documents: [
       { id: "etoiles", revision: 1, payload: { id: "etoiles", total: 999, badges: ["forged"] } },
       { id: "session-quiz", revision: 1, payload: { id: "session-quiz", status: "active" } },
-      { id: "quiz-42", revision: 2, payload: { ...valid, profileId: PROFILE_A } },
+      { id: "quiz-42", revision: 2, payload: { ...valid } },
       { id: "quiz-foreign", revision: 1, payload: { ...quiz(), id: "quiz-foreign", profileId: PROFILE_B } },
       { id: "quiz-invalid", revision: 1, payload: { ...quiz(), id: "quiz-invalid", questions: [] } },
       { id: "quiz-mismatch", revision: 1, payload: { ...quiz(), id: "another-id" } }
@@ -128,9 +128,14 @@ test("quiz natifs : documents réels validés, isolation et regroupement par mat
   const normalized = normalizeQuizDocuments(response, PROFILE_A);
   assert.equal(normalized.quizzes.length, 1);
   assert.equal(normalized.invalidCount, 3);
+  assert.equal(normalized.quizzes[0].profileId, PROFILE_A);
+  assert.equal(Object.hasOwn(JSON.parse(JSON.stringify(normalized.quizzes[0])), "profileId"), false);
+  assert.equal(Object.hasOwn(structuredClone(normalized.quizzes[0]), "profileId"), false);
   assert.deepEqual(normalized.quizzes[0].questions[0].choiceIds, valid.questions[0].choiceIds);
   assert.equal(JSON.stringify(normalized).includes("999"), false);
   assert.deepEqual(groupQuizzesBySubject(normalized.quizzes).map(([subject]) => subject), ["Maths"]);
+  const explicitProfile = normalizeQuizDocuments({ documents: [{ id: "quiz-42", payload: { ...valid, profileId: PROFILE_A } }] }, PROFILE_A);
+  assert.equal(JSON.parse(JSON.stringify(explicitProfile.quizzes[0])).profileId, PROFILE_A);
   assert.throws(() => normalizeQuizDocuments({ documents: null }, PROFILE_A), TypeError);
 });
 
@@ -139,8 +144,12 @@ test("quiz natifs : cache hors ligne validé et aucune donnée d’un autre prof
   const quizzes = [quiz(1), { ...quiz(8), id: "quiz-8", quizId: "quiz-8", subject: "Français" }];
   assert.equal(writeNativeQuizCache(storage, PROFILE_A, quizzes, 100), true);
   assert.equal(readNativeQuizCache(storage, PROFILE_A).quizzes.length, 2);
+  assert.ok(readNativeQuizCache(storage, PROFILE_A).quizzes.every(quiz => quiz.profileId === PROFILE_A));
+  assert.ok(JSON.parse(storage.getItem(NATIVE_QUIZ_CACHE_PREFIX + PROFILE_A)).quizzes.every(quiz => !Object.hasOwn(quiz, "profileId")));
   assert.equal(readNativeQuizCache(storage, PROFILE_B), null);
   assert.equal(writeNativeQuizCache(storage, PROFILE_A, [{ ...quiz(), profileId: PROFILE_B }], 200), false);
+  storage.setItem(NATIVE_QUIZ_CACHE_PREFIX + PROFILE_A, JSON.stringify({ at: 250, quizzes: [quiz()] }));
+  assert.equal(readNativeQuizCache(storage, PROFILE_A).quizzes[0].profileId, PROFILE_A);
   storage.setItem(NATIVE_QUIZ_CACHE_PREFIX + PROFILE_A, JSON.stringify({ at: 300, quizzes: [{ id: "etoiles", total: 999 }] }));
   assert.equal(readNativeQuizCache(storage, PROFILE_A), null);
 });

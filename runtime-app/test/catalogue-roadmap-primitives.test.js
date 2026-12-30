@@ -147,6 +147,20 @@ test("quiz resolution requires an exact valid profile and ignores malformed quiz
   assert.equal(result.invalidCount, 1);
 });
 
+test("quiz resolution rejects metadata that contradicts the canonical lesson", () => {
+  const result = resolve(catalogue, "l1", profileId, [
+    quiz("valid"),
+    { ...quiz("level"), level: "5e" },
+    { ...quiz("subject"), subjectId: "french" },
+    { ...quiz("matiere"), matiere: "Français" },
+    { ...quiz("chapter"), chapterId: "other" },
+    { ...quiz("chapitre"), chapitre: "Autre chapitre" }
+  ]);
+  assert.equal(result.status, "ready");
+  assert.deepEqual(result.quizzes.map(candidate => candidate.id), ["valid"]);
+  assert.equal(result.invalidCount, 5);
+});
+
 test("accepts valid profile identifiers and rejects malformed profile arguments", () => {
   const uuid = "123e4567-e89b-42d3-a456-426614174000";
   for (const owner of [profileId, uuid]) assert.equal(resolve(catalogue, "l1", owner, [quiz("q1", "l1", owner)]).status, "ready");

@@ -164,6 +164,24 @@ export function writeCertifiedProjection(storage, profileId, progression, { at =
   }
 }
 
+function normalizeQuizForProfile(payload, profileId, documentId = null) {
+  if (!isRecord(payload)) return null;
+  if (documentId !== null && payload.id !== undefined && String(payload.id) !== documentId) return null;
+  const hasProfileId = payload.profileId !== undefined;
+  if (hasProfileId && payload.profileId !== profileId) return null;
+  const quiz = {
+    ...clone(payload),
+    ...(documentId !== null ? { id: payload.id ?? documentId } : {})
+  };
+  Object.defineProperty(quiz, "profileId", {
+    value: profileId,
+    enumerable: hasProfileId,
+    configurable: true,
+    writable: true
+  });
+  return isValidQuizForStart(quiz) ? quiz : null;
+}
+
 export function normalizeQuizDocuments(response, profileId) {
   if (!validProfileId(profileId) || !isRecord(response) || !Array.isArray(response.documents)) {
     throw new TypeError("Invalid profile documents response");
@@ -177,16 +195,8 @@ export function normalizeQuizDocuments(response, profileId) {
     }
     const payload = document.payload;
     if (document.id === "etoiles" || document.id === "session-quiz" || !Array.isArray(payload.questions)) continue;
-    if (payload.profileId !== undefined && payload.profileId !== profileId) {
-      invalidCount += 1;
-      continue;
-    }
-    if (payload.id !== undefined && String(payload.id) !== document.id) {
-      invalidCount += 1;
-      continue;
-    }
-    const quiz = { ...clone(payload), id: payload.id ?? document.id };
-    if (!isValidQuizForStart(quiz)) {
+    const quiz = normalizeQuizForProfile(payload, profileId, document.id);
+    if (!quiz) {
       invalidCount += 1;
       continue;
     }
@@ -213,10 +223,9 @@ export function readNativeQuizCache(storage, profileId) {
     if (!raw) return null;
     const envelope = JSON.parse(raw);
     if (!isRecord(envelope) || !validTimestamp(envelope.at) || !Array.isArray(envelope.quizzes)) return null;
-    if (envelope.quizzes.some(quiz => !isRecord(quiz)
-      || (quiz.profileId !== undefined && quiz.profileId !== profileId)
-      || !isValidQuizForStart(quiz))) return null;
-    return { quizzes: clone(envelope.quizzes), at: envelope.at };
+    const quizzes = envelope.quizzes.map(quiz => normalizeQuizForProfile(quiz, profileId));
+    if (quizzes.some(quiz => !quiz)) return null;
+    return { quizzes, at: envelope.at };
   } catch {
     return null;
   }
@@ -224,9 +233,13 @@ export function readNativeQuizCache(storage, profileId) {
 
 export function writeNativeQuizCache(storage, profileId, quizzes, at = Date.now()) {
   if (!validProfileId(profileId) || !validTimestamp(at) || !Array.isArray(quizzes)) return false;
-  if (quizzes.some(quiz => !isRecord(quiz)
-    || (quiz.profileId !== undefined && quiz.profileId !== profileId)
-    || !isValidQuizForStart(quiz))) return false;
+  let normalized;
+  try {
+    normalized = quizzes.map(quiz => normalizeQuizForProfile(quiz, profileId));
+  } catch {
+    return false;
+  }
+  if (normalized.some(quiz => !quiz)) return false;
   try {
     const key = NATIVE_QUIZ_CACHE_PREFIX + profileId;
     const raw = storage?.getItem(key);
@@ -234,7 +247,7 @@ export function writeNativeQuizCache(storage, profileId, quizzes, at = Date.now(
       const current = JSON.parse(raw);
       if (isRecord(current) && validTimestamp(current.at) && current.at >= at) return false;
     }
-    storage?.setItem(key, JSON.stringify({ at, quizzes: clone(quizzes) }));
+    storage?.setItem(key, JSON.stringify({ at, quizzes: normalized }));
     return true;
   } catch {
     return false;

@@ -6,7 +6,7 @@ import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
 import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, SESSION_START_VERSION } from "../../runtime/src/session-protocol.js";
 import { resolveSnapshotApplication, snapshotGuardError, validateServerSnapshot } from "../../runtime/src/snapshot-guard.js";
 import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache, normalizeCatalogueResponse, readNativeCatalogueCache, writeNativeCatalogueCache } from "./native-home.js";
-import { buildCatalogueNavigationModel } from "./catalogue-roadmap-primitives.js";
+import { buildCatalogueNavigationModel, resolveCatalogueLessonQuizzes } from "./catalogue-roadmap-primitives.js";
 import { mountNativeCatalogueNavigation } from "./catalogue-navigation-controller.js";
 import "./styles.css";
 
@@ -747,16 +747,69 @@ function mountNativeCatalogue(native, content) {
     root.textContent = "Le catalogue reçu est invalide et n’a pas été affiché.";
     return;
   }
+  const generation = state.profileFlowGeneration;
+  const profileId = native.profile.profileId;
+  const isCurrent = () => generation === state.profileFlowGeneration && state.native === native
+    && !native.destroyed && state.activeProfileId === profileId;
+  const resolveQuizzes = lessonId => resolveCatalogueLessonQuizzes({
+    catalogue: native.catalogue.lessons,
+    quizzes: native.quizzes,
+    lessonId,
+    profileId,
+    validateQuiz: isValidQuizForStart
+  });
   root.dataset.catalogueProgression = model.progressionSource;
   native.catalogueMount = mountNativeCatalogueNavigation(root, model, {
     onLessonSelect: lesson => {
+      if (!isCurrent()) return;
+      const resolution = resolveQuizzes(lesson.id);
       const title = document.createElement("strong");
       title.textContent = lesson.title;
       const path = document.createElement("p");
       path.textContent = `${lesson.levelId} → ${lesson.subjectId} → ${lesson.chapterId}`;
       const availability = document.createElement("p");
-      availability.textContent = "Cette leçon est seulement référencée. Son contenu complet n’est pas disponible ici. Aucune génération de quiz n’est lancée et aucun quota n’est utilisé.";
-      detail.replaceChildren(title, path, availability);
+      const children = [title, path, availability];
+      const identities = resolution.quizzes.map(quiz => JSON.stringify([String(quiz.quizId || quiz.id || ""), quiz.quizVersion ?? null]));
+      const ambiguous = new Set(identities).size !== identities.length;
+      if (resolution.status === "ready" && !ambiguous) {
+        availability.textContent = `${resolution.quizzes.length} quiz publié${resolution.quizzes.length > 1 ? "s" : ""} disponible${resolution.quizzes.length > 1 ? "s" : ""} pour cette leçon. Aucune génération de quiz n’est lancée et aucun quota n’est utilisé.`;
+        const list = document.createElement("div");
+        list.className = "native-card-grid";
+        list.dataset.catalogueQuizList = "";
+        resolution.quizzes.forEach((quiz, index) => {
+          const identifier = String(quiz.quizId || quiz.id || "");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "secondary quiz-card";
+          button.dataset.catalogueQuiz = String(index);
+          button.dataset.quizId = identifier;
+          const quizTitle = document.createElement("span");
+          quizTitle.className = "quiz-card-title";
+          quizTitle.textContent = quiz.title;
+          const metadata = document.createElement("span");
+          metadata.className = "small muted";
+          metadata.textContent = `${quiz.subject || "Autres quiz"} · ${quiz.questions.length} question${quiz.questions.length > 1 ? "s" : ""}${quiz.level ? ` · ${quiz.level}` : ""}`;
+          const action = document.createElement("strong");
+          action.textContent = "Ouvrir ce quiz";
+          button.append(quizTitle, metadata, action);
+          button.addEventListener("click", () => {
+            if (!isCurrent()) return;
+            const current = resolveQuizzes(lesson.id);
+            if (current.status !== "ready") return;
+            const matches = current.quizzes.filter(candidate => JSON.stringify([String(candidate.quizId || candidate.id || ""), candidate.quizVersion ?? null]) === identities[index]);
+            if (matches.length === 1) void startNativeQuiz(matches[0]);
+          });
+          list.append(button);
+        });
+        children.push(list);
+      } else if (resolution.status === "ready") {
+        availability.textContent = "Les quiz associés à cette leçon sont ambigus. Aucun quiz n’est lancé.";
+      } else if (resolution.status === "no_quiz") {
+        availability.textContent = "Cette leçon est seulement référencée : aucun quiz publié valide n’est disponible pour ce profil. Aucune génération de quiz n’est lancée et aucun quota n’est utilisé.";
+      } else {
+        availability.textContent = "Cette leçon ne peut pas être associée à un quiz de façon fiable. Aucun quiz n’est lancé.";
+      }
+      detail.replaceChildren(...children);
     }
   });
 }
@@ -969,13 +1022,14 @@ async function startNativeQuiz(quiz, resumeState = null) {
   }
   if (resumeState) {
     if (!isValidSessionState(resumeState) || resumeState.status !== "active"
-      || resumeState.profileId !== native.profile.profileId || !isValidQuizForStart(resumeState.quiz)) {
+      || resumeState.profileId !== native.profile.profileId || !isValidQuizForStart(resumeState.quiz)
+      || (resumeState.quiz.profileId !== undefined && resumeState.quiz.profileId !== native.profile.profileId)) {
       native.notice = "Cette ancienne session est illisible. Elle est conservée sans être lancée.";
       native.noticeKind = "error";
       renderNativeContent();
       return;
     }
-  } else if (!isValidQuizForStart(quiz) || (quiz.profileId !== undefined && quiz.profileId !== native.profile.profileId)) {
+  } else if (!isValidQuizForStart(quiz) || quiz.profileId !== native.profile.profileId) {
     native.notice = "Ce quiz est incomplet ou illisible. Il n’a pas été modifié.";
     native.noticeKind = "error";
     renderNativeContent();

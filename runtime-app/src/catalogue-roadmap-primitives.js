@@ -291,6 +291,15 @@ export function resolveCatalogueLessonQuizzes({ catalogue, quizzes, lessonId, pr
       continue;
     }
     if (quiz.profileId !== profileId || quiz.lessonId !== lessonId) continue;
+    const lesson = resolution.lesson;
+    const conflict = [["level", lesson.levelId], ["levelId", lesson.levelId], ["subject", lesson.subjectId],
+      ["subjectId", lesson.subjectId], ["matiere", lesson.subjectId], ["chapter", lesson.chapterId],
+      ["chapterId", lesson.chapterId], ["chapitre", lesson.chapterId]]
+      .some(([key, expected]) => quiz[key] !== undefined && quiz[key] !== null && quiz[key] !== expected);
+    if (conflict) {
+      invalidCount++;
+      continue;
+    }
     try {
       if (!validateQuiz(quiz)) {
         invalidCount++;
