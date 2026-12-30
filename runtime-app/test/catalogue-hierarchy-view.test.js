@@ -91,3 +91,36 @@ test("delegates lesson and hierarchy actions and removes listeners", () => {
 test("rejects a root without event support", () => {
   assert.throws(() => attachCatalogueHierarchyEvents(null), /root must support events/);
 });
+
+
+test("delegates subject and chapter actions with their complete hierarchy path", () => {
+  const listeners = new Map();
+  const root = {
+    addEventListener: (name, fn) => listeners.set(name, fn),
+    removeEventListener: name => listeners.delete(name),
+    contains: () => true
+  };
+  const calls = [];
+  const cleanup = attachCatalogueHierarchyEvents(root, {
+    onSubjectSelect: (id, levelId) => calls.push(["subject", id, levelId]),
+    onChapterSelect: (id, subjectId, levelId) => calls.push(["chapter", id, subjectId, levelId])
+  });
+  const level = { dataset: { levelId: "6e" } };
+  const subject = { dataset: { subjectId: "maths" } };
+  const makeTarget = (attribute, value, parents = {}) => ({
+    dataset: { [attribute.replace(/^data-/, "").replace(/-([a-z])/g, (_m, c) => c.toUpperCase())]: value },
+    hasAttribute: name => name === attribute,
+    closest: selector => {
+      if (selector === "[data-level-id]") return parents.level || null;
+      if (selector === "[data-subject-id]") return parents.subject || null;
+      return null;
+    }
+  });
+  listeners.get("click")({ target: makeTarget("data-catalogue-subject", "maths", { level }) });
+  listeners.get("click")({ target: makeTarget("data-catalogue-chapter", "fractions", { level, subject }) });
+  assert.deepEqual(calls, [
+    ["subject", "maths", "6e"],
+    ["chapter", "fractions", "maths", "6e"]
+  ]);
+  cleanup();
+});
