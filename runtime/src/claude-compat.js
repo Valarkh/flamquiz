@@ -143,7 +143,10 @@ export function createClaudeCompatibility({
     }
     const fallbackId = "practice-" + hashId(JSON.stringify(quiz.questions));
     const quizId = safeIdentifier(quiz.quizId, safeIdentifier(quiz.id, safeIdentifier(documentId, fallbackId)));
-    const chapterId = slugIdentifier(quiz.chapitre || quiz.chapter || quiz.subject || quiz.matiere);
+    const explicitChapter = quiz.chapitre || quiz.chapter || quiz.chapterId;
+    const hasExplicitChapter = typeof explicitChapter === "string" && explicitChapter.trim().length > 0;
+    const hasExistingVersion = typeof quiz.quizId === "string" && typeof quiz.quizVersion === "string";
+    const chapterId = slugIdentifier(explicitChapter || quiz.subject || quiz.matiere);
     const questions = quiz.questions.map((question, index) => {
       const questionId = "q" + (index + 1);
       const choices = Array.isArray(question.choices) ? question.choices : [];
@@ -166,18 +169,20 @@ export function createClaudeCompatibility({
         correctChoiceId: choiceIds[answerIndex]
       };
     });
-    if (!publish && typeof quiz.quizId === "string" && typeof quiz.quizVersion === "string") {
+    if (!publish && hasExistingVersion) {
       return { quizId: quiz.quizId, quizVersion: quiz.quizVersion, chapterId, questions };
     }
     const metadata = {
-      chapterId,
+      // For an existing immutable version, missing chapter metadata means "preserve the
+      // server value", not "infer a new chapter from the subject".
+      ...(hasExplicitChapter || !hasExistingVersion ? { chapterId } : {}),
       title: typeof quiz.title === "string" ? quiz.title : quizId,
       subject: typeof quiz.subject === "string" ? quiz.subject : typeof quiz.matiere === "string" ? quiz.matiere : "Autres",
       level: typeof quiz.level === "string" ? quiz.level : null,
       // M165 — identifiant stable de leçon pour les quiz d'entraînement (null sinon).
       lessonId: typeof quiz.lessonId === "string" && quiz.lessonId ? quiz.lessonId : null
     };
-    const response = typeof quiz.quizId === "string" && typeof quiz.quizVersion === "string"
+    const response = hasExistingVersion
       ? await runtime.updateQuizMetadata(profileId, quiz.quizId, { ...metadata, quizVersion: quiz.quizVersion })
       : await runtime.publishQuizVersion(profileId, {
           quizId,
@@ -192,7 +197,7 @@ export function createClaudeCompatibility({
     }
     quiz.quizId = published.quizId;
     quiz.quizVersion = published.quizVersion;
-    return { quizId: published.quizId, quizVersion: published.quizVersion, chapterId, questions };
+    return { quizId: published.quizId, quizVersion: published.quizVersion, chapterId: published.chapterId ?? chapterId, questions };
   }
 
   async function getCompletionCore() {
