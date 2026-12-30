@@ -384,6 +384,51 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
   });
 });
 
+test('M170-B1 L3: un invité peut révoquer ses propres sessions et appareils sans portée cross-compte', async t => {
+  await harness(t, async ({ sql, api, anonymous, enroll, bootstrap }) => {
+    const logoutGuest = await anonymous('guest-logout');
+    const logoutDevice = await enroll(logoutGuest.session, 'Device invité logout');
+    const logoutBootstrap = await bootstrap(logoutGuest.session, logoutDevice, 'Profil logout');
+    assert.equal(logoutBootstrap.status, 201);
+    const logout = await api('/sessions/logout', logoutGuest.session.access_token, logoutDevice, 'POST', {});
+    assert.equal(logout.status, 200, JSON.stringify(logout.json));
+    const logoutRows = await sql`
+      select
+        (select status from flamquiz.devices where device_id = ${logoutDevice}) as device_status,
+        (select status from flamquiz.session_devices where account_id = ${logoutGuest.userId} and device_id = ${logoutDevice}) as session_status
+    `;
+    assert.equal(logoutRows[0].device_status, 'active', 'logout ne révoque que la session');
+    assert.equal(logoutRows[0].session_status, 'revoked');
+
+    const allGuest = await anonymous('guest-revoke-all');
+    const allDevice = await enroll(allGuest.session, 'Device invité revoke-all');
+    const revokeAll = await api('/sessions/revoke-all', allGuest.session.access_token, allDevice, 'POST', {});
+    assert.equal(revokeAll.status, 200, JSON.stringify(revokeAll.json));
+    const allRows = await sql`
+      select
+        (select status from flamquiz.devices where device_id = ${allDevice}) as device_status,
+        (select status from flamquiz.session_devices where account_id = ${allGuest.userId} and device_id = ${allDevice}) as session_status
+    `;
+    assert.deepEqual(allRows[0], { device_status: 'revoked', session_status: 'revoked' });
+
+    const owner = await anonymous('guest-device-owner');
+    const ownerDevice = await enroll(owner.session, 'Device invité propriétaire');
+    const other = await anonymous('guest-device-other');
+    const otherDevice = await enroll(other.session, 'Device autre invité');
+    const crossAccount = await api(`/devices/${otherDevice}/revoke`, owner.session.access_token, ownerDevice, 'POST', {});
+    assert.equal(crossAccount.status, 404);
+    assert.equal(crossAccount.json.code, 'DEVICE_NOT_FOUND');
+    const ownDevice = await api(`/devices/${ownerDevice}/revoke`, owner.session.access_token, ownerDevice, 'POST', {});
+    assert.equal(ownDevice.status, 200, JSON.stringify(ownDevice.json));
+    const deviceRows = await sql`
+      select
+        (select status from flamquiz.devices where device_id = ${ownerDevice}) as device_status,
+        (select status from flamquiz.session_devices where account_id = ${owner.userId} and device_id = ${ownerDevice}) as session_status
+    `;
+    assert.deepEqual(deviceRows[0], { device_status: 'revoked', session_status: 'revoked' });
+  });
+});
+
 test('M170-B1 L3: autoconfirmation never grants adult rights without OTP proof', { skip: !AUTOCONFIRM }, async t => {
   await harness(t, async ({ sql, api, anonymous, enroll, bootstrap }) => {
     const guest = await anonymous('autoconfirm');

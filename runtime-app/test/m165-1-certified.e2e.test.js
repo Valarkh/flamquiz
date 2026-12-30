@@ -187,8 +187,8 @@ test('L2 opérations en attente signalées distinctement des récompenses certif
   await waitForCondition(() => game.evaluate(() => (certifiedProgression()?.badges || []).length === 2));
 
   // Injection d'une opération locale en attente (simulation d'une synchronisation non confirmée).
-  await game.evaluate(() => {
-    localOperations.set('pending-test', { documentId: 'etoiles', revision: 1, status: 'pending', signature: 'x', value: {} });
+  await game.evaluate(async () => {
+    await enqueueLocalOperation('etoiles', { id: 'etoiles', total: 7, log: [], badges: [] }, 'pending-test-signature');
   });
   const text = await game.evaluate(() => { badges(); return document.querySelector('#app').innerText; });
   assert.match(text, /en attente de confirmation serveur/, 'opération pending signalée');
