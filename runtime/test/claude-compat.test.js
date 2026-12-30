@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createClaudeCompatibility } from '../src/claude-compat.js';
 import { createLocalStore, createHashPort } from '../../prototype-local/m153-quiz-completion/src/simulated-adapters.js';
 import { OfflineQuizCompletionCore } from '../../prototype-local/m153-quiz-completion/src/offline-core.js';
-import { makeSnapshot, offlineInput } from '../../prototype-local/m153-quiz-completion/test/helpers.js';
+import { makeSnapshot, offlineInput, createHarness, makeQuiz } from '../../prototype-local/m153-quiz-completion/test/helpers.js';
 
 const FAMILY = 'family-1';
 const PROFILE = 'profile-1';
@@ -605,6 +605,60 @@ test('sample.json : stockage durable indisponible bloque la requête avant gén�
   }
 });
 
+
+test('dispose pendant server.send : le store reste ouvert jusqu’à la réponse engagée', async () => {
+  const scope = { installationId: 'device-1', familyId: FAMILY, profileId: PROFILE };
+  const harness = createHarness({
+    quizzes: [makeQuiz({ familyId: FAMILY, profileId: PROFILE })],
+    sessions: [{
+      sessionToken: 'session-alice', sessionId: 'session-1', accountId: 'account-a',
+      familyId: FAMILY, profileIds: [PROFILE], deviceId: 'device-1', status: 'active'
+    }]
+  });
+  const store = createLocalStore({ scope });
+  const seed = new OfflineQuizCompletionCore({
+    store,
+    server: { async restore() { throw new Error('not used'); }, async send() { throw new Error('not used'); } },
+    hash: harness.hash,
+    scope
+  });
+  await seed.completeOffline(offlineInput({ familyId: FAMILY, profileId: PROFILE }));
+
+  let releaseSend;
+  let markSendStarted;
+  const sendGate = new Promise(resolve => { releaseSend = resolve; });
+  const sendStarted = new Promise(resolve => { markSendStarted = resolve; });
+  let closeCalls = 0;
+  store.close = () => { closeCalls += 1; };
+  const runtime = makeRuntime({
+    async getSession() { return { access_token: 'session-alice' }; },
+    async getDeviceId() { return 'device-1'; },
+    async getProfileSnapshot() {
+      return { snapshot: await makeSnapshot(harness.hash, scope, 0) };
+    },
+    async completeQuiz(_profileId, input) {
+      markSendStarted();
+      await sendGate;
+      return await harness.gateway.send(input);
+    }
+  });
+  const compat = createClaudeCompatibility({
+    runtime, familyId: FAMILY, profileId: PROFILE,
+    createLocalStore: () => store,
+    hashPort: harness.hash
+  });
+
+  const pending = compat.syncPendingCompletions();
+  await sendStarted;
+  compat.dispose();
+  assert.equal(closeCalls, 0, 'dispose ne ferme pas un store utilisé par un envoi déjà engagé');
+
+  releaseSend();
+  const result = await pending;
+  assert.equal(result.cancelled, true);
+  assert.equal(result.acknowledged.length, 1, 'la réponse déjà engagée est persistée avant arrêt');
+  assert.equal(closeCalls, 1, 'le store est fermé exactement après la fin de la synchronisation');
+});
 
 test('dispose invalide une synchronisation en attente avant tout envoi de complétion', async () => {
   const hash = createHashPort();

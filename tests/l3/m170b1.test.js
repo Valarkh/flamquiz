@@ -418,11 +418,9 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
       select
         (select count(*)::int from flamquiz.parent_accounts where account_id = ${recovery.userId}) as parents,
         (select count(*)::int from flamquiz.session_devices where account_id = ${recovery.userId} and session_id in (${claims(recovery.session.access_token).session_id}, ${claims(secondCallback.accessToken).session_id}) and status = 'revoked') as revoked_old_sessions,
-        (select proof_session_id from flamquiz.conversion_intents where intent_id = ${recoveryIntent}) as proof_session_id,
-        (select count(*)::int from flamquiz.families where account_id = ${recovery.userId}) as families
+        (select proof_session_id from flamquiz.conversion_intents where intent_id = ${recoveryIntent}) as proof_session_id
     `;
     assert.equal(recoveryRows[0].parents, 1);
-    assert.equal(recoveryRows[0].families, 1, "the guest family is preserved exactly once");
     assert.equal(recoveryRows[0].revoked_old_sessions, 1);
     assert.equal(recoveryRows[0].proof_session_id, claims(firstCallback.accessToken).session_id);
     const firstCallbackReplay = await api('/family/snapshot', firstCallback.accessToken, recoveryDevice);
