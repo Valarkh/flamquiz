@@ -8,14 +8,22 @@ function first(source, keys) {
   return null;
 }
 
+function consistentIdentity(source, keys) {
+  const values = keys
+    .filter(key => typeof source?.[key] === "string" && source[key].trim())
+    .map(key => source[key].trim());
+  if (!values.length || new Set(values).size !== 1) return null;
+  return values[0];
+}
+
 export function buildCatalogueTree(catalogue, { level = null } = {}) {
   if (!Array.isArray(catalogue)) throw new TypeError("catalogue must be an array");
   const levels = new Map(), seen = new Set();
   let invalidCount = 0;
   for (const entry of catalogue) {
     if (!isRecord(entry)) { invalidCount++; continue; }
-    const levelId = first(entry, ["levelId", "level"]), subjectId = first(entry, ["subjectId", "subject"]);
-    const chapterId = first(entry, ["chapterId", "chapter"]), lessonId = first(entry, ["lessonId", "id"]);
+    const levelId = consistentIdentity(entry, ["levelId", "level"]), subjectId = consistentIdentity(entry, ["subjectId", "subject"]);
+    const chapterId = consistentIdentity(entry, ["chapterId", "chapter"]), lessonId = consistentIdentity(entry, ["lessonId", "id"]);
     const lessonTitle = first(entry, ["lessonTitle", "title", "name"]);
     if (!validId(levelId) || !validId(lessonId) || !validIdOrText(subjectId) || !validIdOrText(chapterId) || !validIdOrText(lessonTitle)) { invalidCount++; continue; }
     if (level && levelId !== level) continue;
@@ -95,7 +103,7 @@ export function createCatalogueGenerationContext({catalogue,lessonId,profileLeve
   if(!validId(lessonId)) throw new TypeError("lessonId is invalid");
   if(typeof profileLevel!=="string"||!profileLevel.trim()) throw new TypeError("profileLevel is required");
   if(!Array.isArray(catalogue)) throw new TypeError("catalogue must be an array");
-  const matches=catalogue.filter(x=>x&&(x.lessonId===lessonId||x.id===lessonId));
+  const matches=catalogue.filter(x=>x && (typeof x.lessonId === "string" ? x.lessonId === lessonId : x.id === lessonId));
   if(matches.length!==1) throw new TypeError("lessonId must resolve to exactly one canonical catalogue lesson");
   const {tree}=buildCatalogueTree(catalogue), lesson=findCatalogueLesson(tree,lessonId);
   if(!lesson) throw new TypeError("lessonId is not in the catalogue");
