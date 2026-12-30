@@ -6,6 +6,8 @@
 // (déclaré). Les états orphelins de réconciliation sont injectés en SQL (déclaré).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { canonicalize } from '../../prototype-local/m153-quiz-completion/src/canonical.js';
 import { createRequire } from 'node:module';
 import { createApp } from '../../backend/src/app.js';
 import { createDatabase } from '../../backend/src/db.js';
@@ -390,6 +392,66 @@ test('L3 M168 — publication, idempotence, concurrence, reprise, récupération
     );
     const usage = await usageRow(familyId, profileId);
     assert.equal(usage.debited_units, 1);
+  });
+
+  await t.test('8a. mise à jour légitime de best conserve la récupération IA', async () => {
+    const { runtime, familyId, profileId } = await makeFamily('p8best');
+    const created = await runtime.generateQuiz({
+      profileId, prompt: PROMPT, images: [jpegDataUrl()], generationId: 'gen-l3-8best'
+    });
+    const docs = await sql`
+      select payload, revision from flamquiz.profile_documents
+      where family_id = ${familyId} and profile_id = ${profileId}
+        and document_id = ${created.quiz.quizId}
+    `;
+    const progressed = { ...docs[0].payload, best: 5 };
+    const nextHash = createHash('sha256').update(canonicalize(progressed), 'utf8').digest('hex');
+    await sql`
+      update flamquiz.profile_documents
+      set revision = revision + 1, payload = ${progressed}, payload_hash = ${nextHash}
+      where family_id = ${familyId} and profile_id = ${profileId}
+        and document_id = ${created.quiz.quizId}
+    `;
+    const recovered = await runtime.getAiGeneration(profileId, 'gen-l3-8best');
+    assert.equal(recovered.quiz.best, 5);
+    assert.equal(recovered.quiz.title, created.quiz.title);
+  });
+
+  await t.test('8b. hash recalculé après altération du contenu à révision constante reste refusé', async () => {
+    const { runtime, familyId, profileId } = await makeFamily('p8b');
+    const args = { profileId, prompt: PROMPT, images: [jpegDataUrl()], generationId: 'gen-l3-8b' };
+    const created = await runtime.generateQuiz(args);
+    const docs = await sql`
+      select payload, revision from flamquiz.profile_documents
+      where family_id = ${familyId} and profile_id = ${profileId}
+        and document_id = ${created.quiz.quizId}
+    `;
+    const tampered = structuredClone(docs[0].payload);
+    tampered.title = 'Titre altéré';
+    tampered.questions[0].q = 'Question altérée';
+    const recomputedHash = createHash('sha256').update(canonicalize(tampered), 'utf8').digest('hex');
+    await sql`
+      update flamquiz.profile_documents
+      set payload = ${tampered}, payload_hash = ${recomputedHash}
+      where family_id = ${familyId} and profile_id = ${profileId}
+        and document_id = ${created.quiz.quizId}
+    `;
+    const afterMutation = await sql`
+      select revision from flamquiz.profile_documents
+      where family_id = ${familyId} and profile_id = ${profileId}
+        and document_id = ${created.quiz.quizId}
+    `;
+    assert.equal(Number(afterMutation[0].revision), Number(docs[0].revision), 'la révision reste identique');
+    await assert.rejects(
+      runtime.getAiGeneration(profileId, args.generationId),
+      error => error.code === 'AI_GENERATION_RESULT_UNAVAILABLE' && error.status === 409
+    );
+    const providerCalls = provider.state.calls;
+    await assert.rejects(
+      runtime.generateQuiz(args),
+      error => error.code === 'AI_GENERATION_RESULT_UNAVAILABLE' && error.status === 409
+    );
+    assert.equal(provider.state.calls, providerCalls, 'le duplicate refusé ne rappelle jamais le fournisseur');
   });
 
   await t.test('9. réconciliation après crash : orphelins running → failed_retryable, reprise sûre', async () => {

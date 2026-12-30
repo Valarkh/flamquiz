@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { scrypt } from "@noble/hashes/scrypt";
 import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig, createPinClient, createBrowserPinStorage } from "../../runtime/src/index.js";
 import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
+import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
 import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, SESSION_START_VERSION } from "../../runtime/src/session-protocol.js";
 import { resolveSnapshotApplication, snapshotGuardError } from "../../runtime/src/snapshot-guard.js";
 import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache } from "./native-home.js";
@@ -621,7 +622,9 @@ async function reconcilePendingAiGeneration(profileId) {
     const raw = localStorage.getItem(key);
     if (raw) pending = JSON.parse(raw);
   } catch { pending = null; }
-  if (!pending || typeof pending.generationId !== "string") return;
+  if (!pending || typeof pending.generationId !== "string"
+    || !/^[A-Za-z0-9._:-]{1,128}$/.test(pending.generationId)
+    || typeof pending.fingerprint !== "string" || !/^[a-f0-9]{64}$/i.test(pending.fingerprint)) return;
   let result;
   try {
     result = await state.runtime.getAiGeneration(profileId, pending.generationId);
@@ -631,7 +634,7 @@ async function reconcilePendingAiGeneration(profileId) {
   if (state.activeProfileId !== profileId) return;
   const generationStatus = result?.generation?.status;
   const banner = app.querySelector("[data-ai-recovery]");
-  if (generationStatus === "completed" && result.quiz) {
+  if (generationStatus === "completed" && isValidCompletedGeneration(result, pending.generationId, profileId)) {
     try { localStorage.removeItem(key); } catch { /* stockage indisponible */ }
     if (banner) {
       banner.hidden = false;

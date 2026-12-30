@@ -155,21 +155,24 @@ test('M168 sample.json: a definitive error closes the intent', async () => {
   });
 });
 
-test('M168 sample.json: historical runtimes returning a bare quiz keep working', async () => {
-  const storage = memoryStorage();
-  await withStorage(storage, async () => {
-    const runtime = makeRuntime({
-      async generateQuiz() { return { id: 'quiz-old', title: 'Ancien format', questions: Array.from({ length: 8 }, (_, index) => ({
-          q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
-          answer: 1, why: 'Explication courte', tip: 'Indice utile'
-        })) }; }
+test('M168 sample.json: historical bare quizzes from 1, 2, 5, 7 and 8 questions keep working', async () => {
+  for (const count of [1, 2, 5, 7, 8]) {
+    const storage = memoryStorage();
+    await withStorage(storage, async () => {
+      const runtime = makeRuntime({
+        async generateQuiz() { return { id: 'quiz-old', title: 'Ancien format', questions: Array.from({ length: count }, (_, index) => ({
+            q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
+            answer: 1, why: 'Explication courte', tip: 'Indice utile'
+          })) }; }
+      });
+      const compat = makeCompat(runtime);
+      const quiz = await compat.use('sample').json('Une leçon', { images: [] });
+      assert.equal(quiz.title, 'Ancien format');
+      assert.equal(quiz.questions.length, count);
+      assert.equal(quiz.documentRevision, undefined);
+      compat.dispose();
     });
-    const compat = makeCompat(runtime);
-    const quiz = await compat.use('sample').json('Une leçon', { images: [] });
-    assert.equal(quiz.title, 'Ancien format');
-    assert.equal(quiz.documentRevision, undefined);
-    compat.dispose();
-  });
+  }
 });
 
 test('M168 sample.getGeneration delegates scoped recovery to the runtime', async () => {

@@ -3,6 +3,30 @@ import { M153Error } from "../../prototype-local/m153-quiz-completion/src/errors
 import { IndexedDBLocalStore } from "../../prototype-local/m153-l2/src/indexeddb-store.js";
 import { isValidQuizForStart } from "./session-protocol.js";
 
+export function isValidCompletedGeneration(result, expectedGenerationId, expectedProfileId) {
+  const quiz = result?.quiz;
+  const generation = result?.generation;
+  const revision = result?.documentRevision ?? generation?.documentRevision;
+  return Boolean(
+    quiz && typeof quiz === "object" && !Array.isArray(quiz)
+    && isValidQuizForStart(quiz)
+    && generation && generation.status === "completed"
+    && generation.generationId === expectedGenerationId
+    && typeof quiz.id === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(quiz.id)
+    && typeof quiz.quizId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(quiz.quizId)
+    && typeof quiz.quizVersion === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(quiz.quizVersion)
+    && typeof generation.quizId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(generation.quizId)
+    && typeof generation.quizVersion === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(generation.quizVersion)
+    && quiz.id === quiz.quizId
+    && generation.quizId === quiz.quizId
+    && generation.quizVersion === quiz.quizVersion
+    && Number.isSafeInteger(revision) && revision > 0
+    && Number.isSafeInteger(generation.documentRevision)
+    && generation.documentRevision === revision
+    && (!quiz.profileId || quiz.profileId === expectedProfileId)
+  );
+}
+
 function hashId(value) {
   let hash = 2166136261;
   for (const char of String(value)) {
@@ -310,32 +334,7 @@ export function createClaudeCompatibility({
     return value;
   }
 
-  function isValidCompletedGeneration(result, expectedGenerationId) {
-    const quiz = result?.quiz;
-    const generation = result?.generation;
-    const revision = result?.documentRevision ?? generation?.documentRevision;
-    return Boolean(
-      quiz && typeof quiz === "object" && !Array.isArray(quiz)
-      && isValidQuizForStart(quiz) && quiz.questions.length === 8
-      && generation && generation.status === "completed"
-      && generation.generationId === expectedGenerationId
-      // A completed generation is a durable published result, not a legacy bare quiz:
-      // every identity field must be present, valid and mutually consistent before
-      // the recovery intent can be cleared or replaced.
-      && typeof quiz.id === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(quiz.id)
-      && typeof quiz.quizId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(quiz.quizId)
-      && typeof quiz.quizVersion === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(quiz.quizVersion)
-      && typeof generation.quizId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(generation.quizId)
-      && typeof generation.quizVersion === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(generation.quizVersion)
-      && quiz.id === quiz.quizId
-      && generation.quizId === quiz.quizId
-      && generation.quizVersion === quiz.quizVersion
-      && Number.isSafeInteger(revision) && revision > 0
-      && Number.isSafeInteger(generation.documentRevision)
-      && generation.documentRevision === revision
-      && (!quiz.profileId || quiz.profileId === profileId)
-    );
-  }
+
   function writePendingGeneration(value) {
     const storage = globalThis.localStorage;
     if (!storage || (value && typeof storage.setItem !== "function")
@@ -381,7 +380,7 @@ export function createClaudeCompatibility({
         const previousResolved = previousStatus === "not_found"
           || previousStatus === "unusable_source" || previousStatus === "failed_final"
           || previousStatus === "failed_retryable"
-          || (previousStatus === "completed" && isValidCompletedGeneration(previous, pending.generationId));
+          || (previousStatus === "completed" && isValidCompletedGeneration(previous, pending.generationId, profileId));
         if (!previousResolved) {
           throw new M153Error("AI_RECOVERY_PENDING", "A previous quiz generation is not yet resolved; its recovery intent was preserved");
         }
@@ -438,12 +437,12 @@ export function createClaudeCompatibility({
         && !Array.isArray(generated.quiz);
       const quiz = isEnvelope ? generated.quiz : generated;
       if (hasGenerationEnvelope) {
-        if (!isEnvelope || !isValidCompletedGeneration(generated, pending.generationId)) {
+        if (!isEnvelope || !isValidCompletedGeneration(generated, pending.generationId, profileId)) {
           throw new M153Error("SERVER_RESPONSE_INVALID",
             "Completed generation response is invalid or contradictory; recovery intent was preserved");
         }
       } else if (!quiz || typeof quiz !== "object" || Array.isArray(quiz)
-        || !isValidQuizForStart(quiz) || quiz.questions.length !== 8
+        || !isValidQuizForStart(quiz)
         || (quiz.profileId && quiz.profileId !== profileId)) {
         throw new M153Error("SERVER_RESPONSE_INVALID", "Generated quiz response is invalid; recovery intent was preserved");
       }

@@ -291,6 +291,28 @@ test('sample.json : quiz vide ou identifiants contradictoires conservent le pend
   }
 });
 
+test('sample.json : enveloppes completed valides conservent les nombres de questions 1, 2, 5, 7 et 8', async () => {
+  for (const count of [1, 2, 5, 7, 8]) {
+    const runtime = makeRuntime({
+      async generateQuiz(args) {
+        this.calls.generate.push(args);
+        const quiz = makeGeneratedQuiz({
+          questions: Array.from({ length: count }, (_value, index) => ({
+            q: "Question " + (index + 1) + " ?", choices: ["A", "B", "C"],
+            answer: 1, why: "Explication.", tip: "Indice."
+          }))
+        });
+        return makeGenerationEnvelope(args.generationId, quiz);
+      }
+    });
+    const compat = makeCompat(runtime);
+    const quiz = await compat.use('sample').json('Leçon adaptative', { images: [] });
+    assert.equal(quiz.questions.length, count);
+    assert.equal(defaultStorage.has('flamquiz.ai-pending.' + PROFILE), false);
+    compat.dispose();
+  }
+});
+
 test('sample.json : completed exige tous les identifiants obligatoires et cohérents', async () => {
   const invalidEnvelope = [
     envelope => { delete envelope.quiz.id; },

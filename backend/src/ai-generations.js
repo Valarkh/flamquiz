@@ -46,6 +46,12 @@ function canonical(value) {
   return output;
 }
 
+// `best` is mutable learning progress; all other generated document fields are anchored.
+function generationContent(payload) {
+  const { best: _best, ...content } = payload;
+  return content;
+}
+
 function publicView(row) {
   return {
     generationId: row.generation_id,
@@ -287,6 +293,8 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       assert(!/data:image\//i.test(documentJson), 502, 'AI_QUIZ_INVALID', 'generated quiz contains forbidden image data');
       assert(Buffer.byteLength(documentJson, 'utf8') <= MAX_DISPLAY_DOCUMENT_BYTES, 502, 'AI_QUIZ_INVALID', 'generated quiz exceeds the display document size limit');
       const documentHash = createHash('sha256').update(documentJson).digest('hex');
+      const documentContentJson = JSON.stringify(generationContent(documentPayload));
+      const documentContentHash = createHash('sha256').update(documentContentJson).digest('hex');
       await tx`
         insert into flamquiz.profile_documents(family_id, profile_id, document_id, revision, payload, payload_hash)
         values (${principal.familyId}, ${principal.profileId}, ${quizId}, 1, ${documentPayload}, ${documentHash})
@@ -300,7 +308,8 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       const updated = await tx`
         update flamquiz.ai_generations set
           status = 'completed', quiz_version = ${published.quizVersion},
-          document_id = ${quizId}, document_revision = 1, quota_debited = true,
+          document_id = ${quizId}, document_revision = 1, document_content_hash = ${documentContentHash},
+          quota_debited = true,
           input_tokens = ${generated.usage?.inputTokens ?? null},
           output_tokens = ${generated.usage?.outputTokens ?? null},
           retryable = false, retry_after_seconds = null, finished_at = now()
@@ -395,17 +404,23 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     `;
     const document = documents[0];
     const validRevision = document && row.document_revision !== null
-      && revisionFromDatabase(document.revision) === revisionFromDatabase(row.document_revision);
+      && revisionFromDatabase(document.revision) >= revisionFromDatabase(row.document_revision);
     const validPayload = document?.payload && typeof document.payload === 'object'
       && !Array.isArray(document.payload)
       && document.payload.id === row.quiz_id
       && document.payload.quizId === row.quiz_id
-      && document.payload.quizVersion === row.quiz_version;
+      && document.payload.quizVersion === row.quiz_version
+      && (document.payload.best === undefined || document.payload.best === null
+        || (typeof document.payload.best === 'number' && Number.isFinite(document.payload.best) && document.payload.best >= 0));
     const canonicalJson = validPayload ? JSON.stringify(canonical(document.payload)) : '';
     const validHash = validPayload && typeof document.payload_hash === 'string'
       && /^[a-f0-9]{64}$/.test(document.payload_hash)
       && createHash('sha256').update(canonicalJson).digest('hex') === document.payload_hash;
-    assert(validRevision && validPayload && validHash, 409, 'AI_GENERATION_RESULT_UNAVAILABLE',
+    const contentJson = validPayload ? JSON.stringify(canonical(generationContent(document.payload))) : '';
+    const validContentHash = validPayload && typeof row.document_content_hash === 'string'
+      && /^[a-f0-9]{64}$/.test(row.document_content_hash)
+      && createHash('sha256').update(contentJson).digest('hex') === row.document_content_hash;
+    assert(validRevision && validPayload && validHash && validContentHash, 409, 'AI_GENERATION_RESULT_UNAVAILABLE',
       'published quiz document no longer matches its completed generation', {
         retryable: false, details: { generationId: row.generation_id }
       });
