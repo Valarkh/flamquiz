@@ -196,6 +196,9 @@ export async function putProfileDocument(sql, principal, documentId, body) {
   return await sql.begin(async tx => {
     await lockActiveSession(tx, principal);
     if (Object.hasOwn(payload, 'generationId')) {
+      // Ces deux champs appartiennent à l'enveloppe runtime, pas au document persistant.
+      delete payload.documentRevision;
+      delete payload.generationStatus;
       const generationId = payload.generationId;
       assert(typeof generationId === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(generationId),
         409, 'AI_GENERATION_RESULT_UNAVAILABLE', 'AI generation identity is invalid');

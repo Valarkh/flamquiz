@@ -20,7 +20,7 @@ function makeRuntime(overrides = {}) {
     async generateQuiz(args) {
       calls.generate.push(args);
       return {
-        quiz: { id: 'quiz-test', quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({
+        quiz: { id: 'quiz-test', quizId: 'quiz-test', quizVersion: 'v1', generationId: args.generationId, title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({
           q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
           answer: 1, why: 'Explication courte', tip: 'Indice utile'
         })) },
@@ -31,7 +31,7 @@ function makeRuntime(overrides = {}) {
     },
     async getAiGeneration(profileId, generationId) {
       calls.get.push([profileId, generationId]);
-      return { generation: { generationId, status: 'completed', quizId: 'quiz-test', quizVersion: 'v1', documentRevision: 1 }, quiz: { id: 'quiz-test', quizId: 'quiz-test', quizVersion: 'v1', title: 'Récupéré', questions: Array.from({ length: 8 }, (_, index) => ({
+      return { generation: { generationId, status: 'completed', quizId: 'quiz-test', quizVersion: 'v1', documentRevision: 1 }, quiz: { id: 'quiz-test', quizId: 'quiz-test', quizVersion: 'v1', generationId, title: 'Récupéré', questions: Array.from({ length: 8 }, (_, index) => ({
           q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
           answer: 1, why: 'Explication courte', tip: 'Indice utile'
         })) } };

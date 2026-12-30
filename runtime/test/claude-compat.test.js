@@ -115,7 +115,7 @@ test('documents : une mise à jour best de quiz IA terminé ne republie pas sa v
 
 test('documents : une sauvegarde IA ne peut modifier que best', async () => {
   const generationId = 'gen-immutable-guard';
-  const original = { ...makeGeneratedQuiz(), generationId };
+  const original = { ...makeGeneratedQuiz(), generationId, quizType: 'photo', createdAt: '2026-12-30T00:00:00.000Z' };
   for (const mutate of [
     quiz => { quiz.questions = []; },
     quiz => { delete quiz.quizType; },
@@ -131,7 +131,7 @@ test('documents : une sauvegarde IA ne peut modifier que best', async () => {
       }
     });
     const compat = makeCompat(runtime);
-    const payload = structuredClone(original);
+    const payload = { ...structuredClone(original), documentRevision: 1, generationStatus: 'completed' };
     mutate(payload);
     payload.best = 7;
     await assert.rejects(

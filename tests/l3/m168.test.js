@@ -404,7 +404,8 @@ test('L3 M168 — publication, idempotence, concurrence, reprise, récupération
     const compat = createClaudeCompatibility({ runtime, familyId, profileId, hashPort: createHashPort() });
     const documents = compat.use('db').collection('data/users/' + familyId);
     await documents.doc(created.quiz.quizId).set({
-      ...created.quiz, generationId: created.generation.generationId, best: 5
+      ...created.quiz, generationId: created.generation.generationId, best: 5,
+      documentRevision: created.documentRevision, generationStatus: 'completed'
     });
     compat.dispose();
     const recovered = await runtime.getAiGeneration(profileId, 'gen-l3-8best');

@@ -74,7 +74,7 @@ function clone(value) {
 }
 
 function canonicalDocumentContent(value) {
-  const { best: _best, ...content } = value;
+  const { best: _best, documentRevision: _documentRevision, generationStatus: _generationStatus, ...content } = value;
   const sort = item => {
     if (Array.isArray(item)) return item.map(sort);
     if (!item || typeof item !== "object") return item;
@@ -518,6 +518,9 @@ export function createClaudeCompatibility({
                   payload = { ...payload, quizId: published.quizId, quizVersion: published.quizVersion };
                 }
               }
+              // Les métadonnées de transport ne font pas partie du document publié.
+              delete payload.documentRevision;
+              delete payload.generationStatus;
               const baseRevision = revisions.get(documentId) || 0;
               try {
                 const response = await runtime.putProfileDocument(profileId, documentId, payload, baseRevision);

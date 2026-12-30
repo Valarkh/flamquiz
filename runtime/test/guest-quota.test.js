@@ -76,7 +76,7 @@ test('B2 L1 compatibility forwards server quota without letting a UI callback br
     const runtime = {
       async generateQuiz(args) {
         return {
-          quiz: { id: 'quiz-quota', quizId: 'quiz-quota', quizVersion: 'v1', title: 'Quiz', questions: Array.from({ length: 8 }, (_, index) => ({
+          quiz: { id: 'quiz-quota', quizId: 'quiz-quota', quizVersion: 'v1', generationId: args.generationId, title: 'Quiz', questions: Array.from({ length: 8 }, (_, index) => ({
           q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
           answer: 1, why: 'Explication courte', tip: 'Indice utile'
         })) },
