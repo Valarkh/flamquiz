@@ -123,3 +123,20 @@ test("rejects contradictory identity aliases instead of choosing the first value
     profileLevel: "6e"
   }), /exactly one|not in the catalogue/);
 });
+
+
+test("duplicate or unknown lesson ids invalidate the certified progression snapshot", () => {
+  const duplicate = buildCatalogueNavigationModel(catalogue, {
+    lessons: [
+      { lessonId: "l1", mastered: false, explored: true, attempts: 1 },
+      { lessonId: "l1", mastered: true, explored: true, attempts: 2 }
+    ]
+  });
+  const unknown = buildCatalogueNavigationModel(catalogue, {
+    lessons: [{ lessonId: "not-canonical", mastered: false, explored: false, attempts: 0 }]
+  });
+  for (const result of [duplicate, unknown]) {
+    assert.equal(result.progressionSource, "unavailable");
+    assert.ok(result.lessons.every(lesson => lesson.status === "unavailable"));
+  }
+});
