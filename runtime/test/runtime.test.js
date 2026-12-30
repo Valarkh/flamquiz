@@ -452,6 +452,7 @@ test("runtime annule une mutation PIN/conversion invalidée avant son envoi rés
     signOut: async () => ({ data: {}, error: null }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
   }};
+  let active = true;
   const operations = [
     runtime => runtime.setProfilePin("profile-1", { mode: "child" }, { isCurrent: () => active }),
     runtime => runtime.removeProfilePin("profile-1", { mode: "parent" }, { isCurrent: () => active }),
@@ -464,7 +465,7 @@ test("runtime annule une mutation PIN/conversion invalidée avant son envoi rés
     let markDeviceRead;
     const deviceGate = new Promise(resolve => { releaseDevice = resolve; });
     const deviceRead = new Promise(resolve => { markDeviceRead = resolve; });
-    let active = true;
+    active = true;
     let fetches = 0;
     const runtime = createFlamQuizRuntime({
       config: parseRuntimeConfig(configInput),
