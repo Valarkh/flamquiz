@@ -73,7 +73,7 @@ test("delegates lesson and hierarchy actions and removes listeners", () => {
     onSearch: value => calls.push(["search", value])
   });
   const target = (attribute, value) => ({
-    dataset: { [attribute.replace("data-catalogue-", "").replace(/-([a-z])/g, (_, c) => c.toUpperCase())]: value },
+    dataset: { [attribute.replace(/^data-/, "").replace(/-([a-z])/g, (_, c) => c.toUpperCase())]: value },
     hasAttribute: name => name === attribute,
     closest: () => target(attribute, value)
   });
