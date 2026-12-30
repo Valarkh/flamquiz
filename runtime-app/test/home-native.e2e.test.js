@@ -573,7 +573,8 @@ test("HOME-NATIVE-V1 L2 : une déconnexion tardive ne remplace pas un profil ouv
 
   await page.locator("#signout").click();
   await logoutStarted;
-  // Le sélecteur reste affiché pendant l'appel : l'utilisateur choisit un profil plus récent.
+  // Le sélecteur familial doit être ouvert explicitement pendant que la déconnexion attend.
+  await page.locator("#child-picker").click();
   await page.locator(`[data-profile-choice="${PROFILE_A}"]`).click();
   await page.locator("[data-native-profile]").waitFor({ timeout: 20000 });
   releaseLogout();
@@ -635,22 +636,22 @@ test("HOME-NATIVE-V1 L2 : une action PIN en attente ne réouvre pas les réglage
       body: JSON.stringify({ ok: true, pinEnabled: true, pinRevision: 1, deviceVerifier: { pinRevision: 1, deviceSalt: "test-salt", verifierHash: "test-hash" } })
     });
   });
-  await page.route("**/family/snapshot", async route => {
-    if (route.request().url().includes("format=m153")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, snapshot: m153Snapshot(PROFILE_A) }) });
-    markRevisionStarted();
-    await revisionGate;
-    return route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ ok: true, access: { kind: "adult", state: "adult_finalized" }, snapshot: { source: "server", scope: { type: "family", familyId: FAMILY_ID }, revision: 5, data: { familyId: FAMILY_ID, name: "Famille Test", profiles: Object.values(world.profiles) }, payloadHash: "family-v5" } })
-    });
-  });
   let releaseRevision;
   let markStarted;
   const revisionGate = new Promise(resolve => { releaseRevision = resolve; });
   const revisionStarted = new Promise(resolve => { markStarted = resolve; });
-  // La route attend la révision serveur avant que l’activation du PIN puisse muter l’état.
-  const markRevisionStarted = markStarted;
+  t.after(() => releaseRevision());
+  // Suspend la lecture de révision DEC-035 effectuée avant setOwnPin ; la lecture M153 reste inchangée.
+  await page.route(`**/profiles/${PROFILE_A}/snapshot**`, async route => {
+    if (!route.request().url().includes("format=dec035")) return route.fallback();
+    markStarted();
+    await revisionGate;
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, snapshot: { source: "server", scope: { type: "profile", profileId: PROFILE_A }, revision: 5, data: {}, payloadHash: "profile-v5" } })
+    });
+  });
 
   await page.locator("#pin-settings").click();
   await page.locator("#pin-activate-form").waitFor();
