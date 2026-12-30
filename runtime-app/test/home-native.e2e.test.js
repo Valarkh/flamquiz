@@ -634,14 +634,14 @@ test("HOME-NATIVE-V1 L2 : une action PIN en attente ne réouvre pas les réglage
       body: JSON.stringify({ ok: true, pinEnabled: true, pinRevision: 1, deviceVerifier: { pinRevision: 1, deviceSalt: "test-salt", verifierHash: "test-hash" } })
     });
   });
-  await page.route(`**/profiles/${PROFILE_A}/snapshot**`, async route => {
+  await page.route("**/family/snapshot", async route => {
     if (route.request().url().includes("format=m153")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, snapshot: m153Snapshot(PROFILE_A) }) });
     markRevisionStarted();
     await revisionGate;
     return route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ ok: true, snapshot: { source: "server", scope: { type: "profile", profileId: PROFILE_A }, revision: 5, data: {}, payloadHash: "profile-v5" } })
+      body: JSON.stringify({ ok: true, access: { kind: "adult", state: "adult_finalized" }, snapshot: { source: "server", scope: { type: "family", familyId: FAMILY_ID }, revision: 5, data: { familyId: FAMILY_ID, name: "Famille Test", profiles: Object.values(world.profiles) }, payloadHash: "family-v5" } })
     });
   });
   let releaseRevision;
