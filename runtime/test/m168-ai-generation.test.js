@@ -88,7 +88,7 @@ test('M168 sample.json: a retryable error keeps the pending intent for recovery'
           error.retryable = true;
           throw error;
         }
-        return { quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({
+        return { quiz: { id: 'quiz-test', quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({
           q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
           answer: 1, why: 'Explication courte', tip: 'Indice utile'
         })) }, generation: { generationId: args.generationId, status: 'completed', quizId: 'quiz-test', quizVersion: 'v1', documentRevision: 1 }, documentRevision: 1 };
@@ -121,7 +121,7 @@ test('M168 sample.json: a different content is a new intent (new generationId)',
           error.retryable = true;
           throw error;
         }
-        return { quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({
+        return { quiz: { id: 'quiz-test', quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({
           q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
           answer: 1, why: 'Explication courte', tip: 'Indice utile'
         })) }, generation: { generationId: args.generationId, status: 'completed', quizId: 'quiz-test', quizVersion: 'v1', documentRevision: 1 }, documentRevision: 1 };
