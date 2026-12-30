@@ -110,7 +110,7 @@ test("delegates subject and chapter actions with their complete hierarchy path",
   const makeTarget = (attribute, value, parents = {}) => ({
     dataset: { [attribute.replace(/^data-/, "").replace(/-([a-z])/g, (_m, c) => c.toUpperCase())]: value },
     hasAttribute: name => name === attribute,
-    closest: selector => {
+    closest(selector) {
       if (selector.includes("[data-catalogue-")) return this;
       if (selector === "[data-level-id]") return parents.level || null;
       if (selector === "[data-subject-id]") return parents.subject || null;
