@@ -10,6 +10,16 @@ import {
   createAuthorizationPort, createClock, createHashPort, createIdPort,
   createLocalStore, createQuizCatalog, createServerStore
 } from "../../prototype-local/m153-quiz-completion/src/simulated-adapters.js";
+const testLocalStorage = new Map();
+Object.defineProperty(globalThis, "localStorage", {
+  configurable: true,
+  value: {
+    getItem: key => testLocalStorage.get(key) ?? null,
+    setItem: (key, value) => testLocalStorage.set(key, String(value)),
+    removeItem: key => testLocalStorage.delete(key)
+  }
+});
+test.beforeEach(() => testLocalStorage.clear());
 
 const configInput = {
   schemaVersion: 1,

@@ -20,7 +20,7 @@ function makeRuntime(overrides = {}) {
     async generateQuiz(args) {
       calls.generate.push(args);
       return {
-        quiz: { title: 'Généré', questions: [] },
+        quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({ q: `Question ${index + 1}` })) },
         generation: { generationId: args.generationId, status: 'completed' },
         documentRevision: 1,
         duplicate: false
@@ -78,7 +78,7 @@ test('M168 sample.json: a retryable error keeps the pending intent for recovery'
           error.retryable = true;
           throw error;
         }
-        return { quiz: { title: 'Généré', questions: [] }, generation: { generationId: args.generationId, status: 'completed' }, documentRevision: 1 };
+        return { quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({ q: `Question ${index + 1}` })) }, generation: { generationId: args.generationId, status: 'completed' }, documentRevision: 1 };
       }
     });
     const compat = makeCompat(runtime);
@@ -108,7 +108,7 @@ test('M168 sample.json: a different content is a new intent (new generationId)',
           error.retryable = true;
           throw error;
         }
-        return { quiz: { title: 'Généré', questions: [] }, generation: { generationId: args.generationId, status: 'completed' }, documentRevision: 1 };
+        return { quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({ q: `Question ${index + 1}` })) }, generation: { generationId: args.generationId, status: 'completed' }, documentRevision: 1 };
       }
     });
     const compat = makeCompat(runtime);
