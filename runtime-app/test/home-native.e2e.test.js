@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { canonicalize } from "../../prototype-local/m153-quiz-completion/src/canonical.js";
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -60,13 +62,79 @@ function makeWorld() {
 
 function progression(profileId) {
   const bob = profileId === PROFILE_B;
+  const level = bob ? "Seconde" : "6e";
+  const catalogue = LESSON_CATALOGUE.filter(lesson => lesson.level === level);
+  const selected = new Map();
+  const maths = catalogue.find(lesson => lesson.subjectId === "Maths");
+  const french = catalogue.find(lesson => lesson.subjectId === "Français");
+  if (maths) selected.set(maths.lessonId, { score: bob ? 4 : 6, lastAttemptAt: "2026-12-29T10:00:00.000Z" });
+  if (!bob && french) selected.set(french.lessonId, { score: 4, lastAttemptAt: "2026-12-28T10:00:00.000Z" });
+  const lessons = catalogue.map(lesson => {
+    const attempt = selected.get(lesson.lessonId);
+    const score = attempt?.score ?? 0;
+    return {
+      lessonId: lesson.lessonId,
+      subjectId: lesson.subjectId,
+      chapterId: lesson.chapterId,
+      title: lesson.title,
+      currentBest: score,
+      everBest: score,
+      attempts: attempt ? 1 : 0,
+      lastAttemptAt: attempt?.lastAttemptAt ?? null,
+      explored: score >= 4,
+      mastered: score >= 6
+    };
+  });
+  const explored = lessons.filter(lesson => lesson.explored);
+  const mastered = lessons.filter(lesson => lesson.mastered);
   return {
     schemaVersion: 1,
-    metrics: { quiz: bob ? 1 : 3, days: bob ? 1 : 2, stars: bob ? 3 : 7 },
+    timeZone: "Europe/Paris",
+    asOfDay: "2026-12-29",
+    badgeBasis: "current",
+    metrics: {
+      quiz: bob ? 1 : 3,
+      days: bob ? 1 : 2,
+      perfect: bob ? 0 : 1,
+      up: 0,
+      stars: bob ? 3 : 7,
+      rev: 0,
+      explored: explored.length,
+      maths: explored.filter(lesson => lesson.subjectId === "Maths").length,
+      fr: explored.filter(lesson => lesson.subjectId === "Français").length,
+      mastered: mastered.length
+    },
+    eligibleBadges: bob ? ["q1"] : ["q1", "p1"],
+    acquiredBadges: [],
     badges: bob ? ["q1"] : ["q1", "p1"],
     flame: { currentStreak: bob ? 1 : 4, lostDays: 0, activeToday: true, lastActivityDay: "2026-12-29" },
-    currentProgress: { explored: bob ? 1 : 2, mastered: bob ? 0 : 1 }
+    currentProgress: {
+      explored: lessons.filter(lesson => lesson.currentBest >= 4).length,
+      maths: lessons.filter(lesson => lesson.currentBest >= 4 && lesson.subjectId === "Maths").length,
+      fr: lessons.filter(lesson => lesson.currentBest >= 4 && lesson.subjectId === "Français").length,
+      mastered: lessons.filter(lesson => lesson.currentBest >= 6).length
+    },
+    revisionDays: [],
+    personalization: { avatarRevisionTier: 0, colorRevisionTier: 0 },
+    lessons
   };
+}
+
+function m153Snapshot(profileId) {
+  const revision = 5;
+  const data = {
+    familyId: FAMILY_ID,
+    profileId,
+    history: [],
+    rewardEvents: [],
+    conflicts: [],
+    projection: { completedQuizIds: [], bestPercentByQuiz: {}, chapterAverages: {}, starsTotal: profileId === PROFILE_B ? 3 : 7 },
+    progression: progression(profileId)
+  };
+  const payloadHash = createHash("sha256").update(canonicalize({
+    familyId: FAMILY_ID, profileId, revision, data
+  }), "utf8").digest("hex");
+  return { source: "server", familyId: FAMILY_ID, profileId, revision, data, payloadHash };
 }
 
 function allDocs(world, profileId) {
@@ -100,7 +168,7 @@ async function openApp(t, world, viewport = { width: 360, height: 640 }) {
   await page.route("**/profiles/*/snapshot**", route => {
     const profileId = route.request().url().match(/profiles\/([0-9a-f-]{36})/)[1];
     if (route.request().url().includes("format=m153")) {
-      return json(route, { ok: true, snapshot: { source: "server", familyId: FAMILY_ID, profileId, revision: 5, payloadHash: `progression-${profileId}-v5`, data: { familyId: FAMILY_ID, profileId, history: [], rewardEvents: [], conflicts: [], progression: progression(profileId) } } });
+      return json(route, { ok: true, snapshot: m153Snapshot(profileId) });
     }
     return json(route, { ok: true, snapshot: { source: "server", scope: { type: "profile" }, revision: 5, data: {}, payloadHash: "profile-v5" } });
   });
