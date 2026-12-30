@@ -319,7 +319,7 @@ export function createClaudeCompatibility({
       && isValidQuizForStart(quiz) && quiz.questions.length === 8
       && generation && generation.status === "completed"
       && generation.generationId === expectedGenerationId
-      && quiz.id === quiz.quizId
+      && (quiz.id === undefined || quiz.id === quiz.quizId)
       && generation.quizId === quiz.quizId
       && generation.quizVersion === quiz.quizVersion
       && Number.isSafeInteger(revision) && revision > 0
