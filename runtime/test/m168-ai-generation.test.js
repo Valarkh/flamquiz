@@ -91,7 +91,7 @@ test('M168 sample.json: a retryable error keeps the pending intent for recovery'
         return { quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({
           q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
           answer: 1, why: 'Explication courte', tip: 'Indice utile'
-        })) }, generation: { generationId: args.generationId, status: 'completed' }, documentRevision: 1 };
+        })) }, generation: { generationId: args.generationId, status: 'completed', quizId: 'quiz-test', quizVersion: 'v1', documentRevision: 1 }, documentRevision: 1 };
       }
     });
     const compat = makeCompat(runtime);
@@ -124,7 +124,7 @@ test('M168 sample.json: a different content is a new intent (new generationId)',
         return { quiz: { quizId: 'quiz-test', quizVersion: 'v1', title: 'Généré', questions: Array.from({ length: 8 }, (_, index) => ({
           q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
           answer: 1, why: 'Explication courte', tip: 'Indice utile'
-        })) }, generation: { generationId: args.generationId, status: 'completed' }, documentRevision: 1 };
+        })) }, generation: { generationId: args.generationId, status: 'completed', quizId: 'quiz-test', quizVersion: 'v1', documentRevision: 1 }, documentRevision: 1 };
       }
     });
     const compat = makeCompat(runtime);

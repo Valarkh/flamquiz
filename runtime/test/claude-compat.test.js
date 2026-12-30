@@ -327,6 +327,49 @@ test('sample.json : duplicate après échec de nettoyage restitue le quiz avec l
   }
 });
 
+test('sample.json : une nouvelle demande ne remplace pas une intention outcome_unknown', async () => {
+  const values = new Map();
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, String(value)),
+      removeItem: key => values.delete(key)
+    }
+  });
+  try {
+    let calls = 0;
+    let lookupId = null;
+    const runtime = makeRuntime({
+      async generateQuiz(args) {
+        this.calls.generate.push(args);
+        calls += 1;
+        const error = new Error('unknown');
+        error.code = 'AI_GENERATION_OUTCOME_UNKNOWN';
+        throw error;
+      },
+      async getAiGeneration(_profileId, generationId) {
+        lookupId = generationId;
+        return { generation: { generationId, status: 'outcome_unknown' }, quiz: null };
+      }
+    });
+    const compat = makeCompat(runtime);
+    await assert.rejects(compat.use('sample').json('Première leçon', { images: [] }),
+      error => error.code === 'AI_GENERATION_OUTCOME_UNKNOWN');
+    const before = values.get('flamquiz.ai-pending.' + PROFILE);
+    await assert.rejects(compat.use('sample').json('Autre leçon', { images: [] }),
+      error => error.code === 'AI_RECOVERY_PENDING');
+    assert.equal(calls, 1, 'aucune nouvelle génération ne démarre');
+    assert.equal(lookupId, JSON.parse(before).generationId);
+    assert.equal(values.get('flamquiz.ai-pending.' + PROFILE), before, 'l’intention incertaine reste intacte');
+    compat.dispose();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  }
+});
+
 test('sample.json : stockage durable indisponible bloque la requête avant génération', async () => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   Object.defineProperty(globalThis, 'localStorage', {

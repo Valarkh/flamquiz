@@ -319,6 +319,7 @@ export function createClaudeCompatibility({
       && isValidQuizForStart(quiz) && quiz.questions.length === 8
       && generation && generation.status === "completed"
       && generation.generationId === expectedGenerationId
+      && quiz.id === quiz.quizId
       && generation.quizId === quiz.quizId
       && generation.quizVersion === quiz.quizVersion
       && Number.isSafeInteger(revision) && revision > 0
@@ -371,6 +372,7 @@ export function createClaudeCompatibility({
         const previousStatus = previous?.generation?.status;
         const previousResolved = previousStatus === "not_found"
           || previousStatus === "unusable_source" || previousStatus === "failed_final"
+          || previousStatus === "failed_retryable"
           || (previousStatus === "completed" && isValidCompletedGeneration(previous, pending.generationId));
         if (!previousResolved) {
           throw new M153Error("AI_RECOVERY_PENDING", "A previous quiz generation is not yet resolved; its recovery intent was preserved");
