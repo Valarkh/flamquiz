@@ -137,3 +137,15 @@ test("exposes defensive state snapshots that cannot mutate controller state", ()
   assert.equal(controller.getState().levelId, null);
   assert.equal(controller.getState().query, "");
 });
+
+
+test("subject and chapter selection carries the complete hierarchy path", () => {
+  const controller = createCatalogueNavigationController(model);
+  assert.equal(controller.setSubject("maths", "6e"), true);
+  assert.equal(controller.getState().levelId, "6e");
+  assert.deepEqual(controller.getView().visibleLessons.map(item => item.id), ["l1", "l2", "l3"]);
+  assert.equal(controller.setChapter("fractions", "maths", "6e"), true);
+  assert.deepEqual(controller.getView().visibleLessons.map(item => item.id), ["l1", "l2"]);
+  assert.equal(controller.setSubject("maths", "seconde"), true);
+  assert.deepEqual(controller.getView().visibleLessons.map(item => item.id), ["l4"]);
+});
