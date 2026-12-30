@@ -100,34 +100,26 @@ export function createCatalogueNavigationController(model, { onChange = () => {}
       notify();
       return true;
     },
-    setSubject(subjectId) {
-      if (subjectId === null) {
-        state.subjectId = null;
-        state.chapterId = null;
-        state.selectedLessonId = null;
-        notify();
-        return true;
-      }
-      const levels = allLevels(model).filter(level => !state.levelId || level.id === state.levelId);
+    setSubject(subjectId, levelId = state.levelId) {
+      if (levelId !== null && !findUnique(allLevels(model), levelId)) return false;
+      const levels = allLevels(model).filter(level => !levelId || level.id === levelId);
       const subjects = levels.flatMap(level => level.subjects || []);
-      if (!findConsistent(subjects, subjectId)) return false;
+      if (subjectId !== null && !findConsistent(subjects, subjectId)) return false;
+      state.levelId = levelId;
       state.subjectId = subjectId;
       state.chapterId = null;
       state.selectedLessonId = null;
       notify();
       return true;
     },
-    setChapter(chapterId) {
-      if (chapterId === null) {
-        state.chapterId = null;
-        state.selectedLessonId = null;
-        notify();
-        return true;
-      }
-      const levels = allLevels(model).filter(level => !state.levelId || level.id === state.levelId);
-      const subjects = levels.flatMap(level => (level.subjects || []).filter(subject => !state.subjectId || subject.id === state.subjectId));
+    setChapter(chapterId, subjectId = state.subjectId, levelId = state.levelId) {
+      if (levelId !== null && !findUnique(allLevels(model), levelId)) return false;
+      const levels = allLevels(model).filter(level => !levelId || level.id === levelId);
+      const subjects = levels.flatMap(level => (level.subjects || []).filter(subject => !subjectId || subject.id === subjectId));
       const chapters = subjects.flatMap(subject => subject.chapters || []);
-      if (!findConsistent(chapters, chapterId)) return false;
+      if (chapterId !== null && !findConsistent(chapters, chapterId)) return false;
+      state.levelId = levelId;
+      state.subjectId = subjectId;
       state.chapterId = chapterId;
       state.selectedLessonId = null;
       notify();
@@ -187,8 +179,14 @@ export function mountNativeCatalogueNavigation(root, model, { onLessonSelect = (
   render(controller.getView());
   const detach = attachCatalogueHierarchyEvents(root, {
     onLevelSelect: id => controller.setLevel(controller.getState().levelId === id ? null : id),
-    onSubjectSelect: id => controller.setSubject(controller.getState().subjectId === id ? null : id),
-    onChapterSelect: id => controller.setChapter(controller.getState().chapterId === id ? null : id),
+    onSubjectSelect: (id, levelId) => {
+      const current = controller.getState();
+      controller.setSubject(current.subjectId === id && current.levelId === levelId ? null : id, levelId);
+    },
+    onChapterSelect: (id, subjectId, levelId) => {
+      const current = controller.getState();
+      controller.setChapter(current.chapterId === id && current.subjectId === subjectId && current.levelId === levelId ? null : id, subjectId, levelId);
+    },
     onClear: () => controller.clear(),
     onSearch: value => controller.setQuery(value),
     onLessonSelect: id => {
