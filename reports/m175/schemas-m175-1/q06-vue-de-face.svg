@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" role="img" aria-labelledby="title desc">
+  <title id="title">Q06 — Assemblage de trois piles vu de face</title>
+  <desc id="desc">Trois piles sur une seule rangée en profondeur. La pile de gauche contient deux cubes, celle du milieu un cube et celle de droite deux cubes. Aucun cube n'est caché derrière.</desc>
+  <rect width="1000" height="600" fill="white"/>
+  <style>
+    text { font-family: Arial, sans-serif; fill: #172033; }
+    .title { font-size: 30px; font-weight: 700; }
+    .note { font-size: 21px; }
+    .label { font-size: 22px; font-weight: 700; }
+    .cube { fill: #dcfce7; stroke: #166534; stroke-width: 3; }
+    .baseline { stroke: #172033; stroke-width: 3; }
+  </style>
+  <text x="55" y="58" class="title">Q06 — Assemblage vu de face</text>
+  <text x="55" y="100" class="note">Chaque carré = un cube. Une seule rangée en profondeur, aucun cube derrière les piles.</text>
+  <g aria-label="Pile de gauche, deux cubes">
+    <rect class="cube" x="180" y="270" width="90" height="90"/>
+    <rect class="cube" x="180" y="360" width="90" height="90"/>
+  </g>
+  <g aria-label="Pile du milieu, un cube">
+    <rect class="cube" x="455" y="360" width="90" height="90"/>
+  </g>
+  <g aria-label="Pile de droite, deux cubes">
+    <rect class="cube" x="730" y="270" width="90" height="90"/>
+    <rect class="cube" x="730" y="360" width="90" height="90"/>
+  </g>
+  <line class="baseline" x1="120" y1="450" x2="880" y2="450"/>
+  <text x="180" y="500" class="label">gauche</text>
+  <text x="455" y="500" class="label">milieu</text>
+  <text x="730" y="500" class="label">droite</text>
+  <text x="55" y="552" class="note">Schéma de revue M175.1 — contenu candidat non validé.</text>
+</svg>
