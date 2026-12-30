@@ -149,3 +149,16 @@ test("subject and chapter selection carries the complete hierarchy path", () => 
   assert.equal(controller.setSubject("maths", "seconde"), true);
   assert.deepEqual(controller.getView().visibleLessons.map(item => item.id), ["l4"]);
 });
+
+
+test("rejects chapter selection when its subject or level path is missing or ambiguous", () => {
+  const controller = createCatalogueNavigationController(model);
+  assert.equal(controller.setChapter("fractions", null, "6e"), false);
+  assert.equal(controller.setChapter("fractions", "missing", "6e"), false);
+  assert.equal(controller.setChapter("fractions", "maths", null), false);
+  assert.equal(controller.setChapter("fractions", "maths", "seconde"), false);
+  assert.equal(controller.setChapter("fractions", "maths", "6e"), true);
+  assert.equal(controller.getState().levelId, "6e");
+  assert.equal(controller.getState().subjectId, "maths");
+  assert.equal(controller.getState().chapterId, "fractions");
+});
