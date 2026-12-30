@@ -65,12 +65,14 @@ Après l’arrêt du serveur standard et la destruction de la stack locale, les 
 | [52649721118](https://github.com/Valarkh/flamquiz/actions/runs/52649721118) | `e9597f7098161672d246f7ca3dfa17fc64b63973` | L1 verts ; L2 34/56. Anciens tests attendant l’accueil iframe et erreur de reconnexion dans le nouveau test de rechargement. |
 | [52651479587](https://github.com/Valarkh/flamquiz/actions/runs/52651479587) | `349299ea290af165b54f96fafb58e4ed8520e5e7` | L2 56/56 et toutes les étapes L3 vertes. M166 6/6, M169 6/6 ; M168 attendait encore l’ancien accueil et échouait 0/7. M170 non exécuté après l’arrêt. |
 | [52652716955](https://github.com/Valarkh/flamquiz/actions/runs/52652716955) | `8b0aa399f1de8142d2623996a57593c87c2cfaeb` | L2 56/56. Arrêt dans R6-C/R6-B.1 sur `EADDRINUSE 127.0.0.1:43230` dans le hook, avant les assertions métier : 9 réussites, 6 échecs de hook. |
+| [52653183012](https://github.com/Valarkh/flamquiz/actions/runs/52653183012) | `2cc81f8d7fbd4460602eb9e07e2ce404967d6c59` | L2 56/56 et L3 verts. M166 6/6, M169 6/6, M168 7/7. M170-B2 échoue sur le panneau de quota invité masqué ; P9-R2 intégré réussit. |
 
 Corrections depuis ces runs :
 
 - adaptation des tests Chromium à l’accueil natif, sans suppression des assertions métier ;
 - correction du test de rechargement pour utiliser la session Auth persistée ;
-- ouverture legacy autonome dans les helpers M168/M170, sans modifier leurs hooks ni leurs assertions.
+- ouverture legacy autonome dans les helpers M168/M170, sans modifier leurs hooks ni leurs assertions ;
+- garde-fou du quota limité au profil enfant actif ou à l’espace invité dont le `data-profile-id` correspond encore, corrigeant le quota masqué avant `enterChildSpace()` sans autoriser une réponse d’un ancien profil.
 
 La relance du run `52652716955` a été refusée par GitHub : `Resource not accessible by integration`. Aucune relance non autorisée, modification de workflow ou contournement n’est utilisé. Le présent rapport documentaire est poussé sur la branche existante pour emprunter le mécanisme push → CI déjà autorisé.
 

@@ -73,12 +73,18 @@ function updateAiQuotaPanel(quota) {
   }
 }
 
+function quotaProfileIsCurrent(profileId) {
+  if (state.activeProfileId) return state.activeProfileId === profileId;
+  const guestSpace = app.querySelector("[data-screen='guest-space']");
+  return state.access?.kind === "guest" && guestSpace?.getAttribute("data-profile-id") === profileId;
+}
+
 async function refreshAiQuota(profileId) {
   try {
     const quota = await state.runtime.getAiQuota(profileId);
-    if (state.activeProfileId === profileId) updateAiQuotaPanel(quota);
+    if (quotaProfileIsCurrent(profileId)) updateAiQuotaPanel(quota);
   } catch {
-    if (state.activeProfileId === profileId) updateAiQuotaPanel(null);
+    if (quotaProfileIsCurrent(profileId)) updateAiQuotaPanel(null);
   }
 }
 
