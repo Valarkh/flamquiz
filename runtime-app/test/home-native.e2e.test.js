@@ -57,7 +57,8 @@ function makeWorld() {
     pinSetCalls: 0,
     catalogueCalls: [],
     catalogueError: null,
-    catalogueEmpty: null
+    catalogueEmpty: null,
+    offline: false
   };
 }
 
@@ -174,6 +175,7 @@ async function openApp(t, world, viewport = { width: 360, height: 640 }) {
     return json(route, { ok: true, snapshot: { source: "server", scope: { type: "profile" }, revision: 5, data: {}, payloadHash: "profile-v5" } });
   });
   await page.route("**/profiles/*/catalogue", route => {
+    if (world.offline) return route.abort("failed");
     const profileId = route.request().url().match(/profiles\/([0-9a-f-]{36})/)[1];
     world.catalogueCalls.push(profileId);
     if (world.catalogueError === profileId) return route.abort("failed");
@@ -326,6 +328,7 @@ test("HOME-NATIVE-V1 L2 : catalogue isolé par profil et cache disponible hors l
   assert.equal(await page.locator("[data-catalogue-lesson^=\"6e.\"]").count(), 0);
   await page.locator("#switch-profile").click();
   await openNativeHome(page, PROFILE_A);
+  world.offline = true;
   await context.setOffline(true);
   await page.locator("[data-native-nav=catalogue]").click();
   await waitForCatalogueCount(page, 33);
