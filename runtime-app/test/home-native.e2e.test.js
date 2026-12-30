@@ -431,6 +431,159 @@ test("HOME-NATIVE-V1 L2 : changement de profil sans fuite de quiz ou de progress
   assert.deepEqual(pageErrors, []);
 });
 
+test("HOME-NATIVE-V1 L2 : refreshFamily ignore une réponse obsolète après un second changement de profil", async t => {
+  const world = makeWorld();
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+  await openNativeHome(page, PROFILE_A);
+
+  let releaseFirst;
+  let markFirstStarted;
+  let markFirstFinished;
+  const firstGate = new Promise(resolve => { releaseFirst = resolve; });
+  const firstStarted = new Promise(resolve => { markFirstStarted = resolve; });
+  const firstFinished = new Promise(resolve => { markFirstFinished = resolve; });
+  let calls = 0;
+  t.after(() => releaseFirst());
+  await page.route("**/family/snapshot", async route => {
+    calls += 1;
+    const access = calls === 1
+      ? { kind: "guest", state: "guest" }
+      : { kind: "adult", state: "adult_finalized" };
+    if (calls === 1) {
+      markFirstStarted();
+      await firstGate;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        access,
+        snapshot: {
+          source: "server",
+          scope: { type: "family", familyId: FAMILY_ID },
+          revision: 1,
+          payloadHash: "family-v1",
+          data: { familyId: FAMILY_ID, name: "Famille Test", profiles: Object.values(world.profiles) }
+        }
+      })
+    });
+    if (calls === 1) markFirstFinished();
+  });
+
+  await page.locator("#switch-profile").click();
+  await firstStarted;
+  // Le premier refresh est suspendu : le second changement invalide son contexte.
+  await page.locator("#switch-profile").click();
+  await page.locator("[data-screen=profile-picker]").waitFor();
+  releaseFirst();
+  await firstFinished;
+
+  await openNativeHome(page, PROFILE_A);
+  assert.equal((await page.locator("#switch-profile").textContent()).trim(), "← Changer de profil",
+    "l'accès adulte du refresh courant ne doit pas être remplacé par l'ancien accès invité");
+  assert.deepEqual(pageErrors, []);
+});
+
+test("HOME-NATIVE-V1 L2 : END différé n'efface pas la session après invalidation par changement de profil", async t => {
+  const world = makeWorld();
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+  await openNativeHome(page, PROFILE_A);
+
+  let releaseFirstSave;
+  let markFirstSaveStarted;
+  const firstSaveGate = new Promise(resolve => { releaseFirstSave = resolve; });
+  const firstSaveStarted = new Promise(resolve => { markFirstSaveStarted = resolve; });
+  let putCount = 0;
+  let clearWrites = 0;
+  t.after(() => releaseFirstSave());
+  await page.route(`**/profiles/${PROFILE_A}/documents/session-quiz`, async route => {
+    if (route.request().method() !== "PUT") return route.continue();
+    putCount += 1;
+    const body = route.request().postDataJSON() || {};
+    if (body.data?.status === "cleared") clearWrites += 1;
+    const existing = (world.sessionDocs[PROFILE_A] || []).find(document => document.id === "session-quiz");
+    const revision = (existing?.revision || 0) + 1;
+    world.sessionDocs[PROFILE_A] = [{ id: "session-quiz", revision, payload: body.data }];
+    if (putCount === 1) {
+      markFirstSaveStarted();
+      await firstSaveGate;
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, document: { id: "session-quiz", revision } })
+    });
+  });
+
+  await page.locator("[data-quiz-id=quiz-42]").click();
+  const frame = page.frameLocator("iframe.game-frame");
+  await frame.locator("canvas[aria-label*=\"2 + 2\"]").waitFor({ timeout: 20000 });
+  await answerAndNext(frame, "4");
+  await firstSaveStarted;
+
+  const game = page.frames().find(candidate => candidate.url().includes("/legacy/index.html") && candidate.url().includes("native=1"));
+  assert.ok(game, "iframe du jeu présente");
+  await game.evaluate(profileId => {
+    window.parent.postMessage({
+      v: 1,
+      type: "flamquiz:session:end",
+      profileId,
+      outcome: "finished"
+    }, location.origin);
+  }, PROFILE_A);
+  await page.waitForTimeout(50);
+
+  // Le changement de profil invalide le END en attente avant que saveChain ne se libère.
+  await page.locator("#switch-profile").click();
+  releaseFirstSave();
+  await page.locator("[data-screen=profile-picker]").waitFor({ timeout: 20000 });
+
+  assert.ok(putCount >= 1);
+  assert.equal(clearWrites, 0, "session.clear ne doit pas partir après invalidation du profil");
+  assert.notEqual(world.sessionDocs[PROFILE_A]?.[0]?.payload?.status, "cleared");
+  assert.deepEqual(pageErrors, []);
+});
+
+test("HOME-NATIVE-V1 L2 : une déconnexion tardive ne remplace pas un profil ouvert ensuite", async t => {
+  const world = makeWorld();
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+
+  let releaseLogout;
+  let markLogoutStarted;
+  let markLogoutFinished;
+  const logoutGate = new Promise(resolve => { releaseLogout = resolve; });
+  const logoutStarted = new Promise(resolve => { markLogoutStarted = resolve; });
+  const logoutFinished = new Promise(resolve => { markLogoutFinished = resolve; });
+  t.after(() => releaseLogout());
+  await page.route("**/sessions/logout", async route => {
+    markLogoutStarted();
+    await logoutGate;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, revoked: true })
+    });
+    markLogoutFinished();
+  });
+
+  await page.locator("#signout").click();
+  await logoutStarted;
+  // Le sélecteur reste affiché pendant l'appel : l'utilisateur choisit un profil plus récent.
+  await page.locator(`[data-profile-choice="${PROFILE_A}"]`).click();
+  await page.locator("[data-native-profile]").waitFor({ timeout: 20000 });
+  releaseLogout();
+  await logoutFinished;
+  await page.waitForTimeout(50);
+
+  assert.match(await page.locator("[data-native-profile]").textContent(), /Alice/);
+  assert.equal(await page.locator("#auth-form").count(), 0);
+  assert.deepEqual(pageErrors, []);
+});
+
 test("HOME-NATIVE-V1 L2 : une ouverture de profil lente ne remplace pas le profil choisi ensuite", async t => {
   const world = makeWorld();
   const { page, pageErrors } = await openApp(t, world);
