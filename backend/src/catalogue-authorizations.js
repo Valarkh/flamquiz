@@ -2,10 +2,15 @@ import { createHash } from 'node:crypto';
 import { canonicalize } from '../../prototype-local/m153-quiz-completion/src/canonical.js';
 import { isValidQuizForStart } from '../../runtime/src/session-protocol.js';
 import { LESSON_CATALOGUE_BY_ID } from './lesson-catalogue.js';
-import { publishQuizVersion } from './quizzes.js';
 import { assert } from './http.js';
+import { assertCatalogueRegistrar, recordCatalogueAudit } from './catalogue-registrars.js';
 
 const IDENTIFIER = /^[A-Za-z0-9._:-]{1,128}$/;
+const RIGHTS_BASIS = new Set(['original', 'commissioned', 'licensed', 'public-domain']);
+const PRIVATE_PAYLOAD_FIELDS = [
+  'familyId', 'profileId', 'registrarId', 'contributionId', 'contributorAccountId',
+  'sourceQuizId', 'sourceQuizVersion', 'editorialKey'
+];
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -45,13 +50,19 @@ function slugIdentifier(value) {
 }
 
 function headerKey(row) {
-  return JSON.stringify([row.family_id, row.profile_id, row.quiz_id, row.quiz_version]);
+  return JSON.stringify([row.quiz_id, row.quiz_version]);
 }
 
-function normalizeDisplayPayload(principal, technical, payload) {
+function normalizeDisplayPayload(principal, technical, payload, { official = false } = {}) {
   assert(isRecord(technical) && isRecord(payload), 400, 'CATALOGUE_AUTHORIZATION_INVALID', 'invalid catalogue authorization payload');
-  assert(technical.family_id === principal.familyId && technical.profile_id === principal.profileId,
-    403, 'CATALOGUE_AUTHORIZATION_SCOPE_INVALID', 'catalogue authorization scope mismatch');
+  if (official) {
+    assert(payload.contentScope === 'official' && PRIVATE_PAYLOAD_FIELDS.every(key => payload[key] === undefined),
+      403, 'CATALOGUE_PRIVATE_SCOPE_FORBIDDEN', 'official catalogue payload must not contain private scope or contributor fields');
+  } else {
+    assert(technical.family_id === principal.familyId && technical.profile_id === principal.profileId,
+      403, 'CATALOGUE_AUTHORIZATION_SCOPE_INVALID', 'catalogue authorization scope mismatch');
+    assert(payload.contentScope === undefined, 403, 'CATALOGUE_PRIVATE_SCOPE_FORBIDDEN', 'client cannot declare official catalogue scope');
+  }
   const lesson = LESSON_CATALOGUE_BY_ID.get(technical.lesson_id);
   assert(lesson && technical.quiz_type === 'training', 422, 'CATALOGUE_SOURCE_NOT_ELIGIBLE', 'only canonical training versions are eligible');
   assert(validIdentifier(payload.quizId) && payload.id === payload.quizId && technical.quiz_id === payload.quizId
@@ -60,8 +71,10 @@ function normalizeDisplayPayload(principal, technical, payload) {
     400, 'CATALOGUE_LESSON_INVALID', 'catalogue lesson identity mismatch');
   assert(validText(payload.title, 200) && payload.title === technical.title,
     400, 'CATALOGUE_TITLE_INVALID', 'catalogue title mismatch');
-  assert(payload.profileId === undefined || payload.profileId === principal.profileId,
-    403, 'CATALOGUE_PROFILE_INVALID', 'catalogue profile mismatch');
+  if (!official) {
+    assert(payload.profileId === undefined || payload.profileId === principal.profileId,
+      403, 'CATALOGUE_PROFILE_INVALID', 'catalogue profile mismatch');
+  }
   assert(payload.generationId === undefined && (payload.quizType === undefined || payload.quizType === 'training')
     && (payload.train === undefined || payload.train === true) && payload.rev !== true && payload.bonus !== true,
   422, 'CATALOGUE_SOURCE_NOT_ELIGIBLE', 'AI and non-training quizzes are not eligible for this catalogue contract');
@@ -110,6 +123,7 @@ function normalizeDisplayPayload(principal, technical, payload) {
     lessonId: lesson.lessonId,
     quizType: 'training',
     train: true,
+    ...(official ? { contentScope: 'official' } : {}),
     questions,
     best: null
   };
@@ -128,9 +142,9 @@ function normalizeDisplayPayload(principal, technical, payload) {
   return normalized;
 }
 
-function pedagogicalQuestionHash(lessonId, sourceQuestionId, question) {
+function pedagogicalQuestionHash(lessonId, editorialKey, sourceQuestionId, question) {
   const { choiceIds: _choiceIds, ...content } = question;
-  return digest({ lessonId, sourceQuestionId, question: content });
+  return digest({ lessonId, editorialKey, sourceQuestionId, question: content });
 }
 
 function sourceUrl(value) {
@@ -179,7 +193,7 @@ export function validateCatalogueEvidence(method, validatorId, evidence, { appro
   return true;
 }
 
-function prepareValidation(input, sourceQuestionId, questionHash, now) {
+function prepareValidation(input, sourceQuestionId, questionHash, now, registrarId) {
   assert(isRecord(input) && validIdentifier(sourceQuestionId) && /^[a-f0-9]{64}$/.test(questionHash),
     400, 'CATALOGUE_VALIDATION_INVALID', 'invalid question validation');
   const currentDate = dateValue(now);
@@ -191,10 +205,10 @@ function prepareValidation(input, sourceQuestionId, questionHash, now) {
       reason: input.reason === undefined ? null : String(input.reason).slice(0, 2000)
     };
   }
+  assert(input.validatorId === registrarId, 403, 'CATALOGUE_VALIDATOR_IDENTITY_INVALID', 'validator must be the authenticated registrar');
   if (input.status === 'revoked') {
     const revokedAt = dateValue(input.revokedAt || currentDate);
-    assert(revokedAt && revokedAt <= currentDate && validIdentifier(input.validatorId),
-      400, 'CATALOGUE_VALIDATION_INVALID', 'invalid question revocation');
+    assert(revokedAt && revokedAt <= currentDate, 400, 'CATALOGUE_VALIDATION_INVALID', 'invalid question revocation');
     return {
       status: 'revoked', sourceQuestionId, questionHash, method: input.method || null,
       validatorId: input.validatorId, evidence: isRecord(input.evidence) ? clone(input.evidence) : {},
@@ -215,25 +229,99 @@ function prepareValidation(input, sourceQuestionId, questionHash, now) {
   };
 }
 
-async function insertValidation(tx, principal, quizId, quizVersion, questionId, validation) {
-  await tx`
+async function insertValidation(tx, quizId, quizVersion, questionId, validation) {
+  const rows = await tx`
     insert into flamquiz.catalogue_question_validations(
-      family_id, profile_id, quiz_id, quiz_version, question_id, source_question_id,
+      quiz_id, quiz_version, question_id, source_question_id,
       question_hash, status, validation_method, validator_id, evidence,
       approved_at, expires_at, revoked_at, reason
     ) values (
-      ${principal.familyId}, ${principal.profileId}, ${quizId}, ${quizVersion}, ${questionId},
+      ${quizId}, ${quizVersion}, ${questionId},
       ${validation.sourceQuestionId}, ${validation.questionHash}, ${validation.status},
       ${validation.method}, ${validation.validatorId}, ${tx.json(validation.evidence)},
       ${validation.approvedAt}, ${validation.expiresAt}, ${validation.revokedAt}, ${validation.reason}
-    )
+    ) returning validation_id
   `;
+  return rows[0].validation_id;
+}
+
+function technicalFromAuthorization(authorization) {
+  return {
+    quiz_id: authorization.quiz_id,
+    quiz_version: authorization.quiz_version,
+    title: authorization.title,
+    subject: authorization.subject,
+    level: authorization.level,
+    quiz_type: authorization.quiz_type,
+    chapter_id: authorization.chapter_id,
+    lesson_id: authorization.lesson_id,
+    questions: authorization.technical_questions,
+    reward: authorization.reward
+  };
+}
+
+function displayContent(payload) {
+  const { id: _id, quizId: _quizId, quizVersion: _quizVersion, best: _best, ...content } = payload;
+  return content;
+}
+
+function versionInput(authorization, contentHash) {
+  return {
+    title: authorization.title,
+    subject: authorization.subject,
+    level: authorization.level,
+    quizType: 'training',
+    chapterId: authorization.chapter_id,
+    lessonId: authorization.lesson_id,
+    questions: authorization.technical_questions,
+    reward: authorization.reward,
+    contentHash
+  };
+}
+
+function officialQuizId(lessonId, editorialKey) {
+  return 'catalogue-' + digest({ lessonId, editorialKey }).slice(0, 64);
+}
+
+function assertOfficialIntegrity(authorization) {
+  const payload = normalizeDisplayPayload(null, technicalFromAuthorization(authorization), authorization.payload, { official: true });
+  const contentHash = digest(displayContent(payload));
+  assert(contentHash === authorization.content_hash
+    && officialQuizId(payload.lessonId, authorization.editorial_key) === authorization.quiz_id
+    && 'v-' + digest(versionInput(authorization, contentHash)) === authorization.quiz_version,
+  409, 'CATALOGUE_CANONICAL_IDENTITY_INVALID', 'canonical catalogue identity mismatch');
+  assert(digest(payload) === authorization.payload_hash && canonicalize(payload) === canonicalize(authorization.payload),
+    409, 'CATALOGUE_AUTHORIZATION_INTEGRITY_INVALID', 'catalogue authorization payload integrity mismatch');
+  return payload;
+}
+
+function validateContribution(input) {
+  assert(isRecord(input) && input.rightsConfirmed === true && RIGHTS_BASIS.has(input.rightsBasis)
+    && validText(input.rightsNote, 2000),
+  400, 'CATALOGUE_CONTRIBUTION_RIGHTS_INVALID', 'contributor rights attestation is required');
+}
+
+async function requireValidationPermission(tx, principal, registrarId, validation, granted) {
+  if (validation.status === 'approved') {
+    const permission = validation.method === 'human' ? 'validate_human' : 'validate_automated';
+    if (!granted.has(permission)) {
+      await assertCatalogueRegistrar(tx, principal, registrarId, permission);
+      granted.add(permission);
+    }
+  } else if (validation.status === 'revoked' && !granted.has('revoke')) {
+    await assertCatalogueRegistrar(tx, principal, registrarId, 'revoke');
+    granted.add('revoke');
+  }
 }
 
 export async function registerCatalogueQuizAuthorization(sql, principal, input, { now = new Date() } = {}) {
-  assert(isRecord(input) && isRecord(input.payload) && validIdentifier(input.registrarId),
-    400, 'CATALOGUE_REGISTRAR_INVALID', 'registrar identity and payload are required');
+  assert(isRecord(input) && isRecord(input.payload) && validIdentifier(input.registrarId)
+    && validIdentifier(input.editorialKey), 400, 'CATALOGUE_REGISTRAR_INVALID', 'registrar, editorial key and payload are required');
+  validateContribution(input.contribution);
   return await sql.begin(async tx => {
+    const granted = new Set();
+    await assertCatalogueRegistrar(tx, principal, input.registrarId, 'contribute');
+    granted.add('contribute');
     const sourceRows = await tx`
       select * from flamquiz.quiz_versions
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
@@ -247,17 +335,17 @@ export async function registerCatalogueQuizAuthorization(sql, principal, input, 
       400, 'CATALOGUE_VALIDATION_INVALID', 'exactly one initial validation per source question is required');
     const prepared = input.validations.map((validation, index) => {
       const sourceQuestionId = `q${index + 1}`;
-      const questionHash = pedagogicalQuestionHash(sourcePayload.lessonId, sourceQuestionId, sourcePayload.questions[index]);
-      return prepareValidation(validation, sourceQuestionId, questionHash, now);
+      const questionHash = pedagogicalQuestionHash(
+        sourcePayload.lessonId, input.editorialKey, sourceQuestionId, sourcePayload.questions[index]
+      );
+      return prepareValidation(validation, sourceQuestionId, questionHash, now, input.registrarId);
     });
+    for (const validation of prepared) {
+      await requireValidationPermission(tx, principal, input.registrarId, validation, granted);
+    }
     const approvedIndexes = prepared.flatMap((validation, index) => validation.status === 'approved' ? [index] : []);
     assert(approvedIndexes.length > 0, 422, 'CATALOGUE_NO_APPROVED_QUESTION', 'at least one approved question is required');
-    const quizId = 'catalogue-' + digest({
-      sourceQuizId: source.quiz_id,
-      sourceQuizVersion: source.quiz_version,
-      lessonId: source.lesson_id,
-      approvedSourceQuestionIds: approvedIndexes.map(index => `q${index + 1}`)
-    }).slice(0, 64);
+    const quizId = officialQuizId(source.lesson_id, input.editorialKey);
     const questionMap = approvedIndexes.map((sourceIndex, index) => ({
       questionId: `q${index + 1}`,
       sourceQuestionId: `q${sourceIndex + 1}`,
@@ -274,79 +362,120 @@ export async function registerCatalogueQuizAuthorization(sql, principal, input, 
       choices: question.choiceIds.map(choiceId => ({ id: choiceId })),
       correctChoiceId: question.choiceIds[question.answer]
     }));
-    const published = await publishQuizVersion(tx, principal, {
-      quizId,
-      chapterId: source.chapter_id,
-      title: source.title,
-      subject: source.subject,
-      level: source.level,
-      lessonId: source.lesson_id,
-      quizType: 'training',
-      bonus: source.reward?.bonus === true,
-      questions: technicalQuestions
-    }, { levelOverride: source.level, tx });
-    const derivativeRows = await tx`
-      select * from flamquiz.quiz_versions
-      where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
-        and quiz_id = ${quizId} and quiz_version = ${published.quizVersion}
-    `;
-    const payload = normalizeDisplayPayload(principal, derivativeRows[0], {
+    const reward = { bonus: true, thresholds: [] };
+    const contentHash = digest(displayContent({
       ...sourcePayload,
       id: quizId,
       quizId,
-      quizVersion: published.quizVersion,
+      quizVersion: 'pending',
+      contentScope: 'official',
+      questions,
+      best: null
+    }));
+    const authorizationIdentity = {
+      quiz_id: quizId,
+      quiz_version: 'pending',
+      title: source.title,
+      subject: source.subject,
+      level: source.level,
+      quiz_type: 'training',
+      chapter_id: source.chapter_id,
+      lesson_id: source.lesson_id,
+      technical_questions: technicalQuestions,
+      reward
+    };
+    const quizVersion = 'v-' + digest(versionInput(authorizationIdentity, contentHash));
+    const technical = { ...technicalFromAuthorization(authorizationIdentity), quiz_version: quizVersion, questions: technicalQuestions };
+    const payload = normalizeDisplayPayload(principal, technical, {
+      ...sourcePayload,
+      id: quizId,
+      quizId,
+      quizVersion,
+      contentScope: 'official',
       questions
-    });
+    }, { official: true });
     const payloadHash = digest(payload);
+    assert(digest(displayContent(payload)) === contentHash, 409, 'CATALOGUE_CANONICAL_IDENTITY_INVALID', 'canonical content hash mismatch');
+    await tx`select pg_advisory_xact_lock(hashtext(${quizId}))`;
+    const contributionRows = await tx`
+      insert into flamquiz.catalogue_contributions(
+        registrar_id, contributor_account_id, source_quiz_id, source_quiz_version,
+        source_payload_hash, rights_basis, rights_note, rights_confirmed
+      ) values (
+        ${input.registrarId}, ${principal.accountId}, ${source.quiz_id}, ${source.quiz_version},
+        ${digest(sourcePayload)}, ${input.contribution.rightsBasis}, ${input.contribution.rightsNote.trim()}, true
+      ) returning contribution_id
+    `;
+    const contributionId = contributionRows[0].contribution_id;
     const existing = await tx`
-      select payload_hash from flamquiz.catalogue_quiz_authorizations
-      where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
-        and quiz_id = ${quizId} and quiz_version = ${published.quizVersion}
-      for update
+      select * from flamquiz.catalogue_quiz_authorizations
+      where quiz_id = ${quizId} and quiz_version = ${quizVersion} for update
     `;
     if (existing[0]) {
-      assert(existing[0].payload_hash === payloadHash, 409, 'CATALOGUE_AUTHORIZATION_CONFLICT', 'catalogue authorization already exists with different content');
-      return { duplicate: true, quiz: payload, payloadHash };
+      const existingPayload = assertOfficialIntegrity(existing[0]);
+      assert(existing[0].payload_hash === payloadHash && canonicalize(existingPayload) === canonicalize(payload),
+        409, 'CATALOGUE_AUTHORIZATION_CONFLICT', 'catalogue authorization already exists with different content');
+      await recordCatalogueAudit(tx, principal, {
+        eventType: 'catalogue.registration.duplicate',
+        registrarId: input.registrarId,
+        quizId,
+        quizVersion,
+        contributionId,
+        detail: { editorialKey: input.editorialKey }
+      });
+      return { duplicate: true, quiz: existingPayload, payloadHash, contributionId };
     }
+    const priorVersions = await tx`
+      select distinct chapter_id from flamquiz.catalogue_quiz_authorizations where quiz_id = ${quizId}
+    `;
+    assert(priorVersions.every(row => row.chapter_id === source.chapter_id), 409, 'QUIZ_CHAPTER_IMMUTABLE', 'official quiz chapter is immutable');
     await tx`
       insert into flamquiz.catalogue_quiz_authorizations(
-        family_id, profile_id, quiz_id, quiz_version, source_quiz_id, source_quiz_version,
-        lesson_id, payload, payload_hash, question_map, registrar_id
+        quiz_id, quiz_version, contribution_id, editorial_key,
+        lesson_id, payload, payload_hash, content_hash, question_map, registrar_id,
+        title, subject, level, quiz_type, chapter_id, technical_questions, reward
       ) values (
-        ${principal.familyId}, ${principal.profileId}, ${quizId}, ${published.quizVersion},
-        ${source.quiz_id}, ${source.quiz_version}, ${source.lesson_id},
-        ${tx.json(payload)}, ${payloadHash}, ${tx.json(questionMap)}, ${input.registrarId}
+        ${quizId}, ${quizVersion}, ${contributionId}, ${input.editorialKey},
+        ${source.lesson_id}, ${tx.json(payload)}, ${payloadHash}, ${contentHash}, ${tx.json(questionMap)}, ${input.registrarId},
+        ${source.title}, ${source.subject}, ${source.level}, 'training', ${source.chapter_id},
+        ${tx.json(technicalQuestions)}, ${tx.json(reward)}
       )
     `;
     for (let index = 0; index < prepared.length; index += 1) {
       const approvedIndex = approvedIndexes.indexOf(index);
       const questionId = approvedIndex === -1 ? null : questionMap[approvedIndex].questionId;
-      await insertValidation(tx, principal, quizId, published.quizVersion, questionId, prepared[index]);
+      await insertValidation(tx, quizId, quizVersion, questionId, prepared[index]);
     }
-    return { duplicate: false, quiz: payload, payloadHash };
+    await recordCatalogueAudit(tx, principal, {
+      eventType: 'catalogue.authorization.registered',
+      registrarId: input.registrarId,
+      quizId,
+      quizVersion,
+      contributionId,
+      detail: { editorialKey: input.editorialKey, approvedQuestions: approvedIndexes.length, sourceQuestions: prepared.length }
+    });
+    return { duplicate: false, quiz: payload, payloadHash, contributionId };
   });
 }
 
 export async function appendCatalogueQuestionValidation(sql, principal, input, { now = new Date() } = {}) {
-  assert(isRecord(input) && validIdentifier(input.quizId) && validIdentifier(input.quizVersion)
-    && validIdentifier(input.questionId) && validIdentifier(input.sourceQuestionId),
+  assert(isRecord(input) && validIdentifier(input.registrarId) && validIdentifier(input.quizId)
+    && validIdentifier(input.quizVersion) && validIdentifier(input.questionId) && validIdentifier(input.sourceQuestionId)
+    && input.status !== 'pending',
   400, 'CATALOGUE_VALIDATION_INVALID', 'invalid question validation identity');
   return await sql.begin(async tx => {
+    const granted = new Set();
+    if (input.status === 'revoked') {
+      await assertCatalogueRegistrar(tx, principal, input.registrarId, 'revoke');
+      granted.add('revoke');
+    }
     const rows = await tx`
-      select a.*, to_jsonb(q) as technical
-      from flamquiz.catalogue_quiz_authorizations a
-      join flamquiz.quiz_versions q
-        on q.family_id = a.family_id and q.profile_id = a.profile_id
-        and q.quiz_id = a.quiz_id and q.quiz_version = a.quiz_version
-      where a.family_id = ${principal.familyId} and a.profile_id = ${principal.profileId}
-        and a.quiz_id = ${input.quizId} and a.quiz_version = ${input.quizVersion}
-      for update of a, q
+      select * from flamquiz.catalogue_quiz_authorizations
+      where quiz_id = ${input.quizId} and quiz_version = ${input.quizVersion} for update
     `;
     const authorization = rows[0];
     assert(authorization && authorization.status === 'active', 409, 'CATALOGUE_AUTHORIZATION_INACTIVE', 'active catalogue authorization not found');
-    const payload = normalizeDisplayPayload(principal, authorization.technical, authorization.payload);
-    assert(digest(payload) === authorization.payload_hash && canonicalize(payload) === canonicalize(authorization.payload),
-      409, 'CATALOGUE_AUTHORIZATION_INTEGRITY_INVALID', 'catalogue authorization payload integrity mismatch');
+    const payload = assertOfficialIntegrity(authorization);
     const mapping = Array.isArray(authorization.question_map)
       ? authorization.question_map.find(item => item?.questionId === input.questionId && item?.sourceQuestionId === input.sourceQuestionId)
       : null;
@@ -354,35 +483,54 @@ export async function appendCatalogueQuestionValidation(sql, principal, input, {
     const questionIndex = Number(mapping.questionId.slice(1)) - 1;
     const question = payload.questions[questionIndex];
     assert(question && mapping.questionId === `q${questionIndex + 1}`, 400, 'CATALOGUE_QUESTION_MAP_INVALID', 'invalid question map');
-    const questionHash = pedagogicalQuestionHash(payload.lessonId, mapping.sourceQuestionId, question);
+    const questionHash = pedagogicalQuestionHash(payload.lessonId, authorization.editorial_key, mapping.sourceQuestionId, question);
     assert(questionHash === mapping.questionHash, 409, 'CATALOGUE_QUESTION_INTEGRITY_INVALID', 'question hash mismatch');
-    const validation = prepareValidation(input, mapping.sourceQuestionId, questionHash, now);
-    await insertValidation(tx, principal, input.quizId, input.quizVersion, input.questionId, validation);
-    return { validation };
+    const validation = prepareValidation(input, mapping.sourceQuestionId, questionHash, now, input.registrarId);
+    await requireValidationPermission(tx, principal, input.registrarId, validation, granted);
+    const validationId = await insertValidation(tx, input.quizId, input.quizVersion, input.questionId, validation);
+    await recordCatalogueAudit(tx, principal, {
+      eventType: `catalogue.validation.${validation.status}`,
+      registrarId: input.registrarId,
+      quizId: input.quizId,
+      quizVersion: input.quizVersion,
+      validationId,
+      detail: { questionId: input.questionId, sourceQuestionId: input.sourceQuestionId, method: validation.method }
+    });
+    return { validation, validationId };
   });
 }
 
 export async function revokeCatalogueQuizAuthorization(sql, principal, input, { now = new Date() } = {}) {
-  assert(isRecord(input) && validIdentifier(input.quizId) && validIdentifier(input.quizVersion),
+  assert(isRecord(input) && validIdentifier(input.registrarId) && validIdentifier(input.quizId) && validIdentifier(input.quizVersion),
     400, 'CATALOGUE_REVOCATION_INVALID', 'invalid catalogue revocation identity');
   const revokedAt = dateValue(input.revokedAt || now);
   const currentDate = dateValue(now);
-  assert(revokedAt && currentDate && revokedAt <= currentDate && validIdentifier(input.revokedBy),
+  assert(revokedAt && currentDate && revokedAt <= currentDate && input.revokedBy === input.registrarId,
     400, 'CATALOGUE_REVOCATION_INVALID', 'invalid catalogue revocation');
-  const rows = await sql`
-    update flamquiz.catalogue_quiz_authorizations
-    set status = 'revoked', revoked_at = ${revokedAt}, revoked_by = ${input.revokedBy},
-      revocation_reason = ${input.reason === undefined ? null : String(input.reason).slice(0, 2000)}
-    where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
-      and quiz_id = ${input.quizId} and quiz_version = ${input.quizVersion} and status = 'active'
-    returning quiz_id, quiz_version, status, revoked_at
-  `;
-  assert(rows[0], 409, 'CATALOGUE_AUTHORIZATION_INACTIVE', 'active catalogue authorization not found');
-  return rows[0];
+  return await sql.begin(async tx => {
+    await assertCatalogueRegistrar(tx, principal, input.registrarId, 'revoke');
+    const rows = await tx`
+      update flamquiz.catalogue_quiz_authorizations
+      set status = 'revoked', revoked_at = ${revokedAt}, revoked_by = ${input.registrarId},
+        revocation_reason = ${input.reason === undefined ? null : String(input.reason).slice(0, 2000)}
+      where quiz_id = ${input.quizId} and quiz_version = ${input.quizVersion} and status = 'active'
+      returning quiz_id, quiz_version, status, revoked_at
+    `;
+    assert(rows[0], 409, 'CATALOGUE_AUTHORIZATION_INACTIVE', 'active catalogue authorization not found');
+    await recordCatalogueAudit(tx, principal, {
+      eventType: 'catalogue.authorization.revoked',
+      registrarId: input.registrarId,
+      quizId: input.quizId,
+      quizVersion: input.quizVersion,
+      detail: { reason: input.reason === undefined ? null : String(input.reason).slice(0, 2000) }
+    });
+    return rows[0];
+  });
 }
 
 function currentlyApproved(validation, questionHash, now) {
-  if (!validation || validation.status !== 'approved' || validation.question_hash !== questionHash || validation.revoked_at) return false;
+  if (!validation || validation.status !== 'approved' || validation.question_hash !== questionHash || validation.revoked_at
+    || validation.registrar_status !== 'active' || validation.permission_status !== 'active') return false;
   const approvedAt = dateValue(validation.approved_at);
   const expiresAt = dateValue(validation.expires_at);
   if (!approvedAt || approvedAt > now || (expiresAt && expiresAt <= now)) return false;
@@ -393,40 +541,45 @@ function currentlyApproved(validation, questionHash, now) {
   }
 }
 
-export async function listCatalogueAuthorizedQuizzes(sql, principal, level, { now = new Date() } = {}) {
+async function listAuthorizedRecords(sql, level, { now = new Date(), quizId = null, quizVersion = null, lock = false } = {}) {
   const currentDate = dateValue(now);
   assert(currentDate && validText(level, 40), 400, 'CATALOGUE_LEVEL_INVALID', 'invalid catalogue level or read time');
+  const quizFilter = quizId === null ? sql`` : sql`and a.quiz_id = ${quizId}`;
+  const versionFilter = quizVersion === null ? sql`` : sql`and a.quiz_version = ${quizVersion}`;
+  const lockFragment = lock ? sql`for update` : sql``;
   const authorizations = await sql`
-    select a.*, to_jsonb(q) as technical
-    from flamquiz.catalogue_quiz_authorizations a
-    join flamquiz.quiz_versions q
-      on q.family_id = a.family_id and q.profile_id = a.profile_id
-      and q.quiz_id = a.quiz_id and q.quiz_version = a.quiz_version
-    where a.family_id = ${principal.familyId} and a.profile_id = ${principal.profileId}
-      and a.status = 'active' and q.level = ${level}
+    select a.* from flamquiz.catalogue_quiz_authorizations a
+    where a.status = 'active' and a.level = ${level}
+    ${quizFilter} ${versionFilter}
     order by a.quiz_id, a.quiz_version
+    ${lockFragment}
   `;
   if (!authorizations.length) return [];
   const validations = await sql`
-    select v.*
+    select v.*, r.status as registrar_status, p.status as permission_status
     from flamquiz.catalogue_question_validations v
     join flamquiz.catalogue_quiz_authorizations a
-      on a.family_id = v.family_id and a.profile_id = v.profile_id
-      and a.quiz_id = v.quiz_id and a.quiz_version = v.quiz_version
-    where v.family_id = ${principal.familyId} and v.profile_id = ${principal.profileId}
-      and a.status = 'active'
+      on a.quiz_id = v.quiz_id and a.quiz_version = v.quiz_version
+    left join flamquiz.catalogue_registrars r on r.registrar_id = v.validator_id
+    left join flamquiz.catalogue_registrar_permissions p
+      on p.registrar_id = v.validator_id
+      and p.permission = case
+        when v.validation_method = 'human' then 'validate_human'
+        when v.validation_method = 'automated' then 'validate_automated'
+        else ''
+      end
+    where a.status = 'active' and a.level = ${level}
+    ${quizFilter} ${versionFilter}
     order by v.validation_id
   `;
   const latest = new Map();
   for (const validation of validations) {
     latest.set(`${headerKey(validation)}|${validation.question_id || ''}|${validation.source_question_id}`, validation);
   }
-  const quizzes = [];
+  const records = [];
   for (const authorization of authorizations) {
     try {
-      const payload = normalizeDisplayPayload(principal, authorization.technical, authorization.payload);
-      assert(digest(payload) === authorization.payload_hash && canonicalize(payload) === canonicalize(authorization.payload),
-        409, 'CATALOGUE_AUTHORIZATION_INTEGRITY_INVALID', 'catalogue authorization payload integrity mismatch');
+      const payload = assertOfficialIntegrity(authorization);
       assert(Array.isArray(authorization.question_map) && authorization.question_map.length === payload.questions.length,
         409, 'CATALOGUE_QUESTION_MAP_INVALID', 'invalid question map');
       let valid = true;
@@ -435,7 +588,7 @@ export async function listCatalogueAuthorizedQuizzes(sql, principal, level, { no
         const question = payload.questions[index];
         assert(mapping?.questionId === `q${index + 1}` && validIdentifier(mapping?.sourceQuestionId),
           409, 'CATALOGUE_QUESTION_MAP_INVALID', 'invalid question map entry');
-        const questionHash = pedagogicalQuestionHash(payload.lessonId, mapping.sourceQuestionId, question);
+        const questionHash = pedagogicalQuestionHash(payload.lessonId, authorization.editorial_key, mapping.sourceQuestionId, question);
         assert(questionHash === mapping.questionHash, 409, 'CATALOGUE_QUESTION_INTEGRITY_INVALID', 'question hash mismatch');
         const validation = latest.get(`${headerKey(authorization)}|${mapping.questionId}|${mapping.sourceQuestionId}`);
         if (!currentlyApproved(validation, questionHash, currentDate)) {
@@ -443,10 +596,29 @@ export async function listCatalogueAuthorizedQuizzes(sql, principal, level, { no
           break;
         }
       }
-      if (valid) quizzes.push(payload);
+      if (valid) records.push({ authorization, payload });
     } catch {
       continue;
     }
   }
-  return quizzes;
+  return records;
+}
+
+export async function listCatalogueAuthorizedQuizzes(sql, principal, level, options = {}) {
+  assert(validIdentifier(principal?.profileId), 403, 'CATALOGUE_PROFILE_INVALID', 'authenticated profile required');
+  const records = await listAuthorizedRecords(sql, level, options);
+  return records.map(record => record.payload);
+}
+
+export async function getCatalogueOfficialQuizForCompletion(sql, principal, quizId, quizVersion, { now = new Date() } = {}) {
+  assert(validIdentifier(quizId) && validIdentifier(quizVersion) && quizId.startsWith('catalogue-'),
+    400, 'CATALOGUE_IDENTITY_INVALID', 'invalid official catalogue quiz identity');
+  const profileRows = await sql`
+    select level from flamquiz.profiles
+    where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and status = 'active'
+  `;
+  assert(profileRows[0], 404, 'PROFILE_NOT_FOUND', 'profile not found');
+  const records = await listAuthorizedRecords(sql, profileRows[0].level, { now, quizId, quizVersion, lock: true });
+  assert(records.length === 1, 404, 'QUIZ_NOT_FOUND', 'authorized immutable official quiz version not found');
+  return records[0];
 }

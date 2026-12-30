@@ -718,7 +718,7 @@ function createNativeStartId() {
 
 function nativeCatalogueSourceText(source) {
   if (source === "loading") return "Chargement du catalogue du niveau…";
-  if (source === "fresh") return "Catalogue à jour depuis le serveur. Seules les leçons de ton niveau sont affichées.";
+  if (source === "fresh") return "Catalogue officiel commun, à jour depuis le serveur. Seules les leçons de ton niveau sont affichées.";
   if (source === "cache") {
     const offline = navigator.onLine === false ? "Hors ligne · " : "Actualisation impossible · ";
     return offline + "dernière copie du catalogue synchronisée pour ce profil et ce niveau.";
@@ -906,7 +906,7 @@ function renderNativeContent() {
   } else if (native.view === "catalogue") {
     content.innerHTML = `<section class="native-view-heading"><h1>Catalogue</h1><p class="muted" data-catalogue-source>${escapeText(nativeCatalogueSourceText(native.catalogueSource))}</p></section>
       ${notice}
-      <section class="panel native-catalogue-panel"><p class="small muted">Explore les matières, les chapitres et les leçons de ton niveau. La progression des leçons n’est pas affichée sans snapshot certifié complet.</p><div data-native-catalogue-root></div></section>
+      <section class="panel native-catalogue-panel"><p class="small muted">Explore le catalogue officiel commun, ses matières, chapitres et leçons de ton niveau. Tes quiz personnels et ta progression restent privés. La progression des leçons n’est pas affichée sans snapshot certifié complet.</p><div data-native-catalogue-root></div></section>
       <section class="panel native-catalogue-detail" data-catalogue-lesson-detail aria-live="polite"><p>Choisis une leçon pour consulter son chemin dans le catalogue.</p></section>`;
   } else {
     const activities = native.quizzes.slice(0, 3).map(quiz => nativeQuizButton(native, native.quizzes.indexOf(quiz))).join("");

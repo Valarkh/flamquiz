@@ -9,6 +9,7 @@ import { revisionFromClient, revisionFromDatabase } from './db.js';
 import { lockActiveSession } from './auth.js';
 import { HttpError, assert } from './http.js';
 import { buildProfileRows, buildProfileSnapshots } from './snapshots.js';
+import { getCatalogueOfficialQuizForCompletion } from './catalogue-authorizations.js';
 
 const hashPort = {
   async sha256(value) {
@@ -309,16 +310,32 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
           };
         }
 
-        const quizRows = await tx`
-          select quiz_id, quiz_version, family_id, profile_id, chapter_id, questions, reward
-          from flamquiz.quiz_versions
-          where family_id = ${principal.familyId}
-            and profile_id = ${principal.profileId}
-            and quiz_id = ${operation.quizId}
-            and quiz_version = ${operation.quizVersion}
-        `;
-        assert(quizRows[0], 404, 'QUIZ_NOT_FOUND', 'authorized immutable quiz version not found');
-        const quizRow = quizRows[0];
+        let quizRow;
+        if (operation.quizId.startsWith('catalogue-')) {
+          const official = await getCatalogueOfficialQuizForCompletion(
+            tx, principal, operation.quizId, operation.quizVersion
+          );
+          quizRow = {
+            quiz_id: official.authorization.quiz_id,
+            quiz_version: official.authorization.quiz_version,
+            family_id: principal.familyId,
+            profile_id: principal.profileId,
+            chapter_id: official.authorization.chapter_id,
+            questions: official.authorization.technical_questions,
+            reward: official.authorization.reward
+          };
+        } else {
+          const quizRows = await tx`
+            select quiz_id, quiz_version, family_id, profile_id, chapter_id, questions, reward
+            from flamquiz.quiz_versions
+            where family_id = ${principal.familyId}
+              and profile_id = ${principal.profileId}
+              and quiz_id = ${operation.quizId}
+              and quiz_version = ${operation.quizVersion}
+          `;
+          quizRow = quizRows[0];
+        }
+        assert(quizRow, 404, 'QUIZ_NOT_FOUND', 'authorized immutable quiz version not found');
         const outcome = computeQuizOutcome({
           id: quizRow.quiz_id,
           version: quizRow.quiz_version,
@@ -353,15 +370,20 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
             (
               select max((a.outcome->>'earnedPoints')::integer)
               from flamquiz.attempts a
-              join flamquiz.quiz_versions q
-                on q.family_id = a.family_id
+              left join flamquiz.quiz_versions q
+                on a.quiz_id not like 'catalogue-%'
+                and q.family_id = a.family_id
                 and q.profile_id = a.profile_id
                 and q.quiz_id = a.quiz_id
                 and q.quiz_version = a.quiz_version
+              left join flamquiz.catalogue_quiz_authorizations c
+                on a.quiz_id like 'catalogue-%'
+                and c.quiz_id = a.quiz_id
+                and c.quiz_version = a.quiz_version
               where a.family_id = ${principal.familyId}
                 and a.profile_id = ${principal.profileId}
                 and a.quiz_id = ${operation.quizId}
-                and coalesce((q.reward->>'bonus')::boolean, false) = false
+                and coalesce((q.reward->>'bonus')::boolean, (c.reward->>'bonus')::boolean, false) = false
             ) as previous_best_earned_points
         `;
         const reward = calculateRewardStars({

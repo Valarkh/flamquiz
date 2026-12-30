@@ -217,7 +217,8 @@ async function openApp(t, world, viewport = { width: 360, height: 640 }) {
         profileId,
         level,
         contentAvailability: "authorized",
-        quizzes: world.catalogueQuizzes[profileId] || []
+        contentScope: "official-shared",
+        quizzes: (world.catalogueQuizzes[profileId] || []).map(quiz => ({ ...quiz, contentScope: "official" }))
       }
     });
   });

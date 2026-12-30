@@ -121,13 +121,21 @@ export async function buildProfileRows(sql, familyId, profileId) {
   const attemptRows = await sql`
     select a.attempt_id, a.operation_id, a.quiz_id, a.quiz_version, a.payload_hash,
            a.outcome, a.status, a.created_at, o.revision as operation_revision,
-           q.lesson_id, q.quiz_type, q.subject, q.chapter_id, q.level as quiz_level
+           coalesce(q.lesson_id, c.lesson_id) as lesson_id,
+           coalesce(q.quiz_type, c.quiz_type) as quiz_type,
+           coalesce(q.subject, c.subject) as subject,
+           coalesce(q.chapter_id, c.chapter_id) as chapter_id,
+           coalesce(q.level, c.level) as quiz_level
     from flamquiz.attempts a
     join flamquiz.operations o
       on o.family_id = a.family_id and o.profile_id = a.profile_id and o.operation_id = a.operation_id
     left join flamquiz.quiz_versions q
-      on q.family_id = a.family_id and q.profile_id = a.profile_id
+      on a.quiz_id not like 'catalogue-%'
+     and q.family_id = a.family_id and q.profile_id = a.profile_id
      and q.quiz_id = a.quiz_id and q.quiz_version = a.quiz_version
+    left join flamquiz.catalogue_quiz_authorizations c
+      on a.quiz_id like 'catalogue-%'
+     and c.quiz_id = a.quiz_id and c.quiz_version = a.quiz_version
     where a.family_id = ${familyId} and a.profile_id = ${profileId}
     order by a.created_at, a.attempt_id
   `;

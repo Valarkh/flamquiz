@@ -293,15 +293,18 @@ export function normalizeCatalogueQuizzesResponse(response, profileId, expectedL
   }
   const catalogue = response.catalogueQuizzes;
   if (!isRecord(catalogue) || catalogue.profileId !== profileId || catalogue.level !== expectedLevel
-    || catalogue.contentAvailability !== "authorized" || !Array.isArray(catalogue.quizzes)) {
+    || catalogue.contentAvailability !== "authorized" || catalogue.contentScope !== "official-shared"
+    || !Array.isArray(catalogue.quizzes)) {
     throw new TypeError("Invalid catalogue quizzes scope");
   }
   const identities = new Set();
   const quizzes = catalogue.quizzes.map(payload => {
     const documentId = isRecord(payload) ? payload.quizId : null;
     if (typeof documentId !== "string" || !documentId || payload.quizType !== "training" || payload.train !== true
-      || payload.level !== expectedLevel || typeof payload.lessonId !== "string"
-      || !/^[A-Za-z0-9._:-]{1,128}$/.test(payload.lessonId)) {
+      || payload.contentScope !== "official" || payload.level !== expectedLevel || typeof payload.lessonId !== "string"
+      || !/^[A-Za-z0-9._:-]{1,128}$/.test(payload.lessonId)
+      || ["familyId", "profileId", "registrarId", "contributionId", "contributorAccountId", "sourceQuizId", "sourceQuizVersion", "editorialKey"]
+        .some(key => payload[key] !== undefined)) {
       throw new TypeError("Invalid authorised catalogue quiz");
     }
     const quiz = normalizeQuizForProfile(payload, profileId, documentId);

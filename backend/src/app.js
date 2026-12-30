@@ -313,7 +313,13 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         const quizzes = await listCatalogueAuthorizedQuizzes(sql, principal, level);
         return sendJson(res, 200, {
           ok: true,
-          catalogueQuizzes: { profileId: principal.profileId, level, contentAvailability: 'authorized', quizzes }
+          catalogueQuizzes: {
+            profileId: principal.profileId,
+            level,
+            contentAvailability: 'authorized',
+            contentScope: 'official-shared',
+            quizzes
+          }
         });
       }
 

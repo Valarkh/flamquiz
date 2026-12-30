@@ -194,21 +194,39 @@ test("catalogue natif : seuls les contenus autorisés par le endpoint serveur so
     chapterId: lesson.chapterId,
     chapitre: lesson.chapterId,
     quizType: "training",
-    train: true
+    train: true,
+    contentScope: "official"
   };
   const response = () => ({
     ok: true,
-    catalogueQuizzes: { profileId: PROFILE_A, level: "6e", contentAvailability: "authorized", quizzes: [authorised] }
+    catalogueQuizzes: {
+      profileId: PROFILE_A,
+      level: "6e",
+      contentAvailability: "authorized",
+      contentScope: "official-shared",
+      quizzes: [authorised]
+    }
   });
   const normalized = normalizeCatalogueQuizzesResponse(response(), PROFILE_A, "6e");
   assert.equal(normalized.quizzes.length, 1);
   assert.equal(normalized.quizzes[0].profileId, PROFILE_A);
   assert.equal(Object.hasOwn(JSON.parse(JSON.stringify(normalized.quizzes[0])), "profileId"), false);
+  const normalizedForB = normalizeCatalogueQuizzesResponse({
+    ...response(),
+    catalogueQuizzes: { ...response().catalogueQuizzes, profileId: PROFILE_B }
+  }, PROFILE_B, "6e");
+  assert.equal(normalizedForB.quizzes[0].profileId, PROFILE_B);
+  assert.equal(JSON.stringify(normalizedForB.quizzes), JSON.stringify(normalized.quizzes));
   const invalid = [
     { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, contentAvailability: "referenced" } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, contentScope: "profile" } },
     { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, profileId: PROFILE_B } },
     { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, level: "Seconde" } },
     { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, train: false }] } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, contentScope: "personal" }] } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, familyId: "family-a" }] } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, contributorAccountId: "account-a" }] } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, profileId: PROFILE_A }] } },
     { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, profileId: PROFILE_B }] } },
     { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, lessonId: "bad id" }] } },
     { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, questions: [] }] } },

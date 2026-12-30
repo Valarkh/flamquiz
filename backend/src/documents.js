@@ -145,15 +145,24 @@ async function loadServerProgress(sql, principal) {
   const rows = await sql`
     select
       a.attempt_id, a.operation_id, a.quiz_id, a.outcome, a.created_at,
-      q.title, q.subject, q.level, q.chapter_id, q.quiz_type,
+      coalesce(q.title, c.title) as title,
+      coalesce(q.subject, c.subject) as subject,
+      coalesce(q.level, c.level) as level,
+      coalesce(q.chapter_id, c.chapter_id) as chapter_id,
+      coalesce(q.quiz_type, c.quiz_type) as quiz_type,
       coalesce(r.stars, 0) as stars,
       coalesce(r.new_record, false) as new_record
     from flamquiz.attempts a
-    join flamquiz.quiz_versions q
-      on q.family_id = a.family_id
+    left join flamquiz.quiz_versions q
+      on a.quiz_id not like 'catalogue-%'
+      and q.family_id = a.family_id
       and q.profile_id = a.profile_id
       and q.quiz_id = a.quiz_id
       and q.quiz_version = a.quiz_version
+    left join flamquiz.catalogue_quiz_authorizations c
+      on a.quiz_id like 'catalogue-%'
+      and c.quiz_id = a.quiz_id
+      and c.quiz_version = a.quiz_version
     left join flamquiz.reward_events r
       on r.family_id = a.family_id
       and r.profile_id = a.profile_id
@@ -179,14 +188,19 @@ export async function listProfileDocuments(sql, principal) {
     sql`
       select a.quiz_id, max((a.outcome->>'earnedPoints')::integer) as best
       from flamquiz.attempts a
-      join flamquiz.quiz_versions q
-        on q.family_id = a.family_id
+      left join flamquiz.quiz_versions q
+        on a.quiz_id not like 'catalogue-%'
+        and q.family_id = a.family_id
         and q.profile_id = a.profile_id
         and q.quiz_id = a.quiz_id
         and q.quiz_version = a.quiz_version
+      left join flamquiz.catalogue_quiz_authorizations c
+        on a.quiz_id like 'catalogue-%'
+        and c.quiz_id = a.quiz_id
+        and c.quiz_version = a.quiz_version
       where a.family_id = ${principal.familyId}
         and a.profile_id = ${principal.profileId}
-        and coalesce((q.reward->>'bonus')::boolean, false) = false
+        and coalesce((q.reward->>'bonus')::boolean, (c.reward->>'bonus')::boolean, false) = false
       group by a.quiz_id
     `,
     loadServerProgress(sql, principal)
@@ -278,15 +292,20 @@ export async function putProfileDocument(sql, principal, documentId, body) {
       const bestRows = await tx`
         select max((a.outcome->>'earnedPoints')::integer) as best
         from flamquiz.attempts a
-        join flamquiz.quiz_versions q
-          on q.family_id = a.family_id
+        left join flamquiz.quiz_versions q
+          on a.quiz_id not like 'catalogue-%'
+          and q.family_id = a.family_id
           and q.profile_id = a.profile_id
           and q.quiz_id = a.quiz_id
           and q.quiz_version = a.quiz_version
+        left join flamquiz.catalogue_quiz_authorizations c
+          on a.quiz_id like 'catalogue-%'
+          and c.quiz_id = a.quiz_id
+          and c.quiz_version = a.quiz_version
         where a.family_id = ${principal.familyId}
           and a.profile_id = ${principal.profileId}
           and a.quiz_id = ${quizId}
-          and coalesce((q.reward->>'bonus')::boolean, false) = false
+          and coalesce((q.reward->>'bonus')::boolean, (c.reward->>'bonus')::boolean, false) = false
       `;
       payload = { ...payload, best: bestRows[0].best === null ? null : Number(bestRows[0].best) };
     }

@@ -7,6 +7,7 @@ import { assert } from './http.js';
 function normalizeQuiz(principal, body, profileLevel) {
   assert(body && typeof body === 'object' && !Array.isArray(body), 400, 'INVALID_QUIZ', 'quiz body must be an object');
   const quizId = identifier(body.quizId, 'quizId');
+  assert(!quizId.startsWith('catalogue-'), 403, 'CATALOGUE_IDENTITY_RESERVED', 'catalogue quiz identities are reserved for the official registry');
   const chapterId = identifier(body.chapterId, 'chapterId');
   const title = typeof body.title === 'string' && body.title.trim() ? body.title.trim().slice(0, 120) : quizId;
   const subjects = new Set(['Maths', 'Français', 'Histoire', 'Géographie', 'Sciences', 'Anglais', 'Autres']);
