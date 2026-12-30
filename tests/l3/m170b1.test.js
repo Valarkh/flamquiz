@@ -400,24 +400,36 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
     const recoveryResend = await api('/account/conversion/start', recovery.session.access_token, recoveryDevice, 'POST', { intentId: recoveryIntent, email: recoveryEmail, resend: true });
     assert.equal(recoveryResend.status, 200, JSON.stringify(recoveryResend.json));
     assert.equal(recoveryResend.json.recoveryLinkSent, true);
+
+    // D01 arbitration: an older OTP callback remains usable after resend while its
+    // provider-issued proof is still valid and the account/intent/email/device match.
+    const oldCallbackAfterResend = await api(`/account/conversion/status?intent=${recoveryIntent}`, firstCallback.accessToken, recoveryDevice);
+    assert.equal(oldCallbackAfterResend.status, 200, JSON.stringify(oldCallbackAfterResend.json));
+    assert.equal(oldCallbackAfterResend.json.readyForFinalization, true);
+
     const secondCallback = await callbackSession(await mailLink(recoveryEmail, 'magiclink'), 'magiclink');
     assert.equal(claims(secondCallback.accessToken).sub, recovery.userId);
-    const recovered = await api('/account/complete-registration', secondCallback.accessToken, recoveryDevice, 'POST', { intentId: recoveryIntent });
+    const recovered = await api('/account/complete-registration', firstCallback.accessToken, recoveryDevice, 'POST', { intentId: recoveryIntent });
     assert.equal(recovered.status, 200, JSON.stringify(recovered.json));
+    const replayedFinalization = await api('/account/complete-registration', firstCallback.accessToken, recoveryDevice, 'POST', { intentId: recoveryIntent });
+    assert.equal(replayedFinalization.status, 200, JSON.stringify(replayedFinalization.json));
+    assert.equal(replayedFinalization.json.duplicate, true);
     const recoveryRows = await sql`
       select
         (select count(*)::int from flamquiz.parent_accounts where account_id = ${recovery.userId}) as parents,
-        (select count(*)::int from flamquiz.session_devices where account_id = ${recovery.userId} and session_id in (${claims(recovery.session.access_token).session_id}, ${claims(firstCallback.accessToken).session_id}) and status = 'revoked') as revoked_old_sessions,
-        (select proof_session_id from flamquiz.conversion_intents where intent_id = ${recoveryIntent}) as proof_session_id
+        (select count(*)::int from flamquiz.session_devices where account_id = ${recovery.userId} and session_id in (${claims(recovery.session.access_token).session_id}, ${claims(secondCallback.accessToken).session_id}) and status = 'revoked') as revoked_old_sessions,
+        (select proof_session_id from flamquiz.conversion_intents where intent_id = ${recoveryIntent}) as proof_session_id,
+        (select count(*)::int from flamquiz.families where account_id = ${recovery.userId}) as families
     `;
     assert.equal(recoveryRows[0].parents, 1);
+    assert.equal(recoveryRows[0].families, 0, "guest conversion must not create a family");
     assert.equal(recoveryRows[0].revoked_old_sessions, 1);
-    assert.equal(recoveryRows[0].proof_session_id, claims(secondCallback.accessToken).session_id);
+    assert.equal(recoveryRows[0].proof_session_id, claims(firstCallback.accessToken).session_id);
     const firstCallbackReplay = await api('/family/snapshot', firstCallback.accessToken, recoveryDevice);
     assert.equal(firstCallbackReplay.status, 401);
-    const revokedRecoveryDevice = await api(`/devices/${recoveryDevice}/revoke`, secondCallback.accessToken, recoveryDevice, 'POST', {});
+    const revokedRecoveryDevice = await api(`/devices/${recoveryDevice}/revoke`, firstCallback.accessToken, recoveryDevice, 'POST', {});
     assert.equal(revokedRecoveryDevice.status, 200);
-    const revokedConversionStatus = await api(`/account/conversion/status?intent=${recoveryIntent}`, secondCallback.accessToken, recoveryDevice);
+    const revokedConversionStatus = await api(`/account/conversion/status?intent=${recoveryIntent}`, firstCallback.accessToken, recoveryDevice);
     assert.equal(revokedConversionStatus.status, 401);
   });
 });
