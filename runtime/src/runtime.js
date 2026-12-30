@@ -99,13 +99,18 @@ export function createFlamQuizRuntime({
       assert(typeof intentId === "string" && /^[0-9a-f-]{36}$/i.test(intentId), "valid conversion intentId is required");
       return api.request("/account/complete-registration", { method: "POST", body: { intentId } });
     },
-    async signOut() {
+    async signOut({ isCurrent = () => true } = {}) {
       const session = await auth.getSession();
-      if (session?.access_token && await deviceStorage.get()) {
+      if (!isCurrent()) return { cancelled: true };
+      const deviceId = await deviceStorage.get();
+      if (!isCurrent()) return { cancelled: true };
+      if (session?.access_token && deviceId) {
         await api.request("/sessions/logout", { method: "POST", body: {} });
+        if (!isCurrent()) return { cancelled: true };
       }
       await auth.signOut();
       await deviceStorage.set(null);
+      return { cancelled: !isCurrent() };
     },
     enrollDevice,
     async getDeviceId() {
@@ -201,9 +206,11 @@ export function createFlamQuizRuntime({
       if (!isCurrent()) return { cancelled: true };
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/pin/set", { method: "POST", body });
     },
-    async verifyProfilePin(profileId, pin) {
+    async verifyProfilePin(profileId, pin, { isCurrent = () => true } = {}) {
       await requireSession();
+      if (!isCurrent()) return { cancelled: true };
       await ensureDevice();
+      if (!isCurrent()) return { cancelled: true };
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/pin/verify", { method: "POST", body: { pin } });
     },
     async removeProfilePin(profileId, body, { isCurrent = () => true } = {}) {

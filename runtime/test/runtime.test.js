@@ -455,6 +455,7 @@ test("runtime annule une mutation PIN/conversion invalidée avant son envoi rés
   let active = true;
   const operations = [
     runtime => runtime.setProfilePin("profile-1", { mode: "child" }, { isCurrent: () => active }),
+    runtime => runtime.verifyProfilePin("profile-1", "1234", { isCurrent: () => active }),
     runtime => runtime.removeProfilePin("profile-1", { mode: "parent" }, { isCurrent: () => active }),
     runtime => runtime.startGuestConversion("parent@example.test", "11111111-1111-4111-8111-111111111111", { isCurrent: () => active }),
     runtime => runtime.getConversionStatus("11111111-1111-4111-8111-111111111111", { isCurrent: () => active }),

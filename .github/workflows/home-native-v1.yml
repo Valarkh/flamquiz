@@ -43,7 +43,7 @@ jobs:
         run: |
           npm run check
           set -o pipefail
-          node --test --test-concurrency=1 test/*.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/runtime-l1.tap
+          node --test --test-concurrency=1 test/*.test.js ../prototype-local/m153-quiz-completion/test/offline.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/runtime-l1.tap
       - name: Install application and Chromium
         working-directory: runtime-app
         run: |

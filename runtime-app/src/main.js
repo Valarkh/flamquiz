@@ -153,7 +153,10 @@ async function profileBaseRevision(profileId) {
 }
 
 async function refreshFamily() {
+  const generation = state.profileFlowGeneration;
   const response = await state.runtime.getFamilySnapshot();
+  // Ne jamais appliquer l'état d'un refresh lancé depuis un profil/écran désormais obsolète.
+  if (generation !== state.profileFlowGeneration) return state.familySnapshot;
   state.access = response.access || { kind: "adult", state: "adult_finalized" };
   // M165.1.1 — un snapshot de famille plus ancien ne remplace jamais un plus récent ;
   // à révision identique, seul un contenu identique est acceptable (DEC-035).
@@ -602,8 +605,10 @@ function renderPinEntry(profile, pinClient, message = "", generation = state.pro
       const button = app.querySelector("#pin-submit");
       button.disabled = true;
       try {
-        await pinClient.unlock(String(data.get("pin")));
-        if (generation !== state.profileFlowGeneration) return;
+        const unlocked = await pinClient.unlock(String(data.get("pin")), {
+          isCurrent: () => generation === state.profileFlowGeneration
+        });
+        if (unlocked?.cancelled || generation !== state.profileFlowGeneration) return;
         await enterChildSpace(profile, pinClient, generation);
       } catch (error) {
         if (generation !== state.profileFlowGeneration) return;
@@ -1099,7 +1104,12 @@ function onNativeSessionMessage(event, native) {
     native.paused = null;
     state.sessionClearError = null;
     const generation = state.profileFlowGeneration;
-    state.sessionClearPromise = native.saveChain.then(() => native.session.clear()).catch(error => {
+    state.sessionClearPromise = native.saveChain.then(() => {
+      if (state.native !== native || native.destroyed || generation !== state.profileFlowGeneration) {
+        return { cancelled: true };
+      }
+      return native.session.clear();
+    }).catch(error => {
       if (state.native !== native || native.destroyed || generation !== state.profileFlowGeneration) return error;
       state.sessionClearError = error;
       native.notice = SESSION_CLEAR_ERROR_MESSAGE;
@@ -1626,8 +1636,11 @@ function renderParentGate() {
 
 async function signOut() {
   state.profileFlowGeneration += 1;
-  if (state.native) state.native.destroyed = true;
-  if (state.native) await state.native.saveChain;
+  const generation = state.profileFlowGeneration;
+  const native = state.native;
+  if (native) native.destroyed = true;
+  if (native) await native.saveChain;
+  if (generation !== state.profileFlowGeneration || state.native !== native) return;
   detachSessionListener();
   state.activeBridge?.dispose?.();
   state.activeBridge = null;
@@ -1637,7 +1650,10 @@ async function signOut() {
   state.currentQuizState = null;
   state.lastSessionSaveJson = "";
   try {
-    await state.runtime.signOut();
+    const result = await state.runtime.signOut({
+      isCurrent: () => generation === state.profileFlowGeneration && state.native === native
+    });
+    if (result?.cancelled || generation !== state.profileFlowGeneration || state.native !== native) return;
     state.familySnapshot = null;
     state.access = null;
     state.pinClients.clear();

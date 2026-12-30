@@ -99,6 +99,30 @@ test("déverrouillage en ligne puis repli hors ligne avec matériel synchronisé
   await assert.rejects(() => client.unlock("9999"), error => error.code === "PIN_INCORRECT");
 });
 
+test("unlock PIN obsolète après réponse réseau : aucun vérificateur ni compteur local n'est appliqué", async () => {
+  const h = makeHarness();
+  const client = h.makeClient();
+  let release;
+  let started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const began = new Promise(resolve => { started = resolve; });
+  const original = h.runtime.verifyProfilePin;
+  h.runtime.verifyProfilePin = async (...args) => {
+    started();
+    await gate;
+    return original(...args);
+  };
+  let active = true;
+  const pending = client.unlock("1234", { isCurrent: () => active });
+  await began;
+  active = false;
+  release();
+  const result = await pending;
+  assert.deepEqual(result, { cancelled: true });
+  assert.equal((await client.getState()).hasOfflineVerifier, false);
+  assert.equal((await client.getState()).pinRevision, 0);
+});
+
 test("verrouillage local persistant : 5 échecs hors ligne, 30 s puis progressif, résistant au redémarrage", async () => {
   const h = makeHarness();
   const client = h.makeClient();
