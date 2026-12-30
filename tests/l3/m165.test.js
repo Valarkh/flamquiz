@@ -322,3 +322,57 @@ test('L3 A01 : même operation_id dans deux profils d’une famille reste strict
   assert.equal(operations.length, 2, 'l’identifiant est présent dans les deux profils de la même famille');
   assert.notEqual(operations[0].revision, operations[1].revision, 'les révisions distinctes sont bien exercées');
 });
+
+test('L3 catalogue natif : niveau serveur, leçons canoniques et autorisation inter-familles', async () => {
+  const suffix = Date.now();
+  const email = `m165-catalogue-${suffix}@example.test`;
+  await createParent(email);
+  const requests = [];
+  const runtime = makeRuntime({
+    storage: memoryStorage(),
+    deviceStorage: memoryDeviceStorage(),
+    fetchImpl: (url, init) => {
+      requests.push(String(url));
+      return globalThis.fetch(url, init);
+    }
+  });
+  await runtime.signIn(email, PARENT_PASSWORD);
+  await runtime.enrollDevice('l3-catalogue-appareil');
+  await runtime.createFamily('Famille catalogue');
+  let familySnapshot = await runtime.getFamilySnapshot();
+  const profileA = await runtime.createProfile('Alice catalogue', familySnapshot.snapshot.revision, '6e');
+  familySnapshot = await runtime.getFamilySnapshot();
+  const profileB = await runtime.createProfile('Bob catalogue', familySnapshot.snapshot.revision, 'Seconde');
+  const profileAId = profileA.profile.profile_id;
+  const profileBId = profileB.profile.profile_id;
+
+  const [catalogueA, catalogueB] = await Promise.all([
+    runtime.getProfileCatalogue(profileAId),
+    runtime.getProfileCatalogue(profileBId)
+  ]);
+  assert.equal(catalogueA.catalogue.profileId, profileAId);
+  assert.equal(catalogueA.catalogue.level, '6e');
+  assert.equal(catalogueA.catalogue.contentAvailability, 'referenced');
+  assert.equal(catalogueA.catalogue.lessons.length, 33);
+  assert.ok(catalogueA.catalogue.lessons.every(lesson => lesson.level === '6e' && lesson.lessonId.startsWith('6e.')));
+  assert.equal(catalogueB.catalogue.profileId, profileBId);
+  assert.equal(catalogueB.catalogue.level, 'Seconde');
+  assert.equal(catalogueB.catalogue.lessons.length, 23);
+  assert.ok(catalogueB.catalogue.lessons.every(lesson => lesson.level === 'Seconde' && lesson.lessonId.startsWith('seconde.')));
+  assert.ok([...catalogueA.catalogue.lessons, ...catalogueB.catalogue.lessons].every(lesson => (
+    typeof lesson.lessonId === 'string' && typeof lesson.subjectId === 'string'
+    && typeof lesson.chapterId === 'string' && typeof lesson.title === 'string'
+    && !('questions' in lesson) && !('content' in lesson)
+  )));
+  assert.equal(new Set([...catalogueA.catalogue.lessons, ...catalogueB.catalogue.lessons].map(lesson => lesson.lessonId)).size, 56);
+  assert.equal(requests.some(url => url.includes('/ai/')), false, 'aucun appel IA ou quota pendant la consultation');
+
+  const otherEmail = `m165-catalogue-other-${suffix}@example.test`;
+  await createParent(otherEmail);
+  const otherRuntime = makeRuntime({ storage: memoryStorage(), deviceStorage: memoryDeviceStorage() });
+  await otherRuntime.signIn(otherEmail, PARENT_PASSWORD);
+  await otherRuntime.enrollDevice('l3-catalogue-autre-appareil');
+  await otherRuntime.createFamily('Autre famille catalogue');
+  await assert.rejects(() => otherRuntime.getProfileCatalogue(profileAId), error => error?.status === 403);
+  await assert.rejects(() => otherRuntime.getProfileCatalogue(profileBId), error => error?.status === 403);
+});

@@ -203,6 +203,32 @@ test("runtime enrolls device without device header and then requires it for fami
   assert.equal(requests[1].headers.get("x-device-id"), "device-1");
 });
 
+test("runtime reads the catalogue through the enrolled profile route", async () => {
+  const session = { access_token: "jwt", user: { id: "parent-id" } };
+  const client = { auth: {
+    getSession: async () => ({ data: { session }, error: null }),
+    signOut: async () => ({ data: {}, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+  }};
+  const requests = [];
+  const runtime = createFlamQuizRuntime({
+    config: parseRuntimeConfig(configInput),
+    createSupabaseClient: () => client,
+    deviceStorage: { get: async () => "device-1", set: async () => {} },
+    fetchImpl: async (url, init) => {
+      requests.push({ url: String(url), method: init.method || "GET", headers: init.headers });
+      return new Response(JSON.stringify({ ok: true, catalogue: { profileId: "profile-1", level: "6e", contentAvailability: "referenced", lessons: [] } }), { status: 200 });
+    }
+  });
+  const result = await runtime.getProfileCatalogue("profile-1");
+  assert.equal(result.catalogue.profileId, "profile-1");
+  assert.equal(requests.length, 1);
+  assert.equal(new URL(requests[0].url).pathname, "/profiles/profile-1/catalogue");
+  assert.equal(requests[0].method, "GET");
+  assert.equal(requests[0].headers.get("authorization"), "Bearer jwt");
+  assert.equal(requests[0].headers.get("x-device-id"), "device-1");
+});
+
 
 test("runtime generation uses the revision carried by a duplicate generation record", async () => {
   const session = { access_token: "jwt", user: { id: "parent-id" } };

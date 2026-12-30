@@ -75,6 +75,9 @@ function fixture() {
     [`flamquiz.pin.v1.${target.profileId}`]: '{"pin":true}',
     [`flamquiz.native-quizzes.${target.profileId}`]: '{"quizzes":[{"id":"target-quiz"}]}',
     [`flamquiz.native-quizzes.${witness.profileId}`]: '{"quizzes":[{"id":"witness-quiz"}]}',
+    [`flamquiz.native-catalogue.${target.profileId}.6e`]: '{"profileId":"target","level":"6e","lessons":[]}',
+    [`flamquiz.native-catalogue.${target.profileId}.Seconde`]: '{"profileId":"target","level":"Seconde","lessons":[]}',
+    [`flamquiz.native-catalogue.${witness.profileId}.6e`]: '{"profileId":"witness","level":"6e","lessons":[]}',
     [`flamquiz.quiz-session.v1.${witness.profileId}`]: '{"witness":true}',
     'unrelated-application-key': 'preserve'
   });
@@ -168,11 +171,14 @@ test('P9-R5 L1 confirmed cleanup removes only the target guest and preserves wit
     `flamquiz.quiz-session.v1.${target.profileId}`,
     `flamquiz.certified-progression.${target.profileId}`,
     `flamquiz.pin.v1.${target.profileId}`,
-    `flamquiz.native-quizzes.${target.profileId}`
+    `flamquiz.native-quizzes.${target.profileId}`,
+    `flamquiz.native-catalogue.${target.profileId}.6e`,
+    `flamquiz.native-catalogue.${target.profileId}.Seconde`
   ]) assert.equal(ports.localStorage.getItem(key), null, key);
   assert.equal(ports.localStorage.getItem('sb-other-auth-token') !== null, true);
   assert.equal(ports.localStorage.getItem(`flamquiz.quiz-session.v1.${witness.profileId}`), '{"witness":true}');
   assert.equal(ports.localStorage.getItem(`flamquiz.native-quizzes.${witness.profileId}`), '{"quizzes":[{"id":"witness-quiz"}]}');
+  assert.equal(ports.localStorage.getItem(`flamquiz.native-catalogue.${witness.profileId}.6e`), '{"profileId":"witness","level":"6e","lessons":[]}');
   assert.equal(ports.localStorage.getItem('unrelated-application-key'), 'preserve');
   assert.equal(ports.sessionStorage.getItem(`flamquiz.quiz-session.v1.${witness.profileId}`), 'witness-session');
   for (const name of ports.targetDbNames) assert.equal(ports.indexedDB.names.has(name), false, name);

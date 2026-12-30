@@ -5,7 +5,9 @@ import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
 import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
 import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, SESSION_START_VERSION } from "../../runtime/src/session-protocol.js";
 import { resolveSnapshotApplication, snapshotGuardError } from "../../runtime/src/snapshot-guard.js";
-import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache } from "./native-home.js";
+import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache, normalizeCatalogueResponse, readNativeCatalogueCache, writeNativeCatalogueCache } from "./native-home.js";
+import { buildCatalogueNavigationModel } from "./catalogue-roadmap-primitives.js";
+import { mountNativeCatalogueNavigation } from "./catalogue-navigation-controller.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -695,6 +697,71 @@ function createNativeStartId() {
   return `start-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+function nativeCatalogueSourceText(source) {
+  if (source === "loading") return "Chargement du catalogue du niveau…";
+  if (source === "fresh") return "Catalogue à jour depuis le serveur. Seules les leçons de ton niveau sont affichées.";
+  if (source === "cache") {
+    const offline = navigator.onLine === false ? "Hors ligne · " : "Actualisation impossible · ";
+    return offline + "dernière copie du catalogue synchronisée pour ce profil et ce niveau.";
+  }
+  return "Catalogue indisponible. Aucune leçon locale n’est inventée ; réessaie lorsque la connexion sera rétablie.";
+}
+
+function destroyNativeCatalogue(native) {
+  if (!native) return;
+  native.catalogueMount?.destroy();
+  native.catalogueMount = null;
+}
+
+function mountNativeCatalogue(native, content) {
+  const root = content.querySelector("[data-native-catalogue-root]");
+  const detail = content.querySelector("[data-catalogue-lesson-detail]");
+  if (!root || !detail) return;
+  if (!native.catalogue?.lessons?.length) {
+    root.textContent = native.catalogueSource === "fresh" || native.catalogueSource === "cache"
+      ? "Aucun catalogue n’est disponible pour ce niveau."
+      : nativeCatalogueSourceText(native.catalogueSource);
+    return;
+  }
+  const model = buildCatalogueNavigationModel(native.catalogue.lessons, null, { level: native.profile.level });
+  if (model.invalidCount !== 0 || model.lessonCount !== native.catalogue.lessons.length) {
+    root.textContent = "Le catalogue reçu est invalide et n’a pas été affiché.";
+    return;
+  }
+  root.dataset.catalogueProgression = model.progressionSource;
+  native.catalogueMount = mountNativeCatalogueNavigation(root, model, {
+    onLessonSelect: lesson => {
+      const title = document.createElement("strong");
+      title.textContent = lesson.title;
+      const path = document.createElement("p");
+      path.textContent = `${lesson.levelId} → ${lesson.subjectId} → ${lesson.chapterId}`;
+      const availability = document.createElement("p");
+      availability.textContent = "Cette leçon est seulement référencée. Son contenu complet n’est pas disponible ici. Aucune génération de quiz n’est lancée et aucun quota n’est utilisé.";
+      detail.replaceChildren(title, path, availability);
+    }
+  });
+}
+
+async function refreshNativeCatalogue(native) {
+  const profileId = native.profile.profileId;
+  const level = native.profile.level;
+  let catalogue = null;
+  let source = "unavailable";
+  try {
+    const response = await state.runtime.getProfileCatalogue(profileId);
+    catalogue = normalizeCatalogueResponse(response, profileId, level).catalogue;
+    source = "fresh";
+    writeNativeCatalogueCache(localStorage, profileId, catalogue);
+  } catch {
+    catalogue = readNativeCatalogueCache(localStorage, profileId, level);
+    source = catalogue ? "cache" : "unavailable";
+  }
+  if (state.native !== native || native.destroyed || state.activeProfileId !== profileId || native.profile.level !== level) return;
+  native.catalogue = catalogue;
+  native.catalogueSource = source;
+  renderNativeContent();
+}
+
 function renderNativeContent() {
   const native = state.native;
   if (!native || native.destroyed) return;
@@ -704,6 +771,7 @@ function renderNativeContent() {
   const gameBar = app.querySelector("[data-native-game-bar]");
   const gameHost = app.querySelector("[data-game-host]");
   if (!content || !pausedContainer || !navigation || !gameBar || !gameHost) return;
+  destroyNativeCatalogue(native);
   const game = native.view === "game";
   content.hidden = game;
   navigation.hidden = game;
@@ -737,6 +805,11 @@ function renderNativeContent() {
     content.innerHTML = `<section class="native-view-heading"><h1>Ma progression</h1><p class="muted">Uniquement les récompenses confirmées par le serveur.</p></section>
       ${notice}${nativeProjectionPanel(native)}
       <section class="panel native-details"><h2>Repères certifiés</h2><p>Quiz terminés : <strong>${view?.quiz ?? "—"}</strong></p><p>Jours d’activité : <strong>${view?.days ?? "—"}</strong></p><p>Série quotidienne : <strong>${view ? `${view.currentStreak} jour${view.currentStreak > 1 ? "s" : ""}` : "—"}</strong></p></section>`;
+  } else if (native.view === "catalogue") {
+    content.innerHTML = `<section class="native-view-heading"><h1>Catalogue</h1><p class="muted" data-catalogue-source>${escapeText(nativeCatalogueSourceText(native.catalogueSource))}</p></section>
+      ${notice}
+      <section class="panel native-catalogue-panel"><p class="small muted">Explore les matières, les chapitres et les leçons de ton niveau. La progression des leçons n’est pas affichée sans snapshot certifié complet.</p><div data-native-catalogue-root></div></section>
+      <section class="panel native-catalogue-detail" data-catalogue-lesson-detail aria-live="polite"><p>Choisis une leçon pour consulter son chemin dans le catalogue.</p></section>`;
   } else {
     const activities = native.quizzes.slice(0, 3).map(quiz => nativeQuizButton(native, native.quizzes.indexOf(quiz))).join("");
     content.innerHTML = `<section class="native-hero"><div><span class="pill">Niveau ${escapeText(native.profile.level || "non renseigné")}</span><h1>Bonjour ${escapeText(native.profile.displayName)}</h1><p class="muted">Retrouve tes quiz et ta progression certifiée.</p></div><img class="native-mascot" src="/illustrations/mascotte-emotion-joy.webp" alt="Flamme, la mascotte Flam’Quiz"></section>
@@ -748,6 +821,7 @@ function renderNativeContent() {
       </section>
       <section class="panel feature-pending" data-photo-creation-pending><h2>Création par photo</h2><p><strong>En attente de revue et de l’intégration de P9-R6-D-B.</strong></p><p class="muted">Cette capacité n’est pas disponible dans cet accueil. Aucune création, aucun appel IA et aucun quota opérationnel ne sont simulés.</p></section>`;
   }
+  if (native.view === "catalogue") mountNativeCatalogue(native, content);
   for (const button of content.querySelectorAll("[data-native-go]")) {
     button.addEventListener("click", () => { void showNativeView(button.dataset.nativeGo); });
   }
@@ -929,7 +1003,8 @@ async function showNativeView(view, refresh = false) {
   native.view = view;
   native.notice = "";
   renderNativeContent();
-  if (refresh) await refreshNativeData(native);
+  if (view === "catalogue") await refreshNativeCatalogue(native);
+  else if (refresh) await refreshNativeData(native);
 }
 
 async function finishNativeReturn(native) {
@@ -1049,6 +1124,7 @@ async function enterChildSpace(profile, pinClient) {
     && paused.profileId === profile.profileId && isValidQuizForStart(paused.quiz) ? paused : null;
   const cachedProjection = readCertifiedProjection(localStorage, profile.profileId);
   const cachedQuizzes = readNativeQuizCache(localStorage, profile.profileId);
+  const cachedCatalogue = readNativeCatalogueCache(localStorage, profile.profileId, profile.level);
   const native = {
     profile,
     pinClient,
@@ -1059,6 +1135,9 @@ async function enterChildSpace(profile, pinClient) {
     projectionSource: cachedProjection ? "cache" : "loading",
     quizzes: cachedQuizzes?.quizzes || [],
     quizSource: cachedQuizzes ? "cache" : "loading",
+    catalogue: cachedCatalogue,
+    catalogueSource: cachedCatalogue ? "cache" : "loading",
+    catalogueMount: null,
     invalidQuizCount: 0,
     paused: validPaused,
     iframe: null,
@@ -1082,6 +1161,7 @@ async function enterChildSpace(profile, pinClient) {
       <button type="button" class="secondary" data-native-nav="home">Accueil</button>
       <button type="button" class="secondary" data-native-nav="quizzes">Mes quiz / Révisions</button>
       <button type="button" class="secondary" data-native-nav="progression">Progression</button>
+      <button type="button" class="secondary" data-native-nav="catalogue">Catalogue</button>
     </nav>
     <div class="native-game-bar" data-native-game-bar hidden><span>Lecteur de quiz</span><button class="secondary" id="native-game-home" type="button">Sauvegarder et revenir à l’accueil</button></div>
     <main class="native-main"><div data-paused-container></div><div data-native-content></div></main>
@@ -1115,6 +1195,7 @@ async function enterChildSpace(profile, pinClient) {
       }
     }).catch(() => {});
     void refreshNativeData(native);
+    if (native.view === "catalogue") void refreshNativeCatalogue(native);
   };
   window.addEventListener("online", state.sessionOnlineListener);
   renderNativeContent();
@@ -1132,6 +1213,7 @@ function detachSessionListener() {
   }
   if (state.native) {
     state.native.destroyed = true;
+    destroyNativeCatalogue(state.native);
     destroyNativeIframe(state.native);
     state.native = null;
   }

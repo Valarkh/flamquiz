@@ -98,11 +98,12 @@ function cleanFlamQuizStorage(storage, scope, failures) {
     // Native child-home quiz documents are cached per profile in localStorage.
     `flamquiz.native-quizzes.${scope.profileId}`
   ] : [];
+  const profileKeyPrefixes = scope.profileId ? [`flamquiz.native-catalogue.${scope.profileId}.`] : [];
   const identifiers = [scope.accountId, scope.familyId, scope.profileId, scope.deviceId, scope.conversionIntentId].filter(Boolean);
   for (const key of keysOf(storage)) {
     const raw = storage.getItem(key) || '';
     const scopedResidue = identifiers.some(identifier => key.includes(identifier) || raw.includes(identifier));
-    if (profileKeys.includes(key)) {
+    if (profileKeys.includes(key) || profileKeyPrefixes.some(prefix => key.startsWith(prefix))) {
       storage.removeItem(key);
       removed += 1;
       continue;

@@ -1,7 +1,9 @@
 import { isValidQuizForStart } from "../../runtime/src/session-protocol.js";
+import { buildCatalogueTree } from "./catalogue-roadmap-primitives.js";
 
 export const CERTIFIED_PROGRESSION_PREFIX = "flamquiz.certified-progression.";
 export const NATIVE_QUIZ_CACHE_PREFIX = "flamquiz.native-quizzes.";
+export const NATIVE_CATALOGUE_CACHE_PREFIX = "flamquiz.native-catalogue.";
 
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -175,6 +177,76 @@ export function writeNativeQuizCache(storage, profileId, quizzes, at = Date.now(
       if (isRecord(current) && validTimestamp(current.at) && current.at >= at) return false;
     }
     storage?.setItem(key, JSON.stringify({ at, quizzes: clone(quizzes) }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function validCatalogueLevel(level) {
+  return level === "6e" || level === "Seconde";
+}
+
+export function normalizeCatalogueResponse(response, profileId, expectedLevel) {
+  if (!validProfileId(profileId) || !validCatalogueLevel(expectedLevel) || !isRecord(response) || response.ok !== true) {
+    throw new TypeError("Invalid catalogue response");
+  }
+  const catalogue = response.catalogue;
+  if (!isRecord(catalogue) || catalogue.profileId !== profileId || catalogue.level !== expectedLevel
+    || catalogue.contentAvailability !== "referenced" || !Array.isArray(catalogue.lessons)) {
+    throw new TypeError("Invalid catalogue scope");
+  }
+  const tree = buildCatalogueTree(catalogue.lessons, { level: expectedLevel });
+  if (tree.invalidCount !== 0 || tree.lessonCount !== catalogue.lessons.length) {
+    throw new TypeError("Invalid canonical catalogue");
+  }
+  return {
+    catalogue: {
+      profileId,
+      level: expectedLevel,
+      contentAvailability: "referenced",
+      lessons: catalogue.lessons.map(lesson => ({
+        lessonId: lesson.lessonId,
+        level: lesson.level,
+        subjectId: lesson.subjectId,
+        chapterId: lesson.chapterId,
+        title: lesson.title
+      }))
+    }
+  };
+}
+
+export function readNativeCatalogueCache(storage, profileId, level) {
+  if (!validProfileId(profileId) || !validCatalogueLevel(level)) return null;
+  try {
+    const raw = storage?.getItem(`${NATIVE_CATALOGUE_CACHE_PREFIX}${profileId}.${level}`);
+    if (!raw) return null;
+    const envelope = JSON.parse(raw);
+    if (!isRecord(envelope) || !validTimestamp(envelope.at)) return null;
+    const normalized = normalizeCatalogueResponse({ ok: true, catalogue: envelope }, profileId, level);
+    return { ...normalized.catalogue, at: envelope.at };
+  } catch {
+    return null;
+  }
+}
+
+export function writeNativeCatalogueCache(storage, profileId, catalogue, at = Date.now()) {
+  if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function"
+    || !validProfileId(profileId) || !validTimestamp(at) || !isRecord(catalogue)) return false;
+  let normalized;
+  try {
+    normalized = normalizeCatalogueResponse({ ok: true, catalogue }, profileId, catalogue.level).catalogue;
+  } catch {
+    return false;
+  }
+  try {
+    const key = `${NATIVE_CATALOGUE_CACHE_PREFIX}${profileId}.${catalogue.level}`;
+    const raw = storage?.getItem(key);
+    if (raw) {
+      const current = JSON.parse(raw);
+      if (isRecord(current) && validTimestamp(current.at) && current.at >= at) return false;
+    }
+    storage?.setItem(key, JSON.stringify({ ...normalized, at }));
     return true;
   } catch {
     return false;

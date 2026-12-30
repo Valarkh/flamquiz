@@ -264,7 +264,7 @@ button:focus-visible, a:focus-visible {
 .native-toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .native-nav {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   padding: 14px 0;
 }
@@ -305,13 +305,25 @@ button:focus-visible, a:focus-visible {
 .native-details h2, .native-details p { margin: 0; }
 .native-quiz-group { display: grid; gap: 12px; min-width: 0; }
 .native-quiz-group h2 { margin: 8px 0 0; }
+.native-catalogue-panel, .native-catalogue-detail { min-width: 0; overflow-wrap: anywhere; }
+.native-catalogue-hierarchy { display: grid; gap: 14px; min-width: 0; }
+.native-catalogue-hierarchy nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.native-catalogue-hierarchy input { width: 100%; box-sizing: border-box; }
+.catalogue-level, .catalogue-subject, .catalogue-chapter { display: grid; gap: 10px; min-width: 0; }
+.catalogue-subject, .catalogue-chapter { padding: 12px; border: 1px solid var(--fq-line); border-radius: var(--fq-radius-md); }
+.catalogue-level h2, .catalogue-subject h3, .catalogue-chapter h4, .catalogue-chapter ul { margin: 0; }
+.catalogue-chapter ul { display: grid; gap: 8px; padding: 0; list-style: none; }
+.catalogue-lesson button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; white-space: normal; }
+.catalogue-lesson small { flex: 0 0 auto; }
+.native-catalogue-detail { display: grid; gap: 8px; }
+.native-catalogue-detail p { margin: 0; }
 
 @media (max-width: 600px) {
   .app.native-app { width: min(100% - 20px, 1120px); padding-top: 8px; }
   .native-toolbar { align-items: flex-start; }
   .native-toolbar-actions { width: 100%; flex-wrap: nowrap; }
   .native-toolbar-actions button { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
-  .native-nav { gap: 6px; padding: 10px 0; }
+  .native-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 10px 0; }
   .native-nav button { min-height: 52px; padding: 9px 5px; font-size: .82rem; }
   .native-hero { flex-direction: column-reverse; gap: 12px; text-align: center; }
   .native-hero h1 { text-align: center; }

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { LESSON_CATALOGUE } from "../../backend/src/lesson-catalogue.js";
 
 const ORIGIN = "http://127.0.0.1:4173";
 const FAMILY_ID = "11111111-1111-4111-8111-111111111111";
@@ -50,7 +51,10 @@ function makeWorld() {
     sessionDocs: {},
     putCalls: [],
     aiCalls: 0,
-    completionCalls: 0
+    completionCalls: 0,
+    catalogueCalls: [],
+    catalogueError: null,
+    catalogueEmpty: null
   };
 }
 
@@ -99,6 +103,14 @@ async function openApp(t, world, viewport = { width: 360, height: 640 }) {
       return json(route, { ok: true, snapshot: { source: "server", familyId: FAMILY_ID, profileId, revision: 5, payloadHash: `progression-${profileId}-v5`, data: { familyId: FAMILY_ID, profileId, history: [], rewardEvents: [], conflicts: [], progression: progression(profileId) } } });
     }
     return json(route, { ok: true, snapshot: { source: "server", scope: { type: "profile" }, revision: 5, data: {}, payloadHash: "profile-v5" } });
+  });
+  await page.route("**/profiles/*/catalogue", route => {
+    const profileId = route.request().url().match(/profiles\/([0-9a-f-]{36})/)[1];
+    world.catalogueCalls.push(profileId);
+    if (world.catalogueError === profileId) return route.abort("failed");
+    const level = world.profiles[profileId]?.level || "6e";
+    const lessons = world.catalogueEmpty === profileId ? [] : LESSON_CATALOGUE.filter(lesson => lesson.level === level);
+    return json(route, { ok: true, catalogue: { profileId, level, contentAvailability: "referenced", lessons } });
   });
   await page.route("**/profiles/*/documents/*", async route => {
     const profileId = route.request().url().match(/profiles\/([0-9a-f-]{36})/)[1];
@@ -166,6 +178,10 @@ async function waitForCondition(condition, timeoutMs = 10000) {
   throw new Error("Condition not reached");
 }
 
+async function waitForCatalogueCount(page, count) {
+  await page.waitForFunction(expected => document.querySelector("[data-catalogue-count]")?.textContent === `${expected} leçon(s)`, count);
+}
+
 test("HOME-NATIVE-V1 L2 : accueil réel, profil, progression certifiée, quiz et captures", async t => {
   const world = makeWorld();
   const { page, pageErrors } = await openApp(t, world);
@@ -193,6 +209,84 @@ test("HOME-NATIVE-V1 L2 : accueil réel, profil, progression certifiée, quiz et
   assert.deepEqual(pageErrors, []);
 });
 
+test("HOME-NATIVE-V1 L2 : catalogue natif, navigation hiérarchique, recherche et leçon référencée", async t => {
+  const world = makeWorld();
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+  await openNativeHome(page);
+  await page.locator("[data-native-nav=catalogue]").click();
+  await waitForCatalogueCount(page, 33);
+  assert.equal(await page.locator("[data-catalogue-level=Seconde]").count(), 0);
+  assert.equal(await page.locator("[data-native-catalogue-root]").getAttribute("data-catalogue-progression"), "unavailable");
+  const sixth = LESSON_CATALOGUE.filter(lesson => lesson.level === "6e");
+  await page.locator("[data-catalogue-subject=Maths]").click();
+  await waitForCatalogueCount(page, sixth.filter(lesson => lesson.subjectId === "Maths").length);
+  await page.locator("[data-catalogue-chapter=\"Nombres et calculs\"]").click();
+  await waitForCatalogueCount(page, sixth.filter(lesson => lesson.subjectId === "Maths" && lesson.chapterId === "Nombres et calculs").length);
+  await page.locator("[data-catalogue-lesson=\"6e.maths.nombres-et-calculs.calcul\"]").click();
+  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /6e → Maths → Nombres et calculs/);
+  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /seulement référencée/);
+  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /Aucune génération de quiz/);
+  await page.locator("[data-catalogue-clear]").click();
+  await page.locator("[data-catalogue-search]").fill("nombres   decimaux");
+  await waitForCatalogueCount(page, 1);
+  assert.equal(await page.locator("[data-catalogue-lesson=\"6e.maths.nombres-et-calculs.nombres-decimaux\"]").count(), 1);
+  assert.equal(await page.locator("[data-catalogue-search]").evaluate(input => document.activeElement === input), true);
+  assert.equal(await page.locator("iframe.game-frame").count(), 0);
+  assert.equal(world.aiCalls, 0);
+  assert.ok(world.catalogueCalls.length > 0 && world.catalogueCalls.every(profileId => profileId === PROFILE_A));
+  const dimensions = await page.evaluate(() => ({ width: innerWidth, scroll: document.documentElement.scrollWidth }));
+  assert.ok(dimensions.scroll <= dimensions.width + 1, `débordement horizontal ${dimensions.scroll}>${dimensions.width}`);
+  await page.locator("[data-native-nav=home]").click();
+  await page.locator(".native-hero").waitFor();
+  assert.equal(world.aiCalls, 0);
+  assert.deepEqual(pageErrors, []);
+});
+
+test("HOME-NATIVE-V1 L2 : catalogue isolé par profil et cache disponible hors ligne", async t => {
+  const world = makeWorld();
+  const { page, context, pageErrors } = await openApp(t, world);
+  await login(page);
+  await openNativeHome(page, PROFILE_A);
+  await page.locator("[data-native-nav=catalogue]").click();
+  await waitForCatalogueCount(page, 33);
+  await page.locator("#switch-profile").click();
+  await openNativeHome(page, PROFILE_B);
+  await page.locator("[data-native-nav=catalogue]").click();
+  await waitForCatalogueCount(page, 23);
+  assert.equal(await page.locator("[data-catalogue-lesson^=\"6e.\"]").count(), 0);
+  await page.locator("#switch-profile").click();
+  await openNativeHome(page, PROFILE_A);
+  await context.setOffline(true);
+  await page.locator("[data-native-nav=catalogue]").click();
+  await waitForCatalogueCount(page, 33);
+  await page.locator("[data-catalogue-source]").filter({ hasText: "Hors ligne" }).waitFor();
+  assert.equal(await page.locator("[data-catalogue-lesson^=\"seconde.\"]").count(), 0);
+  assert.ok(world.catalogueCalls.includes(PROFILE_A) && world.catalogueCalls.includes(PROFILE_B));
+  assert.equal(world.aiCalls, 0);
+  assert.deepEqual(pageErrors, []);
+});
+
+test("HOME-NATIVE-V1 L2 : catalogue vide et erreur sans cache restent honnêtes", async t => {
+  const world = makeWorld();
+  world.catalogueEmpty = PROFILE_A;
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+  await openNativeHome(page, PROFILE_A);
+  await page.locator("[data-native-nav=catalogue]").click();
+  await page.locator("[data-native-catalogue-root]").filter({ hasText: "Aucun catalogue n’est disponible pour ce niveau." }).waitFor();
+  assert.equal(await page.locator("[data-catalogue-lesson]").count(), 0);
+  world.catalogueError = PROFILE_B;
+  await page.locator("#switch-profile").click();
+  await openNativeHome(page, PROFILE_B);
+  await page.locator("[data-native-nav=catalogue]").click();
+  await page.locator("[data-native-catalogue-root]").filter({ hasText: "Catalogue indisponible" }).waitFor();
+  assert.match(await page.locator("[data-native-catalogue-root]").textContent(), /Aucune leçon locale n’est inventée/);
+  assert.equal(await page.locator("[data-catalogue-lesson]").count(), 0);
+  assert.equal(world.aiCalls, 0);
+  assert.deepEqual(pageErrors, []);
+});
+
 test("HOME-NATIVE-V1 L2 : lancement, sauvegarde, reprise, fin et retour à l’accueil", async t => {
   const world = makeWorld();
   const { page, pageErrors } = await openApp(t, world);
@@ -207,6 +301,9 @@ test("HOME-NATIVE-V1 L2 : lancement, sauvegarde, reprise, fin et retour à l’a
   await page.locator("#native-game-home").click();
   await page.locator("[data-paused-quiz=quiz-42]").waitFor();
   assert.equal(await page.locator("iframe.game-frame").count(), 0);
+  await page.locator("[data-native-nav=catalogue]").click();
+  await waitForCatalogueCount(page, 33);
+  await page.locator("[data-paused-quiz=quiz-42]").waitFor();
   await page.locator("#resume-quiz").click();
   frame = page.frameLocator("iframe.game-frame");
   await frame.locator("canvas[aria-label*=\"3 + 3\"]").waitFor({ timeout: 20000 });

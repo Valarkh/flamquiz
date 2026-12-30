@@ -1,15 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { LESSON_CATALOGUE } from "../../../backend/src/lesson-catalogue.js";
 import {
   CERTIFIED_PROGRESSION_PREFIX,
   NATIVE_QUIZ_CACHE_PREFIX,
+  NATIVE_CATALOGUE_CACHE_PREFIX,
   validateCertifiedProgression,
   readCertifiedProjection,
   writeCertifiedProjection,
   normalizeQuizDocuments,
   groupQuizzesBySubject,
   readNativeQuizCache,
-  writeNativeQuizCache
+  writeNativeQuizCache,
+  normalizeCatalogueResponse,
+  readNativeCatalogueCache,
+  writeNativeCatalogueCache
 } from "../../src/native-home.js";
 
 const PROFILE_A = "22222222-2222-4222-8222-222222222222";
@@ -120,4 +125,51 @@ test("quiz natifs : cache hors ligne validé et aucune donnée d’un autre prof
   assert.equal(writeNativeQuizCache(storage, PROFILE_A, [{ ...quiz(), profileId: PROFILE_B }], 200), false);
   storage.setItem(NATIVE_QUIZ_CACHE_PREFIX + PROFILE_A, JSON.stringify({ at: 300, quizzes: [{ id: "etoiles", total: 999 }] }));
   assert.equal(readNativeQuizCache(storage, PROFILE_A), null);
+});
+
+function catalogueResponse(profileId = PROFILE_A, level = "6e", lessons = LESSON_CATALOGUE.filter(lesson => lesson.level === level)) {
+  return { ok: true, catalogue: { profileId, level, contentAvailability: "referenced", lessons } };
+}
+
+test("catalogue natif : les 56 leçons réelles sont filtrées et validées par niveau et par profil", () => {
+  const sixth = normalizeCatalogueResponse(catalogueResponse(), PROFILE_A, "6e").catalogue;
+  const seconde = normalizeCatalogueResponse(catalogueResponse(PROFILE_B, "Seconde"), PROFILE_B, "Seconde").catalogue;
+  assert.equal(LESSON_CATALOGUE.length, 56);
+  assert.equal(sixth.lessons.length, 33);
+  assert.equal(seconde.lessons.length, 23);
+  assert.ok(sixth.lessons.every(lesson => lesson.level === "6e"));
+  assert.ok(seconde.lessons.every(lesson => lesson.level === "Seconde"));
+  assert.equal("questions" in sixth.lessons[0], false);
+  const extra = normalizeCatalogueResponse(catalogueResponse(PROFILE_A, "6e", [{ ...LESSON_CATALOGUE[0], questions: [{ secret: true }], internal: "unused" }]), PROFILE_A, "6e").catalogue;
+  assert.deepEqual(Object.keys(extra.lessons[0]).sort(), ["chapterId", "lessonId", "level", "subjectId", "title"]);
+  const invalid = [
+    catalogueResponse(PROFILE_B, "6e"),
+    catalogueResponse(PROFILE_A, "Seconde"),
+    catalogueResponse(PROFILE_A, "6e", LESSON_CATALOGUE),
+    catalogueResponse(PROFILE_A, "6e", [LESSON_CATALOGUE[0], LESSON_CATALOGUE[0]]),
+    catalogueResponse(PROFILE_A, "6e", [{ ...LESSON_CATALOGUE[0], lessonId: "bad id" }]),
+    { ok: true, catalogue: { ...catalogueResponse().catalogue, contentAvailability: "complete" } }
+  ];
+  for (const response of invalid) assert.throws(() => normalizeCatalogueResponse(response, PROFILE_A, "6e"), TypeError);
+  assert.deepEqual(normalizeCatalogueResponse(catalogueResponse(PROFILE_A, "6e", []), PROFILE_A, "6e").catalogue.lessons, []);
+});
+
+test("catalogue natif : cache défensif, scopé profil/niveau et résistant aux données malformées", () => {
+  const storage = memoryStorage();
+  const sixth = normalizeCatalogueResponse(catalogueResponse(), PROFILE_A, "6e").catalogue;
+  const seconde = normalizeCatalogueResponse(catalogueResponse(PROFILE_A, "Seconde"), PROFILE_A, "Seconde").catalogue;
+  assert.equal(writeNativeCatalogueCache(storage, PROFILE_A, sixth, 100), true);
+  assert.equal(writeNativeCatalogueCache(storage, PROFILE_A, seconde, 100), true);
+  assert.equal(readNativeCatalogueCache(storage, PROFILE_A, "6e").lessons.length, 33);
+  assert.equal(readNativeCatalogueCache(storage, PROFILE_A, "Seconde").lessons.length, 23);
+  assert.equal(readNativeCatalogueCache(storage, PROFILE_B, "6e"), null);
+  const cached = readNativeCatalogueCache(storage, PROFILE_A, "6e");
+  cached.lessons[0].title = "MUTATED";
+  assert.equal(readNativeCatalogueCache(storage, PROFILE_A, "6e").lessons[0].title, LESSON_CATALOGUE[0].title);
+  assert.equal(writeNativeCatalogueCache(storage, PROFILE_A, { ...sixth, lessons: [{ ...sixth.lessons[0], title: "STALE" }] }, 99), false);
+  assert.equal(readNativeCatalogueCache(storage, PROFILE_A, "6e").lessons[0].title, LESSON_CATALOGUE[0].title);
+  storage.setItem(`${NATIVE_CATALOGUE_CACHE_PREFIX}${PROFILE_A}.6e`, "{invalid");
+  assert.equal(readNativeCatalogueCache(storage, PROFILE_A, "6e"), null);
+  assert.equal(writeNativeCatalogueCache(storage, PROFILE_A, catalogueResponse(PROFILE_B).catalogue, 200), false);
+  assert.equal(writeNativeCatalogueCache(null, PROFILE_A, sixth, 200), false);
 });

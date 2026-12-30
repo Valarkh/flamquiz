@@ -9,6 +9,7 @@ import { createQuizGenerator } from './ai.js';
 import { createAiGenerationService, GENERATION_ID_PATTERN } from './ai-generations.js';
 import { publishQuizVersion, updateQuizMetadata } from './quizzes.js';
 import { createPinService } from './pin.js';
+import { LESSON_CATALOGUE } from './lesson-catalogue.js';
 
 // M165.1 — liste blanche des niveaux de profil (miroir de la contrainte SQL profiles.level).
 const PROFILE_LEVELS = new Set(['6e', 'Seconde']);
@@ -279,6 +280,23 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
           403, 'QUIZ_PUBLICATION_FORBIDDEN', 'client publication is restricted to no-reward training or bonus quizzes');
         const quiz = await publishQuizVersion(sql, principal, body);
         return sendJson(res, 201, { ok: true, quiz });
+      }
+
+      const catalogueMatch = /^\/profiles\/([0-9a-f-]{36})\/catalogue$/.exec(path);
+      if (method === 'GET' && catalogueMatch) {
+        const principal = await authenticator.authorize(req, catalogueMatch[1]);
+        const profileRows = await sql`
+          select level from flamquiz.profiles
+          where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and status = 'active'
+        `;
+        assert(profileRows[0], 404, 'PROFILE_NOT_FOUND', 'profile not found');
+        const level = profileRows[0].level;
+        assert(PROFILE_LEVELS.has(level), 404, 'CATALOGUE_UNAVAILABLE', 'catalogue is unavailable for this profile');
+        const lessons = LESSON_CATALOGUE.filter(lesson => lesson.level === level).map(lesson => ({ ...lesson }));
+        return sendJson(res, 200, {
+          ok: true,
+          catalogue: { profileId: principal.profileId, level, contentAvailability: 'referenced', lessons }
+        });
       }
 
       const documentsMatch = /^\/profiles\/([0-9a-f-]{36})\/documents$/.exec(path);
