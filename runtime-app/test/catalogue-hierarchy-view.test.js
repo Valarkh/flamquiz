@@ -111,6 +111,7 @@ test("delegates subject and chapter actions with their complete hierarchy path",
     dataset: { [attribute.replace(/^data-/, "").replace(/-([a-z])/g, (_m, c) => c.toUpperCase())]: value },
     hasAttribute: name => name === attribute,
     closest: selector => {
+      if (selector.includes("[data-catalogue-")) return this;
       if (selector === "[data-level-id]") return parents.level || null;
       if (selector === "[data-subject-id]") return parents.subject || null;
       return null;
