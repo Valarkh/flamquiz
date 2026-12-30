@@ -2,6 +2,8 @@
 // stable par un vrai quiz d'entraînement du jeu historique. Backend simulé par mocks (niveau L2).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { canonicalize } from '../../prototype-local/m153-quiz-completion/src/canonical.js';
 import { chromium } from 'playwright';
 
 const ORIGIN = 'http://127.0.0.1:4173';
@@ -29,15 +31,39 @@ function makeWorld() {
 function serverProgression() {
   return {
     schemaVersion: 1,
+    timeZone: 'Europe/Paris',
+    asOfDay: '2026-12-28',
     badgeBasis: 'current',
-    metrics: { quiz: 3, days: 2, perfect: 1, up: 1, stars: 7, rev: 1, explored: 2, maths: 1, fr: 1, mastered: 1 },
+    metrics: { quiz: 3, days: 2, perfect: 1, up: 0, stars: 7, rev: 0, explored: 2, maths: 1, fr: 1, mastered: 1 },
+    eligibleBadges: ['q1', 'p1'],
+    acquiredBadges: [],
     badges: ['q1', 'p1'],
     flame: { currentStreak: 4, lostDays: 0, lastActivityDay: '2026-12-28', activeToday: true },
     currentProgress: { explored: 2, maths: 1, fr: 1, mastered: 1 },
-    revisionDays: ['2026-12-27'],
-    personalization: { avatarRevisionTier: 1, colorRevisionTier: 0 },
-    lessons: []
+    revisionDays: [],
+    personalization: { avatarRevisionTier: 0, colorRevisionTier: 0 },
+    lessons: [
+      { lessonId: 'm165-maths-lesson', subjectId: 'Maths', chapterId: 'm165-maths-chapter', title: 'Calcul', currentBest: 6, everBest: 6, attempts: 1, lastAttemptAt: '2026-12-28T10:00:00.000Z', explored: true, mastered: true },
+      { lessonId: 'm165-fr-lesson', subjectId: 'Français', chapterId: 'm165-fr-chapter', title: 'Lecture', currentBest: 4, everBest: 4, attempts: 1, lastAttemptAt: '2026-12-27T10:00:00.000Z', explored: true, mastered: false }
+    ]
   };
+}
+
+function m153Snapshot(profileId) {
+  const revision = 5;
+  const data = {
+    familyId: FAMILY_ID,
+    profileId,
+    history: [],
+    rewardEvents: [],
+    conflicts: [],
+    projection: { completedQuizIds: [], bestPercentByQuiz: {}, chapterAverages: {}, starsTotal: 7 },
+    progression: serverProgression()
+  };
+  const payloadHash = createHash('sha256').update(canonicalize({
+    familyId: FAMILY_ID, profileId, revision, data
+  }), 'utf8').digest('hex');
+  return { source: 'server', familyId: FAMILY_ID, profileId, revision, data, payloadHash };
 }
 
 async function openApp(t, world) {
@@ -77,18 +103,7 @@ async function openApp(t, world) {
     if (route.request().url().includes('format=m153')) {
       return route.fulfill({
         status: 200, contentType: 'application/json',
-        body: JSON.stringify({
-          ok: true,
-          snapshot: {
-            source: 'server', familyId: FAMILY_ID, profileId, revision: 5, payloadHash: '00',
-            data: {
-              familyId: FAMILY_ID, profileId,
-              history: [], rewardEvents: [], conflicts: [],
-              projection: { completedQuizIds: [], bestPercentByQuiz: {}, chapterAverages: {}, starsTotal: 7 },
-              progression: serverProgression()
-            }
-          }
-        })
+        body: JSON.stringify({ ok: true, snapshot: m153Snapshot(profileId) })
       });
     }
     return route.fulfill({
