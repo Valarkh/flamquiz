@@ -508,3 +508,40 @@ test('L3 A02 : le snapshot PostgreSQL réel passe la validation de scope, digest
   assert.equal(validated.view.stars, 0);
   assert.equal(validated.view.badgeCount, 0);
 });
+
+
+test('L3 A04 : un journal hors ligne conserve seulement les entrées pending valides et le serveur reste autoritaire', async () => {
+  const suffix = Date.now();
+  const email = `m165-a04-log-${suffix}@example.test`;
+  await createParent(email);
+  const runtime = makeRuntime({ storage: memoryStorage(), deviceStorage: memoryDeviceStorage() });
+  await runtime.signIn(email, PARENT_PASSWORD);
+  await runtime.enrollDevice('l3-a04-log-device');
+  await runtime.createFamily('Famille A04 journal');
+  const familySnapshot = await runtime.getFamilySnapshot();
+  const created = await runtime.createProfile('Alice A04', familySnapshot.snapshot.revision, '6e');
+  const profileId = created.profile.profile_id;
+  const localPending = {
+    t: Date.now(), s: 2, ok: 6, n: 8, u: true, c: '6e', p: profileId,
+    ti: 'Quiz hors ligne', i: 'quiz-local-a04', ch: 'nombres-et-calculs', m: 'Maths',
+    a: 'attempt-local-a04', o: 'operation-local-a04', pending: true, quizType: 'photo', injected: 'must-not-persist'
+  };
+  const forgedConfirmed = { ...localPending, a: 'attempt-forged-a04', o: 'operation-forged-a04', confirmed: true, ch: 'injected' };
+  const missingAttempt = { ...localPending, a: undefined, o: undefined, pending: true };
+  await runtime.putProfileDocument(profileId, 'etoiles', {
+    id: 'etoiles',
+    total: 999,
+    log: [localPending, forgedConfirmed, missingAttempt]
+  }, 0);
+
+  const response = await runtime.getProfileDocuments(profileId);
+  const stars = response.documents.find(document => document.id === 'etoiles');
+  assert.ok(stars);
+  assert.equal(stars.payload.total, 0, 'le total d’étoiles vient du serveur');
+  assert.equal(stars.payload.log.length, 1);
+  assert.deepEqual(stars.payload.log[0], {
+    t: localPending.t, s: 2, ok: 6, n: 8, u: 1, c: '6e', p: profileId,
+    ti: 'Quiz hors ligne', i: 'quiz-local-a04', ch: 'nombres-et-calculs', m: 'Maths',
+    a: 'attempt-local-a04', o: 'operation-local-a04', pending: true, confirmed: false, quizType: 'photo'
+  });
+});
