@@ -427,6 +427,41 @@ test("HOME-NATIVE-V1 L2 : changement de profil sans fuite de quiz ou de progress
   assert.deepEqual(pageErrors, []);
 });
 
+test("HOME-NATIVE-V1 L2 : une ouverture de profil lente ne remplace pas le profil choisi ensuite", async t => {
+  const world = makeWorld();
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+
+  let releaseAlice;
+  const aliceGate = new Promise(resolve => { releaseAlice = resolve; });
+  t.after(() => releaseAlice());
+  await page.route(`**/profiles/${PROFILE_A}/documents`, async route => {
+    await aliceGate;
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, documents: allDocs(world, PROFILE_A) })
+    });
+  });
+
+  await page.locator("#child-picker").click();
+  await page.locator(`[data-profile-choice="${PROFILE_A}"]`).waitFor();
+  // Déclenche les deux parcours dans le même tour : Alice attend son stockage,
+  // Bob termine en premier. La réponse tardive d'Alice doit être ignorée.
+  await page.evaluate(({ alice, bob }) => {
+    document.querySelector(`[data-profile-choice="${alice}"]`).click();
+    document.querySelector(`[data-profile-choice="${bob}"]`).click();
+  }, { alice: PROFILE_A, bob: PROFILE_B });
+
+  await page.waitForFunction(() => document.querySelector("[data-native-profile]")?.textContent.includes("Bob"));
+  releaseAlice();
+  await page.waitForTimeout(100);
+
+  assert.match(await page.locator("[data-native-profile]").textContent(), /Bob · Niveau Seconde/);
+  assert.equal(await page.locator("[data-progression-stars]").textContent(), "3 étoiles");
+  assert.deepEqual(pageErrors, []);
+});
+
 test("HOME-NATIVE-V1 L2 : le lecteur refuse un START mal formé puis accepte un START valide", async t => {
   const world = makeWorld();
   const { page, pageErrors } = await openApp(t, world);
