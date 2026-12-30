@@ -534,6 +534,8 @@ function renderFamily() {
 // --- M160 : sélecteur familial enfant (DEC-030/031) ---
 
 function renderProfilePicker(message = "") {
+  // Toute navigation vers le sélecteur invalide les ouvertures/PIN encore en attente.
+  state.profileFlowGeneration += 1;
   const profiles = (state.familySnapshot?.data?.profiles || []).filter(profile => profile.status === "active");
   shell(`${brand()}
     <section class="panel" data-screen="profile-picker">
@@ -571,7 +573,7 @@ async function openProfileFlow(profile) {
     const pinState = await pinClient.getState();
     if (generation !== state.profileFlowGeneration) return;
     if (pinState.pinEnabled) {
-      renderPinEntry(profile, pinClient);
+      renderPinEntry(profile, pinClient, "", generation);
       return;
     }
     await enterChildSpace(profile, pinClient, generation);
@@ -580,8 +582,9 @@ async function openProfileFlow(profile) {
   }
 }
 
-function renderPinEntry(profile, pinClient, message = "") {
+function renderPinEntry(profile, pinClient, message = "", generation = state.profileFlowGeneration) {
   pinClient.getState().then(pinState => {
+    if (generation !== state.profileFlowGeneration) return;
     shell(`${brand()}
       <section class="panel" data-screen="pin-entry">
         <h2>Code de ${escapeText(profile.displayName)}</h2>
@@ -600,12 +603,15 @@ function renderPinEntry(profile, pinClient, message = "") {
       button.disabled = true;
       try {
         await pinClient.unlock(String(data.get("pin")));
-        await enterChildSpace(profile, pinClient);
+        if (generation !== state.profileFlowGeneration) return;
+        await enterChildSpace(profile, pinClient, generation);
       } catch (error) {
+        if (generation !== state.profileFlowGeneration) return;
         if (error?.code === "PIN_LOCKED") {
           const pinState = await pinClient.getState();
+          if (generation !== state.profileFlowGeneration) return;
           status(`Trop d’essais. Réessaie dans ${pinState.retryAfter} s.`, "error");
-          renderPinEntry(profile, pinClient, `Trop d’essais. Réessaie dans ${pinState.retryAfter} s.`);
+          renderPinEntry(profile, pinClient, `Trop d’essais. Réessaie dans ${pinState.retryAfter} s.`, generation);
           return;
         }
         status(errorMessage(error), "error");
@@ -1117,13 +1123,14 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
   detachSessionListener();
   state.activeBridge?.dispose?.();
   state.activeProfileId = profile.profileId;
-  state.activeBridge = createClaudeCompatibility({
+  const bridge = createClaudeCompatibility({
     runtime: state.runtime,
     familyId,
     profileId: profile.profileId,
     onAiQuotaChange: updateAiQuotaPanel
   });
-  window.__FLAMQUIZ_COMPAT__ = state.activeBridge;
+  state.activeBridge = bridge;
+  window.__FLAMQUIZ_COMPAT__ = bridge;
   void window.__FLAMQUIZ_COMPAT__.syncPendingCompletions().catch(() => {});
   const session = createQuizSessionStore({ runtime: state.runtime, profileId: profile.profileId, storage: createBrowserPinStorage() });
   state.quizSession = session;
@@ -1132,7 +1139,16 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
   let paused = null;
   try { paused = await session.resume(); } catch { paused = null; }
   // Un changement de profil plus récent invalide entièrement cette ouverture asynchrone.
-  if (generation !== state.profileFlowGeneration) return;
+  if (generation !== state.profileFlowGeneration) {
+    if (state.quizSession === session) state.quizSession = null;
+    if (state.activeBridge === bridge) {
+      bridge.dispose?.();
+      state.activeBridge = null;
+      if (window.__FLAMQUIZ_COMPAT__ === bridge) delete window.__FLAMQUIZ_COMPAT__;
+    }
+    if (state.activeProfileId === profile.profileId) state.activeProfileId = null;
+    return;
+  }
   const validPaused = paused && isValidSessionState(paused) && paused.status === "active"
     && paused.profileId === profile.profileId && isValidQuizForStart(paused.quiz) ? paused : null;
   const cachedProjection = readCertifiedProjection(localStorage, profile.profileId);
@@ -1278,9 +1294,9 @@ async function switchProfile(profile, pinClient) {
   if (session && iframe) {
     try {
       const finalState = await requestSessionSnapshot(iframe, profile.profileId);
-      if (generation !== state.profileFlowGeneration) return;
       if (finalState && state.activeProfileId === profile.profileId) state.currentQuizState = finalState;
     } catch { /* on conserve le dernier état reçu */ }
+    if (generation !== state.profileFlowGeneration) return;
   }
   if (session && state.currentQuizState
       && JSON.stringify(state.currentQuizState) !== state.lastSessionSaveJson) {
@@ -1548,6 +1564,7 @@ function renderParentGate() {
 }
 
 async function signOut() {
+  state.profileFlowGeneration += 1;
   if (state.native) await state.native.saveChain;
   detachSessionListener();
   state.activeBridge?.dispose?.();

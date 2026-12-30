@@ -433,9 +433,12 @@ test("HOME-NATIVE-V1 L2 : une ouverture de profil lente ne remplace pas le profi
   await login(page);
 
   let releaseAlice;
+  let markAliceStarted;
   const aliceGate = new Promise(resolve => { releaseAlice = resolve; });
+  const aliceStarted = new Promise(resolve => { markAliceStarted = resolve; });
   t.after(() => releaseAlice());
   await page.route(`**/profiles/${PROFILE_A}/documents`, async route => {
+    markAliceStarted();
     await aliceGate;
     return route.fulfill({
       status: 200,
@@ -445,13 +448,11 @@ test("HOME-NATIVE-V1 L2 : une ouverture de profil lente ne remplace pas le profi
   });
 
   await page.locator("#child-picker").click();
-  await page.locator(`[data-profile-choice="${PROFILE_A}"]`).waitFor();
-  // Déclenche les deux parcours dans le même tour : Alice attend son stockage,
-  // Bob termine en premier. La réponse tardive d'Alice doit être ignorée.
-  await page.evaluate(({ alice, bob }) => {
-    document.querySelector(`[data-profile-choice="${alice}"]`).click();
-    document.querySelector(`[data-profile-choice="${bob}"]`).click();
-  }, { alice: PROFILE_A, bob: PROFILE_B });
+  await page.locator(`[data-profile-choice="${PROFILE_A}"]`).click();
+  // Alice a engagé session.resume(), mais sa lecture distante reste suspendue.
+  // Le sélecteur demeure disponible : Bob est choisi avant la réponse d'Alice.
+  await aliceStarted;
+  await page.locator(`[data-profile-choice="${PROFILE_B}"]`).click();
 
   await page.waitForFunction(() => document.querySelector("[data-native-profile]")?.textContent.includes("Bob"));
   releaseAlice();
