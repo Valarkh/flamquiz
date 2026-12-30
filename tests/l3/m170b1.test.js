@@ -314,15 +314,32 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
     assert.equal(unrelatedSessionStatus.status, 401);
     assert.equal(unrelatedSessionStatus.json.code, 'SESSION_INVALID');
 
-    const completedConversion = await api('/account/complete-registration', callback.accessToken, deviceId, 'POST', { intentId });
+    // Admin password provisioning invalidates the first callback session. A
+    // fresh, real OTP callback can still prove the email and finalize the same intent.
+    const replacementLink = await admin.auth.admin.generateLink({
+      type: 'magiclink',
+      email,
+      options: { redirectTo: `${APP_ORIGIN}/?intent=${intentId}` }
+    });
+    assert.ifError(replacementLink.error);
+    const replacementCallback = await callbackSession(replacementLink.data.properties.action_link, 'magiclink');
+    assert.equal(replacementCallback.intentId, intentId);
+    const replacementClaims = claims(replacementCallback.accessToken);
+    assert.ok(replacementClaims.amr.some(entry => entry.method === 'otp'));
+    assert.notEqual(replacementClaims.session_id, unrelatedClaims.session_id);
+    const replacementReadyStatus = await api(`/account/conversion/status?intent=${intentId}`, replacementCallback.accessToken, deviceId);
+    assert.equal(replacementReadyStatus.status, 200);
+    assert.equal(replacementReadyStatus.json.readyForFinalization, true);
+
+    const completedConversion = await api('/account/complete-registration', replacementCallback.accessToken, deviceId, 'POST', { intentId });
     assert.equal(completedConversion.status, 200, JSON.stringify(completedConversion.json));
     assert.equal(completedConversion.json.access.kind, 'adult');
     assert.equal(completedConversion.json.duplicate, false);
-    const finalizedStatus = await api(`/account/conversion/status?intent=${intentId}`, callback.accessToken, deviceId);
+    const finalizedStatus = await api(`/account/conversion/status?intent=${intentId}`, replacementCallback.accessToken, deviceId);
     assert.equal(finalizedStatus.status, 200);
     const revokedOriginalStatus = await api(`/account/conversion/status?intent=${intentId}`, guest.session.access_token, deviceId);
     assert.equal(revokedOriginalStatus.status, 401);
-    const conversionReplay = await api('/account/complete-registration', callback.accessToken, deviceId, 'POST', { intentId });
+    const conversionReplay = await api('/account/complete-registration', replacementCallback.accessToken, deviceId, 'POST', { intentId });
     assert.equal(conversionReplay.status, 200);
     assert.equal(conversionReplay.json.duplicate, true);
     const startAfterFinalization = await api('/account/conversion/start', guest.session.access_token, deviceId, 'POST', { intentId, email });
@@ -332,9 +349,9 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
     const conversionRows = await sql`
       select
         (select count(*)::int from flamquiz.parent_accounts where account_id = ${guest.userId}) as parents,
-        (select count(*)::int from flamquiz.conversion_intents where intent_id = ${intentId} and state = 'adult_finalized' and proof_session_id = ${callbackClaims.session_id}) as intents,
+        (select count(*)::int from flamquiz.conversion_intents where intent_id = ${intentId} and state = 'adult_finalized' and proof_session_id = ${replacementClaims.session_id}) as intents,
         (select count(*)::int from flamquiz.session_devices where account_id = ${guest.userId} and session_id = ${claims(guest.session.access_token).session_id} and status = 'revoked') as old_revocations,
-        (select count(*)::int from flamquiz.session_devices where account_id = ${guest.userId} and session_id = ${callbackClaims.session_id} and device_id = ${deviceId} and status = 'active') as callback_registrations
+        (select count(*)::int from flamquiz.session_devices where account_id = ${guest.userId} and session_id = ${replacementClaims.session_id} and device_id = ${deviceId} and status = 'active') as callback_registrations
     `;
     assert.deepEqual(conversionRows[0], { parents: 1, intents: 1, old_revocations: 1, callback_registrations: 1 });
     const identityRow = await sql`select kind, state from flamquiz.account_identities where account_id = ${guest.userId}`;
@@ -351,20 +368,14 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
       assert.ok(oldRefresh.error);
     }
 
-    const familySnapshot = await api('/family/snapshot', callback.accessToken, deviceId);
+    const familySnapshot = await api('/family/snapshot', replacementCallback.accessToken, deviceId);
     assert.equal(familySnapshot.status, 200);
     assert.equal(familySnapshot.json.access.kind, 'adult');
-    const adultSecondProfile = await api('/profiles', callback.accessToken, deviceId, 'POST', { displayName: 'Profil après conversion', baseRevision: familySnapshot.json.snapshot.revision });
+    const adultSecondProfile = await api('/profiles', replacementCallback.accessToken, deviceId, 'POST', { displayName: 'Profil après conversion', baseRevision: familySnapshot.json.snapshot.revision });
     assert.equal(adultSecondProfile.status, 201, JSON.stringify(adultSecondProfile.json));
 
-    const password = `B1-${randomUUID()}-Aa9!`;
-    const callbackClient = newClient();
-    const setSession = await callbackClient.auth.setSession({ access_token: callback.accessToken, refresh_token: callback.refreshToken });
-    assert.ifError(setSession.error);
-    const passwordUpdate = await callbackClient.auth.updateUser({ password });
-    assert.ifError(passwordUpdate.error);
     const passwordClient = newClient();
-    const passwordSignIn = await passwordClient.auth.signInWithPassword({ email, password });
+    const passwordSignIn = await passwordClient.auth.signInWithPassword({ email, password: unrelatedPassword });
     assert.ifError(passwordSignIn.error);
     const secondDevice = await enroll(passwordSignIn.data.session, 'Second appareil adulte');
     assert.notEqual(secondDevice, deviceId);
