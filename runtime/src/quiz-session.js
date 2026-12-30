@@ -84,14 +84,12 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
     return null;
   }
 
-  function compareClearedInitial(existing, marker) {
-    if (!existing || isClearedSession(existing)) return existing || marker;
-    return null;
-  }
-
   return Object.freeze({
     async pause(state) {
       return await enqueue(async () => {
+        // Vérifier le propriétaire AVANT d'ajouter le profileId du store :
+        // sinon un state étranger serait silencieusement réattribué au profil courant.
+        assertOwnership(state);
         // Capture définitive du profil d'origine pour cette opération.
         const now = new Date().toISOString();
         const captured = {
@@ -185,7 +183,9 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
         const marker = { id: QUIZ_SESSION_DOCUMENT_ID, profileId, status: "cleared", clearedAt: now, updatedAt: now };
         // Marqueur local « cleared » : une session terminée hors ligne ne ressuscite pas au rechargement.
         await storage.set(key, JSON.stringify(marker));
-        const result = await synchronizeWithCas(marker, compareCleared, compareClearedInitial);
+        // Une session distante strictement plus récente peut être en cours sur un autre appareil :
+        // elle est conservée dès la première lecture, pas seulement après un conflit CAS.
+        const result = await synchronizeWithCas(marker, compareCleared);
         if (!isClearedSession(result.payload)) await storage.set(key, JSON.stringify(result.payload));
         return result.payload;
       });

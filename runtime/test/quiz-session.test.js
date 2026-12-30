@@ -79,6 +79,19 @@ test("L1 store : pause écrit la copie locale puis le document profil, attribute
   assert.equal(runtime.documents[0].payload.questionIndex, 1);
 });
 
+
+test("L1 store : pause refuse un state d'un autre profil avant toute écriture locale ou distante", async () => {
+  const runtime = makeRuntime();
+  const storage = memoryStorage();
+  const store = createQuizSessionStore({ runtime, profileId: PROFILE_A, storage });
+  await assert.rejects(
+    () => store.pause(quizState({ profileId: PROFILE_B })),
+    error => error?.code === "QUIZ_SESSION_FOREIGN_PROFILE"
+  );
+  assert.equal(await storage.get(`flamquiz.quiz-session.v1.${PROFILE_A}`), null);
+  assert.equal(runtime.calls.filter(call => call.method === "putProfileDocument").length, 0);
+});
+
 test("L1 store : resume choisit la copie la plus récente et resynchronise le local vers le serveur", async () => {
   const runtime = makeRuntime({
     documents: [{ id: QUIZ_SESSION_DOCUMENT_ID, revision: 3, payload: { id: QUIZ_SESSION_DOCUMENT_ID, profileId: PROFILE_A, quizId: "vieux", status: "active", updatedAt: "2026-12-28T10:00:00.000Z" } }]
@@ -119,6 +132,28 @@ test("L1 store : une session d'un autre profil est refusée (local et distant)",
   const offlineRuntime = makeRuntime({ offline: true });
   const storeLocal = createQuizSessionStore({ runtime: offlineRuntime, profileId: PROFILE_B, storage: localStorage });
   await assert.rejects(() => storeLocal.resume(), error => error.code === "QUIZ_SESSION_FOREIGN_PROFILE");
+});
+
+
+test("L1 store : clear préserve dès la première lecture une session distante strictement plus récente", async () => {
+  const remote = {
+    id: QUIZ_SESSION_DOCUMENT_ID,
+    profileId: PROFILE_A,
+    quizId: "session-distante-recente",
+    status: "active",
+    updatedAt: "2099-01-01T00:00:00.000Z"
+  };
+  const runtime = makeRuntime({
+    documents: [{ id: QUIZ_SESSION_DOCUMENT_ID, revision: 7, payload: remote }]
+  });
+  const storage = memoryStorage();
+  const store = createQuizSessionStore({ runtime, profileId: PROFILE_A, storage });
+  const result = await store.clear();
+  assert.equal(result.quizId, "session-distante-recente");
+  assert.equal(result.status, "active");
+  assert.equal(runtime.calls.filter(call => call.method === "putProfileDocument").length, 0,
+    "le clear local ne remplace pas un document distant plus récent");
+  assert.equal(JSON.parse(await storage.get(`flamquiz.quiz-session.v1.${PROFILE_A}`)).quizId, "session-distante-recente");
 });
 
 test("L1 store : une session supprimée ne ressuscite pas après synchronisation", async () => {
