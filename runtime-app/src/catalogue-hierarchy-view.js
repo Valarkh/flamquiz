@@ -1,9 +1,10 @@
+import { normalizeCatalogueSearch } from "./catalogue-roadmap-primitives.js";
+
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[char]);
 
-const normalize = value => String(value ?? "").normalize("NFD")
-  .replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr").trim();
+const normalize = normalizeCatalogueSearch;
 
 function filterTree(tree, { levelId = null, subjectId = null, chapterId = null, query = "" } = {}) {
   const q = normalize(query);
@@ -35,6 +36,8 @@ function renderLesson(lesson) {
 }
 
 export function renderCatalogueHierarchy(model, options = {}) {
+  if (options.subjectId && !options.levelId) throw new TypeError("subjectId requires levelId");
+  if (options.chapterId && (!options.levelId || !options.subjectId)) throw new TypeError("chapterId requires levelId and subjectId");
   const tree = filterTree(model?.tree, options);
   const selected = options.levelId || options.subjectId || options.chapterId;
   const levelButtons = (model?.tree || []).map(level =>
@@ -82,7 +85,8 @@ export function attachCatalogueHierarchyEvents(root, handlers = {}) {
     if (target.hasAttribute("data-catalogue-clear")) return handlers.onClear?.();
   };
   const input = event => {
-    if (event.target?.matches?.("[data-catalogue-search]")) handlers.onSearch?.(event.target.value);
+    if (!event.target || !root.contains(event.target) || !event.target.matches?.("[data-catalogue-search]")) return;
+    handlers.onSearch?.(event.target.value);
   };
   root.addEventListener("click", click);
   root.addEventListener("input", input);

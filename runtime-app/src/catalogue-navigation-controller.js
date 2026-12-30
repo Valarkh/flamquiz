@@ -1,7 +1,8 @@
 import { renderCatalogueHierarchy, attachCatalogueHierarchyEvents } from "./catalogue-hierarchy-view.js";
+import { normalizeCatalogueSearch } from "./catalogue-roadmap-primitives.js";
 
-function normalizeQuery(value) {
-  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr").trim();
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
 }
 
 function allLevels(model) {
@@ -21,7 +22,7 @@ function flatten(tree) {
 }
 
 function filterTree(tree, state) {
-  const query = normalizeQuery(state.query);
+  const query = normalizeCatalogueSearch(state.query);
   return tree.flatMap(level => {
     if (state.levelId && level.id !== state.levelId) return [];
     const subjects = (level.subjects || []).flatMap(subject => {
@@ -29,7 +30,7 @@ function filterTree(tree, state) {
       const chapters = (subject.chapters || []).flatMap(chapter => {
         if (state.chapterId && chapter.id !== state.chapterId) return [];
         const lessons = (chapter.lessons || []).filter(lesson =>
-          !query || normalizeQuery(`${lesson.title} ${lesson.id}`).includes(query));
+          !query || normalizeCatalogueSearch(`${lesson.title} ${lesson.id}`).includes(query));
         return lessons.length ? [{ ...chapter, lessons }] : [];
       });
       return chapters.length ? [{ ...subject, chapters }] : [];
@@ -38,24 +39,16 @@ function filterTree(tree, state) {
   });
 }
 
-
 function findUnique(items, id) {
   const matches = items.filter(item => item.id === id);
   return matches.length === 1 ? matches[0] : null;
-}
-
-function findConsistent(items, id) {
-  const matches = items.filter(item => item.id === id);
-  if (!matches.length) return null;
-  const title = matches[0].title;
-  return matches.every(item => item.title === title) ? matches[0] : null;
 }
 
 export function createCatalogueNavigationController(model, { onChange = () => {} } = {}) {
   if (!model || !Array.isArray(model.tree) || typeof onChange !== "function") {
     throw new TypeError("A catalogue model and a valid onChange callback are required");
   }
-
+  const source = clone(model);
   const state = {
     levelId: null,
     subjectId: null,
@@ -63,36 +56,34 @@ export function createCatalogueNavigationController(model, { onChange = () => {}
     query: "",
     selectedLessonId: null
   };
-
   const snapshot = () => ({ ...state });
   const derive = () => {
-    const tree = filterTree(allLevels(model), state);
+    const tree = filterTree(allLevels(source), state);
     const visibleLessons = flatten(tree);
     const selectedLesson = state.selectedLessonId
-      ? visibleLessons.find(lesson => lesson.id === state.selectedLessonId) || null
+      ? findUnique(visibleLessons, state.selectedLessonId) || null
       : null;
-    return {
+    return clone({
       ...snapshot(),
       tree,
       visibleLessons,
       selectedLesson,
       counts: {
         visible: visibleLessons.length,
-        total: flatten(allLevels(model)).length
+        total: flatten(allLevels(source)).length
       }
-    };
+    });
   };
   const notify = () => {
     const view = derive();
     onChange(view);
     return view;
   };
-
   return Object.freeze({
     getState: snapshot,
     getView: derive,
     setLevel(levelId) {
-      if (levelId !== null && !findUnique(allLevels(model), levelId)) return false;
+      if (levelId !== null && !findUnique(allLevels(source), levelId)) return false;
       state.levelId = levelId;
       state.subjectId = null;
       state.chapterId = null;
@@ -101,11 +92,10 @@ export function createCatalogueNavigationController(model, { onChange = () => {}
       return true;
     },
     setSubject(subjectId, levelId = state.levelId) {
-      if (levelId !== null && !findUnique(allLevels(model), levelId)) return false;
-      const levels = allLevels(model).filter(level => !levelId || level.id === levelId);
-      const subjects = levels.flatMap(level => level.subjects || []);
-      if (subjectId !== null && !findConsistent(subjects, subjectId)) return false;
-      state.levelId = levelId;
+      const level = levelId === null ? null : findUnique(allLevels(source), levelId);
+      if (levelId !== null && !level) return false;
+      if (subjectId !== null && (!level || !findUnique(level.subjects || [], subjectId))) return false;
+      state.levelId = level?.id ?? null;
       state.subjectId = subjectId;
       state.chapterId = null;
       state.selectedLessonId = null;
@@ -113,19 +103,17 @@ export function createCatalogueNavigationController(model, { onChange = () => {}
       return true;
     },
     setChapter(chapterId, subjectId = state.subjectId, levelId = state.levelId) {
-      if (levelId !== null && !findUnique(allLevels(model), levelId)) return false;
-      if (chapterId !== null && subjectId === null) return false;
-      const levels = allLevels(model).filter(level => !levelId || level.id === levelId);
-      const subjectMatches = subjectId === null ? [] : levels.flatMap(level =>
-        (level.subjects || []).filter(subject => subject.id === subjectId).map(subject => ({ level, subject }))
-      );
-      if (subjectId !== null && subjectMatches.length !== 1) return false;
-      if (chapterId !== null) {
-        const chapters = subjectMatches[0].subject.chapters || [];
-        if (chapters.filter(chapter => chapter.id === chapterId).length !== 1) return false;
+      const level = levelId === null ? null : findUnique(allLevels(source), levelId);
+      if (levelId !== null && !level) return false;
+      let subject = null;
+      if (subjectId !== null) {
+        if (!level) return false;
+        subject = findUnique(level.subjects || [], subjectId);
+        if (!subject) return false;
       }
-      state.levelId = subjectId !== null ? subjectMatches[0].level.id : levelId;
-      state.subjectId = subjectId;
+      if (chapterId !== null && (!level || !subject || !findUnique(subject.chapters || [], chapterId))) return false;
+      state.levelId = level?.id ?? null;
+      state.subjectId = subject?.id ?? null;
       state.chapterId = chapterId;
       state.selectedLessonId = null;
       notify();
@@ -140,7 +128,7 @@ export function createCatalogueNavigationController(model, { onChange = () => {}
       return true;
     },
     selectLesson(lessonId) {
-      if (typeof lessonId !== "string" || !derive().visibleLessons.some(lesson => lesson.id === lessonId)) return false;
+      if (typeof lessonId !== "string" || !findUnique(derive().visibleLessons, lessonId)) return false;
       state.selectedLessonId = lessonId;
       notify();
       return true;
@@ -157,17 +145,18 @@ export function createCatalogueNavigationController(model, { onChange = () => {}
   });
 }
 
-
 export function mountNativeCatalogueNavigation(root, model, { onLessonSelect = () => {} } = {}) {
   if (!root || typeof root.addEventListener !== "function" || typeof onLessonSelect !== "function") {
     throw new TypeError("A DOM root and a valid lesson callback are required");
   }
+  if (!model || !Array.isArray(model.tree)) throw new TypeError("A catalogue model is required");
+  const modelSnapshot = clone(model);
   const render = view => {
     const previousSearch = root.querySelector?.("[data-catalogue-search]");
     const preserveSearchFocus = previousSearch && root.ownerDocument?.activeElement === previousSearch;
     const selectionStart = preserveSearchFocus ? previousSearch.selectionStart : null;
     const selectionEnd = preserveSearchFocus ? previousSearch.selectionEnd : null;
-    root.innerHTML = renderCatalogueHierarchy(model, {
+    root.innerHTML = renderCatalogueHierarchy(modelSnapshot, {
       levelId: view.levelId,
       subjectId: view.subjectId,
       chapterId: view.chapterId,
@@ -181,7 +170,7 @@ export function mountNativeCatalogueNavigation(root, model, { onLessonSelect = (
       }
     }
   };
-  const controller = createCatalogueNavigationController(model, { onChange: render });
+  const controller = createCatalogueNavigationController(modelSnapshot, { onChange: render });
   render(controller.getView());
   const detach = attachCatalogueHierarchyEvents(root, {
     onLevelSelect: id => controller.setLevel(controller.getState().levelId === id ? null : id),

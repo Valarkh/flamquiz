@@ -3,18 +3,26 @@ import assert from "node:assert/strict";
 import { renderCatalogueHierarchy, attachCatalogueHierarchyEvents } from "../src/catalogue-hierarchy-view.js";
 
 const model = { tree: [{
-  id: "6e", title: "6e", subjects: [{
-    id: "maths", title: "Maths", chapters: [{
-      id: "fractions", title: "Fractions", lessons: [
+  id: "6e",
+  title: "6e",
+  subjects: [{
+    id: "maths",
+    title: "Maths",
+    chapters: [{
+      id: "fractions",
+      title: "Fractions",
+      lessons: [
         { id: "l1", title: "Comparer les fractions", status: "explored" },
-        { id: "l2", title: "Additionner", status: "notStarted" }
+        { id: "l2", title: "Additionner les nombres décimaux", status: "notStarted" }
       ]
     }]
   }, {
-    id: "fr", title: "Français", chapters: [{
-      id: "orthographe", title: "Orthographe", lessons: [
-        { id: "l3", title: "Les homophones", status: "mastered" }
-      ]
+    id: "fr",
+    title: "Français",
+    chapters: [{
+      id: "orthographe",
+      title: "Orthographe",
+      lessons: [{ id: "l3", title: "Les homophones", status: "mastered" }]
     }]
   }]
 }] };
@@ -27,27 +35,55 @@ test("renders the complete level, subject, chapter and lesson hierarchy", () => 
   assert.match(html, /3 leçon\(s\)/);
 });
 
-test("filters to the selected level, subject and chapter without losing hierarchy", () => {
+test("filters a complete unique path without losing hierarchy and keeps counts coherent", () => {
   const html = renderCatalogueHierarchy(model, { levelId: "6e", subjectId: "maths", chapterId: "fractions" });
   assert.match(html, /Comparer les fractions/);
   assert.doesNotMatch(html, /Les homophones/);
   assert.match(html, /Tout le catalogue/);
+  assert.match(html, /2 leçon\(s\)/);
 });
 
-test("search is accent-insensitive and keeps the containing hierarchy", () => {
-  const html = renderCatalogueHierarchy(model, { query: "homophones" });
-  assert.match(html, /Français/);
-  assert.match(html, /Orthographe/);
-  assert.match(html, /Les homophones/);
-  assert.doesNotMatch(html, /Comparer les fractions/);
+test("rejects incomplete hierarchical renderer paths", () => {
+  assert.throws(() => renderCatalogueHierarchy(model, { subjectId: "maths" }), /levelId/);
+  assert.throws(() => renderCatalogueHierarchy(model, { levelId: "6e", chapterId: "fractions" }), /subjectId/);
+  assert.throws(() => renderCatalogueHierarchy(model, { chapterId: "fractions" }), /levelId/);
 });
 
-test("escapes untrusted catalogue content in text and attributes", () => {
-  const hostile = { tree: [{ id: 'x"><img src=x>', title: '<script>', subjects: [] }] };
-  const html = renderCatalogueHierarchy(hostile);
-  assert.doesNotMatch(html, /<script>/);
+test("search normalize accents and internal whitespace while preserving hierarchy", () => {
+  const spaced = renderCatalogueHierarchy(model, { query: "  COMPARER   LES  " });
+  assert.match(spaced, /Comparer les fractions/);
+  assert.doesNotMatch(spaced, /Additionner/);
+  assert.match(spaced, /1 leçon\(s\)/);
+  const accents = renderCatalogueHierarchy(model, { query: "DECIMAUX" });
+  assert.match(accents, /Additionner les nombres décimaux/);
+  assert.match(accents, /1 leçon\(s\)/);
+  const homophones = renderCatalogueHierarchy(model, { query: "homophones" });
+  assert.match(homophones, /Français/);
+  assert.match(homophones, /Orthographe/);
+  assert.match(homophones, /Les homophones/);
+});
+
+test("escapes untrusted catalogue data, statuses, attributes and queries", () => {
+  const hostile = "<img src=x onerror=alert(1)>";
+  const script = "<script>alert(1)</script>";
+  const hostileModel = { tree: [{
+    id: hostile,
+    title: script,
+    subjects: [{
+      id: hostile,
+      title: script,
+      chapters: [{
+        id: hostile,
+        title: script,
+        lessons: [{ id: hostile, title: hostile, status: hostile }]
+      }]
+    }]
+  }] };
+  const html = renderCatalogueHierarchy(hostileModel, { query: hostile });
+  assert.doesNotMatch(html, /<img/);
+  assert.doesNotMatch(html, /<script/);
+  assert.match(html, /&lt;img/);
   assert.match(html, /&lt;script&gt;/);
-  assert.doesNotMatch(html, /<img src=x>/);
 });
 
 test("shows an empty state and zero count for no results", () => {
@@ -56,10 +92,10 @@ test("shows an empty state and zero count for no results", () => {
   assert.match(html, /0 leçon\(s\)/);
 });
 
-test("delegates lesson and hierarchy actions and removes listeners", () => {
+test("delegates lesson, level, clear and search actions and removes listeners", () => {
   const listeners = new Map();
   const root = {
-    addEventListener: (name, fn) => listeners.set(name, fn),
+    addEventListener: (name, handler) => listeners.set(name, handler),
     removeEventListener: name => listeners.delete(name),
     contains: () => true
   };
@@ -67,36 +103,29 @@ test("delegates lesson and hierarchy actions and removes listeners", () => {
   const cleanup = attachCatalogueHierarchyEvents(root, {
     onLessonSelect: id => calls.push(["lesson", id]),
     onLevelSelect: id => calls.push(["level", id]),
-    onSubjectSelect: id => calls.push(["subject", id]),
-    onChapterSelect: id => calls.push(["chapter", id]),
     onClear: () => calls.push(["clear"]),
     onSearch: value => calls.push(["search", value])
   });
   const target = (attribute, value) => ({
-    dataset: { [attribute.replace(/^data-/, "").replace(/-([a-z])/g, (_, c) => c.toUpperCase())]: value },
+    dataset: { [attribute.replace(/^data-/, "").replace(/-([a-z])/g, (_match, character) => character.toUpperCase())]: value },
     hasAttribute: name => name === attribute,
     closest: () => target(attribute, value)
   });
   for (const [attribute, value] of [
-    ["data-catalogue-lesson", "l1"], ["data-catalogue-level", "6e"],
-    ["data-catalogue-subject", "maths"], ["data-catalogue-chapter", "fractions"],
+    ["data-catalogue-lesson", "l1"],
+    ["data-catalogue-level", "6e"],
     ["data-catalogue-clear", ""]
   ]) listeners.get("click")({ target: target(attribute, value) });
   listeners.get("input")({ target: { matches: () => true, value: "maths" } });
-  assert.deepEqual(calls, [["lesson","l1"],["level","6e"],["subject","maths"],["chapter","fractions"],["clear"],["search","maths"]]);
+  assert.deepEqual(calls, [["lesson", "l1"], ["level", "6e"], ["clear"], ["search", "maths"]]);
   cleanup();
   assert.equal(listeners.size, 0);
 });
 
-test("rejects a root without event support", () => {
-  assert.throws(() => attachCatalogueHierarchyEvents(null), /root must support events/);
-});
-
-
 test("delegates subject and chapter actions with their complete hierarchy path", () => {
   const listeners = new Map();
   const root = {
-    addEventListener: (name, fn) => listeners.set(name, fn),
+    addEventListener: (name, handler) => listeners.set(name, handler),
     removeEventListener: name => listeners.delete(name),
     contains: () => true
   };
@@ -108,7 +137,7 @@ test("delegates subject and chapter actions with their complete hierarchy path",
   const level = { dataset: { levelId: "6e" } };
   const subject = { dataset: { subjectId: "maths" } };
   const makeTarget = (attribute, value, parents = {}) => ({
-    dataset: { [attribute.replace(/^data-/, "").replace(/-([a-z])/g, (_m, c) => c.toUpperCase())]: value },
+    dataset: { [attribute.replace(/^data-/, "").replace(/-([a-z])/g, (_match, character) => character.toUpperCase())]: value },
     hasAttribute: name => name === attribute,
     closest(selector) {
       if (selector.includes("[data-catalogue-")) return this;
@@ -124,4 +153,38 @@ test("delegates subject and chapter actions with their complete hierarchy path",
     ["chapter", "fractions", "maths", "6e"]
   ]);
   cleanup();
+});
+
+test("ignores outside click and input events", () => {
+  const listeners = new Map();
+  let inside = false;
+  const root = {
+    addEventListener: (name, handler) => listeners.set(name, handler),
+    removeEventListener: name => listeners.delete(name),
+    contains: () => inside
+  };
+  const calls = [];
+  const cleanup = attachCatalogueHierarchyEvents(root, {
+    onLessonSelect: id => calls.push(["lesson", id]),
+    onSearch: value => calls.push(["search", value])
+  });
+  const target = {
+    dataset: { catalogueLesson: "outside" },
+    hasAttribute: name => name === "data-catalogue-lesson",
+    closest: () => target,
+    matches: () => true,
+    value: "outside"
+  };
+  listeners.get("click")({ target });
+  listeners.get("input")({ target });
+  assert.deepEqual(calls, []);
+  inside = true;
+  listeners.get("input")({ target: { matches: () => true, value: "maths" } });
+  assert.deepEqual(calls, [["search", "maths"]]);
+  cleanup();
+  assert.equal(listeners.size, 0);
+});
+
+test("rejects a root without event support", () => {
+  assert.throws(() => attachCatalogueHierarchyEvents(null), /root must support events/);
 });
