@@ -73,6 +73,8 @@ function fixture() {
     [`flamquiz.quiz-session.v1.${target.profileId}`]: '{"quiz":true}',
     [`flamquiz.certified-progression.${target.profileId}`]: '{"progression":true}',
     [`flamquiz.pin.v1.${target.profileId}`]: '{"pin":true}',
+    [`flamquiz.native-quizzes.${target.profileId}`]: '{"quizzes":[{"id":"target-quiz"}]}',
+    [`flamquiz.native-quizzes.${witness.profileId}`]: '{"quizzes":[{"id":"witness-quiz"}]}',
     [`flamquiz.quiz-session.v1.${witness.profileId}`]: '{"witness":true}',
     'unrelated-application-key': 'preserve'
   });
@@ -165,10 +167,12 @@ test('P9-R5 L1 confirmed cleanup removes only the target guest and preserves wit
     `flamquiz.ai-pending.${target.profileId}`,
     `flamquiz.quiz-session.v1.${target.profileId}`,
     `flamquiz.certified-progression.${target.profileId}`,
-    `flamquiz.pin.v1.${target.profileId}`
+    `flamquiz.pin.v1.${target.profileId}`,
+    `flamquiz.native-quizzes.${target.profileId}`
   ]) assert.equal(ports.localStorage.getItem(key), null, key);
   assert.equal(ports.localStorage.getItem('sb-other-auth-token') !== null, true);
   assert.equal(ports.localStorage.getItem(`flamquiz.quiz-session.v1.${witness.profileId}`), '{"witness":true}');
+  assert.equal(ports.localStorage.getItem(`flamquiz.native-quizzes.${witness.profileId}`), '{"quizzes":[{"id":"witness-quiz"}]}');
   assert.equal(ports.localStorage.getItem('unrelated-application-key'), 'preserve');
   assert.equal(ports.sessionStorage.getItem(`flamquiz.quiz-session.v1.${witness.profileId}`), 'witness-session');
   for (const name of ports.targetDbNames) assert.equal(ports.indexedDB.names.has(name), false, name);
