@@ -74,7 +74,7 @@ function serverProgressLog(rows, profileId) {
 function safeLogText(value, maxLength) {
   return typeof value === 'string'
     && value.length <= maxLength
-    && !/[\\u0000-\\u001f\\u007f]/.test(value);
+    && !/[\x00-\x1f\x7f]/.test(value);
 }
 
 function normalizePendingProgressEntry(entry, profileId) {
