@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createClaudeCompatibility } from '../src/claude-compat.js';
 import { createLocalStore, createHashPort } from '../../prototype-local/m153-quiz-completion/src/simulated-adapters.js';
 import { OfflineQuizCompletionCore } from '../../prototype-local/m153-quiz-completion/src/offline-core.js';
-import { FAMILY, PROFILE, makeSnapshot, offlineInput } from '../../prototype-local/m153-quiz-completion/test/helpers.js';
+import { makeSnapshot, offlineInput } from '../../prototype-local/m153-quiz-completion/test/helpers.js';
 
 const FAMILY = 'family-1';
 const PROFILE = 'profile-1';
