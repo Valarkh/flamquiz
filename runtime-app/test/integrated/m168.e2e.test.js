@@ -17,6 +17,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import http from 'node:http';
+import { readFileSync, readdirSync, readlinkSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createDatabase } from '../../../backend/src/db.js';
 import { parseRuntimeConfig, createFlamQuizRuntime } from '../../../runtime/src/index.js';
@@ -87,56 +88,346 @@ function providerPayload() {
   };
 }
 
+const PROVIDER_HOST = '127.0.0.1';
+const CLEANUP_TIMEOUT_MS = 5000;
+const HTTP_CLEANUP_TIMEOUT_MS = 2000;
+
 const state = {
   sql: null,
   browser: null,
   providerServer: null,
+  providerServerError: null,
   suffix: 0,
   emailA: '',
   familyA: null,
   aliceId: null,
   quizId: null,
-  contexts: []
+  contexts: [],
+  cleanupPromise: null,
+  cleanupPrimaryError: null,
+  cleanupFailure: null,
+  cleanupErrorsAttached: false
 };
 
-test.before(async () => {
-  state.providerServer = http.createServer(async (req, res) => {
-    let size = 0;
-    let hadImage = false;
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (!hadImage && chunk.includes(Buffer.from('data:image'))) hadImage = true;
-      if (size > 25 * 1024 * 1024) { res.writeHead(413); res.end(); return; }
+function diagnostic(event) {
+  try { console.error(JSON.stringify(event)); } catch {}
+}
+
+function safeCode(error, fallback = 'UNKNOWN') {
+  const code = error?.code;
+  return typeof code === 'string' && /^[A-Za-z0-9_:-]{1,80}$/.test(code) ? code : fallback;
+}
+
+function safeName(error) {
+  const name = error?.name;
+  return typeof name === 'string' && /^[A-Za-z0-9_:-]{1,80}$/.test(name) ? name : 'Error';
+}
+
+function safeCommand(argv) {
+  const parts = [];
+  for (const [index, value] of (argv || []).entries()) {
+    if (typeof value !== 'string' || !value) continue;
+    if (index === 0 || /\.(?:cjs|js|mjs)$/.test(value) || value === '--test' || /^--test-concurrency=\d+$/.test(value)) {
+      parts.push(value.split(/[\\/]/).pop());
     }
-    providerState.calls += 1;
-    providerState.lastHadImage = hadImage;
-    const behavior = providerState.behavior;
-    if (behavior === '429') {
-      res.writeHead(429, { 'content-type': 'application/json', 'retry-after': '60' });
-      res.end(JSON.stringify({ error: 'rate limited' }));
-      return;
+  }
+  return parts.join(' ') || 'unavailable';
+}
+
+function readProc(path) {
+  try { return readFileSync(path, 'utf8'); } catch { return null; }
+}
+
+function processDetails(pid) {
+  const rawCommand = readProc(`/proc/${pid}/cmdline`);
+  const stat = readProc(`/proc/${pid}/stat`);
+  let ppid = null;
+  if (stat) {
+    const fields = stat.slice(stat.lastIndexOf(') ') + 2).split(' ');
+    const parsed = Number(fields[1]);
+    if (Number.isInteger(parsed)) ppid = parsed;
+  }
+  return {
+    pid,
+    ppid,
+    command: safeCommand(rawCommand === null ? [] : rawCommand.split('\0').filter(Boolean))
+  };
+}
+
+function socketOwners(inode) {
+  if (!inode || inode === '0') return { status: 'unavailable', processes: [] };
+  let entries;
+  try { entries = readdirSync('/proc'); } catch { return { status: 'unavailable', processes: [] }; }
+  const processes = [];
+  for (const entry of entries) {
+    if (!/^\d+$/.test(entry)) continue;
+    let fds;
+    try { fds = readdirSync(`/proc/${entry}/fd`); } catch { continue; }
+    for (const fd of fds) {
+      try {
+        if (readlinkSync(`/proc/${entry}/fd/${fd}`) !== `socket:[${inode}]`) continue;
+        processes.push(processDetails(Number(entry)));
+        break;
+      } catch {}
     }
-    if (behavior === '500') {
-      res.writeHead(500, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ error: 'provider failure' }));
-      return;
+  }
+  return { status: processes.length > 0 ? 'resolved' : 'unresolved', processes };
+}
+
+function portOccupation(port) {
+  const sockets = [];
+  let supported = false;
+  for (const table of ['/proc/net/tcp', '/proc/net/tcp6']) {
+    const content = readProc(table);
+    if (content === null) continue;
+    supported = true;
+    for (const line of content.split('\n').slice(1)) {
+      const fields = line.trim().split(/\s+/);
+      if (fields.length < 10) continue;
+      const local = fields[1];
+      const localPort = Number.parseInt(local.split(':').at(-1), 16);
+      if (localPort !== port) continue;
+      const inode = fields[9];
+      sockets.push({
+        table,
+        local,
+        state: fields[3],
+        listening: fields[3] === '0A',
+        inode,
+        owner: socketOwners(inode)
+      });
     }
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(providerPayload()));
+  }
+  return { supported, occupied: supported ? sockets.length > 0 : null, sockets };
+}
+
+async function listenProvider(server) {
+  diagnostic({
+    event: 'm168_provider_before_listen',
+    timestamp: new Date().toISOString(),
+    pid: process.pid,
+    ppid: process.ppid,
+    command: safeCommand(process.argv),
+    address: PROVIDER_HOST,
+    port: PROVIDER_PORT,
+    occupation: portOccupation(PROVIDER_PORT)
   });
-  await new Promise(resolve => state.providerServer.listen(PROVIDER_PORT, '127.0.0.1', resolve));
-  state.sql = createDatabase(DATABASE_URL);
-  state.browser = await chromium.launch();
-  state.suffix = Date.now();
-  state.emailA = `m168-e2e-a-${state.suffix}@example.test`;
-  const created = await authAdmin('/admin/users', { email: state.emailA, password: PARENT_PASSWORD, email_confirm: true });
-  assert.ok([200, 201].includes(created.status), `création parent: ${JSON.stringify(created.payload)}`);
+  await new Promise((resolve, reject) => {
+    let settled = false;
+    function removeListeners() {
+      server.off('error', onError);
+      server.off('listening', onListening);
+    }
+    function onListening() {
+      if (settled) return;
+      settled = true;
+      server.off('listening', onListening);
+      resolve();
+    }
+    function onError(error) {
+      if (settled) {
+        if (!state.providerServerError) state.providerServerError = error;
+        diagnostic({
+          event: 'm168_provider_server_error',
+          timestamp: new Date().toISOString(),
+          pid: process.pid,
+          ppid: process.ppid,
+          error: {
+            name: safeName(error),
+            code: safeCode(error),
+            address: typeof error?.address === 'string' ? error.address : null,
+            port: Number.isInteger(error?.port) ? error.port : null
+          }
+        });
+        return;
+      }
+      settled = true;
+      removeListeners();
+      diagnostic({
+        event: error?.code === 'EADDRINUSE' ? 'm168_provider_collision' : 'm168_provider_listen_error',
+        timestamp: new Date().toISOString(),
+        pid: process.pid,
+        ppid: process.ppid,
+        collision: error?.code === 'EADDRINUSE',
+        error: {
+          name: safeName(error),
+          code: safeCode(error),
+          address: typeof error?.address === 'string' ? error.address : null,
+          port: Number.isInteger(error?.port) ? error.port : null
+        },
+        occupation: portOccupation(PROVIDER_PORT)
+      });
+      reject(error);
+    }
+    server.on('error', onError);
+    server.once('listening', onListening);
+    try {
+      server.listen(PROVIDER_PORT, PROVIDER_HOST);
+    } catch (error) {
+      onError(error);
+    }
+  });
+}
+
+function cleanupError(resource, error) {
+  const code = safeCode(error, 'M168_CLEANUP_FAILED');
+  const wrapped = new Error(`${resource} cleanup failed (${code})`);
+  wrapped.name = safeName(error);
+  wrapped.code = code;
+  wrapped.resource = resource;
+  return wrapped;
+}
+
+async function attemptCleanup(resource, operation, timeoutMs = CLEANUP_TIMEOUT_MS, onTimeout = null) {
+  let timer;
+  try {
+    await Promise.race([
+      Promise.resolve().then(operation),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          try { onTimeout?.(); } catch {}
+          const error = new Error(`${resource} cleanup timed out`);
+          error.code = 'M168_CLEANUP_TIMEOUT';
+          reject(error);
+        }, timeoutMs);
+      })
+    ]);
+    return null;
+  } catch (error) {
+    return cleanupError(resource, error);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function closeHttpServer(server) {
+  const closing = new Promise((resolve, reject) => {
+    server.close(error => {
+      if (error && error.code !== 'ERR_SERVER_NOT_RUNNING') reject(error);
+      else resolve();
+    });
+  });
+  try {
+    server.closeIdleConnections?.();
+    server.closeAllConnections?.();
+  } catch (error) {
+    closing.catch(() => {});
+    try { server.closeAllConnections?.(); } catch {}
+    throw error;
+  }
+  await closing;
+}
+
+async function cleanupResources(primaryError = null) {
+  if (primaryError && !state.cleanupPrimaryError) state.cleanupPrimaryError = primaryError;
+  if (!state.cleanupPromise) {
+    state.cleanupPromise = (async () => {
+      const errors = [];
+      const contexts = state.contexts.splice(0);
+      for (const [index, entry] of contexts.entries()) {
+        const error = await attemptCleanup(`browserContext[${index}]`, () => entry.context.close());
+        if (error) errors.push(error);
+      }
+      const browser = state.browser;
+      state.browser = null;
+      if (browser) {
+        const error = await attemptCleanup('browser', () => browser.close());
+        if (error) errors.push(error);
+      }
+      const server = state.providerServer;
+      state.providerServer = null;
+      if (server) {
+        const error = await attemptCleanup(
+          'providerServer',
+          () => closeHttpServer(server),
+          HTTP_CLEANUP_TIMEOUT_MS,
+          () => server.closeAllConnections?.()
+        );
+        if (error) errors.push(error);
+      }
+      const providerError = state.providerServerError;
+      state.providerServerError = null;
+      if (providerError) errors.push(cleanupError('providerServer', providerError));
+      const sql = state.sql;
+      state.sql = null;
+      if (sql) {
+        const error = await attemptCleanup('sql', () => sql.end());
+        if (error) errors.push(error);
+      }
+      return errors;
+    })().catch(error => [cleanupError('resources', error)]);
+  }
+  let errors;
+  try { errors = await state.cleanupPromise; } catch (error) { errors = [cleanupError('resources', error)]; }
+  if (errors.length === 0) return;
+  const primary = primaryError || state.cleanupPrimaryError;
+  const descriptors = errors.map(error => ({ resource: error.resource, name: error.name, code: error.code }));
+  if (primary) {
+    if (!state.cleanupErrorsAttached) {
+      state.cleanupErrorsAttached = true;
+      try {
+        Object.defineProperty(primary, 'cleanupErrors', { value: descriptors, configurable: true });
+      } catch {}
+      diagnostic({ event: 'm168_cleanup_error', primaryCode: safeCode(primary), errors: descriptors });
+    }
+    return;
+  }
+  if (!state.cleanupFailure) {
+    state.cleanupFailure = new AggregateError(errors, 'M168 cleanup failed');
+    diagnostic({ event: 'm168_cleanup_error', errors: descriptors });
+  }
+  throw state.cleanupFailure;
+}
+
+test.before(async () => {
+  try {
+    state.providerServer = http.createServer(async (req, res) => {
+      let size = 0;
+      let hadImage = false;
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (!hadImage && chunk.includes(Buffer.from('data:image'))) hadImage = true;
+        if (size > 25 * 1024 * 1024) { res.writeHead(413); res.end(); return; }
+      }
+      providerState.calls += 1;
+      providerState.lastHadImage = hadImage;
+      const behavior = providerState.behavior;
+      if (behavior === '429') {
+        res.writeHead(429, { 'content-type': 'application/json', 'retry-after': '60' });
+        res.end(JSON.stringify({ error: 'rate limited' }));
+        return;
+      }
+      if (behavior === '500') {
+        res.writeHead(500, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'provider failure' }));
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(providerPayload()));
+    });
+    await listenProvider(state.providerServer);
+    state.sql = createDatabase(DATABASE_URL);
+    state.browser = await chromium.launch();
+    state.suffix = Date.now();
+    state.emailA = `m168-e2e-a-${state.suffix}@example.test`;
+    const created = await authAdmin('/admin/users', { email: state.emailA, password: PARENT_PASSWORD, email_confirm: true });
+    assert.ok([200, 201].includes(created.status), `création parent: ${JSON.stringify(created.payload)}`);
+  } catch (error) {
+    try {
+      await cleanupResources(error);
+    } catch (secondaryError) {
+      diagnostic({
+        event: 'm168_cleanup_error',
+        primaryCode: safeCode(error),
+        errors: [{ resource: 'cleanup', name: safeName(secondaryError), code: safeCode(secondaryError) }]
+      });
+    }
+    throw error;
+  }
 });
 
 test.after(async () => {
-  await state.browser?.close().catch(() => {});
-  await new Promise(resolve => state.providerServer?.close(resolve));
-  await state.sql?.end().catch(() => {});
+  await cleanupResources();
 });
 
 function makeNodeRuntime() {
