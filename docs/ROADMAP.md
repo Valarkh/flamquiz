@@ -1,7 +1,7 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
 > **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 30 décembre 2026.  
-> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, base de validation applicative `dafcf1d478674cb8583d053ca618b9457d9db5a1`.  
+> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, base de validation applicative `2a464bfc9098e67aa00bcf0dbf1d0ddc28954720`.  
 > **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
 Cette roadmap distingue les fonctionnalités livrées, les intégrations en cours, les validations encore nécessaires et les objectifs futurs. Une fonctionnalité présente dans le code ou couverte par un test isolé n'est pas automatiquement considérée comme terminée.
@@ -33,6 +33,7 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 - P9-R6-C, P9-R6-B.1 et P9-R6-D-B.2 : travaux serveur transactionnels, concurrence, verrouillage et leases livrés et testés sur leurs périmètres respectifs. Leur conformité globale reste soumise à l'audit de l'ensemble des routes et parcours.
 - HOME-NATIVE-V1 / NATIVE-HOME-P9-INTEGRATION : accueil natif, navigation, données de profil, quiz, progression, sessions et génération photo raccordés progressivement.
 - Catalogue : raccordé à l'accueil enfant natif par Vibe ; API profil-scopée, navigation matière → chapitre → leçon, recherche et cache hors ligne par profil/niveau. Les 56 entrées (33 en 6e, 23 en Seconde) restent des références, pas des leçons complètes.
+- A02/A03 : le client vérifie l'enveloppe M153 complète (scope externe/interne et SHA-256) avant d'utiliser une projection serveur ; le validateur vérifie tout le schéma de progression v1. Le cache hors ligne est présenté comme une copie locale non revalidée, jamais comme une projection certifiée. Le serveur DEC-035 contrôle aussi data.familyId et data.profileId, même si le digest étranger est recalculé.
 - A05 : `quizId` conserve un seul `chapterId` à travers toutes ses versions ; un déplacement de chapitre renvoie `QUIZ_CHAPTER_IMMUTABLE`. Les anciennes versions pouvant rester jouables hors ligne, un déplacement exige une nouvelle identité `quizId`. Les métadonnées legacy sans chapitre explicite conservent le chapitre canonique serveur.
 - A14 : purge invitée étendue aux caches natifs des quiz et du catalogue, avec tests démontrant que les caches des autres profils sont conservés.
 - A01 : jointure des tentatives et opérations corrigée pour isoler deux profils d'une même famille utilisant le même operation_id ; scénario PostgreSQL L3 réussi.
@@ -42,20 +43,18 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 
 ### Dernière validation connue
 
-Sur le commit applicatif `dafcf1d478674cb8583d053ca618b9457d9db5a1` :
+Sur le commit applicatif 2a464bfc9098e67aa00bcf0dbf1d0ddc28954720 :
 
-- Progression/runtime : run `52745507028`, succès.
-- HOME-NATIVE : run `52745506983`, succès.
-- Backend L1 : 165/165.
-- Runtime L1 : 113/113.
+- Progression/runtime : run 52751604281, succès.
+- HOME-NATIVE : run 52751604331, succès.
+- Backend L1 : 166/166.
+- Runtime L1 : 114/114.
 - Application unit L1 : 40/40.
 - Chromium L2 : 73/73.
-- PostgreSQL L3 : 39/39, dont A05 et le catalogue natif.
+- PostgreSQL L3 : 40/40, dont A02 (snapshot réel) et A03 (scope interne).
 - M166 : 6/6.
 - M169 : 6/6, dont coupure réelle en milieu de quiz et reprise.
-- A01, A05, A06, A11, A12 et A14 ont des corrections ciblées et des preuves CI sur leurs périmètres respectifs. La conformité globale P9 reste ouverte.
-
-Ces résultats ne remplacent pas les validations non réalisées : appareils physiques, fournisseur IA réel, restauration complète, audit global P9, conformité réglementaire et bêta familiale.
+- A01, A02, A03, A05, A06, A11, A12 et A14 ont des corrections ciblées et des preuves CI sur leurs périmètres respectifs. La conformité globale P9 reste ouverte.
 
 ## 3. Phase 0 — Référentiel et gouvernance
 
@@ -268,7 +267,7 @@ Critères de sortie :
 
 ## 11. Ordre opérationnel des prochains lots
 
-1. **Anomalies d'intégrité et audit P9 restant** : traiter A02/A03/A04/A07/A09/A10 et établir la matrice complète des routes.
+1. **Anomalies restantes et audit P9** : traiter A04/A07/A08/A09/A10/A13 et établir la matrice complète des routes.
 2. **Génération pédagogique par leçon** : transporter, persister et valider lessonId, subjectId et chapterId de bout en bout ; ne pas activer avant les preuves.
 3. **Parcours enfant complet** : accueil → profil → catalogue/quiz → jeu → résultats → progression, sans contenu fictif.
 4. **Espace parental** : tableau de bord d'activité/résultats, puis paramètres autorisés et actions serveur manquantes.

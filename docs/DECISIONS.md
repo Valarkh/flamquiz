@@ -324,3 +324,12 @@ Toute évolution d'une décision précise la décision précédente, la nouvelle
 - **Conséquence :** déplacer une activité vers un autre chapitre exige une nouvelle identité `quizId`. Les mises à jour de titre et de contenu restent possibles si le chapitre est conservé.
 - **Compatibilité legacy :** si un ancien document ne contient pas de chapitre explicite, le client ne doit pas déduire un nouveau chapitre depuis la matière lors d'une mise à jour. Le serveur conserve le `chapter_id` de la version source. Une première publication sans chapitre explicite peut conserver le mécanisme historique de repli.
 - **Preuves :** tests unitaires compatibility layer et L3 PostgreSQL couvrant déplacement refusé après tentative, déplacement refusé avant tentative, nouvelle identité autorisée et sauvegarde legacy sans chapitre explicite.
+
+
+## 21. Projection de progression hors ligne — comportement technique
+
+- Un snapshot de profil fraîchement reçu ne devient une projection serveur utilisable qu'après vérification de son enveloppe M153, du scope famille/profil externe et interne, du digest SHA-256 et de l'intégralité du schéma de progression v1.
+- Le serveur DEC-035 vérifie également que data.familyId et data.profileId correspondent au scope attendu. Un digest recalculé sur des données internes étrangères ne suffit pas à rendre le snapshot acceptable.
+- Si le réseau est indisponible, la dernière progression conservée sur l'appareil peut rester visible comme **copie locale**. Elle n'est pas revalidée hors ligne et ne doit pas être présentée comme une projection certifiée ni servir de décision côté serveur.
+- Cette distinction ne bloque jamais les quiz ou leçons déjà disponibles hors ligne. À la reconnexion, le snapshot serveur vérifié remplace la copie locale.
+- Preuves : tests unitaires du validateur M153, tests L2 du libellé de copie locale, L3 PostgreSQL d'un snapshot réel et d'un payload DEC-035 à scope interne altéré avec digest recalculé.
