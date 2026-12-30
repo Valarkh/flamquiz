@@ -1865,7 +1865,18 @@ function serieAnim(sc,serieEl,n){
     let k=vue;const pas=()=>{if(!sc.isConnected){serieEl.textContent=String(n);return}k++;serieEl.textContent=String(k);if(k<n)setTimeout(pas,320)};setTimeout(pas,280);
   },900);
 }
+var NATIVE_HOST=new URLSearchParams(location.search).get('native')==='1'&&window.parent!==window;
+var nativeQuizActive=false;
 function home(msg){
+  if(NATIVE_HOST){
+    const active=typeof sessionCurrentSignal==='function';
+    const notify=nativeQuizActive||active;
+    nativeQuizActive=false;
+    sessionCurrentSignal=null;
+    if(active&&typeof sessionPost==='function')sessionPost('end',{outcome:'abandoned'});
+    if(notify&&typeof sessionPost==='function')sessionPost('home');
+    clear('Flam’Quiz',1);el('p','Lecteur prêt. Choisis un quiz dans l’accueil natif.');return;
+  }
   applyColor();app.textContent='';app.className='accueil';scrollTo(0,0);
   const top=box('top'),title=el('h1','Flam’'),q=document.createElement('b'),gear=button('',profile,'gear');
   q.textContent='Quiz';title.append(q);gear.setAttribute('aria-label','Réglages');
@@ -2516,6 +2527,7 @@ addEventListener('resize',majMains);
 new MutationObserver(()=>{if(elMains&&!document.querySelector('.qcard')){elMains.remove();elMains=null}}).observe(app,{childList:true});
 function play(quiz,reprise){
   if(!estQuizValide(quiz)){home('Ce quiz est incomplet ou illisible. Il n’a pas été modifié. Choisis-en un autre.');return false}
+  if(NATIVE_HOST)nativeQuizActive=true;
   let i=0,score=0,fini=false;const answers=Array(quiz.questions.length).fill(null);
   if(reprise&&reprise.quiz===quiz&&reprise.status==='active'){
     if(Number.isInteger(reprise.questionIndex)&&reprise.questionIndex>=0&&reprise.questionIndex<quiz.questions.length)i=reprise.questionIndex;
@@ -2982,6 +2994,7 @@ initButterflies();
 initFireflies();
 
 (async()=>{
+  let readerReady=false;
   clear('Flam’Quiz');el('p','Chargement…');
   try{
     const use=n=>window.claude?window.claude.use(n):null;
@@ -2993,11 +3006,18 @@ initFireflies();
       const ready=await configurePersistence(persistenceScopeId(userId,PROFIL));
       applySnapshot(localSnapshot());
       if(!ready)home('Problème de sauvegarde locale. Demande à un adulte avant de modifier des données.');
-      col.onSnapshot(applySnapshot,()=>home('La synchronisation est interrompue. Les modifications conservées sur cet appareil restent en attente.'));
+      else{
+        col.onSnapshot(applySnapshot,()=>{
+          if(NATIVE_HOST&&nativeQuizActive){notify(['Synchronisation interrompue. Les modifications conservées sur cet appareil restent en attente.']);return}
+          home('La synchronisation est interrompue. Les modifications conservées sur cet appareil restent en attente.');
+        });
+        readerReady=true;
+      }
     }else{
       persistence.error='La sauvegarde locale est indisponible sans profil identifié. Demande à un adulte.';home(persistence.error);
     }
   }catch(e){persistence.error='Le chargement ou la sauvegarde locale a rencontré un problème. Demande à un adulte.';home(persistence.error)}
+  if(typeof sessionPost==='function')sessionPost('hello',{ready:readerReady});
 })();
 window.addEventListener('online',()=>{flushPendingStores()});
 window.addEventListener('pageshow',()=>{
@@ -3024,6 +3044,7 @@ function makeLessonId(level,subjectId,chapterId,title){
 }
 var sessionCurrentSignal=null;
 var sessionResumeEnCours=false;
+var sessionLastStartId=null;
 // M165.1 — dernière projection pédagogique CERTIFIÉE serveur reçue (badges, leçons, flamme).
 // Mise en cache local pour l'affichage hors ligne ; jamais une source de certification.
 var certifiedProgressionCache=null;
@@ -3050,6 +3071,34 @@ function sessionPost(type,extra){
     window.parent.postMessage(Object.assign({v:SESSION_V,type:'flamquiz:session:'+type,profileId:PROFIL},extra||{}),location.origin);
   }catch(e){}
 }
+function quizStartValide(quiz){
+  if(!quiz||typeof quiz!=='object'||Array.isArray(quiz)||typeof quiz.title!=='string'||!quiz.title.trim()||quiz.title.length>200||!estQuizValide(quiz))return false;
+  if(quiz.id!==undefined&&!(typeof quiz.id==='string'||(typeof quiz.id==='number'&&Number.isFinite(quiz.id))))return false;
+  for(const key of ['quizId','quizVersion'])if(quiz[key]!==undefined&&(typeof quiz[key]!=='string'||!/^[A-Za-z0-9._:-]{1,128}$/.test(quiz[key])))return false;
+  for(const [key,max] of [['subject',80],['level',40],['chapterId',128],['chapitre',128],['lessonId',128]])if(quiz[key]!==undefined&&quiz[key]!==null&&(typeof quiz[key]!=='string'||quiz[key].length>max))return false;
+  if(quiz.profileId!==undefined&&(typeof quiz.profileId!=='string'||!quiz.profileId.trim()||quiz.profileId.length>128||quiz.profileId!==PROFIL))return false;
+  if(quiz.best!==undefined&&quiz.best!==null&&(typeof quiz.best!=='number'||!Number.isFinite(quiz.best)||quiz.best<0))return false;
+  for(const key of ['train','rev','bonus'])if(quiz[key]!==undefined&&typeof quiz[key]!=='boolean')return false;
+  return quiz.questions.every(question=>typeof question.q==='string'&&!!question.q.trim()&&question.q.length<=2000&&typeof question.why==='string'&&!!question.why.trim()&&question.why.length<=2000&&question.choices.every(choice=>typeof choice==='string'&&!!choice.trim()&&choice.length<=500)&&(question.tip===undefined||(typeof question.tip==='string'&&question.tip.length<=1000)));
+}
+function sessionTimestampValide(value){
+  if(typeof value!=='string')return false;
+  const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.exec(value);
+  if(!match||!Number.isFinite(Date.parse(value)))return false;
+  const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),hour=Number(match[4]),minute=Number(match[5]),second=Number(match[6]);
+  const calendar=new Date(Date.UTC(year,month-1,day));
+  return calendar.getUTCFullYear()===year&&calendar.getUTCMonth()===month-1&&calendar.getUTCDate()===day&&hour<=23&&minute<=59&&second<=59;
+}
+function sessionStateValide(state){
+  if(!state||state.sessionVersion!==SESSION_V||state.status!=='active'||state.profileId!==PROFIL||!sessionTimestampValide(state.updatedAt))return false;
+  if(!Number.isSafeInteger(state.questionIndex)||state.questionIndex<0||!Number.isSafeInteger(state.score)||state.score<0||!Array.isArray(state.answers)||!quizStartValide(state.quiz))return false;
+  const questions=state.quiz.questions;
+  if(state.answers.length!==questions.length||state.questionIndex>=questions.length)return false;
+  if(!state.answers.every((answer,index)=>answer===null||(Number.isSafeInteger(answer)&&answer>=0&&answer<questions[index].choices.length)))return false;
+  if(state.answers.some((answer,index)=>index>state.questionIndex&&answer!==null))return false;
+  const score=state.answers.reduce((sum,answer,index)=>sum+(answer!==null&&answer===questions[index].answer?1:0),0);
+  return state.score===score;
+}
 window.addEventListener('message',(event)=>{
   try{
     if(event.source!==window.parent||event.origin!==location.origin)return;
@@ -3059,16 +3108,19 @@ window.addEventListener('message',(event)=>{
       if(typeof sessionCurrentSignal==='function')sessionCurrentSignal();
       return;
     }
-    if(data.type!=='flamquiz:session:resume')return;
-    const state=data.state;
-    if(!state||state.sessionVersion!==SESSION_V||state.status!=='active'||state.profileId!==PROFIL)return;
-    if(!state.quiz||!estQuizValide(state.quiz))return;
-    if(sessionResumeEnCours)return;
+    if(data.type==='flamquiz:session:start'){
+      if(data.startVersion!==1||typeof data.startId!=='string'||!/^[A-Za-z0-9._:-]{1,128}$/.test(data.startId))return;
+      if(nativeQuizActive||sessionResumeEnCours||sessionLastStartId===data.startId||!quizStartValide(data.quiz))return;
+      sessionLastStartId=data.startId;
+      sessionResumeEnCours=true;
+      try{play(data.quiz)}finally{sessionResumeEnCours=false}
+      return;
+    }
+    if(data.type!=='flamquiz:session:resume'||nativeQuizActive||sessionResumeEnCours||!sessionStateValide(data.state))return;
     sessionResumeEnCours=true;
-    try{play(state.quiz,state)}finally{sessionResumeEnCours=false}
+    try{play(data.state.quiz,data.state)}finally{sessionResumeEnCours=false}
   }catch(e){}
 });
-sessionPost('hello');
 </script>
 
 </body></html>

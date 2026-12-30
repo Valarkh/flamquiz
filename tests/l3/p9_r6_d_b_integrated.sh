@@ -51,5 +51,6 @@ if [ "$ready" -ne 1 ]; then
 fi
 set -o pipefail
 node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee "$tap_dir/p9r6db-m166-integrated.tap"
+node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee "$tap_dir/p9r6db-m169-integrated.tap"
 node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee "$tap_dir/p9r6db-m168-integrated.tap"
 node --test --test-concurrency=1 test/integrated/m170b1.e2e.test.js test/integrated/m170b2.e2e.test.js 2>&1 | tee "$tap_dir/p9r6db-m170-integrated.tap"

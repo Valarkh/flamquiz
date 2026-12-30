@@ -56,10 +56,16 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
+      - name: Tests unitaires application L1
+        working-directory: runtime-app
+        run: |
+          set -o pipefail
+          node --test --test-concurrency=1 test/unit/*.test.js 2>&1 | tee /tmp/p9r6db-app-l1.tap
       - name: Build et démarrage du preview L2
         working-directory: runtime-app
         run: |
           node --check test/p9-r6-d-b.e2e.test.js
+          node --check test/home-native.e2e.test.js
           npm run build
           node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/p9r6db-l2-vite.log 2>&1 &
           echo $! > /tmp/p9r6db-l2-vite.pid
@@ -178,7 +184,7 @@ jobs:
         run: |
           set -o pipefail
           node --test --test-concurrency=1 tests/l3/p9_r5.test.js 2>&1 | tee /tmp/p9r6db-r5-l3.tap
-      - name: Parcours intégrés legacy M166 M167 M168 et M170
+      - name: Parcours intégrés legacy M166 M169 M168 et M170
         run: bash tests/l3/p9_r6_d_b_integrated.sh
       - name: Nettoyage garanti
         if: always()
@@ -201,6 +207,7 @@ jobs:
           path: |
             /tmp/p9r6db-backend-l1.tap
             /tmp/p9r6db-runtime-l1.tap
+            /tmp/p9r6db-app-l1.tap
             /tmp/p9r6db-l2-full.tap
             /tmp/p9r6db-r6c-r6b1-l3.tap
             /tmp/p9r6db-r6c-standard-l3.tap
@@ -210,6 +217,7 @@ jobs:
             /tmp/p9r6db-da-l3.tap
             /tmp/p9r6db-r5-l3.tap
             /tmp/p9r6db-m166-integrated.tap
+            /tmp/p9r6db-m169-integrated.tap
             /tmp/p9r6db-m168-integrated.tap
             /tmp/p9r6db-m170-integrated.tap
           if-no-files-found: ignore

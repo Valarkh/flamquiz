@@ -224,28 +224,26 @@ async function backToFamilyHome(page, email) {
 }
 
 async function gameFrame(page, entry) {
-  const frame = page.frameLocator('iframe.game-frame');
   try {
-    await Promise.race([
-      frame.getByText('Mes révisions').waitFor({ timeout: 40000 }).then(() => 'home').catch(() => null),
-      frame.getByText(/astuce du jour/).waitFor({ timeout: 40000 }).then(() => 'tip').catch(() => null)
-    ]);
-    const tipButton = frame.getByText(/compris/);
-    if (await tipButton.count() && await tipButton.first().isVisible().catch(() => false)) {
-      await tipButton.first().dispatchEvent('click');
-    }
-    await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
+    await page.locator('.native-hero').waitFor({ timeout: 40000 });
   } catch (error) {
-    const game = page.frames().find(f => f.url().includes('/legacy/index.html'));
-    const bodyText = game ? await game.evaluate(() => (document.body?.innerText || '').slice(0, 3000)).catch(e => 'lecture impossible: ' + e.message) : 'N/A';
-    throw new Error(`jeu non affiché — texte=${JSON.stringify(bodyText)} — pageErrors=${JSON.stringify(entry?.pageErrors || [])} — consoleErrors=${JSON.stringify(entry?.consoleErrors || [])} — cause=${error.message}`);
+    const bodyText = await page.locator('body').innerText().catch(() => 'N/A');
+    throw new Error(`accueil natif non affiché — texte=${JSON.stringify(bodyText.slice(0, 3000))} — pageErrors=${JSON.stringify(entry?.pageErrors || [])} — consoleErrors=${JSON.stringify(entry?.consoleErrors || [])} — cause=${error.message}`);
   }
+  const frame = page.frameLocator('iframe.game-frame');
+  frame.nativePage = page;
   return frame;
 }
 
 async function startQuiz(frame, title) {
-  await frame.getByText('Mes derniers quiz').waitFor({ timeout: 30000 });
-  await frame.locator('button', { hasText: title }).first().dispatchEvent('click');
+  const page = frame.nativePage;
+  const resume = page.locator('#resume-quiz');
+  if (await resume.count() && await resume.first().isVisible().catch(() => false)) {
+    await resume.first().dispatchEvent('click');
+  } else {
+    await page.locator('[data-native-quiz]', { hasText: title }).first().dispatchEvent('click');
+  }
+  await frame.locator('canvas[role="img"]').first().waitFor({ timeout: 40000 });
 }
 
 async function answerQuestion(frame, questionFragment, choiceLabel, { last = false } = {}) {
