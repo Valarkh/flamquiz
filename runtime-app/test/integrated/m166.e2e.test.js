@@ -98,7 +98,7 @@ function makeNodeRuntime() {
 function fixtureQuiz(quizId, title, questions) {
   return {
     quizVersion: 'v1',
-    document: { id: quizId, quizId, quizVersion: 'v1', title, subject: 'Maths', level: '6e', best: null, questions },
+    document: { id: quizId, quizId, quizVersion: 'v1', title, subject: 'Maths', level: '6e', chapitre: 'maths-m166', best: null, questions },
     serverQuestions: questions.map((question, index) => ({
       id: 'q' + (index + 1),
       points: 1,
