@@ -270,6 +270,13 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
     const pendingStatus = await api(`/account/conversion/status?intent=${intentId}`, guest.session.access_token, deviceId);
     assert.equal(pendingStatus.status, 200);
     assert.equal(pendingStatus.json.readyForFinalization, false);
+    const wrongDeviceStatus = await api(`/account/conversion/status?intent=${intentId}`, guest.session.access_token, randomUUID());
+    assert.equal(wrongDeviceStatus.status, 401);
+    const foreignGuest = await anonymous('foreign-conversion-status');
+    const foreignDevice = await enroll(foreignGuest.session, 'Device autre compte');
+    const crossAccountStatus = await api(`/account/conversion/status?intent=${intentId}`, foreignGuest.session.access_token, foreignDevice);
+    assert.equal(crossAccountStatus.status, 404);
+    assert.equal(crossAccountStatus.json.code, 'CONVERSION_INTENT_NOT_FOUND');
     const pendingSnapshot = await api('/family/snapshot', guest.session.access_token, deviceId);
     assert.equal(pendingSnapshot.status, 200);
     assert.equal(pendingSnapshot.json.access.kind, 'guest');

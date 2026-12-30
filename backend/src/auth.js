@@ -451,6 +451,10 @@ export function createAuthenticator({
     const deviceId = readDeviceId(req);
     assert(UUID.test(intentId || ''), 400, 'INVALID_OPERATION', 'conversion intentId is invalid');
     return await sql.begin(async (tx) => {
+      // Keep the account-level lock order consistent with startConversion:
+      // account -> intent -> registrations. This serializes resend/status and
+      // avoids the previous intent/session lock inversion.
+      await lockAccount(tx, identity.accountId);
       const intents = await tx`
         select * from flamquiz.conversion_intents
         where intent_id = ${intentId} and account_id = ${identity.accountId}
@@ -458,11 +462,14 @@ export function createAuthenticator({
       `;
       const intent = intents[0];
       assert(intent, 404, 'CONVERSION_INTENT_NOT_FOUND', 'conversion intent not found');
-      // The email callback creates a new Supabase session before it can be
-      // registered. Until finalization, authorize it through the still-active
-      // original session/device pair. After finalization, use the registered
-      // proof session. In both cases the device and registration are locked
-      // and checked against concurrent revocation.
+      const originalSession = identity.sessionId === intent.original_session_id;
+      const callbackProof = hasRealEmailConfirmationProof(identity, intent);
+      const finalizedProofSession = intent.proof_session_id === identity.sessionId;
+      assert(originalSession || callbackProof || finalizedProofSession,
+        401, 'SESSION_INVALID', 'session is not associated with this conversion intent');
+      // A callback session is not enrolled yet, so it may use the original
+      // device registration only when the JWT carries the real OTP/email proof.
+      // Every other session must match the original or finalized proof session.
       const registrations = await tx`
         select sd.session_id
         from flamquiz.session_devices sd
@@ -472,9 +479,12 @@ export function createAuthenticator({
           and sd.status = 'active'
           and d.status = 'active'
           and (
-            sd.session_id = ${intent.original_session_id}
+            (
+              sd.session_id = ${intent.original_session_id}
+              and ${originalSession || callbackProof}
+            )
             or (
-              ${intent.proof_session_id} = ${identity.sessionId}
+              ${finalizedProofSession}
               and sd.session_id = ${identity.sessionId}
             )
           )
