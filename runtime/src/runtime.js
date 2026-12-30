@@ -158,6 +158,11 @@ export function createFlamQuizRuntime({
       await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/catalogue");
     },
+    async getProfileCatalogueQuizzes(profileId) {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/catalogue/quizzes");
+    },
     async publishQuizVersion(profileId, quiz) {
       await requireSession();
       await ensureDevice();

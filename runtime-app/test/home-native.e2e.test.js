@@ -35,6 +35,22 @@ function makeQuiz(id = "quiz-42", count = 4, title = "Quiz démo") {
   };
 }
 
+function makeAuthorisedQuiz(id, count, title, lesson, overrides = {}) {
+  return {
+    ...makeQuiz(id, count, title),
+    lessonId: lesson.lessonId,
+    subject: lesson.subjectId,
+    subjectId: lesson.subjectId,
+    level: lesson.level,
+    levelId: lesson.level,
+    chapterId: lesson.chapterId,
+    chapitre: lesson.chapterId,
+    quizType: "training",
+    train: true,
+    ...overrides
+  };
+}
+
 function makeWorld() {
   return {
     profiles: {
@@ -50,13 +66,19 @@ function makeWorld() {
         { id: "quiz-bob", revision: 1, payload: makeQuiz("quiz-bob", 1, "Quiz de Bob") }
       ]
     },
+    catalogueQuizzes: {
+      [PROFILE_A]: [],
+      [PROFILE_B]: []
+    },
     sessionDocs: {},
     putCalls: [],
     aiCalls: 0,
     completionCalls: 0,
     pinSetCalls: 0,
     catalogueCalls: [],
+    catalogueQuizCalls: [],
     catalogueError: null,
+    catalogueQuizError: null,
     catalogueEmpty: null,
     offline: false
   };
@@ -183,6 +205,22 @@ async function openApp(t, world, viewport = { width: 360, height: 640 }) {
     const lessons = world.catalogueEmpty === profileId ? [] : LESSON_CATALOGUE.filter(lesson => lesson.level === level);
     return json(route, { ok: true, catalogue: { profileId, level, contentAvailability: "referenced", lessons } });
   });
+  await page.route("**/profiles/*/catalogue/quizzes", route => {
+    if (world.offline) return route.abort("failed");
+    const profileId = route.request().url().match(/profiles\/([0-9a-f-]{36})/)[1];
+    world.catalogueQuizCalls.push(profileId);
+    if (world.catalogueQuizError === profileId) return route.abort("failed");
+    const level = world.profiles[profileId]?.level || "6e";
+    return json(route, {
+      ok: true,
+      catalogueQuizzes: {
+        profileId,
+        level,
+        contentAvailability: "authorized",
+        quizzes: world.catalogueQuizzes[profileId] || []
+      }
+    });
+  });
   await page.route("**/profiles/*/documents/*", async route => {
     const profileId = route.request().url().match(/profiles\/([0-9a-f-]{36})/)[1];
     if (route.request().method() === "PUT" && route.request().url().includes("/documents/session-quiz")) {
@@ -303,7 +341,7 @@ test("HOME-NATIVE-V1 L2 : catalogue natif, navigation hiérarchique, recherche e
   await waitForCatalogueCount(page, sixth.filter(lesson => lesson.subjectId === "Maths" && lesson.chapterId === "Nombres et calculs").length);
   await page.locator("[data-catalogue-lesson=\"6e.maths.nombres-et-calculs.calcul\"]").click();
   assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /6e → Maths → Nombres et calculs/);
-  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /seulement référencée/);
+  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /Aucun contenu pédagogique autorisé/);
   assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /Aucune génération de quiz/);
   await page.locator("[data-catalogue-clear]").click();
   await page.locator("[data-catalogue-search]").fill("nombres   decimaux");
@@ -366,55 +404,86 @@ test("HOME-NATIVE-V1 L2 : catalogue vide et erreur sans cache restent honnêtes"
   assert.deepEqual(pageErrors, []);
 });
 
-test("HOME-NATIVE-V1 L2 : une leçon affiche et lance ses quiz publiés exacts", async t => {
+test("HOME-NATIVE-V1 L2 : une leçon affiche et lance ses contenus autorisés exacts", async t => {
   const world = makeWorld();
   const lesson = LESSON_CATALOGUE.find(entry => entry.lessonId === "6e.maths.nombres-et-calculs.calcul");
-  world.documents[PROFILE_A].push(
-    { id: "quiz-calcul-a", revision: 1, payload: { ...makeQuiz("quiz-calcul-a", 2, "Calcul A"), lessonId: lesson.lessonId, subjectId: lesson.subjectId, chapterId: lesson.chapterId } },
-    { id: "quiz-calcul-b", revision: 1, payload: { ...makeQuiz("quiz-calcul-b", 1, "Calcul B"), lessonId: lesson.lessonId, subjectId: lesson.subjectId, chapterId: lesson.chapterId, profileId: PROFILE_A } }
-  );
+  world.catalogueQuizzes[PROFILE_A] = [
+    makeAuthorisedQuiz("catalogue-calcul-a", 2, "Calcul A", lesson),
+    makeAuthorisedQuiz("catalogue-calcul-b", 1, "Calcul B", lesson)
+  ];
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   await openNativeHome(page);
   await page.locator("[data-native-nav=catalogue]").click();
   await waitForCatalogueCount(page, 33);
   await selectCatalogueLesson(page, lesson);
-  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /2 quiz publiés disponibles/);
-  assert.deepEqual(await page.locator("[data-catalogue-quiz]").evaluateAll(buttons => buttons.map(button => button.dataset.quizId)), ["quiz-calcul-a", "quiz-calcul-b"]);
-  await page.locator("[data-catalogue-quiz][data-quiz-id=quiz-calcul-a]").click();
+  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /2 contenus pédagogiques autorisés/);
+  assert.deepEqual(await page.locator("[data-catalogue-quiz]").evaluateAll(buttons => buttons.map(button => button.dataset.quizId)), ["catalogue-calcul-a", "catalogue-calcul-b"]);
+  await page.locator("[data-catalogue-quiz][data-quiz-id=catalogue-calcul-a]").click();
   const frame = page.frameLocator("iframe.game-frame");
   await frame.locator("canvas[aria-label*=\"2 + 2\"]").waitFor({ timeout: 20000 });
   assert.equal(world.aiCalls, 0);
   assert.deepEqual(pageErrors, []);
 });
 
-test("HOME-NATIVE-V1 L2 : le catalogue refuse les quiz invalides, étrangers ou contradictoires", async t => {
+test("HOME-NATIVE-V1 L2 : un quiz personnel avec lessonId reste hors catalogue mais jouable dans Mes quiz", async t => {
   const world = makeWorld();
   const lesson = LESSON_CATALOGUE.find(entry => entry.lessonId === "6e.maths.nombres-et-calculs.calcul");
-  const other = LESSON_CATALOGUE.find(entry => entry.lessonId === "6e.maths.nombres-et-calculs.nombres-decimaux");
-  const ambiguous = LESSON_CATALOGUE.find(entry => entry.lessonId === "6e.maths.nombres-et-calculs.fractions");
-  world.documents[PROFILE_A].push(
-    { id: "quiz-wrong-lesson", revision: 1, payload: { ...makeQuiz("quiz-wrong-lesson", 1, lesson.title), lessonId: other.lessonId, subjectId: other.subjectId, chapterId: other.chapterId } },
-    { id: "quiz-contradictory", revision: 1, payload: { ...makeQuiz("quiz-contradictory"), lessonId: lesson.lessonId, subjectId: lesson.subjectId, chapterId: "Autre chapitre" } },
-    { id: "quiz-id-mismatch", revision: 1, payload: { ...makeQuiz("another-id"), lessonId: lesson.lessonId } },
-    { id: "quiz-foreign", revision: 1, payload: { ...makeQuiz("quiz-foreign"), lessonId: lesson.lessonId, profileId: PROFILE_B } },
-    { id: "quiz-invalid", revision: 1, payload: { ...makeQuiz("quiz-invalid"), lessonId: lesson.lessonId, questions: [] } },
-    { id: "quiz-duplicate-a", revision: 1, payload: { ...makeQuiz("quiz-duplicate-a"), quizId: "shared-quiz", lessonId: ambiguous.lessonId, subjectId: ambiguous.subjectId, chapterId: ambiguous.chapterId } },
-    { id: "quiz-duplicate-b", revision: 1, payload: { ...makeQuiz("quiz-duplicate-b"), quizId: "shared-quiz", lessonId: ambiguous.lessonId, subjectId: ambiguous.subjectId, chapterId: ambiguous.chapterId } }
-  );
+  const personal = makeAuthorisedQuiz("quiz-personal", 1, "Quiz personnel", lesson, { quizVersion: "v-personal" });
+  world.documents[PROFILE_A].push({ id: personal.id, revision: 1, payload: personal });
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   await openNativeHome(page);
   await page.locator("[data-native-nav=catalogue]").click();
   await waitForCatalogueCount(page, 33);
   await selectCatalogueLesson(page, lesson);
-  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /aucun quiz publié valide/);
+  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /Aucun contenu pédagogique autorisé/);
+  assert.equal(await page.locator("[data-catalogue-quiz]").count(), 0);
+  await page.locator("[data-native-nav=quizzes]").click();
+  await page.locator("[data-native-quiz][data-quiz-id=quiz-personal]").click();
+  const frame = page.frameLocator("iframe.game-frame");
+  await frame.locator("canvas[aria-label*=\"2 + 2\"]").waitFor({ timeout: 20000 });
+  assert.equal(world.aiCalls, 0);
+  assert.deepEqual(pageErrors, []);
+});
+
+test("HOME-NATIVE-V1 L2 : le catalogue refuse les associations autorisées contradictoires", async t => {
+  const world = makeWorld();
+  const lesson = LESSON_CATALOGUE.find(entry => entry.lessonId === "6e.maths.nombres-et-calculs.calcul");
+  const other = LESSON_CATALOGUE.find(entry => entry.lessonId === "6e.maths.nombres-et-calculs.nombres-decimaux");
+  world.catalogueQuizzes[PROFILE_A] = [
+    makeAuthorisedQuiz("catalogue-wrong-lesson", 1, lesson.title, other),
+    makeAuthorisedQuiz("catalogue-contradictory", 1, "Contradictoire", lesson, { chapterId: "Autre chapitre" })
+  ];
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+  await openNativeHome(page);
+  await page.locator("[data-native-nav=catalogue]").click();
+  await waitForCatalogueCount(page, 33);
+  await selectCatalogueLesson(page, lesson);
+  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /Aucun contenu pédagogique autorisé/);
   assert.equal(await page.locator("[data-catalogue-quiz]").count(), 0);
   await page.locator(`[data-catalogue-lesson="${other.lessonId}"]`).click();
-  await page.locator("[data-catalogue-quiz][data-quiz-id=quiz-wrong-lesson]").waitFor();
+  await page.locator("[data-catalogue-quiz][data-quiz-id=catalogue-wrong-lesson]").waitFor();
   assert.equal(await page.locator("[data-catalogue-quiz]").count(), 1, "le titre identique ne doit pas changer l’association par lessonId");
-  await page.locator(`[data-catalogue-lesson="${ambiguous.lessonId}"]`).click();
-  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /sont ambigus/);
+  assert.equal(await page.locator("iframe.game-frame").count(), 0);
+  assert.equal(world.aiCalls, 0);
+  assert.deepEqual(pageErrors, []);
+});
+
+test("HOME-NATIVE-V1 L2 : une réponse autorisation falsifiée invalide tout le lot sans repli personnel", async t => {
+  const world = makeWorld();
+  const lesson = LESSON_CATALOGUE.find(entry => entry.lessonId === "6e.maths.nombres-et-calculs.calcul");
+  const valid = makeAuthorisedQuiz("catalogue-valid", 1, "Valide", lesson);
+  world.catalogueQuizzes[PROFILE_A] = [valid, makeAuthorisedQuiz("catalogue-foreign", 1, "Étranger", lesson, { profileId: PROFILE_B })];
+  world.documents[PROFILE_A].push({ id: valid.id, revision: 1, payload: valid });
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+  await openNativeHome(page);
+  await page.locator("[data-native-nav=catalogue]").click();
+  await waitForCatalogueCount(page, 33);
+  await selectCatalogueLesson(page, lesson);
+  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /sans preuve serveur fraîche/);
   assert.equal(await page.locator("[data-catalogue-quiz]").count(), 0);
   assert.equal(await page.locator("iframe.game-frame").count(), 0);
   assert.equal(world.aiCalls, 0);
@@ -424,7 +493,7 @@ test("HOME-NATIVE-V1 L2 : le catalogue refuse les quiz invalides, étrangers ou 
 test("HOME-NATIVE-V1 L2 : un quiz de catalogue obsolète ne se lance pas après un changement de profil", async t => {
   const world = makeWorld();
   const lesson = LESSON_CATALOGUE.find(entry => entry.lessonId === "6e.maths.nombres-et-calculs.calcul");
-  world.documents[PROFILE_A].push({ id: "quiz-calcul", revision: 1, payload: { ...makeQuiz("quiz-calcul"), lessonId: lesson.lessonId, subjectId: lesson.subjectId, chapterId: lesson.chapterId } });
+  world.catalogueQuizzes[PROFILE_A] = [makeAuthorisedQuiz("quiz-calcul", 1, "Calcul autorisé", lesson)];
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   await openNativeHome(page, PROFILE_A);
@@ -443,15 +512,25 @@ test("HOME-NATIVE-V1 L2 : un quiz de catalogue obsolète ne se lance pas après 
   assert.deepEqual(pageErrors, []);
 });
 
-test("HOME-NATIVE-V1 L2 : lancement et reprise catalogue avec API indisponible et documents cachés", async t => {
+test("HOME-NATIVE-V1 L2 : autorisations non cachées hors ligne et quiz personnel caché préservé", async t => {
   const world = makeWorld();
   const lesson = LESSON_CATALOGUE.find(entry => entry.lessonId === "6e.maths.nombres-et-calculs.calcul");
-  world.documents[PROFILE_A].push({ id: "quiz-offline", revision: 1, payload: { ...makeQuiz("quiz-offline", 2), lessonId: lesson.lessonId, subjectId: lesson.subjectId, chapterId: lesson.chapterId } });
+  const personal = makeAuthorisedQuiz("quiz-offline", 2, "Personnel hors ligne", lesson, { quizVersion: "v-personal" });
+  world.documents[PROFILE_A].push({ id: personal.id, revision: 1, payload: personal });
+  world.catalogueQuizzes[PROFILE_A] = [makeAuthorisedQuiz("catalogue-offline", 1, "Officiel en ligne", lesson)];
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
   await openNativeHome(page);
   await page.locator("[data-native-nav=catalogue]").click();
   await waitForCatalogueCount(page, 33);
+  await selectCatalogueLesson(page, lesson);
+  await page.locator("[data-catalogue-quiz][data-quiz-id=catalogue-offline]").waitFor();
+  await page.evaluate(({ profileId, quiz }) => {
+    const key = `flamquiz.native-catalogue.${profileId}.6e`;
+    const envelope = JSON.parse(localStorage.getItem(key));
+    envelope.quizzes = [quiz];
+    localStorage.setItem(key, JSON.stringify(envelope));
+  }, { profileId: PROFILE_A, quiz: world.catalogueQuizzes[PROFILE_A][0] });
   await page.route("**/profiles/*/snapshot**", route => route.abort("failed"));
   await page.route("**/profiles/*/documents**", route => route.abort("failed"));
   await page.reload();
@@ -462,7 +541,10 @@ test("HOME-NATIVE-V1 L2 : lancement et reprise catalogue avec API indisponible e
   await waitForCatalogueCount(page, 33);
   await page.locator("[data-catalogue-source]").filter({ hasText: "Actualisation impossible" }).waitFor();
   await selectCatalogueLesson(page, lesson);
-  await page.locator("[data-catalogue-quiz][data-quiz-id=quiz-offline]").click();
+  assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /sans preuve serveur fraîche/);
+  assert.equal(await page.locator("[data-catalogue-quiz]").count(), 0, "une falsification du cache ne doit pas créer d’autorisation");
+  await page.locator("[data-native-nav=quizzes]").click();
+  await page.locator("[data-native-quiz][data-quiz-id=quiz-offline]").click();
   let frame = page.frameLocator("iframe.game-frame");
   await frame.locator("canvas[aria-label*=\"2 + 2\"]").waitFor({ timeout: 20000 });
   await answerAndNext(frame, "4");

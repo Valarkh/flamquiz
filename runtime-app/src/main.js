@@ -5,7 +5,7 @@ import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
 import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
 import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, SESSION_START_VERSION } from "../../runtime/src/session-protocol.js";
 import { resolveSnapshotApplication, snapshotGuardError, validateServerSnapshot } from "../../runtime/src/snapshot-guard.js";
-import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache, normalizeCatalogueResponse, readNativeCatalogueCache, writeNativeCatalogueCache } from "./native-home.js";
+import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache, normalizeCatalogueResponse, normalizeCatalogueQuizzesResponse, readNativeCatalogueCache, writeNativeCatalogueCache } from "./native-home.js";
 import { buildCatalogueNavigationModel, resolveCatalogueLessonQuizzes } from "./catalogue-roadmap-primitives.js";
 import { mountNativeCatalogueNavigation } from "./catalogue-navigation-controller.js";
 import "./styles.css";
@@ -753,7 +753,7 @@ function mountNativeCatalogue(native, content) {
     && !native.destroyed && state.activeProfileId === profileId;
   const resolveQuizzes = lessonId => resolveCatalogueLessonQuizzes({
     catalogue: native.catalogue.lessons,
-    quizzes: native.quizzes,
+    quizzes: native.catalogueQuizzes,
     lessonId,
     profileId,
     validateQuiz: isValidQuizForStart
@@ -772,7 +772,7 @@ function mountNativeCatalogue(native, content) {
       const identities = resolution.quizzes.map(quiz => JSON.stringify([String(quiz.quizId || quiz.id || ""), quiz.quizVersion ?? null]));
       const ambiguous = new Set(identities).size !== identities.length;
       if (resolution.status === "ready" && !ambiguous) {
-        availability.textContent = `${resolution.quizzes.length} quiz publié${resolution.quizzes.length > 1 ? "s" : ""} disponible${resolution.quizzes.length > 1 ? "s" : ""} pour cette leçon. Aucune génération de quiz n’est lancée et aucun quota n’est utilisé.`;
+        availability.textContent = `${resolution.quizzes.length} contenu${resolution.quizzes.length > 1 ? "s" : ""} pédagogique${resolution.quizzes.length > 1 ? "s" : ""} autorisé${resolution.quizzes.length > 1 ? "s" : ""} pour cette leçon. Aucune génération de quiz n’est lancée et aucun quota n’est utilisé.`;
         const list = document.createElement("div");
         list.className = "native-card-grid";
         list.dataset.catalogueQuizList = "";
@@ -805,7 +805,9 @@ function mountNativeCatalogue(native, content) {
       } else if (resolution.status === "ready") {
         availability.textContent = "Les quiz associés à cette leçon sont ambigus. Aucun quiz n’est lancé.";
       } else if (resolution.status === "no_quiz") {
-        availability.textContent = "Cette leçon est seulement référencée : aucun quiz publié valide n’est disponible pour ce profil. Aucune génération de quiz n’est lancée et aucun quota n’est utilisé.";
+        availability.textContent = native.catalogueQuizSource === "fresh"
+          ? "Aucun contenu pédagogique autorisé n’est disponible pour cette leçon. Les quiz personnels restent dans Mes quiz. Aucune génération de quiz n’est lancée et aucun quota n’est utilisé."
+          : "Les autorisations pédagogiques ne peuvent pas être revalidées. Aucun quiz n’est affiché sans preuve serveur fraîche. Aucune génération de quiz n’est lancée et aucun quota n’est utilisé.";
       } else {
         availability.textContent = "Cette leçon ne peut pas être associée à un quiz de façon fiable. Aucun quiz n’est lancé.";
       }
@@ -817,20 +819,44 @@ function mountNativeCatalogue(native, content) {
 async function refreshNativeCatalogue(native) {
   const profileId = native.profile.profileId;
   const level = native.profile.level;
+  if (state.native !== native || native.destroyed || state.activeProfileId !== profileId || native.profile.level !== level) return;
+  native.catalogueQuizzes = [];
+  native.catalogueQuizSource = "loading";
+  renderNativeContent();
+  const [catalogueResult, quizzesResult] = await Promise.allSettled([
+    state.runtime.getProfileCatalogue(profileId),
+    state.runtime.getProfileCatalogueQuizzes(profileId)
+  ]);
   let catalogue = null;
   let source = "unavailable";
-  try {
-    const response = await state.runtime.getProfileCatalogue(profileId);
-    catalogue = normalizeCatalogueResponse(response, profileId, level).catalogue;
-    source = "fresh";
-    writeNativeCatalogueCache(localStorage, profileId, catalogue);
-  } catch {
+  if (catalogueResult.status === "fulfilled") {
+    try {
+      catalogue = normalizeCatalogueResponse(catalogueResult.value, profileId, level).catalogue;
+      source = "fresh";
+      writeNativeCatalogueCache(localStorage, profileId, catalogue);
+    } catch {
+      catalogue = readNativeCatalogueCache(localStorage, profileId, level);
+      source = catalogue ? "cache" : "unavailable";
+    }
+  } else {
     catalogue = readNativeCatalogueCache(localStorage, profileId, level);
     source = catalogue ? "cache" : "unavailable";
+  }
+  let catalogueQuizzes = [];
+  let catalogueQuizSource = "unavailable";
+  if (quizzesResult.status === "fulfilled") {
+    try {
+      catalogueQuizzes = normalizeCatalogueQuizzesResponse(quizzesResult.value, profileId, level).quizzes;
+      catalogueQuizSource = "fresh";
+    } catch {
+      catalogueQuizzes = [];
+    }
   }
   if (state.native !== native || native.destroyed || state.activeProfileId !== profileId || native.profile.level !== level) return;
   native.catalogue = catalogue;
   native.catalogueSource = source;
+  native.catalogueQuizzes = catalogueQuizzes;
+  native.catalogueQuizSource = catalogueQuizSource;
   renderNativeContent();
 }
 
@@ -1251,6 +1277,8 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     quizSource: cachedQuizzes ? "cache" : "loading",
     catalogue: cachedCatalogue,
     catalogueSource: cachedCatalogue ? "cache" : "loading",
+    catalogueQuizzes: [],
+    catalogueQuizSource: "loading",
     catalogueMount: null,
     invalidQuizCount: 0,
     paused: validPaused,

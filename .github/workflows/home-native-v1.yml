@@ -124,7 +124,7 @@ jobs:
       - name: Real L3 regression suites
         run: |
           set -o pipefail
-          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/l3.tap
+          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m172.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/l3.tap
       - name: Integrated backend and application
         working-directory: backend
         env:

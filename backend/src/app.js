@@ -10,6 +10,7 @@ import { createAiGenerationService, GENERATION_ID_PATTERN } from './ai-generatio
 import { publishQuizVersion, updateQuizMetadata } from './quizzes.js';
 import { createPinService } from './pin.js';
 import { LESSON_CATALOGUE } from './lesson-catalogue.js';
+import { listCatalogueAuthorizedQuizzes } from './catalogue-authorizations.js';
 
 // M165.1 — liste blanche des niveaux de profil (miroir de la contrainte SQL profiles.level).
 const PROFILE_LEVELS = new Set(['6e', 'Seconde']);
@@ -296,6 +297,23 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         return sendJson(res, 200, {
           ok: true,
           catalogue: { profileId: principal.profileId, level, contentAvailability: 'referenced', lessons }
+        });
+      }
+
+      const catalogueQuizzesMatch = /^\/profiles\/([0-9a-f-]{36})\/catalogue\/quizzes$/.exec(path);
+      if (method === 'GET' && catalogueQuizzesMatch) {
+        const principal = await authenticator.authorize(req, catalogueQuizzesMatch[1]);
+        const profileRows = await sql`
+          select level from flamquiz.profiles
+          where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and status = 'active'
+        `;
+        assert(profileRows[0], 404, 'PROFILE_NOT_FOUND', 'profile not found');
+        const level = profileRows[0].level;
+        assert(PROFILE_LEVELS.has(level), 404, 'CATALOGUE_UNAVAILABLE', 'catalogue is unavailable for this profile');
+        const quizzes = await listCatalogueAuthorizedQuizzes(sql, principal, level);
+        return sendJson(res, 200, {
+          ok: true,
+          catalogueQuizzes: { profileId: principal.profileId, level, contentAvailability: 'authorized', quizzes }
         });
       }
 

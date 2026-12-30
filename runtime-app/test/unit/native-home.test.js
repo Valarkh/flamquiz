@@ -13,6 +13,7 @@ import {
   readNativeQuizCache,
   writeNativeQuizCache,
   normalizeCatalogueResponse,
+  normalizeCatalogueQuizzesResponse,
   readNativeCatalogueCache,
   writeNativeCatalogueCache
 } from "../../src/native-home.js";
@@ -179,6 +180,42 @@ test("catalogue natif : les 56 leçons réelles sont filtrées et validées par 
   ];
   for (const response of invalid) assert.throws(() => normalizeCatalogueResponse(response, PROFILE_A, "6e"), TypeError);
   assert.deepEqual(normalizeCatalogueResponse(catalogueResponse(PROFILE_A, "6e", []), PROFILE_A, "6e").catalogue.lessons, []);
+});
+
+test("catalogue natif : seuls les contenus autorisés par le endpoint serveur sont normalisés", () => {
+  const lesson = LESSON_CATALOGUE[0];
+  const authorised = {
+    ...quiz(2),
+    lessonId: lesson.lessonId,
+    subject: lesson.subjectId,
+    subjectId: lesson.subjectId,
+    level: lesson.level,
+    levelId: lesson.level,
+    chapterId: lesson.chapterId,
+    chapitre: lesson.chapterId,
+    quizType: "training",
+    train: true
+  };
+  const response = () => ({
+    ok: true,
+    catalogueQuizzes: { profileId: PROFILE_A, level: "6e", contentAvailability: "authorized", quizzes: [authorised] }
+  });
+  const normalized = normalizeCatalogueQuizzesResponse(response(), PROFILE_A, "6e");
+  assert.equal(normalized.quizzes.length, 1);
+  assert.equal(normalized.quizzes[0].profileId, PROFILE_A);
+  assert.equal(Object.hasOwn(JSON.parse(JSON.stringify(normalized.quizzes[0])), "profileId"), false);
+  const invalid = [
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, contentAvailability: "referenced" } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, profileId: PROFILE_B } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, level: "Seconde" } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, train: false }] } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, profileId: PROFILE_B }] } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, lessonId: "bad id" }] } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, questions: [] }] } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [{ ...authorised, quizVersion: undefined }] } },
+    { ...response(), catalogueQuizzes: { ...response().catalogueQuizzes, quizzes: [authorised, authorised] } }
+  ];
+  for (const value of invalid) assert.throws(() => normalizeCatalogueQuizzesResponse(value, PROFILE_A, "6e"), TypeError);
 });
 
 test("catalogue natif : cache défensif, scopé profil/niveau et résistant aux données malformées", () => {
