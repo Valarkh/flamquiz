@@ -173,9 +173,10 @@ Travaux livrés :
 
 À faire :
 - Construire le processus opérationnel curateur : identité, habilitations, revue, attribution et audit des registrateurs. Aucune interface curateur n'est livrée.
+- Concevoir et migrer le modèle d'autorisations vers un registre éditorial global partagé : identités canoniques, provenance et droits contributeurs séparés, validations question par question, révocation globale et audit. Ne jamais exposer les quiz personnels ou documents d'une famille à une autre.
 - Définir comment les preuves et les sources sont réellement vérifiées avant qu'un service backend de confiance enregistre une autorisation.
 - Alimenter le catalogue avec des contenus réels validés, sans déclarer les contenus historiques approuvés.
-- Garder le périmètre actuel famille/profil ; une bibliothèque pédagogique mutualisée nécessitera un arbitrage séparé.
+- Faire évoluer le registre M172 famille/profil vers un registre éditorial global partagé avant toute alimentation du catalogue officiel commun ; les quiz personnels, documents, résultats et caches restent strictement privés par famille/profil.
 - Ne pas déclencher de génération IA ni consommer de quota en consultant le catalogue.
 
 Limites actuelles :
