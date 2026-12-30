@@ -378,14 +378,15 @@ test('L3 catalogue natif : niveau serveur, leçons canoniques et autorisation in
 });
 
 
-test('L3 A05 : un quiz conserve son chapitre après sa première tentative', async () => {
+test('L3 A05 : un quiz conserve son chapitre à travers toutes ses versions', async () => {
   const suffix = Date.now();
   const email = `m165-a05-${suffix}@example.test`;
   await createParent(email);
   const runtime = makeRuntime({ storage: memoryStorage(), deviceStorage: memoryDeviceStorage() });
   await runtime.signIn(email, PARENT_PASSWORD);
   await runtime.enrollDevice('l3-a05-appareil');
-  await runtime.createFamily('Famille A05');
+  const family = await runtime.createFamily('Famille A05');
+  const familyId = family.family.family_id;
   const familySnapshot = await runtime.getFamilySnapshot();
   const created = await runtime.createProfile('Alice A05', familySnapshot.snapshot.revision, '6e');
   const profileId = created.profile.profile_id;
@@ -444,7 +445,8 @@ test('L3 A05 : un quiz conserve son chapitre après sa première tentative', asy
   assert.equal(after.snapshot.data.history[0].quizVersion, published.quiz.quizVersion);
   assert.equal(after.snapshot.data.history[0].chapterId, originalChapter);
 
-  // Avant toute tentative, le déplacement de chapitre reste possible.
+  // Même sans tentative, une ancienne version peut encore être jouée hors ligne :
+  // changer son chapitre sous le même quizId serait donc dangereux.
   const unplayedId = 'a05-chapter-before-attempt';
   const unplayed = await runtime.publishQuizVersion(profileId, {
     quizId: unplayedId,
@@ -454,17 +456,30 @@ test('L3 A05 : un quiz conserve son chapitre après sa première tentative', asy
     quizType: 'training',
     questions: trainingQuestions(2)
   });
-  const moved = await runtime.updateQuizMetadata(profileId, unplayedId, {
-    quizVersion: unplayed.quiz.quizVersion,
-    chapterId: changedChapter
-  });
-  assert.notEqual(moved.quiz.quizVersion, unplayed.quiz.quizVersion);
+  await assert.rejects(
+    () => runtime.updateQuizMetadata(profileId, unplayedId, {
+      quizVersion: unplayed.quiz.quizVersion,
+      chapterId: changedChapter
+    }),
+    error => error?.status === 409 && error?.code === 'QUIZ_CHAPTER_IMMUTABLE'
+  );
   const versions = await sql`
     select distinct chapter_id
     from flamquiz.quiz_versions
-    where family_id = ${familySnapshot.family.family_id}
+    where family_id = ${familyId}
       and profile_id = ${profileId}
       and quiz_id = ${unplayedId}
   `;
-  assert.deepEqual(versions.map(row => row.chapter_id), [originalChapter, changedChapter]);
+  assert.deepEqual(versions.map(row => row.chapter_id), [originalChapter]);
+
+  // Déplacer une activité vers un autre chapitre nécessite une nouvelle identité quizId.
+  const moved = await runtime.publishQuizVersion(profileId, {
+    quizId: 'a05-new-quiz-identity',
+    chapterId: changedChapter,
+    title: 'Nouvelle activité dans le nouveau chapitre',
+    subject: 'Maths',
+    quizType: 'training',
+    questions: trainingQuestions(2)
+  });
+  assert.equal(moved.quiz.chapterId, changedChapter);
 });
