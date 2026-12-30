@@ -320,12 +320,9 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       return {
         duplicate: false,
         generation: updated[0],
-        quiz: {
-          id: quizId, quizId, quizVersion: published.quizVersion, generationId,
-          title: generated.title, subject: generated.subject, level, chapterId,
-          chapitre: chapterId,
-          questions: displayQuestions
-        },
+        // Même document complet pour la réponse initiale et la récupération : les champs
+        // immuables (quizType, createdAt, generationId, etc.) ne sont jamais perdus au store.
+        quiz: documentPayload,
         documentRevision: 1
       };
     });

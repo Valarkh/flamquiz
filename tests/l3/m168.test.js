@@ -410,6 +410,8 @@ test('L3 M168 — publication, idempotence, concurrence, reprise, récupération
     const recovered = await runtime.getAiGeneration(profileId, 'gen-l3-8best');
     assert.equal(recovered.quiz.generationId, 'gen-l3-8best');
     assert.equal(recovered.quiz.quizVersion, created.quiz.quizVersion);
+    assert.equal(recovered.quiz.quizType, 'photo');
+    assert.equal(recovered.quiz.createdAt, created.quiz.createdAt);
     const versions = await sql`
       select count(*)::int as n from flamquiz.quiz_versions
       where family_id = ${familyId} and profile_id = ${profileId}

@@ -340,6 +340,46 @@ test('sample.json : enveloppes completed valides conservent les nombres de quest
   }
 });
 
+test('sample.json : un statut terminal d’un autre generationId ne résout pas le pending', async () => {
+  const values = new Map();
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, String(value)),
+      removeItem: key => values.delete(key)
+    }
+  });
+  try {
+    let generateCalls = 0;
+    const runtime = makeRuntime({
+      async generateQuiz(args) {
+        this.calls.generate.push(args);
+        generateCalls += 1;
+        const error = new Error('unknown');
+        error.code = 'AI_GENERATION_OUTCOME_UNKNOWN';
+        throw error;
+      },
+      async getAiGeneration() {
+        return { generation: { generationId: 'other-generation', status: 'failed_final' }, quiz: null };
+      }
+    });
+    const compat = makeCompat(runtime);
+    await assert.rejects(compat.use('sample').json('Intention conservée', { images: [] }),
+      error => error.code === 'AI_GENERATION_OUTCOME_UNKNOWN');
+    const before = values.get('flamquiz.ai-pending.' + PROFILE);
+    await assert.rejects(compat.use('sample').json('Contenu différent', { images: [] }),
+      error => error.code === 'AI_RECOVERY_PENDING');
+    assert.equal(generateCalls, 1);
+    assert.equal(values.get('flamquiz.ai-pending.' + PROFILE), before);
+    compat.dispose();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  }
+});
+
 test('sample.json : completed exige tous les identifiants obligatoires et cohérents', async () => {
   const invalidEnvelope = [
     envelope => { delete envelope.quiz.id; },

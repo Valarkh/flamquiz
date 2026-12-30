@@ -634,19 +634,20 @@ async function reconcilePendingAiGeneration(profileId) {
   if (state.activeProfileId !== profileId) return;
   const generationStatus = result?.generation?.status;
   const banner = app.querySelector("[data-ai-recovery]");
-  if (generationStatus === "completed" && isValidCompletedGeneration(result, pending.generationId, profileId)) {
+  const matchesGeneration = result?.generation?.generationId === pending.generationId;
+  if (matchesGeneration && generationStatus === "completed" && isValidCompletedGeneration(result, pending.generationId, profileId)) {
     try { localStorage.removeItem(key); } catch { /* stockage indisponible */ }
     if (banner) {
       banner.hidden = false;
       banner.textContent = `Ton quiz « ${result.quiz.title || "sans titre"} » est prêt : retrouve-le dans « Mes derniers quiz ».`;
     }
-  } else if (generationStatus === "unusable_source" || generationStatus === "failed_final") {
+  } else if (matchesGeneration && (generationStatus === "unusable_source" || generationStatus === "failed_final")) {
     try { localStorage.removeItem(key); } catch { /* stockage indisponible */ }
     if (banner) {
       banner.hidden = false;
       banner.textContent = "La dernière création de quiz n’a pas abouti. Tu peux réessayer avec une nouvelle photo, ou demander à un adulte.";
     }
-  } else if (generationStatus === "outcome_unknown" && banner) {
+  } else if (matchesGeneration && generationStatus === "outcome_unknown" && banner) {
     banner.hidden = false;
     banner.textContent = "La création précédente est encore en cours de vérification. Garde cette intention : ne relance pas une nouvelle génération pour le moment.";
   }
