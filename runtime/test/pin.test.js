@@ -288,3 +288,74 @@ test("rotation distante du PIN invalide immédiatement l’ancien vérificateur 
   assert.equal(offline.offline, true);
   await assert.rejects(() => client.unlock("1234"), error => error.code === "PIN_INCORRECT");
 });
+
+
+test("rotation distante : retry de la même révision après échec de removeItem et setItem", async () => {
+  const h = makeHarness();
+  const seed = h.makeClient();
+  await seed.unlock("1234");
+  const key = "flamquiz.pin.v1.profile-A";
+  const values = new Map([[key, JSON.stringify(JSON.parse(await h.storage.get(key)))]]);
+  let failRemove = true;
+  let failWrite = true;
+  const rawStorage = {
+    getItem(name) { return values.get(name) ?? null; },
+    removeItem(name) { if (failRemove) throw new Error("remove denied"); values.delete(name); },
+    setItem(name, value) { if (failWrite) throw new Error("write denied"); values.set(name, String(value)); }
+  };
+  const client = h.makeClient(createBrowserPinStorage(rawStorage));
+  h.server.pin = "5678";
+  h.server.revision = 2;
+  const snapshot = { data: { profiles: [{ profileId: "profile-A", pinEnabled: true, pinRevision: 2 }] } };
+
+  await assert.rejects(() => client.syncFromFamilySnapshot(snapshot),
+    error => error.code === "PIN_STORAGE_UNAVAILABLE");
+  h.server.online = false;
+  await assert.rejects(() => client.unlock("1234"),
+    error => error.code === "PIN_ONLINE_REQUIRED");
+
+  failRemove = false;
+  failWrite = false;
+  const retried = await client.syncFromFamilySnapshot(snapshot);
+  assert.equal(retried.applied, true);
+  assert.equal((await client.getState()).pinRevision, 2);
+  assert.equal((await client.getState()).hasOfflineVerifier, false);
+  const restarted = h.makeClient(createBrowserPinStorage(rawStorage));
+  await assert.rejects(() => restarted.unlock("1234"),
+    error => error.code === "PIN_ONLINE_REQUIRED");
+});
+
+test("rotation distante : removeItem en échec est compensé par un setItem révoqué", async () => {
+  const h = makeHarness();
+  const seed = h.makeClient();
+  await seed.unlock("1234");
+  const key = "flamquiz.pin.v1.profile-A";
+  const values = new Map([[key, JSON.stringify(JSON.parse(await h.storage.get(key)))]]);
+  const rawStorage = {
+    getItem(name) { return values.get(name) ?? null; },
+    removeItem() { throw new Error("remove denied"); },
+    setItem(name, value) { values.set(name, String(value)); }
+  };
+  const client = h.makeClient(createBrowserPinStorage(rawStorage));
+  h.server.pin = "5678";
+  h.server.revision = 2;
+  const result = await client.syncFromFamilySnapshot({
+    data: { profiles: [{ profileId: "profile-A", pinEnabled: true, pinRevision: 2 }] }
+  });
+  assert.equal(result.applied, true);
+  assert.equal(JSON.parse(values.get(key)).deviceVerifier, null);
+  const restarted = h.makeClient(createBrowserPinStorage(rawStorage));
+  h.server.online = false;
+  await assert.rejects(() => restarted.unlock("1234"),
+    error => error.code === "PIN_ONLINE_REQUIRED");
+});
+
+test("stockage navigateur absent : la synchronisation PIN échoue sans faux succès", async () => {
+  const h = makeHarness();
+  const client = h.makeClient(createBrowserPinStorage(null));
+  const result = await client.syncFromFamilySnapshot({
+    data: { profiles: [{ profileId: "profile-A", pinEnabled: false, pinRevision: 2 }] }
+  }).then(() => null, error => error);
+  assert.equal(result?.code, "PIN_STORAGE_UNAVAILABLE");
+  assert.equal((await client.getState()).pinRevision, 0);
+});

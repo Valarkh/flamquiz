@@ -33,22 +33,55 @@ export function createMemoryPinStorage(initial = {}) {
 export function createBrowserPinStorage(storage = globalThis.localStorage) {
   return {
     async get(key) {
+      if (!storage || typeof storage.getItem !== "function") {
+        const error = new Error("PIN browser storage is unavailable");
+        error.code = "PIN_STORAGE_UNAVAILABLE";
+        throw error;
+      }
       try {
-        const raw = storage?.getItem(key);
+        const raw = storage.getItem(key);
         return raw ? JSON.parse(raw) : null;
-      } catch { return null; }
+      } catch (cause) {
+        const error = new Error("PIN state cannot be safely read");
+        error.code = "PIN_STORAGE_UNAVAILABLE";
+        error.cause = cause;
+        throw error;
+      }
     },
     async set(key, value) {
       try {
         const parsed = typeof value === "string" ? JSON.parse(value) : value;
-        // Révocation fail-closed : supprimer l'ancien vérificateur AVANT d'écrire
-        // le nouvel état. Si setItem échoue, l'ancien PIN ne survit pas au redémarrage.
-        if (parsed?.deviceVerifier == null || parsed?.pinEnabled === false || value == null) {
-          storage?.removeItem(key);
-          if (parsed?.pinEnabled === false || value == null) return;
+        if (value == null) {
+          if (!storage || typeof storage.removeItem !== "function") throw new Error("removeItem unavailable");
+          storage.removeItem(key);
+          return;
         }
-        if (value == null) return;
-        storage?.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
+        if (!storage || typeof storage.setItem !== "function") throw new Error("setItem unavailable");
+        const serialized = typeof value === "string" ? value : JSON.stringify(value);
+        const revoking = parsed?.deviceVerifier == null || parsed?.pinEnabled === false;
+        if (revoking) {
+          // Essayer d'abord la suppression : si l'écriture suivante échoue, l'ancien
+          // vérificateur ne survit pas. Si removeItem échoue, setItem peut encore
+          // remplacer atomiquement l'ancien état par un état sans vérificateur.
+          let removalError = null;
+          try {
+            if (typeof storage.removeItem === "function") storage.removeItem(key);
+            else removalError = new Error("removeItem unavailable");
+          } catch (cause) { removalError = cause; }
+          try {
+            storage.setItem(key, serialized);
+            return;
+          } catch (writeError) {
+            if (removalError) {
+              const error = new Error("PIN revocation could not be persisted");
+              error.cause = writeError;
+              error.removalError = removalError;
+              throw error;
+            }
+            throw writeError;
+          }
+        }
+        storage.setItem(key, serialized);
       } catch (cause) {
         const error = new Error("PIN state cannot be safely persisted");
         error.code = "PIN_STORAGE_UNAVAILABLE";
@@ -222,6 +255,7 @@ export function createPinClient({ runtime, profileId, storage, scryptPort, now =
       if (serverRevision <= state.appliedPinRevision) {
         return { applied: false, reason: "not-newer" };
       }
+      const previousRevision = state.appliedPinRevision;
       state.appliedPinRevision = serverRevision;
       if (profile.pinEnabled === false) {
         // Suppression (parentale ou enfant) prévalant dès la reconnexion.
@@ -238,7 +272,18 @@ export function createPinClient({ runtime, profileId, storage, scryptPort, now =
         state.failures = 0;
         state.lockedUntil = 0;
       }
-      await save();
+      try {
+        await save();
+      } catch (error) {
+        // Ne jamais avancer la révision en mémoire après un échec : le même snapshot
+        // doit pouvoir être rejoué. Le cache courant reste néanmoins révoqué (fail-closed).
+        state.appliedPinRevision = previousRevision;
+        state.deviceVerifier = null;
+        state.failures = 0;
+        state.lockedUntil = 0;
+        state.pinEnabled = profile.pinEnabled !== false;
+        throw error;
+      }
       return { applied: true, pinEnabled: state.pinEnabled };
     },
 
