@@ -137,7 +137,7 @@ export async function updateQuizMetadata(sql, principal, quizIdValue, body) {
   const source = sourceRows[0];
   return publishQuizVersion(sql, principal, {
     quizId,
-    chapterId: body.chapterId,
+    chapterId: body.chapterId ?? source.chapter_id,
     title: body.title ?? source.title ?? quizId,
     subject: body.subject ?? source.subject ?? 'Autres',
     level: body.level ?? source.level ?? null,
