@@ -551,3 +551,49 @@ test("HOME-NATIVE-V1 L2 : le lecteur refuse un START mal formé puis accepte un 
   assert.equal(world.aiCalls, 0);
   assert.deepEqual(pageErrors, []);
 });
+
+
+test("HOME-NATIVE-V1 L2 : une suppression PIN parentale tardive ne remplace pas le profil ouvert", async t => {
+  const world = makeWorld();
+  world.profiles[PROFILE_A].pinEnabled = true;
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+
+  let releaseRemoval;
+  let markRemovalStarted;
+  let markRemovalFinished;
+  const removalGate = new Promise(resolve => { releaseRemoval = resolve; });
+  const removalStarted = new Promise(resolve => { markRemovalStarted = resolve; });
+  const removalFinished = new Promise(resolve => { markRemovalFinished = resolve; });
+  t.after(() => releaseRemoval());
+  await page.route(`**/profiles/${PROFILE_A}/pin/remove`, async route => {
+    markRemovalStarted();
+    await removalGate;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, pinEnabled: false, pinRevision: 1 })
+    });
+    markRemovalFinished();
+  });
+
+  await page.locator(`[data-parental-remove="${PROFILE_A}"]`).click();
+  await page.locator("#parental-remove-form").waitFor();
+  await page.locator('#parental-remove-form input[name="confirmation"]').fill("CONFIRM-SUPPRESSION-PIN");
+  await page.locator('#parental-remove-form input[name="reauthPassword"]').fill(PASSWORD);
+  await page.locator('#parental-remove-form button[type="submit"]').click();
+  await removalStarted;
+
+  await page.locator("#back-family").click();
+  await page.locator("#child-picker").click();
+  await page.locator(`[data-profile-choice="${PROFILE_B}"]`).click();
+  await page.locator("[data-native-profile]").waitFor();
+  assert.match(await page.locator("[data-native-profile]").textContent(), /Bob · Niveau Seconde/);
+
+  releaseRemoval();
+  await removalFinished;
+  await page.waitForTimeout(50);
+  assert.match(await page.locator("[data-native-profile]").textContent(), /Bob · Niveau Seconde/);
+  assert.equal(await page.locator("[data-screen=parental-remove]").count(), 0);
+  assert.deepEqual(pageErrors, []);
+});

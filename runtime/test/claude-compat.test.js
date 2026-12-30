@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createClaudeCompatibility } from '../src/claude-compat.js';
 import { createLocalStore, createHashPort } from '../../prototype-local/m153-quiz-completion/src/simulated-adapters.js';
+import { OfflineQuizCompletionCore } from '../../prototype-local/m153-quiz-completion/src/offline-core.js';
+import { FAMILY, PROFILE, makeSnapshot, offlineInput } from '../../prototype-local/m153-quiz-completion/test/helpers.js';
 
 const FAMILY = 'family-1';
 const PROFILE = 'profile-1';
@@ -601,4 +603,49 @@ test('sample.json : stockage durable indisponible bloque la requête avant gén�
     if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
     else delete globalThis.localStorage;
   }
+});
+
+
+test('dispose invalide une synchronisation en attente avant tout envoi de complétion', async () => {
+  const hash = createHashPort();
+  const scope = { installationId: 'device-1', familyId: FAMILY, profileId: PROFILE };
+  const store = createLocalStore({ scope });
+  const seed = new OfflineQuizCompletionCore({
+    store,
+    server: { async restore() { throw new Error('not used'); }, async send() { throw new Error('not used'); } },
+    hash,
+    scope
+  });
+  await seed.completeOffline(offlineInput({ familyId: FAMILY, profileId: PROFILE }));
+
+  let releaseRestore;
+  let markRestoreStarted;
+  const restoreGate = new Promise(resolve => { releaseRestore = resolve; });
+  const restoreStarted = new Promise(resolve => { markRestoreStarted = resolve; });
+  let sends = 0;
+  const runtime = makeRuntime({
+    async getSession() { return { access_token: 'session-token' }; },
+    async getDeviceId() { return 'device-1'; },
+    async getProfileSnapshot() {
+      markRestoreStarted();
+      await restoreGate;
+      return { snapshot: await makeSnapshot(hash, scope, 0) };
+    },
+    async completeQuiz() {
+      sends += 1;
+      throw new Error('server send must not occur after dispose');
+    }
+  });
+  const compat = createClaudeCompatibility({
+    runtime, familyId: FAMILY, profileId: PROFILE,
+    createLocalStore: () => store,
+    hashPort: hash
+  });
+  const pending = compat.syncPendingCompletions();
+  await restoreStarted;
+  compat.dispose();
+  releaseRestore();
+  const result = await pending;
+  assert.equal(result.cancelled, true);
+  assert.equal(sends, 0);
 });
