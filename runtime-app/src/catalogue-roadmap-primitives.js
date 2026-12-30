@@ -17,7 +17,7 @@ export function buildCatalogueTree(catalogue, { level = null } = {}) {
     const levelId = first(entry, ["levelId", "level"]), subjectId = first(entry, ["subjectId", "subject"]);
     const chapterId = first(entry, ["chapterId", "chapter"]), lessonId = first(entry, ["lessonId", "id"]);
     const lessonTitle = first(entry, ["lessonTitle", "title", "name"]);
-    if (![levelId, subjectId, chapterId, lessonId, lessonTitle].every(validIdOrText)) { invalidCount++; continue; }
+    if (!validId(levelId) || !validId(lessonId) || !validIdOrText(subjectId) || !validIdOrText(chapterId) || !validIdOrText(lessonTitle)) { invalidCount++; continue; }
     if (level && levelId !== level) continue;
     if (seen.has(lessonId)) { invalidCount++; continue; }
     seen.add(lessonId);
@@ -78,12 +78,13 @@ export function attachNativeCatalogueEvents(root, handlers={}) {
 
 export function resolveCatalogueLessonQuizzes({catalogue,quizzes,lessonId,profileId,validateQuiz}) {
   if(typeof profileId!=="string"||!profileId.trim()) return {status:"invalid_profile",quizzes:[],invalidCount:0};
-  if(typeof lessonId!=="string"||!lessonId.trim()) return {status:"unknown_lesson",quizzes:[],invalidCount:0};
+  if(!validId(lessonId)) return {status:"invalid_lesson_id",quizzes:[],invalidCount:0};
   if(typeof validateQuiz!=="function") throw new TypeError("validateQuiz must be provided by the application");
-  const entries=Array.isArray(catalogue)?catalogue:[], found=entries.filter(x=>x?.lessonId===lessonId||x?.id===lessonId);
-  if(found.length!==1) return {status:"unknown_lesson",quizzes:[],invalidCount:0};
+  const entries=Array.isArray(catalogue)?catalogue:[], found=entries.filter(x=>x && (x.lessonId===lessonId || (!x.lessonId && x.id===lessonId)));
+  if(found.length===0) return {status:"unknown_lesson",quizzes:[],invalidCount:0};
+  if(found.length>1) return {status:"ambiguous_lesson",quizzes:[],invalidCount:0};
   const matches=[];let invalidCount=0;
-  for(const quiz of Array.isArray(quizzes)?quizzes:[]){if(!isRecord(quiz)){invalidCount++;continue;}if(quiz.profileId!==undefined&&quiz.profileId!==profileId)continue;if(quiz.lessonId!==lessonId)continue;try{if(!validateQuiz(quiz)){invalidCount++;continue;}}catch{invalidCount++;continue;}matches.push(quiz);}
+  for(const quiz of Array.isArray(quizzes)?quizzes:[]){if(!isRecord(quiz)){invalidCount++;continue;}if(quiz.profileId!==profileId)continue;if(quiz.lessonId!==lessonId)continue;try{if(!validateQuiz(quiz)){invalidCount++;continue;}}catch{invalidCount++;continue;}matches.push(quiz);}
   matches.sort((a,b)=>String(a.quizId||a.id||"").localeCompare(String(b.quizId||b.id||"")));
   return {status:matches.length?"ready":"no_quiz",lesson:found[0],quizzes:matches,invalidCount};
 }
@@ -96,13 +97,15 @@ export function createCatalogueGenerationContext({catalogue,lessonId,profileLeve
   if(matches.length!==1) throw new TypeError("lessonId must resolve to exactly one canonical catalogue lesson");
   const {tree}=buildCatalogueTree(catalogue), lesson=findCatalogueLesson(tree,lessonId);
   if(!lesson) throw new TypeError("lessonId is not in the catalogue");
-  return Object.freeze({level:profileLevel.trim(),chapterId:lesson.chapterId,lessonId:lesson.id,subjectId:lesson.subjectId,levelId:lesson.levelId});
+  if(profileLevel.trim()!==lesson.levelId) throw new TypeError("profileLevel conflicts with the canonical lesson level");
+  return Object.freeze({level:lesson.levelId,chapterId:lesson.chapterId,lessonId:lesson.id,subjectId:lesson.subjectId,levelId:lesson.levelId});
 }
 export function attachCatalogueGenerationContext(quiz,context,{profileId}={}) {
   if(!isRecord(quiz)) throw new TypeError("quiz must be an object");
-  if(!context||![context.lessonId,context.chapterId,context.subjectId,context.levelId].every(validId)) throw new TypeError("catalogue generation context is invalid");
+  if(!context || !validId(context.lessonId) || !validId(context.levelId) || !validIdOrText(context.chapterId) || !validIdOrText(context.subjectId) || context.level!==context.levelId) throw new TypeError("catalogue generation context is invalid");
   if(typeof profileId!=="string"||!profileId.trim()) throw new TypeError("profileId is required");
-  if(quiz.profileId!==undefined&&quiz.profileId!==profileId) throw new TypeError("generated quiz belongs to another profile");
-  if(quiz.lessonId!==undefined&&quiz.lessonId!==context.lessonId) throw new TypeError("generated quiz lesson association conflicts");
-  return {...quiz,profileId,level:quiz.level||context.level,chapterId:context.chapterId,lessonId:context.lessonId,subjectId:context.subjectId,levelId:context.levelId};
+  for (const [key, expected] of Object.entries({profileId,level:context.level,chapterId:context.chapterId,lessonId:context.lessonId,subjectId:context.subjectId,levelId:context.levelId})) {
+    if (quiz[key] !== undefined && quiz[key] !== expected) throw new TypeError(`generated quiz ${key} conflicts with the canonical context`);
+  }
+  return {...quiz,profileId,level:context.level,chapterId:context.chapterId,lessonId:context.lessonId,subjectId:context.subjectId,levelId:context.levelId};
 }
