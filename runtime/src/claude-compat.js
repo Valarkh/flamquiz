@@ -518,9 +518,11 @@ export function createClaudeCompatibility({
                   payload = { ...payload, quizId: published.quizId, quizVersion: published.quizVersion };
                 }
               }
-              // Les métadonnées de transport ne font pas partie du document publié.
-              delete payload.documentRevision;
-              delete payload.generationStatus;
+              // Les métadonnées de transport ne font pas partie du document IA publié.
+              if (typeof payload.generationId === "string") {
+                delete payload.documentRevision;
+                delete payload.generationStatus;
+              }
               const baseRevision = revisions.get(documentId) || 0;
               try {
                 const response = await runtime.putProfileDocument(profileId, documentId, payload, baseRevision);
