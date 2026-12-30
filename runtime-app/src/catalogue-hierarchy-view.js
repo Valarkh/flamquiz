@@ -70,8 +70,15 @@ export function attachCatalogueHierarchyEvents(root, handlers = {}) {
     if (!target || !root.contains(target)) return;
     if (target.hasAttribute("data-catalogue-lesson")) return handlers.onLessonSelect?.(target.dataset.catalogueLesson);
     if (target.hasAttribute("data-catalogue-level")) return handlers.onLevelSelect?.(target.dataset.catalogueLevel);
-    if (target.hasAttribute("data-catalogue-subject")) return handlers.onSubjectSelect?.(target.dataset.catalogueSubject);
-    if (target.hasAttribute("data-catalogue-chapter")) return handlers.onChapterSelect?.(target.dataset.catalogueChapter);
+    if (target.hasAttribute("data-catalogue-subject")) {
+      const level = target.closest("[data-level-id]");
+      return handlers.onSubjectSelect?.(target.dataset.catalogueSubject, level?.dataset.levelId);
+    }
+    if (target.hasAttribute("data-catalogue-chapter")) {
+      const subject = target.closest("[data-subject-id]");
+      const level = target.closest("[data-level-id]");
+      return handlers.onChapterSelect?.(target.dataset.catalogueChapter, subject?.dataset.subjectId, level?.dataset.levelId);
+    }
     if (target.hasAttribute("data-catalogue-clear")) return handlers.onClear?.();
   };
   const input = event => {
