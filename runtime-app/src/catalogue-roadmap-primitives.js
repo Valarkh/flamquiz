@@ -1,0 +1,108 @@
+const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const validId = value => typeof value === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(value);
+const normalize = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr");
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
+
+function first(source, keys) {
+  for (const key of keys) if (typeof source?.[key] === "string" && source[key].trim()) return source[key].trim();
+  return null;
+}
+
+export function buildCatalogueTree(catalogue, { level = null } = {}) {
+  if (!Array.isArray(catalogue)) throw new TypeError("catalogue must be an array");
+  const levels = new Map(), seen = new Set();
+  let invalidCount = 0;
+  for (const entry of catalogue) {
+    if (!isRecord(entry)) { invalidCount++; continue; }
+    const levelId = first(entry, ["levelId", "level"]), subjectId = first(entry, ["subjectId", "subject"]);
+    const chapterId = first(entry, ["chapterId", "chapter"]), lessonId = first(entry, ["lessonId", "id"]);
+    const lessonTitle = first(entry, ["lessonTitle", "title", "name"]);
+    if (![levelId, subjectId, chapterId, lessonId, lessonTitle].every(validIdOrText)) { invalidCount++; continue; }
+    if (level && levelId !== level) continue;
+    if (seen.has(lessonId)) { invalidCount++; continue; }
+    seen.add(lessonId);
+    if (!levels.has(levelId)) levels.set(levelId, { id:levelId, title:first(entry,["levelTitle","levelLabel"]) || levelId, subjects:new Map() });
+    const l = levels.get(levelId);
+    if (!l.subjects.has(subjectId)) l.subjects.set(subjectId, { id:subjectId, title:first(entry,["subjectTitle","subjectLabel"]) || subjectId, chapters:new Map() });
+    const s = l.subjects.get(subjectId);
+    if (!s.chapters.has(chapterId)) s.chapters.set(chapterId, { id:chapterId, title:first(entry,["chapterTitle","chapterLabel"]) || chapterId, lessons:[] });
+    s.chapters.get(chapterId).lessons.push({ id:lessonId, title:lessonTitle, levelId, subjectId, chapterId });
+  }
+  const sort = map => [...map.values()].sort((a,b) => a.title.localeCompare(b.title,"fr"));
+  const tree = sort(levels).map(l => ({ id:l.id, title:l.title, subjects:sort(l.subjects).map(s => ({ id:s.id, title:s.title, chapters:sort(s.chapters).map(c => ({ id:c.id, title:c.title, lessons:c.lessons.sort((a,b)=>a.title.localeCompare(b.title,"fr")) })) })) }));
+  return { tree, invalidCount, lessonCount:seen.size };
+}
+function validIdOrText(value) { return typeof value === "string" && value.trim().length > 0 && value.length <= 256; }
+
+export function findCatalogueLesson(tree, lessonId) {
+  if (!Array.isArray(tree) || typeof lessonId !== "string") return null;
+  for (const level of tree) for (const subject of level.subjects || []) for (const chapter of subject.chapters || []) {
+    const lesson = (chapter.lessons || []).find(item => item.id === lessonId);
+    if (lesson) return { ...lesson, levelTitle:level.title, subjectTitle:subject.title, chapterTitle:chapter.title };
+  }
+  return null;
+}
+
+function flattenLessons(nodes) {
+  const out=[]; const visit=node=>{ if(Array.isArray(node.lessons)) out.push(...node.lessons); if(Array.isArray(node.subjects)) node.subjects.forEach(visit); if(Array.isArray(node.chapters)) node.chapters.forEach(visit); };
+  nodes.forEach(visit); return out;
+}
+function decorate(node, progress, available) {
+  const result={...node};
+  if(Array.isArray(node.lessons)) result.lessons=node.lessons.map(lesson=>{ const p=progress.get(lesson.id); return {...lesson,status:!available?"unavailable":p?.mastered?"mastered":p?.explored?"explored":"notStarted",attempts:Number.isSafeInteger(p?.attempts)?p.attempts:0}; });
+  for(const key of ["subjects","chapters"]) if(Array.isArray(node[key])) result[key]=node[key].map(child=>decorate(child,progress,available));
+  const lessons=flattenLessons([result]); result.counts={total:lessons.length,mastered:lessons.filter(x=>x.status==="mastered").length,explored:lessons.filter(x=>x.status==="explored").length,notStarted:lessons.filter(x=>x.status==="notStarted").length};
+  return result;
+}
+export function buildCatalogueNavigationModel(catalogue, certifiedProgression, options={}) {
+  const {tree,invalidCount,lessonCount}=buildCatalogueTree(catalogue,options);
+  const available=Array.isArray(certifiedProgression?.lessons), progress=new Map();
+  if(available) for(const item of certifiedProgression.lessons) if(item && typeof item.lessonId==="string" && !progress.has(item.lessonId)) progress.set(item.lessonId,item);
+  const decorated=tree.map(node=>decorate(node,progress,available)), lessons=flattenLessons(decorated);
+  return {tree:decorated,lessons,lessonCount,invalidCount,progressionSource:available?"certified":"unavailable",counts:{total:lessons.length,mastered:lessons.filter(x=>x.status==="mastered").length,explored:lessons.filter(x=>x.status==="explored").length,notStarted:lessons.filter(x=>x.status==="notStarted").length}};
+}
+export function searchCatalogueNavigation(model, query) { const q=normalize(query).trim(); return !q?[...(model?.lessons||[])]: (model?.lessons||[]).filter(x=>normalize(x.title+" "+x.id).includes(q)); }
+
+export function renderNativeCatalogueView(model, {selectedLevel=null,selectedSubject=null,selectedChapter=null,query=""}={}) {
+  const all=model?.lessons||[], q=normalize(query), visible=all.filter(x=>(!q||normalize(x.title+" "+x.id).includes(q))&&(!selectedLevel||x.levelId===selectedLevel)&&(!selectedSubject||x.subjectId===selectedSubject)&&(!selectedChapter||x.chapterId===selectedChapter));
+  const levels=(model?.tree||[]).map(x=>`<button type="button" data-catalogue-level="${esc(x.id)}">${esc(x.title)}</button>`).join("");
+  const rows=visible.map(x=>`<li><button type="button" data-catalogue-lesson="${esc(x.id)}">${esc(x.title)} <small>${esc(x.status||"unavailable")}</small></button></li>`).join("");
+  return `<section class="native-catalogue"><label>Rechercher une leçon<input type="search" data-catalogue-search value="${esc(query)}"></label><nav>${levels}</nav><p data-catalogue-count>${visible.length} leçon(s)</p><ul>${rows||"<li>Aucune leçon trouvée.</li>"}</ul></section>`;
+}
+export function attachNativeCatalogueEvents(root, handlers={}) {
+  if(!root||typeof root.addEventListener!=="function") throw new TypeError("root must support events");
+  const click=event=>{ const lesson=event.target.closest?.("[data-catalogue-lesson]"); if(lesson){handlers.onLessonSelect?.(lesson.dataset.catalogueLesson);return;} const level=event.target.closest?.("[data-catalogue-level]"); if(level) handlers.onLevelSelect?.(level.dataset.catalogueLevel); };
+  const input=event=>{if(event.target.matches?.("[data-catalogue-search]"))handlers.onSearch?.(event.target.value);};
+  root.addEventListener("click",click);root.addEventListener("input",input);return()=>{root.removeEventListener("click",click);root.removeEventListener("input",input);};
+}
+
+export function resolveCatalogueLessonQuizzes({catalogue,quizzes,lessonId,profileId,validateQuiz}) {
+  if(typeof profileId!=="string"||!profileId.trim()) return {status:"invalid_profile",quizzes:[],invalidCount:0};
+  if(typeof lessonId!=="string"||!lessonId.trim()) return {status:"unknown_lesson",quizzes:[],invalidCount:0};
+  if(typeof validateQuiz!=="function") throw new TypeError("validateQuiz must be provided by the application");
+  const entries=Array.isArray(catalogue)?catalogue:[], found=entries.filter(x=>x?.lessonId===lessonId||x?.id===lessonId);
+  if(found.length!==1) return {status:"unknown_lesson",quizzes:[],invalidCount:0};
+  const matches=[];let invalidCount=0;
+  for(const quiz of Array.isArray(quizzes)?quizzes:[]){if(!isRecord(quiz)){invalidCount++;continue;}if(quiz.profileId!==undefined&&quiz.profileId!==profileId)continue;if(quiz.lessonId!==lessonId)continue;try{if(!validateQuiz(quiz)){invalidCount++;continue;}}catch{invalidCount++;continue;}matches.push(quiz);}
+  matches.sort((a,b)=>String(a.quizId||a.id||"").localeCompare(String(b.quizId||b.id||"")));
+  return {status:matches.length?"ready":"no_quiz",lesson:found[0],quizzes:matches,invalidCount};
+}
+
+export function createCatalogueGenerationContext({catalogue,lessonId,profileLevel}) {
+  if(!validId(lessonId)) throw new TypeError("lessonId is invalid");
+  if(typeof profileLevel!=="string"||!profileLevel.trim()) throw new TypeError("profileLevel is required");
+  if(!Array.isArray(catalogue)) throw new TypeError("catalogue must be an array");
+  const matches=catalogue.filter(x=>x&&(x.lessonId===lessonId||x.id===lessonId));
+  if(matches.length!==1) throw new TypeError("lessonId must resolve to exactly one canonical catalogue lesson");
+  const {tree}=buildCatalogueTree(catalogue), lesson=findCatalogueLesson(tree,lessonId);
+  if(!lesson) throw new TypeError("lessonId is not in the catalogue");
+  return Object.freeze({level:profileLevel.trim(),chapterId:lesson.chapterId,lessonId:lesson.id,subjectId:lesson.subjectId,levelId:lesson.levelId});
+}
+export function attachCatalogueGenerationContext(quiz,context,{profileId}={}) {
+  if(!isRecord(quiz)) throw new TypeError("quiz must be an object");
+  if(!context||![context.lessonId,context.chapterId,context.subjectId,context.levelId].every(validId)) throw new TypeError("catalogue generation context is invalid");
+  if(typeof profileId!=="string"||!profileId.trim()) throw new TypeError("profileId is required");
+  if(quiz.profileId!==undefined&&quiz.profileId!==profileId) throw new TypeError("generated quiz belongs to another profile");
+  if(quiz.lessonId!==undefined&&quiz.lessonId!==context.lessonId) throw new TypeError("generated quiz lesson association conflicts");
+  return {...quiz,profileId,level:quiz.level||context.level,chapterId:context.chapterId,lessonId:context.lessonId,subjectId:context.subjectId,levelId:context.levelId};
+}
