@@ -390,7 +390,7 @@ test("HOME-NATIVE-V1 L2 : lancement, sauvegarde, reprise, fin et retour à l’a
   assert.deepEqual(pageErrors, []);
 });
 
-test("HOME-NATIVE-V1 L2 : rechargement avec API indisponible, cache certifié et aucune valeur forgée", async t => {
+test("HOME-NATIVE-V1 L2 : rechargement avec API indisponible, copie locale explicitement non revalidée", async t => {
   const world = makeWorld();
   const { page, pageErrors } = await openApp(t, world);
   await login(page);
@@ -401,7 +401,7 @@ test("HOME-NATIVE-V1 L2 : rechargement avec API indisponible, cache certifié et
   await page.locator("#child-picker").waitFor();
   await openNativeHome(page, PROFILE_A, "cache");
   assert.equal(await page.locator("[data-progression-stars]").textContent(), "7 étoiles");
-  assert.match(await page.locator("[data-projection-state]").textContent(), /dernière projection certifiée synchronisée/);
+  assert.match(await page.locator("[data-projection-state]").textContent(), /copie locale.*pas revalidée hors ligne/);
   assert.doesNotMatch(await page.locator("[data-native-content]").textContent(), /999|forged/);
   await page.locator("[data-native-nav=quizzes]").click();
   await page.locator("[data-quiz-id=quiz-42]").waitFor();
