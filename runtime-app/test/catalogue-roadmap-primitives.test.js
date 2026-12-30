@@ -105,3 +105,21 @@ test("simple renderer trims whitespace and delegated events ignore outside targe
   assert.deepEqual(selected, []);
   detach();
 });
+
+
+test("rejects contradictory identity aliases instead of choosing the first value", () => {
+  const contradictory = buildCatalogueTree([{
+    levelId: "6e", level: "5e",
+    subjectId: "maths", subject: "français",
+    chapterId: "fractions", chapter: "orthographe",
+    lessonId: "6e.maths.fractions.calcul", id: "5e.francais.orthographe.mots",
+    title: "Calcul"
+  }]);
+  assert.equal(contradictory.lessonCount, 0);
+  assert.equal(contradictory.invalidCount, 1);
+  assert.throws(() => createCatalogueGenerationContext({
+    catalogue: [{ lessonId: "6e.maths.fractions.calcul", id: "other", level: "6e", subjectId: "Maths", chapterId: "Fractions", title: "Calcul" }],
+    lessonId: "6e.maths.fractions.calcul",
+    profileLevel: "6e"
+  }), /exactly one|not in the catalogue/);
+});
