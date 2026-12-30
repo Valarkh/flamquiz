@@ -18,6 +18,7 @@ export function isValidCompletedGeneration(result, expectedGenerationId, expecte
     && typeof generation.quizId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(generation.quizId)
     && typeof generation.quizVersion === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(generation.quizVersion)
     && quiz.id === quiz.quizId
+    && (quiz.generationId === undefined || quiz.generationId === expectedGenerationId)
     && generation.quizId === quiz.quizId
     && generation.quizVersion === quiz.quizVersion
     && Number.isSafeInteger(revision) && revision > 0
@@ -481,8 +482,28 @@ export function createClaudeCompatibility({
               if (!documentsLoaded) await loadDocuments();
               let payload = clone(data);
               if (Array.isArray(data.questions) && documentId !== "etoiles") {
-                const published = await prepareQuiz(data, documentId);
-                payload = { ...payload, quizId: published.quizId, quizVersion: published.quizVersion };
+                if (data.generationId !== undefined) {
+                  // Un quiz IA terminé est déjà publié et sa version est ancrée au registre.
+                  // Vérifier cette identité avant de sauver best ; ne jamais republier sa version.
+                  if (typeof data.generationId !== "string"
+                    || !/^[A-Za-z0-9._:-]{1,128}$/.test(data.generationId)
+                    || documentId !== data.quizId
+                    || typeof runtime.getAiGeneration !== "function") {
+                    throw new M153Error("AI_GENERATION_RESULT_UNAVAILABLE",
+                      "The completed AI quiz identity cannot be verified before saving");
+                  }
+                  const completed = await runtime.getAiGeneration(profileId, data.generationId);
+                  if (!isValidCompletedGeneration(completed, data.generationId, profileId)
+                    || completed.quiz?.generationId !== data.generationId
+                    || completed.quiz?.quizId !== data.quizId
+                    || completed.quiz?.quizVersion !== data.quizVersion) {
+                    throw new M153Error("AI_GENERATION_RESULT_UNAVAILABLE",
+                      "The completed AI quiz changed; its published version was not rewritten");
+                  }
+                } else {
+                  const published = await prepareQuiz(data, documentId);
+                  payload = { ...payload, quizId: published.quizId, quizVersion: published.quizVersion };
+                }
               }
               const baseRevision = revisions.get(documentId) || 0;
               try {

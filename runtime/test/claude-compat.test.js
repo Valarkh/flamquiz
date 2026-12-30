@@ -86,6 +86,33 @@ test('services user/db : identité familiale et refus de scope étranger', async
   compat.dispose();
 });
 
+test('documents : une mise à jour best de quiz IA terminé ne republie pas sa version', async () => {
+  const generationId = 'gen-immutable-1';
+  const quiz = { ...makeGeneratedQuiz(), generationId };
+  const runtime = makeRuntime({
+    async getAiGeneration(_profileId, requestedId) {
+      assert.equal(requestedId, generationId);
+      return {
+        quiz,
+        generation: {
+          generationId, status: 'completed', quizId: quiz.quizId,
+          quizVersion: quiz.quizVersion, documentRevision: 1
+        },
+        documentRevision: 1
+      };
+    }
+  });
+  const compat = makeCompat(runtime);
+  const collection = compat.use('db').collection('data/users/' + FAMILY);
+  await collection.doc(quiz.id).set({ ...quiz, best: 4 });
+  assert.equal(runtime.calls.metadata.length, 0, 'aucune nouvelle version de quiz');
+  assert.equal(runtime.calls.publish.length, 0, 'aucune republication');
+  assert.equal(runtime.calls.put.length, 1, 'seul le document de progression est mis à jour');
+  assert.equal(runtime.calls.put[0].data.quizVersion, 'v1');
+  assert.equal(runtime.calls.put[0].data.generationId, generationId);
+  compat.dispose();
+});
+
 test('documents : set/get avec révision, conflit attaché au document distant', async () => {
   const runtime = makeRuntime();
   const compat = makeCompat(runtime);

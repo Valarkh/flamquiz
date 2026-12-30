@@ -279,6 +279,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         id: quizId,
         quizId,
         quizVersion: published.quizVersion,
+        generationId,
         title: generated.title,
         subject: generated.subject,
         level,
@@ -320,7 +321,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         duplicate: false,
         generation: updated[0],
         quiz: {
-          id: quizId, quizId, quizVersion: published.quizVersion,
+          id: quizId, quizId, quizVersion: published.quizVersion, generationId,
           title: generated.title, subject: generated.subject, level, chapterId,
           chapitre: chapterId,
           questions: displayQuestions
@@ -410,6 +411,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       && document.payload.id === row.quiz_id
       && document.payload.quizId === row.quiz_id
       && document.payload.quizVersion === row.quiz_version
+      && document.payload.generationId === row.generation_id
       && (document.payload.best === undefined || document.payload.best === null
         || (typeof document.payload.best === 'number' && Number.isFinite(document.payload.best) && document.payload.best >= 0));
     const canonicalJson = validPayload ? JSON.stringify(canonical(document.payload)) : '';

@@ -10,6 +10,8 @@ import { createHash } from 'node:crypto';
 import { canonicalize } from '../../prototype-local/m153-quiz-completion/src/canonical.js';
 import { createRequire } from 'node:module';
 import { createApp } from '../../backend/src/app.js';
+import { createClaudeCompatibility } from '../../runtime/src/claude-compat.js';
+import { createHashPort } from '../../prototype-local/m153-quiz-completion/src/simulated-adapters.js';
 import { createDatabase } from '../../backend/src/db.js';
 import { parseRuntimeConfig, createFlamQuizRuntime } from '../../runtime/src/index.js';
 
@@ -394,27 +396,26 @@ test('L3 M168 — publication, idempotence, concurrence, reprise, récupération
     assert.equal(usage.debited_units, 1);
   });
 
-  await t.test('8a. mise à jour légitime de best conserve la récupération IA', async () => {
+  await t.test('8a. sauvegarde best legacy conserve la version IA et sa récupération', async () => {
     const { runtime, familyId, profileId } = await makeFamily('p8best');
     const created = await runtime.generateQuiz({
       profileId, prompt: PROMPT, images: [jpegDataUrl()], generationId: 'gen-l3-8best'
     });
-    const docs = await sql`
-      select payload, revision from flamquiz.profile_documents
-      where family_id = ${familyId} and profile_id = ${profileId}
-        and document_id = ${created.quiz.quizId}
-    `;
-    const progressed = { ...docs[0].payload, best: 5 };
-    const nextHash = createHash('sha256').update(canonicalize(progressed), 'utf8').digest('hex');
-    await sql`
-      update flamquiz.profile_documents
-      set revision = revision + 1, payload = ${progressed}, payload_hash = ${nextHash}
-      where family_id = ${familyId} and profile_id = ${profileId}
-        and document_id = ${created.quiz.quizId}
-    `;
+    const compat = createClaudeCompatibility({ runtime, familyId, profileId, hashPort: createHashPort() });
+    const documents = compat.use('db').collection('data/users/' + familyId);
+    await documents.doc(created.quiz.quizId).set({
+      ...created.quiz, generationId: created.generation.generationId, best: 5
+    });
+    compat.dispose();
     const recovered = await runtime.getAiGeneration(profileId, 'gen-l3-8best');
-    assert.equal(recovered.quiz.best, 5);
-    assert.equal(recovered.quiz.title, created.quiz.title);
+    assert.equal(recovered.quiz.generationId, 'gen-l3-8best');
+    assert.equal(recovered.quiz.quizVersion, created.quiz.quizVersion);
+    const versions = await sql`
+      select count(*)::int as n from flamquiz.quiz_versions
+      where family_id = ${familyId} and profile_id = ${profileId}
+        and quiz_id = ${created.quiz.quizId}
+    `;
+    assert.equal(versions[0].n, 1, 'la sauvegarde de best ne republie pas une version');
   });
 
   await t.test('8b. hash recalculé après altération du contenu à révision constante reste refusé', async () => {
