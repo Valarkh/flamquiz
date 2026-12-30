@@ -16,6 +16,11 @@ function canonical(value) {
   return output;
 }
 
+function generationContent(payload) {
+  const { best: _best, ...content } = payload;
+  return content;
+}
+
 function inspect(value, key = '', seen = new WeakSet()) {
   if (typeof value === 'string') {
     if (/^\s*data:image\//i.test(value)) throw new HttpError(400, 'DOCUMENT_IMAGE_FORBIDDEN', 'images must not be stored in profile documents');
@@ -190,6 +195,31 @@ export async function putProfileDocument(sql, principal, documentId, body) {
   let { payload, hash } = normalizeDocument(documentId, body.data);
   return await sql.begin(async tx => {
     await lockActiveSession(tx, principal);
+    if (Object.hasOwn(payload, 'generationId')) {
+      const generationId = payload.generationId;
+      assert(typeof generationId === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(generationId),
+        409, 'AI_GENERATION_RESULT_UNAVAILABLE', 'AI generation identity is invalid');
+      const generationRows = await tx`
+        select status, document_id, quiz_id, quiz_version, document_content_hash
+        from flamquiz.ai_generations
+        where family_id = ${principal.familyId}
+          and profile_id = ${principal.profileId}
+          and generation_id = ${generationId}
+        for update
+      `;
+      const generation = generationRows[0];
+      const immutableJson = JSON.stringify(canonical(generationContent(payload)));
+      const immutableHash = createHash('sha256').update(immutableJson).digest('hex');
+      assert(generation && generation.status === 'completed'
+        && generation.document_id === documentId
+        && generation.quiz_id === payload.quizId
+        && generation.quiz_version === payload.quizVersion
+        && typeof generation.document_content_hash === 'string'
+        && /^[a-f0-9]{64}$/.test(generation.document_content_hash)
+        && immutableHash === generation.document_content_hash,
+      409, 'AI_GENERATION_RESULT_UNAVAILABLE',
+      'AI quiz document differs from its immutable completed generation content');
+    }
     const aggregateRows = await tx`
       select profile_id, projection from flamquiz.profile_aggregates
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId}

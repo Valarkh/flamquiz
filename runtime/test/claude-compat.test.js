@@ -28,7 +28,7 @@ function makeGeneratedQuiz(overrides = {}) {
 }
 function makeGenerationEnvelope(generationId, quiz = makeGeneratedQuiz(), overrides = {}) {
   return {
-    quiz,
+    quiz: { ...quiz, generationId },
     generation: {
       generationId, status: "completed", quizId: "quiz-1", quizVersion: "v1",
       documentRevision: 1, ...overrides.generation
@@ -111,6 +111,36 @@ test('documents : une mise à jour best de quiz IA terminé ne republie pas sa v
   assert.equal(runtime.calls.put[0].data.quizVersion, 'v1');
   assert.equal(runtime.calls.put[0].data.generationId, generationId);
   compat.dispose();
+});
+
+test('documents : une sauvegarde IA ne peut modifier que best', async () => {
+  const generationId = 'gen-immutable-guard';
+  const original = { ...makeGeneratedQuiz(), generationId };
+  for (const mutate of [
+    quiz => { quiz.questions = []; },
+    quiz => { delete quiz.quizType; },
+    quiz => { delete quiz.createdAt; },
+    quiz => { quiz.questions[0].q = 'Question altérée'; }
+  ]) {
+    const runtime = makeRuntime({
+      async getAiGeneration() {
+        return { quiz: original, generation: {
+          generationId, status: 'completed', quizId: original.quizId,
+          quizVersion: original.quizVersion, documentRevision: 1
+        }, documentRevision: 1 };
+      }
+    });
+    const compat = makeCompat(runtime);
+    const payload = structuredClone(original);
+    mutate(payload);
+    payload.best = 7;
+    await assert.rejects(
+      () => compat.use('db').collection('data/users/' + FAMILY).doc(original.id).set(payload),
+      error => error.code === 'AI_GENERATION_RESULT_UNAVAILABLE'
+    );
+    assert.equal(runtime.calls.put.length, 0, 'aucune charge altérée ne doit atteindre putProfileDocument');
+    compat.dispose();
+  }
 });
 
 test('documents : set/get avec révision, conflit attaché au document distant', async () => {
@@ -340,7 +370,7 @@ test('sample.json : enveloppes completed valides conservent les nombres de quest
   }
 });
 
-test('sample.json : un statut terminal d’un autre generationId ne résout pas le pending', async () => {
+test('sample.json : not_found d’un autre generationId ne résout pas le pending', async () => {
   const values = new Map();
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   Object.defineProperty(globalThis, 'localStorage', {
@@ -362,7 +392,7 @@ test('sample.json : un statut terminal d’un autre generationId ne résout pas 
         throw error;
       },
       async getAiGeneration() {
-        return { generation: { generationId: 'other-generation', status: 'failed_final' }, quiz: null };
+        return { generation: { generationId: 'other-generation', status: 'not_found' }, quiz: null };
       }
     });
     const compat = makeCompat(runtime);
@@ -385,6 +415,7 @@ test('sample.json : completed exige tous les identifiants obligatoires et cohér
     envelope => { delete envelope.quiz.id; },
     envelope => { delete envelope.quiz.quizId; },
     envelope => { delete envelope.quiz.quizVersion; },
+    envelope => { delete envelope.quiz.generationId; },
     envelope => { delete envelope.generation.quizId; },
     envelope => { delete envelope.generation.quizVersion; },
     envelope => { envelope.quiz.id = 'other-quiz'; },

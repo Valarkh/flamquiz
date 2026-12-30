@@ -18,7 +18,7 @@ export function isValidCompletedGeneration(result, expectedGenerationId, expecte
     && typeof generation.quizId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(generation.quizId)
     && typeof generation.quizVersion === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(generation.quizVersion)
     && quiz.id === quiz.quizId
-    && (quiz.generationId === undefined || quiz.generationId === expectedGenerationId)
+    && quiz.generationId === expectedGenerationId
     && generation.quizId === quiz.quizId
     && generation.quizVersion === quiz.quizVersion
     && Number.isSafeInteger(revision) && revision > 0
@@ -71,6 +71,16 @@ async function imageBlobToDataUrl(image) {
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
+}
+
+function canonicalDocumentContent(value) {
+  const { best: _best, ...content } = value;
+  const sort = item => {
+    if (Array.isArray(item)) return item.map(sort);
+    if (!item || typeof item !== "object") return item;
+    return Object.fromEntries(Object.keys(item).sort().map(key => [key, sort(item[key])]));
+  };
+  return JSON.stringify(sort(content));
 }
 
 function createWebCryptoHashPort() {
@@ -372,14 +382,14 @@ export function createClaudeCompatibility({
           previous = await runtime.getAiGeneration(profileId, pending.generationId);
         } catch (error) {
           if (error?.code === "AI_GENERATION_NOT_FOUND" && Number(error.status) === 404) {
-            previous = { generation: { status: "not_found" } };
+            // Le 404 concerne précisément l'identifiant demandé dans cette requête.
+            previous = { generation: { generationId: pending.generationId, status: "not_found" } };
           } else {
             throw new M153Error("AI_RECOVERY_PENDING", "A previous quiz generation still needs recovery; the saved intent was preserved");
           }
         }
         const previousStatus = previous?.generation?.status;
-        const previousMatches = previousStatus === "not_found"
-          || previous?.generation?.generationId === pending.generationId;
+        const previousMatches = previous?.generation?.generationId === pending.generationId;
         const previousResolved = previousMatches && (previousStatus === "not_found"
           || previousStatus === "unusable_source" || previousStatus === "failed_final"
           || previousStatus === "failed_retryable"
@@ -498,9 +508,10 @@ export function createClaudeCompatibility({
                   if (!isValidCompletedGeneration(completed, data.generationId, profileId)
                     || completed.quiz?.generationId !== data.generationId
                     || completed.quiz?.quizId !== data.quizId
-                    || completed.quiz?.quizVersion !== data.quizVersion) {
+                    || completed.quiz?.quizVersion !== data.quizVersion
+                    || canonicalDocumentContent(data) !== canonicalDocumentContent(completed.quiz)) {
                     throw new M153Error("AI_GENERATION_RESULT_UNAVAILABLE",
-                      "The completed AI quiz changed; its published version was not rewritten");
+                      "The completed AI quiz content changed; only its mutable best value may be saved");
                   }
                 } else {
                   const published = await prepareQuiz(data, documentId);

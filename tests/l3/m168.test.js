@@ -420,6 +420,40 @@ test('L3 M168 — publication, idempotence, concurrence, reprise, récupération
     assert.equal(versions[0].n, 1, 'la sauvegarde de best ne republie pas une version');
   });
 
+  await t.test('8a.1. le serveur refuse une sauvegarde IA legacy incomplète ou altérée avant écriture', async () => {
+    const { runtime, familyId, profileId } = await makeFamily('p8bestguard');
+    const created = await runtime.generateQuiz({
+      profileId, prompt: PROMPT, images: [jpegDataUrl()], generationId: 'gen-l3-8bestguard'
+    });
+    const original = structuredClone(created.quiz);
+    const mutations = [
+      quiz => { quiz.questions = []; },
+      quiz => { delete quiz.quizType; },
+      quiz => { delete quiz.createdAt; },
+      quiz => { quiz.questions[0].q = 'Question modifiée'; }
+    ];
+    for (const mutate of mutations) {
+      const altered = structuredClone(original);
+      mutate(altered);
+      altered.best = 6;
+      await assert.rejects(
+        runtime.putProfileDocument(profileId, original.quizId, altered, 1),
+        error => error.code === 'AI_GENERATION_RESULT_UNAVAILABLE' && error.status === 409
+      );
+    }
+    const stored = await sql`
+      select revision, payload from flamquiz.profile_documents
+      where family_id = ${familyId} and profile_id = ${profileId}
+        and document_id = ${original.quizId}
+    `;
+    assert.equal(Number(stored[0].revision), 1, 'aucune mutation invalide ne doit avancer la révision');
+    assert.deepEqual(stored[0].payload, original, 'le document publié reste intact');
+    const valid = { ...original, best: 6 };
+    await runtime.putProfileDocument(profileId, original.quizId, valid, 1);
+    const recovered = await runtime.getAiGeneration(profileId, 'gen-l3-8bestguard');
+    assert.equal(recovered.quiz.best, 6, 'une mise à jour best seule reste autorisée');
+  });
+
   await t.test('8b. hash recalculé après altération du contenu à révision constante reste refusé', async () => {
     const { runtime, familyId, profileId } = await makeFamily('p8b');
     const args = { profileId, prompt: PROMPT, images: [jpegDataUrl()], generationId: 'gen-l3-8b' };

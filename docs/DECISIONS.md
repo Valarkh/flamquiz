@@ -305,3 +305,13 @@ Ces éléments sont des constats d'audit, pas des décisions produit.
 
 ## 18. Mise à jour du registre
 Toute évolution d'une décision précise la décision précédente, la nouvelle décision, le motif, la date, les conséquences sur les autres documents et les fonctionnalités ou fichiers concernés. Aucune décision ne doit être modifiée implicitement par une IA, un commit ou une évolution du code. Le propriétaire conserve le dernier mot.
+
+
+## 19. Arbitrage PIN hors ligne et intégrité des générations IA
+
+- **VALIDÉE — Continuité pédagogique hors ligne :** une panne Internet ne doit pas empêcher un enfant de poursuivre les activités pédagogiques déjà disponibles sur son appareil.
+- **VALIDÉE — PIN hybride conservé :** un appareil autorisé peut utiliser le dernier vérificateur PIN synchronisé pour un déverrouillage hors ligne. Une révocation ou rotation plus récente invalide immédiatement ce vérificateur dès réception de la nouvelle révision.
+- **RISQUE TECHNIQUE ACCEPTÉ ET DOCUMENTÉ — Révocation non persistée :** si la réception d'une nouvelle révision PIN est suivie d'un échec simultané de suppression et d'écriture du stockage local, puis d'un redémarrage avant toute nouvelle synchronisation, un nouvel environnement hors ligne peut retrouver l'ancien vérificateur persistant. Ce cas ne doit pas conduire à bloquer globalement l'apprentissage hors ligne. Le client courant reste verrouillé après l'échec ; le même snapshot doit pouvoir être rejoué à la reconnexion. La révocation distante ne peut être connue d'un appareil qui n'a reçu aucune synchronisation.
+- **VALIDÉE — Intégrité des quiz IA :** lors d'une sauvegarde de progression legacy, seul le champ mutable `best` peut différer du document IA terminé. Le client et le serveur doivent comparer le reste du document à l'empreinte immuable enregistrée au moment de la publication.
+- **VALIDÉE — Compatibilité historique des quiz :** les anciens quiz bare (sans enveloppe de génération moderne) restent acceptés selon leur protocole historique. En revanche, une enveloppe `completed` moderne doit contenir un `quiz.generationId` identique au `generation.generationId`.
+- **VALIDÉE — Anciennes générations sans empreinte immuable :** aucune empreinte ne doit être reconstruite automatiquement à partir d'un document historique potentiellement modifié. Si aucune source fiable ne permet de vérifier le contenu, la récupération reste fail-closed et doit signaler le résultat indisponible plutôt que de certifier un contenu non vérifié.
