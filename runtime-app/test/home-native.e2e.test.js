@@ -446,11 +446,12 @@ test("HOME-NATIVE-V1 L2 : refreshFamily ignore une réponse obsolète après un 
   let calls = 0;
   t.after(() => releaseFirst());
   await page.route("**/family/snapshot", async route => {
-    calls += 1;
-    const access = calls === 1
+    const requestIndex = ++calls;
+    const isFirstCall = requestIndex === 1;
+    const access = isFirstCall
       ? { kind: "guest", state: "guest" }
       : { kind: "adult", state: "adult_finalized" };
-    if (calls === 1) {
+    if (isFirstCall) {
       markFirstStarted();
       await firstGate;
     }
@@ -469,7 +470,7 @@ test("HOME-NATIVE-V1 L2 : refreshFamily ignore une réponse obsolète après un 
         }
       })
     });
-    if (calls === 1) markFirstFinished();
+    if (isFirstCall) markFirstFinished();
   });
 
   await page.locator("#switch-profile").click();
