@@ -294,6 +294,26 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
     const readyStatus = await api(`/account/conversion/status?intent=${intentId}`, callback.accessToken, deviceId);
     assert.equal(readyStatus.status, 200);
     assert.equal(readyStatus.json.readyForFinalization, true);
+    const callbackWrongDeviceStatus = await api(`/account/conversion/status?intent=${intentId}`, callback.accessToken, randomUUID());
+    assert.equal(callbackWrongDeviceStatus.status, 401);
+
+    // A second valid JWT for the same account is not a callback proof and is
+    // not enrolled on the original device. It must not borrow the original
+    // session/device pair merely because it knows the conversion intent.
+    const unrelatedPassword = `B1-${randomUUID()}-Aa9!`;
+    const passwordSet = await admin.auth.admin.updateUserById(guest.userId, { password: unrelatedPassword });
+    assert.ifError(passwordSet.error);
+    const unrelatedClient = newClient();
+    const unrelatedSignIn = await unrelatedClient.auth.signInWithPassword({ email, password: unrelatedPassword });
+    assert.ifError(unrelatedSignIn.error);
+    const unrelatedClaims = claims(unrelatedSignIn.data.session.access_token);
+    assert.ok(unrelatedClaims.amr.some(entry => entry.method === 'password'));
+    assert.equal(unrelatedClaims.amr.some(entry => entry.method === 'otp'), false);
+    assert.notEqual(unrelatedClaims.session_id, callbackClaims.session_id);
+    const unrelatedSessionStatus = await api(`/account/conversion/status?intent=${intentId}`, unrelatedSignIn.data.session.access_token, deviceId);
+    assert.equal(unrelatedSessionStatus.status, 401);
+    assert.equal(unrelatedSessionStatus.json.code, 'SESSION_INVALID');
+
     const completedConversion = await api('/account/complete-registration', callback.accessToken, deviceId, 'POST', { intentId });
     assert.equal(completedConversion.status, 200, JSON.stringify(completedConversion.json));
     assert.equal(completedConversion.json.access.kind, 'adult');
