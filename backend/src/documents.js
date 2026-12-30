@@ -271,7 +271,7 @@ export async function putProfileDocument(sql, principal, documentId, body) {
       payload = {
         ...payload,
         total: Number(aggregateRows[0].projection?.starsTotal ?? 0),
-        log: mergeProgressLog(payload.log, authoritativeLog)
+        log: mergeProgressLog(payload.log, authoritativeLog, principal.profileId)
       };
     } else if (Array.isArray(payload.questions) && Object.hasOwn(payload, 'best')) {
       const quizId = typeof payload.quizId === 'string' ? payload.quizId : documentId;
