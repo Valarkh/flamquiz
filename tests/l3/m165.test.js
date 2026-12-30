@@ -236,3 +236,83 @@ test('L3 progression certifiée : lessonId immuable, moteur alimenté serveur, p
   await runtime2.createFamily('Famille M165 bis');
   await assert.rejects(() => runtime2.getProfileSnapshot(profileId, 'm153'), error => error?.status === 403);
 });
+
+
+test('L3 A01 : même operation_id dans deux profils d’une famille reste strictement isolé', async () => {
+  const suffix = Date.now();
+  const email = `m165-a01-${suffix}@example.test`;
+  await createParent(email);
+  const runtime = makeRuntime({ storage: memoryStorage(), deviceStorage: memoryDeviceStorage() });
+  await runtime.signIn(email, PARENT_PASSWORD);
+  await runtime.enrollDevice('l3-a01-appareil');
+  const family = await runtime.createFamily('Famille A01');
+  const familyId = family.family.family_id;
+
+  let familySnapshot = await runtime.getFamilySnapshot();
+  const profileA = await runtime.createProfile('Alice A01', familySnapshot.snapshot.revision);
+  familySnapshot = await runtime.getFamilySnapshot();
+  const profileB = await runtime.createProfile('Bob A01', familySnapshot.snapshot.revision);
+  const profileAId = profileA.profile.profile_id;
+  const profileBId = profileB.profile.profile_id;
+
+  const quizA = await runtime.publishQuizVersion(profileAId, {
+    quizId: 'a01-shared-quiz', chapterId: 'nombres-et-calculs', title: 'Quiz partagé A01',
+    subject: 'Maths', level: '6e', quizType: 'photo', questions: trainingQuestions(2)
+  });
+  const quizB = await runtime.publishQuizVersion(profileBId, {
+    quizId: 'a01-shared-quiz', chapterId: 'nombres-et-calculs', title: 'Quiz partagé A01',
+    subject: 'Maths', level: '6e', quizType: 'photo', questions: trainingQuestions(2)
+  });
+  const primeQuiz = await runtime.publishQuizVersion(profileBId, {
+    quizId: 'a01-prime-quiz', chapterId: 'nombres-et-calculs', title: 'Quiz préalable A01',
+    subject: 'Maths', level: '6e', quizType: 'training', questions: trainingQuestions(2)
+  });
+
+  const beforeA = await runtime.getProfileSnapshot(profileAId, 'm153');
+  const beforeB = await runtime.getProfileSnapshot(profileBId, 'm153');
+  await runtime.completeQuiz(profileBId, {
+    operationId: 'a01-prime-operation', attemptId: 'a01-prime-attempt',
+    quizId: 'a01-prime-quiz', quizVersion: primeQuiz.quiz.quizVersion,
+    answers: [{ questionId: 'q1', choiceId: 'q1-c1' }, { questionId: 'q2', choiceId: 'q2-c1' }],
+    baseRevision: beforeB.snapshot.revision
+  });
+  const afterPrimeB = await runtime.getProfileSnapshot(profileBId, 'm153');
+
+  const sharedOperationId = 'a01-same-operation-two-profiles';
+  await runtime.completeQuiz(profileAId, {
+    operationId: sharedOperationId, attemptId: 'a01-attempt-alice',
+    quizId: 'a01-shared-quiz', quizVersion: quizA.quiz.quizVersion,
+    answers: [{ questionId: 'q1', choiceId: 'q1-c1' }, { questionId: 'q2', choiceId: 'q2-c1' }],
+    baseRevision: beforeA.snapshot.revision
+  });
+  await runtime.completeQuiz(profileBId, {
+    operationId: sharedOperationId, attemptId: 'a01-attempt-bob',
+    quizId: 'a01-shared-quiz', quizVersion: quizB.quiz.quizVersion,
+    answers: [{ questionId: 'q1', choiceId: 'q1-c1' }, { questionId: 'q2', choiceId: 'q2-c1' }],
+    baseRevision: afterPrimeB.snapshot.revision
+  });
+
+  const [snapshotA, snapshotB] = await Promise.all([
+    runtime.getProfileSnapshot(profileAId, 'm153'),
+    runtime.getProfileSnapshot(profileBId, 'm153')
+  ]);
+  const sharedHistoryA = snapshotA.snapshot.data.history.filter(item => item.operationId === sharedOperationId);
+  const sharedHistoryB = snapshotB.snapshot.data.history.filter(item => item.operationId === sharedOperationId);
+  assert.equal(sharedHistoryA.length, 1, 'Alice ne voit qu’une tentative liée à son opération');
+  assert.equal(sharedHistoryB.length, 1, 'Bob ne voit qu’une tentative liée à son opération');
+  assert.equal(sharedHistoryA[0].attemptId, 'a01-attempt-alice');
+  assert.equal(sharedHistoryB[0].attemptId, 'a01-attempt-bob');
+  assert.equal(snapshotA.snapshot.data.progression.metrics.quiz, 1, 'Alice : aucun doublon de progression');
+  assert.equal(snapshotB.snapshot.data.progression.metrics.quiz, 1, 'Bob : aucun doublon de progression');
+  assert.equal(snapshotA.snapshot.data.progression.metrics.stars, 2, 'Alice : récompenses non dupliquées');
+  assert.equal(snapshotB.snapshot.data.progression.metrics.stars, 2, 'Bob : récompenses non dupliquées');
+
+  const operations = await sql`
+    select profile_id, operation_id, revision
+    from flamquiz.operations
+    where family_id = ${familyId} and operation_id = ${sharedOperationId}
+    order by profile_id
+  `;
+  assert.equal(operations.length, 2, 'l’identifiant est présent dans les deux profils de la même famille');
+  assert.notEqual(operations[0].revision, operations[1].revision, 'les révisions distinctes sont bien exercées');
+});

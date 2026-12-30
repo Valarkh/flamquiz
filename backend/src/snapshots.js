@@ -122,7 +122,7 @@ export async function buildProfileRows(sql, familyId, profileId) {
            q.lesson_id, q.quiz_type, q.subject, q.chapter_id, q.level as quiz_level
     from flamquiz.attempts a
     join flamquiz.operations o
-      on o.family_id = a.family_id and a.profile_id = a.profile_id and o.operation_id = a.operation_id
+      on o.family_id = a.family_id and o.profile_id = a.profile_id and o.operation_id = a.operation_id
     left join flamquiz.quiz_versions q
       on q.family_id = a.family_id and q.profile_id = a.profile_id
      and q.quiz_id = a.quiz_id and q.quiz_version = a.quiz_version
