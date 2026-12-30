@@ -463,6 +463,45 @@ test("HOME-NATIVE-V1 L2 : une ouverture de profil lente ne remplace pas le profi
   assert.deepEqual(pageErrors, []);
 });
 
+test("HOME-NATIVE-V1 L2 : une action PIN en attente ne réouvre pas les réglages après retour à l’espace enfant", async t => {
+  const world = makeWorld();
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+  await openNativeHome(page);
+
+  await page.route(`**/profiles/${PROFILE_A}/snapshot**`, async route => {
+    if (route.request().url().includes("format=m153")) return route.continue();
+    markRevisionStarted();
+    await revisionGate;
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, snapshot: { source: "server", scope: { type: "profile", profileId: PROFILE_A }, revision: 5, data: {}, payloadHash: "profile-v5" } })
+    });
+  });
+  let releaseRevision;
+  let markStarted;
+  const revisionGate = new Promise(resolve => { releaseRevision = resolve; });
+  const revisionStarted = new Promise(resolve => { markStarted = resolve; });
+  // La route attend la révision serveur avant que l’activation du PIN puisse muter l’état.
+  const markRevisionStarted = markStarted;
+
+  await page.locator("#pin-settings").click();
+  await page.locator("#pin-activate-form").waitFor();
+  await page.locator('#pin-activate-form input[name="newPin"]').fill("1234");
+  await page.locator('#pin-activate-form input[name="confirmNewPin"]').fill("1234");
+  await page.locator('#pin-activate-form button[type="submit"]').click();
+  await revisionStarted;
+  await page.locator("#back-child").click();
+  await page.locator("[data-screen=child-space]").waitFor();
+  releaseRevision();
+  await page.waitForTimeout(100);
+
+  assert.equal(await page.locator("[data-screen=pin-settings]").count(), 0);
+  assert.match(await page.locator("[data-native-profile]").textContent(), /Alice · Niveau 6e/);
+  assert.deepEqual(pageErrors, []);
+});
+
 test("HOME-NATIVE-V1 L2 : le lecteur refuse un START mal formé puis accepte un START valide", async t => {
   const world = makeWorld();
   const { page, pageErrors } = await openApp(t, world);

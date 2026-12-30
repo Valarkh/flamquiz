@@ -1101,6 +1101,8 @@ function onNativeSessionMessage(event, native) {
 
 async function leaveNativeSpace() {
   const native = state.native;
+  // Invalider immédiatement les rafraîchissements et événements du profil quitté.
+  if (native) native.destroyed = true;
   if (native?.view === "game") await pauseNativeGame(native);
   if (native) await native.saveChain;
   detachSessionListener();
@@ -1199,12 +1201,18 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
   app.querySelector("#switch-profile").addEventListener("click", () => switchProfile(profile, pinClient));
   const pinSettings = app.querySelector("#pin-settings");
   if (pinSettings) pinSettings.addEventListener("click", async () => {
+    const generation = ++state.profileFlowGeneration;
+    pinSettings.disabled = true;
     await leaveNativeSpace();
-    renderPinSettings(profile, pinClient);
+    if (generation !== state.profileFlowGeneration) return;
+    renderPinSettings(profile, pinClient, "", generation);
   });
   const guestConversion = app.querySelector("#guest-conversion-game");
   if (guestConversion) guestConversion.addEventListener("click", async () => {
+    const generation = ++state.profileFlowGeneration;
+    guestConversion.disabled = true;
     await leaveNativeSpace();
+    if (generation !== state.profileFlowGeneration) return;
     if (state.access?.state === "adult_conversion_pending_email_confirmation" && state.conversionIntentId) void handleConversionIntent(state.conversionIntentId);
     else renderGuestConversion();
   });
@@ -1282,6 +1290,7 @@ function requestSessionSnapshot(iframe, profileId, timeoutMs = 800) {
 }
 
 async function switchProfile(profile, pinClient) {
+  if (state.native?.destroyed) return;
   const generation = ++state.profileFlowGeneration;
   // Pause durable du quiz en cours, attribuée au profil d'origine (DEC-032, arbitrage 5).
   if (state.sessionClearPromise) {
@@ -1322,8 +1331,9 @@ async function switchProfile(profile, pinClient) {
   else renderProfilePicker(message);
 }
 
-function renderPinSettings(profile, pinClient, message = "") {
+function renderPinSettings(profile, pinClient, message = "", generation = ++state.profileFlowGeneration) {
   pinClient.getState().then(pinState => {
+    if (generation !== state.profileFlowGeneration) return;
     shell(`${brand()}
       <section class="panel" data-screen="pin-settings">
         <h2>Code PIN de ${escapeText(profile.displayName)}</h2>
@@ -1353,10 +1363,11 @@ function renderPinSettings(profile, pinClient, message = "") {
       const data = new FormData(event.currentTarget);
       try {
         const baseRevision = await profileBaseRevision(profile.profileId);
+        if (generation !== state.profileFlowGeneration) return;
         await pinClient.setOwnPin({ newPin: String(data.get("newPin")), confirmNewPin: String(data.get("confirmNewPin")), baseRevision });
         await refreshFamily();
-        renderPinSettings(profile, pinClient, "Code PIN activé.");
-      } catch (error) { status(errorMessage(error), "error"); }
+        if (generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Code PIN activé.", generation);
+      } catch (error) { if (generation === state.profileFlowGeneration) status(errorMessage(error), "error"); }
     });
     const change = app.querySelector("#pin-change-form");
     if (change) change.addEventListener("submit", async event => {
@@ -1364,10 +1375,11 @@ function renderPinSettings(profile, pinClient, message = "") {
       const data = new FormData(event.currentTarget);
       try {
         const baseRevision = await profileBaseRevision(profile.profileId);
+        if (generation !== state.profileFlowGeneration) return;
         await pinClient.setOwnPin({ currentPin: String(data.get("currentPin")), newPin: String(data.get("newPin")), confirmNewPin: String(data.get("confirmNewPin")), baseRevision });
         await refreshFamily();
-        renderPinSettings(profile, pinClient, "Code PIN modifié.");
-      } catch (error) { status(errorMessage(error), "error"); }
+        if (generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Code PIN modifié.", generation);
+      } catch (error) { if (generation === state.profileFlowGeneration) status(errorMessage(error), "error"); }
     });
     const remove = app.querySelector("#pin-remove-form");
     if (remove) remove.addEventListener("submit", async event => {
@@ -1375,10 +1387,11 @@ function renderPinSettings(profile, pinClient, message = "") {
       const data = new FormData(event.currentTarget);
       try {
         const baseRevision = await profileBaseRevision(profile.profileId);
+        if (generation !== state.profileFlowGeneration) return;
         await pinClient.removeOwnPin({ currentPin: String(data.get("currentPin")), baseRevision });
         await refreshFamily();
-        renderPinSettings(profile, pinClient, "Protection PIN retirée.");
-      } catch (error) { status(errorMessage(error), "error"); }
+        if (generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Protection PIN retirée.", generation);
+      } catch (error) { if (generation === state.profileFlowGeneration) status(errorMessage(error), "error"); }
     });
   });
 }
@@ -1565,6 +1578,7 @@ function renderParentGate() {
 
 async function signOut() {
   state.profileFlowGeneration += 1;
+  if (state.native) state.native.destroyed = true;
   if (state.native) await state.native.saveChain;
   detachSessionListener();
   state.activeBridge?.dispose?.();
