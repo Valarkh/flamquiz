@@ -1,7 +1,8 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
 > **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 30 décembre 2026.  
-> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, HEAD `02edae6992c77a37ceef7b722364589f2aaddf99` ; derniers correctifs A09 `234df38f039d015f4c9ccd267b9ec3b83fc53888` et tests de synchronisation `02edae6992c7`. CI HOME-NATIVE `52802131953` et Progression/runtime `52802132319` réussies ; la conformité P9 globale reste ouverte.  
+> **Branche de suivi :** `integration/progression-hardening-m171-20261229`. HEAD applicatif vérifié avant consolidation documentaire : `b506e9e963be40778c37d72f0cb2230d994d2d92`. Dernier SHA applicatif validé par CI : `b506e9e963be40778c37d72f0cb2230d994d2d92` (M172). Les commits documentaires qui suivent ce SHA ne modifient pas le code applicatif et ne sont pas présentés comme revalidés par ces CI.  
+> **CI M172 :** HOME-NATIVE [52819613706](https://github.com/Valarkh/flamquiz/actions/runs/52819613706) et Progression/runtime [52819613726](https://github.com/Valarkh/flamquiz/actions/runs/52819613726), toutes deux réussies sur le SHA applicatif exact. `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147`. La conformité P9 globale reste ouverte.  
 > **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
 Cette roadmap distingue les fonctionnalités livrées, les intégrations en cours, les validations encore nécessaires et les objectifs futurs. Une fonctionnalité présente dans le code ou couverte par un test isolé n'est pas automatiquement considérée comme terminée.
@@ -16,7 +17,7 @@ Cette roadmap distingue les fonctionnalités livrées, les intégrations en cour
 | Persistance et progression | Base serveur et parcours majeurs testés | Compléter les tests de restauration, conflits, multi-appareils et audit P9 global. |
 | Hors ligne | Plusieurs parcours validés | Compléter les scénarios appareils réels, cache, reprise et révocation. |
 | Génération IA | Fiabilisation avancée | Finaliser l'intégration pédagogique, fournisseur réel, supervision et coût. |
-| Catalogue pédagogique | Navigation native intégrée, 56 références affichées | Produire et valider les contenus réels ; génération par leçon non activée. |
+| Catalogue pédagogique | Navigation intégrée et autorisation serveur M172 livrées ; 56 références | Construire le processus curateur, enregistrer les premières validations question par question et publier de vrais contenus ; aucun contenu n'est actuellement autorisé. |
 | Accueil enfant natif | Première intégration livrée | Terminer le parcours de bout en bout et raccorder les fonctionnalités restantes. |
 | Espace parental | Fondations partielles | Construire et intégrer le véritable espace parent. |
 | Design, Flamme et accessibilité | À reprendre après intégration | Harmoniser l'expérience et tester sur appareils représentatifs. |
@@ -32,7 +33,7 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 - M169 : résilience hors ligne et reprise, avec limites du shell offline documentées.
 - P9-R6-C, P9-R6-B.1 et P9-R6-D-B.2 : travaux serveur transactionnels, concurrence, verrouillage et leases livrés et testés sur leurs périmètres respectifs. Leur conformité globale reste soumise à l'audit de l'ensemble des routes et parcours.
 - HOME-NATIVE-V1 / NATIVE-HOME-P9-INTEGRATION : accueil natif, navigation, données de profil, quiz, progression, sessions et génération photo raccordés progressivement.
-- Catalogue : raccordé à l'accueil enfant natif par Vibe ; API profil-scopée, navigation matière → chapitre → leçon, recherche et cache hors ligne par profil/niveau. Les 56 entrées (33 en 6e, 23 en Seconde) restent des références, pas des leçons complètes.
+- Catalogue : raccordé à l'accueil enfant natif ; navigation matière → chapitre → leçon et résolution des quiz liés à une leçon livrées. M172 ajoute une API serveur profil-scopée qui ne retourne que les variantes `training` explicitement autorisées pédagogiquement ; les documents personnels ne servent plus de repli. Les 56 entrées (33 en 6e, 23 en Seconde) restent des références, pas des leçons complètes. Les autorisations sont profil/famille-scopées et ne sont pas mises en cache hors ligne.
 - A02/A03 : le client vérifie l'enveloppe M153 complète (scope externe/interne et SHA-256) avant d'utiliser une projection serveur ; le validateur vérifie tout le schéma de progression v1. Le cache hors ligne est présenté comme une copie locale non revalidée, jamais comme une projection certifiée. Le serveur DEC-035 contrôle aussi data.familyId et data.profileId, même si le digest étranger est recalculé.
 - A05 : `quizId` conserve un seul `chapterId` à travers toutes ses versions ; un déplacement de chapitre renvoie `QUIZ_CHAPTER_IMMUTABLE`. Les anciennes versions pouvant rester jouables hors ligne, un déplacement exige une nouvelle identité `quizId`. Les métadonnées legacy sans chapitre explicite conservent le chapitre canonique serveur.
 - A14 : purge invitée étendue aux caches natifs des quiz et du catalogue, avec tests démontrant que les caches des autres profils sont conservés.
@@ -45,6 +46,7 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 - A06 : synchronisation du PIN distant et invalidation du vérificateur local durcies. Le risque résiduel après double échec de stockage suivi d'un redémarrage hors ligne est explicitement accepté pour préserver la continuité pédagogique.
 - A11 : intégrité du document IA protégée par document_content_hash, contrôle avant écriture côté compatibility layer et backend ; seules les évolutions autorisées de best sont acceptées. Les générations historiques sans empreinte restent volontairement fail-closed.
 - A12 : identité des générations et validation des enveloppes completed durcies ; le pending est préservé en cas d'identité ambiguë. Un HTTP 404 pendant un retry peut laisser une intention en attente, comportement conservateur à arbitrer séparément si nécessaire.
+- M172 : autorisation pédagogique serveur du catalogue livrée sur `b506e9e963be40778c37d72f0cb2230d994d2d92`. Migration dédiée, tables d'autorisations et validations par question, variante technique immuable pour les seules questions approuvées, révocation/expiration et endpoint de lecture profil-scopé. Les statuts fournis dans un document client ne valent pas autorisation ; aucun repli sur `profile_documents`. CI HOME-NATIVE `52819613706` et Progression/runtime `52819613726` réussies sur ce SHA exact. **Limites :** tables vides, aucun contenu existant approuvé, pas encore d'interface/processus curateur ni de gestion opérationnelle des identités/habilitations des registrateurs ; les preuves automatisées sont contrôlées structurellement mais leurs sources et leur indépendance réelle ne sont pas vérifiées par le serveur. Autorisations non disponibles hors ligne ; pas de conformité P9 globale.
 
 ### Dernière validation connue
 
@@ -159,18 +161,29 @@ Déjà raccordé progressivement :
 
 ### 3.2 Catalogue pédagogique
 
-**État : navigation intégrée ; contenu pédagogique à compléter.**
+**État : navigation intégrée et verrou d'autorisation serveur livrés ; contenu réel et processus éditorial à construire.**
 
-Travaux :
-- Réutiliser les modules catalogue déjà livrés ; ne pas créer un second modèle ou contrôleur.
-- Navigation intégrée à l'accueil natif ; ne pas créer un second modèle ou contrôleur.
-- API serveur filtrée par niveau de profil ; navigation matière → chapitre → leçon et recherche testées.
-- Isolation profil/famille testée en PostgreSQL L3 ; cache local scindé par profil et niveau.
-- Chaque entrée est explicitement une référence ; l'interface indique qu'aucun contenu complet n'est encore fourni.
+Travaux livrés :
+- Réutilisation des modules catalogue existants ; pas de second modèle ou contrôleur.
+- Navigation native matière → chapitre → leçon et raccordement des quiz liés à une leçon.
+- API `GET /profiles/:id/catalogue/quizzes` profil-scopée ; elle ne retourne que des variantes canoniques `training` disposant d'une autorisation pédagogique serveur active.
+- Séparation stricte entre quiz personnels (`profile_documents`), versions techniquement publiées (`quiz_versions`) et autorisations pédagogiques (`catalogue_quiz_authorizations` / `catalogue_question_validations`).
+- Validation par question, variantes immuables ne contenant que les questions approuvées, révocation et expiration ; aucun repli vers les quiz personnels.
+- Aucun statut client tel que `pedagogicalStatus` ou `catalogueApproved` ne crée une autorisation.
+
+À faire :
+- Construire le processus opérationnel curateur : identité, habilitations, revue, attribution et audit des registrateurs. Aucune interface curateur n'est livrée.
+- Définir comment les preuves et les sources sont réellement vérifiées avant qu'un service backend de confiance enregistre une autorisation.
+- Alimenter le catalogue avec des contenus réels validés, sans déclarer les contenus historiques approuvés.
+- Garder le périmètre actuel famille/profil ; une bibliothèque pédagogique mutualisée nécessitera un arbitrage séparé.
 - Ne pas déclencher de génération IA ni consommer de quota en consultant le catalogue.
 
-Limite actuelle :
-- La génération par leçon reste désactivée tant que lessonId, subjectId et les références nécessaires ne sont pas transportés, persistés et vérifiés de bout en bout.
+Limites actuelles :
+- Les tables d'autorisation sont vides ; aucun contenu existant n'est autorisé.
+- La validation automatisée vérifie la structure des preuves déclarées, pas la véracité des sources ni leur indépendance effective.
+- Les autorisations ne sont pas mises en cache : hors ligne ou en cas d'erreur serveur, aucun quiz officiel du catalogue n'est présenté comme autorisé. Les quiz personnels et leur cache restent distincts.
+- La reprise complète du shell/lecteur legacy après une coupure réelle du réseau reste une limite séparée.
+- La génération par leçon reste désactivée tant que le processus de validation et l'alimentation éditoriale ne sont pas opérationnels.
 
 ### 3.3 Fonctions pédagogiques
 
@@ -180,7 +193,7 @@ Limite actuelle :
 - Résultats, corrections, explications et progression.
 - Difficulté adaptative et répétition espacée.
 - Identification des notions à revoir.
-- Validation humaine des contenus officiels et contrôle des contenus IA.
+- Validation pédagogique graduée, question par question : contrôle humain obligatoire pour les contenus sensibles, ambigus, complexes, contradictoires ou insuffisamment corroborés ; validation automatisée possible pour les faits simples uniquement avec sources pertinentes, fiables et réellement indépendantes, traçabilité et contrôle des réponses comme des explications.
 - Historique versionné sans altération des résultats anciens.
 
 Critères de sortie :
@@ -275,8 +288,8 @@ Critères de sortie :
 
 ## 11. Ordre opérationnel des prochains lots
 
-1. **Anomalies restantes et audit P9** : traiter A09/A10/A13, compléter la matrice de toutes les routes et faire réauditer les corrections A04/A07/A08.
-2. **Génération pédagogique par leçon** : transporter, persister et valider lessonId, subjectId et chapterId de bout en bout ; ne pas activer avant les preuves.
+1. **Stabilisation ciblée des risques P0/P1** : reproduire et corriger les anomalies réellement ouvertes, puis faire une contre-vérification indépendante sur le SHA final ; poursuivre la matrice P9 sans retarder inutilement le MVP pour des audits horizontaux répétitifs.
+2. **Processus éditorial et premiers contenus réels** : construire les habilitations et le parcours curateur autour de M172, puis valider et autoriser question par question les premières leçons candidates de 6e. Ne pas considérer les références existantes comme des contenus prêts à jouer.
 3. **Parcours enfant complet** : accueil → profil → catalogue/quiz → jeu → résultats → progression, sans contenu fictif.
 4. **Espace parental** : tableau de bord d'activité/résultats, puis paramètres autorisés et actions serveur manquantes.
 5. **Cycle famille et appareils** : récupération, révocation, export, suppression et restauration.
