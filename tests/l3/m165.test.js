@@ -436,10 +436,11 @@ test('L3 A05 : un quiz conserve son chapitre à travers toutes ses versions', as
   // Une évolution de titre/version reste permise si le chapitre historique est conservé.
   const sameChapterUpdate = await runtime.updateQuizMetadata(profileId, quizId, {
     quizVersion: published.quiz.quizVersion,
-    chapterId: originalChapter,
     title: 'Quiz A05 actualisé'
   });
   assert.notEqual(sameChapterUpdate.quiz.quizVersion, published.quiz.quizVersion);
+  assert.equal(sameChapterUpdate.quiz.chapterId, originalChapter,
+    'sans chapitre fourni par un ancien document, le serveur conserve le chapitre canonique');
   const after = await runtime.getProfileSnapshot(profileId, 'm153');
   assert.equal(after.snapshot.data.history.length, 1);
   assert.equal(after.snapshot.data.history[0].quizVersion, published.quiz.quizVersion);
