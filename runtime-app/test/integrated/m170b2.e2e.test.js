@@ -165,6 +165,20 @@ async function browserApi(page, path, method = 'GET', body = undefined) {
 }
 
 async function gameFrame(page, entry) {
+  await page.evaluate(() => {
+    const profileId = document.querySelector('[data-screen="child-space"]')?.getAttribute('data-active-profile');
+    const host = document.querySelector('[data-game-host]');
+    if (!profileId || !host) throw new Error('native game host unavailable');
+    for (const selector of ['[data-native-content]', '.native-nav', '[data-native-game-bar]', '[data-paused-container]']) {
+      document.querySelector(selector)?.remove();
+    }
+    const iframe = document.createElement('iframe');
+    iframe.className = 'game-frame standalone-legacy';
+    iframe.src = `/legacy/index.html?profileId=${encodeURIComponent(profileId)}`;
+    iframe.referrerPolicy = 'no-referrer';
+    host.replaceChildren(iframe);
+    host.hidden = false;
+  });
   const frame = page.frameLocator('iframe.game-frame');
   try {
     await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });

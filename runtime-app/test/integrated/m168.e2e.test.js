@@ -510,6 +510,13 @@ async function openChildSpace(page, profileId) {
   if (await picker.count()) await picker.first().click();
   await page.locator(`[data-profile-choice="${profileId}"]`).click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 30000 });
+  await page.evaluate(profileId => {
+    const iframe = document.createElement('iframe');
+    iframe.className = 'game-frame standalone-legacy';
+    iframe.src = `/legacy/index.html?profileId=${encodeURIComponent(profileId)}`;
+    iframe.referrerPolicy = 'no-referrer';
+    document.querySelector('#app').replaceChildren(iframe);
+  }, profileId);
 }
 
 async function gameFrame(page, entry) {

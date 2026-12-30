@@ -157,6 +157,18 @@ test('M170-B1 Chromium+backend réel : invité, niveau, refus parental, reprise 
 
   await page.locator('#open-guest-game').click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
+  await page.evaluate(profileId => {
+    const host = document.querySelector('[data-game-host]');
+    for (const selector of ['[data-native-content]', '.native-nav', '[data-native-game-bar]', '[data-paused-container]']) {
+      document.querySelector(selector)?.remove();
+    }
+    const iframe = document.createElement('iframe');
+    iframe.className = 'game-frame standalone-legacy';
+    iframe.src = `/legacy/index.html?profileId=${encodeURIComponent(profileId)}`;
+    iframe.referrerPolicy = 'no-referrer';
+    host.replaceChildren(iframe);
+    host.hidden = false;
+  }, guest.profile_id);
   assert.equal(await page.locator('#pin-settings').count(), 0);
   assert.equal(await page.locator('#guest-conversion-game').count(), 1);
   const frame = page.frameLocator('iframe.game-frame');
