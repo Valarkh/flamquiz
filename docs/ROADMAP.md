@@ -1,7 +1,7 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
 > **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 30 décembre 2026.  
-> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, HEAD `eaa8baf7f147bcfa598e4dbcc9f87537e815884c`.  
+> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, base de validation applicative `dafcf1d478674cb8583d053ca618b9457d9db5a1`.  
 > **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
 Cette roadmap distingue les fonctionnalités livrées, les intégrations en cours, les validations encore nécessaires et les objectifs futurs. Une fonctionnalité présente dans le code ou couverte par un test isolé n'est pas automatiquement considérée comme terminée.
@@ -16,7 +16,7 @@ Cette roadmap distingue les fonctionnalités livrées, les intégrations en cour
 | Persistance et progression | Base serveur et parcours majeurs testés | Compléter les tests de restauration, conflits, multi-appareils et audit P9 global. |
 | Hors ligne | Plusieurs parcours validés | Compléter les scénarios appareils réels, cache, reprise et révocation. |
 | Génération IA | Fiabilisation avancée | Finaliser l'intégration pédagogique, fournisseur réel, supervision et coût. |
-| Catalogue pédagogique | Modules et validations disponibles | Raccorder le catalogue à l'accueil enfant ; génération par leçon non activée. |
+| Catalogue pédagogique | Navigation native intégrée, 56 références affichées | Produire et valider les contenus réels ; génération par leçon non activée. |
 | Accueil enfant natif | Première intégration livrée | Terminer le parcours de bout en bout et raccorder les fonctionnalités restantes. |
 | Espace parental | Fondations partielles | Construire et intégrer le véritable espace parent. |
 | Design, Flamme et accessibilité | À reprendre après intégration | Harmoniser l'expérience et tester sur appareils représentatifs. |
@@ -32,7 +32,9 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 - M169 : résilience hors ligne et reprise, avec limites du shell offline documentées.
 - P9-R6-C, P9-R6-B.1 et P9-R6-D-B.2 : travaux serveur transactionnels, concurrence, verrouillage et leases livrés et testés sur leurs périmètres respectifs. Leur conformité globale reste soumise à l'audit de l'ensemble des routes et parcours.
 - HOME-NATIVE-V1 / NATIVE-HOME-P9-INTEGRATION : accueil natif, navigation, données de profil, quiz, progression, sessions et génération photo raccordés progressivement.
-- Catalogue : modules de validation et contrôleur catalogue livrés sur une branche de travail ; le raccordement au nouvel accueil enfant reste à faire.
+- Catalogue : raccordé à l'accueil enfant natif par Vibe ; API profil-scopée, navigation matière → chapitre → leçon, recherche et cache hors ligne par profil/niveau. Les 56 entrées (33 en 6e, 23 en Seconde) restent des références, pas des leçons complètes.
+- A05 : `quizId` conserve un seul `chapterId` à travers toutes ses versions ; un déplacement de chapitre renvoie `QUIZ_CHAPTER_IMMUTABLE`. Les anciennes versions pouvant rester jouables hors ligne, un déplacement exige une nouvelle identité `quizId`. Les métadonnées legacy sans chapitre explicite conservent le chapitre canonique serveur.
+- A14 : purge invitée étendue aux caches natifs des quiz et du catalogue, avec tests démontrant que les caches des autres profils sont conservés.
 - A01 : jointure des tentatives et opérations corrigée pour isoler deux profils d'une même famille utilisant le même operation_id ; scénario PostgreSQL L3 réussi.
 - A06 : synchronisation du PIN distant et invalidation du vérificateur local durcies. Le risque résiduel après double échec de stockage suivi d'un redémarrage hors ligne est explicitement accepté pour préserver la continuité pédagogique.
 - A11 : intégrité du document IA protégée par document_content_hash, contrôle avant écriture côté compatibility layer et backend ; seules les évolutions autorisées de best sont acceptées. Les générations historiques sans empreinte restent volontairement fail-closed.
@@ -40,18 +42,18 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 
 ### Dernière validation connue
 
-Sur le HEAD `eaa8baf7f147bcfa598e4dbcc9f87537e815884c` :
+Sur le commit applicatif `dafcf1d478674cb8583d053ca618b9457d9db5a1` :
 
-- Progression/runtime : run `52739536193`, succès.
-- HOME-NATIVE : run `52739536235`, succès.
+- Progression/runtime : run `52745507028`, succès.
+- HOME-NATIVE : run `52745506983`, succès.
 - Backend L1 : 165/165.
-- Runtime L1 : 112/112.
-- Application unit L1 : 38/38.
-- Chromium L2 : 29/29.
-- PostgreSQL L3 : 37/37.
+- Runtime L1 : 113/113.
+- Application unit L1 : 40/40.
+- Chromium L2 : 73/73.
+- PostgreSQL L3 : 39/39, dont A05 et le catalogue natif.
 - M166 : 6/6.
-- M169 : 6/6.
-- Contre-vérification Vibe A06/A11/A12 : conforme pour ces trois réserves, avec limites résiduelles documentées.
+- M169 : 6/6, dont coupure réelle en milieu de quiz et reprise.
+- A01, A05, A06, A11, A12 et A14 ont des corrections ciblées et des preuves CI sur leurs périmètres respectifs. La conformité globale P9 reste ouverte.
 
 Ces résultats ne remplacent pas les validations non réalisées : appareils physiques, fournisseur IA réel, restauration complète, audit global P9, conformité réglementaire et bêta familiale.
 
@@ -150,14 +152,14 @@ Déjà raccordé progressivement :
 
 ### 3.2 Catalogue pédagogique
 
-**Prochaine intégration prioritaire.**
+**État : navigation intégrée ; contenu pédagogique à compléter.**
 
 Travaux :
 - Réutiliser les modules catalogue déjà livrés ; ne pas créer un second modèle ou contrôleur.
-- Raccorder l'accès au catalogue à l'accueil natif.
-- Naviguer matière → chapitre → leçon, en respectant le niveau du profil.
-- Vérifier l'autorisation côté serveur et l'isolation des profils.
-- Distinguer une référence de leçon d'un contenu pédagogique complet réellement disponible.
+- Navigation intégrée à l'accueil natif ; ne pas créer un second modèle ou contrôleur.
+- API serveur filtrée par niveau de profil ; navigation matière → chapitre → leçon et recherche testées.
+- Isolation profil/famille testée en PostgreSQL L3 ; cache local scindé par profil et niveau.
+- Chaque entrée est explicitement une référence ; l'interface indique qu'aucun contenu complet n'est encore fourni.
 - Ne pas déclencher de génération IA ni consommer de quota en consultant le catalogue.
 
 Limite actuelle :
@@ -266,15 +268,14 @@ Critères de sortie :
 
 ## 11. Ordre opérationnel des prochains lots
 
-1. **Catalogue dans l'accueil enfant** : réutiliser les modules existants et livrer la navigation réelle.
-2. **Parcours enfant de bout en bout** : accueil → profil → catalogue/quiz → jeu → résultats → progression.
-3. **Espace parental** : construire et raccorder les vues et actions autorisées.
-4. **Cycle famille et appareils** : compléter rattachement, récupération, révocation, export et suppression.
-5. **Sauvegarde, restauration et audit P9 global** : fermer les preuves opérationnelles et les lacunes restantes.
-6. **Génération pédagogique par leçon** : seulement après transport et persistance complets des identifiants.
-7. **UI/UX et Flamme** : passe esthétique cohérente sur des parcours déjà fonctionnels.
-8. **Appareils physiques et bêta familiale**.
-9. **Économie, conformité finale et lancement**.
+1. **Anomalies d'intégrité et audit P9 restant** : traiter A02/A03/A04/A07/A09/A10 et établir la matrice complète des routes.
+2. **Génération pédagogique par leçon** : transporter, persister et valider lessonId, subjectId et chapterId de bout en bout ; ne pas activer avant les preuves.
+3. **Parcours enfant complet** : accueil → profil → catalogue/quiz → jeu → résultats → progression, sans contenu fictif.
+4. **Espace parental** : tableau de bord d'activité/résultats, puis paramètres autorisés et actions serveur manquantes.
+5. **Cycle famille et appareils** : récupération, révocation, export, suppression et restauration.
+6. **UI/UX et Flamme** : passe esthétique cohérente sur les parcours fonctionnels.
+7. **Appareils physiques et bêta familiale**.
+8. **Économie, conformité finale et lancement**.
 
 L'ordre peut être réajusté si un défaut de sécurité ou de données devient bloquant. Les lots doivent rester non concurrents : un seul intervenant modifie un ensemble de fichiers donné à la fois.
 

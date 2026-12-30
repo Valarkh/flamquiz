@@ -315,3 +315,12 @@ Toute évolution d'une décision précise la décision précédente, la nouvelle
 - **VALIDÉE — Intégrité des quiz IA :** lors d'une sauvegarde de progression legacy, seul le champ mutable `best` peut différer du document IA terminé. Le client et le serveur doivent comparer le reste du document à l'empreinte immuable enregistrée au moment de la publication.
 - **VALIDÉE — Compatibilité historique des quiz :** les anciens quiz bare (sans enveloppe de génération moderne) restent acceptés selon leur protocole historique. En revanche, une enveloppe `completed` moderne doit contenir un `quiz.generationId` identique au `generation.generationId`.
 - **VALIDÉE — Anciennes générations sans empreinte immuable :** aucune empreinte ne doit être reconstruite automatiquement à partir d'un document historique potentiellement modifié. Si aucune source fiable ne permet de vérifier le contenu, la récupération reste fail-closed et doit signaler le résultat indisponible plutôt que de certifier un contenu non vérifié.
+
+
+## 20. Invariant technique de chapitre pour les quiz — 30 décembre 2026
+
+- **À VALIDER PAR LE PROPRIÉTAIRE — règle technique appliquée provisoirement :** un même `quizId` conserve le même `chapterId` à travers toutes ses versions publiées. Toute nouvelle version qui tente de déplacer ce `quizId` vers un autre chapitre est refusée avec `QUIZ_CHAPTER_IMMUTABLE`.
+- **Motif :** une ancienne version peut rester présente dans le cache d'un appareil hors ligne et être terminée après la publication d'une version plus récente. Autoriser un changement de chapitre sous le même `quizId` pourrait donc mélanger deux chapitres dans l'historique et provoquer `PROJECTION_CONFLICT`, même si aucune tentative n'existait au moment du déplacement.
+- **Conséquence :** déplacer une activité vers un autre chapitre exige une nouvelle identité `quizId`. Les mises à jour de titre et de contenu restent possibles si le chapitre est conservé.
+- **Compatibilité legacy :** si un ancien document ne contient pas de chapitre explicite, le client ne doit pas déduire un nouveau chapitre depuis la matière lors d'une mise à jour. Le serveur conserve le `chapter_id` de la version source. Une première publication sans chapitre explicite peut conserver le mécanisme historique de repli.
+- **Preuves :** tests unitaires compatibility layer et L3 PostgreSQL couvrant déplacement refusé après tentative, déplacement refusé avant tentative, nouvelle identité autorisée et sauvegarde legacy sans chapitre explicite.
