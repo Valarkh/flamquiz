@@ -333,3 +333,12 @@ Toute évolution d'une décision précise la décision précédente, la nouvelle
 - Si le réseau est indisponible, la dernière progression conservée sur l'appareil peut rester visible comme **copie locale**. Elle n'est pas revalidée hors ligne et ne doit pas être présentée comme une projection certifiée ni servir de décision côté serveur.
 - Cette distinction ne bloque jamais les quiz ou leçons déjà disponibles hors ligne. À la reconnexion, le snapshot serveur vérifié remplace la copie locale.
 - Preuves : tests unitaires du validateur M153, tests L2 du libellé de copie locale, L3 PostgreSQL d'un snapshot réel et d'un payload DEC-035 à scope interne altéré avec digest recalculé.
+
+
+## 22. Sessions de quiz — propriété et arbitrage de fraîcheur
+
+- Le store vérifie le propriétaire du state reçu avant de lui attribuer le profil du store. Un state explicitement associé à un autre profil est rejeté ; il ne peut pas être réétiqueté puis sauvegardé.
+- Lors d'un effacement, une session distante strictement plus récente est préservée dès la première lecture, sans attendre un conflit CAS. Une intention d'effacement plus récente peut effacer une session distante plus ancienne.
+- La comparaison s'appuie sur les horodatages du protocole de session et sur la révision CAS du document ; les tests L1 et PostgreSQL L3 couvrent les deux directions.
+- Ce choix remplace l'ancien arbitrage implicite « cleared gagne toujours » : la fraîcheur d'une session active plus récente prévaut afin qu'un appareil en retard ne supprime pas le travail courant d'un autre appareil.
+- Preuves : tests `runtime/test/quiz-session.test.js` et `tests/l3/m164.test.js`, CI HOME-NATIVE run `52754914169`.

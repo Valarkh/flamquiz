@@ -1,7 +1,7 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
 > **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 30 décembre 2026.  
-> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, base de validation applicative `2a464bfc9098e67aa00bcf0dbf1d0ddc28954720`.  
+> **Référence technique de suivi :** branche `integration/progression-hardening-m171-20261229`, base de validation applicative `fbbc13467d4764c4fafad8d80cab16913e15bf1b`.  
 > **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
 Cette roadmap distingue les fonctionnalités livrées, les intégrations en cours, les validations encore nécessaires et les objectifs futurs. Une fonctionnalité présente dans le code ou couverte par un test isolé n'est pas automatiquement considérée comme terminée.
@@ -37,24 +37,26 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 - A05 : `quizId` conserve un seul `chapterId` à travers toutes ses versions ; un déplacement de chapitre renvoie `QUIZ_CHAPTER_IMMUTABLE`. Les anciennes versions pouvant rester jouables hors ligne, un déplacement exige une nouvelle identité `quizId`. Les métadonnées legacy sans chapitre explicite conservent le chapitre canonique serveur.
 - A14 : purge invitée étendue aux caches natifs des quiz et du catalogue, avec tests démontrant que les caches des autres profils sont conservés.
 - A01 : jointure des tentatives et opérations corrigée pour isoler deux profils d'une même famille utilisant le même operation_id ; scénario PostgreSQL L3 réussi.
+- A04 : journal local de progression filtré par profil et normalisé ; seules les entrées explicitement pending, non confirmées et structurellement valides sont fusionnées. Une tentative confirmée est remplacée par la ligne serveur, qui reste autoritaire pour le total d'étoiles. Test L3 PostgreSQL dédié.
+- A07/A08 : une session de quiz étrangère est rejetée avant attribution du profil courant ; un clear ne remplace plus, dès la première lecture, une session distante strictement plus récente. Tests runtime et L3 de fraîcheur/CAS.
 - A06 : synchronisation du PIN distant et invalidation du vérificateur local durcies. Le risque résiduel après double échec de stockage suivi d'un redémarrage hors ligne est explicitement accepté pour préserver la continuité pédagogique.
 - A11 : intégrité du document IA protégée par document_content_hash, contrôle avant écriture côté compatibility layer et backend ; seules les évolutions autorisées de best sont acceptées. Les générations historiques sans empreinte restent volontairement fail-closed.
 - A12 : identité des générations et validation des enveloppes completed durcies ; le pending est préservé en cas d'identité ambiguë. Un HTTP 404 pendant un retry peut laisser une intention en attente, comportement conservateur à arbitrer séparément si nécessaire.
 
 ### Dernière validation connue
 
-Sur le commit applicatif 2a464bfc9098e67aa00bcf0dbf1d0ddc28954720 :
+Sur le commit applicatif `fbbc13467d4764c4fafad8d80cab16913e15bf1b` :
 
-- Progression/runtime : run 52751604281, succès.
-- HOME-NATIVE : run 52751604331, succès.
-- Backend L1 : 166/166.
-- Runtime L1 : 114/114.
+- Progression/runtime : run `52754914177`, succès (backend boundaries 34/34 ; runtime config 34/34).
+- HOME-NATIVE : run `52754914169`, succès.
+- Backend L1 : 170/170.
+- Runtime L1 : 116/116.
 - Application unit L1 : 40/40.
 - Chromium L2 : 73/73.
-- PostgreSQL L3 : 40/40, dont A02 (snapshot réel) et A03 (scope interne).
+- PostgreSQL L3 : 41/41, dont A01, A02, A04, A05, catalogue natif, sessions et génération IA.
 - M166 : 6/6.
-- M169 : 6/6, dont coupure réelle en milieu de quiz et reprise.
-- A01, A02, A03, A05, A06, A11, A12 et A14 ont des corrections ciblées et des preuves CI sur leurs périmètres respectifs. La conformité globale P9 reste ouverte.
+- M169 : 6/6.
+- A01/A02/A03/A04/A05/A06/A07/A08/A11/A12/A14 ont des corrections ciblées et des preuves CI sur leurs périmètres respectifs. La conformité globale P9 reste ouverte.
 
 ## 3. Phase 0 — Référentiel et gouvernance
 
@@ -267,7 +269,7 @@ Critères de sortie :
 
 ## 11. Ordre opérationnel des prochains lots
 
-1. **Anomalies restantes et audit P9** : traiter A04/A07/A08/A09/A10/A13 et établir la matrice complète des routes.
+1. **Anomalies restantes et audit P9** : traiter A09/A10/A13, compléter la matrice de toutes les routes et faire réauditer les corrections A04/A07/A08.
 2. **Génération pédagogique par leçon** : transporter, persister et valider lessonId, subjectId et chapterId de bout en bout ; ne pas activer avant les preuves.
 3. **Parcours enfant complet** : accueil → profil → catalogue/quiz → jeu → résultats → progression, sans contenu fictif.
 4. **Espace parental** : tableau de bord d'activité/résultats, puis paramètres autorisés et actions serveur manquantes.
