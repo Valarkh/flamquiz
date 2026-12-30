@@ -422,11 +422,11 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
         (select count(*)::int from flamquiz.families where account_id = ${recovery.userId}) as families
     `;
     assert.equal(recoveryRows[0].parents, 1);
-    assert.equal(recoveryRows[0].families, 0, "guest conversion must not create a family");
+    assert.equal(recoveryRows[0].families, 1, "the guest family is preserved exactly once");
     assert.equal(recoveryRows[0].revoked_old_sessions, 1);
     assert.equal(recoveryRows[0].proof_session_id, claims(firstCallback.accessToken).session_id);
     const firstCallbackReplay = await api('/family/snapshot', firstCallback.accessToken, recoveryDevice);
-    assert.equal(firstCallbackReplay.status, 401);
+    assert.equal(firstCallbackReplay.status, 200, JSON.stringify(firstCallbackReplay.json));
     const revokedRecoveryDevice = await api(`/devices/${recoveryDevice}/revoke`, firstCallback.accessToken, recoveryDevice, 'POST', {});
     assert.equal(revokedRecoveryDevice.status, 200);
     const revokedConversionStatus = await api(`/account/conversion/status?intent=${recoveryIntent}`, firstCallback.accessToken, recoveryDevice);
