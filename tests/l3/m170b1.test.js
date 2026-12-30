@@ -265,7 +265,9 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
     const startReplay = await api('/account/conversion/start', guest.session.access_token, deviceId, 'POST', { intentId, email });
     assert.equal(startReplay.status, 200);
     assert.equal(startReplay.json.duplicate, true);
-    const pendingStatus = await api(`/account/conversion/status?intent=${intentId}`, guest.session.access_token, null);
+    const missingDeviceStatus = await api(`/account/conversion/status?intent=${intentId}`, guest.session.access_token, null);
+    assert.equal(missingDeviceStatus.status, 401);
+    const pendingStatus = await api(`/account/conversion/status?intent=${intentId}`, guest.session.access_token, deviceId);
     assert.equal(pendingStatus.status, 200);
     assert.equal(pendingStatus.json.readyForFinalization, false);
     const pendingSnapshot = await api('/family/snapshot', guest.session.access_token, deviceId);
@@ -282,13 +284,17 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
     assert.equal(callbackClaims.is_anonymous, false);
     assert.ok(callbackClaims.amr.some(entry => entry.method === 'otp'));
     assert.notEqual(callbackClaims.session_id, claims(guest.session.access_token).session_id);
-    const readyStatus = await api(`/account/conversion/status?intent=${intentId}`, callback.accessToken, null);
+    const readyStatus = await api(`/account/conversion/status?intent=${intentId}`, callback.accessToken, deviceId);
     assert.equal(readyStatus.status, 200);
     assert.equal(readyStatus.json.readyForFinalization, true);
     const completedConversion = await api('/account/complete-registration', callback.accessToken, deviceId, 'POST', { intentId });
     assert.equal(completedConversion.status, 200, JSON.stringify(completedConversion.json));
     assert.equal(completedConversion.json.access.kind, 'adult');
     assert.equal(completedConversion.json.duplicate, false);
+    const finalizedStatus = await api(`/account/conversion/status?intent=${intentId}`, callback.accessToken, deviceId);
+    assert.equal(finalizedStatus.status, 200);
+    const revokedOriginalStatus = await api(`/account/conversion/status?intent=${intentId}`, guest.session.access_token, deviceId);
+    assert.equal(revokedOriginalStatus.status, 401);
     const conversionReplay = await api('/account/complete-registration', callback.accessToken, deviceId, 'POST', { intentId });
     assert.equal(conversionReplay.status, 200);
     assert.equal(conversionReplay.json.duplicate, true);
@@ -349,9 +355,9 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
     const recoveryStart = await api('/account/conversion/start', recovery.session.access_token, recoveryDevice, 'POST', { intentId: recoveryIntent, email: recoveryEmail });
     assert.equal(recoveryStart.status, 200);
     const firstCallback = await callbackSession(await mailLink(recoveryEmail, 'email_change'), 'email_change');
-    const interruptedStatus = await api(`/account/conversion/status?intent=${recoveryIntent}`, recovery.session.access_token, null);
+    const interruptedStatus = await api(`/account/conversion/status?intent=${recoveryIntent}`, recovery.session.access_token, recoveryDevice);
     assert.equal(interruptedStatus.json.readyForFinalization, false);
-    const firstCallbackStatus = await api(`/account/conversion/status?intent=${recoveryIntent}`, firstCallback.accessToken, null);
+    const firstCallbackStatus = await api(`/account/conversion/status?intent=${recoveryIntent}`, firstCallback.accessToken, recoveryDevice);
     assert.equal(firstCallbackStatus.json.readyForFinalization, true);
     const recoveryResend = await api('/account/conversion/start', recovery.session.access_token, recoveryDevice, 'POST', { intentId: recoveryIntent, email: recoveryEmail, resend: true });
     assert.equal(recoveryResend.status, 200, JSON.stringify(recoveryResend.json));
@@ -371,6 +377,10 @@ test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversi
     assert.equal(recoveryRows[0].proof_session_id, claims(secondCallback.accessToken).session_id);
     const firstCallbackReplay = await api('/family/snapshot', firstCallback.accessToken, recoveryDevice);
     assert.equal(firstCallbackReplay.status, 401);
+    const revokedRecoveryDevice = await api(`/devices/${recoveryDevice}/revoke`, secondCallback.accessToken, recoveryDevice, 'POST', {});
+    assert.equal(revokedRecoveryDevice.status, 200);
+    const revokedConversionStatus = await api(`/account/conversion/status?intent=${recoveryIntent}`, secondCallback.accessToken, recoveryDevice);
+    assert.equal(revokedConversionStatus.status, 401);
   });
 });
 
@@ -391,7 +401,9 @@ test('M170-B1 L3: autoconfirmation never grants adult rights without OTP proof',
     const completed = await api('/account/complete-registration', guest.session.access_token, deviceId, 'POST', { intentId });
     assert.equal(completed.status, 403);
     assert.equal(completed.json.code, 'EMAIL_CONFIRMATION_PROOF_REQUIRED');
-    const status = await api(`/account/conversion/status?intent=${intentId}`, guest.session.access_token, null);
+    const missingDeviceStatus = await api(`/account/conversion/status?intent=${intentId}`, guest.session.access_token, null);
+    assert.equal(missingDeviceStatus.status, 401);
+    const status = await api(`/account/conversion/status?intent=${intentId}`, guest.session.access_token, deviceId);
     assert.equal(status.status, 200);
     assert.equal(status.json.readyForFinalization, false);
     const snapshot = await api('/family/snapshot', guest.session.access_token, deviceId);

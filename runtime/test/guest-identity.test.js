@@ -25,7 +25,7 @@ test('B1 L1 Supabase wrapper delegates anonymous sign-in and session refresh', a
   assert.deepEqual(calls, ['anonymous', 'refresh']);
 });
 
-test('B1 L1 runtime guest bootstrap and conversion use the enrolled device except for status', async () => {
+test('B1 L1 runtime guest bootstrap and conversion always use the enrolled device', async () => {
   let session = { access_token: 'anonymous-jwt', user: { id: 'guest-id', is_anonymous: true } };
   const client = { auth: {
     signInAnonymously: async () => ({ data: { session }, error: null }),
@@ -63,7 +63,7 @@ test('B1 L1 runtime guest bootstrap and conversion use the enrolled device excep
   assert.equal(device, 'device-1');
   assert.equal(requests.find(request => request.path === '/guest/bootstrap').headers.get('x-device-id'), 'device-1');
   assert.equal(requests.find(request => request.path === '/account/conversion/start').headers.get('x-device-id'), 'device-1');
-  assert.equal(requests.find(request => request.path === '/account/conversion/status').headers.has('x-device-id'), false);
+  assert.equal(requests.find(request => request.path === '/account/conversion/status').headers.get('x-device-id'), 'device-1');
   assert.equal(requests.find(request => request.path === '/account/complete-registration').headers.get('x-device-id'), 'device-1');
   assert.equal(requests.find(request => request.path === '/account/complete-registration').headers.get('authorization'), 'Bearer otp-jwt');
 });

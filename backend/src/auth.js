@@ -448,19 +448,47 @@ export function createAuthenticator({
 
   async function conversionStatus(req, intentId) {
     const identity = await authenticate(req);
+    const deviceId = readDeviceId(req);
     assert(UUID.test(intentId || ''), 400, 'INVALID_OPERATION', 'conversion intentId is invalid');
-    const intents = await sql`
-      select * from flamquiz.conversion_intents
-      where intent_id = ${intentId} and account_id = ${identity.accountId}
-    `;
-    assert(intents[0], 404, 'CONVERSION_INTENT_NOT_FOUND', 'conversion intent not found');
-    return {
-      intentId,
-      state: intents[0].state,
-      emailConfirmationRequired: intents[0].state !== 'adult_finalized',
-      readyForFinalization: hasRealEmailConfirmationProof(identity, intents[0]),
-      access: { kind: identity.kind, state: identity.state }
-    };
+    return await sql.begin(async (tx) => {
+      const intents = await tx`
+        select * from flamquiz.conversion_intents
+        where intent_id = ${intentId} and account_id = ${identity.accountId}
+        for update
+      `;
+      const intent = intents[0];
+      assert(intent, 404, 'CONVERSION_INTENT_NOT_FOUND', 'conversion intent not found');
+      // The email callback creates a new Supabase session before it can be
+      // registered. Until finalization, authorize it through the still-active
+      // original session/device pair. After finalization, use the registered
+      // proof session. In both cases the device and registration are locked
+      // and checked against concurrent revocation.
+      const registrations = await tx`
+        select sd.session_id
+        from flamquiz.session_devices sd
+        join flamquiz.devices d on d.device_id = sd.device_id
+        where sd.account_id = ${identity.accountId}
+          and sd.device_id = ${deviceId}
+          and sd.status = 'active'
+          and d.status = 'active'
+          and (
+            sd.session_id = ${intent.original_session_id}
+            or (
+              ${intent.proof_session_id} = ${identity.sessionId}
+              and sd.session_id = ${identity.sessionId}
+            )
+          )
+        for update of sd, d
+      `;
+      assert(registrations[0], 401, 'DEVICE_REVOKED', 'session or device is revoked');
+      return {
+        intentId,
+        state: intent.state,
+        emailConfirmationRequired: intent.state !== 'adult_finalized',
+        readyForFinalization: hasRealEmailConfirmationProof(identity, intent),
+        access: { kind: identity.kind, state: identity.state }
+      };
+    });
   }
 
   async function completeConversion(req, intentId) {

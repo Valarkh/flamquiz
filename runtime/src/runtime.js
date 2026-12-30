@@ -83,8 +83,9 @@ export function createFlamQuizRuntime({
     },
     async getConversionStatus(intentId) {
       await requireSession();
+      await ensureDevice();
       assert(typeof intentId === "string" && /^[0-9a-f-]{36}$/i.test(intentId), "valid conversion intentId is required");
-      return api.request("/account/conversion/status?intent=" + encodeURIComponent(intentId), { requireDevice: false });
+      return api.request("/account/conversion/status?intent=" + encodeURIComponent(intentId));
     },
     async completeRegistration(intentId) {
       await requireSession();
