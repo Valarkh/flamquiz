@@ -443,3 +443,41 @@ test("compatibility completion is durable locally before sync and replays after 
   assert.equal(publishCalls, 0, "server-issued quiz versions must not be republished by the client");
   compat.dispose();
 });
+
+
+test("runtime annule une mutation PIN/conversion invalidée avant son envoi réseau", async () => {
+  const session = { access_token: "jwt", user: { id: "parent-id" } };
+  const client = { auth: {
+    getSession: async () => ({ data: { session }, error: null }),
+    signOut: async () => ({ data: {}, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+  }};
+  const operations = [
+    runtime => runtime.setProfilePin("profile-1", { mode: "child" }, { isCurrent: () => active }),
+    runtime => runtime.removeProfilePin("profile-1", { mode: "parent" }, { isCurrent: () => active }),
+    runtime => runtime.startGuestConversion("parent@example.test", "11111111-1111-4111-8111-111111111111", { isCurrent: () => active }),
+    runtime => runtime.getConversionStatus("11111111-1111-4111-8111-111111111111", { isCurrent: () => active }),
+    runtime => runtime.completeRegistration("11111111-1111-4111-8111-111111111111", { isCurrent: () => active })
+  ];
+  for (const operation of operations) {
+    let releaseDevice;
+    let markDeviceRead;
+    const deviceGate = new Promise(resolve => { releaseDevice = resolve; });
+    const deviceRead = new Promise(resolve => { markDeviceRead = resolve; });
+    let active = true;
+    let fetches = 0;
+    const runtime = createFlamQuizRuntime({
+      config: parseRuntimeConfig(configInput),
+      createSupabaseClient: () => client,
+      deviceStorage: { get: async () => { markDeviceRead(); await deviceGate; return "device-1"; }, set: async () => {} },
+      fetchImpl: async () => { fetches += 1; return new Response('{"ok":true}', { status: 200 }); }
+    });
+    const pending = operation(runtime);
+    await deviceRead;
+    active = false;
+    releaseDevice();
+    const result = await pending;
+    assert.equal(result.cancelled, true);
+    assert.equal(fetches, 0, "une opération invalidée avant l'envoi ne doit pas atteindre l'API");
+  }
+});

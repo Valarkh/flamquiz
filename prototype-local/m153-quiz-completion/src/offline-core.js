@@ -86,13 +86,20 @@ export class OfflineQuizCompletionCore {
     });
   }
 
-  async synchronize({ sessionToken } = {}) {
+  async synchronize({ sessionToken, isCurrent = () => true } = {}) {
     requireCondition(typeof sessionToken === 'string' && sessionToken.length > 0, 'SESSION_INVALID', 'sessionToken is required');
+    requireCondition(typeof isCurrent === 'function', 'INVALID_OPERATION', 'isCurrent must be a function');
+    const acknowledged = [];
+    const conflicts = [];
+    const cancelled = () => ({ cancelled: true, acknowledged: [...acknowledged], conflicts: [...conflicts] });
+    if (!isCurrent()) return cancelled();
     const restored = await this.server.restore({
       sessionToken,
       profileId: this.scope.profileId
     });
+    if (!isCurrent()) return cancelled();
     const snapshot = await validateSnapshot(restored, this.scope, this.hash);
+    if (!isCurrent()) return cancelled();
     const restoration = await this.store.transaction(this.scope, (tx) => {
       const state = tx.state;
       const snapshotStatus = applySnapshotToLocal(state, snapshot);
@@ -116,6 +123,7 @@ export class OfflineQuizCompletionCore {
       return { status: 'restored', snapshotStatus };
     });
 
+    if (!isCurrent()) return cancelled();
     if (restoration.status === 'stale') {
       fail('SERVER_REVISION_REGRESSION', 'Server snapshot is older than the local cache', { retryable: true });
     }
@@ -123,15 +131,15 @@ export class OfflineQuizCompletionCore {
       fail('SNAPSHOT_CONFLICT', 'Server and local snapshots differ at the same revision');
     }
 
-    const acknowledged = [];
-    const conflicts = [];
     while (true) {
+      if (!isCurrent()) return cancelled();
       const operation = await this.store.read(this.scope, (tx) => {
         const next = tx.state.outbox
           .filter((entry) => entry.status === 'pending')
           .sort((left, right) => left.sequence - right.sequence)[0];
         return clone(next ?? null);
       });
+      if (!isCurrent()) return cancelled();
       if (!operation) break;
 
       const current = await this.store.transaction(this.scope, (tx) => {
@@ -141,6 +149,7 @@ export class OfflineQuizCompletionCore {
         return clone(target);
       });
 
+      if (!isCurrent()) return cancelled();
       let response;
       try {
         response = await this.server.send({
@@ -172,6 +181,7 @@ export class OfflineQuizCompletionCore {
 
     const final = await this.store.read(this.scope, (tx) => clone(tx.state));
     return {
+      cancelled: !isCurrent(),
       restoredRevision: snapshot.revision,
       cacheRevision: final.cache?.revision ?? 0,
       acknowledged,

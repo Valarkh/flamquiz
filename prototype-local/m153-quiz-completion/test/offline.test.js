@@ -335,3 +335,38 @@ test('stockage local non atomique est refusé par le contrat', async () => {
     scope: localScope()
   }), hasCode('LOCAL_TRANSACTION_REQUIRED'));
 });
+
+test('synchronisation invalidée pendant la restauration ne déclenche aucun envoi serveur', async () => {
+  const h = createHarness();
+  const local = createLocalHarness(h);
+  await local.core.completeOffline(offlineInput());
+  let releaseRestore;
+  let markRestoreStarted;
+  const restoreGate = new Promise(resolve => { releaseRestore = resolve; });
+  const restoreStarted = new Promise(resolve => { markRestoreStarted = resolve; });
+  let active = true;
+  let sends = 0;
+  const server = {
+    async restore(input) {
+      markRestoreStarted();
+      await restoreGate;
+      return h.gateway.restore(input);
+    },
+    async send(input) {
+      sends += 1;
+      return h.gateway.send(input);
+    }
+  };
+  const core = new OfflineQuizCompletionCore({ store: local.store, server, hash: h.hash, scope: local.scope });
+  const pending = core.synchronize({ sessionToken: 'session-alice', isCurrent: () => active });
+  await restoreStarted;
+  active = false;
+  releaseRestore();
+  const report = await pending;
+  assert.equal(report.cancelled, true);
+  assert.equal(sends, 0, 'aucune complétion ne part après invalidation du profil');
+  assert.equal((await h.store.inspect(scope)).history.length, 0);
+  const localState = await local.store.inspect(local.scope);
+  assert.equal(localState.outbox.length, 1);
+  assert.equal(localState.outbox[0].status, 'pending');
+});

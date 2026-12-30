@@ -124,6 +124,11 @@ export function createClaudeCompatibility({
   let completionCorePromise = null;
   let completionStore = null;
   let completionScope = null;
+  let disposed = false;
+  let activeCompletionSyncs = 0;
+  const closeCompletionStoreIfIdle = () => {
+    if (disposed && activeCompletionSyncs === 0) completionStore?.close?.();
+  };
 
   async function loadDocuments() {
     const response = await runtime.getProfileDocuments(profileId);
@@ -255,10 +260,19 @@ export function createClaudeCompatibility({
   }
 
   async function syncPendingCompletions() {
-    const session = await runtime.getSession();
-    if (!session?.access_token) throw new M153Error("SESSION_REQUIRED", "Parent sign-in is required");
-    const core = await getCompletionCore();
-    return await core.synchronize({ sessionToken: session.access_token });
+    if (disposed) return { cancelled: true, acknowledged: [], conflicts: [] };
+    activeCompletionSyncs += 1;
+    try {
+      const session = await runtime.getSession();
+      if (disposed) return { cancelled: true, acknowledged: [], conflicts: [] };
+      if (!session?.access_token) throw new M153Error("SESSION_REQUIRED", "Parent sign-in is required");
+      const core = await getCompletionCore();
+      if (disposed) return { cancelled: true, acknowledged: [], conflicts: [] };
+      return await core.synchronize({ sessionToken: session.access_token, isCurrent: () => !disposed });
+    } finally {
+      activeCompletionSyncs -= 1;
+      closeCompletionStoreIfIdle();
+    }
   }
 
   async function completeQuiz(quiz, selectedIndexes) {
@@ -591,14 +605,16 @@ export function createClaudeCompatibility({
     }
   });
 
-  const onOnline = () => { void syncPendingCompletions().catch(() => {}); };
+  const onOnline = () => { if (!disposed) void syncPendingCompletions().catch(() => {}); };
   if (typeof globalThis.addEventListener === "function") globalThis.addEventListener("online", onOnline);
 
   return Object.freeze({
     dispose() {
+      if (disposed) return;
+      disposed = true;
       for (const unsubscribe of [...subscriptions]) unsubscribe();
       if (typeof globalThis.removeEventListener === "function") globalThis.removeEventListener("online", onOnline);
-      completionStore?.close?.();
+      closeCompletionStoreIfIdle();
     },
     completeQuiz,
     syncPendingCompletions,

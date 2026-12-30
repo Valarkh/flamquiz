@@ -990,9 +990,11 @@ async function startNativeQuiz(quiz, resumeState = null) {
 
 async function pauseNativeGame(native) {
   if (!native || native.view !== "game") return;
+  const generation = state.profileFlowGeneration;
   const iframe = native.iframe;
   if (iframe) {
     const finalState = await requestSessionSnapshot(iframe, native.profile.profileId);
+    if (generation !== state.profileFlowGeneration || state.native !== native) return;
     if (finalState && isValidSessionState(finalState) && finalState.profileId === native.profile.profileId) {
       state.currentQuizState = finalState;
     }
@@ -1007,6 +1009,7 @@ async function pauseNativeGame(native) {
     });
   }
   await native.saveChain;
+  if (generation !== state.profileFlowGeneration || state.native !== native) return;
   native.paused = state.currentQuizState;
   destroyNativeIframe(native);
 }
@@ -1014,8 +1017,9 @@ async function pauseNativeGame(native) {
 async function showNativeView(view, refresh = false) {
   const native = state.native;
   if (!native || native.destroyed) return;
+  const generation = state.profileFlowGeneration;
   if (native.view === "game" && view !== "game") await pauseNativeGame(native);
-  if (state.native !== native || native.destroyed) return;
+  if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
   native.view = view;
   native.notice = "";
   renderNativeContent();
@@ -1025,7 +1029,9 @@ async function showNativeView(view, refresh = false) {
 
 async function finishNativeReturn(native) {
   if (state.native !== native || native.destroyed) return;
+  const generation = state.profileFlowGeneration;
   if (state.sessionClearPromise) await state.sessionClearPromise;
+  if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
   state.currentQuizState = null;
   state.lastSessionSaveJson = "";
   native.paused = null;
@@ -1037,15 +1043,19 @@ async function finishNativeReturn(native) {
 
 async function abandonNativeQuiz() {
   const native = state.native;
-  if (!native) return;
+  if (!native || native.destroyed) return;
+  const generation = state.profileFlowGeneration;
   state.currentQuizState = null;
   state.lastSessionSaveJson = "";
   await native.saveChain;
+  if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
   try {
     await native.session.clear();
+    if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
     native.paused = null;
     native.notice = "";
   } catch {
+    if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
     native.notice = SESSION_CLEAR_ERROR_MESSAGE;
     native.noticeKind = "error";
   }
@@ -1088,11 +1098,14 @@ function onNativeSessionMessage(event, native) {
     state.lastSessionSaveJson = "";
     native.paused = null;
     state.sessionClearError = null;
+    const generation = state.profileFlowGeneration;
     state.sessionClearPromise = native.saveChain.then(() => native.session.clear()).catch(error => {
+      if (state.native !== native || native.destroyed || generation !== state.profileFlowGeneration) return error;
       state.sessionClearError = error;
       native.notice = SESSION_CLEAR_ERROR_MESSAGE;
       native.noticeKind = "error";
       renderNativeContent();
+      return error;
     });
     return;
   }
@@ -1101,10 +1114,13 @@ function onNativeSessionMessage(event, native) {
 
 async function leaveNativeSpace() {
   const native = state.native;
+  const generation = state.profileFlowGeneration;
   // Invalider immédiatement les rafraîchissements et événements du profil quitté.
   if (native) native.destroyed = true;
   if (native?.view === "game") await pauseNativeGame(native);
+  if (generation !== state.profileFlowGeneration || state.native !== native) return;
   if (native) await native.saveChain;
+  if (generation !== state.profileFlowGeneration || state.native !== native) return;
   detachSessionListener();
   state.activeBridge?.dispose?.();
   state.activeBridge = null;
@@ -1303,7 +1319,9 @@ async function switchProfile(profile, pinClient) {
   if (session && iframe) {
     try {
       const finalState = await requestSessionSnapshot(iframe, profile.profileId);
-      if (finalState && state.activeProfileId === profile.profileId) state.currentQuizState = finalState;
+      if (generation !== state.profileFlowGeneration) return;
+      if (finalState && isValidSessionState(finalState) && finalState.profileId === profile.profileId
+          && state.activeProfileId === profile.profileId) state.currentQuizState = finalState;
     } catch { /* on conserve le dernier état reçu */ }
     if (generation !== state.profileFlowGeneration) return;
   }
@@ -1364,7 +1382,8 @@ function renderPinSettings(profile, pinClient, message = "", generation = ++stat
       try {
         const baseRevision = await profileBaseRevision(profile.profileId);
         if (generation !== state.profileFlowGeneration) return;
-        await pinClient.setOwnPin({ newPin: String(data.get("newPin")), confirmNewPin: String(data.get("confirmNewPin")), baseRevision });
+        const result = await pinClient.setOwnPin({ newPin: String(data.get("newPin")), confirmNewPin: String(data.get("confirmNewPin")), baseRevision, isCurrent: () => generation === state.profileFlowGeneration });
+        if (result?.cancelled || generation !== state.profileFlowGeneration) return;
         await refreshFamily();
         if (generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Code PIN activé.", generation);
       } catch (error) { if (generation === state.profileFlowGeneration) status(errorMessage(error), "error"); }
@@ -1376,7 +1395,8 @@ function renderPinSettings(profile, pinClient, message = "", generation = ++stat
       try {
         const baseRevision = await profileBaseRevision(profile.profileId);
         if (generation !== state.profileFlowGeneration) return;
-        await pinClient.setOwnPin({ currentPin: String(data.get("currentPin")), newPin: String(data.get("newPin")), confirmNewPin: String(data.get("confirmNewPin")), baseRevision });
+        const result = await pinClient.setOwnPin({ currentPin: String(data.get("currentPin")), newPin: String(data.get("newPin")), confirmNewPin: String(data.get("confirmNewPin")), baseRevision, isCurrent: () => generation === state.profileFlowGeneration });
+        if (result?.cancelled || generation !== state.profileFlowGeneration) return;
         await refreshFamily();
         if (generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Code PIN modifié.", generation);
       } catch (error) { if (generation === state.profileFlowGeneration) status(errorMessage(error), "error"); }
@@ -1388,7 +1408,8 @@ function renderPinSettings(profile, pinClient, message = "", generation = ++stat
       try {
         const baseRevision = await profileBaseRevision(profile.profileId);
         if (generation !== state.profileFlowGeneration) return;
-        await pinClient.removeOwnPin({ currentPin: String(data.get("currentPin")), baseRevision });
+        const result = await pinClient.removeOwnPin({ currentPin: String(data.get("currentPin")), baseRevision, isCurrent: () => generation === state.profileFlowGeneration });
+        if (result?.cancelled || generation !== state.profileFlowGeneration) return;
         await refreshFamily();
         if (generation === state.profileFlowGeneration) renderPinSettings(profile, pinClient, "Protection PIN retirée.", generation);
       } catch (error) { if (generation === state.profileFlowGeneration) status(errorMessage(error), "error"); }
@@ -1409,19 +1430,25 @@ function renderParentalRemove(profile) {
       <button class="link-button" id="back-family" type="button">Retour à l’espace familial</button>
       <p class="status" data-status role="status"></p>
     </section>`);
+  const screen = app.querySelector('[data-screen="parental-remove"]');
+  const isCurrent = () => app.querySelector('[data-screen="parental-remove"]') === screen;
   app.querySelector("#back-family").addEventListener("click", () => renderFamily());
   app.querySelector("#parental-remove-form").addEventListener("submit", async event => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     try {
-      await pinClientFor(profile.profileId).removeParentalPin({
+      if (!isCurrent()) return;
+      const result = await pinClientFor(profile.profileId).removeParentalPin({
         confirmation: String(data.get("confirmation")),
-        reauthPassword: String(data.get("reauthPassword"))
+        reauthPassword: String(data.get("reauthPassword")),
+        isCurrent
       });
+      if (!isCurrent() || result?.cancelled) return;
       await refreshFamily();
+      if (!isCurrent()) return;
       renderFamily();
       status("PIN supprimé. Aucune donnée pédagogique n’a été modifiée.", "success");
-    } catch (error) { status(errorMessage(error), "error"); }
+    } catch (error) { if (isCurrent()) status(errorMessage(error), "error"); }
   });
 }
 
@@ -1437,6 +1464,8 @@ function renderGuestConversion(message = "") {
       <button class="link-button" id="back-guest" type="button">Retour à l’espace invité</button>
       <p class="status" data-status role="status">${escapeText(message)}</p>
     </section>`);
+  const screen = app.querySelector('[data-screen="guest-conversion"]');
+  const isCurrent = () => app.querySelector('[data-screen="guest-conversion"]') === screen;
   app.querySelector("#back-guest").addEventListener("click", () => renderGuest());
   app.querySelector("#guest-conversion-form").addEventListener("submit", async event => {
     event.preventDefault();
@@ -1447,9 +1476,11 @@ function renderGuestConversion(message = "") {
     storeConversionIntent(intentId);
     status("Envoi de la demande de confirmation…");
     try {
-      await state.runtime.startGuestConversion(email, intentId);
+      const result = await state.runtime.startGuestConversion(email, intentId, { isCurrent });
+      if (!isCurrent() || result?.cancelled) return;
       renderGuestConversionPending(email, intentId);
     } catch (error) {
+      if (!isCurrent()) return;
       if (error?.code === "EMAIL_EXISTS") storeConversionIntent(null);
       status(errorMessage(error), "error");
       button.disabled = false;
@@ -1470,19 +1501,22 @@ function renderGuestConversionPending(email, intentId, message = "") {
       </div>
       <p class="status" data-status role="status">${escapeText(message)}</p>
     </section>`);
+  const screen = app.querySelector('[data-screen="guest-conversion-pending"][data-intent-id="' + intentId + '"]');
+  const isCurrent = () => app.querySelector('[data-screen="guest-conversion-pending"][data-intent-id="' + intentId + '"]') === screen;
   app.querySelector("#back-guest").addEventListener("click", () => renderGuest());
   app.querySelector("#conversion-refresh").addEventListener("click", () => handleConversionIntent(intentId, email));
   app.querySelector("#conversion-resend").addEventListener("click", async () => {
     const button = app.querySelector("#conversion-resend");
     button.disabled = true;
     try {
-      await state.runtime.startGuestConversion(email, intentId, { resend: true });
+      const result = await state.runtime.startGuestConversion(email, intentId, { resend: true, isCurrent });
+      if (!isCurrent() || result?.cancelled) return;
       status("E-mail de confirmation renvoyé.", "success");
     } catch (error) {
-      status(errorMessage(error), "error");
+      if (isCurrent()) status(errorMessage(error), "error");
     } finally {
       const current = app.querySelector("#conversion-resend");
-      if (current) current.disabled = false;
+      if (current && isCurrent()) current.disabled = false;
     }
   });
 }
@@ -1499,6 +1533,8 @@ function renderConversionPassword(intentId, email, message = "") {
       </form>
       <p class="status" data-status role="status">${escapeText(message)}</p>
     </section>`);
+  const screen = app.querySelector('[data-screen="conversion-password"][data-intent-id="' + intentId + '"]');
+  const isCurrent = () => app.querySelector('[data-screen="conversion-password"][data-intent-id="' + intentId + '"]') === screen;
   app.querySelector("#conversion-password-form").addEventListener("submit", async event => {
     event.preventDefault();
     const button = event.currentTarget.querySelector("button");
@@ -1508,9 +1544,13 @@ function renderConversionPassword(intentId, email, message = "") {
     button.disabled = true;
     status("Finalisation du compte adulte…");
     try {
+      if (!isCurrent()) return;
       await state.runtime.auth.updatePassword(password);
+      if (!isCurrent()) return;
       await state.runtime.auth.refreshSession();
-      const result = await state.runtime.completeRegistration(intentId);
+      if (!isCurrent()) return;
+      const result = await state.runtime.completeRegistration(intentId, { isCurrent });
+      if (!isCurrent() || result?.cancelled) return;
       state.access = result.access;
       state.familySnapshot = result.snapshot;
       storeConversionIntent(null);
@@ -1521,24 +1561,32 @@ function renderConversionPassword(intentId, email, message = "") {
         : "";
       status(`Compte adulte finalisé. Les fonctions parentales sont disponibles.${credit}`, "success");
     } catch (error) {
-      status(errorMessage(error), "error");
-      button.disabled = false;
+      if (isCurrent()) {
+        status(errorMessage(error), "error");
+        button.disabled = false;
+      }
     }
   });
 }
 
 async function handleConversionIntent(intentId, knownEmail = "") {
-  shell(`${brand()}<section class="panel"><p>Vérification de la confirmation e-mail…</p></section>`);
+  shell(`${brand()}<section class="panel" data-screen="conversion-check" data-intent-id="${escapeText(intentId)}"><p>Vérification de la confirmation e-mail…</p></section>`);
+  const screen = app.querySelector('[data-screen="conversion-check"][data-intent-id="' + intentId + '"]');
+  const isCurrent = () => app.querySelector('[data-screen="conversion-check"][data-intent-id="' + intentId + '"]') === screen;
   try {
     storeConversionIntent(intentId);
-    const result = await state.runtime.getConversionStatus(intentId);
+    const result = await state.runtime.getConversionStatus(intentId, { isCurrent });
+    if (!isCurrent() || result?.cancelled) return;
     const session = await state.runtime.getSession();
+    if (!isCurrent()) return;
     const email = knownEmail || session?.user?.new_email || session?.user?.email || "";
     if (result.state === "adult_finalized") {
       state.access = result.access;
       storeConversionIntent(null);
       history.replaceState(null, "", "/");
-      await loadFamily();
+      await refreshFamily();
+      if (!isCurrent()) return;
+      renderFamily();
       return;
     }
     if (result.readyForFinalization) {
@@ -1547,7 +1595,7 @@ async function handleConversionIntent(intentId, knownEmail = "") {
     }
     renderGuestConversionPending(email, intentId, "La preuve de confirmation n’est pas encore disponible. Les fonctions parentales restent fermées.");
   } catch (error) {
-    renderGuestConversion(errorMessage(error));
+    if (isCurrent()) renderGuestConversion(errorMessage(error));
   }
 }
 

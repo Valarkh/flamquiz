@@ -224,9 +224,10 @@ export function createPinClient({ runtime, profileId, storage, scryptPort, now =
       }
     },
 
-    async setOwnPin({ currentPin, newPin, confirmNewPin, baseRevision }) {
+    async setOwnPin({ currentPin, newPin, confirmNewPin, baseRevision, isCurrent = () => true }) {
       checkPinPolicy(newPin);
-      const result = await runtime.setProfilePin(profileId, { currentPin, newPin, confirmNewPin, baseRevision });
+      const result = await runtime.setProfilePin(profileId, { currentPin, newPin, confirmNewPin, baseRevision }, { isCurrent });
+      if (result?.cancelled) return result;
       const state = await load();
       state.failures = 0;
       state.lockedUntil = 0;
@@ -235,14 +236,16 @@ export function createPinClient({ runtime, profileId, storage, scryptPort, now =
       return result;
     },
 
-    async removeOwnPin({ currentPin, baseRevision }) {
-      const result = await runtime.removeProfilePin(profileId, { mode: "child", currentPin, baseRevision });
+    async removeOwnPin({ currentPin, baseRevision, isCurrent = () => true }) {
+      const result = await runtime.removeProfilePin(profileId, { mode: "child", currentPin, baseRevision }, { isCurrent });
+      if (result?.cancelled) return result;
       await clearPinState(result.pinRevision);
       return result;
     },
 
-    async removeParentalPin({ confirmation, reauthPassword }) {
-      const result = await runtime.removeProfilePin(profileId, { mode: "parent", confirmation, reauthPassword });
+    async removeParentalPin({ confirmation, reauthPassword, isCurrent = () => true }) {
+      const result = await runtime.removeProfilePin(profileId, { mode: "parent", confirmation, reauthPassword }, { isCurrent });
+      if (result?.cancelled) return result;
       await clearPinState(result.pinRevision);
       return result;
     },
