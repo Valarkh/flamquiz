@@ -65,9 +65,15 @@ function decorate(node, progress, available) {
 export function buildCatalogueNavigationModel(catalogue, certifiedProgression, options={}) {
   const {tree,invalidCount,lessonCount}=buildCatalogueTree(catalogue,options);
   const progressionLessons=certifiedProgression?.lessons;
-  const available=Array.isArray(progressionLessons) && progressionLessons.every(item => isRecord(item) && validId(item.lessonId) && typeof item.mastered==="boolean" && typeof item.explored==="boolean" && Number.isSafeInteger(item.attempts) && item.attempts>=0);
+  const canonicalIds=new Set(flattenLessons(tree).map(lesson=>lesson.id));
+  const progressionIds=Array.isArray(progressionLessons)?progressionLessons.map(item=>item?.lessonId):[];
+  const available=Array.isArray(progressionLessons)
+    && new Set(progressionIds).size===progressionIds.length
+    && progressionLessons.every(item => isRecord(item) && validId(item.lessonId) && canonicalIds.has(item.lessonId)
+      && typeof item.mastered==="boolean" && typeof item.explored==="boolean"
+      && Number.isSafeInteger(item.attempts) && item.attempts>=0);
   const progress=new Map();
-  if(available) for(const item of progressionLessons) if(!progress.has(item.lessonId)) progress.set(item.lessonId,item);
+  if(available) for(const item of progressionLessons) progress.set(item.lessonId,item);
   const decorated=tree.map(node=>decorate(node,progress,available)), lessons=flattenLessons(decorated);
   return {tree:decorated,lessons,lessonCount,invalidCount,progressionSource:available?"certified":"unavailable",counts:{total:lessons.length,mastered:lessons.filter(x=>x.status==="mastered").length,explored:lessons.filter(x=>x.status==="explored").length,notStarted:lessons.filter(x=>x.status==="notStarted").length}};
 }
