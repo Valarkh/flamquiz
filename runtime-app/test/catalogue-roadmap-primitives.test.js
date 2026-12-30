@@ -1,4 +1,5 @@
 import test from "node:test";
+import { LESSON_CATALOGUE } from "../../backend/src/lesson-catalogue.js";
 import assert from "node:assert/strict";
 import { buildCatalogueTree, buildCatalogueNavigationModel, searchCatalogueNavigation, renderNativeCatalogueView, resolveCatalogueLessonQuizzes, createCatalogueGenerationContext, attachCatalogueGenerationContext, attachNativeCatalogueEvents } from "../src/catalogue-roadmap-primitives.js";
 
@@ -10,3 +11,69 @@ test("search is accent insensitive and view escapes dynamic HTML",()=>{const m=b
 test("resolves quizzes only by exact lesson and profile",()=>{const r=resolveCatalogueLessonQuizzes({catalogue:[{id:"l1",lessonId:"l1"}],lessonId:"l1",profileId:"p1",validateQuiz:q=>q.ok,quizzes:[{id:"q1",lessonId:"l1",profileId:"p1",ok:true},{id:"q2",lessonId:"l1",profileId:"p2",ok:true},{id:"q3",title:"Les fractions",profileId:"p1",ok:true}]});assert.equal(r.status,"ready");assert.deepEqual(r.quizzes.map(x=>x.id),["q1"]);});
 test("generation context rejects ambiguity and cross-profile association",()=>{const c=createCatalogueGenerationContext({catalogue,lessonId:"l1",profileLevel:"6e"});assert.equal(c.chapterId,"fractions");assert.throws(()=>createCatalogueGenerationContext({catalogue:[...catalogue,...catalogue],lessonId:"l1",profileLevel:"6e"}),/exactly one/);const q=attachCatalogueGenerationContext({title:"Quiz"},c,{profileId:"p1"});assert.equal(q.lessonId,"l1");assert.throws(()=>attachCatalogueGenerationContext({profileId:"p2"},c,{profileId:"p1"}),/another profile/);});
 test("catalogue event binding cleans up",()=>{const listeners=new Map(),root={addEventListener:(n,f)=>listeners.set(n,f),removeEventListener:n=>listeners.delete(n)};const got=[];const cleanup=attachNativeCatalogueEvents(root,{onSearch:x=>got.push(x)});listeners.get("input")({target:{matches:()=>true,value:"maths"}});assert.deepEqual(got,["maths"]);cleanup();assert.equal(listeners.size,0);});
+
+
+test("matches every entry in the canonical backend catalogue and accepts its real metadata", () => {
+  assert.equal(LESSON_CATALOGUE.length, 56);
+  const tree = buildCatalogueTree(LESSON_CATALOGUE);
+  assert.equal(tree.lessonCount, 56);
+  assert.equal(tree.invalidCount, 0);
+  for (const lesson of LESSON_CATALOGUE) {
+    const context = createCatalogueGenerationContext({
+      catalogue: LESSON_CATALOGUE,
+      lessonId: lesson.lessonId,
+      profileLevel: lesson.level
+    });
+    assert.equal(context.lessonId, lesson.lessonId);
+    assert.equal(context.subjectId, lesson.subjectId);
+    assert.equal(context.chapterId, lesson.chapterId);
+    assert.equal(context.levelId, lesson.level);
+    const attached = attachCatalogueGenerationContext({ title: "Quiz" }, context, { profileId: "profil-a" });
+    assert.equal(attached.profileId, "profil-a");
+  }
+});
+
+test("rejects malformed lesson ids and distinguishes unknown from ambiguous lessons", () => {
+  const malformed = buildCatalogueTree([{ ...catalogue[0], lessonId: "leçon invalide" }]);
+  assert.equal(malformed.lessonCount, 0);
+  assert.equal(malformed.invalidCount, 1);
+  assert.equal(resolveCatalogueLessonQuizzes({
+    catalogue, quizzes: [], lessonId: "leçon invalide", profileId: "profil-a", validateQuiz: () => true
+  }).status, "invalid_lesson_id");
+  assert.equal(resolveCatalogueLessonQuizzes({
+    catalogue, quizzes: [], lessonId: "l9", profileId: "profil-a", validateQuiz: () => true
+  }).status, "unknown_lesson");
+  assert.equal(resolveCatalogueLessonQuizzes({
+    catalogue: [...catalogue, { ...catalogue[0] }], quizzes: [], lessonId: "l1",
+    profileId: "profil-a", validateQuiz: () => true
+  }).status, "ambiguous_lesson");
+});
+
+test("quiz resolution requires an exact profile id, including rejecting absent, null and empty ids", () => {
+  const quizzes = [
+    { id: "valid", lessonId: "l1", profileId: "profil-a", ok: true },
+    { id: "absent", lessonId: "l1", ok: true },
+    { id: "null", lessonId: "l1", profileId: null, ok: true },
+    { id: "empty", lessonId: "l1", profileId: "", ok: true },
+    { id: "other", lessonId: "l1", profileId: "profil-b", ok: true }
+  ];
+  const result = resolveCatalogueLessonQuizzes({
+    catalogue, quizzes, lessonId: "l1", profileId: "profil-a", validateQuiz: () => true
+  });
+  assert.deepEqual(result.quizzes.map(quiz => quiz.id), ["valid"]);
+});
+
+test("generation context rejects profile-level and pre-existing metadata conflicts", () => {
+  const context = createCatalogueGenerationContext({ catalogue, lessonId: "l1", profileLevel: "6e" });
+  assert.throws(() => createCatalogueGenerationContext({
+    catalogue, lessonId: "l1", profileLevel: "5e"
+  }), /profileLevel conflicts/);
+  for (const conflict of [
+    { level: "4e" }, { levelId: "other" }, { subjectId: "other" },
+    { chapterId: "other" }, { lessonId: "l2" }, { profileId: "profil-b" }
+  ]) {
+    assert.throws(() => attachCatalogueGenerationContext(
+      { title: "Quiz", ...conflict }, context, { profileId: "profil-a" }
+    ), /conflicts|another profile/);
+  }
+});
