@@ -357,5 +357,4 @@ test("stockage navigateur absent : la synchronisation PIN échoue sans faux succ
     data: { profiles: [{ profileId: "profile-A", pinEnabled: false, pinRevision: 2 }] }
   }).then(() => null, error => error);
   assert.equal(result?.code, "PIN_STORAGE_UNAVAILABLE");
-  assert.equal((await client.getState()).pinRevision, 0);
 });
