@@ -255,14 +255,20 @@ test('L3 A01 : même operation_id dans deux profils d’une famille reste strict
   const profileAId = profileA.profile.profile_id;
   const profileBId = profileB.profile.profile_id;
 
-  const quizA = await runtime.publishQuizVersion(profileAId, {
-    quizId: 'a01-shared-quiz', chapterId: 'nombres-et-calculs', title: 'Quiz partagé A01',
-    subject: 'Maths', level: '6e', quizType: 'photo', questions: trainingQuestions(2)
-  });
-  const quizB = await runtime.publishQuizVersion(profileBId, {
-    quizId: 'a01-shared-quiz', chapterId: 'nombres-et-calculs', title: 'Quiz partagé A01',
-    subject: 'Maths', level: '6e', quizType: 'photo', questions: trainingQuestions(2)
-  });
+  // Les quiz photo sont semés directement en SQL : la publication cliente
+  // est volontairement réservée aux quiz sans récompense (training/bonus).
+  const photoQuestions = trainingQuestions(2).map(question => ({ ...question, points: 1 }));
+  for (const profileId of [profileAId, profileBId]) {
+    await sql`
+      insert into flamquiz.quiz_versions(
+        family_id, profile_id, quiz_id, quiz_version, title, subject, level, quiz_type,
+        chapter_id, questions, reward
+      ) values (
+        ${familyId}, ${profileId}, 'a01-shared-quiz', 'v1', 'Quiz partagé A01', 'Maths', '6e', 'photo',
+        'nombres-et-calculs', ${sql.json(photoQuestions)}::jsonb, ${sql.json({ bonus: false, thresholds: [] })}::jsonb
+      )`;
+  }
+  const quizVersion = 'v1';
   const primeQuiz = await runtime.publishQuizVersion(profileBId, {
     quizId: 'a01-prime-quiz', chapterId: 'nombres-et-calculs', title: 'Quiz préalable A01',
     subject: 'Maths', level: '6e', quizType: 'training', questions: trainingQuestions(2)
@@ -281,13 +287,13 @@ test('L3 A01 : même operation_id dans deux profils d’une famille reste strict
   const sharedOperationId = 'a01-same-operation-two-profiles';
   await runtime.completeQuiz(profileAId, {
     operationId: sharedOperationId, attemptId: 'a01-attempt-alice',
-    quizId: 'a01-shared-quiz', quizVersion: quizA.quiz.quizVersion,
+    quizId: 'a01-shared-quiz', quizVersion,
     answers: [{ questionId: 'q1', choiceId: 'q1-c1' }, { questionId: 'q2', choiceId: 'q2-c1' }],
     baseRevision: beforeA.snapshot.revision
   });
   await runtime.completeQuiz(profileBId, {
     operationId: sharedOperationId, attemptId: 'a01-attempt-bob',
-    quizId: 'a01-shared-quiz', quizVersion: quizB.quiz.quizVersion,
+    quizId: 'a01-shared-quiz', quizVersion,
     answers: [{ questionId: 'q1', choiceId: 'q1-c1' }, { questionId: 'q2', choiceId: 'q2-c1' }],
     baseRevision: afterPrimeB.snapshot.revision
   });
