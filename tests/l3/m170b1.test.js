@@ -505,3 +505,59 @@ test('M170-B1 L3: autoconfirmation never grants adult rights without OTP proof',
     assert.deepEqual(rows[0], { kind: 'guest', state: 'adult_conversion_pending_email_confirmation', parents: 0 });
   });
 });
+
+
+test('M170-B1 L3: conversionStatus refuse un appareil révoqué pendant une lecture concurrente', async t => {
+  await harness(t, async ({ sql, api, anonymous, enroll, bootstrap }) => {
+    const guest = await anonymous('conversion-revoke-race');
+    const deviceId = await enroll(guest.session, 'Device conversion concurrent');
+    const bootstrapped = await bootstrap(guest.session, deviceId, 'Profil conversion concurrent');
+    assert.equal(bootstrapped.status, 201);
+    const email = `b1-revoke-race-${randomUUID()}@example.test`;
+    const intentId = randomUUID();
+    const started = await api('/account/conversion/start', guest.session.access_token, deviceId, 'POST', { intentId, email });
+    assert.equal(started.status, 200);
+    const callback = await callbackSession(await mailLink(email, 'email_change'), 'email_change');
+    const before = await api(`/account/conversion/status?intent=${intentId}`, callback.accessToken, deviceId);
+    assert.equal(before.status, 200);
+    assert.equal(before.json.readyForFinalization, true);
+
+    let releaseDeviceLock;
+    let markDeviceLocked;
+    const deviceLockGate = new Promise(resolve => { releaseDeviceLock = resolve; });
+    const deviceLocked = new Promise(resolve => { markDeviceLocked = resolve; });
+    const revocationTransaction = sql.begin(async tx => {
+      await tx`select device_id from flamquiz.devices where device_id = ${deviceId} for update`;
+      markDeviceLocked();
+      await deviceLockGate;
+      await tx`update flamquiz.devices set status = 'revoked' where device_id = ${deviceId}`;
+    });
+    await deviceLocked;
+
+    let statusPromise;
+    let observedWait = false;
+    try {
+      statusPromise = api(`/account/conversion/status?intent=${intentId}`, callback.accessToken, deviceId);
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        const waits = await sql`
+          select count(*)::int as waiting
+          from pg_stat_activity
+          where wait_event_type = 'Lock'
+            and query ilike '%from flamquiz.session_devices sd%'
+        `;
+        if (waits[0]?.waiting > 0) {
+          observedWait = true;
+          break;
+        }
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+    } finally {
+      releaseDeviceLock();
+      await revocationTransaction;
+    }
+    const after = await statusPromise;
+    assert.equal(observedWait, true, 'la lecture doit être observée en attente du verrou de révocation');
+    assert.equal(after.status, 401);
+    assert.equal(after.json.code, 'DEVICE_REVOKED');
+  });
+});
