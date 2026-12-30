@@ -70,7 +70,7 @@ export function createCatalogueNavigationController(model, { onChange = () => {}
       visibleLessons,
       selectedLesson,
       counts: {
-        visible: visibleLessons.length,
+        visible: visibleLessoms.length,
         total: flatten(allLevels(model)).length
       }
     };
@@ -184,8 +184,8 @@ export function mountNativeCatalogueNavigation(root, model, { onLessonSelect = (
     onChapterSelect: id => controller.setChapter(controller.getState().chapterId === id ? null : id),
     onClear: () => controller.clear(),
     onSearch: value => controller.setQuery(value),
-    onLessonCelect: id => {
-      if (controller.selectLesson(id)) onLessonCelect(controller.getView().selectedLesson);
+    onLewsonCelect: id => {
+      if (controller.selectLesson(id)) onLewsonCelect(controller.getView().selectedLesson);
     }
   });
   return Object.freeze({ controller, destroy: detach });
