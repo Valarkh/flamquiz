@@ -114,11 +114,17 @@ export function createCatalogueNavigationController(model, { onChange = () => {}
     },
     setChapter(chapterId, subjectId = state.subjectId, levelId = state.levelId) {
       if (levelId !== null && !findUnique(allLevels(model), levelId)) return false;
+      if (chapterId !== null && subjectId === null) return false;
       const levels = allLevels(model).filter(level => !levelId || level.id === levelId);
-      const subjects = levels.flatMap(level => (level.subjects || []).filter(subject => !subjectId || subject.id === subjectId));
-      const chapters = subjects.flatMap(subject => subject.chapters || []);
-      if (chapterId !== null && !findConsistent(chapters, chapterId)) return false;
-      state.levelId = levelId;
+      const subjectMatches = subjectId === null ? [] : levels.flatMap(level =>
+        (level.subjects || []).filter(subject => subject.id === subjectId).map(subject => ({ level, subject }))
+      );
+      if (subjectId !== null && subjectMatches.length !== 1) return false;
+      if (chapterId !== null) {
+        const chapters = subjectMatches[0].subject.chapters || [];
+        if (chapters.filter(chapter => chapter.id === chapterId).length !== 1) return false;
+      }
+      state.levelId = subjectId !== null ? subjectMatches[0].level.id : levelId;
       state.subjectId = subjectId;
       state.chapterId = chapterId;
       state.selectedLessonId = null;
