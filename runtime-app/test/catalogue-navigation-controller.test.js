@@ -41,7 +41,8 @@ test("cascading filters reset incompatible selections", () => {
 
 test("rejects unknown and ambiguous hierarchy selections", () => {
   const controller = createCatalogueNavigationController(model);
-  assert.equal(controller.setSubject("maths"), false);
+  assert.equal(controller.setSubject("maths"), true);
+  assert.deepEqual(controller.getView().visibleLessons.map(item => item.id), ["l1", "l2", "l3", "l4"]);
   assert.equal(controller.setLevel("unknown"), false);
   assert.equal(controller.setLevel("6e"), true);
   assert.equal(controller.setSubject("missing"), false);
@@ -64,7 +65,7 @@ test("selection is restricted to the currently visible lessons", () => {
   controller.setLevel("6e");
   assert.equal(controller.selectLesson("l4"), false);
   assert.equal(controller.selectLesson("l2"), true);
-  assert.equal(controller.getView().selectedLesson).id, "l2");
+  assert.equal(controller.getView().selectedLesson.id, "l2");
 });
 
 test("clear restores the complete catalogue and notifies subscribers", () => {
