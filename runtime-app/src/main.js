@@ -16,7 +16,7 @@ const state = {
   parentEmail: null, activeProfileId: null, pinClients: new Map(),
   quizSession: null, currentQuizState: null, activeBridge: null,
   sessionListener: null, lastSessionSaveJson: "",
-  sessionClearPromise: null, sessionClearError: null,
+  sessionClearPromise: null, sessionClearError: null, profileFlowGeneration: 0,
   access: null, conversionIntentId: null, native: null
 };
 
@@ -562,18 +562,21 @@ function renderProfilePicker(message = "") {
 }
 
 async function openProfileFlow(profile) {
-  if (state.access?.kind === "guest") return enterChildSpace(profile, null);
+  const generation = ++state.profileFlowGeneration;
+  if (state.access?.kind === "guest") return enterChildSpace(profile, null, generation);
   const pinClient = pinClientFor(profile.profileId);
   try {
     await pinClient.syncFromFamilySnapshot(state.familySnapshot);
+    if (generation !== state.profileFlowGeneration) return;
     const pinState = await pinClient.getState();
+    if (generation !== state.profileFlowGeneration) return;
     if (pinState.pinEnabled) {
       renderPinEntry(profile, pinClient);
       return;
     }
-    await enterChildSpace(profile, pinClient);
+    await enterChildSpace(profile, pinClient, generation);
   } catch (error) {
-    status(errorMessage(error), "error");
+    if (generation === state.profileFlowGeneration) status(errorMessage(error), "error");
   }
 }
 
@@ -1104,7 +1107,8 @@ async function leaveNativeSpace() {
   state.lastSessionSaveJson = "";
 }
 
-async function enterChildSpace(profile, pinClient) {
+async function enterChildSpace(profile, pinClient, generation = ++state.profileFlowGeneration) {
+  if (generation !== state.profileFlowGeneration) return;
   const familyId = state.familySnapshot?.data?.familyId;
   if (!familyId || !profile?.profileId || profile.status !== "active") {
     status("Ce profil n’est pas disponible.", "error");
@@ -1127,6 +1131,8 @@ async function enterChildSpace(profile, pinClient) {
   state.lastSessionSaveJson = "";
   let paused = null;
   try { paused = await session.resume(); } catch { paused = null; }
+  // Un changement de profil plus récent invalide entièrement cette ouverture asynchrone.
+  if (generation !== state.profileFlowGeneration) return;
   const validPaused = paused && isValidSessionState(paused) && paused.status === "active"
     && paused.profileId === profile.profileId && isValidQuizForStart(paused.quiz) ? paused : null;
   const cachedProjection = readCertifiedProjection(localStorage, profile.profileId);
@@ -1260,9 +1266,11 @@ function requestSessionSnapshot(iframe, profileId, timeoutMs = 800) {
 }
 
 async function switchProfile(profile, pinClient) {
+  const generation = ++state.profileFlowGeneration;
   // Pause durable du quiz en cours, attribuée au profil d'origine (DEC-032, arbitrage 5).
   if (state.sessionClearPromise) {
     await state.sessionClearPromise;
+    if (generation !== state.profileFlowGeneration) return;
     state.sessionClearPromise = null;
   }
   const session = state.quizSession;
@@ -1270,16 +1278,19 @@ async function switchProfile(profile, pinClient) {
   if (session && iframe) {
     try {
       const finalState = await requestSessionSnapshot(iframe, profile.profileId);
+      if (generation !== state.profileFlowGeneration) return;
       if (finalState && state.activeProfileId === profile.profileId) state.currentQuizState = finalState;
     } catch { /* on conserve le dernier état reçu */ }
   }
   if (session && state.currentQuizState
       && JSON.stringify(state.currentQuizState) !== state.lastSessionSaveJson) {
     try { await session.pause(state.currentQuizState); } catch { /* la copie locale reste */ }
+    if (generation !== state.profileFlowGeneration) return;
   }
   state.currentQuizState = null;
   state.lastSessionSaveJson = "";
   if (state.native) await state.native.saveChain;
+  if (generation !== state.profileFlowGeneration) return;
   detachSessionListener();
   pinClient?.switchContext();
   state.activeBridge?.dispose?.();
@@ -1288,6 +1299,7 @@ async function switchProfile(profile, pinClient) {
   state.activeProfileId = null;
   state.quizSession = null;
   try { await refreshFamily(); } catch { }
+  if (generation !== state.profileFlowGeneration) return;
   const message = state.sessionClearError ? SESSION_CLEAR_ERROR_MESSAGE : "";
   state.sessionClearError = null;
   if (state.access?.kind === "guest") renderGuest(message);
