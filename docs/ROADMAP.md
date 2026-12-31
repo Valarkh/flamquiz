@@ -530,3 +530,12 @@ PF01 : questions, choix, réponses et transfert retrouvés ; explications histor
 - PS-21, PS-22, PS-24 et PS-25 : données numériques et résultats partiels consignés, avec contrôles arithmétiques ; formulations, questions et distracteurs historiques incomplets.
 - PS-23 : domaines identifiés uniquement (tableau de consommation d'eau, moyenne simple, pourcentage, conversions), aucune donnée chiffrée retrouvée.
 - Aucun des cinq problèmes n'est déclaré intégralement récupéré, validé ou publiable.
+
+
+### Récupération PS-26 à PS-29 — 31/12/2026
+- Fichier : `docs/pedagogie/mathematiques-5e/PROBLEMES-PS26-PS29-CONTENUS-RECONSTITUES.md`.
+- PS-26 : programme de calcul, substitution et distributivité ; l'équation `5x+8=43` est écartée (4e) et remplacée par `5x=35`.
+- PS-27 : commande de fournitures, budgets et pourcentage ; données et sept résultats recalculés.
+- PS-28 : cour et parcours carré ; périmètres, aires, angles et tours recalculés ; inclusion du carré dans la cour explicitée pour justifier l'aire restante.
+- PS-29 : tableau de fréquences, moyenne simple et transfert recalculés.
+- Les contenus sont reconstitués à partir des traces retrouvées ; les formulations absentes ne sont pas présentées comme verbatim. Pas de validation pédagogique ou publication.
