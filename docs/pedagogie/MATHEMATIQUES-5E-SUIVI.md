@@ -601,3 +601,12 @@ Les 11 IDs canoniques relatifs sont enregistrés dans le catalogue applicatif (N
 - 3 sources, dont le programme officiel 2026.
 
 Le lot est en brouillon : droits non confirmés, 20 bindings de révision manquants, aucune soumission ni publication. Les 7 autres IDs relatifs sont enregistrés mais leurs contenus M182 seront préparés dans le lot suivant. Le total catalogue est désormais 68 entrées : 56 historiques inchangées, 1 ajout éditorial 6e et 11 ajouts éditoriaux 5e.
+## 24. Deuxième lot M182 de relatifs 5e — 31/12/2026
+
+Le second lot M182 est préparé dans docs/editorial/batches/MATHS-5E-RELATIFS-LOT02.json :
+- 7 leçons : comparer/ranger, opposé, distance à zéro/valeur absolue, soustraction, parenthèses, enchaînements, problèmes ;
+- 7 ressources correctives ;
+- 35 questions de leçon + 7 questions de révision, soit 42 questions candidates ;
+- 3 sources, dont le programme officiel 2026.
+
+Avec le lot 01, le domaine relatif complet compte 11 leçons, 11 ressources et 66 questions candidates. Les 55 questions de leçon attendent des bindings vers les ressources. Droits non confirmés ; aucune soumission ni publication. Le lot 02 et son test dédié sont préparés sur la branche documentaire ; synchronisation applicative et CI restent à effectuer.
