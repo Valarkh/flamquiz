@@ -934,3 +934,14 @@ Les 11 titres de travail OPS-01 à OPS-11 après fusion OPS-06/NC33 ont été pa
 - Les dix IDs déterministes du lot sont enregistrés dans le catalogue applicatif ; les tests dédiés et les assertions globales de cardinalité du catalogue ont été actualisés.
 - Le test d'import M182 et les tests des trois autres lots M182 sont verts : CI backend/runtime 53/53 sur le commit `23d7895f081e4e8c3522a3337d1892f226800028`. Le workflow HOME-NATIVE-V1 a validé L1 ; les contrôles L2/L3 restent en cours.
 - Le lot reste en brouillon : droits non confirmés, 35 bindings correctifs manquants, revue professionnelle en attente, aucune soumission ni publication.
+
+
+## 27. Lot M182 fractions et calcul littéral 5e — 31 décembre 2026
+
+- Candidat : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`.
+- 16 leçons canoniques : F-01 à F-11, NC-01 à NC-04 et ALG-PREUVE ; 16 ressources correctives.
+- 76 questions de leçon et 16 questions correctives, soit 92 questions ; 317 choix uniques.
+- F-12/F-13/F-PCT et NC-C05 à NC-C08/ALG-POWERS/ALG-FACTORISER sont fusionnés dans les leçons principales et transformés en renvois anti-doublons.
+- 16 IDs calculés avec `makeLessonId`, enregistrés dans le lot et le référentiel canonique ; catalogue applicatif et test d'import à intégrer.
+- Contrôle structurel local favorable : IDs uniques, sources déclarées, réponses uniques valides, liens correctifs résolus, aucune provenance « undefined ».
+- Statut : brouillon, droits non confirmés, 76 bindings correctifs manquants, test de compilation/import et revue professionnelle en attente. Aucun contenu n'est soumis ou publié.
