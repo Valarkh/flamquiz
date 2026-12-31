@@ -1,0 +1,71 @@
+# Audit de couverture — fractions et calcul littéral, mathématiques 5e
+
+- Date : 31 décembre 2026.
+- Référence : BO n°10 du 5 mars 2026, arrêté MENE2602912A, applicable en 5e à la rentrée 2026-2027.
+- Livrable : `FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md`.
+- Nature : audit documentaire de couverture et de périmètre, pas validation indépendante.
+- Statut : première consolidation éditoriale ; non validée et non publiable.
+
+## 1. Couverture produite
+
+Le recueil contient 12 leçons :
+- 8 leçons sur les fractions : quotient, droite graduée, fractions équivalentes, fraction d'une quantité, comparaison, encadrement, écriture décimale/pourcentage, addition/soustraction et problèmes ;
+- 4 leçons sur les puissances simples et le calcul littéral : carré/cube, lettre et substitution, réduction/distributivité simple, égalités et équations élémentaires.
+
+Production associée :
+- 24 exercices et problèmes corrigés ;
+- 12 automatismes corrigés ;
+- 15 QCM corrigés ;
+- une évaluation de synthèse sur 20 points, corrigé et barème.
+
+## 2. Sources historiques et reconstitutions
+
+- Les textes complets NC11, NC16 et NC17 sont conservés dans `MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md` et ne sont pas remplacés par ce recueil.
+- Les contenus relatifs sur l'opposé, la distance à zéro et la comparaison sont présents dans `LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md` ; il s'agit de reconstitutions éditoriales.
+- Les révisions NC01–NC05 sont dans `REVISION-NOMBRES-CALCULS-NC01-NC05.md`.
+- Les anciens inventaires F01–F13 et NC25–NC45 fournissent les identifiants et les périmètres, mais ne constituent pas tous des leçons historiques complètes.
+- Le nouveau recueil est une consolidation/reconstitution ; il ne prétend pas restaurer des textes historiques qui ne sont pas présents.
+
+## 3. Frontières du programme appliquées
+
+Maintenus dans le périmètre de 5e :
+- fractions comme quotients et nombres, fractions équivalentes ;
+- fraction d'une quantité, comparaison, encadrement, écritures décimales et pourcentages ;
+- addition et soustraction de fractions, y compris avec dénominateurs différents ;
+- carrés et cubes simples ;
+- expressions littérales, substitution, réduction de termes semblables, distributivité simple ;
+- équations de formes x+b=c et ax=c.
+
+Reclassés hors du socle obligatoire de 5e :
+- simplification systématique jusqu'à la fraction irréductible ;
+- multiplication/division de fractions ;
+- multiplication/division de nombres relatifs ;
+- équations de forme ax+b=c ;
+- algorithmes NC42–NC45, à transférer dans le lot de pensée informatique.
+
+## 4. Contrôles ponctuels et corrections
+
+- La question de somme 2/5 + 1/10 a été corrigée pour éviter deux choix équivalents : le distracteur B est désormais 6/10, et la réponse correcte est 1/2.
+- Les exemples de fractions avec dénominateurs différents utilisent un dénominateur commun explicite.
+- L'écriture périodique 1/3 = 0,333… est distinguée d'une approximation finie.
+- Les équations sont limitées aux formes simples du périmètre 5e.
+- Les calculs de l'évaluation ont été revus à la rédaction ; une vérification indépendante exhaustive reste nécessaire.
+
+## 5. Rapprochements et fusions à faire
+
+1. Fusionner NC33 avec NC06 si le contenu est effectivement redondant.
+2. Harmoniser les identifiants F/NC avec les anciens fichiers et références de la roadmap.
+3. Réintégrer les questions historiques de révision qui ne sont pas déjà présentes.
+4. Transférer NC42–NC45 dans la progression de pensée informatique.
+5. Contrôler les progressions entre fractions, proportionnalité, statistiques et géométrie pour éviter les prérequis prématurés.
+
+## 6. Contrôles restant avant validation
+
+1. Relecture indépendante de tous les énoncés, solutions, distracteurs, explications et barèmes.
+2. Vérification du niveau et des prérequis sur les additions/soustractions de fractions.
+3. Comparaison exhaustive avec les textes historiques disponibles et fusion des doublons.
+4. Validation pédagogique qualifiée et autorisation de publication distinctes.
+
+## 7. Conclusion
+
+Le domaine dispose d'une base de rédaction consolidée qui couvre les notions recensées comme 5e dans le périmètre traité. Le corpus nombres et calculs dans son ensemble n'est pas encore terminé : les opérations sur nombres relatifs, certains automatismes, problèmes et révisions restent à harmoniser. Ce lot ne doit donc pas être marqué « terminé », « validé » ou « publiable ».
