@@ -119,3 +119,24 @@ Trois problèmes sont reconstruits à partir de résultats partiels du registre 
 Les données et résultats sont attestés par les traces historiques ; les énoncés complets et distracteurs n'étant pas retrouvés, les formulations de ces trois problèmes sont explicitement qualifiées de reconstitutions. Les dix automatismes sont entièrement nouveaux et ne sont pas déclarés comme récupération des anciens GM-A01–A10.
 
 Le bilan quantitatif du fichier est désormais : 8 leçons, 15 problèmes corrigés (dont 3 reconstitués à partir de données historiques partielles), 10 automatismes, 12 QCM de révision et une évaluation de 20 points avec corrigé.
+
+
+## 10. Addendum — corrections appliquées après l'audit indépendant M169 (31/12/2026)
+
+Le rapport indépendant `AUDIT-INDEPENDANT-GRANDEURS-MESURES-5E-M169.md` a été conservé sans modification. À la suite de son verdict « VALIDABLE APRÈS CORRECTIONS », le recueil principal a été corrigé dans le commit `aee108a417b9d1d1abb8d30746d65fc3a9a632fc`.
+
+| Anomalie M169 | Traitement dans le recueil | État |
+|---|---|---|
+| IMP-01 | GM-04 Q1 requalifiée en reconstitution à partir de données/résultat partiels ; formulation et choix déclarés nouveaux. | Corrigée |
+| IMP-02 | GM-06 transfert : distinction explicite entre 28,26 m² avec π = 3,14 et 28,27 m² avec π exact arrondi au centième. | Corrigée |
+| IMP-03 | GM-07 : suppression de la réserve contradictoire sur l'épaisseur des parois lorsque les dimensions sont déjà intérieures. | Corrigée |
+| IMP-04 | GM-03 transfert et PS-GM-09 : dimensions intérieures/contenance théorique distinguées des volumes géométriques extérieurs. | Corrigée |
+| IMP-05 | GM-02 : ajout d'une tâche de lecture d'une représentation 2 × 2 avec hauteurs de colonnes et dénombrement des cubes unités. | Corrigée dans le texte ; figure perspective dédiée encore souhaitable |
+| IMP-06 | Évaluation : conversion de longueur effectivement ajoutée à Ex1 ; libellé de compétence harmonisé par remplacement de l'ancienne évaluation. | Corrigée |
+| IMP-07 | Barème analytique détaillé pour les sept exercices, total conservé à 20 points. | Corrigée |
+| IMP-08 | Évaluation enrichie d'un item de dénombrement et d'un problème de volume composé. | Corrigée |
+| IMP-09 | Données du pavé de l'évaluation remplacées par 11 × 4 × 3 = 132 cm³, distinctes de l'exemple déjà utilisé. | Corrigée |
+
+Corrections mineures et suggestions intégrées au même passage : cubes unités et vocabulaire de rangées ; amélioration de distracteurs de l'aire du disque et du volume du cylindre ; dédoublonnage de l'automatisme A8 avec R6 ; explication de R10 ; explicitation des conventions d'arrondi ; clarification des dimensions intérieures de PS-GM-12 ; harmonisation de la provenance de PS-GM-13 à PS-GM-15.
+
+**Statut actualisé :** première rédaction corrigée à la suite de M169, mais toujours non validée pédagogiquement et non publiable. Restent notamment : figures en perspective réellement dessinées et vérifiées, audit indépendant de la version corrigée, rapprochement aux textes GM historiques s'ils sont retrouvés, harmonisation des IDs et revue par un relecteur qualifié. Les dépendances ES/GEO restent hors du périmètre de l'audit M169.
