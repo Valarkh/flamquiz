@@ -352,3 +352,13 @@ Le fichier contient trois leçons intégrales nouvellement rédigées : opposé,
 **Conflit d'identifiants à résoudre :** le registre de ce fichier attribue NC-13 à comparer/ranger, NC-14 à l'opposé et NC-15 à la valeur absolue ; des traces conversationnelles antérieures attribuent NC-13 à l'opposé, NC-14 à la distance à zéro et NC-15 à comparer. Les trois leçons utilisent donc des identifiants sémantiques provisoires. Ne pas fusionner ni importer sous un identifiant numérique canonique avant arbitrage.
 
 Les leçons contiennent chacune cinq QCM à réponse unique, un transfert corrigé, les objectifs, prérequis, cours, exemples, méthodes et erreurs fréquentes. Statut : brouillons éditoriaux complets, à contrôler et à faire relire ; aucune validation pédagogique indépendante ou publication n'est revendiquée.
+
+
+## 14. Révisions DP01 et PR01 — récupération ciblée
+
+Les éléments retrouvés des révisions de statistiques et de probabilités sont versionnés dans `mathematiques-5e/REVISION-STATISTIQUES-PROBABILITES-DP01-PR01-RECUPERATION.md`.
+
+- DP01 : cinq énoncés, choix, réponses et consigne de transfert retrouvés. Les explications historiques détaillées et la solution historique du transfert n'ont pas été retrouvées.
+- PR01 : cinq énoncés, choix, réponses et consigne de transfert retrouvés ; l'explication historique de Q5 est disponible. Les explications historiques séparées de Q1–Q4 et la solution historique du transfert n'ont pas été retrouvées.
+
+Le document sépare explicitement les traces récupérées des compléments de correction rédigés maintenant. Les compléments ne doivent pas être confondus avec une récupération verbatim.
