@@ -125,3 +125,17 @@ Le BO distingue les automatismes des objectifs d'apprentissage. Le corpus doit p
 - Couverture de tous les attendus 5e, exercices, problèmes, révisions et évaluations : non démontrée.
 - Revue pédagogique indépendante et validation qualifiée : non acquises.
 - Lot géométrie 5e : **non terminé, non validé, non publiable en l'état**.
+
+
+## 10. Addendum — espace et solides, rédaction ES-01 à ES-03 (31/12/2026)
+
+Nouveau fichier : `LECONS-ESPACE-SOLIDES-PERSPECTIVES-VUES-PATRONS.md`.
+
+Trois reconstitutions éditoriales nouvelles, sans identifiant GEO canonique :
+- ES-01 : lire et construire une perspective cavalière de cube, pavé droit, prisme droit et cylindre ; arêtes visibles/cachées et limites de lecture des longueurs dessinées.
+- ES-02 : lire les vues de dessus, face et côté d'empilements de cubes ; dénombrer les cubes ; signaler les cas où les vues ne déterminent pas un solide unique.
+- ES-03 : comprendre et vérifier les patrons du cube, du pavé droit, du prisme droit et du cylindre ; relier faces, dimensions et pliage.
+
+Le lot reprend les automatismes de reconnaissance des vues, de dénombrement, de reconnaissance du cube/pavé en perspective et du patron du cube, puis développe les objectifs de construction des perspectives et de mise en relation avec les patrons. Il ne couvre pas encore les calculs de volumes, les conversions volume/capacité, l'aire du disque ni le volume du cylindre : ceux-ci doivent être audités dans les documents de grandeurs et mesures existants avant toute nouvelle rédaction.
+
+**Statut :** première rédaction complète disponible ; figures non intégrées, exercices visuels à produire, contrôle de cohérence avec GM01–GM07 et GE03 à faire ; non validé et non publiable. Les identifiants ES-01 à ES-03 sont provisoires et ne doivent pas être fusionnés à GEO-62/87 avant comparaison des tâches historiques.
