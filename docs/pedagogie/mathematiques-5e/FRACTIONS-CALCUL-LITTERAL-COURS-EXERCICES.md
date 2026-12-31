@@ -94,7 +94,7 @@ Réponse : **B**. 5/4 = 1 + 1/4.
 - C. 6 parts égales
 - D. 12 parts inégales
 
-Réponse : **C**.
+Réponse : **C**. Une unité est partagée en six intervalles de même longueur pour obtenir des sixièmes.
 
 ## F-03 — Reconnaître des fractions équivalentes
 
@@ -499,7 +499,7 @@ Comme pour l'addition, on doit disposer de parts de même taille. À dénominate
 - C. 9/5
 - D. 5/0
 
-Réponse : **A**.
+Réponse : **A**. Les dénominateurs sont identiques : on soustrait les numérateurs et on conserve 9, donc \(7/9-2/9=5/9\).
 
 **Q2.** 3/4 − 1/6 =
 - A. 2/10
@@ -650,7 +650,7 @@ Un rectangle a une longueur L et une largeur l. Son périmètre s'écrit 2L + 2l
 - C. x + 15
 - D. 5x + 3
 
-Réponse : **B**.
+Réponse : **B**. « Le triple » signifie multiplier x par 3, puis on ajoute 5.
 
 **Q2.** Pour x = 3, 4x + 1 vaut :
 - A. 13
