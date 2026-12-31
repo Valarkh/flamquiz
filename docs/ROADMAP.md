@@ -932,5 +932,5 @@ Les 11 titres de travail OPS-01 à OPS-11 après fusion OPS-06/NC33 ont été pa
 - Lot `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json` : 10 leçons autonomes (OPS-01 à OPS-05, OPS-07 à OPS-11), 10 ressources correctives, 35 questions de leçon et 10 questions correctives.
 - OPS-06 est fusionnée dans NC-03 du corpus calcul littéral ; aucun ID ni import distinct. OPS-05 porte le vocabulaire ; OPS-07 couvre multiples/diviseurs, division euclidienne, quotient/reste et factorisation simple d'entiers.
 - Les dix IDs déterministes du lot sont enregistrés dans le catalogue applicatif ; les tests dédiés et les assertions globales de cardinalité du catalogue ont été actualisés.
-- Le test d'import M182 et les contrôles de limites backend/runtime sont verts au commit `ac5c37e61ab00c37528677c954e7bee902bd9b61` ; le workflow HOME-NATIVE-V1 de la correction suivante est en cours de vérification.
+- Le test d'import M182 et les tests des trois autres lots M182 sont verts : CI backend/runtime 53/53 sur le commit `23d7895f081e4e8c3522a3337d1892f226800028`. Le workflow HOME-NATIVE-V1 a validé L1 ; les contrôles L2/L3 restent en cours.
 - Le lot reste en brouillon : droits non confirmés, 35 bindings correctifs manquants, revue professionnelle en attente, aucune soumission ni publication.
