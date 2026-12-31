@@ -554,3 +554,10 @@ PF01 : questions, choix, réponses et transfert retrouvés ; explications histor
 ### Exercices de maîtrise EM-01 à EM-05 — récupération en attente
 - Les traces historiques donnent les thèmes (divisibilité ; durées ; angles/parallélisme ; médiatrice/cercle circonscrit ; graphique de proportionnalité/cycliste) et indiquent l'existence de cinq questions avec corrigé compact pour chacun.
 - Les énoncés, questions et corrigés exacts n'ont pas été restitués dans la recherche exploitable de cette reprise. Aucun fichier de contenu n'est créé à partir de simples intitulés. Pas de transfert séparé attesté.
+
+
+### Précision de provenance EM-01 à EM-05 — 31/12/2026
+- Une recherche de contexte antérieur a identifié une trace conversationnelle du 31/12/2026 vers 13:23 UTC (références internes c0/c1/c2) où les cinq exercices sont signalés comme intégralement rédigés : énoncé de cinq questions et corrigé pour chacun ; aucun QCM ni figure distincte n'y est signalé.
+- Les domaines et transferts associés sont confirmés : EM-01 nombres/calculs/divisibilité ; EM-02 grandeurs/mesures et conversions ; EM-03 géométrie/angles et parallélisme ; EM-04 géométrie/médiatrice et cercle circonscrit ; EM-05 données/statistiques et proportionnalité/fonctions.
+- Limite de récupération : la recherche de contexte n'a fourni qu'un résumé de cette trace, pas le corps des messages. Une seconde recherche ciblant explicitement les messages originaux n'a pas retrouvé la conversation. Les textes intégraux sont donc attestés comme existants dans l'historique, mais ne sont pas encore récupérés dans les fichiers du dépôt. Ne pas les reconstituer de mémoire ni déclarer leur récupération effectuée.
+- Le classeur éditorial initial et le classeur lot 02 ne contiennent pas les énoncés EM recherchés dans les extraits retrouvés.
