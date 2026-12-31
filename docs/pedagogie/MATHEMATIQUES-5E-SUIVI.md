@@ -321,3 +321,19 @@ Fichier : [REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md](math
 - **M5-REV-PI01** : cinq questions, choix, réponses et transfert retrouvés. Les explications historiques détaillées et la solution historique du transfert manquent. Un complément de correction distinct a été ajouté.
 
 Ces révisions ne sont pas déclarées intégralement récupérées au sens de leurs corrigés historiques. Relecture pédagogique requise.
+
+
+## 18. Géométrie GEO-90 à GEO-100 — consolidation sans doublons
+
+Références des leçons reconstituées :
+- [GEO-90 à GEO-95 — parallélogrammes, constructions et aire](mathematiques-5e/LECONS-GEO-90-A-95-RECONSTITUTIONS-EDITORIALES.md)
+- [GEO-96 à GEO-98 — constructions de triangles, angles, médiatrices et cercle circonscrit](mathematiques-5e/LECONS-GEO-96-A-98-RECONSTITUTIONS-EDITORIALES.md)
+- [C01 à C03 — hauteurs/orthocentre, médianes/aires égales, parallélisme/angles](mathematiques-5e/LECONS-GEOMETRIE-C01-C03-RECONSTITUTION-EDITORIALE.md)
+
+Arbitrage anti-doublon :
+- GEO-99 est couvert par C01 (hauteurs et orthocentre) ;
+- GEO-100 est couvert par C02 (médiane et égalité des aires) ;
+- GEO-50 est couvert par C03 (parallélisme caractérisé par les angles).
+Ne pas créer de copies GEO-99/100 : conserver C01/C02 et attribuer des alias de catalogue au moment de l'harmonisation globale. Hauteur et médiane restent deux leçons distinctes.
+
+Ces fichiers sont des reconstitutions éditoriales, non des textes historiques récupérés. Ils restent à contrôler et ne sont pas publiables en l'état.
