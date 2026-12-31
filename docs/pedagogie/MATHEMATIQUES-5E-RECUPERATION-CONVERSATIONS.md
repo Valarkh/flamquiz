@@ -472,3 +472,12 @@ Points de contrôle intégrés : ne pas conclure rectangle/losange/carré à par
 - GEO-99 correspond à M5-GEO-C01 (hauteurs et orthocentre) ; GEO-100 correspond à M5-GEO-C02 (médiane et partage en deux aires égales). Pas de nouvelle copie des cours : conserver C01/C02 comme sources éditoriales et prévoir des alias GEO au moment de l'harmonisation du catalogue.
 - GEO-50 correspond à M5-GEO-C03 (parallélisme par les angles).
 - Les textes C01–C03 sont des reconstitutions éditoriales, pas des transcriptions historiques. Figures, contrôle programme, revue indépendante et validation pédagogique restent à faire.
+
+
+### Audit de couverture géométrie GEO-01 à GEO-100 — 31/12/2026
+- Nouveau fichier : `mathematiques-5e/AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-100.md`.
+- GEO-01 à GEO-45 : le registre atteste un corpus travaillé mais ne donne pas les détails individuels ; aucun texte intégral n'est retrouvé dans le dépôt. GEO-46 à GEO-89 : inventaire fragmentaire, réponses, transferts et arbitrages ponctuels ; textes intégraux et figures manquants pour la plupart.
+- GEO-90 à GEO-98 : reconstitutions éditoriales versionnées ; GEO-99/100 réutilisent C01/C02 ; GEO-50/C03.
+- GEO-97 a reçu la démonstration requise de la somme des angles. GEO-98 a été limité aux propriétés des médiatrices/cercle circonscrit dans les triangles particuliers, sans généraliser la concurrence des trois médiatrices comme objectif de base 5e.
+- GEO-A07 « aire du triangle » a été rédigé. L'audit identifie encore les lacunes sur solides, symétries, repérage, révisions et évaluations.
+- Aucune récupération historique intégrale GEO-01 à GEO-89 n'est revendiquée ; aucun contenu n'est validé ou publiable.
