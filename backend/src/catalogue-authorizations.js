@@ -100,12 +100,22 @@ function normalizeDisplayPayload(principal, technical, payload, { official = fal
     const choiceIds = question.choiceIds === undefined
       ? question.choices.map((_choice, choiceIndex) => `q${index + 1}-c${choiceIndex + 1}`)
       : question.choiceIds;
+    assert(question.hasTransferCheck === undefined && question.transferCheckId === undefined,
+      400, 'CATALOGUE_QUESTIONS_INVALID', 'child-only transfer markers are forbidden in an authored question');
     return {
       q: question.q,
       choices: clone(question.choices),
       answer: question.answer,
       why: question.why,
       ...(question.tip !== undefined ? { tip: question.tip } : {}),
+      ...(question.questionId !== undefined ? { questionId: question.questionId } : {}),
+      ...(question.questionVersion !== undefined ? { questionVersion: question.questionVersion } : {}),
+      ...(question.mediaRequired !== undefined ? { mediaRequired: question.mediaRequired } : {}),
+      ...(question.media !== undefined ? { media: clone(question.media) } : {}),
+      ...(question.feedbackByChoice !== undefined ? { feedbackByChoice: clone(question.feedbackByChoice) } : {}),
+      ...(question.transferCheck !== undefined ? { transferCheck: clone(question.transferCheck) } : {}),
+      ...(question.sourceRefs !== undefined ? { sourceRefs: clone(question.sourceRefs) } : {}),
+      ...(question.provenance !== undefined ? { provenance: question.provenance } : {}),
       choiceIds: Array.isArray(choiceIds) ? clone(choiceIds) : choiceIds
     };
   });
@@ -123,6 +133,9 @@ function normalizeDisplayPayload(principal, technical, payload, { official = fal
     lessonId: lesson.lessonId,
     quizType: 'training',
     train: true,
+    ...(payload.pedagogicalContractVersion !== undefined
+      ? { pedagogicalContractVersion: payload.pedagogicalContractVersion }
+      : {}),
     ...(official ? { contentScope: 'official' } : {}),
     questions,
     best: null

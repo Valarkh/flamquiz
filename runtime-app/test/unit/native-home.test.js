@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { LESSON_CATALOGUE } from "../../../backend/src/lesson-catalogue.js";
+import { createM177SyntheticPayload } from "../../../tests/fixtures/m177/synthetic-quiz.js";
 import {
   CERTIFIED_PROGRESSION_PREFIX,
   NATIVE_QUIZ_CACHE_PREFIX,
@@ -184,6 +185,25 @@ test("quiz natifs : cache hors ligne validé et aucune donnée d’un autre prof
   storage.setItem(NATIVE_QUIZ_CACHE_PREFIX + PROFILE_A, JSON.stringify({ at: 250, quizzes: [quiz()] }));
   assert.equal(readNativeQuizCache(storage, PROFILE_A).quizzes[0].profileId, PROFILE_A);
   storage.setItem(NATIVE_QUIZ_CACHE_PREFIX + PROFILE_A, JSON.stringify({ at: 300, quizzes: [{ id: "etoiles", total: 999 }] }));
+  assert.equal(readNativeQuizCache(storage, PROFILE_A), null);
+});
+
+test("M177 cache personnel hors ligne : média intact, profil isolé et altération refusée", () => {
+  const storage = memoryStorage();
+  const payload = {
+    ...createM177SyntheticPayload(),
+    id: "quiz-m177-personal",
+    quizId: "quiz-m177-personal",
+    quizVersion: "v1"
+  };
+  assert.equal(writeNativeQuizCache(storage, PROFILE_A, [payload], 100), true);
+  const cached = readNativeQuizCache(storage, PROFILE_A);
+  assert.equal(cached.quizzes.length, 1);
+  assert.deepEqual(cached.quizzes[0].questions[0].media, payload.questions[0].media);
+  assert.equal(readNativeQuizCache(storage, PROFILE_B), null);
+  const envelope = JSON.parse(storage.getItem(NATIVE_QUIZ_CACHE_PREFIX + PROFILE_A));
+  envelope.quizzes[0].questions[0].media[0].dataBase64 = envelope.quizzes[0].questions[0].media[0].dataBase64.replace(/.$/, character => character === "A" ? "B" : "A");
+  storage.setItem(NATIVE_QUIZ_CACHE_PREFIX + PROFILE_A, JSON.stringify(envelope));
   assert.equal(readNativeQuizCache(storage, PROFILE_A), null);
 });
 

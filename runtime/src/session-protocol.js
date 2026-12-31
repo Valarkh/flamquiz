@@ -1,3 +1,5 @@
+import { createChildQuiz, isValidPedagogicalContract } from "./pedagogical-media.js";
+
 // M164 — Contrat de session de quiz entre le jeu historique (iframe) et le conteneur parent.
 // Messages postMessage versionnés, same-origin, vérifiés par source/origin/profileId des deux côtés.
 // Ce module est utilisé par le parent (runtime-app) et par les tests L1/L3 ; l'iframe embarque
@@ -5,6 +7,7 @@
 
 export const SESSION_PROTOCOL_VERSION = 1;
 export const SESSION_START_VERSION = 1;
+export const PEDAGOGICAL_SESSION_START_VERSION = 2;
 export const SESSION_MESSAGE_TYPE_PREFIX = "flamquiz:session:";
 export const SESSION_MESSAGE_TYPES = Object.freeze({
   HELLO: "hello",
@@ -13,8 +16,14 @@ export const SESSION_MESSAGE_TYPES = Object.freeze({
   RESUME: "resume",
   START: "start",
   END: "end",
-  HOME: "home"
+  HOME: "home",
+  TRANSFER_REQUEST: "transfer-request",
+  TRANSFER_COMPLETE: "transfer-complete"
 });
+
+export function startVersionForQuiz(quiz) {
+  return quiz?.pedagogicalContractVersion !== undefined ? PEDAGOGICAL_SESSION_START_VERSION : SESSION_START_VERSION;
+}
 export const SESSION_STATUSES = Object.freeze(["active", "finished", "abandoned", "cleared"]);
 
 export function sessionMessageType(type) {
@@ -24,7 +33,12 @@ export function sessionMessageType(type) {
 export function createSessionMessage(type, profileId, payload = {}) {
   if (!Object.values(SESSION_MESSAGE_TYPES).includes(type)) throw new TypeError("unknown session message type");
   if (typeof profileId !== "string" || !profileId) throw new TypeError("profileId is required");
-  return { v: SESSION_PROTOCOL_VERSION, type: sessionMessageType(type), profileId, ...payload };
+  const normalized = { ...payload };
+  if (type === SESSION_MESSAGE_TYPES.START && normalized.quiz) normalized.quiz = createChildQuiz(normalized.quiz);
+  if (type === SESSION_MESSAGE_TYPES.RESUME && normalized.state?.quiz) {
+    normalized.state = { ...normalized.state, quiz: createChildQuiz(normalized.state.quiz) };
+  }
+  return { v: SESSION_PROTOCOL_VERSION, type: sessionMessageType(type), profileId, ...normalized };
 }
 
 function isRecord(value) {
@@ -83,7 +97,7 @@ export function isValidQuizForStart(quiz) {
     if (quiz[key] !== undefined && typeof quiz[key] !== "boolean") return false;
   }
   if (!Array.isArray(quiz.questions) || quiz.questions.length < 1 || quiz.questions.length > 50) return false;
-  return quiz.questions.every(question => {
+  const questionsValid = quiz.questions.every(question => {
     if (!isRecord(question) || !validText(question.q, 2000) || !validText(question.why, 2000)) return false;
     if (!Array.isArray(question.choices) || question.choices.length < 2 || question.choices.length > 4) return false;
     if (question.choices.some(choice => !validText(choice, 500))) return false;
@@ -100,6 +114,7 @@ export function isValidQuizForStart(quiz) {
     }
     return true;
   });
+  return questionsValid && isValidPedagogicalContract(quiz);
 }
 
 function isValidTimestamp(value) {
@@ -136,7 +151,7 @@ export function isValidSessionState(state) {
     && Array.isArray(question.choices) && question.choices.length >= 2
     && question.choices.every(choice => typeof choice === "string")
     && Number.isSafeInteger(question.answer) && question.answer >= 0 && question.answer < question.choices.length);
-  if (!questionsValid) return false;
+  if (!questionsValid || !isValidPedagogicalContract(state.quiz)) return false;
   // Chaque réponse restaurée doit désigner un choix existant de SA question.
   if (!state.answers.every((answer, index) => answer === null || answer < state.quiz.questions[index].choices.length)) return false;
   // Le score est une projection des réponses enregistrées, pas une valeur indépendante.
@@ -161,14 +176,30 @@ export function parseSessionMessage(data) {
   if (type === SESSION_MESSAGE_TYPES.STATE || type === SESSION_MESSAGE_TYPES.RESUME) {
     if (!isValidSessionState(data.state)) return null;
     if (data.state.profileId !== data.profileId) return null;
-    message.state = data.state;
+    if (type === SESSION_MESSAGE_TYPES.RESUME && data.startId !== undefined && !validIdentifier(data.startId)) return null;
+    if (type === SESSION_MESSAGE_TYPES.RESUME && data.startVersion !== undefined
+      && data.startVersion !== startVersionForQuiz(data.state.quiz)) return null;
+    if (type === SESSION_MESSAGE_TYPES.RESUME && data.state.quiz.pedagogicalContractVersion !== undefined
+      && data.startVersion !== PEDAGOGICAL_SESSION_START_VERSION) return null;
+    message.state = type === SESSION_MESSAGE_TYPES.RESUME
+      ? { ...data.state, quiz: createChildQuiz(data.state.quiz) }
+      : data.state;
+    if (data.startId !== undefined) message.startId = data.startId;
   }
   if (type === SESSION_MESSAGE_TYPES.START) {
-    if (data.startVersion !== SESSION_START_VERSION || !validIdentifier(data.startId)) return null;
-    if (!isValidQuizForStart(data.quiz)) return null;
+    if (!validIdentifier(data.startId) || !isValidQuizForStart(data.quiz)
+      || data.startVersion !== startVersionForQuiz(data.quiz)) return null;
     if (data.quiz.profileId !== undefined && data.quiz.profileId !== data.profileId) return null;
     message.startId = data.startId;
-    message.quiz = data.quiz;
+    message.quiz = createChildQuiz(data.quiz);
+  }
+  if (type === SESSION_MESSAGE_TYPES.TRANSFER_REQUEST || type === SESSION_MESSAGE_TYPES.TRANSFER_COMPLETE) {
+    if (!validIdentifier(data.startId) || !validIdentifier(data.questionId) || !validIdentifier(data.transferId)
+      || !Number.isSafeInteger(data.questionIndex) || data.questionIndex < 0) return null;
+    message.startId = data.startId;
+    message.questionIndex = data.questionIndex;
+    message.questionId = data.questionId;
+    message.transferId = data.transferId;
   }
   if (type === SESSION_MESSAGE_TYPES.END) {
     if (data.outcome !== "finished" && data.outcome !== "abandoned") return null;

@@ -1,0 +1,80 @@
+{
+  "q02-couches": {
+    "svg": {
+      "bytes": 1847,
+      "sha256": "218a2921b44276339fc99ea0cda53f56bdac3a8d7ec70c9a6b82556f883b7d51",
+      "dataCubes": 8
+    },
+    "png": {
+      "bytes": 22290,
+      "sha256": "2043adb439363b894859b4c9d91fe60ff166ccfac0353d21196ad57ff6f57969",
+      "width": 960,
+      "height": 540
+    }
+  },
+  "q03-couches": {
+    "svg": {
+      "bytes": 4554,
+      "sha256": "e0426a273a9a77d32dcca48f44111403c273f120410453721e1ee09ece57d669",
+      "dataCubes": 27
+    },
+    "png": {
+      "bytes": 29668,
+      "sha256": "6a7b6b28fb277174b823679581101e948859984b3ec3fa7d5c0884eb327e6b67",
+      "width": 960,
+      "height": 540
+    }
+  },
+  "q04-couches": {
+    "svg": {
+      "bytes": 3794,
+      "sha256": "44a28fde0dfc805add97bd4b16fd6ed98006e374d028cb55cd7aebf485d17240",
+      "dataCubes": 24
+    },
+    "png": {
+      "bytes": 25334,
+      "sha256": "f7d895725f6de3c7ec9915a9c02a07f1b9bb104fa3fd4892b330495eb2a74e78",
+      "width": 960,
+      "height": 540
+    }
+  },
+  "q05-comparaison": {
+    "svg": {
+      "bytes": 2624,
+      "sha256": "c8b1a5e702ce30c3dae7a1287a91a36aabe88b4dae5cdaf97434453982e766d2",
+      "dataCubes": 12
+    },
+    "png": {
+      "bytes": 31691,
+      "sha256": "7dd00ff49d5a570a7960ae156c2194db4e43c0d782f5d3b554d6c132b40c3f31",
+      "width": 960,
+      "height": 540
+    }
+  },
+  "q06-vues": {
+    "svg": {
+      "bytes": 3906,
+      "sha256": "faca3a048a698c35bb9e54bdf2b334d96ed5ea79eec6c237983082c43953bc5e",
+      "dataCubes": 10
+    },
+    "png": {
+      "bytes": 34006,
+      "sha256": "fc24ccc033bb3887f50da599a22e3a85c30a6b4987431d135d22a0e4355460f9",
+      "width": 960,
+      "height": 540
+    }
+  },
+  "q06-assemblage-solution": {
+    "svg": {
+      "bytes": 1771,
+      "sha256": "63f9f414ea011802a04856cce8aac3ba16ec1d01e4659cef36f73ac2d237bc97",
+      "dataCubes": 5
+    },
+    "png": {
+      "bytes": 31820,
+      "sha256": "12c1171066670152fb1128d74f53e13f77a1d51d11f8cfda4a7a358ddfa5e2ad",
+      "width": 960,
+      "height": 540
+    }
+  }
+}

@@ -44,7 +44,7 @@ export function parseCuratorJson(value, label = 'JSON') {
   }
 }
 
-export function buildCuratorContributionPayload(lesson, title, questions) {
+export function buildCuratorContributionPayload(lesson, title, questions, { pedagogicalContractVersion } = {}) {
   if (!lesson?.lessonId || typeof title !== 'string' || !title.trim() || !Array.isArray(questions)
     || questions.length < 1 || questions.length > 50) {
     const error = new Error('Renseigne une leçon, un titre et entre 1 et 50 questions.');
@@ -62,6 +62,9 @@ export function buildCuratorContributionPayload(lesson, title, questions) {
     lessonId: lesson.lessonId,
     quizType: 'training',
     train: true,
+    ...(pedagogicalContractVersion !== undefined && pedagogicalContractVersion !== null && pedagogicalContractVersion !== ''
+      ? { pedagogicalContractVersion: Number(pedagogicalContractVersion) }
+      : {}),
     questions,
     best: null
   };
@@ -273,6 +276,10 @@ export function mountCurator({ root, runtime, onExit, isCurrent = () => true }) 
           <ol>${question.choices.map((choice, choiceIndex) => `<li class="${choiceIndex === question.answer ? 'curator-correct' : ''}">${escapeCuratorHtml(choice)}${choiceIndex === question.answer ? ' — réponse correcte' : ''}</li>`).join('')}</ol>
           <p><strong>Explication :</strong> ${escapeCuratorHtml(question.why)}</p>
           ${question.tip ? `<p><strong>Indice :</strong> ${escapeCuratorHtml(question.tip)}</p>` : ''}
+          ${Array.isArray(question.media) ? question.media.map(media => `<figure class="curator-media"><img src="data:${escapeCuratorHtml(media.mimeType)};base64,${escapeCuratorHtml(media.dataBase64)}" alt="${escapeCuratorHtml(media.alt)}" width="${Number(media.width)}" height="${Number(media.height)}"><figcaption>${escapeCuratorHtml(media.mediaId)} · ${escapeCuratorHtml(media.questionVersion)} · ${media.bytes} octets · SHA-256 <code>${escapeCuratorHtml(media.sha256)}</code></figcaption></figure>`).join('') : ''}
+          ${question.feedbackByChoice ? `<details><summary>Feedback ciblé</summary><pre>${escapeCuratorHtml(JSON.stringify(question.feedbackByChoice, null, 2))}</pre></details>` : ''}
+          ${question.transferCheck ? `<details><summary>Transfert et correction réservés à la revue</summary><pre>${escapeCuratorHtml(JSON.stringify(question.transferCheck, null, 2))}</pre></details>` : ''}
+          ${question.sourceRefs ? `<p class="small"><strong>Sources :</strong> ${question.sourceRefs.map(ref => escapeCuratorHtml(ref)).join(' · ')}</p><p class="small"><strong>Provenance :</strong> ${escapeCuratorHtml(question.provenance)}</p>` : ''}
           <p class="small"><strong>État :</strong> ${escapeCuratorHtml(statusLabel(currentReview?.status || 'pending'))} · <strong>Hash :</strong> <code>${escapeCuratorHtml(currentReview?.questionHash)}</code></p>
           ${renderEvidence(currentReview)}
           <details><summary>Historique des décisions (${history.length})</summary>${history.map(review => `<div class="curator-history-row">
@@ -312,6 +319,7 @@ export function mountCurator({ root, runtime, onExit, isCurrent = () => true }) 
         <label>Base des droits<select name="rightsBasis"><option value="original">Original</option><option value="commissioned">Commandé</option><option value="licensed">Sous licence</option><option value="public-domain">Domaine public</option></select></label>
         <label>Note de droits obligatoire<textarea name="rightsNote" required maxlength="2000"></textarea></label>
         <label class="curator-checkbox"><input type="checkbox" name="rightsConfirmed" required> Je confirme disposer des droits de contribution et de publication.</label>
+        <label>Version du contrat pédagogique (facultatif)<input type="number" name="pedagogicalContractVersion" min="1" max="1" step="1" placeholder="1 pour médias et feedback M177"></label>
         <label>Questions JSON (1 à 50)<textarea class="curator-code" name="questions" rows="18" required>${escapeCuratorHtml(questionTemplate())}</textarea></label>
         <button class="primary" type="submit">Soumettre pour revue</button>
       </form>
@@ -485,7 +493,9 @@ export function mountCurator({ root, runtime, onExit, isCurrent = () => true }) 
       await perform(button, async () => {
         const lesson = state.session.lessons.find(item => item.lessonId === String(data.get('lessonId')));
         const questions = parseCuratorJson(String(data.get('questions')), 'Questions');
-        const payload = buildCuratorContributionPayload(lesson, String(data.get('title')), questions);
+        const payload = buildCuratorContributionPayload(lesson, String(data.get('title')), questions, {
+          pedagogicalContractVersion: String(data.get('pedagogicalContractVersion') || '')
+        });
         return await runtime.submitCuratorContribution({
           lessonId: lesson.lessonId,
           editorialKey: String(data.get('editorialKey')),

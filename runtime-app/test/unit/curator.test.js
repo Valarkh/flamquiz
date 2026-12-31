@@ -37,6 +37,15 @@ test('curator construit le payload depuis la leçon canonique sans identifiant c
   }
 });
 
+test('curator rend la version du contrat pédagogique explicite sans changer les anciens payloads', () => {
+  const questions = [{ q: 'Question ?', choices: ['A', 'B'], answer: 0, why: 'Explication.' }];
+  const legacy = buildCuratorContributionPayload(lesson, 'Titre', questions);
+  assert.equal(Object.hasOwn(legacy, 'pedagogicalContractVersion'), false);
+  const current = buildCuratorContributionPayload(lesson, 'Titre', questions, { pedagogicalContractVersion: '1' });
+  assert.equal(current.pedagogicalContractVersion, 1);
+  assert.equal(current.questions, questions);
+});
+
 test('curator refuse un contenu vide ou supérieur à cinquante questions', () => {
   assert.throws(() => buildCuratorContributionPayload(lesson, '', []), error => error.code === 'CATALOGUE_SUBMISSION_INVALID');
   assert.throws(() => buildCuratorContributionPayload(lesson, 'Titre', Array.from({ length: 51 }, () => ({}))), error => error.code === 'CATALOGUE_SUBMISSION_INVALID');

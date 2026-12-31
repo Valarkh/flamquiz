@@ -147,6 +147,9 @@ function sanitizeSubmission(submission, reviews = null) {
       lessonId: payload.lessonId,
       quizType: payload.quizType,
       train: payload.train,
+      ...(payload.pedagogicalContractVersion !== undefined
+        ? { pedagogicalContractVersion: payload.pedagogicalContractVersion }
+        : {}),
       questions: clone(payload.questions || [])
     };
     result.reviews = reviews.map(sanitizeReview);

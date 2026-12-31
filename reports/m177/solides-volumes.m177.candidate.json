@@ -1,0 +1,1236 @@
+{
+  "schemaVersion": 1,
+  "mission": "M177",
+  "candidateId": "m177-solides-volumes",
+  "editorialKey": "m177-solides-volumes-pending-human-review",
+  "version": "2026-12-31-m177-draft-1",
+  "status": "pending_human_review",
+  "consultationDate": "2026-12-31",
+  "supersedes": {
+    "document": "reports/m175/solides-volumes.m175-1.candidate.json",
+    "version": "2026-12-30-m175-1-draft-2",
+    "preservedUnchanged": true
+  },
+  "reviewModes": {
+    "mathematicalVerification": "Calculs, définitions et géométrie vérifiés automatiquement ou documentés ; ce n’est pas une validation humaine.",
+    "pedagogicalRecommendation": "Analyse de programme, difficulté, ambiguïté et distracteurs proposée à un relecteur ; ce n’est pas une validation enseignant.",
+    "humanValidation": "Décision effective d’un relecteur qualifié et indépendant ; tous les champs sont null.",
+    "rightsConfirmation": "Autorisation effective du titulaire des droits ; tous les indicateurs sont false."
+  },
+  "lesson": {
+    "lessonId": "6e.maths.geometrie-et-mesures.solides-et-volumes",
+    "level": "6e",
+    "subjectId": "Maths",
+    "chapterId": "Géométrie et mesures",
+    "title": "Solides et volumes"
+  },
+  "publication": {
+    "readyForSubmission": false,
+    "submittedToCurator": false,
+    "humanValidated": false,
+    "rightsConfirmed": false,
+    "officiallyPublished": false
+  },
+  "rights": {
+    "status": "pending_owner_confirmation",
+    "rightsConfirmed": false,
+    "checklist": [
+      "Droits d’adaptation et de publication de la banque historique C1 à C8",
+      "Droits sur les items adaptés Q02, Q03, Q04, Q05 et Q08",
+      "Originalité, contributeur et droit de publication de Q01 et Q06",
+      "Revue de l’originalité des schémas générés et absence de toute image tierce",
+      "Conditions de réutilisation des sources officielles et secondaires non présumées",
+      "Attestation M174 sincère avec rights.confirmed=true uniquement après preuve juridique réelle"
+    ]
+  },
+  "sourceAudit": [
+    {
+      "sourceId": "BO-2025",
+      "type": "primaire",
+      "url": "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf",
+      "consultedAt": "2026-12-31",
+      "sha256": "23cc266157182194314efbc9b2cb6762ae87b8ec886717530b4a834052142e4f",
+      "bytes": 6807083,
+      "access": "PDF téléchargé ; extraction OCR de 393 pages ; passages cités relus dans la transcription",
+      "locators": [
+        "PDF p. 341 article 3",
+        "PDF p. 381 unité cm³",
+        "PDF p. 382 objectifs volumes",
+        "PDF p. 385-386 vision dans l’espace"
+      ],
+      "limit": "Les 393 pages et leurs figures n’ont pas été inspectées visuellement une par une."
+    },
+    {
+      "sourceId": "EDUSCOL-6E",
+      "type": "primaire",
+      "url": "https://eduscol.education.gouv.fr/sites/default/files/document/exemplesmiseenoeuvre6e-mathpdf-111549.pdf",
+      "consultedAt": "2026-12-31",
+      "sha256": "d385a3014833688facea2c07b1371952b3bb6cba4cd9649113ecf54a9a4678dc",
+      "bytes": 1382806,
+      "access": "PDF téléchargé ; extraction OCR de 21 pages ; passages cités relus dans la transcription",
+      "locators": [
+        "PDF p. 11 / page imprimée 10 : volumes",
+        "PDF p. 17 / page imprimée 16 : vision dans l’espace"
+      ],
+      "limit": "Les figures incorporées n’ont pas été inspectées visuellement une par une."
+    },
+    {
+      "sourceId": "S3",
+      "type": "secondaire",
+      "url": "https://www.mathematiques-college-lycee.fr/sixieme/grandeurs-et-mesures/volumes/cours/",
+      "consultedAt": "2026-12-30",
+      "access": "Page lue lors de M175.1",
+      "usedAsEvidence": "Contre-vérification mathématique de la définition du volume, du cube unité et de la conservation ; pas une autorité de programme ni une preuve de droits."
+    },
+    {
+      "sourceId": "S4",
+      "type": "secondaire",
+      "url": "https://www.maths-college.fr/cours-maths-6eme/solides-vocabulaire-patrons-cube-pave-6e.html",
+      "consultedAt": "2026-12-30",
+      "access": "Page lue lors de M175.1",
+      "usedAsEvidence": "Contre-vérification mathématique de Q07 exclu : 6 faces, 12 arêtes, 8 sommets ; pas une autorité de programme."
+    }
+  ],
+  "missingSources": [
+    "Licence ou autorisation de réutilisation de la banque historique et des adaptations",
+    "Confirmation juridique du propriétaire pour les items et schémas",
+    "Relecture visuelle humaine de chaque SVG/PNG et de son accessibilité",
+    "Validation humaine nominative, indépendante du contributeur",
+    "Deux sources de domaine indépendantes intégralement lues si une validation automatisée M174 est envisagée"
+  ],
+  "programme": {
+    "reference": "BO n° 16 du 17 avril 2025, NOR MENE2504620A",
+    "dateNuance": "Article 3, PDF p. 341 : CM1 et 6e à la rentrée 2025-2026 ; CM2 à la rentrée 2026-2027. Ne pas attribuer à la 6e la date 2026-2027.",
+    "objectives": [
+      {
+        "objectiveId": "cm3-unit",
+        "locator": "BO PDF p. 381-382 ; Éduscol PDF p. 11",
+        "text": "Connaître l’unité centimètre cube"
+      },
+      {
+        "objectiveId": "compare-volumes",
+        "locator": "BO PDF p. 382 ; Éduscol PDF p. 11",
+        "text": "Comparer des volumes"
+      },
+      {
+        "objectiveId": "determine-volume",
+        "locator": "BO PDF p. 381-382 ; Éduscol PDF p. 11",
+        "text": "Déterminer un volume"
+      },
+      {
+        "objectiveId": "vision-space",
+        "locator": "BO PDF p. 385-386 ; Éduscol PDF p. 17",
+        "text": "Voir dans l’espace des assemblages de cubes"
+      }
+    ],
+    "reservation": "Les formules générales du cube et du pavé ainsi que 1 L = 1 dm³ ne sont pas explicites dans les objectifs 6e lus. Elles ne sont ni utilisées ni déclarées interdites."
+  },
+  "geometryVerification": {
+    "q02": {
+      "cubes": 8,
+      "expected": 8
+    },
+    "q03": {
+      "cubes": 27,
+      "expected": 27
+    },
+    "q04": {
+      "cubes": 24,
+      "expected": 24
+    },
+    "q05": {
+      "A": 6,
+      "B": 6,
+      "expectedEach": 6
+    },
+    "q06": {
+      "specifiedCubes": 5,
+      "views": {
+        "top": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "front": [
+          2,
+          1
+        ],
+        "right": [
+          2,
+          1
+        ]
+      },
+      "matchCount": 1,
+      "matches": [
+        {
+          "heights": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "totalCubes": 5
+        }
+      ],
+      "expectedCubes": 5
+    }
+  },
+  "mediaDistribution": {
+    "inline": "Les SVG Q02 à Q06 sont transportés inline avec dimensions, octets et SHA-256 vérifiés.",
+    "reviewOnly": "Les PNG 960 × 540 et le SVG/PNG de solution Q06 sont réservés à la revue humaine et ne sont pas dans m174Payload.",
+    "reason": "Les PNG haute définition dépassent le budget inline de 16384 octets par média ; aucune URL externe ni requête réseau n’est nécessaire pour les SVG transportés."
+  },
+  "proposedQuestions": [
+    {
+      "questionId": "m177-solides-q01",
+      "version": "2026-12-31-m177-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Quel est le volume d’un cube dont chaque arête mesure 1 cm ?",
+      "choices": [
+        {
+          "choiceId": "m177-q01-c1",
+          "label": "1 cm"
+        },
+        {
+          "choiceId": "m177-q01-c2",
+          "label": "1 cm²"
+        },
+        {
+          "choiceId": "m177-q01-c3",
+          "label": "1 cm³"
+        }
+      ],
+      "correctChoiceId": "m177-q01-c3",
+      "answer": "1 cm³",
+      "explanation": "Un cube d’arête 1 cm a un volume de 1 cm³. Dans un assemblage, chaque cube identique de 1 cm de côté compte donc pour 1 cm³.",
+      "objectiveIds": [
+        "cm3-unit"
+      ],
+      "competency": "Reconnaître le centimètre cube comme unité de volume et l’associer au cube unité.",
+      "difficulty": "très_facile",
+      "prerequisites": [
+        "Lire une longueur en centimètres",
+        "Distinguer longueur, aire et volume"
+      ],
+      "sourceRefs": [
+        "BO-381",
+        "BO-382",
+        "EDUSCOL-11"
+      ],
+      "controls": {
+        "mathematicalVerification": {
+          "status": "no_error_found_automated_or_documented",
+          "evidence": "1 cm × 1 cm × 1 cm = 1 cm³ ; réponse exacte et unité cohérente."
+        },
+        "pedagogicalRecommendation": {
+          "programmeFit": "Objectif 6e direct « Connaître l’unité centimètre cube ».",
+          "difficulty": "très_facile",
+          "ambiguity": "Énoncé autonome ; aucune conversion d’échelle introduite.",
+          "distractors": "1 cm confond longueur et volume ; 1 cm² confond aire et volume.",
+          "explanation": "L’explication relie l’unité au cube unité puis au comptage dans un assemblage.",
+          "schema": "Non requis."
+        }
+      },
+      "schema": {
+        "required": false,
+        "reason": "Énoncé texte autonome ; aucun schéma nécessaire.",
+        "humanVisualReview": null
+      },
+      "feedbackByChoice": {
+        "0": "1 cm est une longueur. Ici, on demande un volume, pas la mesure d’une arête.",
+        "1": "1 cm² est une aire. Le volume du cube unité s’exprime en cm³."
+      },
+      "provenance": {
+        "kind": "original_draft",
+        "originCandidateIds": [],
+        "externalTextCopied": false,
+        "previousCandidate": "reports/m175/solides-volumes.m175-1.candidate.json"
+      },
+      "rights": {
+        "status": "pending_owner_confirmation",
+        "rightsConfirmed": false,
+        "required": "Confirmer les droits sur les items sources, l’adaptation, les schémas générés et le droit de publication."
+      },
+      "humanReview": {
+        "correctness": null,
+        "levelFit": null,
+        "difficulty": null,
+        "ambiguity": null,
+        "distractors": null,
+        "explanation": null,
+        "schema": null,
+        "sources": null,
+        "decision": null,
+        "reviewer": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "questionId": "m177-solides-q02",
+      "version": "2026-12-31-m177-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Un assemblage est formé de deux couches horizontales identiques, superposées sans décalage. Chaque couche contient 2 rangées de 2 cubes de 1 cm de côté. Quel est son volume ?",
+      "choices": [
+        {
+          "choiceId": "m177-q02-c1",
+          "label": "4 cm³"
+        },
+        {
+          "choiceId": "m177-q02-c2",
+          "label": "6 cm³"
+        },
+        {
+          "choiceId": "m177-q02-c3",
+          "label": "8 cm³"
+        },
+        {
+          "choiceId": "m177-q02-c4",
+          "label": "12 cm³"
+        }
+      ],
+      "correctChoiceId": "m177-q02-c3",
+      "answer": "8 cm³",
+      "explanation": "Chaque couche contient 2 × 2 = 4 cubes. Deux couches contiennent 4 + 4 = 8 cubes de 1 cm³ : le volume est donc 8 cm³.",
+      "objectiveIds": [
+        "determine-volume",
+        "cm3-unit"
+      ],
+      "competency": "Déterminer un volume en dénombrant les cubes unité couche par couche.",
+      "difficulty": "facile_à_moyen",
+      "prerequisites": [
+        "Connaître le cube unité de 1 cm³",
+        "Compter des rangées et des couches sans oubli"
+      ],
+      "sourceRefs": [
+        "BO-381",
+        "BO-382",
+        "EDUSCOL-11"
+      ],
+      "controls": {
+        "mathematicalVerification": {
+          "status": "no_error_found_automated_or_documented",
+          "evidence": "2 × 2 × 2 = 8 cubes unité ; 8 × 1 cm³ = 8 cm³."
+        },
+        "pedagogicalRecommendation": {
+          "programmeFit": "Objectif 6e direct « Déterminer un volume » par dénombrement d’assemblages.",
+          "difficulty": "facile_à_moyen",
+          "ambiguity": "Deux couches identiques et sans décalage ; le schéma utilise les mêmes coordonnées x,y pour z = 0 et z = 1.",
+          "distractors": "4 = une seule couche ; 6 = addition incorrecte des dimensions ; 12 = trois couches comptées.",
+          "explanation": "Le calcul 2 × 2 puis 4 + 4 rend le comptage par couches explicite.",
+          "schema": "SVG et PNG générés depuis les coordonnées ; relecture humaine visuelle encore requise."
+        }
+      },
+      "schema": {
+        "required": true,
+        "role": "support_de_la_question_et_preuve_geometrique",
+        "svg": "reports/m177/schemas/q02-couches.svg",
+        "png": "reports/m177/schemas/q02-couches.png",
+        "generatedFrom": "reports/m177/geometry.mjs",
+        "inlineFormat": "image/svg+xml",
+        "pngRole": "revue_humaine_uniquement_non_transporté",
+        "humanVisualReview": null
+      },
+      "feedbackByChoice": {
+        "0": "4 cubes correspondent à une seule couche ; il y en a deux.",
+        "1": "6 ne correspond pas au comptage : chaque couche contient 4 cubes.",
+        "3": "12 correspondrait à trois couches de 4 cubes, pas à deux."
+      },
+      "provenance": {
+        "kind": "adapted_application_item",
+        "originCandidateIds": [
+          "C1"
+        ],
+        "externalTextCopied": false,
+        "previousCandidate": "reports/m175/solides-volumes.m175-1.candidate.json"
+      },
+      "rights": {
+        "status": "pending_owner_confirmation",
+        "rightsConfirmed": false,
+        "required": "Confirmer les droits sur les items sources, l’adaptation, les schémas générés et le droit de publication."
+      },
+      "humanReview": {
+        "correctness": null,
+        "levelFit": null,
+        "difficulty": null,
+        "ambiguity": null,
+        "distractors": null,
+        "explanation": null,
+        "schema": null,
+        "sources": null,
+        "decision": null,
+        "reviewer": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "questionId": "m177-solides-q03",
+      "version": "2026-12-31-m177-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Un assemblage comporte trois couches horizontales identiques, superposées sans décalage. Chaque couche est un carré de 3 rangées de 3 cubes de 1 cm de côté. Quel est son volume ?",
+      "choices": [
+        {
+          "choiceId": "m177-q03-c1",
+          "label": "9 cm³"
+        },
+        {
+          "choiceId": "m177-q03-c2",
+          "label": "18 cm³"
+        },
+        {
+          "choiceId": "m177-q03-c3",
+          "label": "27 cm³"
+        },
+        {
+          "choiceId": "m177-q03-c4",
+          "label": "54 cm³"
+        }
+      ],
+      "correctChoiceId": "m177-q03-c3",
+      "answer": "27 cm³",
+      "explanation": "Une couche contient 3 × 3 = 9 cubes. Les trois couches en contiennent 9 + 9 + 9 = 27, soit un volume de 27 cm³.",
+      "objectiveIds": [
+        "determine-volume",
+        "cm3-unit"
+      ],
+      "competency": "Déterminer un volume par multiplication du nombre de cubes par couche et du nombre de couches.",
+      "difficulty": "moyen",
+      "prerequisites": [
+        "Connaître le cube unité",
+        "Dénombrer une grille carrée et plusieurs couches"
+      ],
+      "sourceRefs": [
+        "BO-381",
+        "BO-382",
+        "EDUSCOL-11"
+      ],
+      "controls": {
+        "mathematicalVerification": {
+          "status": "no_error_found_automated_or_documented",
+          "evidence": "3 × 3 × 3 = 27 cubes unité ; volume = 27 cm³."
+        },
+        "pedagogicalRecommendation": {
+          "programmeFit": "Objectif 6e direct « Déterminer un volume » ; difficulté supérieure à Q02 par le nombre de cubes.",
+          "difficulty": "moyen",
+          "ambiguity": "Carré de 3 rangées de 3 et trois couches sans décalage ; aucune formule générale n’est supposée.",
+          "distractors": "9 = une couche ; 18 = deux couches ; 54 = double du total.",
+          "explanation": "Le produit 3 × 3 puis la somme de trois termes 9 sont adaptés à un élève de 6e.",
+          "schema": "SVG et PNG générés depuis les coordonnées ; relecture humaine visuelle encore requise."
+        }
+      },
+      "schema": {
+        "required": true,
+        "role": "support_de_la_question_et_preuve_geometrique",
+        "svg": "reports/m177/schemas/q03-couches.svg",
+        "png": "reports/m177/schemas/q03-couches.png",
+        "generatedFrom": "reports/m177/geometry.mjs",
+        "inlineFormat": "image/svg+xml",
+        "pngRole": "revue_humaine_uniquement_non_transporté",
+        "humanVisualReview": null
+      },
+      "feedbackByChoice": {
+        "0": "9 cubes correspondent à une couche ; l’assemblage en contient trois.",
+        "1": "18 cubes correspondent à deux couches ; il en manque une.",
+        "3": "54 est le double de 27 ; les trois couches ne doivent être comptées qu’une fois."
+      },
+      "provenance": {
+        "kind": "adapted_application_item",
+        "originCandidateIds": [
+          "C2"
+        ],
+        "externalTextCopied": false,
+        "previousCandidate": "reports/m175/solides-volumes.m175-1.candidate.json"
+      },
+      "rights": {
+        "status": "pending_owner_confirmation",
+        "rightsConfirmed": false,
+        "required": "Confirmer les droits sur les items sources, l’adaptation, les schémas générés et le droit de publication."
+      },
+      "humanReview": {
+        "correctness": null,
+        "levelFit": null,
+        "difficulty": null,
+        "ambiguity": null,
+        "distractors": null,
+        "explanation": null,
+        "schema": null,
+        "sources": null,
+        "decision": null,
+        "reviewer": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "questionId": "m177-solides-q04",
+      "version": "2026-12-31-m177-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Un assemblage est formé de deux couches identiques. Chaque couche contient 4 rangées de 3 cubes de 1 cm de côté, alignés sans décalage entre les couches. Quel est son volume ?",
+      "choices": [
+        {
+          "choiceId": "m177-q04-c1",
+          "label": "9 cm³"
+        },
+        {
+          "choiceId": "m177-q04-c2",
+          "label": "12 cm³"
+        },
+        {
+          "choiceId": "m177-q04-c3",
+          "label": "24 cm³"
+        },
+        {
+          "choiceId": "m177-q04-c4",
+          "label": "48 cm³"
+        }
+      ],
+      "correctChoiceId": "m177-q04-c3",
+      "answer": "24 cm³",
+      "explanation": "Chaque couche contient 4 × 3 = 12 cubes. Deux couches en contiennent 12 + 12 = 24 : le volume est 24 cm³.",
+      "objectiveIds": [
+        "determine-volume",
+        "cm3-unit"
+      ],
+      "competency": "Déterminer le volume d’un assemblage rectangulaire en cubes unité sans utiliser une formule hors objectif explicite.",
+      "difficulty": "moyen",
+      "prerequisites": [
+        "Connaître le cube unité",
+        "Dénombrer des rangées, des colonnes et deux couches"
+      ],
+      "sourceRefs": [
+        "BO-381",
+        "BO-382",
+        "EDUSCOL-11"
+      ],
+      "controls": {
+        "mathematicalVerification": {
+          "status": "no_error_found_automated_or_documented",
+          "evidence": "4 × 3 × 2 = 24 cubes unité ; volume = 24 cm³."
+        },
+        "pedagogicalRecommendation": {
+          "programmeFit": "Objectif 6e direct « Déterminer un volume » par dénombrement d’assemblage.",
+          "difficulty": "moyen",
+          "ambiguity": "Quatre rangées de trois dans chaque couche et alignement sans décalage sont explicites.",
+          "distractors": "9 = 4 + 3 + 2 ; 12 = une couche ; 48 = double du total.",
+          "explanation": "Le calcul par couche évite de présenter la formule générale du pavé comme un objectif explicite du BO.",
+          "schema": "SVG et PNG générés depuis les coordonnées ; relecture humaine visuelle encore requise."
+        }
+      },
+      "schema": {
+        "required": true,
+        "role": "support_de_la_question_et_preuve_geometrique",
+        "svg": "reports/m177/schemas/q04-couches.svg",
+        "png": "reports/m177/schemas/q04-couches.png",
+        "generatedFrom": "reports/m177/geometry.mjs",
+        "inlineFormat": "image/svg+xml",
+        "pngRole": "revue_humaine_uniquement_non_transporté",
+        "humanVisualReview": null
+      },
+      "feedbackByChoice": {
+        "0": "9 vient de 4 + 3 + 2, mais les cubes se comptent par couches multiplicatives.",
+        "1": "12 cubes correspondent à une couche ; il y en a deux.",
+        "3": "48 est le double de 24 ; les deux couches sont déjà comptées dans 24."
+      },
+      "provenance": {
+        "kind": "adapted_application_item",
+        "originCandidateIds": [
+          "C3"
+        ],
+        "externalTextCopied": false,
+        "previousCandidate": "reports/m175/solides-volumes.m175-1.candidate.json"
+      },
+      "rights": {
+        "status": "pending_owner_confirmation",
+        "rightsConfirmed": false,
+        "required": "Confirmer les droits sur les items sources, l’adaptation, les schémas générés et le droit de publication."
+      },
+      "humanReview": {
+        "correctness": null,
+        "levelFit": null,
+        "difficulty": null,
+        "ambiguity": null,
+        "distractors": null,
+        "explanation": null,
+        "schema": null,
+        "sources": null,
+        "decision": null,
+        "reviewer": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "questionId": "m177-solides-q05",
+      "version": "2026-12-31-m177-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Le solide A a deux couches horizontales d’une rangée de 3 cubes de 1 cm de côté. Le solide B a une seule couche d’une rangée de 6 cubes identiques. Il n’y a aucun autre cube. Comment comparer leurs volumes ?",
+      "choices": [
+        {
+          "choiceId": "m177-q05-c1",
+          "label": "A a un volume plus grand"
+        },
+        {
+          "choiceId": "m177-q05-c2",
+          "label": "B a un volume plus grand"
+        },
+        {
+          "choiceId": "m177-q05-c3",
+          "label": "Les deux volumes sont égaux : 6 cm³ chacun"
+        },
+        {
+          "choiceId": "m177-q05-c4",
+          "label": "On ne peut pas comparer sans connaître leur forme"
+        }
+      ],
+      "correctChoiceId": "m177-q05-c3",
+      "answer": "Les deux volumes sont égaux : 6 cm³ chacun",
+      "explanation": "A contient 3 + 3 = 6 cubes et B en contient 6. Ils ont donc le même volume, 6 cm³, même si leurs formes sont différentes.",
+      "objectiveIds": [
+        "compare-volumes",
+        "determine-volume"
+      ],
+      "competency": "Comparer des volumes par le nombre de cubes unité identiques malgré des formes différentes.",
+      "difficulty": "moyen",
+      "prerequisites": [
+        "Connaître le cube unité",
+        "Compter deux couches",
+        "Comprendre que la forme ne change pas le nombre de cubes"
+      ],
+      "sourceRefs": [
+        "BO-382",
+        "EDUSCOL-11",
+        "S3"
+      ],
+      "controls": {
+        "mathematicalVerification": {
+          "status": "no_error_found_automated_or_documented",
+          "evidence": "A = 1 × 3 × 2 = 6 cubes ; B = 1 × 6 × 1 = 6 cubes ; volumes égaux à 6 cm³."
+        },
+        "pedagogicalRecommendation": {
+          "programmeFit": "Objectif 6e direct « Comparer des volumes » avec assemblages de cubes identiques.",
+          "difficulty": "moyen",
+          "ambiguity": "Profondeur d’une rangée et absence d’autres cubes explicites ; coordonnées A et B fournies dans geometry.mjs.",
+          "distractors": "A privilege la hauteur ; B privilege la longueur ; le dernier choix confond forme et impossibilité de comparer.",
+          "explanation": "L’égalité est justifiée par 3 + 3 = 6 et 6 = 6, pas par l’apparence des solides.",
+          "schema": "SVG et PNG générés depuis les coordonnées ; relecture humaine visuelle encore requise."
+        }
+      },
+      "schema": {
+        "required": true,
+        "role": "support_de_la_question_et_preuve_geometrique",
+        "svg": "reports/m177/schemas/q05-comparaison.svg",
+        "png": "reports/m177/schemas/q05-comparaison.png",
+        "generatedFrom": "reports/m177/geometry.mjs",
+        "inlineFormat": "image/svg+xml",
+        "pngRole": "revue_humaine_uniquement_non_transporté",
+        "humanVisualReview": null
+      },
+      "feedbackByChoice": {
+        "0": "A est plus haut, mais il contient 6 cubes comme B ; la hauteur seule ne suffit pas.",
+        "1": "B est plus long, mais il contient 6 cubes comme A ; la longueur seule ne suffit pas.",
+        "3": "La forme change, mais le nombre de cubes unité permet bien la comparaison."
+      },
+      "provenance": {
+        "kind": "original_draft_and_schema_replacing_litre_item",
+        "originCandidateIds": [
+          "C4"
+        ],
+        "externalTextCopied": false,
+        "previousCandidate": "reports/m175/solides-volumes.m175-1.candidate.json"
+      },
+      "rights": {
+        "status": "pending_owner_confirmation",
+        "rightsConfirmed": false,
+        "required": "Confirmer les droits sur les items sources, l’adaptation, les schémas générés et le droit de publication."
+      },
+      "humanReview": {
+        "correctness": null,
+        "levelFit": null,
+        "difficulty": null,
+        "ambiguity": null,
+        "distractors": null,
+        "explanation": null,
+        "schema": null,
+        "sources": null,
+        "decision": null,
+        "reviewer": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "questionId": "m177-solides-q06",
+      "version": "2026-12-31-m177-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Un assemblage remplit les quatre cases d’une grille 2 × 2, comme le montre la vue de dessus. Sur la vue de face, les colonnes A et B ont des hauteurs maximales de 2 cubes puis de 1 cube. Sur la vue de droite, les rangées 1 et 2 ont des hauteurs maximales de 2 cubes puis de 1 cube. Chaque case contient au moins un cube, empilé verticalement. Combien de cubes l’assemblage contient-il au total ?",
+      "choices": [
+        {
+          "choiceId": "m177-q06-c1",
+          "label": "4 cubes"
+        },
+        {
+          "choiceId": "m177-q06-c2",
+          "label": "5 cubes"
+        },
+        {
+          "choiceId": "m177-q06-c3",
+          "label": "6 cubes"
+        },
+        {
+          "choiceId": "m177-q06-c4",
+          "label": "8 cubes"
+        }
+      ],
+      "correctChoiceId": "m177-q06-c2",
+      "answer": "5 cubes",
+      "explanation": "La pile de hauteur 2 doit être à l’intersection de la colonne A et de la rangée 1. Les trois autres piles ont 1 cube : 2 + 1 + 1 + 1 = 5 cubes.",
+      "objectiveIds": [
+        "vision-space",
+        "determine-volume"
+      ],
+      "competency": "Passer de vues planes complémentaires à un assemblage 3D unique et dénombrer ses cubes, y compris le cube de soutien moins visible.",
+      "difficulty": "moyen_à_soutenu",
+      "prerequisites": [
+        "Lire une vue de dessus",
+        "Comprendre qu’une vue latérale donne une hauteur maximale",
+        "Dénombrer des piles sur une grille"
+      ],
+      "sourceRefs": [
+        "BO-385",
+        "BO-386",
+        "EDUSCOL-17"
+      ],
+      "controls": {
+        "mathematicalVerification": {
+          "status": "no_error_found_automated_or_documented",
+          "evidence": "Énumération des 16 grilles 2 × 2 à hauteurs 1 ou 2 : une seule satisfait dessus rempli, face [2,1] et droite [2,1] ; hauteurs [[2,1],[1,1]], total 5."
+        },
+        "pedagogicalRecommendation": {
+          "programmeFit": "Objectif 6e direct « Voir dans l’espace des assemblages de cubes » et exemples Éduscol de passage entre vues et assemblage.",
+          "difficulty": "moyen_à_soutenu",
+          "ambiguity": "Axes A/B et rangées 1/2, occupation des quatre cases, hauteurs maximales et empilements verticaux sont explicites ; unicité démontrée automatiquement.",
+          "distractors": "4 = un cube par case en ignorant la hauteur 2 ; 6 = deux piles de hauteur 2 incompatibles avec les vues ; 8 = bloc 2 × 2 × 2.",
+          "explanation": "L’intersection A1 est déduite des deux maxima, puis les trois autres hauteurs valent 1 ; le schéma de solution est réservé à la revue.",
+          "schema": "SVG et PNG générés depuis les coordonnées ; relecture humaine visuelle encore requise."
+        }
+      },
+      "schema": {
+        "required": true,
+        "role": "support_de_la_question_et_preuve_geometrique",
+        "svg": "reports/m177/schemas/q06-vues.svg",
+        "png": "reports/m177/schemas/q06-vues.png",
+        "generatedFrom": "reports/m177/geometry.mjs",
+        "inlineFormat": "image/svg+xml",
+        "pngRole": "revue_humaine_uniquement_non_transporté",
+        "humanVisualReview": null
+      },
+      "solutionSchema": {
+        "role": "reserved_human_review_not_sent_to_child",
+        "svg": "reports/m177/schemas/q06-assemblage-solution.svg",
+        "png": "reports/m177/schemas/q06-assemblage-solution.png",
+        "includedInM174Payload": false,
+        "humanVisualReview": null
+      },
+      "feedbackByChoice": {
+        "0": "4 correspond à une hauteur 1 partout ; une vue impose pourtant une pile de hauteur 2.",
+        "2": "6 demanderait une seconde pile de hauteur 2, ce qui contredirait une des vues.",
+        "3": "8 correspondrait à un bloc 2 × 2 × 2, dont les vues ne sont pas celles données."
+      },
+      "transferCheck": {
+        "id": "m177-solides-q06-transfer-v1",
+        "q": "Une autre grille 2 × 2 est entièrement occupée. Les vues de face et de droite indiquent partout une hauteur maximale de 1 cube. Combien de cubes contient cet assemblage ?",
+        "choices": [
+          "3 cubes",
+          "4 cubes",
+          "5 cubes"
+        ],
+        "answer": 1,
+        "why": "Toutes les piles ont une hauteur de 1 : les 2 × 2 cases contiennent donc 4 cubes.",
+        "feedbackByChoice": {
+          "0": "Il y a quatre cases occupées, pas trois.",
+          "2": "Aucune pile n’a de hauteur 2 ; le total est 4."
+        }
+      },
+      "provenance": {
+        "kind": "original_draft_and_schema_replace_simple_pile_count",
+        "originCandidateIds": [],
+        "externalTextCopied": false,
+        "previousCandidate": "reports/m175/solides-volumes.m175-1.candidate.json"
+      },
+      "rights": {
+        "status": "pending_owner_confirmation",
+        "rightsConfirmed": false,
+        "required": "Confirmer les droits sur les items sources, l’adaptation, les schémas générés et le droit de publication."
+      },
+      "humanReview": {
+        "correctness": null,
+        "levelFit": null,
+        "difficulty": null,
+        "ambiguity": null,
+        "distractors": null,
+        "explanation": null,
+        "schema": null,
+        "sources": null,
+        "decision": null,
+        "reviewer": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "questionId": "m177-solides-q08",
+      "version": "2026-12-31-m177-draft-1",
+      "status": "pending_human_review",
+      "prompt": "Que représente le volume d’un solide ?",
+      "choices": [
+        {
+          "choiceId": "m177-q08-c1",
+          "label": "La longueur de son contour"
+        },
+        {
+          "choiceId": "m177-q08-c2",
+          "label": "L’espace qu’il occupe"
+        },
+        {
+          "choiceId": "m177-q08-c3",
+          "label": "La surface de son enveloppe"
+        },
+        {
+          "choiceId": "m177-q08-c4",
+          "label": "Sa masse"
+        }
+      ],
+      "correctChoiceId": "m177-q08-c2",
+      "answer": "L’espace qu’il occupe",
+      "explanation": "Le volume correspond à l’espace occupé par le solide. Avec des cubes de 1 cm³, on le détermine en comptant ces cubes unité.",
+      "objectiveIds": [
+        "cm3-unit",
+        "determine-volume"
+      ],
+      "competency": "Distinguer la grandeur volume du contour, de l’aire et de la masse avant le comptage de cubes unité.",
+      "difficulty": "facile",
+      "prerequisites": [
+        "Vocabulaire contour, surface et masse",
+        "Notion intuitive d’espace occupé"
+      ],
+      "sourceRefs": [
+        "BO-381",
+        "BO-382",
+        "EDUSCOL-11",
+        "S3"
+      ],
+      "controls": {
+        "mathematicalVerification": {
+          "status": "no_error_found_automated_or_documented",
+          "evidence": "Définition recoupée avec S3 ; les objectifs officiels de cm³ et de détermination d’un volume sont cités séparément."
+        },
+        "pedagogicalRecommendation": {
+          "programmeFit": "Introduction conceptuelle utile et distincte de Q01, qui demande la valeur associée au cube unité ; fusion possible seulement si le relecteur juge la redondance trop forte.",
+          "difficulty": "facile",
+          "ambiguity": "Les quatre propositions désignent des grandeurs différentes ; « espace occupé » est entendu au sens du volume, pas de la position.",
+          "distractors": "Contour = périmètre ; enveloppe = aire de surface ; masse = quantité de matière, pas volume.",
+          "explanation": "La définition est reliée au comptage de cubes unité sans prétendre que sa formulation exacte figure dans les pages du BO citées.",
+          "schema": "Non requis."
+        }
+      },
+      "schema": {
+        "required": false,
+        "reason": "Énoncé texte autonome ; aucun schéma nécessaire.",
+        "humanVisualReview": null
+      },
+      "feedbackByChoice": {
+        "0": "La longueur du contour est un périmètre, pas un volume.",
+        "2": "La surface de l’enveloppe est une aire, pas l’espace occupé par le solide.",
+        "3": "La masse indique la quantité de matière ; elle ne mesure pas l’espace occupé."
+      },
+      "provenance": {
+        "kind": "clarified_application_item",
+        "originCandidateIds": [
+          "C8"
+        ],
+        "externalTextCopied": false,
+        "previousCandidate": "reports/m175/solides-volumes.m175-1.candidate.json"
+      },
+      "rights": {
+        "status": "pending_owner_confirmation",
+        "rightsConfirmed": false,
+        "required": "Confirmer les droits sur les items sources, l’adaptation, les schémas générés et le droit de publication."
+      },
+      "humanReview": {
+        "correctness": null,
+        "levelFit": null,
+        "difficulty": null,
+        "ambiguity": null,
+        "distractors": null,
+        "explanation": null,
+        "schema": null,
+        "sources": null,
+        "decision": null,
+        "reviewer": null,
+        "reviewedAt": null
+      }
+    }
+  ],
+  "excludedQuestions": [
+    {
+      "questionId": "m177-solides-q07",
+      "version": "2026-12-31-m177-draft-1",
+      "status": "excluded_from_candidate",
+      "prompt": "Pour un cube, quel triplet donne, dans l'ordre, le nombre de faces, d'arêtes et de sommets ?",
+      "answer": "(6 faces, 12 arêtes, 8 sommets)",
+      "mathematicalVerification": "Valeur exacte, recoupée avec S4 et Euler 6 − 12 + 8 = 2.",
+      "pedagogicalRecommendation": "Exclure du cœur de la leçon sur les volumes. BO p. 385-386 entretient la connaissance des solides et demande d’identifier leur nature, mais ne fait pas de ce triplet un objectif central des volumes. Une réactivation facultative exige une justification écrite et une validation humaine.",
+      "includedInM174Payload": false,
+      "provenance": {
+        "kind": "merged_application_items",
+        "originCandidateIds": [
+          "C5",
+          "C6",
+          "C7"
+        ],
+        "externalTextCopied": false
+      },
+      "rights": {
+        "status": "pending_owner_confirmation",
+        "rightsConfirmed": false
+      },
+      "humanReview": {
+        "decision": null,
+        "reviewer": null,
+        "reviewedAt": null
+      }
+    }
+  ],
+  "submissionReadiness": {
+    "ready": false,
+    "technicalPayloadStatus": "structure_valide_sans_soumission",
+    "blockingConditions": [
+      "Revue humaine effective et nominative de chaque question : exactitude, niveau, difficulté, ambiguïté, distracteurs, explication, sources et schéma, avec décision, identité et date réelles",
+      "Revue visuelle humaine de Q02 à Q06 et de la solution Q06 ; vérifier que les schémas, réponses et explications correspondent",
+      "Arbitrage humain sur Q08 : conserver l’introduction conceptuelle ou fusionner avec Q01 si redondance constatée",
+      "Confirmation écrite des droits du propriétaire pour chaque item, adaptation et schéma, puis attestation M174 sincère",
+      "Preuves M174 réellement consultées par le validateur ; ne pas utiliser la validation automatisée sans deux sources de domaine indépendantes suffisantes",
+      "Contributeur authentifié avec permission contribute, validateur humain indépendant et administrateur distinct pour toute publication ultérieure",
+      "Utiliser m174Payload seulement après les arbitrages, recalculer les empreintes après toute modification et vérifier la limite HTTP de 65536 octets",
+      "Soumission, revue, autorisation et publication restent des opérations distinctes ; aucune promotion automatique"
+    ]
+  },
+  "m174Payload": {
+    "title": "Solides et volumes — candidat M177 en revue humaine",
+    "subject": "Maths",
+    "subjectId": "Maths",
+    "level": "6e",
+    "levelId": "6e",
+    "chapterId": "Géométrie et mesures",
+    "chapitre": "Géométrie et mesures",
+    "lessonId": "6e.maths.geometrie-et-mesures.solides-et-volumes",
+    "quizType": "training",
+    "train": true,
+    "pedagogicalContractVersion": 1,
+    "questions": [
+      {
+        "questionId": "m177-solides-q01",
+        "questionVersion": "2026-12-31-m177-draft-1",
+        "q": "Quel est le volume d’un cube dont chaque arête mesure 1 cm ?",
+        "choices": [
+          "1 cm",
+          "1 cm²",
+          "1 cm³"
+        ],
+        "answer": 2,
+        "why": "Un cube d’arête 1 cm a un volume de 1 cm³. Dans un assemblage, chaque cube identique de 1 cm de côté compte donc pour 1 cm³.",
+        "choiceIds": [
+          "m177-q01-c1",
+          "m177-q01-c2",
+          "m177-q01-c3"
+        ],
+        "feedbackByChoice": {
+          "0": "1 cm est une longueur. Ici, on demande un volume, pas la mesure d’une arête.",
+          "1": "1 cm² est une aire. Le volume du cube unité s’exprime en cm³."
+        },
+        "sourceRefs": [
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=381",
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=382",
+          "https://eduscol.education.gouv.fr/sites/default/files/document/exemplesmiseenoeuvre6e-mathpdf-111549.pdf#page=11"
+        ],
+        "provenance": "original_draft ; origins=none ; adaptation M177 ; droits pending_owner_confirmation"
+      },
+      {
+        "questionId": "m177-solides-q02",
+        "questionVersion": "2026-12-31-m177-draft-1",
+        "q": "Un assemblage est formé de deux couches horizontales identiques, superposées sans décalage. Chaque couche contient 2 rangées de 2 cubes de 1 cm de côté. Quel est son volume ?",
+        "choices": [
+          "4 cm³",
+          "6 cm³",
+          "8 cm³",
+          "12 cm³"
+        ],
+        "answer": 2,
+        "why": "Chaque couche contient 2 × 2 = 4 cubes. Deux couches contiennent 4 + 4 = 8 cubes de 1 cm³ : le volume est donc 8 cm³.",
+        "choiceIds": [
+          "m177-q02-c1",
+          "m177-q02-c2",
+          "m177-q02-c3",
+          "m177-q02-c4"
+        ],
+        "mediaRequired": true,
+        "media": [
+          {
+            "mediaId": "media-m177-solides-q02-q02-couches",
+            "questionId": "m177-solides-q02",
+            "questionVersion": "2026-12-31-m177-draft-1",
+            "mimeType": "image/svg+xml",
+            "width": 960,
+            "height": 540,
+            "bytes": 1847,
+            "sha256": "218a2921b44276339fc99ea0cda53f56bdac3a8d7ec70c9a6b82556f883b7d51",
+            "dataBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNTQwIiB2aWV3Qm94PSIwIDAgOTYwIDU0MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJRMDIg4oCUIGRldXggY291Y2hlcyBkZSAyIMOXIDIgY3ViZXMiPjx0aXRsZT5RMDIg4oCUIGRldXggY291Y2hlcyBkZSAyIMOXIDIgY3ViZXM8L3RpdGxlPjxkZXNjPjIgY291Y2hlcyBkZSAyIHJhbmfDqWVzIGRlIDIgY3ViZXMsIGNvb3Jkb25uw6llcyB4LCB5LCB6IGV4cGxpY2l0ZXMuPC9kZXNjPjx0ZXh0IHg9IjQ4MCIgeT0iNDgiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMTQyMTRmIj5RMDIg4oCUIGRldXggY291Y2hlcyBkZSAyIMOXIDIgY3ViZXM8L3RleHQ+PHRleHQgeD0iMjYwIiB5PSI5MiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjMiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPkNvdWNoZSB6ID0gMDwvdGV4dD48cmVjdCB4PSIyMDgiIHk9IjEzMCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMCwwLDAiLz48cmVjdCB4PSIyNjAiIHk9IjEzMCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMSwwLDAiLz48cmVjdCB4PSIyMDgiIHk9IjE4MiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMCwxLDAiLz48cmVjdCB4PSIyNjAiIHk9IjE4MiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMSwxLDAiLz48dGV4dCB4PSI3MDAiIHk9IjkyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMyIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzE0MjE0ZiI+Q291Y2hlIHogPSAxPC90ZXh0PjxyZWN0IHg9IjY0OCIgeT0iMTMwIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDAsMSIvPjxyZWN0IHg9IjcwMCIgeT0iMTMwIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIxLDAsMSIvPjxyZWN0IHg9IjY0OCIgeT0iMTgyIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDEsMSIvPjxyZWN0IHg9IjcwMCIgeT0iMTgyIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIxLDEsMSIvPjx0ZXh0IHg9IjQ4MCIgeT0iNTAwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMyIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzE0MjE0ZiI+Q2hhcXVlIGNhcnLDqSByZXByw6lzZW50ZSB1biBjdWJlIGRlIDEgY20gZGUgY8O0dMOpLjwvdGV4dD48L3N2Zz4=",
+            "alt": "Deux grilles 2 par 2 identiques représentent les couches z = 0 et z = 1, soit huit cubes au total."
+          }
+        ],
+        "feedbackByChoice": {
+          "0": "4 cubes correspondent à une seule couche ; il y en a deux.",
+          "1": "6 ne correspond pas au comptage : chaque couche contient 4 cubes.",
+          "3": "12 correspondrait à trois couches de 4 cubes, pas à deux."
+        },
+        "sourceRefs": [
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=381",
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=382",
+          "https://eduscol.education.gouv.fr/sites/default/files/document/exemplesmiseenoeuvre6e-mathpdf-111549.pdf#page=11"
+        ],
+        "provenance": "adapted_application_item ; origins=C1 ; adaptation M177 ; droits pending_owner_confirmation"
+      },
+      {
+        "questionId": "m177-solides-q03",
+        "questionVersion": "2026-12-31-m177-draft-1",
+        "q": "Un assemblage comporte trois couches horizontales identiques, superposées sans décalage. Chaque couche est un carré de 3 rangées de 3 cubes de 1 cm de côté. Quel est son volume ?",
+        "choices": [
+          "9 cm³",
+          "18 cm³",
+          "27 cm³",
+          "54 cm³"
+        ],
+        "answer": 2,
+        "why": "Une couche contient 3 × 3 = 9 cubes. Les trois couches en contiennent 9 + 9 + 9 = 27, soit un volume de 27 cm³.",
+        "choiceIds": [
+          "m177-q03-c1",
+          "m177-q03-c2",
+          "m177-q03-c3",
+          "m177-q03-c4"
+        ],
+        "mediaRequired": true,
+        "media": [
+          {
+            "mediaId": "media-m177-solides-q03-q03-couches",
+            "questionId": "m177-solides-q03",
+            "questionVersion": "2026-12-31-m177-draft-1",
+            "mimeType": "image/svg+xml",
+            "width": 960,
+            "height": 540,
+            "bytes": 4554,
+            "sha256": "e0426a273a9a77d32dcca48f44111403c273f120410453721e1ee09ece57d669",
+            "dataBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNTQwIiB2aWV3Qm94PSIwIDAgOTYwIDU0MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJRMDMg4oCUIHRyb2lzIGNvdWNoZXMgZGUgMyDDlyAzIGN1YmVzIj48dGl0bGU+UTAzIOKAlCB0cm9pcyBjb3VjaGVzIGRlIDMgw5cgMyBjdWJlczwvdGl0bGU+PGRlc2M+MyBjb3VjaGVzIGRlIDMgcmFuZ8OpZXMgZGUgMyBjdWJlcywgY29vcmRvbm7DqWVzIHgsIHksIHogZXhwbGljaXRlcy48L2Rlc2M+PHRleHQgeD0iNDgwIiB5PSI0OCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPlEwMyDigJQgdHJvaXMgY291Y2hlcyBkZSAzIMOXIDMgY3ViZXM8L3RleHQ+PHRleHQgeD0iMTg2LjY2NjY2NjY2NjY2NjY2IiB5PSI5MiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjMiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPkNvdWNoZSB6ID0gMDwvdGV4dD48cmVjdCB4PSIxMDguNjY2NjY2NjY2NjY2NjYiIHk9IjEzMCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMCwwLDAiLz48cmVjdCB4PSIxNjAuNjY2NjY2NjY2NjY2NjYiIHk9IjEzMCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMSwwLDAiLz48cmVjdCB4PSIyMTIuNjY2NjY2NjY2NjY2NjYiIHk9IjEzMCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMiwwLDAiLz48cmVjdCB4PSIxMDguNjY2NjY2NjY2NjY2NjYiIHk9IjE4MiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMCwxLDAiLz48cmVjdCB4PSIxNjAuNjY2NjY2NjY2NjY2NjYiIHk9IjE4MiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMSwxLDAiLz48cmVjdCB4PSIyMTIuNjY2NjY2NjY2NjY2NjYiIHk9IjE4MiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMiwxLDAiLz48cmVjdCB4PSIxMDguNjY2NjY2NjY2NjY2NjYiIHk9IjIzNCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMCwyLDAiLz48cmVjdCB4PSIxNjAuNjY2NjY2NjY2NjY2NjYiIHk9IjIzNCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMSwyLDAiLz48cmVjdCB4PSIyMTIuNjY2NjY2NjY2NjY2NjYiIHk9IjIzNCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMiwyLDAiLz48dGV4dCB4PSI0ODAiIHk9IjkyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMyIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzE0MjE0ZiI+Q291Y2hlIHogPSAxPC90ZXh0PjxyZWN0IHg9IjQwMiIgeT0iMTMwIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDAsMSIvPjxyZWN0IHg9IjQ1NCIgeT0iMTMwIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIxLDAsMSIvPjxyZWN0IHg9IjUwNiIgeT0iMTMwIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIyLDAsMSIvPjxyZWN0IHg9IjQwMiIgeT0iMTgyIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDEsMSIvPjxyZWN0IHg9IjQ1NCIgeT0iMTgyIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIxLDEsMSIvPjxyZWN0IHg9IjUwNiIgeT0iMTgyIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIyLDEsMSIvPjxyZWN0IHg9IjQwMiIgeT0iMjM0IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDIsMSIvPjxyZWN0IHg9IjQ1NCIgeT0iMjM0IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIxLDIsMSIvPjxyZWN0IHg9IjUwNiIgeT0iMjM0IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIyLDIsMSIvPjx0ZXh0IHg9Ijc3My4zMzMzMzMzMzMzMzMzIiB5PSI5MiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjMiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPkNvdWNoZSB6ID0gMjwvdGV4dD48cmVjdCB4PSI2OTUuMzMzMzMzMzMzMzMzMyIgeT0iMTMwIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDAsMiIvPjxyZWN0IHg9Ijc0Ny4zMzMzMzMzMzMzMzMzIiB5PSIxMzAiIHdpZHRoPSI1MiIgaGVpZ2h0PSI1MiIgcng9IjQiIGZpbGw9IiNkYWU5ZmQiIHN0cm9rZT0iIzE0MjE0ZiIgc3Ryb2tlLXdpZHRoPSIzIiBkYXRhLWN1YmU9IjEsMCwyIi8+PHJlY3QgeD0iNzk5LjMzMzMzMzMzMzMzMzMiIHk9IjEzMCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMiwwLDIiLz48cmVjdCB4PSI2OTUuMzMzMzMzMzMzMzMzMyIgeT0iMTgyIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDEsMiIvPjxyZWN0IHg9Ijc0Ny4zMzMzMzMzMzMzMzMzIiB5PSIxODIiIHdpZHRoPSI1MiIgaGVpZ2h0PSI1MiIgcng9IjQiIGZpbGw9IiNkYWU5ZmQiIHN0cm9rZT0iIzE0MjE0ZiIgc3Ryb2tlLXdpZHRoPSIzIiBkYXRhLWN1YmU9IjEsMSwyIi8+PHJlY3QgeD0iNzk5LjMzMzMzMzMzMzMzMzMiIHk9IjE4MiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMiwxLDIiLz48cmVjdCB4PSI2OTUuMzMzMzMzMzMzMzMzMyIgeT0iMjM0IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDIsMiIvPjxyZWN0IHg9Ijc0Ny4zMzMzMzMzMzMzMzMzIiB5PSIyMzQiIHdpZHRoPSI1MiIgaGVpZ2h0PSI1MiIgcng9IjQiIGZpbGw9IiNkYWU5ZmQiIHN0cm9rZT0iIzE0MjE0ZiIgc3Ryb2tlLXdpZHRoPSIzIiBkYXRhLWN1YmU9IjEsMiwyIi8+PHJlY3QgeD0iNzk5LjMzMzMzMzMzMzMzMzMiIHk9IjIzNCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMiwyLDIiLz48dGV4dCB4PSI0ODAiIHk9IjUwMCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjMiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPkNoYXF1ZSBjYXJyw6kgcmVwcsOpc2VudGUgdW4gY3ViZSBkZSAxIGNtIGRlIGPDtHTDqS48L3RleHQ+PC9zdmc+",
+            "alt": "Trois grilles carrées de 3 par 3 représentent les couches z = 0, z = 1 et z = 2, soit 27 cubes."
+          }
+        ],
+        "feedbackByChoice": {
+          "0": "9 cubes correspondent à une couche ; l’assemblage en contient trois.",
+          "1": "18 cubes correspondent à deux couches ; il en manque une.",
+          "3": "54 est le double de 27 ; les trois couches ne doivent être comptées qu’une fois."
+        },
+        "sourceRefs": [
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=381",
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=382",
+          "https://eduscol.education.gouv.fr/sites/default/files/document/exemplesmiseenoeuvre6e-mathpdf-111549.pdf#page=11"
+        ],
+        "provenance": "adapted_application_item ; origins=C2 ; adaptation M177 ; droits pending_owner_confirmation"
+      },
+      {
+        "questionId": "m177-solides-q04",
+        "questionVersion": "2026-12-31-m177-draft-1",
+        "q": "Un assemblage est formé de deux couches identiques. Chaque couche contient 4 rangées de 3 cubes de 1 cm de côté, alignés sans décalage entre les couches. Quel est son volume ?",
+        "choices": [
+          "9 cm³",
+          "12 cm³",
+          "24 cm³",
+          "48 cm³"
+        ],
+        "answer": 2,
+        "why": "Chaque couche contient 4 × 3 = 12 cubes. Deux couches en contiennent 12 + 12 = 24 : le volume est 24 cm³.",
+        "choiceIds": [
+          "m177-q04-c1",
+          "m177-q04-c2",
+          "m177-q04-c3",
+          "m177-q04-c4"
+        ],
+        "mediaRequired": true,
+        "media": [
+          {
+            "mediaId": "media-m177-solides-q04-q04-couches",
+            "questionId": "m177-solides-q04",
+            "questionVersion": "2026-12-31-m177-draft-1",
+            "mimeType": "image/svg+xml",
+            "width": 960,
+            "height": 540,
+            "bytes": 3794,
+            "sha256": "44a28fde0dfc805add97bd4b16fd6ed98006e374d028cb55cd7aebf485d17240",
+            "dataBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNTQwIiB2aWV3Qm94PSIwIDAgOTYwIDU0MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJRMDQg4oCUIGRldXggY291Y2hlcyBkZSA0IHJhbmfDqWVzIGRlIDMgY3ViZXMiPjx0aXRsZT5RMDQg4oCUIGRldXggY291Y2hlcyBkZSA0IHJhbmfDqWVzIGRlIDMgY3ViZXM8L3RpdGxlPjxkZXNjPjIgY291Y2hlcyBkZSA0IHJhbmfDqWVzIGRlIDMgY3ViZXMsIGNvb3Jkb25uw6llcyB4LCB5LCB6IGV4cGxpY2l0ZXMuPC9kZXNjPjx0ZXh0IHg9IjQ4MCIgeT0iNDgiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMTQyMTRmIj5RMDQg4oCUIGRldXggY291Y2hlcyBkZSA0IHJhbmfDqWVzIGRlIDMgY3ViZXM8L3RleHQ+PHRleHQgeD0iMjYwIiB5PSI5MiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjMiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPkNvdWNoZSB6ID0gMDwvdGV4dD48cmVjdCB4PSIxODIiIHk9IjEzMCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMCwwLDAiLz48cmVjdCB4PSIyMzQiIHk9IjEzMCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMSwwLDAiLz48cmVjdCB4PSIyODYiIHk9IjEzMCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMiwwLDAiLz48cmVjdCB4PSIxODIiIHk9IjE4MiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMCwxLDAiLz48cmVjdCB4PSIyMzQiIHk9IjE4MiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMSwxLDAiLz48cmVjdCB4PSIyODYiIHk9IjE4MiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMiwxLDAiLz48cmVjdCB4PSIxODIiIHk9IjIzNCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMCwyLDAiLz48cmVjdCB4PSIyMzQiIHk9IjIzNCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMSwyLDAiLz48cmVjdCB4PSIyODYiIHk9IjIzNCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMiwyLDAiLz48cmVjdCB4PSIxODIiIHk9IjI4NiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMCwzLDAiLz48cmVjdCB4PSIyMzQiIHk9IjI4NiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMSwzLDAiLz48cmVjdCB4PSIyODYiIHk9IjI4NiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iMiwzLDAiLz48dGV4dCB4PSI3MDAiIHk9IjkyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMyIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzE0MjE0ZiI+Q291Y2hlIHogPSAxPC90ZXh0PjxyZWN0IHg9IjYyMiIgeT0iMTMwIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDAsMSIvPjxyZWN0IHg9IjY3NCIgeT0iMTMwIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIxLDAsMSIvPjxyZWN0IHg9IjcyNiIgeT0iMTMwIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIyLDAsMSIvPjxyZWN0IHg9IjYyMiIgeT0iMTgyIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDEsMSIvPjxyZWN0IHg9IjY3NCIgeT0iMTgyIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIxLDEsMSIvPjxyZWN0IHg9IjcyNiIgeT0iMTgyIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIyLDEsMSIvPjxyZWN0IHg9IjYyMiIgeT0iMjM0IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDIsMSIvPjxyZWN0IHg9IjY3NCIgeT0iMjM0IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIxLDIsMSIvPjxyZWN0IHg9IjcyNiIgeT0iMjM0IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIyLDIsMSIvPjxyZWN0IHg9IjYyMiIgeT0iMjg2IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIwLDMsMSIvPjxyZWN0IHg9IjY3NCIgeT0iMjg2IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIxLDMsMSIvPjxyZWN0IHg9IjcyNiIgeT0iMjg2IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSIyLDMsMSIvPjx0ZXh0IHg9IjQ4MCIgeT0iNTAwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMyIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzE0MjE0ZiI+Q2hhcXVlIGNhcnLDqSByZXByw6lzZW50ZSB1biBjdWJlIGRlIDEgY20gZGUgY8O0dMOpLjwvdGV4dD48L3N2Zz4=",
+            "alt": "Deux grilles de 4 rangées de 3 cubes représentent les couches z = 0 et z = 1, soit 24 cubes."
+          }
+        ],
+        "feedbackByChoice": {
+          "0": "9 vient de 4 + 3 + 2, mais les cubes se comptent par couches multiplicatives.",
+          "1": "12 cubes correspondent à une couche ; il y en a deux.",
+          "3": "48 est le double de 24 ; les deux couches sont déjà comptées dans 24."
+        },
+        "sourceRefs": [
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=381",
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=382",
+          "https://eduscol.education.gouv.fr/sites/default/files/document/exemplesmiseenoeuvre6e-mathpdf-111549.pdf#page=11"
+        ],
+        "provenance": "adapted_application_item ; origins=C3 ; adaptation M177 ; droits pending_owner_confirmation"
+      },
+      {
+        "questionId": "m177-solides-q05",
+        "questionVersion": "2026-12-31-m177-draft-1",
+        "q": "Le solide A a deux couches horizontales d’une rangée de 3 cubes de 1 cm de côté. Le solide B a une seule couche d’une rangée de 6 cubes identiques. Il n’y a aucun autre cube. Comment comparer leurs volumes ?",
+        "choices": [
+          "A a un volume plus grand",
+          "B a un volume plus grand",
+          "Les deux volumes sont égaux : 6 cm³ chacun",
+          "On ne peut pas comparer sans connaître leur forme"
+        ],
+        "answer": 2,
+        "why": "A contient 3 + 3 = 6 cubes et B en contient 6. Ils ont donc le même volume, 6 cm³, même si leurs formes sont différentes.",
+        "choiceIds": [
+          "m177-q05-c1",
+          "m177-q05-c2",
+          "m177-q05-c3",
+          "m177-q05-c4"
+        ],
+        "mediaRequired": true,
+        "media": [
+          {
+            "mediaId": "media-m177-solides-q05-q05-comparaison",
+            "questionId": "m177-solides-q05",
+            "questionVersion": "2026-12-31-m177-draft-1",
+            "mimeType": "image/svg+xml",
+            "width": 960,
+            "height": 540,
+            "bytes": 2624,
+            "sha256": "c8b1a5e702ce30c3dae7a1287a91a36aabe88b4dae5cdaf97434453982e766d2",
+            "dataBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNTQwIiB2aWV3Qm94PSIwIDAgOTYwIDU0MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJRMDUg4oCUIGNvbXBhcmFpc29uIGRlIHZvbHVtZXMiPjx0aXRsZT5RMDUg4oCUIGNvbXBhcmFpc29uIGRlIHZvbHVtZXM8L3RpdGxlPjxkZXNjPkxlIHNvbGlkZSBBIGEgZGV1eCBjb3VjaGVzIGRlIHRyb2lzIGN1YmVzIDsgbGUgc29saWRlIEIgYSB1bmUgY291Y2hlIGRlIHNpeCBjdWJlcy48L2Rlc2M+PHRleHQgeD0iNDgwIiB5PSI0NiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPkNvbXBhcmVyIGRlcyBhc3NlbWJsYWdlcyBkZSBjdWJlcyB1bml0w6k8L3RleHQ+PHRleHQgeD0iMjMwIiB5PSI5MiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPlNvbGlkZSBBPC90ZXh0Pjx0ZXh0IHg9IjY5MCIgeT0iOTIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjI2IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMTQyMTRmIj5Tb2xpZGUgQjwvdGV4dD48cmVjdCB4PSI5MCIgeT0iMjQwIiB3aWR0aD0iNTYiIGhlaWdodD0iNTYiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSJBOjAsMCwwIi8+PHJlY3QgeD0iMTUyIiB5PSIyNDAiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjQiIGZpbGw9IiNkYWU5ZmQiIHN0cm9rZT0iIzE0MjE0ZiIgc3Ryb2tlLXdpZHRoPSIzIiBkYXRhLWN1YmU9IkE6MSwwLDAiLz48cmVjdCB4PSIyMTQiIHk9IjI0MCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iQToyLDAsMCIvPjxyZWN0IHg9IjkwIiB5PSIxNzgiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjQiIGZpbGw9IiNkYWU5ZmQiIHN0cm9rZT0iIzE0MjE0ZiIgc3Ryb2tlLXdpZHRoPSIzIiBkYXRhLWN1YmU9IkE6MCwwLDEiLz48cmVjdCB4PSIxNTIiIHk9IjE3OCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iNCIgZmlsbD0iI2RhZTlmZCIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iQToxLDAsMSIvPjxyZWN0IHg9IjIxNCIgeT0iMTc4IiB3aWR0aD0iNTYiIGhlaWdodD0iNTYiIHJ4PSI0IiBmaWxsPSIjZGFlOWZkIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSJBOjIsMCwxIi8+PHJlY3QgeD0iNTEwIiB5PSIyNDAiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjQiIGZpbGw9IiNmZmYxYzciIHN0cm9rZT0iIzE0MjE0ZiIgc3Ryb2tlLXdpZHRoPSIzIiBkYXRhLWN1YmU9IkI6MCwwLDAiLz48cmVjdCB4PSI1NzIiIHk9IjI0MCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iNCIgZmlsbD0iI2ZmZjFjNyIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iQjoxLDAsMCIvPjxyZWN0IHg9IjYzNCIgeT0iMjQwIiB3aWR0aD0iNTYiIGhlaWdodD0iNTYiIHJ4PSI0IiBmaWxsPSIjZmZmMWM3IiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSJCOjIsMCwwIi8+PHJlY3QgeD0iNjk2IiB5PSIyNDAiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjQiIGZpbGw9IiNmZmYxYzciIHN0cm9rZT0iIzE0MjE0ZiIgc3Ryb2tlLXdpZHRoPSIzIiBkYXRhLWN1YmU9IkI6MywwLDAiLz48cmVjdCB4PSI3NTgiIHk9IjI0MCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iNCIgZmlsbD0iI2ZmZjFjNyIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iQjo0LDAsMCIvPjxyZWN0IHg9IjgyMCIgeT0iMjQwIiB3aWR0aD0iNTYiIGhlaWdodD0iNTYiIHJ4PSI0IiBmaWxsPSIjZmZmMWM3IiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSJCOjUsMCwwIi8+PHRleHQgeD0iMjMwIiB5PSIzNDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjIzIiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMTQyMTRmIj4yIGNvdWNoZXMgZGUgMyBjdWJlczwvdGV4dD48dGV4dCB4PSI2OTAiIHk9IjM0MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjMiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPjEgY291Y2hlIGRlIDYgY3ViZXM8L3RleHQ+PHRleHQgeD0iNDgwIiB5PSI0NzAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjI0IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMTQyMTRmIj5DaGFxdWUgY2FycsOpIHJlcHLDqXNlbnRlIHVuIGN1YmUgZGUgMSBjbcKzLjwvdGV4dD48L3N2Zz4=",
+            "alt": "Le solide A montre deux couches de trois carrés ; le solide B montre une rangée de six carrés. Chaque carré vaut 1 cm³."
+          }
+        ],
+        "feedbackByChoice": {
+          "0": "A est plus haut, mais il contient 6 cubes comme B ; la hauteur seule ne suffit pas.",
+          "1": "B est plus long, mais il contient 6 cubes comme A ; la longueur seule ne suffit pas.",
+          "3": "La forme change, mais le nombre de cubes unité permet bien la comparaison."
+        },
+        "sourceRefs": [
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=382",
+          "https://eduscol.education.gouv.fr/sites/default/files/document/exemplesmiseenoeuvre6e-mathpdf-111549.pdf#page=11",
+          "https://www.mathematiques-college-lycee.fr/sixieme/grandeurs-et-mesures/volumes/cours/"
+        ],
+        "provenance": "original_draft_and_schema_replacing_litre_item ; origins=C4 ; adaptation M177 ; droits pending_owner_confirmation"
+      },
+      {
+        "questionId": "m177-solides-q06",
+        "questionVersion": "2026-12-31-m177-draft-1",
+        "q": "Un assemblage remplit les quatre cases d’une grille 2 × 2, comme le montre la vue de dessus. Sur la vue de face, les colonnes A et B ont des hauteurs maximales de 2 cubes puis de 1 cube. Sur la vue de droite, les rangées 1 et 2 ont des hauteurs maximales de 2 cubes puis de 1 cube. Chaque case contient au moins un cube, empilé verticalement. Combien de cubes l’assemblage contient-il au total ?",
+        "choices": [
+          "4 cubes",
+          "5 cubes",
+          "6 cubes",
+          "8 cubes"
+        ],
+        "answer": 1,
+        "why": "La pile de hauteur 2 doit être à l’intersection de la colonne A et de la rangée 1. Les trois autres piles ont 1 cube : 2 + 1 + 1 + 1 = 5 cubes.",
+        "choiceIds": [
+          "m177-q06-c1",
+          "m177-q06-c2",
+          "m177-q06-c3",
+          "m177-q06-c4"
+        ],
+        "mediaRequired": true,
+        "media": [
+          {
+            "mediaId": "media-m177-solides-q06-q06-vues",
+            "questionId": "m177-solides-q06",
+            "questionVersion": "2026-12-31-m177-draft-1",
+            "mimeType": "image/svg+xml",
+            "width": 960,
+            "height": 540,
+            "bytes": 3906,
+            "sha256": "faca3a048a698c35bb9e54bdf2b334d96ed5ea79eec6c237983082c43953bc5e",
+            "dataBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNTQwIiB2aWV3Qm94PSIwIDAgOTYwIDU0MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJRMDYg4oCUIHZ1ZXMgZGUgZGVzc3VzLCBkZSBmYWNlIGV0IGRlIGRyb2l0ZSI+PHRpdGxlPlEwNiDigJQgdnVlcyBkZSBkZXNzdXMsIGRlIGZhY2UgZXQgZGUgZHJvaXRlPC90aXRsZT48ZGVzYz5HcmlsbGUgMiBwYXIgMiBlbnRpw6hyZW1lbnQgb2NjdXDDqWUuIEZhY2UgOiBtYXhpbWEgMiBwdWlzIDEuIERyb2l0ZSA6IG1heGltYSAyIHB1aXMgMS48L2Rlc2M+PHRleHQgeD0iNDgwIiB5PSI0MiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPlEwNiDigJQgdHJvaXMgdnVlcyBkdSBtw6ptZSBhc3NlbWJsYWdlPC90ZXh0PjxnIGRhdGEtdmlldz0iZGVzc3VzIj48dGV4dCB4PSIxOTAiIHk9Ijg4IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNSIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzE0MjE0ZiI+VnVlIGRlIGRlc3N1czwvdGV4dD48cmVjdCB4PSIxMjUiIHk9IjEyMCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iNCIgZmlsbD0iI2UxZjVkYiIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0idG9wOjAsMCIvPjxyZWN0IHg9IjE5NSIgeT0iMTIwIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSI0IiBmaWxsPSIjZTFmNWRiIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSJ0b3A6MSwwIi8+PHJlY3QgeD0iMTI1IiB5PSIxOTAiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjQiIGZpbGw9IiNlMWY1ZGIiIHN0cm9rZT0iIzE0MjE0ZiIgc3Ryb2tlLXdpZHRoPSIzIiBkYXRhLWN1YmU9InRvcDowLDEiLz48cmVjdCB4PSIxOTUiIHk9IjE5MCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iNCIgZmlsbD0iI2UxZjVkYiIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0idG9wOjEsMSIvPjx0ZXh0IHg9IjEyNSIgeT0iMzEwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzE0MjE0ZiI+QTwvdGV4dD48dGV4dCB4PSIxOTUiIHk9IjMxMCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPkI8L3RleHQ+PHRleHQgeD0iOTAiIHk9IjE1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPjE8L3RleHQ+PHRleHQgeD0iOTAiIHk9IjIyNSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPjI8L3RleHQ+PC9nPjxnIGRhdGEtdmlldz0iZmFjZSI+PHRleHQgeD0iNDgwIiB5PSI4OCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjUiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPlZ1ZSBkZSBmYWNlPC90ZXh0PjxyZWN0IHg9IjQyMCIgeT0iMjU0IiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSI0IiBmaWxsPSIjZmZmMWM3IiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSJmcm9udDowLDAiLz48cmVjdCB4PSI0MjAiIHk9IjE4NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iNCIgZmlsbD0iI2ZmZjFjNyIgc3Ryb2tlPSIjMTQyMTRmIiBzdHJva2Utd2lkdGg9IjMiIGRhdGEtY3ViZT0iZnJvbnQ6MCwxIi8+PHRleHQgeD0iNDUyIiB5PSIzNDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMTQyMTRmIj5BPC90ZXh0Pjx0ZXh0IHg9IjQ1MiIgeT0iMzc1IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzE0MjE0ZiI+bWF4IDI8L3RleHQ+PHJlY3QgeD0iNDkwIiB5PSIyNTQiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjQiIGZpbGw9IiNmZmYxYzciIHN0cm9rZT0iIzE0MjE0ZiIgc3Ryb2tlLXdpZHRoPSIzIiBkYXRhLWN1YmU9ImZyb250OjEsMCIvPjx0ZXh0IHg9IjUyMiIgeT0iMzQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzE0MjE0ZiI+QjwvdGV4dD48dGV4dCB4PSI1MjIiIHk9IjM3NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPm1heCAxPC90ZXh0PjwvZz48ZyBkYXRhLXZpZXc9ImRyb2l0ZSI+PHRleHQgeD0iNzcwIiB5PSI4OCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjUiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPlZ1ZSBkZSBkcm9pdGU8L3RleHQ+PHJlY3QgeD0iNzEwIiB5PSIyNTQiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjQiIGZpbGw9IiNmM2U4ZmYiIHN0cm9rZT0iIzE0MjE0ZiIgc3Ryb2tlLXdpZHRoPSIzIiBkYXRhLWN1YmU9InJpZ2h0OjAsMCIvPjxyZWN0IHg9IjcxMCIgeT0iMTg0IiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSI0IiBmaWxsPSIjZjNlOGZmIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSJyaWdodDowLDEiLz48dGV4dCB4PSI3NDIiIHk9IjM0MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPnJhbmfDqWUgMTwvdGV4dD48dGV4dCB4PSI3NDIiIHk9IjM3NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPm1heCAyPC90ZXh0PjxyZWN0IHg9IjgwMCIgeT0iMjU0IiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSI0IiBmaWxsPSIjZjNlOGZmIiBzdHJva2U9IiMxNDIxNGYiIHN0cm9rZS13aWR0aD0iMyIgZGF0YS1jdWJlPSJyaWdodDoxLDAiLz48dGV4dCB4PSI4MzIiIHk9IjM0MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPnJhbmfDqWUgMjwvdGV4dD48dGV4dCB4PSI4MzIiIHk9IjM3NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPm1heCAxPC90ZXh0PjwvZz48dGV4dCB4PSI0ODAiIHk9IjQ3MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNDIxNGYiPkxlcyBoYXV0ZXVycyBzb250IGRlcyBtYXhpbWEgOyBsZXMgcXVhdHJlIGNhc2VzIGR1IGRlc3N1cyBzb250IG9jY3Vww6llcy48L3RleHQ+PC9zdmc+",
+            "alt": "Trois vues : dessus avec quatre cases occupées, face avec maxima 2 puis 1 sur A et B, droite avec maxima 2 puis 1 sur les rangées 1 et 2."
+          }
+        ],
+        "feedbackByChoice": {
+          "0": "4 correspond à une hauteur 1 partout ; une vue impose pourtant une pile de hauteur 2.",
+          "2": "6 demanderait une seconde pile de hauteur 2, ce qui contredirait une des vues.",
+          "3": "8 correspondrait à un bloc 2 × 2 × 2, dont les vues ne sont pas celles données."
+        },
+        "transferCheck": {
+          "id": "m177-solides-q06-transfer-v1",
+          "q": "Une autre grille 2 × 2 est entièrement occupée. Les vues de face et de droite indiquent partout une hauteur maximale de 1 cube. Combien de cubes contient cet assemblage ?",
+          "choices": [
+            "3 cubes",
+            "4 cubes",
+            "5 cubes"
+          ],
+          "answer": 1,
+          "why": "Toutes les piles ont une hauteur de 1 : les 2 × 2 cases contiennent donc 4 cubes.",
+          "feedbackByChoice": {
+            "0": "Il y a quatre cases occupées, pas trois.",
+            "2": "Aucune pile n’a de hauteur 2 ; le total est 4."
+          }
+        },
+        "sourceRefs": [
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=385",
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=386",
+          "https://eduscol.education.gouv.fr/sites/default/files/document/exemplesmiseenoeuvre6e-mathpdf-111549.pdf#page=17"
+        ],
+        "provenance": "original_draft_and_schema_replace_simple_pile_count ; origins=none ; adaptation M177 ; droits pending_owner_confirmation"
+      },
+      {
+        "questionId": "m177-solides-q08",
+        "questionVersion": "2026-12-31-m177-draft-1",
+        "q": "Que représente le volume d’un solide ?",
+        "choices": [
+          "La longueur de son contour",
+          "L’espace qu’il occupe",
+          "La surface de son enveloppe",
+          "Sa masse"
+        ],
+        "answer": 1,
+        "why": "Le volume correspond à l’espace occupé par le solide. Avec des cubes de 1 cm³, on le détermine en comptant ces cubes unité.",
+        "choiceIds": [
+          "m177-q08-c1",
+          "m177-q08-c2",
+          "m177-q08-c3",
+          "m177-q08-c4"
+        ],
+        "feedbackByChoice": {
+          "0": "La longueur du contour est un périmètre, pas un volume.",
+          "2": "La surface de l’enveloppe est une aire, pas l’espace occupé par le solide.",
+          "3": "La masse indique la quantité de matière ; elle ne mesure pas l’espace occupé."
+        },
+        "sourceRefs": [
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=381",
+          "https://www.education.gouv.fr/sites/default/files/Bulletin_officiel_MENJS_2025_04_17_BO16-1744875208.pdf#page=382",
+          "https://eduscol.education.gouv.fr/sites/default/files/document/exemplesmiseenoeuvre6e-mathpdf-111549.pdf#page=11",
+          "https://www.mathematiques-college-lycee.fr/sixieme/grandeurs-et-mesures/volumes/cours/"
+        ],
+        "provenance": "clarified_application_item ; origins=C8 ; adaptation M177 ; droits pending_owner_confirmation"
+      }
+    ],
+    "best": null
+  }
+}

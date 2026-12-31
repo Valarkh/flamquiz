@@ -1,0 +1,59 @@
+{
+  "q02": {
+    "cubes": 8,
+    "expected": 8
+  },
+  "q03": {
+    "cubes": 27,
+    "expected": 27
+  },
+  "q04": {
+    "cubes": 24,
+    "expected": 24
+  },
+  "q05": {
+    "A": 6,
+    "B": 6,
+    "expectedEach": 6
+  },
+  "q06": {
+    "specifiedCubes": 5,
+    "views": {
+      "top": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "front": [
+        2,
+        1
+      ],
+      "right": [
+        2,
+        1
+      ]
+    },
+    "matchCount": 1,
+    "matches": [
+      {
+        "heights": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "totalCubes": 5
+      }
+    ],
+    "expectedCubes": 5
+  }
+}

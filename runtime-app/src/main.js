@@ -3,7 +3,8 @@ import { scrypt } from "@noble/hashes/scrypt";
 import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig, createPinClient, createBrowserPinStorage } from "../../runtime/src/index.js";
 import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
 import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
-import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, SESSION_START_VERSION } from "../../runtime/src/session-protocol.js";
+import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, startVersionForQuiz } from "../../runtime/src/session-protocol.js";
+import { getNearTransferCheck, resolveAnswerFeedback } from "../../runtime/src/pedagogical-feedback.js";
 import { resolveSnapshotApplication, snapshotGuardError, validateServerSnapshot } from "../../runtime/src/snapshot-guard.js";
 import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache, normalizeCatalogueResponse, normalizeCatalogueQuizzesResponse, readNativeCatalogueCache, writeNativeCatalogueCache, isOfficialCatalogueQuiz, findAuthorizedOfficialQuiz, restoreAuthorizedOfficialSession } from "./native-home.js";
 import { buildCatalogueNavigationModel, resolveCatalogueLessonQuizzes } from "./catalogue-roadmap-primitives.js";
@@ -976,8 +977,28 @@ function renderNativeContent() {
   if (abandon) abandon.addEventListener("click", () => { void abandonNativeQuiz(); });
 }
 
+function clearNativeTransfer(native) {
+  if (native) native.transfer = null;
+  const host = app.querySelector("[data-transfer-host]");
+  if (host) {
+    host.hidden = true;
+    host.replaceChildren();
+  }
+}
+
+function authoritativeSessionState(native, sessionState) {
+  if (!sessionState || !native.activeQuiz) return sessionState;
+  const identity = quiz => JSON.stringify([quiz?.quizId || quiz?.id || null, quiz?.quizVersion || null]);
+  if (identity(sessionState.quiz) !== identity(native.activeQuiz)) return null;
+  const merged = { ...sessionState, quiz: native.activeQuiz };
+  return isValidSessionState(merged) ? merged : null;
+}
+
 function destroyNativeIframe(native) {
   if (!native) return;
+  clearNativeTransfer(native);
+  native.activeQuiz = null;
+  native.activeStartId = null;
   native.iframe = null;
   native.helloReceived = false;
   native.pendingCommand = null;
@@ -1018,6 +1039,85 @@ function postNativeCommand(native, type, payload) {
   if (native.helloReceived) iframe.contentWindow?.postMessage(message, window.location.origin);
   else native.pendingCommand = message;
   return true;
+}
+
+function evaluateNativeTransfer(native, selectedIndex) {
+  const transfer = native.transfer;
+  if (!transfer || transfer.selectedIndex !== null) return;
+  const result = resolveAnswerFeedback(transfer.question.transferCheck, selectedIndex);
+  transfer.selectedIndex = selectedIndex;
+  const host = app.querySelector("[data-transfer-host]");
+  for (const button of host.querySelectorAll("[data-transfer-choice]")) button.disabled = true;
+  const feedback = host.querySelector("[data-transfer-feedback]");
+  feedback.hidden = false;
+  feedback.dataset.transferCorrect = String(result.correct);
+  feedback.textContent = `${result.correct ? "Bravo !" : `Pas tout à fait. La bonne réponse est : ${result.correctAnswer}.`} ${result.explanation}`;
+  const continueButton = host.querySelector("[data-transfer-continue]");
+  continueButton.hidden = false;
+  continueButton.focus();
+}
+
+function completeNativeTransfer(native) {
+  const transfer = native.transfer;
+  if (!transfer || transfer.selectedIndex === null) return;
+  const sent = postNativeCommand(native, SESSION_MESSAGE_TYPES.TRANSFER_COMPLETE, {
+    startId: transfer.startId,
+    questionIndex: transfer.questionIndex,
+    questionId: transfer.questionId,
+    transferId: transfer.transferId
+  });
+  if (sent) clearNativeTransfer(native);
+}
+
+function showNativeTransfer(native, message) {
+  clearNativeTransfer(native);
+  const question = native.activeQuiz?.questions?.[message.questionIndex];
+  const current = state.currentQuizState;
+  if (!question || native.activeStartId !== message.startId || question.questionId !== message.questionId
+    || question.transferCheck?.id !== message.transferId || current?.questionIndex !== message.questionIndex
+    || current.answers[message.questionIndex] === null || current.answers[message.questionIndex] === undefined) return;
+  const check = getNearTransferCheck(question);
+  if (!check || check.prompt.id !== message.transferId) return;
+  const host = app.querySelector("[data-transfer-host]");
+  if (!host) return;
+  native.transfer = { ...message, question, selectedIndex: null };
+  const panel = document.createElement("section");
+  panel.className = "panel native-transfer";
+  panel.dataset.transferQuestion = message.questionId;
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", "Question de transfert");
+  const title = document.createElement("h2");
+  title.textContent = "Pour aller plus loin";
+  const prompt = document.createElement("p");
+  prompt.dataset.transferPrompt = "";
+  prompt.textContent = check.prompt.q;
+  const choices = document.createElement("div");
+  choices.className = "native-transfer-choices";
+  check.prompt.choices.forEach((choice, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary";
+    button.dataset.transferChoice = String(index);
+    button.textContent = choice;
+    button.addEventListener("click", () => evaluateNativeTransfer(native, index));
+    choices.append(button);
+  });
+  const feedback = document.createElement("p");
+  feedback.dataset.transferFeedback = "";
+  feedback.setAttribute("aria-live", "polite");
+  feedback.hidden = true;
+  const continueButton = document.createElement("button");
+  continueButton.type = "button";
+  continueButton.className = "primary";
+  continueButton.dataset.transferContinue = "";
+  continueButton.textContent = "Continuer";
+  continueButton.hidden = true;
+  continueButton.addEventListener("click", () => completeNativeTransfer(native));
+  panel.append(title, prompt, choices, feedback, continueButton);
+  host.replaceChildren(panel);
+  host.hidden = false;
+  choices.querySelector("button")?.focus();
 }
 
 function scheduleNativeSave(native) {
@@ -1169,14 +1269,21 @@ async function startNativeQuiz(quiz, resumeState = null) {
   }
   native.notice = "";
   native.view = "game";
+  native.activeQuiz = resumeState ? resumeState.quiz : quiz;
+  native.activeStartId = createNativeStartId();
+  clearNativeTransfer(native);
   state.currentQuizState = resumeState;
   state.lastSessionSaveJson = resumeState ? JSON.stringify(resumeState) : "";
   renderNativeContent();
   const started = resumeState
-    ? postNativeCommand(native, SESSION_MESSAGE_TYPES.RESUME, { state: resumeState })
+    ? postNativeCommand(native, SESSION_MESSAGE_TYPES.RESUME, {
+        state: resumeState,
+        startId: native.activeStartId,
+        startVersion: startVersionForQuiz(resumeState.quiz)
+      })
     : postNativeCommand(native, SESSION_MESSAGE_TYPES.START, {
-        startVersion: SESSION_START_VERSION,
-        startId: createNativeStartId(),
+        startVersion: startVersionForQuiz(quiz),
+        startId: native.activeStartId,
         quiz
       });
   if (!started) destroyNativeIframe(native);
@@ -1190,7 +1297,8 @@ async function pauseNativeGame(native) {
     const finalState = await requestSessionSnapshot(iframe, native.profile.profileId);
     if (generation !== state.profileFlowGeneration || state.native !== native) return;
     if (finalState && isValidSessionState(finalState) && finalState.profileId === native.profile.profileId) {
-      state.currentQuizState = finalState;
+      const authoritative = authoritativeSessionState(native, finalState);
+      if (authoritative) state.currentQuizState = authoritative;
     }
   }
   const current = state.currentQuizState;
@@ -1283,11 +1391,18 @@ function onNativeSessionMessage(event, native) {
     return;
   }
   if (message.type === SESSION_MESSAGE_TYPES.STATE) {
-    state.currentQuizState = message.state;
+    const authoritative = authoritativeSessionState(native, message.state);
+    if (!authoritative) return;
+    state.currentQuizState = authoritative;
     scheduleNativeSave(native);
     return;
   }
+  if (message.type === SESSION_MESSAGE_TYPES.TRANSFER_REQUEST) {
+    showNativeTransfer(native, message);
+    return;
+  }
   if (message.type === SESSION_MESSAGE_TYPES.END) {
+    clearNativeTransfer(native);
     state.currentQuizState = null;
     state.lastSessionSaveJson = "";
     native.paused = null;
@@ -1408,6 +1523,9 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     invalidQuizCount: 0,
     paused: validPaused,
     iframe: null,
+    activeQuiz: null,
+    activeStartId: null,
+    transfer: null,
     helloReceived: false,
     pendingCommand: null,
     saveChain: Promise.resolve(),
@@ -1433,6 +1551,7 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     <div class="native-game-bar" data-native-game-bar hidden><span>Lecteur de quiz</span><button class="secondary" id="native-game-home" type="button">Sauvegarder et revenir à l’accueil</button></div>
     <main class="native-main"><div data-paused-container></div><div data-native-content></div></main>
     <div class="game-host" data-game-host hidden></div>
+    <div class="native-transfer-host" data-transfer-host hidden></div>
   </section>`);
   app.querySelector("#switch-profile").addEventListener("click", () => switchProfile(profile, pinClient));
   const pinSettings = app.querySelector("#pin-settings");

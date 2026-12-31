@@ -124,7 +124,7 @@ jobs:
       - name: Real L3 regression suites
         run: |
           set -o pipefail
-          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m172.test.js tests/l3/m173.test.js tests/l3/m174.test.js tests/l3/m175.test.js tests/l3/m176.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/l3.tap
+          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m172.test.js tests/l3/m173.test.js tests/l3/m174.test.js tests/l3/m175.test.js tests/l3/m176.test.js tests/l3/m177.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/l3.tap
       - name: Integrated backend and application
         working-directory: backend
         env:
@@ -148,7 +148,7 @@ jobs:
             sleep 1
           done
           exit 1
-      - name: Integrated M166, M169, M174, M175 and child path
+      - name: Integrated M166, M169, M174, M175, M177 and child path
         working-directory: runtime-app
         run: |
           set -o pipefail
@@ -156,6 +156,7 @@ jobs:
           node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m169.tap
           node --test --test-concurrency=1 test/integrated/m174-curator.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m174.tap
           node --test --test-concurrency=1 test/integrated/m175.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m175.tap
+          node --test --test-concurrency=1 test/integrated/m177.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m177.tap
           node --test --test-concurrency=1 test/integrated/child-path.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-child-path.tap
       - name: Cleanup and collect proof
         if: always()
