@@ -105,3 +105,17 @@ Le contrôle arithmétique interne ne remplace pas :
 - BO n°10 du 5 mars 2026, arrêté MENE2602912A : https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A
 - Annexe 2 — programme de mathématiques cycle 4, section 5e « Représentation de l'espace ».
 - Ressources d'accompagnement Éduscol cycle 4 : https://eduscol.education.fr/280/mathematiques-cycle-4
+
+
+## 9. Complément — données GM-ET et automatismes (31/12/2026)
+
+Le lot de problèmes est étendu à 15 problèmes corrigés et comprend désormais une série de 10 automatismes nouveaux.
+
+Trois problèmes sont reconstruits à partir de résultats partiels du registre historique :
+- PS-GM-13 / GM-ET01 : carton 40 × 30 × 25 cm = 30 000 cm³ = 30 dm³ = 30 L ;
+- PS-GM-14 / GM-ET02 : piscine cylindrique de diamètre 4 m et hauteur d'eau 1,2 m = 4,8π m³ ≈ 15,072 m³ = 15 072 L avec π ≈ 3,14 ;
+- PS-GM-15 / GM-ET03 : cube d'arête 50 cm = 125 000 cm³ = 125 dm³ = 125 L.
+
+Les données et résultats sont attestés par les traces historiques ; les énoncés complets et distracteurs n'étant pas retrouvés, les formulations de ces trois problèmes sont explicitement qualifiées de reconstitutions. Les dix automatismes sont entièrement nouveaux et ne sont pas déclarés comme récupération des anciens GM-A01–A10.
+
+Le bilan quantitatif du fichier est désormais : 8 leçons, 15 problèmes corrigés (dont 3 reconstitués à partir de données historiques partielles), 10 automatismes, 12 QCM de révision et une évaluation de 20 points avec corrigé.
