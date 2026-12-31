@@ -672,4 +672,4 @@ Fichier candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
 - 317 choix ; 32 contentIds, 92 questionIds et 317 choiceIds uniques.
 - Contrôle structurel local favorable : une seule bonne réponse par question, sourceIds déclarés, liens correctifs résolus, aucun « undefined » de provenance.
 - Les 16 IDs sont calculés avec `makeLessonId` et inscrits dans le référentiel canonique ; catalogue applicatif et test d'import dédiés à ajouter.
-- Statut : brouillon ; droits non confirmés ; 76 bindings correctifs manquants ; revue professionnelle et test de compilation en attente ; aucune soumission/publication.
+- Test d'import M182 et tests backend/runtime : 54/54 réussis. Statut : brouillon ; droits non confirmés ; 76 bindings correctifs manquants ; revue professionnelle en attente ; aucune soumission/publication.
