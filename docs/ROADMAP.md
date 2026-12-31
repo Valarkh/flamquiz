@@ -561,3 +561,18 @@ PF01 : questions, choix, réponses et transfert retrouvés ; explications histor
 - Les domaines et transferts associés sont confirmés : EM-01 nombres/calculs/divisibilité ; EM-02 grandeurs/mesures et conversions ; EM-03 géométrie/angles et parallélisme ; EM-04 géométrie/médiatrice et cercle circonscrit ; EM-05 données/statistiques et proportionnalité/fonctions.
 - Limite de récupération : la recherche de contexte n'a fourni qu'un résumé de cette trace, pas le corps des messages. Une seconde recherche ciblant explicitement les messages originaux n'a pas retrouvé la conversation. Les textes intégraux sont donc attestés comme existants dans l'historique, mais ne sont pas encore récupérés dans les fichiers du dépôt. Ne pas les reconstituer de mémoire ni déclarer leur récupération effectuée.
 - Le classeur éditorial initial et le classeur lot 02 ne contiennent pas les énoncés EM recherchés dans les extraits retrouvés.
+
+
+### Évaluations 5e EV-A09 à EV-A16 — récupération partielle consignée (31/12/2026)
+- Archive : `docs/pedagogie/mathematiques-5e/EVALUATIONS-EV-A09-A16-RECUPERATION-PARTIELLE.md`.
+- Les traces confirment l'existence des huit évaluations intégrales (énoncés, questions, corrections), mais leur corps source n'a pas été restitué. Le fichier ne contient que les résultats et corrections explicitement récupérés.
+- EV-A09 : résultat corrigé 0,9 °C (et non −1,1 °C).
+- EV-A10 : 48 kg ; 3/8=18 kg ; 1/4=12 kg ; utilisé30kg ; reste18kg.
+- EV-A11 : Q4 corrigée pour rester au niveau 5e : 4x+7=15, x=2 ; l'ancienne résolution 4x+7=27 est de niveau4e.
+- EV-A12 : parallélogramme, diagonales coupées en leur milieu ; AC8→demi-diagonale4 ; BD6→3 ; pas de conclusion rectangle.
+- EV-A13 : données2,4,3,5,6 livres ; total20 ; moyenne4 ; trois élèves ont lu au moins4 livres.
+- EV-A14 : 6 objets=450g ; 75g/unité ; 10=750g ; 14=1050g.
+- EV-A15 : boîte40×25×20cm ; 20 000cm³=20L.
+- EV-A16 : boucle 4 fois, avancer3/tourner90° ; distance12 ; rotation360° ; carré côté3.
+- Pas de barème détaillé attesté ; pas de transfert distinct attesté sauf la boucle de EV-A16. Relecture pédagogique/programme non faite.
+- EV-A01–A08 ne sont pas intégralement récupérées. L'évaluation transversale de 20 exercices/100 points est attestée mais son contenu intégral, son barème et son corrigé ne sont pas retrouvés. Elle reste distincte des EV-A09–A16.
