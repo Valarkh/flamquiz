@@ -530,3 +530,6 @@ Le lot 02 ajoute les sept autres leçons NC13–NC15 et NC18–NC21, avec 7 ress
 ### Correction de frontière NC20 — 31/12/2026
 
 Le contrôle du BO 2026 a confirmé que la 5e travaille l'addition et la soustraction des nombres relatifs ; la multiplication et la division de relatifs sont des objectifs de 4e. Quatre occurrences de multiplications avec facteur négatif dans NC20 (QCM, exercice, automatisme, évaluation) ont été corrigées. Le lot M182 relatif 02 et son test ont été mis à jour.
+### Support technique du profil 5e — 31/12/2026
+
+Le catalogue applicatif contient 11 IDs 5e. Le niveau 5e a été ajouté à la liste blanche API et au normaliseur natif ; la contrainte SQL historique `profiles.level` a été élargie par la migration M181 (`20261231160000_m181_5e_profile_level.sql`). Le test L3 crée désormais un profil 5e et vérifie ses 11 entrées, leur statut référencé et l'isolation inter-familles. Les entrées éditoriales ne sont pas encore des quiz autorisés : aucun contenu 5e n'est rendu publiquement disponible avant les validations requises.
