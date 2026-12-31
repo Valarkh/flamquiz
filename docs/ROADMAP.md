@@ -488,3 +488,8 @@ Récupération GitHub effectuée sur la branche documentaire : les quatre cours 
 Un dossier `docs/pedagogie/MATHEMATIQUES-5E-RECUPERATION-CONVERSATIONS.md` préserve les données retrouvées dans les échanges : identifiants, lots, problèmes, évaluations, révisions, réponses numériques, erreurs, fusions et reclassements. Ce dossier est un registre de récupération, pas un corpus de cours intégraux. Le suivi 5e le référence. Les textes complets absents doivent être retrouvés dans leurs conversations sources ou réécrits avant comptage comme livrables.
 
 **Priorité inchangée :** terminer le socle complet 5e, versionner chaque lot intégral, puis reprendre la couverture 6e et réaliser l'audit croisé 6e/5e avec métadonnées de recherche. Aucun changement à `main` ni à `preserved/`.
+
+
+### Récupération des révisions 5e — 31/12/2026
+
+Le lot `M5-REV-NC01` à `NC05` a été transféré dans `docs/pedagogie/mathematiques-5e/REVISION-NOMBRES-CALCULS-NC01-NC05.md`. Contrôles effectués : NC03 Q3 avait deux bonnes réponses équivalentes ; le transfert NC05 impliquait une équation (ax+b=c) de 4e et a été reclassé/remplacé par un périmètre à dimensions connues. Le relevé `RECUPERATION-REVISION-ET-GEO-PARTIELLE.md` consigne les éléments partiels des révisions GE/DP/PR/PF/PI et des leçons géométriques retrouvées ; aucun distracteur ou texte non restitué n'a été inventé.
