@@ -752,4 +752,4 @@ Un tableau donne les valeurs suivantes : n=1 → 4 ; n=2 → 7 ; n=3 → 10.
 5. Harmoniser les identifiants canoniques et les références dans la roadmap.
 6. Faire relire indépendamment et valider pédagogiquement avant publication.
 
-**Bilan du recueil :** 8 leçons, 30 exercices/problèmes corrigés, 12 automatismes, 20 QCM corrigés et une évaluation sur 20 points avec corrigé. Première rédaction complétée, audit interne en cours, non validée par un professionnel et non publiable publiquement.
+**Bilan du recueil :** 8 leçons, 22 questions de leçon, 30 exercices/problèmes corrigés, 12 automatismes, 20 QCM de révision corrigés et une évaluation sur 20 points avec corrigé. Première rédaction complétée, audit interne en cours, non validée par un professionnel et non publiable publiquement.
