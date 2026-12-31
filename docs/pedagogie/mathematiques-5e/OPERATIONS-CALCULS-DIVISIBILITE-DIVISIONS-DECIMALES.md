@@ -135,66 +135,49 @@ Confondre deux expressions proches qui diffèrent par la présence de parenthès
 
 ---
 
-# OPS-05 — Connaître le vocabulaire des opérations
+# OPS-05 — Nommer les opérations et distinguer termes et facteurs
 
 ## Objectifs
-- Nommer les termes d'une addition, d'une soustraction, d'une multiplication et d'une division.
+- Nommer les éléments d'une addition, d'une soustraction, d'une multiplication et d'une division.
 - Relier le vocabulaire à l'écriture mathématique.
-- Interpréter quotient et reste dans une division euclidienne.
+- Distinguer les termes d'une somme ou d'une différence des facteurs d'un produit.
 
 ## Cours
-- Addition : termes et somme.
-- Soustraction : différence ; premier nombre moins second nombre.
-- Multiplication : facteurs et produit.
-- Division : dividende, diviseur, quotient ; dans une division euclidienne, on ajoute le reste.
+- Addition : les nombres additionnés sont les **termes** ; le résultat est la **somme**.
+- Soustraction : le résultat est la **différence** ; le premier nombre est le **terme diminué** et le second le **terme soustrait**.
+- Multiplication : les nombres multipliés sont les **facteurs** ; le résultat est le **produit**.
+- Division : le nombre que l'on divise est le **dividende**, le nombre par lequel on divise est le **diviseur**, et le résultat est le **quotient**.
 
-Dans une division euclidienne :
-\[
-\text{dividende}=\text{diviseur}\times\text{quotient}+\text{reste}
-\]
-avec un reste positif ou nul et strictement inférieur au diviseur.
+Les mots quotient et reste sont approfondis dans la leçon OPS-07 consacrée à la division euclidienne. Cette séparation évite de répéter la même méthode dans deux leçons.
 
-## Exemple résolu
-\(53=7\times7+4\). Dans la division de 53 par 7, le quotient est 7 et le reste est 4.
+## Exemples résolus
+- Dans \(8+5=13\), 8 et 5 sont les termes ; 13 est la somme.
+- Dans \(17-9=8\), 17 est le terme diminué, 9 le terme soustrait et 8 la différence.
+- Dans \(8\times9=72\), 8 et 9 sont les facteurs ; 72 est le produit.
+- Dans \(42\div6=7\), 42 est le dividende, 6 le diviseur et 7 le quotient.
 
 ## Questions corrigées
 1. Dans \(8\times9=72\), 8 et 9 sont les **facteurs**, 72 est le **produit**.
-2. Dans \(41=6\times6+5\), le quotient est **6**, le reste **5**.
+2. Dans \(42\div6=7\), 42 est le **dividende**, 6 le **diviseur**, 7 le **quotient**.
 3. Dans \(17-9=8\), 8 est la **différence**.
 
 ## Erreur fréquente
-Confondre le quotient avec le reste ou accepter un reste supérieur ou égal au diviseur.
+Confondre les facteurs d'un produit avec les termes d'une somme, ou intervertir dividende et diviseur.
 
 ---
 
-# OPS-06 — Utiliser la distributivité simple
+# OPS-06 — Utiliser la distributivité simple (contenu fusionné dans NC-03)
 
-## Objectifs
-- Comprendre la multiplication d'une somme par un même facteur.
-- Développer une expression du type \(a(b+c)\).
-- Utiliser la distributivité pour calculer mentalement.
+La distributivité numérique et littérale est désormais regroupée dans la leçon canonique **NC-03 — Réduire une expression simple et utiliser la distributivité**, dans le fichier `FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md`.
 
-## Cours
-La distributivité simple :
-\[
-a(b+c)=a\times b+a\times c
-\]
-et
-\[
-a(b-c)=a\times b-a\times c
-\]
+Cette section OPS-06 est conservée uniquement comme repère de correspondance historique. Elle ne constitue pas une leçon autonome, ne doit pas produire un second ID ni être importée comme un contenu distinct. La leçon fusionnée couvre :
+- calculer avec la distributivité numérique, par exemple \(7(20+3)=161\) ;
+- réduire les termes de même nature ;
+- développer une expression littérale simple ;
+- factoriser par facteur commun dans les cas simples ;
+- vérifier une factorisation par développement.
 
-Exemple : \(7\times(20+3)=7\times20+7\times3=140+21=161\).
-
-La distributivité est aussi utilisée avec une lettre en calcul littéral ; cette leçon numérique sera reliée à la leçon de calcul littéral correspondante, sans créer deux apprentissages redondants.
-
-## Questions corrigées
-1. \(4(10+2)=48\).
-2. \(6(20-3)=102\).
-3. \(9\times18=9(20-2)=180-18=162\).
-
-## Erreur fréquente
-Multiplier le premier terme seulement et oublier de multiplier le second.
+La double distributivité et les identités remarquables ne sont pas introduites.
 
 ---
 
