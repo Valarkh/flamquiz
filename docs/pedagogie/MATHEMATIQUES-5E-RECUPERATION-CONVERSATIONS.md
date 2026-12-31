@@ -426,3 +426,12 @@ Les traces attestent l'existence des leçons complètes M5-GEO-C01 hauteurs/orth
 Décisions de consolidation à appliquer : GEO-48/83/84 hauteurs-médianes ; GEO-64/65 symétrie centrale ; GEO-62/87 vues de solides ; GEO-73/89 à comparer ; GEO-79/85 médiatrices/cercle circonscrit ; GEO-59/88 restent séparés (disque/patron cylindre) ; GEO-67 repérage conservé et GEO-68 translation reclassée 4e ; GEO-69/71 limiter aux propriétés du niveau ; GEO-90–100 comparer et fusionner les répétitions ; GEO-46 approfondissement ; GEO-98 propriété du triangle rectangle inscrit dans un demi-cercle retirée du socle 5e ; GEO-70 périmètre à intégrer aux problèmes si redondant.
 
 Archive détaillée : `mathematiques-5e/GEOMETRIE-COMPLEMENT-QUESTIONS-ET-FUSIONS-RECUPERATION.md`. Le lot géométrie reste à consolider et n'est pas déclaré terminé.
+
+
+## 26. Leçons de géométrie C01–C03 — reconstitution éditoriale livrée
+
+Une nouvelle recherche de contexte du 31/12/2026 confirme que les textes intégraux historiques de C01 « Construire une hauteur dans un triangle et repérer l'orthocentre », C02 « Démontrer qu'une médiane partage un triangle en deux aires égales » et C03 « Caractériser le parallélisme avec les angles » avaient bien été rédigés le même jour vers 13:19 UTC, avec cours, exemple résolu, trois QCM corrigés, erreur fréquente et transfert. Toutefois, le corps des textes n'a pas été restitué par la recherche : les mentions et résumés ne constituent pas une copie de ces textes.
+
+Pour ne pas bloquer le travail, une nouvelle version complète a été produite et explicitement étiquetée **reconstitution éditoriale**, sans prétendre qu'il s'agit du texte historique : `mathematiques-5e/LECONS-GEOMETRIE-C01-C03-RECONSTITUTION-EDITORIALE.md`. Elle comprend cours, objectifs, prérequis, exemple résolu, méthode, erreurs fréquentes, trois QCM corrigés et transfert par leçon. Contrôles programme, figures, harmonisation GEO et validation pédagogique restent à faire.
+
+GEO-90 à GEO-100 : les recherches retrouvées ne restituent pas les textes intégraux ; seules des mentions de thèmes et des décisions de fusion sont disponibles. Ne pas les marquer comme récupérés intégralement.
