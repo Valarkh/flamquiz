@@ -301,12 +301,12 @@ Donc **\(B=0,6\)**.
 
 **Réponse : B.** \(-7+3+4=0\).
 
-**Q4.** \(2-3\times(-4)\) vaut :
+**Q4.** \(2+3\times4\) vaut :
 - A. \(-4\)
 - B. \(14\)
 - C. \(20\)
 
-**Réponse : B.** On calcule d'abord \(3\times(-4)=-12\), puis \(2-(-12)=14\).
+**Réponse : B.** On calcule d'abord \(3\times4=12\), puis \(2+12=14\).
 
 **Q5.** \(-2,5+1,2-(-0,8)\) vaut :
 - A. \(-2,1\)
@@ -477,9 +477,9 @@ Calculer \(8+(-3)+(-6)+5\).
 **Correction :** \(8-3-6+5=4\).
 
 ## EX-REL-06 — Enchaînement avec priorité
-Calculer \(-3+4\times(-2)-(-5)\).
+Calculer \(-3+4\times2-(-5)\).
 
-**Correction :** \(-3-8+5=-6\). La multiplication est prioritaire.
+**Correction :** \(-3+8+5=10\). La multiplication est prioritaire.
 
 ## EX-REL-07 — Température
 À 6 h, il fait \(-6,5\,°C\). La température augmente de 8 °C. Quelle est la température finale ?
@@ -525,7 +525,7 @@ Le matin, il fait \(-3,8\,°C\) ; l'après-midi, \(+4,6\,°C\). Calculer l'écar
 8. \(-4+7-5=\boxed{-2}\).
 9. \(6-(-3)-10=\boxed{-1}\).
 10. \(-2+3\times4=\boxed{10}\).
-11. \(-5-2\times(-3)=\boxed{1}\).
+11. \(-5-2\times3=\boxed{-11}\).
 12. Une position passe de \(-7\) à \(+2\) : variation \(2-(-7)=\boxed{+9}\).
 
 ---
@@ -643,11 +643,11 @@ Durée indicative : 35 à 45 minutes. Calculatrice non nécessaire. Les calculs 
 ## Exercice 3 — Enchaînements et priorités (4 points)
 
 1. \(-4+9-7\). (2 pts)
-2. \(3-2\times(-5)\). (2 pts)
+2. \(3-2\times5\). (2 pts)
 
 **Correction :**
 1. \(-4+9-7=5-7=-2\).
-2. \(2\times(-5)=-10\), puis \(3-(-10)=13\).
+2. \(2\times5=10\), puis \(3-10=-7\).
 
 ## Exercice 4 — Situation de température (4 points)
 

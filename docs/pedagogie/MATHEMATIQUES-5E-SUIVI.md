@@ -592,3 +592,27 @@ Statut : contenus rédigés et contrôles ponctuels de calcul effectués ; audit
 Le corpus de pensée informatique est passé à 8 sections de cours, 30 exercices, 12 automatismes, 20 QCM et une évaluation sur 20 points. Deux sections ont été ajoutées : PI-PARAMETRES-VALEURS (correspondance historique PI06) et PI-CONJECTURE (attendu de conjecture par algorithme/tableur). L'ancienne section provisoire PI-06 sur les répétitions est renommée PI-REPETITION-FIXE afin de ne pas confondre avec l'historique PI06.
 
 Statut : contenu rédigé, audit interne en cours ; rapprochement exact NC42–NC45 et PI01–PI08 toujours à terminer.
+## 23. Premier lot M182 de relatifs 5e — 31/12/2026
+
+Les 11 IDs canoniques relatifs sont enregistrés dans le catalogue applicatif (NC11 à NC21). Le premier lot M182 est préparé dans docs/editorial/batches/MATHS-5E-RELATIFS-LOT01.json :
+- 4 leçons : comprendre les relatifs, les placer sur une droite graduée, additionner deux relatifs de même signe, additionner deux relatifs de signes différents ;
+- 4 ressources correctives ;
+- 20 questions de leçon + 4 questions de révision, soit 24 questions candidates ;
+- 3 sources, dont le programme officiel 2026.
+
+Le lot est en brouillon : droits non confirmés, 20 bindings de révision manquants, aucune soumission ni publication. Les 7 autres IDs relatifs sont enregistrés mais leurs contenus M182 seront préparés dans le lot suivant. Le total catalogue est désormais 68 entrées : 56 historiques inchangées, 1 ajout éditorial 6e et 11 ajouts éditoriaux 5e.
+## 24. Deuxième lot M182 de relatifs 5e — 31/12/2026
+
+Le second lot M182 est préparé dans docs/editorial/batches/MATHS-5E-RELATIFS-LOT02.json :
+- 7 leçons : comparer/ranger, opposé, distance à zéro/valeur absolue, soustraction, parenthèses, enchaînements, problèmes ;
+- 7 ressources correctives ;
+- 35 questions de leçon + 7 questions de révision, soit 42 questions candidates ;
+- 3 sources, dont le programme officiel 2026.
+
+Avec le lot 01, le domaine relatif complet compte 11 leçons, 11 ressources et 66 questions candidates. Les 55 questions de leçon attendent des bindings vers les ressources. Droits non confirmés ; aucune soumission ni publication. Le lot 02 et son test dédié sont préparés sur la branche documentaire ; synchronisation applicative et CI restent à effectuer.
+### Correction de frontière NC20 — 31/12/2026
+
+Le contrôle du BO 2026 a confirmé que la 5e travaille l'addition et la soustraction des nombres relatifs ; la multiplication et la division de relatifs sont des objectifs de 4e. Quatre occurrences de multiplications avec facteur négatif dans NC20 (QCM, exercice, automatisme, évaluation) ont été corrigées. Le lot M182 relatif 02 et son test ont été mis à jour.
+### Support technique du profil 5e — 31/12/2026
+
+Le catalogue applicatif contient 11 IDs 5e. Le niveau 5e a été ajouté à la liste blanche API et au normaliseur natif ; la contrainte SQL historique `profiles.level` a été élargie par la migration M181 (`20261231160000_m181_5e_profile_level.sql`). Le test L3 crée désormais un profil 5e et vérifie ses 11 entrées, leur statut référencé et l'isolation inter-familles. Les entrées éditoriales ne sont pas encore des quiz autorisés : aucun contenu 5e n'est rendu publiquement disponible avant les validations requises.

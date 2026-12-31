@@ -519,3 +519,17 @@ Les révisions NC03/NC05 ont été nettoyées ; les versions sources hors niveau
 ### Pensée informatique 5e — complément du 31/12/2026
 
 Le fichier PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md a été enrichi avec PI-PARAMETRES-VALEURS et PI-CONJECTURE ; la section de répétition provisoirement nommée PI-06 est désormais PI-REPETITION-FIXE pour éviter la collision avec le code historique PI06 (paramètres/valeurs). Le corpus compte 8 sections, 30 exercices et 20 QCM. Le rapprochement détaillé NC42–NC45 / PI01–PI08 reste à faire.
+### Premier lot M182 relatifs 5e — 31/12/2026
+
+Les 11 IDs canoniques NC11–NC21 sont enregistrés dans le catalogue applicatif. Le lot 01 M182 comprend NC11, NC12, NC16 et NC17 : 4 leçons, 4 ressources correctives, 24 questions candidates et 3 sources. Les 7 autres contenus relatifs sont prévus dans le lot suivant.
+
+État technique : brouillon, droits non confirmés, 20 bindings de révision manquants, aucune soumission/publication. La CI HOME-NATIVE doit terminer son contrôle sur le commit applicatif courant avant toute affirmation de réussite globale.
+### Second lot M182 relatifs 5e — 31/12/2026
+
+Le lot 02 ajoute les sept autres leçons NC13–NC15 et NC18–NC21, avec 7 ressources correctives et 42 questions candidates. Avec le lot 01, les 11 leçons relatives sont préparées dans deux lots M182, totalisant 66 questions. Le lot 02 et son test sont versionnés sur la branche documentaire ; synchronisation sur la branche applicative et CI restent à effectuer. Les deux lots restent en brouillon, droits non confirmés, bindings non liés, aucune soumission/publication.
+### Correction de frontière NC20 — 31/12/2026
+
+Le contrôle du BO 2026 a confirmé que la 5e travaille l'addition et la soustraction des nombres relatifs ; la multiplication et la division de relatifs sont des objectifs de 4e. Quatre occurrences de multiplications avec facteur négatif dans NC20 (QCM, exercice, automatisme, évaluation) ont été corrigées. Le lot M182 relatif 02 et son test ont été mis à jour.
+### Support technique du profil 5e — 31/12/2026
+
+Le catalogue applicatif contient 11 IDs 5e. Le niveau 5e a été ajouté à la liste blanche API et au normaliseur natif ; la contrainte SQL historique `profiles.level` a été élargie par la migration M181 (`20261231160000_m181_5e_profile_level.sql`). Le test L3 crée désormais un profil 5e et vérifie ses 11 entrées, leur statut référencé et l'isolation inter-familles. Les entrées éditoriales ne sont pas encore des quiz autorisés : aucun contenu 5e n'est rendu publiquement disponible avant les validations requises.
