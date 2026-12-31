@@ -562,3 +562,15 @@ Fichier candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
 - Les IDs canoniques des dix leçons sont enregistrés dans le catalogue applicatif ; les tests dédiés et d'intégrité du catalogue sont présents.
 - Les textes OPS sont des reconstitutions éditoriales, non des transcriptions historiques récupérées.
 - Statut : brouillon, droits non confirmés, 35 bindings correctifs manquants ; aucun envoi en revue, aucune soumission et aucune publication.
+
+
+## 9. Lot M182 fractions et calcul littéral — 31/12/2026
+
+Fichier candidat : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`.
+
+- 16 leçons : F-01 à F-11, NC-01 à NC-04 et ALG-PREUVE.
+- 16 ressources correctives, 76 questions de leçon, 16 questions correctives.
+- F-12/F-13/F-PCT et NC-C05 à NC-C08/ALG-POWERS/ALG-FACTORISER sont des renvois vers les leçons principales fusionnées, sans IDs distincts.
+- Contrôle structurel local favorable ; test d'import, catalogue applicatif et bindings en attente.
+- Les contenus sont des reconstitutions éditoriales et ne doivent pas être présentés comme des transcriptions historiques.
+- Statut : brouillon, droits non confirmés, aucun envoi en revue, aucune soumission et aucune publication.
