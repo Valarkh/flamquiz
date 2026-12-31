@@ -503,3 +503,11 @@ L'utilisateur demande que tous les contenus 6e/5e déjà produits soient intégr
 5. publication publique uniquement après revue professionnelle documentée, droits confirmés et autorisation explicite.
 
 La validation interne n'est pas une validation par un enseignant. L'intégration documentaire n'est pas une disponibilité dans l'application. La disponibilité en bêta n'est pas une publication publique. Les statuts détaillés sont définis dans docs/METHODE-PRODUCTION-PEDAGOGIQUE.md et docs/ROADMAP.md.
+
+### Référentiel canonique nombres et calculs 5e — 31/12/2026
+
+Le fichier REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md rapproche les codes historiques et provisoires et documente les collisions. Il doit être consulté avant toute nouvelle leçon ou tout futur import M182.
+
+Corrections de révisions : M5-REV-NC03 Q3 utilise maintenant uniquement une version à réponse unique ; le transfert NC05 de forme ax+b=c a été remplacé par un problème numérique 5e. Les versions sources invalides sont exclues des contenus actifs.
+
+Gaps à combler avant validation interne : placement NC12, opérations par 10/100/1000 et produits décimaux, division euclidienne dans le cours, 1/10/50 % d'une quantité, factorisation simple, démonstration générale par calcul littéral, puissance dans une expression littérale.
