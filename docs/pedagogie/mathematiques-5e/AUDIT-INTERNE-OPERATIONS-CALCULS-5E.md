@@ -117,6 +117,6 @@ Fichier : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
 - 35 questions de leçon et 10 questions correctives, soit 45 questions candidates. Les questions complémentaires OPS-07-Q04 à Q06 et OPS-11-Q04 à Q05 couvrent les items manquants de la source pédagogique.
 - Contrôle structurel local du JSON : 20 contentIds uniques, 135 choiceIds uniques, 45 prompts uniques, sourceIds présents, une seule bonne réponse par question et liens de remédiation résolus.
 - Provenance « undefined » absente des 20 contenus.
-- Les contrôles arithmétiques des 30 QCM ont été effectués à la rédaction ; le test d'import automatisé avec le catalogue applicatif reste à exécuter.
+- Les 35 questions de leçon et 10 questions correctives ont été contrôlées dans le périmètre du lot ; le test d'import M182, le catalogue et les trois lots M182 existants passent dans la CI backend (53/53 tests). Le workflow HOME-NATIVE-V1 poursuit ses vérifications L2/L3.
 
 Statut : lot en brouillon. Droits non confirmés ; 35 bindings correctifs manquants ; aucune soumission ni publication. Le lot est accessible à une première revue professionnelle, mais ne doit pas être qualifié de validé professionnellement ni de pédagogiquement exhaustif.
