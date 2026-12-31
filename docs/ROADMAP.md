@@ -636,3 +636,11 @@ Le fichier `docs/pedagogie/mathematiques-5e/LECONS-GEO-96-A-98-RECONSTITUTIONS-E
 Chaque leçon comprend cours, exemple, méthode, erreurs fréquentes, trois QCM corrigés, transfert et critère de maîtrise. Ce ne sont pas des textes historiques récupérés. Les figures, l'harmonisation des identifiants, le contrôle approfondi du programme et la validation pédagogique restent à faire.
 
 **État du lot géométrie GEO-90 à GEO-100 :** GEO-90 à GEO-98 ont désormais des versions reconstituées dans deux fichiers (GEO-90–95 et GEO-96–98) ; GEO-99/100 sont couverts par les reconstitutions C01/C02. Le lot n'est pas clos : il reste à harmoniser les fusions, vérifier les figures et la progression, confronter les textes aux attendus officiels, puis effectuer une revue indépendante. Ne pas compter les reconstitutions comme récupérations historiques ni comme contenus publiables.
+
+
+### Consolidation du lot géométrie GEO-90 à GEO-100 — mise à jour 31/12/2026
+- GEO-90 à GEO-95 : six reconstitutions éditoriales versionnées dans `LECONS-GEO-90-A-95-RECONSTITUTIONS-EDITORIALES.md`.
+- GEO-96 à GEO-98 : trois reconstitutions éditoriales versionnées dans `LECONS-GEO-96-A-98-RECONSTITUTIONS-EDITORIALES.md`.
+- GEO-99 : réutilise M5-GEO-C01 (hauteurs/orthocentre) ; GEO-100 : réutilise M5-GEO-C02 (médiane/aires égales). Ne pas créer de copies ; prévoir les alias au catalogue.
+- GEO-50 réutilise M5-GEO-C03 (parallélisme/angles).
+- C01–C03 et GEO-90–98 sont des reconstitutions, non des récupérations historiques. Le lot reste non validé : figures, contrôle complet du programme, arbitrage final des identifiants, revue indépendante et validation pédagogique sont requis.
