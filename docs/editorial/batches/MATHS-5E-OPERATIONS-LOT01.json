@@ -963,10 +963,10 @@
       ]
     },
     {
-      "contentId": "m5-ops-enchaîner",
+      "contentId": "m5-ops-enchainer",
       "contentVersion": "v1",
       "previousVersion": null,
-      "editorialKey": "m5-ops-enchaîner-editorial-v1",
+      "editorialKey": "m5-ops-enchainer-editorial-v1",
       "status": "draft",
       "pedagogicalNote": "Reconstitution éditoriale préparée pour le premier lot M182 opérations 5e. Premier contrôle arithmétique favorable ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
@@ -992,10 +992,10 @@
       },
       "objectives": [
         {
-          "objectiveId": "objective-m5-ops-enchaîner",
+          "objectiveId": "objective-m5-ops-enchainer",
           "text": "Organiser et calculer une expression comportant plusieurs opérations en conservant les priorités et les parenthèses.",
           "notionIds": [
-            "notion-m5-ops-enchaîner"
+            "notion-m5-ops-enchainer"
           ],
           "sourceIds": [
             "src-programme-cycle4-2026",
@@ -1005,7 +1005,7 @@
       ],
       "officialExpectations": [
         {
-          "expectationId": "expectation-m5-ops-enchaîner",
+          "expectationId": "expectation-m5-ops-enchainer",
           "text": "Organiser et calculer une expression comportant plusieurs opérations en conservant les priorités et les parenthèses.",
           "sourceIds": [
             "src-programme-cycle4-2026"
@@ -1015,29 +1015,29 @@
       "prerequisites": [],
       "notions": [
         {
-          "notionId": "notion-m5-ops-enchaîner",
+          "notionId": "notion-m5-ops-enchainer",
           "title": "Enchaîner plusieurs opérations",
           "definition": "Une expression longue se calcule étape par étape ; chaque transformation doit conserver exactement la valeur de l'expression.",
           "competencyIds": [
-            "competency-m5-ops-enchaîner"
+            "competency-m5-ops-enchainer"
           ]
         }
       ],
       "competencies": [
         {
-          "competencyId": "competency-m5-ops-enchaîner",
-          "notionId": "notion-m5-ops-enchaîner",
+          "competencyId": "competency-m5-ops-enchainer",
+          "notionId": "notion-m5-ops-enchainer",
           "title": "Organiser et calculer une expression comportant plusieurs opérations en conservant les priorités et les parenthèses.",
           "officialExpectationIds": [
-            "expectation-m5-ops-enchaîner"
+            "expectation-m5-ops-enchainer"
           ]
         }
       ],
       "structure": {
         "course": [
           {
-            "blockId": "m5-ops-enchaîner-course",
-            "notionId": "notion-m5-ops-enchaîner",
+            "blockId": "m5-ops-enchainer-course",
+            "notionId": "notion-m5-ops-enchainer",
             "title": "Cours",
             "body": "Une expression longue se calcule étape par étape ; chaque transformation doit conserver exactement la valeur de l'expression. Recopier l'expression, traiter les parenthèses, calculer les produits et quotients de gauche à droite, puis les sommes et différences ; contrôler les étapes.",
             "sourceIds": [
@@ -1050,8 +1050,8 @@
         ],
         "definitions": [
           {
-            "blockId": "m5-ops-enchaîner-definition",
-            "notionId": "notion-m5-ops-enchaîner",
+            "blockId": "m5-ops-enchainer-definition",
+            "notionId": "notion-m5-ops-enchainer",
             "title": "Définition",
             "body": "Une expression longue se calcule étape par étape ; chaque transformation doit conserver exactement la valeur de l'expression.",
             "sourceIds": [
@@ -1064,8 +1064,8 @@
         ],
         "methods": [
           {
-            "blockId": "m5-ops-enchaîner-method",
-            "notionId": "notion-m5-ops-enchaîner",
+            "blockId": "m5-ops-enchainer-method",
+            "notionId": "notion-m5-ops-enchainer",
             "title": "Méthode",
             "body": "Recopier l'expression, traiter les parenthèses, calculer les produits et quotients de gauche à droite, puis les sommes et différences ; contrôler les étapes.",
             "sourceIds": [
@@ -1078,8 +1078,8 @@
         ],
         "examples": [
           {
-            "blockId": "m5-ops-enchaîner-example",
-            "notionId": "notion-m5-ops-enchaîner",
+            "blockId": "m5-ops-enchainer-example",
+            "notionId": "notion-m5-ops-enchainer",
             "title": "Exemple résolu",
             "body": "(48−12)÷6+3×5=36÷6+15=6+15=21.",
             "sourceIds": [
@@ -1092,8 +1092,8 @@
         ],
         "frequentErrors": [
           {
-            "blockId": "m5-ops-enchaîner-errors",
-            "notionId": "notion-m5-ops-enchaîner",
+            "blockId": "m5-ops-enchainer-errors",
+            "notionId": "notion-m5-ops-enchainer",
             "title": "Erreurs fréquentes",
             "body": "Supprimer une parenthèse ou remplacer plusieurs parties de l'expression en une seule étape non contrôlée.",
             "sourceIds": [
@@ -1117,8 +1117,8 @@
         {
           "questionId": "M5-OPS-04-Q01",
           "questionVersion": "v1",
-          "notionId": "notion-m5-ops-enchaîner",
-          "competencyId": "competency-m5-ops-enchaîner",
+          "notionId": "notion-m5-ops-enchainer",
+          "competencyId": "competency-m5-ops-enchainer",
           "prompt": "(48−12)÷6+3×5 vaut :",
           "answerType": "single-choice",
           "choices": [
@@ -1155,7 +1155,7 @@
           "revisionLink": {
             "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
             "resource": {
-              "contentId": "m5-ops-enchaîner-remediation",
+              "contentId": "m5-ops-enchainer-remediation",
               "contentVersion": "v1",
               "questions": [
                 {
@@ -1169,8 +1169,8 @@
         {
           "questionId": "M5-OPS-04-Q02",
           "questionVersion": "v1",
-          "notionId": "notion-m5-ops-enchaîner",
-          "competencyId": "competency-m5-ops-enchaîner",
+          "notionId": "notion-m5-ops-enchainer",
+          "competencyId": "competency-m5-ops-enchainer",
           "prompt": "25+18÷3 vaut :",
           "answerType": "single-choice",
           "choices": [
@@ -1207,7 +1207,7 @@
           "revisionLink": {
             "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
             "resource": {
-              "contentId": "m5-ops-enchaîner-remediation",
+              "contentId": "m5-ops-enchainer-remediation",
               "contentVersion": "v1",
               "questions": [
                 {
@@ -1221,8 +1221,8 @@
         {
           "questionId": "M5-OPS-04-Q03",
           "questionVersion": "v1",
-          "notionId": "notion-m5-ops-enchaîner",
-          "competencyId": "competency-m5-ops-enchaîner",
+          "notionId": "notion-m5-ops-enchainer",
+          "competencyId": "competency-m5-ops-enchainer",
           "prompt": "6×(9−4)+12÷3 vaut :",
           "answerType": "single-choice",
           "choices": [
@@ -1259,7 +1259,7 @@
           "revisionLink": {
             "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
             "resource": {
-              "contentId": "m5-ops-enchaîner-remediation",
+              "contentId": "m5-ops-enchainer-remediation",
               "contentVersion": "v1",
               "questions": [
                 {
@@ -3973,10 +3973,10 @@
       ]
     },
     {
-      "contentId": "m5-ops-enchaîner-remediation",
+      "contentId": "m5-ops-enchainer-remediation",
       "contentVersion": "v1",
       "previousVersion": null,
-      "editorialKey": "m5-ops-enchaîner-remediation-editorial-v1",
+      "editorialKey": "m5-ops-enchainer-remediation-editorial-v1",
       "status": "draft",
       "pedagogicalNote": "Ressource corrective associée au premier lot M182 opérations 5e ; liaison technique à créer, droits et revue professionnelle en attente.",
       "defaultSimpleJustification": "Une explication textuelle et une question corrective suffisent ; aucun média n'est nécessaire.",
@@ -4002,10 +4002,10 @@
       },
       "objectives": [
         {
-          "objectiveId": "objective-m5-ops-enchaîner-rem",
+          "objectiveId": "objective-m5-ops-enchainer-rem",
           "text": "Reprendre la méthode : Organiser et calculer une expression comportant plusieurs opérations en conservant les priorités et les parenthèses.",
           "notionIds": [
-            "notion-m5-ops-enchaîner"
+            "notion-m5-ops-enchainer"
           ],
           "sourceIds": [
             "src-programme-cycle4-2026",
@@ -4015,7 +4015,7 @@
       ],
       "officialExpectations": [
         {
-          "expectationId": "expectation-m5-ops-enchaîner",
+          "expectationId": "expectation-m5-ops-enchainer",
           "text": "Organiser et calculer une expression comportant plusieurs opérations en conservant les priorités et les parenthèses.",
           "sourceIds": [
             "src-programme-cycle4-2026"
@@ -4025,29 +4025,29 @@
       "prerequisites": [],
       "notions": [
         {
-          "notionId": "notion-m5-ops-enchaîner",
+          "notionId": "notion-m5-ops-enchainer",
           "title": "Enchaîner plusieurs opérations",
           "definition": "Une expression longue se calcule étape par étape ; chaque transformation doit conserver exactement la valeur de l'expression.",
           "competencyIds": [
-            "competency-m5-ops-enchaîner"
+            "competency-m5-ops-enchainer"
           ]
         }
       ],
       "competencies": [
         {
-          "competencyId": "competency-m5-ops-enchaîner",
-          "notionId": "notion-m5-ops-enchaîner",
+          "competencyId": "competency-m5-ops-enchainer",
+          "notionId": "notion-m5-ops-enchainer",
           "title": "Organiser et calculer une expression comportant plusieurs opérations en conservant les priorités et les parenthèses.",
           "officialExpectationIds": [
-            "expectation-m5-ops-enchaîner"
+            "expectation-m5-ops-enchainer"
           ]
         }
       ],
       "structure": {
         "course": [
           {
-            "blockId": "m5-ops-enchaîner-remediation-course",
-            "notionId": "notion-m5-ops-enchaîner",
+            "blockId": "m5-ops-enchainer-remediation-course",
+            "notionId": "notion-m5-ops-enchainer",
             "title": "Rappel ciblé",
             "body": "Une expression longue se calcule étape par étape ; chaque transformation doit conserver exactement la valeur de l'expression. Recopier l'expression, traiter les parenthèses, calculer les produits et quotients de gauche à droite, puis les sommes et différences ; contrôler les étapes.",
             "sourceIds": [
@@ -4060,8 +4060,8 @@
         ],
         "definitions": [
           {
-            "blockId": "m5-ops-enchaîner-remediation-definition",
-            "notionId": "notion-m5-ops-enchaîner",
+            "blockId": "m5-ops-enchainer-remediation-definition",
+            "notionId": "notion-m5-ops-enchainer",
             "title": "Définition",
             "body": "Une expression longue se calcule étape par étape ; chaque transformation doit conserver exactement la valeur de l'expression.",
             "sourceIds": [
@@ -4074,8 +4074,8 @@
         ],
         "methods": [
           {
-            "blockId": "m5-ops-enchaîner-remediation-method",
-            "notionId": "notion-m5-ops-enchaîner",
+            "blockId": "m5-ops-enchainer-remediation-method",
+            "notionId": "notion-m5-ops-enchainer",
             "title": "Méthode",
             "body": "Recopier l'expression, traiter les parenthèses, calculer les produits et quotients de gauche à droite, puis les sommes et différences ; contrôler les étapes.",
             "sourceIds": [
@@ -4088,8 +4088,8 @@
         ],
         "examples": [
           {
-            "blockId": "m5-ops-enchaîner-remediation-example",
-            "notionId": "notion-m5-ops-enchaîner",
+            "blockId": "m5-ops-enchainer-remediation-example",
+            "notionId": "notion-m5-ops-enchainer",
             "title": "Exemple résolu",
             "body": "(48−12)÷6+3×5=36÷6+15=6+15=21.",
             "sourceIds": [
@@ -4102,8 +4102,8 @@
         ],
         "frequentErrors": [
           {
-            "blockId": "m5-ops-enchaîner-remediation-errors",
-            "notionId": "notion-m5-ops-enchaîner",
+            "blockId": "m5-ops-enchainer-remediation-errors",
+            "notionId": "notion-m5-ops-enchainer",
             "title": "Erreur à éviter",
             "body": "Supprimer une parenthèse ou remplacer plusieurs parties de l'expression en une seule étape non contrôlée.",
             "sourceIds": [
@@ -4125,8 +4125,8 @@
         {
           "questionId": "M5-OPS-04-REM-Q01",
           "questionVersion": "v1",
-          "notionId": "notion-m5-ops-enchaîner",
-          "competencyId": "competency-m5-ops-enchaîner",
+          "notionId": "notion-m5-ops-enchainer",
+          "competencyId": "competency-m5-ops-enchainer",
           "prompt": "Question corrective — (48−12)÷6+3×5 vaut :",
           "answerType": "single-choice",
           "choices": [
