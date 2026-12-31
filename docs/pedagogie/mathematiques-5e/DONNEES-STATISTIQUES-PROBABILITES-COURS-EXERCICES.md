@@ -610,7 +610,7 @@ Dans un groupe de 24 élèves, 9 viennent à pied. Donner la fréquence sous for
 ## STPB-18 — Série de données
 Une enquête porte sur 30 élèves : 3 ont lu 0 livre, 6 ont lu 1 livre, 12 ont lu 2 livres et 9 ont lu 3 livres. Calculer l'effectif total, la fréquence des élèves ayant lu 2 livres et la moyenne du nombre de livres en reconstituant la liste des données.
 
-**Correction :** total = 30 ; fréquence de 2 livres = 12/30 = 0,4 = 40 %. Somme des livres = 0×3 + 1×6 + 2×12 + 3×9 = 57 ; moyenne = 57/30 = 1,9 livre. Pour rester dans le cadre de la moyenne simple, la liste développée contient 30 valeurs : trois zéros, six uns, douze deux et neuf trois.
+**Correction :** total = 30 ; fréquence de 2 livres = 12/30 = 0,4 = 40 %. La liste développée contient trois zéros, six uns, douze deux et neuf trois. En additionnant ces 30 valeurs, on obtient 57 ; moyenne simple = 57/30 = 1,9 livre.
 
 ## STPB-19 — Probabilité et fréquence
 Une urne contient 3 boules rouges et 9 bleues, identiques au toucher. On réalise 30 tirages avec remise et observe 8 rouges. Calculer la probabilité théorique de rouge et la fréquence observée.
