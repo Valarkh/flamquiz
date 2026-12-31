@@ -205,9 +205,9 @@
 
 **Réponse : B.** On divise les deux membres par 5 : (x=35\div5=7).
 
-**Transfert.** Un rectangle a une largeur de 4 cm et une longueur inconnue (x). Son périmètre est de 26 cm. Détermine sa longueur.
+**Transfert source — à reclasser.** Un rectangle a une largeur de 4 cm et une longueur inconnue (x). Son périmètre est de 26 cm. La résolution conduit à (2x+8=26), soit une équation de forme (ax+b=c), classée en 4e dans le programme de référence. Ne pas utiliser cet item comme attendu 5e.
 
-**Correction :** (2x+2\times4=26), donc (2x+8=26), puis (2x=18), et (x=9). La longueur est 9 cm.
+**Remplacement 5e proposé :** un rectangle mesure 9 cm de longueur et 4 cm de largeur. Calcule son périmètre. **Correction :** (P=2\times(9+4)=2\times13=26) cm.
 
 ## Contrôle de conformité à effectuer
 
