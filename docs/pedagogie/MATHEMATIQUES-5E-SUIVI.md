@@ -301,3 +301,13 @@ Trois nouvelles leçons complètes ont été rédigées pour combler les lacunes
 Chaque leçon comprend objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, cinq QCM à réponse unique avec corrections, transfert corrigé et critère de maîtrise.
 
 **Provenance et statut :** nouvelles rédactions de remplacement, et non récupération verbatim des anciennes conversations. Les identifiants NC-13 à NC-15 divergent entre le registre GitHub et certaines traces de conversation ; les identifiants sémantiques restent provisoires jusqu'à arbitrage. Brouillons complets, non corroborés indépendamment, non validés par un enseignant et non publiables en l'état.
+
+
+## 16. Révisions statistiques et probabilités — DP01 et PR01
+
+Fichier : [REVISION-STATISTIQUES-PROBABILITES-DP01-PR01-RECUPERATION.md](mathematiques-5e/REVISION-STATISTIQUES-PROBABILITES-DP01-PR01-RECUPERATION.md)
+
+- **M5-REV-DP01** : cinq questions, choix et réponses retrouvés ; transfert retrouvé. Les explications historiques détaillées et le corrigé historique du transfert manquent. Un corrigé de transfert nouvellement rédigé est clairement séparé.
+- **M5-REV-PR01** : cinq questions, choix et réponses retrouvés ; explication historique de Q5 retrouvée ; consigne du transfert retrouvée. Les explications historiques Q1–Q4 et le corrigé historique du transfert manquent. Les compléments pédagogiques ajoutés sont identifiés comme nouveaux.
+
+Ces deux révisions sont des récupérations partielles/complétées, non des textes historiques intégraux certifiés. Relecture pédagogique requise.
