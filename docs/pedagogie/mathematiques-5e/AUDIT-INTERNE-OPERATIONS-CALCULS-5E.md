@@ -17,7 +17,7 @@ Le bloc comprend 11 thèmes provisoires :
 - OPS-10 : estimation et contrôle de vraisemblance ;
 - OPS-11 : multiplication/division par 10, 100 et 1 000, produits décimaux simples.
 
-Le corpus comporte 33 questions de leçon dans OPS-01 à OPS-10 (OPS-07 en comporte six), 5 QCM dans OPS-11, 10 problèmes corrigés, 10 automatismes, 12 QCM de révision, 8 exercices OPS-11 et une évaluation de synthèse en cinq exercices.
+Après fusion d'OPS-06 dans NC-03, les dix leçons OPS autonomes comportent 35 questions de leçon : OPS-01 à OPS-05 (15), OPS-07 (6), OPS-08 à OPS-10 (9) et OPS-11 (5). Le lot M182 importe ces 35 questions. Le corpus comprend également 10 problèmes corrigés, 10 automatismes, 12 QCM de révision, 8 exercices OPS-11 et une évaluation de synthèse en cinq exercices. NC-03, qui porte la distributivité/factorisation fusionnée, reste une leçon distincte du bloc calcul littéral et n'est pas comptée parmi les dix leçons OPS.
 
 ## 2. Contrôles effectués
 
@@ -57,23 +57,24 @@ La question OPS-04 qui donne (43/3=14\frac13) est mathématiquement correcte. So
 5. **Identifiants. — À REVOIR APRÈS FUSION.** OPS-01 à OPS-11 sont des codes provisoires. L'ID proposé pour OPS-06 est annulé ; NC-03 est la leçon existante de fusion. Générer les IDs des autres leçons à partir des titres finaux approuvés.
 6. **Couverture.** Vérifier les correspondances aux attendus officiels, les prérequis, les exercices de transfert et la couverture de chaque objectif. Le présent audit n'est pas une preuve de couverture exhaustive du programme.
 
-## 5. Proposition de titres canoniques
+## 5. Titres et identifiants canoniques du lot
 
-| Référence de travail | Titre canonique proposé | Arbitrage |
+Les identifiants ci-dessous sont calculés avec `makeLessonId` du runtime à partir du niveau `5e`, de la matière `Maths`, du chapitre `Nombres et calculs` et du titre canonique exact. Ils sont ceux portés par le lot M182 opérations.
+
+| Référence de travail | Titre canonique | lessonId |
 |---|---|---|
-| OPS-01 / NC01 | Choisir l'opération adaptée à un problème | Conserver |
-| OPS-02 / NC02 | Traduire un problème en expression numérique | Conserver |
-| OPS-03 / NC03 | Respecter les priorités opératoires | Conserver |
-| OPS-04 / NC04 | Enchaîner plusieurs opérations | Conserver |
-| OPS-05 / NC05 | Nommer les opérations et distinguer termes et facteurs | Conserver |
-| OPS-06 + NC33 | Développer et factoriser par distributivité simple | Fusion obligatoire |
-| OPS-07 / NC07 | Reconnaître multiples, diviseurs et division euclidienne | Conserver, avec quotient/reste et factorisation simple |
-| OPS-08 / NC08 | Utiliser les critères de divisibilité par 3 et 9 | Conserver |
-| OPS-09 / NC09 | Diviser un nombre décimal par un nombre décimal | Conserver |
-| OPS-10 / NC10 | Estimer et contrôler la vraisemblance d'un résultat | Conserver |
-| OPS-11 | Multiplier et diviser par 10, 100 et 1 000 et calculer des produits décimaux simples | Conserver |
+| OPS-01 | Choisir l'opération adaptée à un problème | `5e.maths.nombres-et-calculs.choisir-l-operation-adaptee-a-un-probleme` |
+| OPS-02 | Traduire un problème en expression numérique | `5e.maths.nombres-et-calculs.traduire-un-probleme-en-expression-numerique` |
+| OPS-03 | Respecter les priorités opératoires | `5e.maths.nombres-et-calculs.respecter-les-priorites-operatoires` |
+| OPS-04 | Enchaîner plusieurs opérations | `5e.maths.nombres-et-calculs.enchainer-plusieurs-operations` |
+| OPS-05 | Nommer les opérations et distinguer termes et facteurs | `5e.maths.nombres-et-calculs.nommer-les-operations-et-distinguer-termes-et-facteurs` |
+| OPS-07 | Reconnaître multiples, diviseurs et division euclidienne | `5e.maths.nombres-et-calculs.reconnaitre-multiples-diviseurs-et-division-euclidienne` |
+| OPS-08 | Utiliser les critères de divisibilité par 3 et 9 | `5e.maths.nombres-et-calculs.utiliser-les-criteres-de-divisibilite-par-3-et-9` |
+| OPS-09 | Diviser un nombre décimal par un nombre décimal | `5e.maths.nombres-et-calculs.diviser-un-nombre-decimal-par-un-nombre-decimal` |
+| OPS-10 | Estimer et contrôler la vraisemblance d'un résultat | `5e.maths.nombres-et-calculs.estimer-et-controler-la-vraisemblance-d-un-resultat` |
+| OPS-11 | Multiplier et diviser par 10, 100 et 1 000 et calculer des produits décimaux simples | `5e.maths.nombres-et-calculs.multiplier-et-diviser-par-10-100-et-1-000-et-calculer-des-produits-decimaux-simples` |
 
-Après fusion, les onze thèmes OPS représentent dix leçons autonomes du bloc opérations, tandis que le contenu fusionné est porté par NC-03 du bloc calcul littéral. Les onze IDs précédemment calculés ne sont pas valides en l'état : l'ID OPS-06 est annulé et la canonicalisation doit être recalculée sur les titres finaux. Aucun ID du bloc opérations n'est réputé enregistré dans le catalogue applicatif.
+OPS-06 n'a pas d'ID ni de contenu autonome : sa distributivité numérique est fusionnée dans NC-03 du fichier calcul littéral, dont l'identifiant sera calculé séparément à partir du titre exact « Réduire une expression simple et utiliser la distributivité ». Les anciens repères NC33, NC34 et ALG-FACTORISER renvoient à cette même leçon fusionnée.
 
 ## 6. Statut et suite
 
@@ -81,8 +82,9 @@ Après fusion, les onze thèmes OPS représentent dix leçons autonomes du bloc 
 - Premier contrôle arithmétique et structurel : effectué, aucun défaut de calcul certain relevé dans le périmètre examiné.
 - Fusion NC-03 / OPS-06 / NC33 / NC34 / ALG-FACTORISER : effectuée dans les sources documentaires.
 - Clarification OPS-05 / OPS-07 : effectuée.
-- Correspondance algorithmique, automatismes, IDs finaux et audit pédagogique exhaustif : à effectuer.
-- IDs canoniques : à générer et vérifier.
+- Correspondance algorithmique : établie au niveau des thèmes ; couverture détaillée des exercices PI à confirmer.
+- Automatismes : contenus OPS-11 présents dans le lot ; rapprochement transversal avec les autres automatismes à terminer.
+- IDs canoniques des dix leçons OPS : définis dans le lot et à vérifier dans le catalogue applicatif.
 - Audit pédagogique exhaustif de progression, prérequis, charge cognitive et couverture : à effectuer.
 - Revue professionnelle par un enseignant : en attente.
 - Droits : à confirmer par le propriétaire.
@@ -104,3 +106,17 @@ Le premier audit arithmétique demeure favorable. En revanche, la canonicalisati
 ### Rattachement de l'algorithme de calcul numérique — 31/12/2026
 
 Le référentiel associe désormais NC42 à PI-01/PI-02, NC43 à PI-04, NC44 à PI-05 et NC45 à PI-REPETITION-FIXE. Cette correspondance est cohérente au niveau des thèmes ; l'audit croisé des exercices et de la couverture exacte de l'attendu officiel reste requis.
+
+
+## 8. Premier lot M182 opérations 5e préparé — 31/12/2026
+
+Fichier : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
+
+- 10 leçons autonomes : OPS-01 à OPS-05, OPS-07 à OPS-11 ; OPS-06 est fusionnée dans NC-03 et n'est pas importée séparément.
+- 10 ressources correctives, une par leçon.
+- 35 questions de leçon et 10 questions correctives, soit 45 questions candidates. Les questions complémentaires OPS-07-Q04 à Q06 et OPS-11-Q04 à Q05 couvrent les items manquants de la source pédagogique.
+- Contrôle structurel local du JSON : 20 contentIds uniques, 135 choiceIds uniques, 45 prompts uniques, sourceIds présents, une seule bonne réponse par question et liens de remédiation résolus.
+- Provenance « undefined » absente des 20 contenus.
+- Les contrôles arithmétiques des 30 QCM ont été effectués à la rédaction ; le test d'import automatisé avec le catalogue applicatif reste à exécuter.
+
+Statut : lot en brouillon. Droits non confirmés ; 35 bindings correctifs manquants ; aucune soumission ni publication. Le lot est accessible à une première revue professionnelle, mais ne doit pas être qualifié de validé professionnellement ni de pédagogiquement exhaustif.

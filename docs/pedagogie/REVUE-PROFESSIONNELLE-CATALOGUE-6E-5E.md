@@ -29,7 +29,7 @@ La validation professionnelle doit identifier le lot, les fichiers et le commit 
 | M6-MATHS-LOT02 | 6e — nombres et calculs | 4 leçons, 4 ressources correctives, 28 questions candidates | M182 versionné dans la branche applicative ; audit interne initial structure/questions réussi ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
 | M5-REL-LOT01 | 5e — nombres relatifs | 4 leçons, 4 ressources correctives, 24 questions candidates | M182 versionné dans la branche applicative ; audit interne initial structure/questions réussi ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
 | M5-REL-LOT02 | 5e — nombres relatifs | 7 leçons, 7 ressources correctives, 42 questions candidates | M182 versionné dans la branche applicative ; CI d'import verte ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
-| M5-OPS | 5e — opérations et calcul littéral associé | OPS-01 à OPS-11 ; distributivité/factorisation fusionnées dans NC-03 ; OPS-05 vocabulaire ; OPS-07 division euclidienne ; OPS-11 automatismes décimaux | Premier contrôle arithmétique favorable ; consolidation anti-doublon effectuée ; audit pédagogique exhaustif et IDs finaux en attente | Oui, comme version de travail reconstituée, en tenant compte des arbitrages du référentiel |
+| M5-OPS-LOT01 | 5e — opérations et calculs | 10 leçons, 10 ressources correctives, 30 questions de leçon et 10 questions de remédiation ; OPS-06 fusionnée dans NC-03 | Candidat M182 créé ; contrôle structurel local effectué ; test d'import et bindings en attente ; droits non confirmés | Oui, sur les textes et le candidat JSON, comme reconstitution à relire |
 | M5-FRACTIONS-ALG | 5e — fractions, puissances, calcul littéral | Cours, exercices, révisions et compléments ; collisions d'IDs documentées | Consolidation et audit en cours | Oui, après consultation du référentiel canonique |
 | M5-PI | 5e — pensée informatique | 8 sections, 30 exercices, 12 automatismes, 20 QCM de révision, évaluation | Corpus enrichi ; audit interne et rapprochement historique en cours | Oui |
 
@@ -61,6 +61,8 @@ Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. 
 - [Candidat M182 du lot relatif 02](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/editorial/batches/MATHS-5E-RELATIFS-LOT02.json)
 
 ### 5e — corpus complémentaire
+- [Candidat M182 — opérations 5e, lot 01](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json)
+- [Audit interne opérations et calculs 5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md)
 - [Audit interne opérations et calculs 5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md)
 - [Leçons relatives reconstituées](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md)
 - [Soustraction, parenthèses, enchaînements et problèmes](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md)

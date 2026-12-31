@@ -545,3 +545,8 @@ Le bloc OPS-01 à OPS-11 a fait l'objet d'une consolidation anti-doublon :
 - L'ID provisoire précédemment calculé pour OPS-06 est annulé. Ne pas créer de leçon distincte pour ALG-FACTORISER/NC34.
 - Le texte OPS-01 à OPS-11 est une reconstitution éditoriale ; aucune récupération exacte des corps historiques n'est revendiquée.
 - Rapport d'audit : `mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md`.
+
+
+## 8. Lot M182 opérations 5e — 31/12/2026
+
+Le candidat `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json` rassemble dix leçons autonomes (OPS-01 à OPS-05, OPS-07 à OPS-11), dix ressources correctives, trente questions de leçon et dix questions correctives. OPS-06 est fusionnée dans NC-03 ; elle ne doit pas être importée comme une leçon distincte. Le JSON a fait l'objet d'un contrôle structurel local, mais le test d'import automatisé et la revue professionnelle restent en attente. Les droits ne sont pas confirmés et trente bindings correctifs restent à construire.

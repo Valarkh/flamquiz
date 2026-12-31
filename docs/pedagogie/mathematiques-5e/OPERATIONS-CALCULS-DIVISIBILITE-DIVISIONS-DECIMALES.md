@@ -144,7 +144,7 @@ Confondre deux expressions proches qui diffèrent par la présence de parenthès
 
 ## Cours
 - Addition : les nombres additionnés sont les **termes** ; le résultat est la **somme**.
-- Soustraction : le résultat est la **différence** ; le premier nombre est le **terme diminué** et le second le **terme soustrait**.
+- Soustraction : on soustrait le second nombre au premier ; le résultat est la **différence**.
 - Multiplication : les nombres multipliés sont les **facteurs** ; le résultat est le **produit**.
 - Division : le nombre que l'on divise est le **dividende**, le nombre par lequel on divise est le **diviseur**, et le résultat est le **quotient**.
 

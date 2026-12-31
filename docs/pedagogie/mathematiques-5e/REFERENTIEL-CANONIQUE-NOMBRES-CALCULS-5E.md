@@ -192,25 +192,26 @@ Décisions de consolidation :
 La proposition produit 11 thèmes canoniques après fusion de la distributivité. Les contenus restent des reconstitutions éditoriales, non validées professionnellement. Audit de couverture/progression exhaustif, droits, bindings et validations restent à effectuer.
 
 
-### Identifiants déterministes calculés — proposition non encore enregistrée
+### Identifiants déterministes calculés — proposition recalculée après fusion
 
-Les titres proposés ci-dessus ont été passés dans la fonction applicative `makeLessonId` (slugify NFD, minuscules, caractères non alphanumériques remplacés par des tirets). Les résultats ci-dessous respectent la limite de 128 caractères. Ils restent des propositions jusqu'à validation des titres et ajout explicite au catalogue applicatif.
+Les identifiants ci-dessous reproduisent la fonction réelle `makeLessonId` de `runtime/src/lesson-id.js` (normalisation NFD, minuscules, remplacement des caractères non alphanumériques, assemblage niveau/matière/chapitre/titre). Ils sont tous inférieurs à 128 caractères. Ils restent proposés jusqu'à l'ajout explicite dans le catalogue applicatif.
 
-| Titre canonique proposé | ID calculé |
-|---|---|
-| Choisir l'opération adaptée à un problème | `5e.maths.nombres-et-calculs.choisir-l-operation-adaptee-a-un-probleme` |
-| Traduire un problème en expression numérique | `5e.maths.nombres-et-calculs.traduire-un-probleme-en-expression-numerique` |
-| Respecter les priorités opératoires | `5e.maths.nombres-et-calculs.respecter-les-priorites-operatoires` |
-| Enchaîner plusieurs opérations | `5e.maths.nombres-et-calculs.enchainer-plusieurs-operations` |
-| Nommer les opérations et distinguer termes et facteurs | `5e.maths.nombres-et-calculs.nommer-les-operations-et-distinguer-termes-et-facteurs` |
-| Développer et factoriser par distributivité simple | `5e.maths.nombres-et-calculs.developper-et-factoriser-par-distributivite-simple` |
-| Reconnaître multiples, diviseurs et division euclidienne | `5e.maths.nombres-et-calculs.reconnaitre-multiples-diviseurs-et-division-euclidienne` |
-| Utiliser les critères de divisibilité par 3 et 9 | `5e.maths.nombres-et-calculs.utiliser-les-criteres-de-divisibilite-par-3-et-9` |
-| Diviser un nombre décimal par un nombre décimal | `5e.maths.nombres-et-calculs.diviser-un-nombre-decimal-par-un-nombre-decimal` |
-| Estimer et contrôler la vraisemblance d'un résultat | `5e.maths.nombres-et-calculs.estimer-et-controler-la-vraisemblance-d-un-resultat` |
-| Multiplier et diviser par 10, 100 et 1 000 et calculer des produits décimaux simples | `5e.maths.nombres-et-calculs.multiplier-et-diviser-par-10-100-et-1-000-et-calculer-des-produits-decimaux-simples` |
+| Leçon autonome | Titre canonique proposé | ID calculé |
+|---|---|---|
+| OPS-01 | Choisir l'opération adaptée à un problème | `5e.maths.nombres-et-calculs.choisir-l-operation-adaptee-a-un-probleme` |
+| OPS-02 | Traduire un problème en expression numérique | `5e.maths.nombres-et-calculs.traduire-un-probleme-en-expression-numerique` |
+| OPS-03 | Respecter les priorités opératoires | `5e.maths.nombres-et-calculs.respecter-les-priorites-operatoires` |
+| OPS-04 | Enchaîner plusieurs opérations | `5e.maths.nombres-et-calculs.enchainer-plusieurs-operations` |
+| OPS-05 | Nommer les opérations et distinguer termes et facteurs | `5e.maths.nombres-et-calculs.nommer-les-operations-et-distinguer-termes-et-facteurs` |
+| OPS-07 | Reconnaître multiples, diviseurs et division euclidienne | `5e.maths.nombres-et-calculs.reconnaitre-multiples-diviseurs-et-division-euclidienne` |
+| OPS-08 | Utiliser les critères de divisibilité par 3 et 9 | `5e.maths.nombres-et-calculs.utiliser-les-criteres-de-divisibilite-par-3-et-9` |
+| OPS-09 | Diviser un nombre décimal par un nombre décimal | `5e.maths.nombres-et-calculs.diviser-un-nombre-decimal-par-un-nombre-decimal` |
+| OPS-10 | Estimer et contrôler la vraisemblance d'un résultat | `5e.maths.nombres-et-calculs.estimer-et-controler-la-vraisemblance-d-un-resultat` |
+| OPS-11 | Multiplier et diviser par 10, 100 et 1 000 et calculer des produits décimaux simples | `5e.maths.nombres-et-calculs.multiplier-et-diviser-par-10-100-et-1-000-et-calculer-des-produits-decimaux-simples` |
+| NC-03 fusionnée | Réduire une expression simple et utiliser la distributivité | `5e.maths.nombres-et-calculs.reduire-une-expression-simple-et-utiliser-la-distributivite` |
 
-
+**Arbitrage :** OPS-06 n'a pas d'ID propre. NC-03 est conservée comme leçon unique de distributivité/factorisation ; les dix autres thèmes OPS forment dix leçons autonomes. Aucun de ces onze IDs n'est encore enregistré dans le catalogue applicatif à la date de cette proposition.
+ 
 ### Mise à jour anti-doublon — distributivité et vocabulaire (31/12/2026)
 
 La consolidation documentaire est effectuée :
