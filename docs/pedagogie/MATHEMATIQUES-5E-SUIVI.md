@@ -662,3 +662,14 @@ Fichier candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
 - Vérification structurelle : 20 contenus, 135 choix uniques, 45 prompts uniques, provenance et liens correctifs cohérents ; une seule bonne réponse par question.
 - Les 10 IDs canoniques sont enregistrés dans le catalogue applicatif ; les 53 tests backend/runtime de la CI passent, dont le test d'import dédié et les trois lots M182.
 - Statut : brouillon, droits non confirmés, 35 bindings correctifs manquants, aucune soumission/publication. Revue professionnelle possible sur les textes, en distinguant les reconstitutions.
+
+
+## 24. Lot M182 fractions et calcul littéral — 31/12/2026
+
+- Fichier : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`.
+- 16 leçons canoniques : F-01 à F-11, NC-01 à NC-04 et ALG-PREUVE.
+- 16 ressources correctives ; 76 questions de leçon + 16 questions correctives = 92.
+- 317 choix ; 32 contentIds, 92 questionIds et 317 choiceIds uniques.
+- Contrôle structurel local favorable : une seule bonne réponse par question, sourceIds déclarés, liens correctifs résolus, aucun « undefined » de provenance.
+- Les 16 IDs sont calculés avec `makeLessonId` et inscrits dans le référentiel canonique ; catalogue applicatif et test d'import dédiés à ajouter.
+- Statut : brouillon ; droits non confirmés ; 76 bindings correctifs manquants ; revue professionnelle et test de compilation en attente ; aucune soumission/publication.
