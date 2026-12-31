@@ -524,3 +524,13 @@ Aucune modification de `main`, fusion, PR ou déploiement n'a été effectuée.
 - Le test `backend/test/m182-real-corpus-5e-fractions-litteral.test.js` vérifie compilation, IDs, 32 candidats, 92 questions, unicité des IDs, provenance, bindings manquants et absence de soumission/publication.
 - Le workflow backend inclut ce test avec les autres lots M182 ; la version enrichie à 134 questions de leçon passe 54/54 tests backend/runtime. Le workflow HOME-NATIVE-V1 run `53045101755` est entièrement vert sur ce commit : L1, Chromium L2, L3 réels, backend/application intégrés et suites M166/M169/M174/M175/M177/M178/M180.
 - Statut : brouillon, droits non confirmés, 134 bindings correctifs manquants, revue professionnelle en attente, aucune soumission ni publication.
+
+
+## 29. Lot M182 opérations et calculs 5e — 1er janvier 2027
+
+- Synchronisation de 12 fichiers depuis la branche documentaire, commit `5d139e1b3393eeaa04d2fbac750765c72bd16e60` : lot JSON, test automatisé, sources pédagogiques consolidées, référentiel canonique, audits et registres de suivi/revue.
+- Lot : 10 leçons autonomes, 10 ressources de remédiation, 35 questions de leçon et 10 questions correctives.
+- Premier audit interne : structure et 45 questions contrôlées ; aucun défaut de calcul ou réponse correcte contradictoire détecté dans ce passage. Rapport `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-LOT-OPERATIONS-M182-5E.md`.
+- Test ajouté : `backend/test/m182-real-corpus-5e-operations.test.js`. Les deux workflows CI doivent réussir sur le HEAD final avant de conclure à l'intégration technique.
+- Statut pédagogique : `draft`, droits non confirmés, bindings correctifs en attente, audit pédagogique exhaustif et revue professionnelle en attente. Aucun contenu soumis ou publié.
+- `main` reste inchangé.
