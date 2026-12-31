@@ -523,3 +523,10 @@ DP01 : questions, choix, réponses et transfert récupérés ; explications dét
 Fichier : `docs/pedagogie/mathematiques-5e/REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md`.
 
 PF01 : questions, choix, réponses et transfert retrouvés ; explications historiques détaillées et solution historique du transfert manquantes. PI01 : questions, choix, réponses et transfert retrouvés ; corrigé historique développé et solution du transfert manquants. Des compléments nouvellement rédigés sont clairement séparés de la récupération. Statut : à relire, non validé, non publié.
+
+
+### Récupération complémentaire — problèmes PS-21 à PS-25 (31/12/2026)
+- Fichier d'archive : `docs/pedagogie/mathematiques-5e/PROBLEMES-PS21-PS25-RECUPERATION-PARTIELLE.md`.
+- PS-21, PS-22, PS-24 et PS-25 : données numériques et résultats partiels consignés, avec contrôles arithmétiques ; formulations, questions et distracteurs historiques incomplets.
+- PS-23 : domaines identifiés uniquement (tableau de consommation d'eau, moyenne simple, pourcentage, conversions), aucune donnée chiffrée retrouvée.
+- Aucun des cinq problèmes n'est déclaré intégralement récupéré, validé ou publiable.
