@@ -593,3 +593,12 @@ PF01 : questions, choix, réponses et transfert retrouvés ; explications histor
 - Transfert M5-FIN-01 « Organiser une sortie scolaire » : 25 élèves, 8€ transport +5€ musée par élève, budget350€ ; total325€, reste25€ ; supplément2€/élève non finançable ; variante28 élèves, total364€, dépassement14€.
 - Une série de 12 questions est un complément et ne remplace pas l'évaluation de 20 exercices.
 - Sujet intégral, barème réel par exercice, corrections complètes non retrouvés ; ne pas déclarer l'évaluation finalisée.
+
+
+### Géométrie 5e — complément et consolidation (31/12/2026)
+- Archive : `docs/pedagogie/mathematiques-5e/GEOMETRIE-COMPLEMENT-QUESTIONS-ET-FUSIONS-RECUPERATION.md`.
+- Clarification : le sujet autonome de géométrie à 15 questions n'a pas été retrouvé. Q5–Q8 sont quatre items partiellement récupérés d'un complément distinct de 12 questions : angles alternes-internes68° (B), triangle48°+67°→65° (B), définition de hauteur (A), prisme18cm²×7cm→126cm³ (C). Distracteurs/formulations exactes manquants ; contrôle de programme du prisme requis.
+- Leçons C01 hauteurs/orthocentre, C02 médianes/aires égales, C03 parallélisme/angles : existence et structure attestées (cours, exemple, trois QCM corrigés, erreur fréquente, transfert), mais texte intégral à réinsérer depuis les conversations sources.
+- A09–A11 : uniquement existence mentionnée, contenu exact non récupéré.
+- Fusions/reclassements GEO consignés dans l'archive : 48/83/84 ; 64/65 ; 62/87 ; 73/89 à comparer ; 79/85 ; 59/88 séparés ; 67/68 (translation→4e) ; 69/71 ; 90–100 ; GEO-46 approfondissement ; GEO-98 hors socle ; GEO-70 à arbitrer.
+- Statut : lot géométrie toujours incomplet, fusions pas encore appliquées au corpus complet.
