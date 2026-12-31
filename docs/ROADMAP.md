@@ -626,3 +626,13 @@ PF01 : questions, choix, réponses et transfert retrouvés ; explications histor
 - Chaque leçon : objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, 3 QCM corrigés, transfert corrigé, critère de maîtrise.
 - Statut : reconstitution éditoriale nouvelle, pas récupération historique. Identifiants encore provisoires. Contrôle des figures, comparaison/fusion avec le catalogue, revue pédagogique et validation restent à faire.
 - GEO-96 à GEO-98 restent à rédiger ; GEO-99/100 sont couverts par C01/C02 reconstituées et doivent être harmonisés avec les entrées historiques.
+
+
+### Production géométrie 5e — GEO-96 à GEO-98 (31/12/2026)
+Le fichier `docs/pedagogie/mathematiques-5e/LECONS-GEO-96-A-98-RECONSTITUTIONS-EDITORIALES.md` a été créé sur la branche documentaire. Il contient trois reconstitutions éditoriales complètes :
+- GEO-96 : constructions de triangles à partir de données ;
+- GEO-97 : somme des angles d'un triangle et calcul d'un angle manquant ;
+- GEO-98 : médiatrices, équidistance et cercle circonscrit, sans anticiper la propriété du triangle rectangle inscrit dans un demi-cercle.
+Chaque leçon comprend cours, exemple, méthode, erreurs fréquentes, trois QCM corrigés, transfert et critère de maîtrise. Ce ne sont pas des textes historiques récupérés. Les figures, l'harmonisation des identifiants, le contrôle approfondi du programme et la validation pédagogique restent à faire.
+
+**État du lot géométrie GEO-90 à GEO-100 :** GEO-90 à GEO-98 ont désormais des versions reconstituées dans deux fichiers (GEO-90–95 et GEO-96–98) ; GEO-99/100 sont couverts par les reconstitutions C01/C02. Le lot n'est pas clos : il reste à harmoniser les fusions, vérifier les figures et la progression, confronter les textes aux attendus officiels, puis effectuer une revue indépendante. Ne pas compter les reconstitutions comme récupérations historiques ni comme contenus publiables.
