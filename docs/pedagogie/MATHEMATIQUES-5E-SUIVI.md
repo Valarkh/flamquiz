@@ -645,3 +645,8 @@ Le référentiel canonique contient maintenant les 11 IDs déterministes propos�
 - OPS-05 a été recentré sur le vocabulaire ; OPS-07 porte multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
 - Rapport mis à jour : `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md`.
 - Premier contrôle arithmétique favorable ; consolidation documentaire effectuée. Le rapprochement algorithme/PI-04, les automatismes, la canonicalisation finale, l'audit pédagogique exhaustif et la revue professionnelle restent en attente. Aucun contenu n'est soumis ou publié.
+
+
+### Correspondance algorithmique — mise à jour 31/12/2026
+
+NC42–NC45 sont maintenant rapprochés de PI-01/PI-02/PI-04/PI-05 et PI-REPETITION-FIXE : séquencer, traduire une formule en instructions, prévoir un résultat et répéter un nombre fixé de fois. La couverture de chaque exercice doit encore être vérifiée dans l'audit croisé ; aucune leçon OPS supplémentaire n'est à créer.
