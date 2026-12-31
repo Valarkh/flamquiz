@@ -2003,6 +2003,7 @@ function questionsValides(q,generated=false){
   return questions;
 }
 function estQuizValide(q){return!!texteQuiz(q?.title)&&questionsValides(q,false)!==null}
+function estQuizOfficielCatalogue(q){return!!q&&typeof q==='object'&&(q.contentScope==='official'||(typeof q.quizId==='string'&&q.quizId.startsWith('catalogue-')))}
 function estDocumentQuiz(d){return!!d&&typeof d==='object'&&d.id!=='etoiles'&&Object.prototype.hasOwnProperty.call(d,'questions')}
 function trierQuizDocuments(documents){
   const saved=[];
@@ -2343,6 +2344,7 @@ async function syncLocalOperationLocked(record){
 function syncLocalOperation(record){return withDocumentLock(record.documentId,()=>syncLocalOperationLocked(record)).catch(()=>{markPersistenceError(record.documentId);return false})}
 function storeResult(promise,id){promise.storeId=id;return promise}
 function store(q,force=false){
+  if(estQuizOfficielCatalogue(q))return storeResult(Promise.resolve(true),String(q.quizId));
   if(!q||q.id==null||String(q.id)==='')return Promise.resolve(false);
   const id=String(q.id);let snapshot,signature;
   try{
@@ -2611,7 +2613,7 @@ function play(quiz,reprise){
     const rec={t:Date.now(),s:won,ok:score,n:quiz.questions.length,u:recordBonus,quizType:quiz.train?'training':quiz.rev?'revision':quiz.bonus?'bonus':'photo',c:quiz.level||(quiz.id?'':currentLevel()),p:PROFIL,ti:String(quiz.title||'').slice(0,40)},rid=quiz.id||(quiz.train?'lecon:'+quiz.title:''),sj=quiz.id?quiz.subject:quiz.train?TH().find(t=>t[2]===quiz.title)?.[0]:'';if(rid)rec.i=rid;if(quiz.id&&quiz.chapitre)rec.ch=String(quiz.chapitre).slice(0,40);if(sj)rec.m=sj;if(completion?.localDurable){rec.a=completion.attemptId;rec.o=completion.operationId;rec.pending=completion.remoteStatus!=='confirmed'}let L=[...stars.log,...(completion?.localDurable?[rec]:[])].slice(-1500);while(L.length>200&&JSON.stringify(L).length>200000)L=L.slice(50);stars.log=L;let gift=false;if(quiz.rev&&stars.revLast!==dayNum()){stars.rev=(stars.rev||0)+1;stars.revLast=dayNum();gift=[...AVATARS.map(a=>a[1]),...COLORS.map(c=>c[2])].includes(stars.rev);if(gift)stars.news=true}if(quiz.train){const t=quiz.title;stars.done={...stars.done,[t]:age(t)>=30?score:Math.max(score,stars.done?.[t]||0)};stars.seen={...stars.seen,[t]:Date.now()}}feed(quiz.bonus&&!quiz.rev&&!quiz.train&&score*2>=quiz.questions.length);if(quiz.id)stars.lastQuiz=quiz.id;if(completion?.snapshot?.data?.progression)setCertifiedProgression(completion.snapshot.data.progression);unlock();const fresh=(certifiedProgression()?.badges||[]).filter(id=>!badgesBefore.has(id)).map(id=>BADGES.find(b=>b[0]===id)).filter(Boolean);
     const starsSaved=await saveStars();
     let quizSaved=true;
-    if(!quiz.bonus){quiz.best=Math.max(score,quiz.best||0);quizSaved=await store(quiz)}
+    if(!quiz.bonus&&!estQuizOfficielCatalogue(quiz)){quiz.best=Math.max(score,quiz.best||0);quizSaved=await store(quiz)}
     const saveOk=starsSaved&&quizSaved;
     app.textContent='';app.className='quiz fin';scrollTo(0,0);
     const total=quiz.questions.length,ratio=score/total,lesson=quiz.train||quiz.rev||quiz.bonus;

@@ -162,6 +162,31 @@ test('documents : set/get avec révision, conflit attaché au document distant',
   compat.dispose();
 });
 
+test('documents : refuse toute copie privée d’un contenu officiel du catalogue', async () => {
+  const runtime = makeRuntime();
+  const compat = makeCompat(runtime);
+  const collection = compat.use('db').collection('data/users/' + FAMILY);
+  const official = {
+    ...makeGeneratedQuiz(),
+    id: 'catalogue-unit',
+    quizId: 'catalogue-unit',
+    contentScope: 'official',
+    quizType: 'training',
+    train: true
+  };
+  await assert.rejects(() => collection.doc(official.id).set(official),
+    error => error.code === 'CATALOGUE_IDENTITY_RESERVED');
+  await assert.rejects(() => collection.doc('private-copy').set({
+    ...official,
+    id: 'private-copy',
+    contentScope: undefined
+  }), error => error.code === 'CATALOGUE_IDENTITY_RESERVED');
+  assert.equal(runtime.calls.put.length, 0);
+  assert.equal(runtime.calls.metadata.length, 0);
+  assert.equal(runtime.calls.publish.length, 0);
+  compat.dispose();
+});
+
 test('sample.json transmet profil, niveau et images au runtime', async () => {
   const runtime = makeRuntime();
   const compat = makeCompat(runtime);

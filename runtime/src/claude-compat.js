@@ -510,6 +510,11 @@ export function createClaudeCompatibility({
               if (!data || typeof data !== "object" || String(data.id) !== documentId) {
                 throw new TypeError("document payload id mismatch");
               }
+              if (documentId.startsWith("catalogue-") || data.contentScope === "official"
+                || (documentId !== "session-quiz" && typeof data.quizId === "string" && data.quizId.startsWith("catalogue-"))) {
+                throw new M153Error("CATALOGUE_IDENTITY_RESERVED",
+                  "Official catalogue content cannot be copied into a private profile document");
+              }
               if (!documentsLoaded) await loadDocuments();
               let payload = clone(data);
               if (Array.isArray(data.questions) && documentId !== "etoiles") {

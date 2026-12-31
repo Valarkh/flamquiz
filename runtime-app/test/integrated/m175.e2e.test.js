@@ -139,6 +139,39 @@ async function attemptsFor(profileId, quizId) {
     where profile_id = ${profileId} and quiz_id = ${quizId}`;
 }
 
+async function localOfficialOperations(page, quizId) {
+  return await page.evaluate(async identifier => {
+    const databases = await indexedDB.databases();
+    const matches = [];
+    for (const description of databases) {
+      if (!description.name?.startsWith('flamquiz-sync-')) continue;
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open(description.name);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      if (!db.objectStoreNames.contains('operations')) {
+        db.close();
+        continue;
+      }
+      const records = await new Promise((resolve, reject) => {
+        const request = db.transaction('operations', 'readonly').objectStore('operations').getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      for (const record of records) {
+        const copiesQuiz = record.documentId === identifier
+          || (Array.isArray(record.value?.questions) && JSON.stringify(record.value).includes(identifier));
+        if (copiesQuiz) {
+          matches.push({ database: description.name, documentId: record.documentId, status: record.status });
+        }
+      }
+    }
+    return matches;
+  }, quizId);
+}
+
 async function snapshotState(current) {
   const response = await current.runtime.getProfileSnapshot(current.profileId, 'm153');
   const snapshot = response.snapshot;
@@ -256,6 +289,13 @@ test('M175 — parcours enfant réel avec fixture synthétique et politique hors
     assert.deepEqual(bAfter.data, bBefore.data);
     assert.equal(bAfter.history.length, 0);
     assert.equal((await attemptsFor(state.familyB.profileId, state.variant.quizId)).length, 0);
+    const privateCopies = await state.sql`
+      select 1 from flamquiz.profile_documents
+      where profile_id = ${state.familyA.profileId} and document_id = ${state.variant.quizId}
+    `;
+    assert.equal(privateCopies.length, 0);
+    assert.deepEqual(await localOfficialOperations(page, state.variant.quizId), [],
+      'le quiz officiel ne doit pas être copié dans les opérations locales privées');
   });
 
   await t.test('hors ligne le catalogue reste lisible mais aucun nouveau quiz officiel ne démarre', async () => {

@@ -1,4 +1,4 @@
-import { isValidQuizForStart } from "../../runtime/src/session-protocol.js";
+import { isValidQuizForStart, isValidSessionState } from "../../runtime/src/session-protocol.js";
 import { buildCatalogueTree } from "./catalogue-roadmap-primitives.js";
 
 export const CERTIFIED_PROGRESSION_PREFIX = "flamquiz.certified-progression.";
@@ -318,6 +318,40 @@ export function normalizeCatalogueQuizzesResponse(response, profileId, expectedL
     return quiz;
   });
   return { quizzes };
+}
+
+function hasAuthorizedOfficialIdentity(quiz) {
+  return isRecord(quiz) && quiz.contentScope === "official" && typeof quiz.quizId === "string"
+    && quiz.quizId.startsWith("catalogue-") && quiz.quizType === "training" && quiz.train === true;
+}
+
+export function isOfficialCatalogueQuiz(quiz) {
+  return isRecord(quiz)
+    && (quiz.contentScope === "official" || (typeof quiz.quizId === "string" && quiz.quizId.startsWith("catalogue-")));
+}
+
+export function findAuthorizedOfficialQuiz(quizzes, identity) {
+  if (!isOfficialCatalogueQuiz(identity) || !Array.isArray(quizzes)) return null;
+  const matches = quizzes.filter(candidate => hasAuthorizedOfficialIdentity(candidate)
+    && candidate.quizId === identity.quizId && candidate.quizVersion === identity.quizVersion);
+  return matches.length === 1 ? matches[0] : null;
+}
+
+export function restoreAuthorizedOfficialSession(sessionState, authorisedQuiz) {
+  if (!isValidSessionState(sessionState) || !isOfficialCatalogueQuiz(sessionState.quiz)
+    || !hasAuthorizedOfficialIdentity(authorisedQuiz)
+    || sessionState.quiz.quizId !== authorisedQuiz.quizId
+    || sessionState.quiz.quizVersion !== authorisedQuiz.quizVersion) return null;
+  const { questionIndex, answers } = sessionState;
+  const questions = authorisedQuiz.questions;
+  if (questionIndex >= questions.length || answers.length !== questions.length
+    || answers.some((answer, index) => answer !== null
+      && (!Number.isSafeInteger(answer) || answer < 0 || answer >= questions[index].choices.length))
+    || answers.some((answer, index) => index > questionIndex && answer !== null)) return null;
+  const score = answers.reduce((total, answer, index) =>
+    total + (answer !== null && answer === questions[index].answer ? 1 : 0), 0);
+  const restored = { ...clone(sessionState), quiz: clone(authorisedQuiz), score };
+  return isValidSessionState(restored) ? restored : null;
 }
 
 export function readNativeCatalogueCache(storage, profileId, level) {

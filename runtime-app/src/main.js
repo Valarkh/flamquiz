@@ -5,7 +5,7 @@ import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
 import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
 import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, SESSION_START_VERSION } from "../../runtime/src/session-protocol.js";
 import { resolveSnapshotApplication, snapshotGuardError, validateServerSnapshot } from "../../runtime/src/snapshot-guard.js";
-import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache, normalizeCatalogueResponse, normalizeCatalogueQuizzesResponse, readNativeCatalogueCache, writeNativeCatalogueCache } from "./native-home.js";
+import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache, normalizeCatalogueResponse, normalizeCatalogueQuizzesResponse, readNativeCatalogueCache, writeNativeCatalogueCache, isOfficialCatalogueQuiz, findAuthorizedOfficialQuiz, restoreAuthorizedOfficialSession } from "./native-home.js";
 import { buildCatalogueNavigationModel, resolveCatalogueLessonQuizzes } from "./catalogue-roadmap-primitives.js";
 import { mountNativeCatalogueNavigation } from "./catalogue-navigation-controller.js";
 import { mountCurator } from "./curator.js";
@@ -880,6 +880,20 @@ async function refreshNativeCatalogue(native) {
     }
   }
   if (state.native !== native || native.destroyed || state.activeProfileId !== profileId || native.profile.level !== level) return;
+  if (native.paused && isOfficialCatalogueQuiz(native.paused.quiz)) {
+    const authorised = catalogueQuizSource === "fresh"
+      ? findAuthorizedOfficialQuiz(catalogueQuizzes, native.paused.quiz)
+      : null;
+    if (authorised) {
+      const restored = restoreAuthorizedOfficialSession(native.paused, authorised);
+      if (restored) native.paused = restored;
+      else await hideOfficialSession(native, "invalid", { clearSession: true });
+    } else {
+      const status = catalogueQuizSource === "fresh" ? "unauthorized" : "unavailable";
+      await hideOfficialSession(native, status, { clearSession: status === "unauthorized" });
+    }
+    if (state.native !== native || native.destroyed || state.activeProfileId !== profileId || native.profile.level !== level) return;
+  }
   native.catalogue = catalogue;
   native.catalogueSource = source;
   native.catalogueQuizzes = catalogueQuizzes;
@@ -1064,9 +1078,39 @@ async function refreshNativeData(native) {
   renderNativeContent();
 }
 
+async function revalidateOfficialQuiz(profile, identity) {
+  try {
+    const response = await state.runtime.getProfileCatalogueQuizzes(profile.profileId);
+    const normalized = normalizeCatalogueQuizzesResponse(response, profile.profileId, profile.level);
+    const quiz = findAuthorizedOfficialQuiz(normalized.quizzes, identity);
+    return quiz ? { status: "authorized", quiz } : { status: "unauthorized", quiz: null };
+  } catch {
+    return { status: "unavailable", quiz: null };
+  }
+}
+
+function officialSessionNotice(status) {
+  if (status === "unauthorized") return "Ce quiz officiel n’est plus autorisé. Il ne sera pas rouvert ; les résultats déjà enregistrés sont conservés.";
+  if (status === "invalid") return "Cette session officielle est illisible ou ne correspond plus au contenu autorisé. Elle ne sera pas rouverte.";
+  return "L’autorisation de ce quiz officiel ne peut pas être revalidée. Aucun contenu officiel n’est ouvert ; réessaie lorsque la connexion sera rétablie.";
+}
+
+async function hideOfficialSession(native, status, { clearSession = false } = {}) {
+  if (clearSession) {
+    native.saveChain = native.saveChain.then(() => native.session.clear()).catch(() => {});
+    await native.saveChain;
+  }
+  native.paused = null;
+  state.currentQuizState = null;
+  state.lastSessionSaveJson = "";
+  native.notice = officialSessionNotice(status);
+  native.noticeKind = "error";
+  destroyNativeIframe(native);
+}
+
 async function startNativeQuiz(quiz, resumeState = null) {
   const native = state.native;
-  if (!native || native.destroyed) return;
+  if (!native || native.destroyed || native.startingOfficial) return;
   if (native.paused && !resumeState) {
     native.notice = "Reprends ou abandonne le quiz en pause avant d’en ouvrir un autre.";
     native.noticeKind = "error";
@@ -1087,6 +1131,41 @@ async function startNativeQuiz(quiz, resumeState = null) {
     native.noticeKind = "error";
     renderNativeContent();
     return;
+  }
+  const officialIdentity = resumeState?.quiz || quiz;
+  if (isOfficialCatalogueQuiz(officialIdentity)) {
+    const generation = state.profileFlowGeneration;
+    native.startingOfficial = true;
+    let revalidation;
+    try {
+      revalidation = await revalidateOfficialQuiz(native.profile, officialIdentity);
+    } finally {
+      native.startingOfficial = false;
+    }
+    if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
+    if (revalidation.status !== "authorized") {
+      await hideOfficialSession(native, revalidation.status, {
+        clearSession: Boolean(resumeState) && revalidation.status === "unauthorized"
+      });
+      if (generation === state.profileFlowGeneration && state.native === native && !native.destroyed) {
+        native.view = "home";
+        renderNativeContent();
+      }
+      return;
+    }
+    if (resumeState) {
+      resumeState = restoreAuthorizedOfficialSession(resumeState, revalidation.quiz);
+      if (!resumeState) {
+        await hideOfficialSession(native, "invalid", { clearSession: true });
+        if (generation === state.profileFlowGeneration && state.native === native && !native.destroyed) {
+          native.view = "home";
+          renderNativeContent();
+        }
+        return;
+      }
+    } else {
+      quiz = revalidation.quiz;
+    }
   }
   native.notice = "";
   native.view = "game";
@@ -1276,6 +1355,25 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
   state.lastSessionSaveJson = "";
   let paused = null;
   try { paused = await session.resume(); } catch { paused = null; }
+  let pausedNotice = "";
+  if (paused && isOfficialCatalogueQuiz(paused.quiz)) {
+    const revalidation = await revalidateOfficialQuiz(profile, paused.quiz);
+    if (revalidation.status === "authorized") {
+      const restored = restoreAuthorizedOfficialSession(paused, revalidation.quiz);
+      if (restored) paused = restored;
+      else {
+        paused = null;
+        pausedNotice = officialSessionNotice("invalid");
+        try { await session.clear(); } catch {}
+      }
+    } else {
+      paused = null;
+      pausedNotice = officialSessionNotice(revalidation.status);
+      if (revalidation.status === "unauthorized") {
+        try { await session.clear(); } catch {}
+      }
+    }
+  }
   // Un changement de profil plus récent invalide entièrement cette ouverture asynchrone.
   if (generation !== state.profileFlowGeneration) {
     if (state.quizSession === session) state.quizSession = null;
@@ -1313,8 +1411,8 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     helloReceived: false,
     pendingCommand: null,
     saveChain: Promise.resolve(),
-    notice: paused && !validPaused ? "Une ancienne session illisible a été conservée sans être lancée." : "",
-    noticeKind: paused && !validPaused ? "error" : ""
+    notice: pausedNotice || (paused && !validPaused ? "Une ancienne session illisible a été conservée sans être lancée." : ""),
+    noticeKind: pausedNotice || (paused && !validPaused) ? "error" : ""
   };
   state.native = native;
   shell(`<section class="game-shell native-shell" data-screen="child-space" data-active-profile="${escapeText(profile.profileId)}">

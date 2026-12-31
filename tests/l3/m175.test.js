@@ -161,6 +161,15 @@ test('M175 — leçon synthétique jouable, deux familles isolées et révocatio
       where quiz_id = ${variant.quizId} and quiz_version = ${variant.quizVersion}
     `;
     assert.equal(global.length, 1);
+    await assert.rejects(() => familyA.runtime.putProfileDocument(familyA.profileId, variant.quizId, {
+      ...variant,
+      best: variant.questions.length
+    }, 0), error => error?.status === 403 && error?.code === 'CATALOGUE_IDENTITY_RESERVED');
+    const privateCopies = await sql`
+      select 1 from flamquiz.profile_documents
+      where family_id = ${familyA.familyId} and profile_id = ${familyA.profileId} and document_id = ${variant.quizId}
+    `;
+    assert.equal(privateCopies.length, 0, 'aucun document privé ne peut copier le quiz officiel');
   });
 
   await t.test('les tentatives, résultats, snapshots et progressions restent privés dans les deux sens', async () => {

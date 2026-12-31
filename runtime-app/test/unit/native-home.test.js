@@ -15,7 +15,10 @@ import {
   normalizeCatalogueResponse,
   normalizeCatalogueQuizzesResponse,
   readNativeCatalogueCache,
-  writeNativeCatalogueCache
+  writeNativeCatalogueCache,
+  isOfficialCatalogueQuiz,
+  findAuthorizedOfficialQuiz,
+  restoreAuthorizedOfficialSession
 } from "../../src/native-home.js";
 
 const PROFILE_A = "22222222-2222-4222-8222-222222222222";
@@ -254,4 +257,55 @@ test("catalogue natif : cache défensif, scopé profil/niveau et résistant aux 
   assert.equal(readNativeCatalogueCache(storage, PROFILE_A, "6e"), null);
   assert.equal(writeNativeCatalogueCache(storage, PROFILE_A, catalogueResponse(PROFILE_B).catalogue, 200), false);
   assert.equal(writeNativeCatalogueCache(null, PROFILE_A, sixth, 200), false);
+});
+
+test("catalogue officiel : identité exacte et reprise sur le contenu frais revalidé", () => {
+  const authorised = {
+    ...quiz(2),
+    id: "catalogue-unit",
+    quizId: "catalogue-unit",
+    quizVersion: "v1",
+    quizType: "training",
+    train: true,
+    contentScope: "official"
+  };
+  assert.equal(isOfficialCatalogueQuiz(authorised), true);
+  assert.equal(isOfficialCatalogueQuiz({
+    ...authorised, contentScope: undefined, quizType: undefined, train: undefined
+  }), true, "le préfixe catalogue suffit même si les autres marqueurs ont été retirés");
+  assert.equal(isOfficialCatalogueQuiz({
+    ...authorised, quizId: "quiz-personal", id: "quiz-personal", quizType: undefined, train: undefined
+  }), true, "le scope officiel suffit même si les autres marqueurs ont été retirés");
+  assert.equal(isOfficialCatalogueQuiz({ ...authorised, quizId: "quiz-personal", id: "quiz-personal", contentScope: undefined }), false);
+  assert.equal(findAuthorizedOfficialQuiz([authorised], authorised), authorised);
+  assert.equal(findAuthorizedOfficialQuiz([{ ...authorised, contentScope: undefined }], authorised), null);
+  assert.equal(findAuthorizedOfficialQuiz([{ ...authorised, quizVersion: "v2" }], authorised), null);
+  assert.equal(findAuthorizedOfficialQuiz([authorised, authorised], authorised), null);
+
+  const alteredQuiz = {
+    ...authorised,
+    questions: authorised.questions.map((question, index) => ({
+      ...question,
+      q: index === 0 ? "Question locale altérée" : question.q,
+      answer: 0
+    }))
+  };
+  const paused = {
+    sessionVersion: 1,
+    status: "active",
+    profileId: PROFILE_A,
+    quiz: alteredQuiz,
+    questionIndex: 1,
+    answers: [0, null],
+    score: 1,
+    updatedAt: "2026-12-30T10:00:00.000Z"
+  };
+  const restored = restoreAuthorizedOfficialSession(paused, authorised);
+  assert.ok(restored);
+  assert.equal(restored.quiz.questions[0].q, authorised.questions[0].q);
+  assert.equal(restored.score, 0, "le score est recalculé avec les réponses du contenu frais");
+  assert.deepEqual(restored.answers, [0, null]);
+  assert.equal(restored.questionIndex, 1);
+  assert.equal(restoreAuthorizedOfficialSession(paused, { ...authorised, contentScope: undefined }), null);
+  assert.equal(restoreAuthorizedOfficialSession(paused, { ...authorised, questions: [authorised.questions[0]] }), null);
 });

@@ -244,6 +244,10 @@ export async function putProfileDocument(sql, principal, documentId, body) {
   assert(body && typeof body === 'object' && !Array.isArray(body), 400, 'INVALID_OPERATION', 'request body is invalid');
   const baseRevision = revisionFromClient(body.baseRevision);
   let { payload, hash } = normalizeDocument(documentId, body.data);
+  const officialCopy = documentId.startsWith('catalogue-') || payload.contentScope === 'official'
+    || (documentId !== 'session-quiz' && typeof payload.quizId === 'string' && payload.quizId.startsWith('catalogue-'));
+  assert(!officialCopy, 403, 'CATALOGUE_IDENTITY_RESERVED',
+    'official catalogue content cannot be copied into a private profile document');
   return await sql.begin(async tx => {
     await lockActiveSession(tx, principal);
     if (Object.hasOwn(payload, 'generationId')) {

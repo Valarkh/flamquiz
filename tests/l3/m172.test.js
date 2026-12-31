@@ -75,12 +75,17 @@ test('M172 — validation graduée, variantes, révocation et intégrité dans l
     assert.deepEqual(await authorisedQuizzes(currentRuntime, profileId), []);
     const documents = await currentRuntime.getProfileDocuments(profileId);
     assert.ok(documents.documents.some(document => document.id === 'personal-m172'));
-    await currentRuntime.putProfileDocument(profileId, 'personal-m172', {
+    await assert.rejects(() => currentRuntime.putProfileDocument(profileId, 'personal-m172', {
       ...source.payload,
       pedagogicalStatus: 'approved',
       catalogueApproved: true,
       contentScope: 'official'
-    }, 1);
+    }, 1), error => error?.status === 403 && error?.code === 'CATALOGUE_IDENTITY_RESERVED');
+    const unchangedDocuments = await currentRuntime.getProfileDocuments(profileId);
+    assert.deepEqual(
+      unchangedDocuments.documents.find(document => document.id === 'personal-m172')?.payload,
+      source.payload
+    );
     assert.deepEqual(await authorisedQuizzes(currentRuntime, profileId), []);
     const response = await fetch(`${baseUrl}/profiles/${profileId}/catalogue/authorizations`, {
       method: 'POST',
