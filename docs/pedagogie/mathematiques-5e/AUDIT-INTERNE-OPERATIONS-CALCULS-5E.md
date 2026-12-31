@@ -120,3 +120,8 @@ Fichier : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
 - Les 35 questions de leçon et 10 questions correctives ont été contrôlées dans le périmètre du lot ; le test d'import M182, le catalogue et les trois lots M182 existants passent dans la CI backend (53/53 tests). Le workflow HOME-NATIVE-V1 poursuit ses vérifications L2/L3.
 
 Statut : lot en brouillon. Droits non confirmés ; 35 bindings correctifs manquants ; aucune soumission ni publication. Le lot est accessible à une première revue professionnelle, mais ne doit pas être qualifié de validé professionnellement ni de pédagogiquement exhaustif.
+
+
+### Preuve d'intégration complète M182 — 31/12/2026
+
+Le workflow HOME-NATIVE-V1 `53045101755` a terminé avec succès sur le commit applicatif `66e448efe17fdb8afffa82446259c5627bc8cbe8`. Les contrôles L1, Chromium L2, L3 réels, backend/application intégrés et suites M166/M169/M174/M175/M177/M178/M180 sont tous verts. Le lot opérations est présent dans le même catalogue 5e que les lots relatifs et fractions/calcul littéral.
