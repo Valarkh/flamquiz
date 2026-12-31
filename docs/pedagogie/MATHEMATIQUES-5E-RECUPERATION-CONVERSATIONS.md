@@ -516,3 +516,6 @@ Gaps à combler avant validation interne : placement NC12, opérations par 10/10
 Le fichier COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md ajoute six leçons/reconstitutions pour couvrir les manques relevés par le programme : opérations décimales et puissances de 10, placement des relatifs, pourcentages usuels, factorisation simple, preuve générale et expression littérale contenant une puissance. OPS-07 inclut maintenant la division euclidienne et la factorisation simple d'entiers.
 
 Les révisions NC03/NC05 ont été nettoyées ; les versions sources hors niveau ou à réponse multiple ne sont plus actives. Les nouveaux contenus restent en audit interne et leurs codes restent provisoires.
+### Pensée informatique 5e — complément du 31/12/2026
+
+Le fichier PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md a été enrichi avec PI-PARAMETRES-VALEURS et PI-CONJECTURE ; la section de répétition provisoirement nommée PI-06 est désormais PI-REPETITION-FIXE pour éviter la collision avec le code historique PI06 (paramètres/valeurs). Le corpus compte 8 sections, 30 exercices et 20 QCM. Le rapprochement détaillé NC42–NC45 / PI01–PI08 reste à faire.
