@@ -58,10 +58,10 @@ test("builds a canonical hierarchy and excludes ambiguous duplicates", () => {
   assert.deepEqual(duplicate.tree[0].subjects[0].chapters[0].lessons.map(lesson => lesson.id), ["l2"]);
 });
 
-test("accepts 68 canonical backend lessons, including eleven editorial 5e additions", () => {
-  assert.equal(LESSON_CATALOGUE.length, 68);
+test("accepts 78 canonical backend lessons, including twenty-one editorial 5e additions", () => {
+  assert.equal(LESSON_CATALOGUE.length, 78);
   const tree = buildCatalogueTree(LESSON_CATALOGUE);
-  assert.equal(tree.lessonCount, 68);
+  assert.equal(tree.lessonCount, 78);
   assert.equal(tree.invalidCount, 0);
   for (const lesson of LESSON_CATALOGUE) {
     const context = createCatalogueGenerationContext({
