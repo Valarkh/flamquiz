@@ -478,3 +478,14 @@ Production :
 - 1 évaluation sur 20 points avec corrigé et barème.
 
 NC42–NC45 doivent être fusionnés/transférés dans PI ; les conditions et boucles conditionnelles sont exclues du socle visé. Statut : première rédaction complète du domaine ciblé, non validée et non publiable. Rapprochement historique, contrôle indépendant, harmonisation des IDs et validation qualifiée restent à faire.
+
+
+## 15. Corrections M169 — grandeurs, mesures et volumes (31/12/2026)
+
+- Rapport indépendant conservé sans modification : `mathematiques-5e/AUDIT-INDEPENDANT-GRANDEURS-MESURES-5E-M169.md` (commit de livraison M169 `345a95f979771392f5157406aff53842543d948b`).
+- Recueil corrigé : `mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` (commit `aee108a417b9d1d1abb8d30746d65fc3a9a632fc`).
+- Les 9 anomalies IMPORTANTES sont traitées dans le recueil : traçabilité GM-04 Q1, arrondi GM-06, volumes intérieurs, tâche de dénombrement représenté, contenu et barème analytique de l'évaluation, couverture GM-02/GM-08 et données indépendantes.
+- Corrections mineures associées : vocabulaire des cubes unités/rangées, distracteurs, doublon A8/R6, explication R10, arrondis, distinction volume extérieur/contenance, ordre non strict de la banque et traçabilité PS-GM-13 à 15.
+- L'évaluation comporte désormais 7 exercices et conserve exactement 20 points ; elle vérifie conversions de longueur/aire/volume/capacité, cube/pavé, prisme, disque, cylindre, dénombrement et volume composé.
+
+**Statut :** première version corrigée après audit indépendant, mais **non validée pédagogiquement et non publiable**. À faire : revue indépendante post-correction, figures vérifiées, harmonisation des IDs et rapprochement historique si les sources intégrales deviennent disponibles. Ne pas confondre corrections M169 appliquées et validation finale.
