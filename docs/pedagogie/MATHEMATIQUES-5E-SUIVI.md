@@ -565,3 +565,18 @@ Statuts à appliquer à chaque leçon et à chaque lot :
 Les statuts éditoriaux, les statuts techniques et les statuts de curation M174 sont indépendants. Une leçon validée en interne peut avancer vers la bêta privée sans attendre les autres leçons, mais aucune revue IA/interne ne doit être qualifiée de validation enseignante. Chaque passage doit être prouvé par un audit, une correction, un commit, un test, une fiche de revue professionnelle ou une décision de publication.
 
 Le registre ne doit plus utiliser « non publiable » comme synonyme de « pas encore relu par un enseignant » : préciser plutôt le niveau de validation réellement atteint et le canal autorisé (travail interne, bêta privée, public). La publication publique demeure bloquée tant que la revue professionnelle et les contrôles de droits ne sont pas documentés.
+
+## 20. Référentiel canonique nombres et calculs 5e — 31/12/2026
+
+Le référentiel croisé est disponible dans docs/pedagogie/mathematiques-5e/REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md. Il résout les correspondances sémantiques entre NC01–NC10, NC11–NC21, F01–F13 et NC25–NC45, sans réattribuer les anciens numéros aux contenus reconstruits.
+
+Points à traiter avant validation interne du domaine :
+- collisions NC-01 à NC-04 / NC01 à NC04 et F-04 / F04 ;
+- fusion de la distributivité OPS-06 / NC-03 / NC33 ;
+- leçon dédiée NC12 sur le placement des relatifs ;
+- compléments opérations : puissances de 10, produits décimaux simples et division euclidienne ;
+- compléments calcul littéral : factorisation simple, preuve générale et expression contenant une puissance ;
+- pourcentages 1 %, 10 %, 50 % d'une quantité ;
+- transfert NC42–NC45 vers pensée informatique.
+
+M5-REV-NC03 Q3 et le transfert NC05 ont été nettoyés dans la version active ; les versions sources invalides restent exclues des futurs payloads. Statut global : audit interne en cours, pas encore validé en interne, revue professionnelle à organiser par lot.
