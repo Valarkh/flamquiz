@@ -1031,6 +1031,81 @@ Un réservoir cylindrique a un rayon de 2 dm et une hauteur totale de 10 dm. Il 
 
 Réponse : environ 87,92 L.
 
+
+## PS-GM-13 — Le carton de rangement (données historiques partiellement récupérées)
+
+Un carton rectangulaire mesure 40 cm de long, 30 cm de large et 25 cm de haut. Calculer son volume en cm³, puis en dm³ et en litres.
+
+**Correction**
+- V = 40 × 30 × 25 = 30 000 cm³.
+- 30 000 cm³ ÷ 1 000 = 30 dm³.
+- 30 dm³ = 30 L.
+
+Réponse : 30 000 cm³, soit 30 dm³ ou 30 L.
+
+**Traçabilité :** les dimensions et le résultat 30 000 cm³ = 30 dm³ étaient présents dans le registre historique GM-ET01. L'énoncé complet et ses options n'ont pas été retrouvés ; cette formulation est une reconstitution.
+
+## PS-GM-14 — La piscine circulaire (données historiques partiellement récupérées)
+
+Une piscine a une forme cylindrique. Son diamètre intérieur est de 4 m et la hauteur d'eau est de 1,2 m. Calculer le volume d'eau en m³ puis en litres. Utiliser π ≈ 3,14.
+
+**Correction**
+- Rayon : 4 ÷ 2 = 2 m.
+- V = π × 2² × 1,2 = 4,8π m³.
+- Avec π ≈ 3,14 : V ≈ 4,8 × 3,14 = 15,072 m³.
+- 15,072 m³ = 15 072 L.
+
+Réponse : environ 15 072 L.
+
+**Traçabilité :** le registre GM-ET02 conservait diamètre 4 m, profondeur 1,2 m et résultat 4,8π m³ ≈ 15,072 m³ = 15 072 L. L'énoncé intégral et ses options n'ont pas été retrouvés ; cette formulation est une reconstitution.
+
+## PS-GM-15 — Le cube de stockage (données historiques partiellement récupérées)
+
+Un bac cubique a une arête de 50 cm. Calculer son volume en cm³, puis en dm³ et en litres.
+
+**Correction**
+- V = 50 × 50 × 50 = 125 000 cm³.
+- 125 000 cm³ ÷ 1 000 = 125 dm³.
+- 125 dm³ = 125 L.
+
+Réponse : 125 000 cm³, soit 125 dm³ ou 125 L.
+
+**Traçabilité :** les données et le résultat étaient présents dans le registre GM-ET03. L'énoncé complet et ses options n'ont pas été retrouvés ; cette formulation est une reconstitution.
+
+## Série d'automatismes — 10 rappels rapides
+
+Cette série est nouvelle : elle ne prétend pas récupérer les libellés historiques GM-A01 à GM-A10.
+
+**A1.** Convertir 2,4 m en cm.  
+Réponse : **240 cm**.
+
+**A2.** Convertir 0,75 m² en dm².  
+Réponse : **75 dm²**, car 1 m² = 100 dm².
+
+**A3.** Convertir 3 dm³ en cm³.  
+Réponse : **3 000 cm³**.
+
+**A4.** Convertir 1,8 m³ en litres.  
+Réponse : **1 800 L**.
+
+**A5.** Calculer le volume d'un cube d'arête 2 cm.  
+Réponse : **8 cm³**.
+
+**A6.** Calculer le volume d'un pavé de 2 cm × 3 cm × 4 cm.  
+Réponse : **24 cm³**.
+
+**A7.** Un prisme a une aire de base de 12 cm² et une hauteur de 5 cm. Donner son volume.  
+Réponse : **60 cm³**.
+
+**A8.** Donner l'aire exacte d'un disque de rayon 3 cm.  
+Réponse : **9π cm²**.
+
+**A9.** Donner le volume exact d'un cylindre de rayon 2 cm et de hauteur 3 cm.  
+Réponse : **12π cm³**.
+
+**A10.** À combien de millilitres correspond 1 cm³ ?  
+Réponse : **1 mL**.
+
 ---
 
 # Partie C — Révision générale : 12 questions
@@ -1217,4 +1292,4 @@ Les contenus sont alignés sur les objectifs explicitement présents dans le pro
 7. Attribuer des identifiants canoniques après dédoublonnage du registre.
 8. Définir les métadonnées de recherche seulement lors de l'audit croisé 6e/5e, conformément à la décision de production.
 
-**Statut :** 8 leçons, 24 questions de compréhension (3 par leçon), 12 problèmes corrigés, une révision de 12 questions et une évaluation de 20 points sont rédigés. La première rédaction est complète sur le périmètre défini, mais elle n'est pas encore validée pédagogiquement ni autorisée à la publication.
+**Statut :** 8 leçons, 24 questions de compréhension (3 par leçon), 15 problèmes corrigés, une série de 10 automatismes, une révision de 12 questions et une évaluation de 20 points sont rédigés. La première rédaction est complète sur le périmètre défini, mais elle n'est pas encore validée pédagogiquement ni autorisée à la publication.
