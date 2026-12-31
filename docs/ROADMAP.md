@@ -493,3 +493,8 @@ Un dossier `docs/pedagogie/MATHEMATIQUES-5E-RECUPERATION-CONVERSATIONS.md` prés
 ### Récupération des révisions 5e — 31/12/2026
 
 Le lot `M5-REV-NC01` à `NC05` a été transféré dans `docs/pedagogie/mathematiques-5e/REVISION-NOMBRES-CALCULS-NC01-NC05.md`. Contrôles effectués : NC03 Q3 avait deux bonnes réponses équivalentes ; le transfert NC05 impliquait une équation (ax+b=c) de 4e et a été reclassé/remplacé par un périmètre à dimensions connues. Le relevé `RECUPERATION-REVISION-ET-GEO-PARTIELLE.md` consigne les éléments partiels des révisions GE/DP/PR/PF/PI et des leçons géométriques retrouvées ; aucun distracteur ou texte non restitué n'a été inventé.
+
+
+### Complément de récupération des révisions de géométrie — 31/12/2026
+
+Le fichier `docs/pedagogie/mathematiques-5e/REVISION-GEOMETRIE-GE01-GE03-RECUPERATION.md` conserve les éléments exacts restitués pour GE01 (angles/parallélisme), GE02 (triangles et droites remarquables) et GE03 (solides/volumes). Les énoncés/distracteurs non récupérés restent explicitement manquants ; GE03 est soumis à un contrôle de conformité de niveau avant réutilisation.
