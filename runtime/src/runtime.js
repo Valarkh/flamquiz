@@ -279,6 +279,15 @@ export function createFlamQuizRuntime({
       await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/pin/device");
     },
+    async resolveRevisionResource(profileId, request) {
+      await requireSession();
+      await ensureDevice();
+      assert(typeof profileId === "string" && profileId.length > 0, "profileId is required");
+      const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/revision-resources/resolve", {
+        method: "POST", body: request
+      });
+      return { resolution: result.resolution, duplicate: result.duplicate === true };
+    },
     async generateQuiz({ profileId, prompt, images, level, chapterId, generationId, revisionOf, signal, onProgress }) {
       await requireSession();
       await ensureDevice();

@@ -43,12 +43,13 @@ function memoryDeviceStorage() {
   return { get: async () => deviceId, set: async value => { deviceId = value ?? null; } };
 }
 
-export function makeRuntime({ baseUrl, supabaseUrl, anonKey, ai = null }) {
+export function makeRuntime({ baseUrl, supabaseUrl, anonKey, ai = null, revisionResources = null }) {
   const config = parseRuntimeConfig({
     schemaVersion: 1,
     api: { baseUrl },
     supabase: { url: supabaseUrl, anonKey },
-    ...(ai ? { ai } : {})
+    ...(ai ? { ai } : {}),
+    ...(revisionResources ? { revisionResources } : {})
   });
   const storage = memoryStorage();
   return createFlamQuizRuntime({

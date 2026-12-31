@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, existsSync, copyFileSync 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const sourceScript = fileURLToPath(new URL('../../scripts/write-runtime-config.mjs', import.meta.url));
@@ -13,7 +14,8 @@ const baseEnv = () => {
     'API_BASE_URL', 'SUPABASE_URL', 'API_URL', 'SUPABASE_ANON_KEY',
     'SUPABASE_PUBLISHABLE_KEY', 'ANON_KEY', 'PUBLISHABLE_KEY',
     'AI_RUNTIME_PROVIDER', 'DATABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY',
-    'SERVICE_ROLE_KEY', 'SECRET_KEY', 'PIN_PEPPER'
+    'SERVICE_ROLE_KEY', 'SECRET_KEY', 'PIN_PEPPER',
+    'REVISION_OFFLINE_PRIVATE_KEY', 'REVISION_OFFLINE_PUBLIC_KEY'
   ]) delete env[key];
   return env;
 };
@@ -42,6 +44,14 @@ const valid = {
   SUPABASE_URL: 'http://127.0.0.1:54321',
   SUPABASE_ANON_KEY: 'sb_publishable_test_key'
 };
+
+function revisionKeys() {
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  return {
+    privateKey: privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64url'),
+    publicKey: publicKey.export({ format: 'der', type: 'spki' }).toString('base64url')
+  };
+}
 
 test('writes only the public allowlisted shape and defaults AI to unconfigured', () => {
   const run = runGenerator({
@@ -170,4 +180,37 @@ test('rejects Supabase URLs containing credentials, query, or fragment', () => {
       assert.equal(run.config, null, `config written for: ${supabaseUrl}`);
     } finally { rmSync(run.root, { recursive: true, force: true }); }
   }
+});
+
+test('writes an Ed25519 public revision key without requiring the private key', () => {
+  const keys = revisionKeys();
+  const run = runGenerator({ ...valid, REVISION_OFFLINE_PUBLIC_KEY: keys.publicKey });
+  try {
+    assert.equal(run.result.status, 0, run.result.stderr);
+    assert.deepEqual(run.config.revisionResources, { publicKey: keys.publicKey });
+    assert.equal(JSON.stringify(run.config).includes(keys.privateKey), false);
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('accepts a matching key pair and rejects mismatched revision keys', () => {
+  const keys = revisionKeys();
+  const matching = runGenerator({
+    ...valid,
+    REVISION_OFFLINE_PRIVATE_KEY: keys.privateKey,
+    REVISION_OFFLINE_PUBLIC_KEY: keys.publicKey
+  });
+  try {
+    assert.equal(matching.result.status, 0, matching.result.stderr);
+    assert.deepEqual(matching.config.revisionResources, { publicKey: keys.publicKey });
+  } finally { rmSync(matching.root, { recursive: true, force: true }); }
+  const mismatched = runGenerator({
+    ...valid,
+    REVISION_OFFLINE_PRIVATE_KEY: keys.privateKey,
+    REVISION_OFFLINE_PUBLIC_KEY: revisionKeys().publicKey
+  });
+  try {
+    assert.notEqual(mismatched.result.status, 0);
+    assert.match(mismatched.result.stderr, /public and private keys differ/);
+    assert.equal(mismatched.config, null);
+  } finally { rmSync(mismatched.root, { recursive: true, force: true }); }
 });

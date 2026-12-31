@@ -12,11 +12,13 @@ import { createPinService } from './pin.js';
 import { LESSON_CATALOGUE } from './lesson-catalogue.js';
 import { listCatalogueAuthorizedQuizzes } from './catalogue-authorizations.js';
 import { handleCuratorRequest } from './catalogue-curator.js';
+import { createRevisionResourceService } from './revision-resources.js';
+import { createRevisionOfflineSigner } from './revision-offline.js';
 
 // M165.1 — liste blanche des niveaux de profil (miroir de la contrainte SQL profiles.level).
 const PROFILE_LEVELS = new Set(['6e', 'Seconde']);
 
-export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride, pinPepper = '', reauthParent = null }) {
+export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride, pinPepper = '', reauthParent = null, revisionOfflinePrivateKey = null, revisionOfflineTtlMs = undefined, revisionOfflineSigner = null, revisionNow = () => new Date() }) {
   const authenticator = createAuthenticator({
     sql,
     supabaseUrl,
@@ -34,6 +36,12 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
     quotaPeriod: aiConfig.quotaPeriod || 'all',
     maxConcurrent: aiConfig.maxConcurrent ?? 1
   });
+  const revisionSigner = revisionOfflineSigner || createRevisionOfflineSigner({
+    privateKey: revisionOfflinePrivateKey,
+    ttlMs: revisionOfflineTtlMs,
+    now: revisionNow
+  });
+  const revisionResources = createRevisionResourceService({ sql, signer: revisionSigner, now: revisionNow });
   const pinService = createPinService({
     sql,
     pepper: pinPepper,
@@ -377,6 +385,14 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       if (method === 'GET' && pinDeviceMatch) {
         const principal = await authenticator.authorizeAdult(req, pinDeviceMatch[1]);
         return sendJson(res, 200, await pinService.getDeviceVerifier(principal));
+      }
+
+      const revisionResourceMatch = /^\/profiles\/([0-9a-f-]{36})\/revision-resources\/resolve$/.exec(path);
+      if (method === 'POST' && revisionResourceMatch) {
+        const body = await readJson(req);
+        const principal = await authenticator.authorize(req, revisionResourceMatch[1]);
+        const result = await revisionResources.resolve(principal, body);
+        return sendJson(res, 200, { ok: true, ...result });
       }
 
       const aiMatch = /^\/profiles\/([0-9a-f-]{36})\/ai\/quiz$/.exec(path);

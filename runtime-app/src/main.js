@@ -2,7 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { scrypt } from "@noble/hashes/scrypt";
 import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig, createPinClient, createBrowserPinStorage } from "../../runtime/src/index.js";
 import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
-import { isValidCompletedGeneration, isValidRevisionQuiz } from "../../runtime/src/claude-compat.js";
+import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
+import { verifyRevisionResolution } from "../../runtime/src/revision-offline.js";
+import { isValidRevisionResourceRequest, revisionResourceRequestKey } from "../../runtime/src/revision-contract.js";
 import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, startVersionForQuiz } from "../../runtime/src/session-protocol.js";
 import { getNearTransferCheck, resolveAnswerFeedback } from "../../runtime/src/pedagogical-feedback.js";
 import { resolveSnapshotApplication, snapshotGuardError, validateServerSnapshot } from "../../runtime/src/snapshot-guard.js";
@@ -10,6 +12,10 @@ import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedPr
 import { buildCatalogueNavigationModel, resolveCatalogueLessonQuizzes } from "./catalogue-roadmap-primitives.js";
 import { mountNativeCatalogueNavigation } from "./catalogue-navigation-controller.js";
 import { mountCurator } from "./curator.js";
+import {
+  readCachedRevisionResolution, writeCachedRevisionResolution, removeCachedRevisionResolution,
+  readPendingRevision, writePendingRevision, clearPendingRevision
+} from "./revision-cache.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -19,7 +25,8 @@ const state = {
   quizSession: null, currentQuizState: null, activeBridge: null,
   sessionListener: null, lastSessionSaveJson: "",
   sessionClearPromise: null, sessionClearError: null, profileFlowGeneration: 0,
-  access: null, conversionIntentId: null, native: null, curatorCleanup: null
+  access: null, conversionIntentId: null, native: null, curatorCleanup: null,
+  revisionPublicKey: null
 };
 
 const CONVERSION_INTENT_KEY = "flamquiz.guest-conversion-intent.v1";
@@ -770,99 +777,80 @@ function captureCompletedRevision(native, outcome) {
     || current.answers.some(answer => !Number.isInteger(answer))) return;
   trackNativeRevisionMistakes(native, current);
   const incorrectCount = native.revisionMistakeQuestions.size;
-  if (incorrectCount > 0) native.completedRevision = { source, incorrectCount };
+  if (incorrectCount === 0) return;
+  const items = [...native.revisionMistakeQuestions].sort((left, right) => left - right).map(index => {
+    const question = source.questions[index];
+    return {
+      index,
+      prompt: question.q,
+      request: revisionRequest(source, question)
+    };
+  });
+  native.completedRevision = { source, incorrectCount, items };
 }
 
-function revisionRequest(source, native, incorrectCount) {
-  const revisionOf = quizIdentity(source);
-  if (!/^[A-Za-z0-9._:-]{1,128}$/.test(revisionOf.quizId)
-    || !/^[A-Za-z0-9._:-]{1,128}$/.test(revisionOf.quizVersion)) return null;
-  const level = typeof source.level === "string" && source.level ? source.level : native.profile.level || "6e";
-  const chapterId = typeof source.chapterId === "string" && source.chapterId
-    ? source.chapterId : typeof source.chapitre === "string" ? source.chapitre : null;
-  return {
-    prompt: `Créer une révision avec des questions nouvelles sur les notions de « ${source.title} ». L'élève a rencontré ${incorrectCount} difficulté${incorrectCount > 1 ? "s" : ""}; ne recopier aucun énoncé source.`,
-    revisionOf,
-    level,
-    chapterId
+function revisionRequest(source, question) {
+  if (!question?.questionId || !question?.questionVersion) return null;
+  const request = {
+    source: quizIdentity(source),
+    questionId: question.questionId,
+    questionVersion: question.questionVersion
   };
+  return isValidRevisionResourceRequest(request) ? request : null;
 }
 
-function ownedGeneratedQuiz(quiz, profileId) {
-  if (quiz.profileId === undefined) {
-    Object.defineProperty(quiz, "profileId", {
+function ownedRevisionQuiz(quiz, profileId) {
+  const owned = JSON.parse(JSON.stringify(quiz));
+  if (owned.profileId === undefined) {
+    Object.defineProperty(owned, "profileId", {
       value: profileId,
       enumerable: false,
       configurable: true,
       writable: true
     });
   }
-  return quiz;
-}
-
-function pendingRevisionRequest(pending) {
-  const request = pending?.request;
-  const revisionOf = request?.revisionOf;
-  if (!request || typeof request.prompt !== "string" || !request.prompt.trim() || request.prompt.length > 12000
-    || !revisionOf || typeof revisionOf !== "object"
-    || !/^[A-Za-z0-9._:-]{1,128}$/.test(revisionOf.quizId || "")
-    || !/^[A-Za-z0-9._:-]{1,128}$/.test(revisionOf.quizVersion || "")
-    || (request.level !== null && typeof request.level !== "string")
-    || (request.chapterId !== null && typeof request.chapterId !== "string")) return null;
-  return {
-    prompt: request.prompt,
-    revisionOf: { quizId: revisionOf.quizId, quizVersion: revisionOf.quizVersion },
-    level: request.level,
-    chapterId: request.chapterId
-  };
-}
-
-function proposalFromPending(native, pending, request) {
-  return {
-    ...request,
-    source: {
-      title: "Ton activité précédente",
-      ...request.revisionOf,
-      level: request.level || native.profile.level
-    },
-    incorrectCount: null,
-    generationId: pending.generationId,
-    status: "waiting",
-    message: "Recherche de ta révision précédente…",
-    retryable: false,
-    quiz: null
-  };
+  return owned;
 }
 
 function revisionErrorMessage(error) {
-  if (error?.code === "NETWORK_UNAVAILABLE") return "La connexion est nécessaire pour créer ou retrouver cette révision. Ta demande est conservée sur cet appareil ; réessaie lorsque le réseau revient.";
-  if (error?.code === "AI_REVISION_SOURCE_NOT_FOUND") return "La source de cette révision n’est plus disponible ou autorisée. Aucune nouvelle génération n’a été lancée.";
-  if (error?.code === "AI_REVISION_SOURCE_INVALID") return "La source de cette révision n’est plus intacte. Aucune nouvelle génération n’a été lancée.";
-  if (error?.code === "AI_GENERATION_OUTCOME_UNKNOWN" || error?.code === "AI_GENERATION_IN_PROGRESS") return "La création précédente est encore en vérification. Ne lance pas une seconde révision ; utilise « Vérifier ».";
-  if (error?.code === "AI_QUOTA_EXCEEDED") return "Le quota de génération est atteint. Demande à un adulte ; ton activité précédente reste inchangée.";
-  return "La révision n’a pas pu aboutir. Ton activité et ton résultat précédents sont inchangés.";
+  if (error?.code === "NETWORK_UNAVAILABLE") return "La connexion est nécessaire pour retrouver cette ressource. Ta demande est conservée sur cet appareil ; aucune génération IA ne sera lancée.";
+  if (["REVISION_SOURCE_NOT_AUTHORIZED", "REVISION_RESOURCE_NOT_AUTHORIZED", "REVISION_SOURCE_NOT_FOUND"].includes(error?.code)) {
+    return "La source ou la ressource préparée n’est plus disponible ou autorisée. Aucun contenu n’est ouvert et ton résultat précédent reste intact.";
+  }
+  if (error?.code === "REVISION_OFFLINE_GRANT_EXPIRED") return "L’autorisation de cette copie locale est expirée. Reconnecte-toi pour la revalider ; aucune génération IA ne sera lancée.";
+  if (["REVISION_OFFLINE_GRANT_REQUIRED", "REVISION_OFFLINE_GRANT_INVALID"].includes(error?.code)) {
+    return "Cette copie locale ne possède pas d’autorisation signée valide. Elle ne sera pas ouverte ; aucune génération IA ne la remplacera.";
+  }
+  return "La ressource préparée n’a pas pu être ouverte. Ton activité et ton résultat précédents sont inchangés, et aucun appel IA n’a été lancé.";
 }
 
 function nativeRevisionPanel(native) {
   const proposal = native.revisionProposal;
   if (!proposal) return "";
+  const selected = proposal.items?.[proposal.selectedIndex] || null;
   const offered = proposal.status === "offered";
-  const ready = proposal.status === "ready" && proposal.quiz;
+  const ready = proposal.status === "ready" && proposal.quiz && proposal.resolution;
   const loading = proposal.status === "loading" || native.revisionBusy || native.revisionReconciling;
-  const waiting = proposal.status === "waiting";
-  const canAccept = offered || ((proposal.status === "error" || proposal.status === "offline") && proposal.retryable);
-  const message = proposal.message || (offered
-    ? `Tu as rencontré ${proposal.incorrectCount} difficulté${proposal.incorrectCount > 1 ? "s" : ""} dans « ${proposal.source.title} ». Veux-tu t’entraîner avec des questions différentes ?`
-    : "Ta révision est une activité séparée.");
-  return `<section class="panel native-revision" data-revision-proposal data-revision-status="${escapeText(proposal.status)}">
-    <h2>Réviser autrement</h2>
+  const canAccept = Boolean(selected?.request) && (offered
+    || ((proposal.status === "error" || proposal.status === "offline") && proposal.retryable));
+  const unavailableMessage = "Aucune ressource préparée n’est disponible pour cette question. Aucune génération IA ne sera lancée ; tu peux poursuivre ton parcours normalement.";
+  const message = offered && selected && !selected.request
+    ? unavailableMessage
+    : proposal.message || (offered
+      ? `Tu as rencontré ${proposal.incorrectCount} difficulté${proposal.incorrectCount > 1 ? "s" : ""} dans « ${proposal.source.title} ». Choisis une question à retravailler avec une ressource préparée.`
+      : "Cette révision est une activité séparée.");
+  const expiry = proposal.expiresAt ? new Date(proposal.expiresAt).toLocaleString("fr-FR") : "";
+  return `<section class="panel native-revision" data-revision-proposal data-revision-status="${escapeText(proposal.status)}" data-revision-question-id="${escapeText(selected?.request?.questionId || "")}" data-revision-offline="${proposal.offline === true}">
+    <h2>Réviser avec une ressource préparée</h2>
     <p data-revision-message>${escapeText(message)}</p>
-    <p class="small muted">Cette activité ne modifie ni ton résultat précédent, ni ta maîtrise de la leçon, ni tes récompenses. ${offered ? "Si tu acceptes, une génération IA utilisera le quota prévu pour ton profil. Tu peux aussi ignorer cette proposition sans rien perdre." : ""}</p>
+    ${proposal.items?.length > 1 && !loading && !ready ? `<label>Question à retravailler<select data-revision-question>${proposal.items.map((item, index) => `<option value="${index}" ${index === proposal.selectedIndex ? "selected" : ""}>${escapeText(item.prompt)}</option>`).join("")}</select></label>` : ""}
+    ${ready ? `<div class="panel" data-revision-resource><h3>Explication préparée</h3><p data-revision-explanation>${escapeText(proposal.resolution.link.explanation)}</p><p class="small muted">Notion : ${escapeText(proposal.resolution.link.notionId)} · Compétence : ${escapeText(proposal.resolution.link.competencyId)}</p></div>` : ""}
+    ${proposal.offline && ready ? `<p class="small muted" data-revision-offline-notice>Copie locale autorisée jusqu’au ${escapeText(expiry)}, non revalidée pendant la coupure. Les révocations serveur seront prioritaires au retour réseau.</p>` : ""}
+    <p class="small muted">Cette activité ne modifie ni ton résultat précédent, ni ta maîtrise de la leçon, ni tes récompenses. Aucun appel IA et aucun quota ne sont utilisés. Tu peux ignorer cette proposition sans rien perdre.</p>
     <div class="actions">
-      ${canAccept && !loading ? `<button class="primary" type="button" data-revision-accept>${offered ? "Oui, créer ma révision" : "Réessayer"}</button>` : ""}
+      ${canAccept && !loading ? `<button class="primary" type="button" data-revision-accept>${offered ? "Oui, utiliser la ressource préparée" : "Réessayer"}</button>` : ""}
       ${ready && !loading ? '<button class="primary" type="button" data-revision-open>Ouvrir ma révision</button>' : ""}
-      ${waiting && !loading ? '<button class="secondary" type="button" data-revision-check>Vérifier</button>' : ""}
-      ${!loading ? `<button class="secondary" type="button" data-revision-dismiss>${offered ? "Non, merci" : "Plus tard"}</button>` : ""}
+      ${!loading ? `<button class="secondary" type="button" data-revision-dismiss>${offered ? "Non, merci" : "Fermer"}</button>` : ""}
     </div>
   </section>`;
 }
@@ -1044,6 +1032,8 @@ function renderNativeContent() {
   content.hidden = game;
   navigation.hidden = game;
   gameBar.hidden = !game;
+  const gameNotice = gameBar.querySelector("[data-game-notice]");
+  if (gameNotice) gameNotice.textContent = game && native.notice ? native.notice : "Lecteur de quiz";
   gameHost.hidden = !game;
   for (const button of navigation.querySelectorAll("[data-native-nav]")) {
     if (button.dataset.nativeNav === native.view) button.setAttribute("aria-current", "page");
@@ -1105,11 +1095,23 @@ function renderNativeContent() {
   if (revisionOpen) revisionOpen.addEventListener("click", () => {
     if (native.revisionProposal?.quiz) void startNativeQuiz(native.revisionProposal.quiz);
   });
-  const revisionCheck = content.querySelector("[data-revision-check]");
-  if (revisionCheck) revisionCheck.addEventListener("click", () => { void reconcilePendingRevision(native); });
+  const revisionQuestion = content.querySelector("[data-revision-question]");
+  if (revisionQuestion) revisionQuestion.addEventListener("change", () => {
+    const proposal = native.revisionProposal;
+    if (!proposal) return;
+    proposal.selectedIndex = Number(revisionQuestion.value);
+    proposal.status = "offered";
+    proposal.message = "";
+    proposal.retryable = false;
+    proposal.quiz = null;
+    proposal.resolution = null;
+    proposal.offline = false;
+    proposal.expiresAt = null;
+    renderNativeContent();
+  });
   const revisionDismiss = content.querySelector("[data-revision-dismiss]");
   if (revisionDismiss) revisionDismiss.addEventListener("click", () => {
-    native.dismissedRevisionId = native.revisionProposal?.generationId || null;
+    clearPendingRevision(localStorage, native.profile.profileId);
     native.revisionProposal = null;
     native.completedRevision = null;
     renderNativeContent();
@@ -1120,41 +1122,133 @@ function renderNativeContent() {
   if (abandon) abandon.addEventListener("click", () => { void abandonNativeQuiz(); });
 }
 
+function revisionGrantError(result) {
+  const error = new Error(result?.reason || "invalid offline revision authorization");
+  error.code = result?.status === "expired"
+    ? "REVISION_OFFLINE_GRANT_EXPIRED"
+    : result?.status === "unauthorized" ? "REVISION_OFFLINE_GRANT_REQUIRED" : "REVISION_OFFLINE_GRANT_INVALID";
+  error.retryable = false;
+  return error;
+}
+
+async function verifyPreparedResolution(resolution, profileId, requireAuthorization) {
+  const verification = await verifyRevisionResolution(resolution, {
+    profileId,
+    publicKey: state.revisionPublicKey,
+    requireAuthorization
+  });
+  if (verification.status !== "valid") throw revisionGrantError(verification);
+  return verification;
+}
+
+async function resolvePreparedRevision(native, request, { offline = false } = {}) {
+  const profileId = native.profile.profileId;
+  const readVerifiedCache = async () => {
+    const cached = readCachedRevisionResolution(localStorage, profileId, request);
+    if (!cached) throw revisionGrantError({ status: "unauthorized", reason: "grant_missing" });
+    const verification = await verifyPreparedResolution(cached, profileId, true);
+    return { resolution: cached, verification, fromCache: true, duplicate: false };
+  };
+  if (offline) return await readVerifiedCache();
+  try {
+    const result = await state.runtime.resolveRevisionResource(profileId, request);
+    if (result.resolution?.status === "unavailable") {
+      removeCachedRevisionResolution(localStorage, profileId, request);
+      return { resolution: result.resolution, unavailable: true, fromCache: false, duplicate: result.duplicate };
+    }
+    const verification = await verifyPreparedResolution(result.resolution, profileId, false);
+    const cacheStored = verification.offline
+      ? writeCachedRevisionResolution(localStorage, profileId, request, result.resolution)
+      : false;
+    return {
+      resolution: result.resolution,
+      verification,
+      fromCache: false,
+      duplicate: result.duplicate,
+      cacheStored
+    };
+  } catch (error) {
+    if (error?.code === "NETWORK_UNAVAILABLE") return await readVerifiedCache();
+    removeCachedRevisionResolution(localStorage, profileId, request);
+    throw error;
+  }
+}
+
+function proposalFromPending(native, pending) {
+  const request = pending.request;
+  const index = pending.sourcePayload.questions.findIndex(question =>
+    question.questionId === request.questionId && question.questionVersion === request.questionVersion);
+  return {
+    source: pending.sourcePayload,
+    items: [{
+      index: Math.max(0, index),
+      prompt: index >= 0 ? pending.sourcePayload.questions[index].q : "Question de ton activité précédente",
+      request
+    }],
+    selectedIndex: 0,
+    incorrectCount: 1,
+    status: "offered",
+    message: "",
+    retryable: false,
+    quiz: null,
+    resolution: null,
+    offline: false,
+    expiresAt: null
+  };
+}
+
 async function acceptNativeRevision(native) {
   const proposal = native.revisionProposal;
-  if (!proposal || native.revisionBusy || native.revisionReconciling || state.activeProfileId !== native.profile.profileId) return;
+  if (!proposal || native.revisionBusy || state.activeProfileId !== native.profile.profileId) return;
+  const selected = proposal.items?.[proposal.selectedIndex];
+  if (!selected?.request) {
+    proposal.status = "unavailable";
+    proposal.message = "Aucune ressource préparée n’est associée à cette question. Aucune génération IA ne sera lancée.";
+    proposal.retryable = false;
+    renderNativeContent();
+    return;
+  }
   const generation = state.profileFlowGeneration;
-  const sample = state.activeBridge?.use("sample");
-  if (!sample) return;
-  proposal.generationId ||= createNativeStartId().replace(/^start-/, "gen-");
+  const profileId = native.profile.profileId;
   proposal.status = "loading";
-  proposal.message = "Création de ta révision en cours. Tu peux quitter cet écran ; la demande sera retrouvée sur cet appareil.";
+  proposal.message = "Recherche de la ressource préparée et vérification de son autorisation…";
   proposal.retryable = false;
-  native.dismissedRevisionId = null;
+  proposal.quiz = null;
+  proposal.resolution = null;
+  proposal.offline = false;
+  proposal.expiresAt = null;
   native.revisionBusy = true;
   renderNativeContent();
   try {
-    const quiz = await sample.json(proposal.prompt, {
-      images: [],
-      level: proposal.level,
-      chapterId: proposal.chapterId,
-      generationId: proposal.generationId,
-      revisionOf: proposal.revisionOf
-    });
+    if (!writePendingRevision(localStorage, profileId, selected.request, proposal.source)) {
+      const error = new Error("revision recovery storage is unavailable");
+      error.code = "REVISION_RECOVERY_STORAGE_UNAVAILABLE";
+      throw error;
+    }
+    const outcome = await resolvePreparedRevision(native, selected.request, { offline: navigator.onLine === false });
     if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
-    proposal.quiz = ownedGeneratedQuiz(quiz, native.profile.profileId);
-    proposal.generationId = quiz.generationId || proposal.generationId;
+    clearPendingRevision(localStorage, profileId);
+    if (outcome.unavailable) {
+      proposal.status = "unavailable";
+      proposal.message = "Aucune ressource préparée n’est disponible pour cette question. Aucune génération IA ne sera lancée ; tu peux poursuivre ton parcours normalement.";
+      proposal.retryable = false;
+      return;
+    }
+    proposal.resolution = outcome.resolution;
+    proposal.quiz = ownedRevisionQuiz(outcome.resolution.revisionQuiz, profileId);
     proposal.status = "ready";
-    proposal.message = `Ta révision « ${quiz.title} » est prête. Elle contient uniquement des questions simples, sans image ni manipulation.`;
-    await refreshNativeData(native);
+    proposal.offline = outcome.fromCache;
+    proposal.expiresAt = outcome.verification.expiresAt || null;
+    proposal.message = outcome.fromCache
+      ? "Ta révision préparée est disponible depuis une copie locale autorisée, non revalidée pendant la coupure."
+      : "Ta révision préparée est prête. Elle réutilise une ressource autorisée, sans appel IA ni quota.";
   } catch (error) {
     if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
-    let pending = null;
-    try { pending = sample.getPending(); } catch {}
-    proposal.generationId = pending?.generationId || proposal.generationId;
-    proposal.status = error?.code === "NETWORK_UNAVAILABLE" ? "offline" : "error";
-    proposal.retryable = error?.retryable === true || ["NETWORK_UNAVAILABLE", "AI_GENERATION_IN_PROGRESS", "AI_RECOVERY_PENDING", "AI_GENERATION_NOT_FOUND"].includes(error?.code);
+    const grantError = ["REVISION_OFFLINE_GRANT_REQUIRED", "REVISION_OFFLINE_GRANT_INVALID", "REVISION_OFFLINE_GRANT_EXPIRED"].includes(error?.code);
+    proposal.status = error?.code === "NETWORK_UNAVAILABLE" || grantError ? "offline" : "error";
+    proposal.retryable = error?.retryable === true || error?.code === "NETWORK_UNAVAILABLE" || grantError;
     proposal.message = revisionErrorMessage(error);
+    if (!proposal.retryable) clearPendingRevision(localStorage, profileId);
   } finally {
     if (generation === state.profileFlowGeneration && state.native === native && !native.destroyed) {
       native.revisionBusy = false;
@@ -1166,105 +1260,95 @@ async function acceptNativeRevision(native) {
 async function reconcilePendingRevision(native) {
   if (!native || native.destroyed || native.revisionBusy || native.revisionReconciling
     || state.activeProfileId !== native.profile.profileId) return;
-  const sample = state.activeBridge?.use("sample");
-  if (!sample) return;
-  let pending;
-  try { pending = sample.getPending(); } catch { return; }
-  const request = pendingRevisionRequest(pending);
-  if (!request || native.dismissedRevisionId === pending.generationId) return;
-  const generation = state.profileFlowGeneration;
-  const proposal = native.revisionProposal?.generationId === pending.generationId
-    ? native.revisionProposal : proposalFromPending(native, pending, request);
-  native.revisionProposal = proposal;
+  const pending = readPendingRevision(localStorage, native.profile.profileId);
+  if (!pending) return;
+  const currentRequest = native.revisionProposal?.items?.[native.revisionProposal?.selectedIndex]?.request;
+  const sameRequest = currentRequest && revisionResourceRequestKey(currentRequest) === revisionResourceRequestKey(pending.request);
+  native.revisionProposal = sameRequest ? native.revisionProposal : proposalFromPending(native, pending);
   native.revisionReconciling = true;
-  proposal.status = "waiting";
-  proposal.message = "Recherche de ta révision précédente…";
   renderNativeContent();
-  let result = null;
-  let failure = null;
   try {
-    result = await state.runtime.getAiGeneration(native.profile.profileId, pending.generationId);
-  } catch (error) {
-    failure = error;
+    await acceptNativeRevision(native);
+  } finally {
+    if (state.native === native && !native.destroyed) {
+      native.revisionReconciling = false;
+      renderNativeContent();
+    }
   }
-  if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
-  native.revisionReconciling = false;
-  if (failure) {
-    proposal.status = failure?.code === "AI_GENERATION_NOT_FOUND" ? "error" : "offline";
-    proposal.retryable = true;
-    proposal.message = failure?.code === "AI_GENERATION_NOT_FOUND"
-      ? "Cette demande n’a pas été enregistrée. Tu peux réessayer sans changer ton activité précédente."
-      : revisionErrorMessage(failure);
-    renderNativeContent();
-    return;
-  }
-  const status = result?.generation?.status;
-  const matches = result?.generation?.generationId === pending.generationId;
-  if (matches && status === "completed"
-    && isValidCompletedGeneration(result, pending.generationId, native.profile.profileId)
-    && isValidRevisionQuiz(result.quiz, request.revisionOf)) {
-    try { localStorage.removeItem("flamquiz.ai-pending." + native.profile.profileId); } catch {}
-    proposal.quiz = ownedGeneratedQuiz(result.quiz, native.profile.profileId);
-    proposal.status = "ready";
-    proposal.message = `Ta révision « ${result.quiz.title} » a été retrouvée. Aucun nouvel appel de génération n’a été nécessaire.`;
-  } else if (matches && status === "failed_retryable") {
-    proposal.status = "error";
-    proposal.retryable = true;
-    proposal.message = "La création précédente peut être reprise avec la même demande. Ton activité source sera vérifiée à nouveau.";
-  } else if (matches && (status === "failed_final" || status === "unusable_source")) {
-    try { localStorage.removeItem("flamquiz.ai-pending." + native.profile.profileId); } catch {}
-    proposal.status = "error";
-    proposal.retryable = false;
-    proposal.message = "La création précédente n’a pas abouti. Aucune nouvelle génération ne sera lancée automatiquement.";
-  } else {
-    proposal.status = "waiting";
-    proposal.retryable = false;
-    proposal.message = "La création précédente est encore en cours ou en vérification. Utilise « Vérifier » plus tard ; ne lance pas de seconde génération.";
-  }
-  renderNativeContent();
 }
 
 async function prepareNativeRevisionProposal(native) {
   if (native.revisionProposal || state.sessionClearError) return;
-  const sample = state.activeBridge?.use("sample");
-  if (sample) {
-    let pending = null;
-    try { pending = sample.getPending(); } catch {}
-    if (pendingRevisionRequest(pending)) {
-      await reconcilePendingRevision(native);
-      return;
-    }
+  if (readPendingRevision(localStorage, native.profile.profileId)) {
+    await reconcilePendingRevision(native);
+    return;
   }
   const completed = native.completedRevision;
   native.completedRevision = null;
   if (!completed || state.native !== native || native.destroyed) return;
-  let source = null;
+  let source = completed.source;
   if (isOfficialCatalogueQuiz(completed.source)) {
     const revalidation = await revalidateOfficialQuiz(native.profile, completed.source);
     if (state.native !== native || native.destroyed) return;
     if (revalidation.status === "authorized") source = revalidation.quiz;
-    else {
+    else if (revalidation.status === "unauthorized") {
       native.notice = officialSessionNotice(revalidation.status);
       native.noticeKind = "error";
       renderNativeContent();
       return;
     }
-  } else if (native.quizSource === "fresh") {
-    source = native.quizzes.find(quiz => sameQuizIdentity(quiz, completed.source)) || null;
+  } else {
+    source = native.quizzes.find(quiz => sameQuizIdentity(quiz, completed.source)) || completed.source;
   }
-  const request = source ? revisionRequest(source, native, completed.incorrectCount) : null;
-  if (!request || state.native !== native || native.destroyed) return;
+  const items = Array.isArray(completed.items) ? completed.items : [];
   native.revisionProposal = {
-    ...request,
     source,
+    items,
+    selectedIndex: 0,
     incorrectCount: completed.incorrectCount,
-    generationId: null,
-    status: "offered",
-    message: "",
+    status: items.length ? "offered" : "unavailable",
+    message: items.length ? "" : "Aucune ressource préparée n’est associée aux questions de cette activité. Aucune génération IA ne sera lancée.",
     retryable: false,
-    quiz: null
+    quiz: null,
+    resolution: null,
+    offline: false,
+    expiresAt: null
   };
   renderNativeContent();
+}
+
+function revisionRequestForQuiz(quiz) {
+  const metadata = quiz?.revisionResource;
+  const source = quiz?.revisionOf;
+  if (quiz?.revisionResourceContractVersion !== 1 || !metadata || !source) return null;
+  const request = {
+    source: { quizId: source.quizId, quizVersion: source.quizVersion },
+    questionId: metadata.sourceQuestionId,
+    questionVersion: metadata.sourceQuestionVersion
+  };
+  return isValidRevisionResourceRequest(request) ? request : null;
+}
+
+async function resolveRevisionQuizForStart(native, quiz) {
+  const request = revisionRequestForQuiz(quiz);
+  if (!request) {
+    const error = new Error("invalid revision resource identity");
+    error.code = "REVISION_OFFLINE_GRANT_INVALID";
+    throw error;
+  }
+  const outcome = await resolvePreparedRevision(native, request, { offline: navigator.onLine === false });
+  if (outcome.unavailable) {
+    const error = new Error("revision resource is unavailable");
+    error.code = "REVISION_RESOURCE_NOT_AUTHORIZED";
+    throw error;
+  }
+  const resolved = outcome.resolution.revisionQuiz;
+  if (resolved.quizId !== quiz.quizId || resolved.quizVersion !== quiz.quizVersion) {
+    const error = new Error("revision quiz version changed");
+    error.code = "REVISION_QUIZ_VERSION_CHANGED";
+    throw error;
+  }
+  return { quiz: ownedRevisionQuiz(resolved, native.profile.profileId), outcome };
 }
 
 function clearNativeTransfer(native) {
@@ -1419,6 +1503,10 @@ function scheduleNativeSave(native) {
   native.saveChain = native.saveChain.then(() => native.session.pause(current)).catch(() => {});
 }
 
+function visibleNativeQuizzes(quizzes) {
+  return quizzes.filter(quiz => quiz.quizType !== "revision" || quiz.revisionResource === undefined);
+}
+
 async function refreshNativeData(native) {
   const profileId = native.profile.profileId;
   const [snapshotResult, documentsResult] = await Promise.allSettled([
@@ -1451,18 +1539,18 @@ async function refreshNativeData(native) {
   if (documentsResult.status === "fulfilled") {
     try {
       const normalized = normalizeQuizDocuments(documentsResult.value, profileId);
-      native.quizzes = normalized.quizzes;
+      native.quizzes = visibleNativeQuizzes(normalized.quizzes);
       native.invalidQuizCount = normalized.invalidCount;
       native.quizSource = "fresh";
-      writeNativeQuizCache(localStorage, profileId, normalized.quizzes);
+      writeNativeQuizCache(localStorage, profileId, native.quizzes);
     } catch {
       const cached = readNativeQuizCache(localStorage, profileId);
-      native.quizzes = cached?.quizzes || [];
+      native.quizzes = visibleNativeQuizzes(cached?.quizzes || []);
       native.quizSource = cached ? "cache" : "unavailable";
     }
   } else {
     const cached = readNativeQuizCache(localStorage, profileId);
-    native.quizzes = cached?.quizzes || [];
+    native.quizzes = visibleNativeQuizzes(cached?.quizzes || []);
     native.quizSource = cached ? "cache" : "unavailable";
   }
   renderNativeContent();
@@ -1557,7 +1645,32 @@ async function startNativeQuiz(quiz, resumeState = null) {
       quiz = revalidation.quiz;
     }
   }
-  native.notice = "";
+  let revisionNotice = "";
+  if (officialIdentity.revisionResource !== undefined) {
+    const generation = state.profileFlowGeneration;
+    native.startingOfficial = true;
+    try {
+      const resolved = await resolveRevisionQuizForStart(native, officialIdentity);
+      if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
+      if (resumeState) resumeState = { ...resumeState, quiz: resolved.quiz };
+      else quiz = resolved.quiz;
+      if (resolved.outcome.fromCache) {
+        const expiry = resolved.outcome.verification.expiresAt
+          ? new Date(resolved.outcome.verification.expiresAt).toLocaleString("fr-FR") : "";
+        revisionNotice = `Copie de révision autorisée jusqu’au ${expiry}, non revalidée pendant la coupure. Les révocations serveur seront prioritaires au retour réseau.`;
+      }
+    } catch (error) {
+      if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
+      native.notice = revisionErrorMessage(error);
+      native.noticeKind = "error";
+      native.view = "home";
+      renderNativeContent();
+      return;
+    } finally {
+      native.startingOfficial = false;
+    }
+  }
+  native.notice = revisionNotice;
   native.view = "game";
   native.revisionProposal = null;
   native.completedRevision = null;
@@ -1750,6 +1863,10 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     status("Ce profil n’est pas disponible.", "error");
     return;
   }
+  if (state.revisionPublicKey && "serviceWorker" in navigator) {
+    try { await navigator.serviceWorker.register("/legacy/revision-legacy-sw.js", { scope: "/legacy/" }); } catch {}
+  }
+  if (generation !== state.profileFlowGeneration) return;
   detachSessionListener();
   state.activeBridge?.dispose?.();
   state.activeProfileId = profile.profileId;
@@ -1811,7 +1928,7 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     destroyed: false,
     projection: cachedProjection,
     projectionSource: cachedProjection ? "cache" : "loading",
-    quizzes: cachedQuizzes?.quizzes || [],
+    quizzes: visibleNativeQuizzes(cachedQuizzes?.quizzes || []),
     quizSource: cachedQuizzes ? "cache" : "loading",
     catalogue: cachedCatalogue,
     catalogueSource: cachedCatalogue ? "cache" : "loading",
@@ -1852,7 +1969,7 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
       <button type="button" class="secondary" data-native-nav="progression">Progression</button>
       <button type="button" class="secondary" data-native-nav="catalogue">Catalogue</button>
     </nav>
-    <div class="native-game-bar" data-native-game-bar hidden><span>Lecteur de quiz</span><button class="secondary" id="native-game-home" type="button">Sauvegarder et revenir à l’accueil</button></div>
+    <div class="native-game-bar" data-native-game-bar hidden><span data-game-notice>Lecteur de quiz</span><button class="secondary" id="native-game-home" type="button">Sauvegarder et revenir à l’accueil</button></div>
     <main class="native-main"><div data-paused-container></div><div data-native-content></div></main>
     <div class="game-host" data-game-host hidden></div>
     <div class="native-transfer-host" data-transfer-host hidden></div>
@@ -2303,6 +2420,7 @@ async function signOut() {
 async function boot() {
   try {
     const config = await loadRuntimeConfig();
+    state.revisionPublicKey = config.revisionResources?.publicKey || null;
     state.runtime = createFlamQuizRuntime({
       config,
       createSupabaseClient: createClient,

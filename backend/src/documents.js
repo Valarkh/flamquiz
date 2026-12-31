@@ -21,6 +21,16 @@ function generationContent(payload) {
   return content;
 }
 
+function revisionResourceContent(payload) {
+  const { best: _best, documentRevision: _documentRevision, generationStatus: _generationStatus, ...content } = payload;
+  return content;
+}
+
+function hasRevisionResourceContract(payload) {
+  return payload?.revisionResourceContractVersion !== undefined
+    || payload?.revisionLinks !== undefined || payload?.revisionResource !== undefined;
+}
+
 function inspect(value, key = '', seen = new WeakSet()) {
   if (typeof value === 'string') {
     if (/^\s*data:image\//i.test(value)) throw new HttpError(400, 'DOCUMENT_IMAGE_FORBIDDEN', 'images must not be stored in profile documents');
@@ -244,6 +254,10 @@ export async function putProfileDocument(sql, principal, documentId, body) {
   assert(body && typeof body === 'object' && !Array.isArray(body), 400, 'INVALID_OPERATION', 'request body is invalid');
   const baseRevision = revisionFromClient(body.baseRevision);
   let { payload, hash } = normalizeDocument(documentId, body.data);
+  if (hasRevisionResourceContract(payload)) {
+    assert(payload.profileId === undefined || payload.profileId === principal.profileId,
+      403, 'REVISION_PROFILE_FORBIDDEN', 'revision resource document belongs to another profile');
+  }
   const officialCopy = documentId.startsWith('catalogue-') || payload.contentScope === 'official'
     || (documentId !== 'session-quiz' && typeof payload.quizId === 'string' && payload.quizId.startsWith('catalogue-'));
   assert(!officialCopy, 403, 'CATALOGUE_IDENTITY_RESERVED',
@@ -318,12 +332,16 @@ export async function putProfileDocument(sql, principal, documentId, body) {
     assert(Buffer.byteLength(canonicalJson, 'utf8') <= documentLimit, 413, 'DOCUMENT_TOO_LARGE', 'profile document exceeds size limit');
     hash = createHash('sha256').update(canonicalJson).digest('hex');
     const currentRows = await tx`
-      select revision, payload_hash, octet_length(payload::text) as payload_bytes from flamquiz.profile_documents
+      select revision, payload, payload_hash, octet_length(payload::text) as payload_bytes from flamquiz.profile_documents
       where family_id = ${principal.familyId}
         and profile_id = ${principal.profileId}
         and document_id = ${documentId}
       for update
     `;
+    if (currentRows[0] && (hasRevisionResourceContract(currentRows[0].payload) || hasRevisionResourceContract(payload))) {
+      assert(JSON.stringify(canonical(revisionResourceContent(payload))) === JSON.stringify(canonical(revisionResourceContent(currentRows[0].payload))),
+        409, 'REVISION_DOCUMENT_IMMUTABLE', 'revision resource content is immutable; only best may change');
+    }
     const current = currentRows[0] ? revisionFromDatabase(currentRows[0].revision) : 0;
     const totalRows = await tx`
       select coalesce(sum(octet_length(payload::text)), 0) as total_bytes

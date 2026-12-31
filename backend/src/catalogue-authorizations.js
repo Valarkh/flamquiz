@@ -155,6 +155,11 @@ function normalizeDisplayPayload(principal, technical, payload, { official = fal
     ...(payload.contentProductionVersion !== undefined
       ? { contentProductionVersion: payload.contentProductionVersion }
       : {}),
+    ...(payload.revisionResourceContractVersion !== undefined
+      ? { revisionResourceContractVersion: payload.revisionResourceContractVersion }
+      : {}),
+    ...(payload.revisionLinks !== undefined ? { revisionLinks: clone(payload.revisionLinks) } : {}),
+    ...(payload.revisionResource !== undefined ? { revisionResource: clone(payload.revisionResource) } : {}),
     ...(official ? { contentScope: 'official' } : {}),
     questions,
     best: null
@@ -369,7 +374,18 @@ export function normalizeCatalogueSubmissionSource(input) {
   });
   const sourceQuizId = `submission-${randomUUID()}`;
   const reward = { bonus: true, thresholds: [] };
-  const displayHash = digest({ title: input.payload.title, questions: input.payload.questions });
+  const revisionContract = {
+    ...(input.payload.revisionResourceContractVersion !== undefined
+      ? { revisionResourceContractVersion: input.payload.revisionResourceContractVersion } : {}),
+    ...(input.payload.revisionLinks !== undefined ? { revisionLinks: input.payload.revisionLinks } : {}),
+    ...(input.payload.revisionResource !== undefined ? { revisionResource: input.payload.revisionResource } : {})
+  };
+  const hasRevisionContract = Object.keys(revisionContract).length > 0;
+  const displayHash = digest({
+    title: input.payload.title,
+    questions: input.payload.questions,
+    ...(hasRevisionContract ? { revisionContract } : {})
+  });
   const sourceQuizVersion = 'v-' + digest({
     title: input.payload.title,
     subject: lesson.subjectId,
@@ -379,6 +395,7 @@ export function normalizeCatalogueSubmissionSource(input) {
     lessonId: lesson.lessonId,
     questions: technicalQuestions,
     reward,
+    ...(hasRevisionContract ? { revisionContract } : {}),
     displayHash
   });
   const source = {

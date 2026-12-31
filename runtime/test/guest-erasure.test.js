@@ -70,6 +70,9 @@ function fixture() {
     'flamquiz.device-id.v1': target.deviceId,
     'flamquiz.guest-conversion-intent.v1': target.conversionIntentId,
     [`flamquiz.ai-pending.${target.profileId}`]: '{"pending":true}',
+    [`flamquiz.revision-pending.${target.profileId}`]: '{"pending":true}',
+    [`flamquiz.revision-resources.${target.profileId}`]: '{"entries":{}}',
+    [`flamquiz.revision-resources.${witness.profileId}`]: '{"entries":{"witness":true}}',
     [`flamquiz.quiz-session.v1.${target.profileId}`]: '{"quiz":true}',
     [`flamquiz.certified-progression.${target.profileId}`]: '{"progression":true}',
     [`flamquiz.pin.v1.${target.profileId}`]: '{"pin":true}',
@@ -168,6 +171,8 @@ test('P9-R5 L1 confirmed cleanup removes only the target guest and preserves wit
     'flamquiz.device-id.v1',
     'flamquiz.guest-conversion-intent.v1',
     `flamquiz.ai-pending.${target.profileId}`,
+    `flamquiz.revision-pending.${target.profileId}`,
+    `flamquiz.revision-resources.${target.profileId}`,
     `flamquiz.quiz-session.v1.${target.profileId}`,
     `flamquiz.certified-progression.${target.profileId}`,
     `flamquiz.pin.v1.${target.profileId}`,
@@ -177,6 +182,7 @@ test('P9-R5 L1 confirmed cleanup removes only the target guest and preserves wit
   ]) assert.equal(ports.localStorage.getItem(key), null, key);
   assert.equal(ports.localStorage.getItem('sb-other-auth-token') !== null, true);
   assert.equal(ports.localStorage.getItem(`flamquiz.quiz-session.v1.${witness.profileId}`), '{"witness":true}');
+  assert.equal(ports.localStorage.getItem(`flamquiz.revision-resources.${witness.profileId}`), '{"entries":{"witness":true}}');
   assert.equal(ports.localStorage.getItem(`flamquiz.native-quizzes.${witness.profileId}`), '{"quizzes":[{"id":"witness-quiz"}]}');
   assert.equal(ports.localStorage.getItem(`flamquiz.native-catalogue.${witness.profileId}.6e`), '{"profileId":"witness","level":"6e","lessons":[]}');
   assert.equal(ports.localStorage.getItem('unrelated-application-key'), 'preserve');

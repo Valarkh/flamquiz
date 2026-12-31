@@ -1,5 +1,6 @@
 import { createChildQuiz, isValidPedagogicalContract } from "./pedagogical-media.js";
 import { isValidContentProduction } from "./content-classification.js";
+import { isValidRevisionResourceContract } from "./revision-contract.js";
 
 // M164 — Contrat de session de quiz entre le jeu historique (iframe) et le conteneur parent.
 // Messages postMessage versionnés, same-origin, vérifiés par source/origin/profileId des deux côtés.
@@ -115,7 +116,8 @@ export function isValidQuizForStart(quiz) {
     }
     return true;
   });
-  return questionsValid && isValidPedagogicalContract(quiz) && isValidContentProduction(quiz);
+  return questionsValid && isValidPedagogicalContract(quiz) && isValidContentProduction(quiz)
+    && isValidRevisionResourceContract(quiz);
 }
 
 function isValidTimestamp(value) {
@@ -152,7 +154,8 @@ export function isValidSessionState(state) {
     && Array.isArray(question.choices) && question.choices.length >= 2
     && question.choices.every(choice => typeof choice === "string")
     && Number.isSafeInteger(question.answer) && question.answer >= 0 && question.answer < question.choices.length);
-  if (!questionsValid || !isValidPedagogicalContract(state.quiz) || !isValidContentProduction(state.quiz)) return false;
+  if (!questionsValid || !isValidPedagogicalContract(state.quiz) || !isValidContentProduction(state.quiz)
+    || !isValidRevisionResourceContract(state.quiz)) return false;
   // Chaque réponse restaurée doit désigner un choix existant de SA question.
   if (!state.answers.every((answer, index) => answer === null || answer < state.quiz.questions[index].choices.length)) return false;
   // Le score est une projection des réponses enregistrées, pas une valeur indépendante.

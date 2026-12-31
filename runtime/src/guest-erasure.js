@@ -92,13 +92,17 @@ function cleanFlamQuizStorage(storage, scope, failures) {
   if (scope.conversionIntentId) exact.set('flamquiz.guest-conversion-intent.v1', scope.conversionIntentId);
   const profileKeys = scope.profileId ? [
     `flamquiz.ai-pending.${scope.profileId}`,
+    `flamquiz.revision-pending.${scope.profileId}`,
     `flamquiz.quiz-session.v1.${scope.profileId}`,
     `flamquiz.certified-progression.${scope.profileId}`,
     `flamquiz.pin.v1.${scope.profileId}`,
     // Native child-home quiz documents are cached per profile in localStorage.
     `flamquiz.native-quizzes.${scope.profileId}`
   ] : [];
-  const profileKeyPrefixes = scope.profileId ? [`flamquiz.native-catalogue.${scope.profileId}.`] : [];
+  const profileKeyPrefixes = scope.profileId ? [
+    `flamquiz.native-catalogue.${scope.profileId}.`,
+    `flamquiz.revision-resources.${scope.profileId}`
+  ] : [];
   const identifiers = [scope.accountId, scope.familyId, scope.profileId, scope.deviceId, scope.conversionIntentId].filter(Boolean);
   for (const key of keysOf(storage)) {
     const raw = storage.getItem(key) || '';

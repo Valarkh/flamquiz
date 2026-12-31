@@ -3,6 +3,7 @@
 // Ne contient QUE des valeurs publiques loopback : jamais de service_role, DATABASE_URL
 // ou PIN_PEPPER (ces secrets restent dans l'environnement des processus Node backend/setup).
 import { writeFileSync } from 'node:fs';
+import { createPrivateKey, createPublicKey } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,11 +47,26 @@ if (anonKey.startsWith('eyJ')) {
 // M168 — le provider AI du shell reste « unconfigured » par défaut (M166/M167 inchangés) ;
 // les parcours intégrés IA définissent AI_RUNTIME_PROVIDER=server dans le workflow.
 const aiProvider = envValue('AI_RUNTIME_PROVIDER') === 'server' ? 'server' : 'unconfigured';
+const revisionPrivateKey = envValue('REVISION_OFFLINE_PRIVATE_KEY');
+let revisionPublicKey = envValue('REVISION_OFFLINE_PUBLIC_KEY') || null;
+if (revisionPrivateKey) {
+  const privateKey = createPrivateKey({ key: Buffer.from(revisionPrivateKey, 'base64url'), format: 'der', type: 'pkcs8' });
+  if (privateKey.asymmetricKeyType !== 'ed25519') throw new Error('revision offline key must be Ed25519');
+  const derivedPublicKey = Buffer.from(createPublicKey(privateKey).export({ format: 'der', type: 'spki' })).toString('base64url');
+  if (revisionPublicKey && revisionPublicKey !== derivedPublicKey) throw new Error('revision offline public and private keys differ');
+  revisionPublicKey = derivedPublicKey;
+}
+if (revisionPublicKey) {
+  const publicKey = createPublicKey({ key: Buffer.from(revisionPublicKey, 'base64url'), format: 'der', type: 'spki' });
+  if (publicKey.asymmetricKeyType !== 'ed25519') throw new Error('revision offline key must be Ed25519');
+  revisionPublicKey = Buffer.from(publicKey.export({ format: 'der', type: 'spki' })).toString('base64url');
+}
 const config = {
   schemaVersion: 1,
   api: { baseUrl: apiBaseUrl },
   supabase: { url: supabaseUrl, anonKey },
-  ai: { provider: aiProvider }
+  ai: { provider: aiProvider },
+  ...(revisionPublicKey ? { revisionResources: { publicKey: revisionPublicKey } } : {})
 };
 
 const target = resolve(appDir, 'public', 'runtime-config.json');

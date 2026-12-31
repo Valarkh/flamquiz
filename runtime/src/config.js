@@ -53,11 +53,22 @@ export function parseRuntimeConfig(input) {
   assert(isPlainObject(ai), "ai configuration must be an object");
   const provider = ai.provider ?? "unconfigured";
   assert(["unconfigured", "server"].includes(provider), "AI provider must be selected and implemented server-side");
+  let revisionResources = null;
+  if (input.revisionResources !== undefined) {
+    assert(isPlainObject(input.revisionResources) && typeof input.revisionResources.publicKey === "string"
+      && /^[A-Za-z0-9_-]+$/.test(input.revisionResources.publicKey)
+      && Object.keys(input.revisionResources).length === 1, "invalid revision resources public configuration");
+    const publicKey = input.revisionResources.publicKey;
+    const decoded = atob(publicKey.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - publicKey.length % 4) % 4));
+    assert(decoded.length > 0 && decoded.length <= 4096, "invalid revision resources public key");
+    revisionResources = Object.freeze({ publicKey });
+  }
   return Object.freeze({
     schemaVersion: 1,
     api: Object.freeze({ baseUrl: apiBaseUrl }),
     supabase: Object.freeze({ url: supabaseUrl, anonKey }),
-    ai: Object.freeze({ provider })
+    ai: Object.freeze({ provider }),
+    ...(revisionResources ? { revisionResources } : {})
   });
 }
 

@@ -22,6 +22,9 @@ const { server, reconcileAiGenerations } = createApp({
   allowedOrigins: (process.env.CORS_ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean),
   rewardTimeZone: process.env.REWARD_TIME_ZONE || 'Europe/Paris',
   pinPepper: process.env.PIN_PEPPER || '',
+  revisionOfflinePrivateKey: process.env.REVISION_OFFLINE_PRIVATE_KEY || null,
+  revisionOfflineTtlMs: process.env.REVISION_OFFLINE_TTL_MS === undefined || process.env.REVISION_OFFLINE_TTL_MS === ''
+    ? undefined : Number(process.env.REVISION_OFFLINE_TTL_MS),
   aiConfig: {
     provider: process.env.AI_PROVIDER,
     apiKey: process.env.AI_API_KEY,

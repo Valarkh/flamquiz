@@ -102,6 +102,11 @@ function canonicalDocumentContent(value) {
   return JSON.stringify(sort(content));
 }
 
+function hasRevisionResourceContract(value) {
+  return value?.revisionResourceContractVersion !== undefined
+    || value?.revisionLinks !== undefined || value?.revisionResource !== undefined;
+}
+
 function createWebCryptoHashPort() {
   return {
     async sha256(value) {
@@ -572,6 +577,14 @@ export function createClaudeCompatibility({
                     || canonicalDocumentContent(data) !== canonicalDocumentContent(completed.quiz)) {
                     throw new M153Error("AI_GENERATION_RESULT_UNAVAILABLE",
                       "The completed AI quiz content changed; only its mutable best value may be saved");
+                  }
+                } else if (hasRevisionResourceContract(data)) {
+                  const latest = (await loadDocuments()).find(item => item.id === documentId);
+                  if (!latest || latest.payload?.quizId !== data.quizId
+                    || latest.payload?.quizVersion !== data.quizVersion
+                    || canonicalDocumentContent(data) !== canonicalDocumentContent(latest.payload)) {
+                    throw new M153Error("REVISION_DOCUMENT_IMMUTABLE",
+                      "The revision resource content changed; only its mutable best value may be saved");
                   }
                 } else {
                   const published = await prepareQuiz(data, documentId);

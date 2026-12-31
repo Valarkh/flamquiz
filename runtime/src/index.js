@@ -12,3 +12,9 @@ export {
   sessionStamp, isClearedSession
 } from "./session-protocol.js";
 export { resolveSnapshotApplication, snapshotGuardError } from "./snapshot-guard.js";
+export {
+  REVISION_RESOURCE_CONTRACT_VERSION, MAX_REVISION_OFFLINE_GRANT_MS,
+  isValidRevisionResourceContract, isValidRevisionResourceRequest,
+  revisionResourceRequestKey, revisionResolutionBundle
+} from "./revision-contract.js";
+export { hashRevisionValue, verifyRevisionResolution } from "./revision-offline.js";
