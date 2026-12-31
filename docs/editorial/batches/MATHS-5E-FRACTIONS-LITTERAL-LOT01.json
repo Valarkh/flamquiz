@@ -4684,40 +4684,7 @@
           ]
         }
       ],
-      "prerequisites": [
-        {
-          "prerequisiteId": "m5-alg-03-distributivite-prerequisite-1",
-          "text": "Connaître les priorités opératoires et les parenthèses.",
-          "sourceIds": [
-            "src-programme-cycle4-2026",
-            "src-fractions-calcul-litteral-cours"
-          ]
-        },
-        {
-          "prerequisiteId": "m5-alg-03-distributivite-prerequisite-2",
-          "text": "Comprendre la multiplication comme produit.",
-          "sourceIds": [
-            "src-programme-cycle4-2026",
-            "src-fractions-calcul-litteral-cours"
-          ]
-        },
-        {
-          "prerequisiteId": "m5-alg-03-distributivite-prerequisite-3",
-          "text": "Utiliser une lettre pour représenter un nombre.",
-          "sourceIds": [
-            "src-programme-cycle4-2026",
-            "src-fractions-calcul-litteral-cours"
-          ]
-        },
-        {
-          "prerequisiteId": "m5-alg-03-distributivite-prerequisite-4",
-          "text": "Distinguer une somme, une différence et un produit.",
-          "sourceIds": [
-            "src-programme-cycle4-2026",
-            "src-fractions-calcul-litteral-cours"
-          ]
-        }
-      ],
+      "prerequisites": [],
       "notions": [
         {
           "notionId": "notion-m5-alg-03-distributivite",
@@ -4744,7 +4711,7 @@
             "blockId": "m5-alg-03-distributivite-course",
             "notionId": "notion-m5-alg-03-distributivite",
             "title": "Cours",
-            "body": "**Réduire une expression.** On peut additionner ou soustraire des termes de même nature : \\(3x+2x=5x\\). En revanche, \\(3x\\) et 2 ne sont pas des termes de même nature. Ainsi :\n\\[\n5a+2+3a+4=8a+6.\n\\]\n\n**Développer par distributivité.** Un facteur placé devant une parenthèse multiplie chacun des termes de cette parenthèse :\n\\[\nk(a+b)=ka+kb,\\qquad k(a-b)=ka-kb.\n\\]\nCela fonctionne pour les calculs numériques comme pour les expressions littérales :\n- \\(7(20+3)=7\\times20+7\\times3=140+21=161\\) ;\n- \\(3(x+4)=3x+12\\) ;\n- \\(9\\times18=9(20-2)=180-18=162\\).\n\n**Factoriser par facteur commun.** C'est le chemin inverse : on repère un facteur commun à tous les termes et on le place devant une parenthèse :\n- \\(3x+6=3(x+2)\\) ;\n- \\(5a-10=5(a-2)\\).\nPour vérifier, on redéveloppe l'expression factorisée et on retrouve l'expression de départ.\n\nEn 5e, on se limite à des cas simples où le facteur commun est évident. On n'introduit ni double distributivité ni identités remarquables.",
+            "body": "Prérequis : Connaître les priorités opératoires et les parenthèses.; Comprendre la multiplication comme produit.; Utiliser une lettre pour représenter un nombre.; Distinguer une somme, une différence et un produit..\n\n**Réduire une expression.** On peut additionner ou soustraire des termes de même nature : \\(3x+2x=5x\\). En revanche, \\(3x\\) et 2 ne sont pas des termes de même nature. Ainsi :\n\\[\n5a+2+3a+4=8a+6.\n\\]\n\n**Développer par distributivité.** Un facteur placé devant une parenthèse multiplie chacun des termes de cette parenthèse :\n\\[\nk(a+b)=ka+kb,\\qquad k(a-b)=ka-kb.\n\\]\nCela fonctionne pour les calculs numériques comme pour les expressions littérales :\n- \\(7(20+3)=7\\times20+7\\times3=140+21=161\\) ;\n- \\(3(x+4)=3x+12\\) ;\n- \\(9\\times18=9(20-2)=180-18=162\\).\n\n**Factoriser par facteur commun.** C'est le chemin inverse : on repère un facteur commun à tous les termes et on le place devant une parenthèse :\n- \\(3x+6=3(x+2)\\) ;\n- \\(5a-10=5(a-2)\\).\nPour vérifier, on redéveloppe l'expression factorisée et on retrouve l'expression de départ.\n\nEn 5e, on se limite à des cas simples où le facteur commun est évident. On n'introduit ni double distributivité ni identités remarquables.",
             "sourceIds": [
               "src-programme-cycle4-2026",
               "src-fractions-calcul-litteral-cours"
@@ -8598,40 +8565,7 @@
           ]
         }
       ],
-      "prerequisites": [
-        {
-          "prerequisiteId": "m5-alg-03-distributivite-prerequisite-1",
-          "text": "Connaître les priorités opératoires et les parenthèses.",
-          "sourceIds": [
-            "src-programme-cycle4-2026",
-            "src-fractions-calcul-litteral-cours"
-          ]
-        },
-        {
-          "prerequisiteId": "m5-alg-03-distributivite-prerequisite-2",
-          "text": "Comprendre la multiplication comme produit.",
-          "sourceIds": [
-            "src-programme-cycle4-2026",
-            "src-fractions-calcul-litteral-cours"
-          ]
-        },
-        {
-          "prerequisiteId": "m5-alg-03-distributivite-prerequisite-3",
-          "text": "Utiliser une lettre pour représenter un nombre.",
-          "sourceIds": [
-            "src-programme-cycle4-2026",
-            "src-fractions-calcul-litteral-cours"
-          ]
-        },
-        {
-          "prerequisiteId": "m5-alg-03-distributivite-prerequisite-4",
-          "text": "Distinguer une somme, une différence et un produit.",
-          "sourceIds": [
-            "src-programme-cycle4-2026",
-            "src-fractions-calcul-litteral-cours"
-          ]
-        }
-      ],
+      "prerequisites": [],
       "notions": [
         {
           "notionId": "notion-m5-alg-03-distributivite",
@@ -8658,7 +8592,7 @@
             "blockId": "m5-alg-03-distributivite-remediation-course",
             "notionId": "notion-m5-alg-03-distributivite",
             "title": "Rappel ciblé",
-            "body": "**Réduire une expression.** On peut additionner ou soustraire des termes de même nature : \\(3x+2x=5x\\). En revanche, \\(3x\\) et 2 ne sont pas des termes de même nature. Ainsi :\n\\[\n5a+2+3a+4=8a+6.\n\\]\n\n**Développer par distributivité.** Un facteur placé devant une parenthèse multiplie chacun des termes de cette parenthèse :\n\\[\nk(a+b)=ka+kb,\\qquad k(a-b)=ka-kb.\n\\]\nCela fonctionne pour les calculs numériques comme pour les expressions littérales :\n- \\(7(20+3)=7\\times20+7\\times3=140+21=161\\) ;\n- \\(3(x+4)=3x+12\\) ;\n- \\(9\\times18=9(20-2)=180-18=162\\).\n\n**Factoriser par facteur commun.** C'est le chemin inverse : on repère un facteur commun à tous les termes et on le place devant une parenthèse :\n- \\(3x+6=3(x+2)\\) ;\n- \\(5a-10=5(a-2)\\).\nPour vérifier, on redéveloppe l'expression factorisée et on retrouve l'expression de départ.\n\nEn 5e, on se limite à des cas simples où le facteur commun est évident. On n'introduit ni double distributivité ni identités remarquables.",
+            "body": "Prérequis : Connaître les priorités opératoires et les parenthèses.; Comprendre la multiplication comme produit.; Utiliser une lettre pour représenter un nombre.; Distinguer une somme, une différence et un produit..\n\n**Réduire une expression.** On peut additionner ou soustraire des termes de même nature : \\(3x+2x=5x\\). En revanche, \\(3x\\) et 2 ne sont pas des termes de même nature. Ainsi :\n\\[\n5a+2+3a+4=8a+6.\n\\]\n\n**Développer par distributivité.** Un facteur placé devant une parenthèse multiplie chacun des termes de cette parenthèse :\n\\[\nk(a+b)=ka+kb,\\qquad k(a-b)=ka-kb.\n\\]\nCela fonctionne pour les calculs numériques comme pour les expressions littérales :\n- \\(7(20+3)=7\\times20+7\\times3=140+21=161\\) ;\n- \\(3(x+4)=3x+12\\) ;\n- \\(9\\times18=9(20-2)=180-18=162\\).\n\n**Factoriser par facteur commun.** C'est le chemin inverse : on repère un facteur commun à tous les termes et on le place devant une parenthèse :\n- \\(3x+6=3(x+2)\\) ;\n- \\(5a-10=5(a-2)\\).\nPour vérifier, on redéveloppe l'expression factorisée et on retrouve l'expression de départ.\n\nEn 5e, on se limite à des cas simples où le facteur commun est évident. On n'introduit ni double distributivité ni identités remarquables.",
             "sourceIds": [
               "src-programme-cycle4-2026",
               "src-fractions-calcul-litteral-cours"
