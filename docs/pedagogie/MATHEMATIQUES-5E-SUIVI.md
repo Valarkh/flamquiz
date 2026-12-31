@@ -403,3 +403,16 @@ Le fichier `GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` a été enrichi :
 Les résultats étaient historiquement attestés, mais pas les énoncés complets : les trois formulations restent qualifiées de reconstitutions. Dix automatismes nouveaux ont aussi été ajoutés ; ils ne sont pas présentés comme la récupération des GM-A01–A10.
 
 Bilan actuel du fichier : 8 leçons, 15 problèmes corrigés, 10 automatismes, 12 QCM de révision, 1 évaluation sur 20 points avec corrigé. Statut inchangé : première rédaction, non validée, non publiable.
+
+
+### Nouveau lot — repérage, symétrie centrale et automatismes de géométrie (31/12/2026)
+
+Fichier : `mathematiques-5e/REPERAGE-SYMETRIE-CENTRALE-ANGLES-AUTOMATISMES.md`.
+- RSP-01 : lecture et placement d'abscisses sur une droite graduée et de coordonnées dans un repère orthogonal.
+- RSP-02 : définition, construction et propriétés de la symétrie centrale/demi-tour.
+- RSP-03 : automatismes sur les angles usuels, angles supplémentaires et opposés par le sommet, bissectrice et symétrie axiale.
+- Banque associée : 8 exercices/problèmes corrigés, 10 automatismes, 12 QCM avec explications et évaluation de synthèse sur 20 points avec corrigé.
+
+Conformité de périmètre : repérage, symétrie centrale et automatismes axiaux/angles figurent explicitement dans le BO 2026 applicable en 5e à la rentrée 2026-2027. La translation reste hors de ce recueil car son objectif d'apprentissage relève de la 4e.
+
+Nature : nouvelle reconstitution éditoriale, non récupération historique. Identifiants provisoires ; figures, comparaison aux archives GEO-64/65/67 et GE01, contrôle des constructions, revue indépendante et validation qualifiée restent à faire. Statut non validé, non publiable.
