@@ -636,3 +636,12 @@ Rapport : `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.m
 ### IDs opérations calculés avec makeLessonId — proposition à valider
 
 Le référentiel canonique contient maintenant les 11 IDs déterministes proposés pour OPS-01 à OPS-11 après fusion OPS-06/NC33. Ils ont été calculés avec la fonction réelle `makeLessonId`, et non fabriqués à partir d'une convention approximative. Ils ne sont pas encore enregistrés dans le catalogue applicatif ; les titres et la fusion doivent être arbitrés avant l'intégration.
+
+
+## 22. Consolidation effective du bloc opérations/distributivité — 31/12/2026
+
+- NC-03 du fichier fractions/calcul littéral est désormais la leçon unique de réduction, distributivité numérique et littérale, factorisation simple par facteur commun ; six exercices corrigés et un transfert ont été intégrés.
+- OPS-06 et ALG-FACTORISER sont des renvois historiques vers NC-03 ; aucun ID ni import distinct ne doit être créé pour eux. NC06/NC33/NC34 historiques sont reliés à cette leçon, sans confusion avec NC03 historique (priorités opératoires).
+- OPS-05 a été recentré sur le vocabulaire ; OPS-07 porte multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
+- Rapport mis à jour : `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md`.
+- Premier contrôle arithmétique favorable ; consolidation documentaire effectuée. Le rapprochement algorithme/PI-04, les automatismes, la canonicalisation finale, l'audit pédagogique exhaustif et la revue professionnelle restent en attente. Aucun contenu n'est soumis ou publié.
