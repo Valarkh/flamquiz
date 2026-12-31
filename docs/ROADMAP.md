@@ -576,3 +576,11 @@ PF01 : questions, choix, réponses et transfert retrouvés ; explications histor
 - EV-A16 : boucle 4 fois, avancer3/tourner90° ; distance12 ; rotation360° ; carré côté3.
 - Pas de barème détaillé attesté ; pas de transfert distinct attesté sauf la boucle de EV-A16. Relecture pédagogique/programme non faite.
 - EV-A01–A08 ne sont pas intégralement récupérées. L'évaluation transversale de 20 exercices/100 points est attestée mais son contenu intégral, son barème et son corrigé ne sont pas retrouvés. Elle reste distincte des EV-A09–A16.
+
+
+### EV-A01 à EV-A08 — recherche complémentaire (31/12/2026)
+- Archive : `docs/pedagogie/mathematiques-5e/EVALUATIONS-EV-A01-A08-ETAT-RECUPERATION.md`.
+- Les traces conversationnelles attestent la série et son statut « à contrôler et harmoniser », mais aucun énoncé individuel, question, corrigé, barème ou transfert A01–A08 n'a été retrouvé.
+- Recherche complémentaire dans la bibliothèque sur les IDs, évaluations 5e, corrigés, évaluation de 20 exercices / 100 points : résultats vers les classeurs éditoriaux initiaux/lot 02 et audit général ; aucun sujet A01–A08 localisé.
+- Statut : contenu source non retrouvé. Ne pas inventer ni présenter une nouvelle rédaction comme une restauration.
+- L'évaluation transversale 20 exercices / 100 points reste elle aussi attestée mais non récupérée intégralement.
