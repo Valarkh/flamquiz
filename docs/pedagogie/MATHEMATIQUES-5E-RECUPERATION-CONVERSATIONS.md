@@ -585,3 +585,8 @@ Fichier candidat : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.jso
 - GM-01 à GM-08 : audit indépendant M169 et corrections appliquées ; aucune validation professionnelle par un enseignant n'est revendiquée.
 - Les 26 IDs calculés sont dans le référentiel canonique, mais ne sont pas encore enregistrés dans le catalogue applicatif.
 - Statut : lot M182 à construire après audit détaillé des questions géométrie/espace ; médias nécessaires, bindings, droits et revue professionnelle restent en attente.
+
+
+## 8. Lot opérations M182 structuré — 01/01/2027
+
+Le lot `MATHS-5E-OPERATIONS-LOT01.json` regroupe 10 leçons autonomes, 10 ressources correctives, 35 questions de leçon et 10 questions de remédiation. Les codes OPS sont des repères éditoriaux ; OPS-06 est fusionné dans NC-03 et n'a pas d'ID distinct. Les contenus sont des reconstitutions éditoriales et non des transcriptions historiques exactes. Le premier audit interne des 45 questions est favorable ; le rapport détaillé est `mathematiques-5e/AUDIT-INTERNE-LOT-OPERATIONS-M182-5E.md`. Revue professionnelle, audit pédagogique exhaustif, droits et bindings restent à faire.
