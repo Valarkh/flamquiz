@@ -554,9 +554,9 @@ Il faut distinguer \(x^2\) de \(2x\) : le carré de x est \(x\times x\), tandis 
 **Q5.** Pour x=5, quelle expression vaut 27 ?
 - A. \(x^2+2\)
 - B. \(x^2+2x\)
-- C. \(2x^2+2\)
+- C. \(2x+2\)
 
-**Réponse : B.** \(5^2+2\times5=25+10=35\), ce n'est pas 27. **Correction :** la bonne option est A si x=5 donne 27. Les options doivent donc être A=\(x^2+2\), B=\(x^2+2x\), C=\(2x+2\), et la réponse A.
+**Réponse : A.** \(5^2+2=25+2=27\). L'option B vaut 35 et l'option C vaut 12.
 
 ## Exercices corrigés
 1. Pour x=2, calculer \(x^2+5\). **Correction :** 9.
@@ -578,6 +578,6 @@ L'élève remplace correctement une lettre, calcule une puissance simple avant l
 
 - Les contenus couvrent six lacunes identifiées dans le référentiel canonique : opérations décimales et puissances de 10, placement des relatifs, pourcentages usuels, factorisation simple, preuve générale et puissance dans une expression littérale.
 - Les exemples et les calculs des questions ont été recalculés pendant la rédaction.
-- **Correction requise avant validation :** dans ALG-POWERS Q5, la question et les options ont été réécrites pour éviter une contradiction ; seule la version corrigée doit être conservée.
+- **Contrôle de rédaction :** ALG-POWERS Q5 a été nettoyée ; une seule bonne réponse subsiste (A).
 - Les codes OPS-11, REL-PLACEMENT, F-PCT, ALG-FACTORISER, ALG-PREUVE et ALG-POWERS sont provisoires et seront remplacés par des IDs canoniques sémantiques.
 - Statut : rédigé, audit interne en cours ; non validé par un professionnel, non publiable publiquement.
