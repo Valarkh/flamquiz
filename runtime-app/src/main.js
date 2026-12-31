@@ -872,6 +872,8 @@ function nativeCatalogueSourceText(source) {
 
 function destroyNativeCatalogue(native) {
   if (!native) return;
+  const navigationState = native.catalogueMount?.controller.getState();
+  if (navigationState) native.catalogueNavigationState = navigationState;
   native.catalogueMount?.destroy();
   native.catalogueMount = null;
 }
@@ -958,6 +960,17 @@ function mountNativeCatalogue(native, content) {
       detail.replaceChildren(...children);
     }
   });
+  const navigationState = native.catalogueNavigationState;
+  if (navigationState) {
+    const { controller } = native.catalogueMount;
+    if (navigationState.levelId) controller.setLevel(navigationState.levelId);
+    if (navigationState.subjectId) controller.setSubject(navigationState.subjectId, navigationState.levelId);
+    if (navigationState.chapterId) controller.setChapter(navigationState.chapterId, navigationState.subjectId);
+    if (navigationState.query) controller.setQuery(navigationState.query);
+    const selected = [...root.querySelectorAll("[data-catalogue-lesson]")]
+      .find(button => button.dataset.catalogueLesson === navigationState.selectedLessonId);
+    selected?.click();
+  }
 }
 
 async function refreshNativeCatalogue(native) {

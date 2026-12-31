@@ -94,7 +94,7 @@ Le service worker `public/legacy/revision-legacy-sw.js` :
 - applique network-first puis cache aux seules ressources legacy déjà mises en cache ;
 - ne cache ni shell parent, ni Supabase, ni `/profiles/*`, ni API, ni fournisseur.
 
-Le rechargement complet du shell parent sans réseau demeure une limite existante. La preuve M180 couvre l'ouverture hors ligne de l'iframe legacy dans une session applicative déjà ouverte et les ressources statiques nécessaires.
+Le rechargement complet du shell parent sans réseau demeure une limite existante. La preuve M180 couvre l'ouverture hors ligne de l'iframe legacy dans une session applicative déjà ouverte et les ressources statiques nécessaires. L'état de navigation du catalogue et la leçon sélectionnée sont conservés à travers les rendus asynchrones afin qu'un rafraîchissement ne supprime pas les quiz affichés.
 
 ### 2.5 Feedback, transfert, progression et récompenses
 
@@ -123,6 +123,8 @@ Environnement : stacks Supabase natives jetables loopback, PostgreSQL et GoTrue 
 | Build application | 82 modules, succès |
 
 Détail intégré : M166 6/6, M169 6/6, M174 7/7, M175 6/6, M177 9/9, Child Path 5/5, M178 6/6, M180 11/11.
+
+La première exécution CI HOME-NATIVE-V1 [52966715999](https://github.com/Valarkh/flamquiz/actions/runs/52966715999) a échoué dans Child Path : un rendu asynchrone effaçait le bouton du quiz après sélection de la leçon. La conservation de l'état de navigation et de la sélection a été corrigée sans réécrire ce commit. Child Path a ensuite réussi trois exécutions ciblées consécutives (5/5 chacune), puis toute la séquence locale ci-dessus. Ce run initial n'est pas présenté comme un succès ; les liens des workflows sur le SHA final sont consignés dans la livraison Git.
 
 ### 3.1 Preuves M180 L3 — 8/8 groupes
 
