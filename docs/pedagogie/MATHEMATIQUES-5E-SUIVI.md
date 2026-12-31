@@ -580,3 +580,10 @@ Points à traiter avant validation interne du domaine :
 - transfert NC42–NC45 vers pensée informatique.
 
 M5-REV-NC03 Q3 et le transfert NC05 ont été nettoyés dans la version active ; les versions sources invalides restent exclues des futurs payloads. Statut global : audit interne en cours, pas encore validé en interne, revue professionnelle à organiser par lot.
+## 21. Compléments prioritaires nombres et calculs — 31/12/2026
+
+Nouveau fichier : docs/pedagogie/mathematiques-5e/COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md. Il apporte OPS-11, REL-PLACEMENT, F-PCT, ALG-FACTORISER, ALG-PREUVE et ALG-POWERS. OPS-07 est complété par la division euclidienne, le quotient/reste et la factorisation simple d'entiers.
+
+Les corrections de révisions NC03 Q3 et NC05 sont intégrées dans la version active. ALG-POWERS Q5 a été nettoyée pour ne conserver qu'une réponse correcte. Le référentiel canonique est actualisé.
+
+Statut : contenus rédigés et contrôles ponctuels de calcul effectués ; audit interne croisé toujours en cours. Les IDs sont provisoires. Ne pas importer avant harmonisation et revue du lot complet.
