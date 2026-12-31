@@ -144,6 +144,8 @@ Pour calculer a/b d'une quantité, on partage d'abord la quantité en b parts é
 Calculer 3/8 de 64 €. Une part vaut 64 ÷ 8 = 8 €. Trois parts valent 3 × 8 = **24 €**.
 
 ### Méthode
+Si la fraction est supérieure à 1 (numérateur plus grand que le dénominateur), le résultat peut dépasser la quantité de départ. Par exemple, \(5/4\) de 20 vaut 25.
+
 1. Diviser la quantité par le dénominateur.
 2. Multiplier le résultat par le numérateur.
 3. Ajouter l'unité de la quantité.
@@ -719,7 +721,7 @@ Réponse : **B**. On multiplie la distance par heure par le nombre d'heures.
 
 Réponse : **B**. \(2^3+2=8+2=10\).
 
-## NC-03 — Réduire une expression simple et utiliser la distributivité (leçon fusionnée)
+## NC-03 — Réduire une expression simple et utiliser la distributivité
 
 ### Objectifs
 - Regrouper des termes de même nature dans une expression simple.
@@ -885,13 +887,12 @@ Réponse : **B**. 16 − 9 = 7.
 
 Réponse : **B**. 28 ÷ 4 = 7.
 
-**Q3.** Quelle équation dépasse le périmètre retenu pour la 5e ?
-- A. x + 4 = 10
-- B. 3x = 21
-- C. 2x + 5 = 17
-- D. x + 8 = 12
+**Q3.** La solution de \(x+2,5=6\) est :
+- A. 3,5
+- B. 8,5
+- C. 2,5
 
-Réponse : **C**. La forme ax+b=c est reclassée hors du socle 5e.
+Réponse : **A**. On cherche le nombre qui, ajouté à 2,5, donne 6 : \(x=6-2,5=3,5\).
 
 
 **Q4.** L'égalité \(3(4+2)=3\times4+2\) est-elle vraie ?
