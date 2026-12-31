@@ -1,7 +1,7 @@
 # DECISIONS.md — Registre des décisions Flam’Quiz
 
 > **Statut :** version de travail reconstituée à partir des décisions conservées dans les échanges et des audits disponibles.  
-> **Dernière consolidation :** 30 décembre 2026.  
+> **Dernière consolidation :** 31 décembre 2026.  
 > **Décisionnaire final :** propriétaire du projet.
 
 Ce document centralise les décisions produit, pédagogiques, techniques, économiques et organisationnelles. Il constitue la référence commune des intervenants. Une décision validée n'est pas une preuve d'implémentation ; une fonctionnalité présente dans le code n'est pas nécessairement terminée, fiable ou validée.
@@ -385,3 +385,19 @@ Toute évolution d'une décision précise la décision précédente, la nouvelle
 - **À IMPLÉMENTER — évolution M172.** Le modèle actuel `catalogue_quiz_authorizations` et `catalogue_question_validations` est famille/profil-scopé. Il doit être migré vers un registre éditorial partagé avant d'alimenter le catalogue commun. Ne pas simplement supprimer les colonnes de portée : définir les identités canoniques, les droits des registrateurs, l'isolation des contributions privées, la révocation globale et les règles de migration sans promouvoir automatiquement les données existantes.
 - **CONTRAINTE DE MIGRATION.** Les tables M172 sont actuellement vides ; aucune donnée existante n'est à convertir en contenu approuvé. La migration doit préserver les quiz personnels et leurs caches, sessions, résultats et historiques. Aucun accès inter-familles aux documents privés ne doit être introduit.
 - **STATUT.** Cette décision fixe la cible produit et l'architecture attendue ; elle ne déclare pas le catalogue partagé déjà implémenté. Le M172 actuel reste un palier technique intermédiaire, profil/famille-scopé.
+
+## 26. M178 — industrialisation de la production pédagogique — 31 décembre 2026
+
+**Statut : implémenté techniquement sur le SHA `4f5b5b5137b8fce52e5349be5507051aa4dde2ad`. Les règles ci-dessous décrivent les contrats livrés ; elles ne constituent pas une validation pédagogique ou juridique des contenus.**
+
+- **SIMPLE par défaut.** Le contrat additif `contentProductionVersion: 1` classe chaque nouvelle question en `SIMPLE`, `VISUEL` ou `INTERACTIF`, avec une justification. Le format SIMPLE reste le choix par défaut ; un média ou une interaction n'est retenu que si un bénéfice pédagogique est explicité.
+- **Une seule passe IA.** La classification et les enrichissements sont demandés dans la génération principale. Aucun second appel IA ni appel média supplémentaire n'est ajouté pour compléter une question. Une réponse ancienne sans classification reçoit le défaut SIMPLE, sans requalification rétroactive de son contenu historique.
+- **VISUEL / INTERACTIF bornés.** VISUEL exige un média utile conforme au contrat média M177 et lié à la question/version. INTERACTIF est limité à une manipulation physique guidée, avec instruction et bénéfice explicites ; aucun moteur d'animation logicielle n'est livré.
+- **Intégrité et versions.** Classification, interaction et empreintes média traversent les contrats techniques et les versions immuables. Une correction curatoriale crée une nouvelle contribution et une nouvelle `quizVersion`, avec revue indépendante ; les attestations de droits ne sont jamais pré-cochées et l'ancienne version n'est pas mutée.
+- **Révision technique.** `revisionOf` relit actuellement un document personnel dans le périmètre famille/profil, vérifie son identité, sa version et son empreinte, puis demande une nouvelle production SIMPLE sans image. Le contrôle automatique rejette les énoncés identiques après normalisation, mais ne détecte pas toutes les paraphrases sémantiques. Une révision terminée reste récupérable après suppression de la source, sans nouvel appel fournisseur.
+- **Raccordement encore ouvert.** L'API et le runtime savent lancer une génération de révision, mais M178 ne livre pas encore le parcours enfant automatique/visible de révision différée ni son intégration à la certification de maîtrise par notion. La source officielle du catalogue partagé n'est pas encore démontrée comme source de `revisionOf` : le code relit actuellement `profile_documents` dans le scope privé famille/profil. Ne pas présenter cette capacité comme un moteur complet de révisions.
+- **Mesures scopées.** `GET /profiles/:id/ai/metrics` expose les mesures au profil authentifié. Les lignes legacy sans version de mesure restent exclues. Il n'existe pas encore de tableau de bord ; le coût monétaire reste non mesuré tant que tarifs et facturation fournisseur ne sont pas configurés.
+- **Limite de preuve.** Les mesures M178 proviennent d'une stack locale jetable et d'un fournisseur HTTP simulé. Elles ne démontrent ni latence ni coût d'un fournisseur externe. Les contrôles de classification, de structure et de hash ne valident pas l'exactitude pédagogique, la qualité des sources, leur indépendance réelle ou les droits.
+- **Contenus réels.** Aucun contenu réel n'a été validé, autorisé ou publié par M178. Le candidat M177 « Solides et volumes » demeure en attente des validations humaines et juridiques M174 ; ses statuts ne doivent pas être modifiés implicitement.
+- **Preuves CI sur le SHA exact.** HOME-NATIVE [52950819574](https://github.com/Valarkh/flamquiz/actions/runs/52950819574) et Progression/runtime [52950819584](https://github.com/Valarkh/flamquiz/actions/runs/52950819584) réussis. Ces succès attestent les suites exécutées, pas la conformité globale P9.
+
