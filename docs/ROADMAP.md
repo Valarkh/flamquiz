@@ -462,3 +462,35 @@ Aucune modification de main, fusion, PR ou déploiement n'a été effectué dans
 - Le lot M182 6e reste en brouillon avec droits non confirmés et ressources correctives non liées par bindings ; aucune soumission ni publication publique n'a eu lieu.
 - Les corrections de tests sur la conservation des 56 identités historiques et l'ajout de la première entrée éditoriale 6e sont en cours de validation CI. Le test de compilation M182 du lot 6e a réussi ; ne pas revendiquer une CI globale verte avant la fin du workflow HOME-NATIVE.
 
+
+
+## 16. Synchronisation applicative du corpus pédagogique et validation CI — 31 décembre 2026
+
+### Livraison documentaire
+
+- Commit `acd501b9cce7c461773086ed10278a25e040c703` : synchronisation de **54 fichiers** depuis `docs/methode-production-pedagogique` vers la branche applicative, sans toucher à `main`. Les fichiers comprennent les documents de méthode, les audits, les cours/reconstitutions/révisions/évaluations 5e, les quatre cours et la cartographie 6e, les trois lots éditoriaux M182 et les deux tests d'import des lots relatifs 5e.
+- Les contenus 6e et 5e sont maintenant réunis et versionnés avec le code applicatif. Cette synchronisation documentaire ne constitue ni une soumission M174, ni une autorisation de diffusion publique, ni une activation de tous les quiz dans l'interface.
+
+### Lots M182 présents dans la branche applicative
+
+| Lot | Leçons | Ressources | Questions de leçon | Questions de révision | Total |
+|---|---:|---:|---:|---:|---:|
+| Mathématiques 6e — lot 02 | 4 | 4 | 24 | 4 | 28 |
+| Mathématiques 5e — relatifs lot 01 | 4 | 4 | 20 | 4 | 24 |
+| Mathématiques 5e — relatifs lot 02 | 7 | 7 | 35 | 7 | 42 |
+| **Total** | **15** | **15** | **79** | **15** | **94** |
+
+### Preuves de CI sur le commit synchronisé
+
+- Workflow « Progression and runtime hardening tests », run `53016046445` : succès ; jobs `runtime-config` et `backend-boundaries` verts.
+- Workflow « HOME-NATIVE-V1 », run `53016046529` : succès ; job `validate` vert.
+- Ces résultats valident les suites effectivement exécutées sur ce SHA. Ils ne remplacent pas une revue pédagogique par un professionnel, une confirmation de droits ou les autorisations nécessaires à la mise à disposition publique.
+
+### État et prochaines étapes
+
+- Les lots éditoriaux restent des candidats de travail ; revue professionnelle à organiser par lot, droits à confirmer et bindings des ressources correctives à créer selon le circuit M174.
+- Le niveau 5e est pris en charge par la migration M181 et le catalogue de références, mais les contenus 5e restent référencés et non autorisés à la soumission publique.
+- Poursuivre la conversion des domaines 5e restants et des parcours 6e en lots M182 indépendants, puis intégrer chaque lot au runtime et à l'interface avec ses propres tests.
+- Maintenir une distinction explicite entre : rédigé, audit interne effectué, prêt pour revue professionnelle, validé par un professionnel, droits confirmés, autorisé, disponible en bêta privée et publié au public.
+
+Aucune modification de `main`, fusion, PR ou déploiement n'a été effectuée.
