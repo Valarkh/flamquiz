@@ -74,7 +74,7 @@ export const LESSON_CATALOGUE = Object.freeze([
   Object.freeze({"lessonId":"seconde.geographie.societes-et-territoires.risques-climat-et-territoires", "level":"Seconde", "subjectId":"Géographie", "chapterId":"Sociétés et territoires", "title":"Risques, climat et territoires"}),
   Object.freeze({"lessonId":"seconde.anglais.langue.grammaire-anglaise-de-seconde", "level":"Seconde", "subjectId":"Anglais", "chapterId":"Langue", "title":"Grammaire anglaise de seconde"}),
   Object.freeze({"lessonId":"seconde.sciences.physique-chimie.physique-chimie-de-seconde", "level":"Seconde", "subjectId":"Sciences", "chapterId":"Physique-chimie", "title":"Physique-chimie de seconde"}),
-  Object.freeze({"lessonId":"seconde.sciences.svt.svt-de-seconde", "level":"Seconde", "subjectId":"Sciences", "chapterId":"SVT", "title":"SVT de seconde"})
+  Object.freeze({"lessonId":"seconde.sciences.svt.svt-de-seconde", "level":"Seconde", "subjectId":"Sciences", "chapterId":"SVT", "title":"SVT de seconde"}),
   Object.freeze({"lessonId":"5e.maths.nombres-et-calculs.choisir-l-operation-adaptee-a-un-probleme", "level":"5e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Choisir l'opération adaptée à un problème", "catalogueType":"editorial"}),
   Object.freeze({"lessonId":"5e.maths.nombres-et-calculs.traduire-un-probleme-en-expression-numerique", "level":"5e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Traduire un problème en expression numérique", "catalogueType":"editorial"}),
   Object.freeze({"lessonId":"5e.maths.nombres-et-calculs.respecter-les-priorites-operatoires", "level":"5e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Respecter les priorités opératoires", "catalogueType":"editorial"}),
