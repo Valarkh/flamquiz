@@ -339,3 +339,16 @@ Prochaine séquence : continuer la récupération et la rédaction du socle 5e, 
 
 Les textes récupérés de M5-REV-NC01 à NC05 ont été enregistrés dans `mathematiques-5e/REVISION-NOMBRES-CALCULS-NC01-NC05.md`. Le lot est constitué de cinq QCM par révision et de transferts corrigés. Contrôles ajoutés : NC03 Q3 avait deux réponses correctes (5/10 et 1/2) ; le transfert NC05 utilisait une équation (ax+b=c), hors attendu 5e, conservée comme trace historique et remplacée par un calcul de périmètre avec les deux dimensions connues.
 
+
+
+## 13. Leçons relatives reconstituées après récupération incomplète
+
+Les recherches ciblées dans les sources conversationnelles accessibles n'ont pas permis de restituer le texte historique intégral de plusieurs leçons relatives, même lorsque des résumés indiquent qu'une version complète avait été écrite dans un échange antérieur. Pour ne pas fabriquer une fausse récupération, un nouveau lot de remplacement a été rédigé dans :
+
+- `mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md`
+
+Le fichier contient trois leçons intégrales nouvellement rédigées : opposé, distance à zéro/valeur absolue, comparaison et rangement. Elles ne sont pas présentées comme les textes historiques.
+
+**Conflit d'identifiants à résoudre :** le registre de ce fichier attribue NC-13 à comparer/ranger, NC-14 à l'opposé et NC-15 à la valeur absolue ; des traces conversationnelles antérieures attribuent NC-13 à l'opposé, NC-14 à la distance à zéro et NC-15 à comparer. Les trois leçons utilisent donc des identifiants sémantiques provisoires. Ne pas fusionner ni importer sous un identifiant numérique canonique avant arbitrage.
+
+Les leçons contiennent chacune cinq QCM à réponse unique, un transfert corrigé, les objectifs, prérequis, cours, exemples, méthodes et erreurs fréquentes. Statut : brouillons éditoriaux complets, à contrôler et à faire relire ; aucune validation pédagogique indépendante ou publication n'est revendiquée.
