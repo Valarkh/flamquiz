@@ -61,16 +61,16 @@ Pour les équations, le socle est limité à (ax=c) et (x+b=c). La forme (ax+b=c
 
 Pour les fractions, le périmètre 5e conserve les fractions comme quotients/nombres, fractions équivalentes, fraction d'une quantité, comparaison, encadrement, écritures décimales/pourcentages et additions/soustractions avec dénominateurs différents. La simplification systématique jusqu'à l'irréductibilité et la multiplication/division de fractions ne sont pas introduites.
 
-## 4. Enrichissements nécessaires avant M182
+## 4. Enrichissements intégrés avant M182
 
-1. **F-04 :** intégrer les stratégies mentales de F-12 et conserver la méthode « diviser par le dénominateur, multiplier par le numérateur » ; préciser que le calcul d'une fraction d'une quantité peut donner un résultat supérieur à la quantité si la fraction est supérieure à 1.
-2. **F-07 :** intégrer explicitement (1\%\), (10\%\) et (50\%\), leurs écritures fractionnaires/décimales, et les calculs par division par 100, par 10 ou par 2.
-3. **F-08 :** intégrer les compléments à l'unité, décompositions et regroupements de fractions de même dénominateur ; ne pas exiger une simplification irréductible.
-4. **NC-01 :** intégrer les carrés de 0 à 12 et les expressions numériques courtes avec carrés/cubes ; distinguer carré, double, parenthèses et priorités.
-5. **NC-02 :** intégrer les formules simples et l'évaluation d'expressions littérales avec puissances après substitution ; préserver la distinction (x^2\) / (2x\).
-6. **NC-03 :** ajouter explicitement une réduction de termes littéraux avec coefficients décimaux et un exemple de forme (ax+b), en plus de la distributivité/factorisation simple déjà fusionnée.
-7. **NC-04 :** intégrer les tests d'égalité et vérifications par substitution ; ajouter les cas particuliers (2x=0) et (x/2=0), qui conduisent à (x=0). Utiliser aussi des coefficients/données décimaux ou fractions simples accessibles.
-8. **ALG-PREUVE :** conserver une leçon autonome de démonstration/contre-exemple, avec un domaine explicitement défini (entiers dans les exemples actuels), une preuve valable pour tout entier et un contre-exemple vérifié.
+1. **F-04 — INTÉGRÉ :** les stratégies mentales de F-12 sont intégrées ; la méthode conserve la méthode « diviser par le dénominateur, multiplier par le numérateur » ; préciser que le calcul d'une fraction d'une quantité peut donner un résultat supérieur à la quantité si la fraction est supérieure à 1.
+2. **F-07 — INTÉGRÉ :** les pourcentages usuels (1\%\), (10\%\) et (50\%\), leurs écritures fractionnaires/décimales, et les calculs par division par 100, par 10 ou par 2.
+3. **F-08 — INTÉGRÉ :** les compléments à l'unité, décompositions et regroupements de fractions de même dénominateur ; ne pas exiger une simplification irréductible.
+4. **NC-01 — INTÉGRÉ :** les carrés de 0 à 12 et les expressions numériques courtes avec carrés/cubes ; distinguer carré, double, parenthèses et priorités.
+5. **NC-02 — INTÉGRÉ :** les formules simples et l'évaluation d'expressions littérales avec puissances après substitution ; préserver la distinction (x^2\) / (2x\).
+6. **NC-03 — INTÉGRÉ :** une réduction une réduction de termes littéraux avec coefficients décimaux et un exemple de forme (ax+b), en plus de la distributivité/factorisation simple déjà fusionnée.
+7. **NC-04 — INTÉGRÉ :** les tests d'égalité et vérifications par substitution ; ajouter les cas particuliers (2x=0) et (x/2=0), qui conduisent à (x=0). Utiliser aussi des coefficients/données décimaux ou fractions simples accessibles.
+8. **ALG-PREUVE — CONSERVÉ :** la leçon autonome une leçon autonome de démonstration/contre-exemple, avec un domaine explicitement défini (entiers dans les exemples actuels), une preuve valable pour tout entier et un contre-exemple vérifié.
 
 ## 5. Contrôles mathématiques réalisés
 
@@ -89,7 +89,7 @@ Le contrôle ci-dessus ne vaut pas audit pédagogique exhaustif de tous les exer
 ## 6. Statut et suite
 
 - Inventaire des sources et des doublons : effectué.
-- Arbitrages de fusion : définis ci-dessus ; intégration dans les textes source à effectuer.
+- Arbitrages de fusion : appliqués dans les textes source ; les anciens codes complémentaires sont des renvois et ne produisent pas d'IDs distincts.
 - Premier contrôle arithmétique des compléments : favorable dans le périmètre vérifié.
 - Audit pédagogique exhaustif des 16 leçons consolidées, prérequis, progressions, évaluations et transferts : à effectuer.
 - IDs canoniques : à générer par `makeLessonId` à partir des 16 titres exacts après consolidation.
