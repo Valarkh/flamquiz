@@ -102,12 +102,14 @@
 
 **Réponse : A.** Les dénominateurs sont identiques ; on compare les numérateurs : (5/8>3/8>2/8).
 
-**Q3 — version source, à corriger.** Calcule (2/5+1/10).
-- A. (3/15)
+**Q3.** Calcule (2/5+1/10).
+- A. (4/10)
 - B. (5/10)
-- C. (1/2)
+- C. (6/10)
 
-**Défaut détecté :** B et C sont toutes les deux correctes puisque (5/10=1/2). La version source n'a donc pas de réponse unique. **Version de remplacement proposée :** options A. (4/10), B. (5/10), C. (6/10). Réponse B. En effet, (2/5=4/10), donc (4/10+1/10=5/10).
+**Réponse : B.** (2/5=4/10), donc (4/10+1/10=5/10).
+
+**Note de provenance :** la version récupérée dans la conversation proposait à la fois 5/10 et 1/2, deux écritures équivalentes. Cette version source à réponse multiple est conservée dans l'historique de récupération, mais elle est exclue de la révision active et de tout futur payload M182.
 
 **Q4.** Quel est le tiers de 27 ?
 - A. 3
@@ -205,13 +207,15 @@
 
 **Réponse : B.** On divise les deux membres par 5 : (x=35\div5=7).
 
-**Transfert source — à reclasser.** Un rectangle a une largeur de 4 cm et une longueur inconnue (x). Son périmètre est de 26 cm. La résolution conduit à (2x+8=26), soit une équation de forme (ax+b=c), classée en 4e dans le programme de référence. Ne pas utiliser cet item comme attendu 5e.
+**Transfert 5e retenu.** Un rectangle mesure 9 cm de longueur et 4 cm de largeur. Calcule son périmètre.
 
-**Remplacement 5e proposé :** un rectangle mesure 9 cm de longueur et 4 cm de largeur. Calcule son périmètre. **Correction :** (P=2\times(9+4)=2\times13=26) cm.
+**Correction :** (P=2\times(9+4)=2\times13=26) cm.
+
+**Note de provenance :** le transfert source conduisant à (2x+8=26) est une équation de forme (ax+b=c), reclassée en 4e. Il est exclu de la révision active et conservé uniquement dans l'historique de récupération.
 
 ## Contrôle de conformité à effectuer
 
-- Les cinq révisions sont récupérées dans leur structure et leurs questions connues.
+- Les cinq révisions sont récupérées dans leur structure ; NC03 Q3 est maintenant remplacée par une version à réponse unique et le transfert NC05 est remplacé par un problème numérique 5e.
 - La révision NC05 sur (x+9=20) et (5x=35) reste dans les formes d'équations simples prévues en 5e.
-- Le transfert NC05 avec périmètre conduit à une équation de type (2x+8=26), à vérifier par rapport à la progression exacte du programme avant publication.
+- Les versions sources invalides de NC03 Q3 et du transfert NC05 restent dans l'historique, mais sont exclues des contenus actifs.
 - Ces révisions sont des brouillons récupérés, non des évaluations qualifiées.
