@@ -43,7 +43,7 @@ Le programme 2026-2027 de 5e comprend explicitement :
 - calcul du volume du cylindre de révolution ;
 - construction et mise en relation des perspectives cavalières et patrons, traitées dans le fichier ES-01 à ES-03.
 
-Le présent domaine articule également les mesures de longueurs et d'aires nécessaires à la résolution de problèmes. L'aire du triangle est traitée dans GEO-A07 ; l'aire du parallélogramme dans GEO-95 ; elles ne sont pas dupliquées ici.
+Le présent domaine articule également les mesures de longueurs et d'aires nécessaires à la résolution de problèmes. Les volumes composés sont un réinvestissement des formules de volumes dans des problèmes, et non un attendu officiel autonome. L'aire du triangle est traitée dans GEO-A07 ; l'aire du parallélogramme dans GEO-95 ; elles ne sont pas dupliquées ici.
 
 ## 4. Nouveau livrable complet de travail
 
@@ -58,7 +58,7 @@ Il comprend :
 - GM-06 : aire du disque ;
 - GM-07 : volume du cylindre de révolution ;
 - GM-08 : volumes composés et stratégie de résolution ;
-- 12 problèmes corrigés ;
+- 15 problèmes corrigés ;
 - une révision de 12 QCM corrigés ;
 - une évaluation de synthèse sur 20 points avec corrigé et barème.
 
