@@ -872,3 +872,13 @@ Le lot 02 (NC13–NC15 et NC18–NC21) est préparé avec 7 leçons, 7 ressource
 - La liste blanche API et le normaliseur natif acceptent maintenant `5e`.
 - La contrainte SQL historique `profiles.level` est élargie par la migration M181 `20261231160000_m181_5e_profile_level.sql` ; le test L3 crée un profil 5e, vérifie ses 11 entrées et l'isolation inter-familles.
 - Les entrées éditoriales restent au statut `referenced` : elles ne constituent pas encore des quiz autorisés ni du contenu public.
+
+
+## 19. Audit structurel de provenance des lots relatifs M182 — 31 décembre 2026
+
+- Détection de 22 champs `provenance` contenant le texte littéral `undefined` : 8 dans le lot relatif 01 et 14 dans le lot relatif 02.
+- Correction à partir des `sourceIds` réellement attachés aux leçons et ressources, avec les titres exacts des sources ; aucune provenance historique n'a été inventée.
+- Les tests des deux lots vérifient désormais que les champs de provenance ne contiennent plus `undefined` et mentionnent les sources.
+- Le lot 6e ne présentait pas ce défaut.
+- Les corrections et tests sont dans la branche documentaire à cette étape ; synchronisation applicative et CI correspondante restent à effectuer.
+- Cet audit confirme une correction de traçabilité, pas une validation professionnelle des contenus.
