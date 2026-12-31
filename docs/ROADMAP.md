@@ -17,7 +17,7 @@ Cette roadmap distingue les fonctionnalités livrées, les intégrations en cour
 | Persistance et progression | Base serveur et parcours majeurs testés | Compléter les tests de restauration, conflits, multi-appareils et audit P9 global. |
 | Hors ligne | Parcours existants et révisions M180 à autorisation signée, bornée à 24 h ; contrat de rotation M181 implémenté et testé localement | Tester la rotation avec des secrets et appareils réels, exercer les procédures administrateur et documenter la fenêtre résiduelle entre synchronisations. |
 | Génération IA | Production M178 et révision enfant M179 livrées ; le nouveau parcours enfant M180 utilise des ressources préproduites sans IA | Fournir des ressources réelles autorisées ; mesurer les autres générations sur fournisseur réel, leurs coûts et leur qualité ; supervision et contrôle opérationnel. |
-| Catalogue pédagogique | Navigation intégrée, registre global partagé, curation M174/M178 et import préproduit M182 outillés | Fournir les entrées canoniques et contenus réels, finaliser les habilitations et le parcours opérationnel curateur ; examiner sources et droits ; publier uniquement après validation question par question ; aucun contenu réel n'est actuellement autorisé. |
+| Catalogue pédagogique | Navigation, registre global, curation M174/M178 et import M182 outillés ; 47 documents pédagogiques 6e/5e migrés dans la branche applicative ; premier lot M182 6e structuré (4 leçons, 4 ressources correctives, 28 questions) | Rejouer la CI après ajustement des assertions historiques ; poursuivre l'audit interne ; ajouter les IDs canoniques 5e après harmonisation ; obtenir l'attestation de droits du propriétaire, les bindings de ressources et les revues M174 indépendantes ; ouvrir les lots en bêta au fur et à mesure ; revue professionnelle avant toute diffusion publique. |
 | Accueil enfant natif | Parcours natif et révisions préproduites M180 testés avec fixtures synthétiques | Raccorder des contenus réels validés et terminer les fonctionnalités restantes ; ne pas assimiler les fixtures à une leçon officielle. |
 | Espace parental | Fondations partielles | Construire et intégrer le véritable espace parent. |
 | Cycle famille et appareils | Fondations partielles | Terminer récupération, révocation, export, suppression, sauvegarde et restauration sur appareils représentatifs. |
@@ -413,3 +413,41 @@ L'ordre peut être réajusté si un défaut de sécurité, de données ou un blo
 - Une CI verte prouve uniquement les scénarios exécutés.
 - Ne jamais déclarer P9 globalement conforme sans couverture de toutes les routes, décisions, exceptions et scénarios nécessaires.
 - Mettre à jour cette roadmap après les livraisons significatives, en indiquant date, commit et preuves.
+
+
+## 14. Intégration progressive du corpus pédagogique 6e/5e — 31 décembre 2026
+
+### Décision de production
+
+Le catalogue doit être alimenté par lots. La relecture professionnelle est organisée au fil de l'eau et reste obligatoire avant publication publique ; elle ne bloque pas la construction du corpus ni les essais en environnement privé. La validation interne, l'intégration au dépôt, la disponibilité en bêta et la publication publique sont quatre états distincts. La méthode et la taxonomie complète figurent dans docs/METHODE-PRODUCTION-PEDAGOGIQUE.md.
+
+### Migration documentaire effectuée
+
+- Commit e7087c3bee48fdc1d2b540cd3b993a2365a747ab : 47 documents de pédagogie migrés depuis la branche documentaire vers la branche applicative, sans écrasement de fichiers existants. Le lot comprend les sources et audits de mathématiques 5e, les révisions/évaluations récupérées, les quatre cours 6e du lot 02, la banque de 24 questions et la cartographie de parcours.
+- Les documents sont maintenant versionnés avec le code applicatif, mais leur présence dans GitHub ne signifie pas qu'ils sont déjà visibles dans l'application.
+
+### Premier lot M182 préparé
+
+- Commit fd991c46c9e2c7822f001c81fe73f49430d651bf : ajout de docs/editorial/batches/MATHS-6E-LOT02.json et d'un test backend dédié.
+- Le lot contient 4 leçons candidates (M6-NUM-01, M6-DEC-01, M6-FRA-01, M6-CAL-01), 4 ressources correctives et 28 questions au total (24 questions récupérées et 4 questions de consolidation).
+- Une nouvelle identité canonique éditoriale a été ajoutée pour les nombres entiers 6e : 6e.maths.nombres-et-calculs.nombres-entiers. Les 56 identités historiques restent conservées ; la nouvelle entrée est marquée catalogueType=editorial pour ne pas fausser les seuils historiques de badges.
+- M6-CAL-01-Q05 a été reformulée pour demander explicitement si le résultat de Sami est correct, sans changer le résultat mathématique 2,96.
+- Le test d'import M182 du lot a réussi lors de la CI HOME-NATIVE run 53009161823 ; la CI globale de ce SHA a néanmoins échoué sur l'ancienne assertion de cardinalité du catalogue (57 au lieu de 56). Les assertions backend et runtime ont ensuite été adaptées pour séparer les 56 entrées historiques des ajouts éditoriaux. Le nouveau HEAD doit être revalidé par les deux workflows ; aucune réussite globale n'est revendiquée à ce stade.
+
+### Statut éditorial et technique réel
+
+- Les 4 leçons et 4 ressources sont encore en statut éditorial draft.
+- Les droits sont explicitement non confirmés ; aucune attestation n'a été fabriquée.
+- Les bindings des ressources correctives n'existent pas encore, car ils doivent provenir d'une publication réelle M174. Les 24 questions sources sont donc bloquées pour soumission tant que ces bindings ne sont pas établis.
+- Le lot n'a été ni soumis, ni autorisé, ni publié. Il est prêt pour une revue interne plus approfondie, puis pour la préparation des étapes M174 dès que le propriétaire aura confirmé les droits et que les ressources auront suivi le circuit de publication requis.
+- Aucun contenu 5e n'a encore d'identité canonique M182 dans le catalogue applicatif. Les identifiants 5e seront créés après l'audit croisé des fichiers, la résolution des doublons et l'harmonisation des codes provisoires ; aucune référence historique ne sera réécrite.
+
+### Prochain ordre de travail
+
+1. Obtenir une CI verte sur le HEAD qui contient les ajustements des assertions historiques (backend et runtime).
+2. Achever l'audit canonique du domaine nombres/calculs 5e : rapprochement des leçons historiques, reconstitutions, révisions et exercices ; résolution des doublons et frontières 5e/4e ; identifiants stables.
+3. Ajouter les entrées canoniques 5e et préparer un premier lot M182 nombres/calculs 5e.
+4. Convertir les autres domaines 5e et les parcours 6e restants en lots M182 indépendants, puis les intégrer progressivement.
+5. Organiser la revue professionnelle par lot et ne permettre la publication publique qu'après validation documentée, droits confirmés et autorisation explicite.
+
+Aucune modification de main, fusion, PR ou déploiement n'a été effectué dans cette livraison.
