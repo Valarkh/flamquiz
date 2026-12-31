@@ -516,3 +516,15 @@ Nouveau fichier : `mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-
 - Les identifiants NC-18 à NC-21 sont provisoires. Les thèmes sont attestés dans le registre conversationnel, mais les nouveaux corps sont des reconstitutions et non des textes historiques retrouvés.
 
 **État du bloc relatifs :** les notions rédigées couvrent maintenant sens/placement (NC-11), opposé, distance/valeur absolue, comparaison/rangement, addition (NC-16/17), soustraction, sommes avec parenthèses, enchaînements et problèmes. Le bloc reste à fusionner, dédoublonner, numéroter canoniquement et faire relire indépendamment. Il n'est pas validé ni publiable.
+
+
+## 17. Socle opérations et calcul — reconstitution NC-01 à NC-10 (31/12/2026)
+
+Nouveau fichier : `mathematiques-5e/OPERATIONS-CALCULS-DIVISIBILITE-DIVISIONS-DECIMALES.md` — commit initial `827d1e38adfdf81bbdf331196b91d69a294ccd6a`, correction QCM R4 `187020d1f3e5f3d77924ce459ee39f6a4ad777e3`.
+
+- 10 leçons sémantiques OPS-01 à OPS-10 : choix des opérations, expression numérique, priorités, enchaînements, vocabulaire, distributivité, multiples/diviseurs, divisibilité 3/9, division décimale par décimale, estimation.
+- 10 problèmes corrigés, 10 automatismes, 12 QCM, évaluation corrigée de 20 points et barème analytique.
+- Identifiants OPS provisoires pour ne pas écraser les NC-01 à NC-10 historiques ; arbitrage et correspondance à établir.
+- OPS-06 recoupe la distributivité du calcul littéral : ne pas compter deux leçons canoniques pour la même notion.
+
+**État du bloc opérations/calcul :** première couverture rédactionnelle désormais disponible, mais les textes historiques ne sont pas reconstitués mot à mot, les identifiants restent à arbitrer et une revue indépendante/qualifiée manque. Non validé, non publiable.
