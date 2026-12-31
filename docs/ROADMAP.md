@@ -695,3 +695,22 @@ Nouveau fichier versionné : `docs/pedagogie/mathematiques-5e/REPERAGE-SYMETRIE-
 - Banque : 8 exercices/problèmes corrigés, 10 automatismes, 12 QCM corrigés et une évaluation sur 20 points.
 
 Ce lot couvre en première rédaction les attendus de repérage, de symétrie centrale et les automatismes de géométrie du programme 5e 2026-2027. La translation reste reclassée en 4e. Ce sont de nouvelles reconstitutions, pas des récupérations historiques. Les figures, l'harmonisation avec GEO-64/65/67 et GE01, la revue indépendante et la validation pédagogique restent à faire. Aucun contenu n'est autorisé à la publication.
+
+
+### Mathématiques 5e — lot statistiques, données et probabilités (31/12/2026)
+
+Nouveaux livrables :
+- `docs/pedagogie/mathematiques-5e/DONNEES-STATISTIQUES-PROBABILITES-COURS-EXERCICES.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-STATISTIQUES-PROBABILITES-5E.md`
+
+Première rédaction structurée du domaine :
+- 6 leçons statistiques ST-01 à ST-06 ;
+- 5 leçons probabilités PB-01 à PB-05 ;
+- 20 exercices/problèmes corrigés ;
+- 12 automatismes ;
+- 15 QCM corrigés ;
+- une évaluation sur 20 points avec corrigé et barème.
+
+Les frontières 5e/4e sont rappelées dans le recueil et l'audit : moyenne simple uniquement, pas de moyenne pondérée/médiane/étendue, pas d'événements contraires/union/intersection formalisés ni d'expériences à deux étapes en attendus 5e. Les données DP/PR historiques ne sont récupérées que partiellement ; les nouvelles leçons sont des reconstitutions éditoriales.
+
+**Statut :** première rédaction complète du domaine ciblé ; non validée et non publiable. Revue indépendante, harmonisation des IDs, figures et validation qualifiée restent nécessaires. Priorité suivante : finaliser un autre domaine complet en première rédaction, sans attendre la fin de toutes les validations, puis effectuer une passe transversale de corrections.
