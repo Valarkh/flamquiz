@@ -29,8 +29,8 @@ La validation professionnelle doit identifier le lot, les fichiers et le commit 
 | M6-MATHS-LOT02 | 6e — nombres et calculs | 4 leçons, 4 ressources correctives, 28 questions candidates | M182 versionné dans la branche applicative ; audit interne initial structure/questions réussi ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
 | M5-REL-LOT01 | 5e — nombres relatifs | 4 leçons, 4 ressources correctives, 24 questions candidates | M182 versionné dans la branche applicative ; audit interne initial structure/questions réussi ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
 | M5-REL-LOT02 | 5e — nombres relatifs | 7 leçons, 7 ressources correctives, 42 questions candidates | M182 versionné dans la branche applicative ; CI d'import verte ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
-| M5-OPS-LOT01 | 5e — opérations et calculs | 10 leçons, 10 ressources correctives, 30 questions de leçon et 10 questions de remédiation ; OPS-06 fusionnée dans NC-03 | Candidat M182 créé ; contrôle structurel local effectué ; test d'import et bindings en attente ; droits non confirmés | Oui, sur les textes et le candidat JSON, comme reconstitution à relire |
-| M5-FRACTIONS-ALG | 5e — fractions, puissances, calcul littéral | Cours, exercices, révisions et compléments ; collisions d'IDs documentées | Consolidation et audit en cours | Oui, après consultation du référentiel canonique |
+| M5-OPS-LOT01 | 5e — opérations et calculs | 10 leçons, 10 ressources correctives, 35 questions de leçon et 10 questions de remédiation ; OPS-06 fusionnée dans NC-03 | Candidat M182 créé ; contrôle structurel effectué ; test d'import dédié exécuté avec succès (53/53 tests backend/runtime) ; 35 bindings correctifs manquants ; droits non confirmés | Oui, sur les textes et le candidat JSON, comme reconstitution à relire |
+| M5-FRACTIONS-ALG-LOT01 | 5e — fractions, puissances, calcul littéral | 16 leçons, 16 ressources correctives, 76 questions de leçon et 16 questions correctives (92 au total) | Candidat M182 créé ; contrôle structurel local favorable (317 choix uniques, sources et liens résolus) ; catalogue/test d'import à intégrer ; 76 bindings correctifs manquants ; droits non confirmés | Oui, sur les textes et le candidat JSON comme reconstitution éditoriale |
 | M5-PI | 5e — pensée informatique | 8 sections, 30 exercices, 12 automatismes, 20 QCM de révision, évaluation | Corpus enrichi ; audit interne et rapprochement historique en cours | Oui |
 
 Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. Les textes sources et les deux lots relatifs M182 peuvent être transmis à des professionnels pour une première lecture ; les candidats techniques restent bloqués tant que les droits et bindings ne sont pas réglés.
@@ -38,6 +38,7 @@ Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. 
 ## 3. Rapports d'audit interne
 
 - [Audit interne initial opérations et calculs 5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md) — contrôle arithmétique initial et arbitrages anti-doublons OPS-06/NC-03/NC33/NC34 ; le premier contrôle est favorable, mais ne vaut pas validation pédagogique exhaustive.
+- [Audit interne fractions et calcul littéral 5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-FRACTIONS-CALCUL-LITTERAL-5E.md) — consolidations F-12/F-13/F-PCT/NC-C05 à NC-C08 et lot M182 de 16 leçons ; revue pédagogique exhaustive encore en attente.
 
 ## 3 bis. Rapport d'audit interne initial
 
@@ -62,6 +63,8 @@ Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. 
 
 ### 5e — corpus complémentaire
 - [Candidat M182 — opérations 5e, lot 01](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json)
+- [Candidat M182 — fractions et calcul littéral 5e, lot 01](https://github.com/Valarkh/flamquiz/blob/docs/methode-production-pedagogique/docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json)
+- [Audit interne — fractions et calcul littéral 5e](https://github.com/Valarkh/flamquiz/blob/docs/methode-production-pedagogique/docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-FRACTIONS-CALCUL-LITTERAL-5E.md)
 - [Audit interne opérations et calculs 5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md)
 - [Audit interne opérations et calculs 5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md)
 - [Leçons relatives reconstituées](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md)

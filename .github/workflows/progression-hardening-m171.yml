@@ -35,6 +35,7 @@ jobs:
           test/m182-catalogue-contract.test.js
           test/m182-import-cli.test.js
           test/m182-real-corpus-5e-operations.test.js
+          test/m182-real-corpus-5e-fractions-litteral.test.js
           test/m182-real-corpus-5e-relatifs.test.js
           test/m182-real-corpus-5e-relatifs-lot02.test.js
           test/m182-real-corpus-6e.test.js

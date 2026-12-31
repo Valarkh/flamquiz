@@ -550,3 +550,27 @@ Le bloc OPS-01 à OPS-11 a fait l'objet d'une consolidation anti-doublon :
 ## 8. Lot M182 opérations 5e — 31/12/2026
 
 Le candidat `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json` rassemble dix leçons autonomes (OPS-01 à OPS-05, OPS-07 à OPS-11), dix ressources correctives, trente questions de leçon et dix questions correctives. OPS-06 est fusionnée dans NC-03 ; elle ne doit pas être importée comme une leçon distincte. Le JSON a fait l'objet d'un contrôle structurel local, mais le test d'import automatisé et la revue professionnelle restent en attente. Les droits ne sont pas confirmés et trente bindings correctifs restent à construire.
+
+
+## 8. Lot M182 opérations et calculs — 31/12/2026
+
+Fichier candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
+
+- Dix leçons autonomes OPS-01 à OPS-05 et OPS-07 à OPS-11 ; OPS-06 est fusionnée dans NC-03 et ne doit pas produire d'entrée indépendante.
+- Dix ressources correctives, 35 questions de leçon et 10 questions correctives (45 au total).
+- Les questions complémentaires OPS-07-Q04 à Q06 et OPS-11-Q04 à Q05 ont été ajoutées pour couvrir les thèmes des sources.
+- Les IDs canoniques des dix leçons sont enregistrés dans le catalogue applicatif ; les tests dédiés et d'intégrité du catalogue sont présents.
+- Les textes OPS sont des reconstitutions éditoriales, non des transcriptions historiques récupérées.
+- Statut : brouillon, droits non confirmés, 35 bindings correctifs manquants ; aucun envoi en revue, aucune soumission et aucune publication.
+
+
+## 9. Lot M182 fractions et calcul littéral — 31/12/2026
+
+Fichier candidat : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`.
+
+- 16 leçons : F-01 à F-11, NC-01 à NC-04 et ALG-PREUVE.
+- 16 ressources correctives, 76 questions de leçon, 16 questions correctives.
+- F-12/F-13/F-PCT et NC-C05 à NC-C08/ALG-POWERS/ALG-FACTORISER sont des renvois vers les leçons principales fusionnées, sans IDs distincts.
+- Contrôle structurel local favorable ; test d'import, catalogue applicatif et bindings en attente.
+- Les contenus sont des reconstitutions éditoriales et ne doivent pas être présentés comme des transcriptions historiques.
+- Statut : brouillon, droits non confirmés, aucun envoi en revue, aucune soumission et aucune publication.

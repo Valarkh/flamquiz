@@ -144,3 +144,17 @@ Ce lot reste brouillon : 20 bindings de révision manquants, droits non confirm�
 ## Addendum — lot M182 relatif 02 (31/12/2026)
 
 Le lot 02 couvre NC13–NC15 et NC18–NC21 : 7 leçons, 7 ressources correctives et 42 questions candidates. Avec le lot 01, les 11 leçons relatives NC11–NC21 sont préparées dans deux lots, pour 11 ressources et 66 questions candidates. Les 55 questions des leçons attendent des bindings de révision ; droits non confirmés ; aucune soumission ni publication. Le lot 02 et son test dédié restent à synchroniser dans la branche applicative.
+
+
+## Addendum — consolidation anti-doublon effectuée — 31/12/2026
+
+La consolidation annoncée plus haut est maintenant appliquée dans les fichiers sources :
+- F-12 est intégré à F-04 ; F-13 à F-08 ; F-PCT à F-07.
+- NC-C05/NC-C06 sont intégrés à NC-01 ; NC-C08 et ALG-POWERS à NC-02.
+- NC-C07 est réparti entre NC-04 (égalité/test de solution) et ALG-PREUVE (contre-exemple/raisonnement général).
+- ALG-FACTORISER reste fusionnée dans NC-03 ; aucun ID séparé n'est à créer.
+- NC-03 comprend maintenant une réduction avec coefficients décimaux et une question sur somme/produit.
+- NC-04 comprend les cas (2x=0) et (x/2=0), ainsi que des exemples d'équations avec décimaux et fractions simples.
+- ALG-PREUVE est conservée comme leçon autonome : le programme 5e attend une démonstration générale par calcul littéral et l'utilisation d'un contre-exemple.
+
+Le recueil principal conserve 15 sections, mais le domaine consolidé compte désormais **16 leçons canoniques de travail** en incluant ALG-PREUVE. Les compléments fusionnés sont des renvois, pas des leçons supplémentaires. Les identifiants canoniques et le lot M182 calcul littéral restent à produire. Aucun contenu n'est soumis ou publié.

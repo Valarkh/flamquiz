@@ -94,7 +94,7 @@ Réponse : **B**. 5/4 = 1 + 1/4.
 - C. 6 parts égales
 - D. 12 parts inégales
 
-Réponse : **C**.
+Réponse : **C**. Une unité est partagée en six intervalles de même longueur pour obtenir des sixièmes.
 
 ## F-03 — Reconnaître des fractions équivalentes
 
@@ -144,6 +144,8 @@ Pour calculer a/b d'une quantité, on partage d'abord la quantité en b parts é
 Calculer 3/8 de 64 €. Une part vaut 64 ÷ 8 = 8 €. Trois parts valent 3 × 8 = **24 €**.
 
 ### Méthode
+Si la fraction est supérieure à 1 (numérateur plus grand que le dénominateur), le résultat peut dépasser la quantité de départ. Par exemple, \(5/4\) de 20 vaut 25.
+
 1. Diviser la quantité par le dénominateur.
 2. Multiplier le résultat par le numérateur.
 3. Ajouter l'unité de la quantité.
@@ -165,6 +167,53 @@ Réponse : **C**. 30 ÷ 5 = 6 puis 6 × 2 = 12.
 - D. 24
 
 Réponse : **C**. 28 ÷ 4 = 7 puis 7 × 3 = 21 élèves.
+
+
+### Calcul mental avec les fractions usuelles
+
+Certaines fractions se calculent rapidement à partir d'un partage connu :
+- moitié : diviser par 2 ;
+- tiers : diviser par 3 ;
+- quart : diviser par 4 ;
+- cinquième : diviser par 5 ;
+- dixième : diviser par 10.
+
+Pour prendre plusieurs parts, on multiplie ensuite par le numérateur. Par exemple, les trois quarts de 60 valent \(60\div4\times3=45\), et les deux tiers de 36 valent \(36\div3\times2=24\). On peut décomposer une quantité en sommes plus simples si chaque étape reste exacte.
+
+**Q3.** La moitié de 74 est :
+- A. 27
+- B. 37
+- C. 42
+
+Réponse : **B**. \(74\div2=37\).
+
+**Q4.** Le quart de 92 est :
+- A. 23
+- B. 24
+- C. 46
+
+Réponse : **A**. \(92\div4=23\).
+
+**Q5.** Les trois quarts de 40 valent :
+- A. 10
+- B. 20
+- C. 30
+
+Réponse : **C**. \(40\div4\times3=30\).
+
+**Q6.** Les deux tiers de 45 valent :
+- A. 15
+- B. 30
+- C. 35
+
+Réponse : **B**. \(45\div3\times2=30\).
+
+**Q7.** Quelle fraction de 80 représente 20 ?
+- A. un quart
+- B. un tiers
+- C. trois quarts
+
+Réponse : **A**. \(80\div4=20\).
 
 ## F-05 — Comparer des fractions
 
@@ -261,6 +310,62 @@ Réponse : **C**. 3 ÷ 5 = 0,6.
 
 Réponse : **B**. 0,125 × 100 = 12,5.
 
+
+### Calculer 1 %, 10 % et 50 % d'une quantité
+
+Un pourcentage est une proportion exprimée sur 100 :
+- \(1\%=1/100=0,01\) : diviser la quantité par 100 ;
+- \(10\%=10/100=1/10=0,1\) : diviser par 10 ;
+- \(50\%=50/100=1/2=0,5\) : prendre la moitié.
+
+Exemples : 1 % de 350 vaut 3,5 ; 10 % de 80 vaut 8 ; 50 % de 62 vaut 31. Il faut toujours identifier la quantité de référence et conserver l'unité.
+
+**Q3.** 10 % de 90 vaut :
+- A. 9
+- B. 10
+- C. 90
+
+Réponse : **A**. 90 ÷ 10 = 9.
+
+**Q4.** 50 % de 46 vaut :
+- A. 23
+- B. 46
+- C. 92
+
+Réponse : **A**. 50 % correspond à la moitié.
+
+**Q5.** 1 % de 500 vaut :
+- A. 50
+- B. 5
+- C. 0,5
+
+Réponse : **B**. 500 ÷ 100 = 5.
+
+**Q6.** 10 % de 3,5 kg vaut :
+- A. 0,35 kg
+- B. 3,5 kg
+- C. 35 kg
+
+Réponse : **A**. 3,5 ÷ 10 = 0,35 kg.
+
+**Q7.** Une veste coûte 80 €. Une remise de 50 % représente :
+- A. 20 €
+- B. 40 €
+- C. 50 €
+
+Réponse : **B**. La moitié de 80 € est 40 €.
+
+### Exercices corrigés
+1. Calculer 10 % de 250. **Correction :** 25.
+2. Calculer 50 % de 78. **Correction :** 39.
+3. Calculer 1 % de 640. **Correction :** 6,4.
+4. Calculer 10 % de 4,8 L. **Correction :** 0,48 L.
+5. Calculer 50 % de 135 €. **Correction :** 67,50 €.
+6. Calculer 1 % de 2 500. **Correction :** 25.
+
+### Transfert corrigé
+Un sac coûte 65 €. Une remise de 10 % vaut 6,50 € ; le nouveau prix est \(65-6,50=58,50\) €.
+
 ## F-08 — Additionner des fractions de même dénominateur
 
 ### Objectifs
@@ -289,6 +394,53 @@ Réponse : **B**. On additionne les numérateurs et on conserve 9.
 - D. 1/8
 
 Réponse : **A**. Une somme de fractions peut dépasser 1.
+
+
+### Décomposer et recomposer des fractions
+
+Une fraction peut être décomposée en plusieurs fractions de même dénominateur :
+\[
+\frac{5}{8}=\frac{4}{8}+\frac{1}{8}=\frac12+\frac18.
+\]
+Une fraction peut compléter une unité : \(1-\frac37=\frac47\). On peut aussi regrouper plusieurs fractions de même dénominateur : \(\frac29+\frac49+\frac39=\frac99=1\).
+
+**Q3.** \(\frac78\) peut s'écrire :
+- A. \(\frac48+\frac38\)
+- B. \(\frac48+\frac28\)
+- C. \(\frac58+\frac38\)
+
+Réponse : **A**. \(4/8+3/8=7/8\).
+
+**Q4.** \(1-\frac25\) vaut :
+- A. \(\frac25\)
+- B. \(\frac35\)
+- C. \(\frac15\)
+
+Réponse : **B**. \(1=5/5\), donc \(5/5-2/5=3/5\).
+
+**Q5.** \(\frac16+\frac26+\frac36\) vaut :
+- A. \(1\)
+- B. \(\frac6{18}\)
+- C. \(\frac56\)
+
+Réponse : **A**. \((1+2+3)/6=6/6=1\).
+
+**Q6.** Quelle fraction complète \(\frac5{12}\) pour obtenir une unité ?
+- A. \(\frac5{12}\)
+- B. \(\frac7{12}\)
+- C. \(\frac{12}{7}\)
+
+Réponse : **B**. \(12/12-5/12=7/12\).
+
+**Q7.** \(\frac34+\frac14\) vaut :
+- A. \(\frac48\)
+- B. \(1\)
+- C. \(\frac3{16}\)
+
+Réponse : **B**. \(4/4=1\).
+
+### Transfert corrigé
+Trois étapes représentent \(2/10\), \(5/10\) et \(3/10\) d'un parcours. Leur somme vaut \(10/10=1\) : elles représentent tout le parcours.
 
 ## F-09 — Additionner des fractions de dénominateurs différents
 
@@ -347,7 +499,7 @@ Comme pour l'addition, on doit disposer de parts de même taille. À dénominate
 - C. 9/5
 - D. 5/0
 
-Réponse : **A**.
+Réponse : **A**. Les dénominateurs sont identiques : on soustrait les numérateurs et on conserve 9, donc \(7/9-2/9=5/9\).
 
 **Q2.** 3/4 − 1/6 =
 - A. 2/10
@@ -420,6 +572,62 @@ Réponse : **C**. 4 × 4 = 16.
 
 Réponse : **C**. 3 × 3 × 3 = 27.
 
+
+### Carrés usuels et expressions contenant des puissances
+
+Le tableau suivant permet de mémoriser les carrés des entiers de 0 à 12.
+
+| n | n² | n | n² |
+|---:|---:|---:|---:|
+| 0 | 0 | 7 | 49 |
+| 1 | 1 | 8 | 64 |
+| 2 | 4 | 9 | 81 |
+| 3 | 9 | 10 | 100 |
+| 4 | 16 | 11 | 121 |
+| 5 | 25 | 12 | 144 |
+| 6 | 36 | | |
+
+Dans une expression, les parenthèses sont traitées avant les puissances, puis viennent les multiplications/divisions et enfin les additions/soustractions. Ainsi :
+\[
+3+4^2=3+16=19,\quad 2\times3^2=18,\quad (2+3)^2=25.
+\]
+Attention : \((2+3)^2\ne2^2+3^2\), car 25 n'est pas égal à 13.
+
+**Q3.** \(8^2\) vaut :
+- A. 16
+- B. 64
+- C. 88
+
+Réponse : **B**. \(8\times8=64\).
+
+**Q4.** Le carré de 11 vaut :
+- A. 22
+- B. 111
+- C. 121
+
+Réponse : **C**. \(11\times11=121\).
+
+**Q5.** \((3+2)^2\) vaut :
+- A. 13
+- B. 25
+- C. 36
+
+Réponse : **B**. On calcule la parenthèse : \(5^2=25\).
+
+**Q6.** \(2^3+3^2\) vaut :
+- A. 17
+- B. 25
+- C. 36
+
+Réponse : **A**. \(8+9=17\).
+
+**Q7.** \(2\times4^2\) vaut :
+- A. 64
+- B. 32
+- C. 16
+
+Réponse : **B**. \(4^2=16\), puis \(2\times16=32\).
+
 ## NC-02 — Utiliser une lettre pour représenter un nombre
 
 ### Objectifs
@@ -442,7 +650,7 @@ Un rectangle a une longueur L et une largeur l. Son périmètre s'écrit 2L + 2l
 - C. x + 15
 - D. 5x + 3
 
-Réponse : **B**.
+Réponse : **B**. « Le triple » signifie multiplier x par 3, puis on ajoute 5.
 
 **Q2.** Pour x = 3, 4x + 1 vaut :
 - A. 13
@@ -452,7 +660,68 @@ Réponse : **B**.
 
 Réponse : **A**. 4 × 3 + 1 = 13.
 
-## NC-03 — Réduire une expression simple et utiliser la distributivité (leçon fusionnée)
+
+### Construire et contrôler une formule simple
+
+Une formule traduit une relation entre des grandeurs :
+- prix de \(n\) objets à 4 € chacun : \(P=4n\) ;
+- périmètre d'un carré de côté \(c\) : \(P=4c\) ;
+- distance parcourue à 5 km/h pendant \(t\) heures : \(d=5t\).
+
+Pour construire une formule, nommer la grandeur recherchée, choisir une lettre pour la donnée variable, repérer l'opération qui relie les grandeurs, écrire la formule puis la tester avec une valeur connue. Cela ne demande pas de résoudre une équation de forme \(ax+b=c\).
+
+Une expression littérale peut contenir un carré ou un cube. On remplace d'abord la lettre par la valeur donnée, puis on calcule les puissances avant les multiplications et additions. Il faut distinguer \(x^2\) de \(2x\).
+
+**Q3.** Un ticket coûte 3 €. Le prix de \(n\) tickets est :
+- A. \(n+3\)
+- B. \(3n\)
+- C. \(3+n^2\)
+
+Réponse : **B**. Chaque ticket coûte 3 €, donc on multiplie par le nombre de tickets.
+
+**Q4.** Un carré a un côté \(c\). Son périmètre est :
+- A. \(c^2\)
+- B. \(2c\)
+- C. \(4c\)
+
+Réponse : **C**. Il possède quatre côtés de longueur \(c\).
+
+**Q5.** Avec \(P=5n\), le prix pour \(n=6\) vaut :
+- A. 11
+- B. 30
+- C. 56
+
+Réponse : **B**. \(5\times6=30\).
+
+**Q6.** Pour \(x=3\), \(2x^2+3\) vaut :
+- A. 21
+- B. 15
+- C. 33
+
+Réponse : **A**. \(2\times3^2+3=18+3=21\).
+
+**Q7.** Pour \(x=5\), quelle expression vaut 27 ?
+- A. \(x^2+2\)
+- B. \(x^2+2x\)
+- C. \(2x+2\)
+
+Réponse : **A**. Les trois valeurs sont respectivement 27, 35 et 12.
+
+**Q8.** Un cycliste parcourt 12 km chaque heure. La distance parcourue en \(t\) heures est :
+- A. \(12+t\)
+- B. \(12t\)
+- C. \(t/12\)
+
+Réponse : **B**. On multiplie la distance par heure par le nombre d'heures.
+
+**Q9.** Pour \(n=2\), \(n^3+n\) vaut :
+- A. 6
+- B. 10
+- C. 12
+
+Réponse : **B**. \(2^3+2=8+2=10\).
+
+## NC-03 — Réduire une expression simple et utiliser la distributivité
 
 ### Objectifs
 - Regrouper des termes de même nature dans une expression simple.
@@ -561,6 +830,25 @@ Un rectangle a une largeur x et une longueur x+3. Son périmètre s'écrit \(2x+
 ### Critère de maîtrise
 L'élève réduit des termes de même nature, développe une expression numérique ou littérale simple, factorise par facteur commun dans un cas accessible et vérifie une transformation par développement. La double distributivité et les identités remarquables ne sont pas attendues.
 
+
+### Réduire une expression avec des coefficients décimaux
+
+Les coefficients peuvent être décimaux. On regroupe uniquement les termes de même nature : \(2,5x+1,2x=3,7x\). Une expression déjà réduite de la forme \(ax+b\) comporte un terme en \(x\) et un terme constant.
+
+**Q7.** Réduire \(2,5x+1,2x\) :
+- A. \(3,7x\)
+- B. \(3,7\)
+- C. \(2,5x^2\)
+
+Réponse : **A**. On additionne les coefficients : \(2,5+1,2=3,7\).
+
+**Q8.** Réduire \(2,5x+1,2x+0,8\) :
+- A. \(3,7x+0,8\)
+- B. \(3,7x\)
+- C. \(3,3x+0,8\)
+
+Réponse : **A**. On regroupe les termes en \(x\) : \(2,5x+1,2x=3,7x\), puis on conserve le terme constant \(0,8\).
+
 ## NC-04 — Comprendre une égalité et résoudre des équations simples
 
 ### Objectifs
@@ -573,9 +861,9 @@ L'élève réduit des termes de même nature, développe une expression numériq
 Une équation est une égalité contenant un nombre inconnu. Résoudre l'équation consiste à trouver la valeur qui rend l'égalité vraie.
 
 Pour x + b = c, on cherche le nombre qui, ajouté à b, donne c : x = c − b.
-Pour ax = c, avec a non nul, on divise les deux membres par a : x = c/a.
+Pour \(ax=c\), avec \(a\ne0\), on divise les deux membres par \(a\) : \(x=c/a\). Les nombres \(a\) et \(c\) peuvent être décimaux ou des fractions simples. Par exemple, \(0,5x=3\) donne \(x=6\), et \(x/3=1\) donne \(x=3\).
 
-Ces transformations conservent l'égalité. On vérifie toujours la solution en la remplaçant dans l'équation de départ.
+Les cas où le résultat est nul sont également simples : \(2x=0\) donne \(x=0\), et \(x/2=0\) donne aussi \(x=0\).
 
 ### Exemples résolus
 x + 7 = 19. Donc x = 19 − 7 = 12. Vérification : 12 + 7 = 19.
@@ -599,13 +887,59 @@ Réponse : **B**. 16 − 9 = 7.
 
 Réponse : **B**. 28 ÷ 4 = 7.
 
-**Q3.** Quelle équation dépasse le périmètre retenu pour la 5e ?
-- A. x + 4 = 10
-- B. 3x = 21
-- C. 2x + 5 = 17
-- D. x + 8 = 12
+**Q3.** La solution de \(x+2,5=6\) est :
+- A. 3,5
+- B. 8,5
+- C. 2,5
 
-Réponse : **C**. La forme ax+b=c est reclassée hors du socle 5e.
+Réponse : **A**. On cherche le nombre qui, ajouté à 2,5, donne 6 : \(x=6-2,5=3,5\).
+
+
+**Q4.** L'égalité \(3(4+2)=3\times4+2\) est-elle vraie ?
+- A. Oui
+- B. Non
+
+Réponse : **B**. Le membre de gauche vaut 18 et le membre de droite 14.
+
+**Q5.** La valeur \(x=6\) vérifie-t-elle \(x+4=10\) ?
+- A. Oui
+- B. Non
+
+Réponse : **A**. \(6+4=10\).
+
+**Q6.** La valeur \(x=5\) vérifie-t-elle \(3x=18\) ?
+- A. Oui
+- B. Non
+
+Réponse : **B**. \(3\times5=15\), et non 18.
+
+**Q7.** La solution de \(0,5x=3\) est :
+- A. 1,5
+- B. 3,5
+- C. 6
+
+Réponse : **C**. \(3\div0,5=6\).
+
+**Q8.** La solution de \(x/3=1\) est :
+- A. 1
+- B. 3
+- C. 4
+
+Réponse : **B**. On multiplie les deux membres par 3 : \(x=3\).
+
+**Q9.** La solution de \(2x=0\) est :
+- A. 0
+- B. 2
+- C. impossible
+
+Réponse : **A**. \(2\times0=0\).
+
+**Q10.** La solution de \(x/2=0\) est :
+- A. 0
+- B. 2
+- C. impossible
+
+Réponse : **A**. Le seul nombre dont la moitié vaut zéro est zéro.
 
 ---
 
