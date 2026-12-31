@@ -901,3 +901,8 @@ Le lot 02 (NC13–NC15 et NC18–NC21) est préparé avec 7 leçons, 7 ressource
 - Arbitrages avant M182 : fusionner OPS-06/NC33/distributivité du fichier fractions-calcul-littéral ; séparer le vocabulaire OPS-05 de la maîtrise multiples/diviseurs et quotient/reste OPS-07 ; vérifier le rattachement de l'algorithme de calcul numérique à pensée informatique ; intégrer OPS-11 sans doublons.
 - 11 titres canoniques de travail sont proposés après fusion. Les IDs applicatifs ne sont pas encore enregistrés.
 - Statut : premier contrôle interne favorable, consolidation et audit pédagogique exhaustif encore nécessaires ; aucune validation professionnelle, confirmation de droits, soumission ou publication.
+
+
+### Identifiants canoniques proposés pour opérations 5e
+
+Les 11 titres de travail OPS-01 à OPS-11 après fusion OPS-06/NC33 ont été passés dans la fonction applicative `makeLessonId`. Les IDs calculés sont consignés dans le référentiel canonique ; ils restent non enregistrés dans le catalogue tant que les titres et la consolidation n'ont pas été approuvés.
