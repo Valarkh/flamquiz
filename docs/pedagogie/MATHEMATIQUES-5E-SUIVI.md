@@ -362,3 +362,34 @@ Nouveau fichier : `docs/pedagogie/mathematiques-5e/LECONS-ESPACE-SOLIDES-PERSPEC
 - Couverture : automatismes de vues/empilements/reconnaissance perspective et patron du cube ; objectifs de construction de perspectives et liens perspectives-patrons.
 - À faire : créer et vérifier les figures, enrichir les tâches visuelles, comparer aux sources GEO-56/62/87/88 et GE03, auditer les leçons GM existantes pour volumes/conversions/aire du disque/cylindre, puis harmoniser les IDs.
 - Statut : rédigé, non revu intégralement, non validé, non publiable. Le socle géométrie/espace 5e reste ouvert.
+
+
+## 20. Grandeurs, mesures et volumes — lot complet de première rédaction (31/12/2026)
+
+Audit : [AUDIT-GRANDEURS-MESURES-5E.md](mathematiques-5e/AUDIT-GRANDEURS-MESURES-5E.md)
+Contenu : [GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md](mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md)
+
+### Récupération historique
+- Les identifiants GM01–GM07, GM-A01–A10 et GM-ET01–ET03 étaient attestés dans le registre, mais les textes intégraux historiques GM n'ont pas été retrouvés dans les fichiers du dépôt inspectés.
+- GE03 conserve cinq QCM précis et un transfert cylindrique. Ils sont marqués dans le nouveau fichier comme récupération historique partielle, sans reconstituer artificiellement les formulations manquantes.
+
+### Nouveau lot rédigé
+- GM-01 : conversions de longueurs et d'aires en contexte.
+- GM-02 : volume, unité cubique, dénombrement d'assemblages.
+- GM-03 : volume du cube et du pavé droit.
+- GM-04 : volume du prisme droit.
+- GM-05 : conversions volume/capacité.
+- GM-06 : aire du disque.
+- GM-07 : volume du cylindre de révolution.
+- GM-08 : volumes composés et stratégie.
+- 12 problèmes corrigés, 12 QCM de révision, une évaluation de synthèse sur 20 points avec corrigé et barème.
+
+### Articulation
+- L'aire du triangle reste dans GEO-A07 ; l'aire du parallélogramme reste dans GEO-95 ; perspectives/vues/patrons restent dans ES-01 à ES-03. Aucun doublon volontaire n'est créé.
+- Les objectifs volumes cube/pavé/prisme, conversions volume/capacité, aire du disque et volume du cylindre sont bien dans le programme officiel 5e 2026-2027.
+
+### Statut et suite
+- Première rédaction complète du périmètre : oui.
+- Textes historiques GM intégraux récupérés : non.
+- Figures, seconde revue indépendante, vérification exhaustive des distracteurs, rapprochement GM01–GM07 et harmonisation des identifiants : à faire.
+- Domaine : rédigé en première version, non validé, non publiable. Le socle mathématiques 5e reste ouvert.
