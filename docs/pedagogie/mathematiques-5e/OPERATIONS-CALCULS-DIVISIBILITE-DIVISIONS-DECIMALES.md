@@ -207,9 +207,9 @@ Multiplier le premier terme seulement et oublier de multiplier le second.
 - Factoriser simplement un entier en produit de deux entiers différents de 1.
 
 ## Cours
-Un entier a est un multiple de b si a=b×k pour un entier k. Dans ce cas, b est un diviseur de a. Exemple : 42 est un multiple de 6 car 42=6×7 ; 6 est donc un diviseur de 42.
+Un entier naturel a est un multiple de l'entier naturel non nul b si a=b×k pour un entier naturel k. Dans ce cas, b est un diviseur de a. Exemple : 42 est un multiple de 6 car 42=6×7 ; 6 est donc un diviseur de 42.
 
-Dans une division euclidienne d'un entier a par un entier b non nul, on cherche deux entiers q (quotient) et r (reste) tels que :
+Dans une division euclidienne d'un entier naturel a par un entier naturel b non nul, on cherche deux entiers naturels q (quotient) et r (reste) tels que :
 \[
 a=b\times q+r\quad\text{avec}\quad0\le r<b.
 \]
