@@ -230,3 +230,40 @@ Une urne contient 3 boules rouges et 9 boules bleues. On tire une boule au hasar
 - PS-29 : les effectifs totalisent bien 20 et le nombre total de livres est 39 ; la moyenne simple vaut 39/20 = 1,95.
 - Complément de 12 questions : la question sur la température doit conserver B (0,9 °C) comme bonne réponse ; l'ancien choix A (−1,1 °C) était erroné. Le registre conserve la trace de cette correction pour éviter qu'elle soit réintroduite.
 - Les PS-30 à PS-32 sont des problèmes de consolidation rédigés ; ils ne sont pas encore fusionnés dans le référentiel applicatif ni qualifiés par une validation pédagogique indépendante.
+
+
+## 12. Lot complémentaire — problèmes de géométrie PS-33 à PS-35
+
+### PS-33 — Repérage dans un plan
+
+Points A(1 ; 2), B(6 ; 2), C(6 ; 5), D(1 ; 5). Une unité représente 10 mètres.
+
+- Abscisse de C : 6 ; ordonnée de D : 5.
+- AB = 5 unités, soit 50 m ; BC = 3 unités, soit 30 m.
+- ABCD est un rectangle ; son périmètre réel vaut 2 × (50 + 30) = 160 m.
+- Transfert : avec 5 m par unité, le périmètre vaut 80 m.
+
+**Précision pédagogique :** le calcul des longueurs repose ici sur des côtés horizontaux/verticaux du repère, et non sur la formule de distance entre deux points quelconques.
+
+### PS-34 — Bissectrice
+
+- Un angle de 86° est partagé en deux angles de 43°.
+- Un angle de 124° est partagé en deux angles de 62°.
+- Deux angles adjacents formant un angle plat, dont l'un mesure 70°, ont pour autre mesure 110°.
+- Transfert : la moitié de 138° vaut 69°.
+
+**Précision pédagogique :** distinguer la propriété de la bissectrice de la relation d'angles supplémentaires ; les deux raisonnements ne doivent pas être confondus.
+
+### PS-35 — Symétrie centrale
+
+Pour la symétrie centrale de centre O, O est le milieu de [AA'], [BB'] et [CC'] pour les points et leurs images. La transformation conserve les longueurs et l'alignement ; elle correspond à un demi-tour.
+
+- Si AB = 4,5 cm, alors A'B' = 4,5 cm.
+- Prévoir une figure de construction pour que l'élève place effectivement les images, plutôt que de limiter l'exercice à des réponses verbales.
+
+## 13. Contrôle du lot PS-33 à PS-35
+
+- PS-33 : les coordonnées définissent un rectangle de 5 × 3 unités ; périmètre 16 unités, soit 160 m à 10 m par unité.
+- PS-34 : les calculs 86/2 = 43, 124/2 = 62, 180 − 70 = 110 et 138/2 = 69 sont exacts.
+- PS-35 : les propriétés énoncées sont celles de la symétrie centrale ; la construction effective doit être ajoutée dans le support géométrique final.
+- Statut : compléments rédactionnels, à contrôler et intégrer ; aucune validation qualifiée n'est revendiquée.
