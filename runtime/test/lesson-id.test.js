@@ -45,20 +45,25 @@ test("L1 lesson-id : le miroir inline du jeu historique ne dérive pas", () => {
   }
 });
 
-test("L1 catalogue : 56 leçons uniques, seuils historiques cohérents (em=10, ef=7, ea/ex=33)", () => {
-  assert.equal(LESSON_CATALOGUE.length, 56);
+test("L1 catalogue : 56 références historiques préservées et ajouts éditoriaux séparés", () => {
+  const historical = LESSON_CATALOGUE.filter(lesson => lesson.catalogueType !== "editorial");
+  const editorial = LESSON_CATALOGUE.filter(lesson => lesson.catalogueType === "editorial");
+  assert.equal(historical.length, 56);
+  assert.equal(LESSON_CATALOGUE.length, 57);
+  assert.equal(editorial.length, 1);
   const ids = LESSON_CATALOGUE.map(lesson => lesson.lessonId);
   assert.equal(new Set(ids).size, ids.length, "lessonId uniques");
   for (const lesson of LESSON_CATALOGUE) {
     assert.ok(LESSON_ID_PATTERN.test(lesson.lessonId), `format invalide : ${lesson.lessonId}`);
     assert.ok(lesson.lessonId.length <= 128);
   }
-  const sixth = LESSON_CATALOGUE.filter(lesson => lesson.level === "6e");
-  assert.equal(sixth.length, 33, "33 leçons de 6e = seuil ea/ex");
-  assert.equal(sixth.filter(lesson => lesson.subjectId === "Maths").length, 10, "10 leçons de maths = badge em");
-  assert.equal(sixth.filter(lesson => lesson.subjectId === "Français").length, 7, "7 leçons de français = badge ef");
-  assert.equal(LESSON_CATALOGUE.filter(lesson => lesson.level === "Seconde").length, 23);
+  const sixth = historical.filter(lesson => lesson.level === "6e");
+  assert.equal(sixth.length, 33, "33 leçons historiques de 6e = seuil ea/ex");
+  assert.equal(sixth.filter(lesson => lesson.subjectId === "Maths").length, 10, "10 leçons historiques de maths = badge em");
+  assert.equal(sixth.filter(lesson => lesson.subjectId === "Français").length, 7, "7 leçons historiques de français = badge ef");
+  assert.equal(historical.filter(lesson => lesson.level === "Seconde").length, 23);
   assert.ok(isKnownLessonId("6e.maths.nombres-et-calculs.calcul"));
+  assert.ok(isKnownLessonId("6e.maths.nombres-et-calculs.nombres-entiers"));
   assert.equal(isKnownLessonId("6e.maths.nombres-et-calculs.inconnu"), false);
   assert.equal(isKnownLessonId(null), false);
 });
