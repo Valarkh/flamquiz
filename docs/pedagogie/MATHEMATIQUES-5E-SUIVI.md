@@ -592,3 +592,12 @@ Statut : contenus rédigés et contrôles ponctuels de calcul effectués ; audit
 Le corpus de pensée informatique est passé à 8 sections de cours, 30 exercices, 12 automatismes, 20 QCM et une évaluation sur 20 points. Deux sections ont été ajoutées : PI-PARAMETRES-VALEURS (correspondance historique PI06) et PI-CONJECTURE (attendu de conjecture par algorithme/tableur). L'ancienne section provisoire PI-06 sur les répétitions est renommée PI-REPETITION-FIXE afin de ne pas confondre avec l'historique PI06.
 
 Statut : contenu rédigé, audit interne en cours ; rapprochement exact NC42–NC45 et PI01–PI08 toujours à terminer.
+## 23. Premier lot M182 de relatifs 5e — 31/12/2026
+
+Les 11 IDs canoniques relatifs sont enregistrés dans le catalogue applicatif (NC11 à NC21). Le premier lot M182 est préparé dans docs/editorial/batches/MATHS-5E-RELATIFS-LOT01.json :
+- 4 leçons : comprendre les relatifs, les placer sur une droite graduée, additionner deux relatifs de même signe, additionner deux relatifs de signes différents ;
+- 4 ressources correctives ;
+- 20 questions de leçon + 4 questions de révision, soit 24 questions candidates ;
+- 3 sources, dont le programme officiel 2026.
+
+Le lot est en brouillon : droits non confirmés, 20 bindings de révision manquants, aucune soumission ni publication. Les 7 autres IDs relatifs sont enregistrés mais leurs contenus M182 seront préparés dans le lot suivant. Le total catalogue est désormais 68 entrées : 56 historiques inchangées, 1 ajout éditorial 6e et 11 ajouts éditoriaux 5e.
