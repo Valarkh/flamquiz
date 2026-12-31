@@ -190,3 +190,43 @@ Champs à intégrer alors : titre, matière, niveau, chapitre, notions, mots-cl�
 | Métadonnées de recherche 6e/5e | Phase ultérieure |
 
 **Règle de mise à jour :** après chaque lot, ajouter les nouveaux contenus, corrections et décisions ici et dans la roadmap. Ne jamais transformer une production en conversation en fichier livré, une correction proposée en correction appliquée, ni une revue IA en validation qualifiée sans preuve correspondante.
+
+
+## 10. Lot complémentaire — problèmes de raisonnement PS-30 à PS-32
+
+### PS-30 — Propriétés des diagonales d'un quadrilatère
+
+Un quadrilatère ABCD a ses diagonales [AC] et [BD] qui se coupent en leur milieu O. On sait que AO = OC et BO = OD.
+
+- Conclusion : ABCD est un parallélogramme, car ses diagonales se coupent en leur milieu.
+- On ne peut pas conclure qu'il s'agit d'un rectangle ou d'un carré avec cette seule information.
+- Variante de transfert : ajouter une information sur l'égalité des diagonales pour étudier un rectangle dans le cadre des propriétés effectivement travaillées.
+
+**Point de vigilance :** ne pas confondre propriété caractéristique du parallélogramme et propriétés supplémentaires des rectangles/losanges.
+
+### PS-31 — Angles et parallélisme
+
+Deux droites parallèles sont coupées par une sécante. Un angle aigu mesure 57°.
+
+- L'angle alterne-interne correspondant mesure 57°.
+- Un angle adjacent supplémentaire mesure 123°, car 180° − 57° = 123°.
+- Un angle opposé par le sommet mesure 57°.
+
+**Point de vigilance :** préciser la position des angles sur le schéma de chaque question ; les seules mesures sans figure peuvent laisser plusieurs interprétations.
+
+### PS-32 — Probabilité théorique et fréquence observée
+
+Une urne contient 3 boules rouges et 9 boules bleues. On tire une boule au hasard, on la remet dans l'urne, puis on répète l'expérience 30 fois. On observe 8 boules rouges.
+
+- Probabilité théorique d'obtenir rouge : 3/12 = 1/4 = 25 %.
+- Fréquence observée : 8/30 ≈ 0,267, soit environ 26,7 %.
+- La fréquence observée est proche de la probabilité théorique, sans devoir lui être exactement égale.
+
+**Point de vigilance :** la remise de la boule doit être explicitement indiquée pour que la composition de l'urne reste constante à chaque tirage. Ne pas demander une étude de fluctuation statistique avancée.
+
+## 11. Corrections complémentaires et contrôles croisés
+
+- PS-28 : ajouter explicitement que le parcours carré est entièrement situé dans la cour ; la soustraction 640 − 36 représente alors la surface restante hors du parcours.
+- PS-29 : les effectifs totalisent bien 20 et le nombre total de livres est 39 ; la moyenne simple vaut 39/20 = 1,95.
+- Complément de 12 questions : la question sur la température doit conserver B (0,9 °C) comme bonne réponse ; l'ancien choix A (−1,1 °C) était erroné. Le registre conserve la trace de cette correction pour éviter qu'elle soit réintroduite.
+- Les PS-30 à PS-32 sont des problèmes de consolidation rédigés ; ils ne sont pas encore fusionnés dans le référentiel applicatif ni qualifiés par une validation pédagogique indépendante.
