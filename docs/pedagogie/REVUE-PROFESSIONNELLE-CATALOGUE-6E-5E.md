@@ -29,13 +29,17 @@ La validation professionnelle doit identifier le lot, les fichiers et le commit 
 | M6-MATHS-LOT02 | 6e — nombres et calculs | 4 leçons, 4 ressources correctives, 28 questions candidates | M182 versionné dans la branche applicative ; audit interne initial structure/questions réussi ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
 | M5-REL-LOT01 | 5e — nombres relatifs | 4 leçons, 4 ressources correctives, 24 questions candidates | M182 versionné dans la branche applicative ; audit interne initial structure/questions réussi ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
 | M5-REL-LOT02 | 5e — nombres relatifs | 7 leçons, 7 ressources correctives, 42 questions candidates | M182 versionné dans la branche applicative ; CI d'import verte ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
-| M5-OPS | 5e — opérations | 11 thèmes OPS, dont division euclidienne et produits décimaux | Reconstitutions rédigées ; audit interne en cours | Oui, en distinguant les reconstitutions |
+| M5-OPS | 5e — opérations et calcul littéral associé | OPS-01 à OPS-11 ; distributivité/factorisation fusionnées dans NC-03 ; OPS-05 vocabulaire ; OPS-07 division euclidienne ; OPS-11 automatismes décimaux | Premier contrôle arithmétique favorable ; consolidation anti-doublon effectuée ; audit pédagogique exhaustif et IDs finaux en attente | Oui, comme version de travail reconstituée, en tenant compte des arbitrages du référentiel |
 | M5-FRACTIONS-ALG | 5e — fractions, puissances, calcul littéral | Cours, exercices, révisions et compléments ; collisions d'IDs documentées | Consolidation et audit en cours | Oui, après consultation du référentiel canonique |
 | M5-PI | 5e — pensée informatique | 8 sections, 30 exercices, 12 automatismes, 20 QCM de révision, évaluation | Corpus enrichi ; audit interne et rapprochement historique en cours | Oui |
 
 Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. Les textes sources et les deux lots relatifs M182 peuvent être transmis à des professionnels pour une première lecture ; les candidats techniques restent bloqués tant que les droits et bindings ne sont pas réglés.
 
-## 3. Rapport d'audit interne initial
+## 3. Rapports d'audit interne
+
+- [Audit interne initial opérations et calculs 5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md) — contrôle arithmétique initial et arbitrages anti-doublons OPS-06/NC-03/NC33/NC34 ; le premier contrôle est favorable, mais ne vaut pas validation pédagogique exhaustive.
+
+## 3 bis. Rapport d'audit interne initial
 
 - [Audit interne initial des trois lots M182 6e/5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/AUDIT-INTERNE-M182-LOTS-6E-5E-RELATIFS.md) — contrôle de structure, traçabilité, unicité des IDs, liens de remédiation et 79 questions candidates. Ce rapport ne remplace pas la revue pédagogique professionnelle.
 
@@ -57,6 +61,7 @@ Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. 
 - [Candidat M182 du lot relatif 02](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/editorial/batches/MATHS-5E-RELATIFS-LOT02.json)
 
 ### 5e — corpus complémentaire
+- [Audit interne opérations et calculs 5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md)
 - [Leçons relatives reconstituées](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md)
 - [Soustraction, parenthèses, enchaînements et problèmes](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md)
 - [Opérations, calculs, divisibilité et divisions décimales](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/OPERATIONS-CALCULS-DIVISIBILITE-DIVISIONS-DECIMALES.md)
