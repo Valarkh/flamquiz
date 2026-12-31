@@ -58,10 +58,10 @@ test("builds a canonical hierarchy and excludes ambiguous duplicates", () => {
   assert.deepEqual(duplicate.tree[0].subjects[0].chapters[0].lessons.map(lesson => lesson.id), ["l2"]);
 });
 
-test("accepts 78 canonical backend lessons, including twenty-one editorial 5e additions", () => {
-  assert.equal(LESSON_CATALOGUE.length, 78);
+test("accepts 94 canonical backend lessons, including thirty-seven editorial 5e additions", () => {
+  assert.equal(LESSON_CATALOGUE.length, 94);
   const tree = buildCatalogueTree(LESSON_CATALOGUE);
-  assert.equal(tree.lessonCount, 78);
+  assert.equal(tree.lessonCount, 94);
   assert.equal(tree.invalidCount, 0);
   for (const lesson of LESSON_CATALOGUE) {
     const context = createCatalogueGenerationContext({
@@ -209,19 +209,19 @@ test("accepts only a complete certified progression and preserves unavailable as
   assert.ok(unavailable.lessons.every(lesson => lesson.status === "unavailable" && lesson.attempts === 0));
 });
 
-test("keeps the complete 78-lesson progression certified in filtered views", () => {
+test("keeps the complete 94-lesson progression certified in filtered views", () => {
   const snapshot = progressionFor(LESSON_CATALOGUE);
   const full = buildCatalogueNavigationModel(LESSON_CATALOGUE, snapshot);
   assert.equal(full.progressionSource, "certified");
-  assert.equal(full.counts.total, 78);
+  assert.equal(full.counts.total, 94);
   const sixth = buildCatalogueNavigationModel(LESSON_CATALOGUE, snapshot, { level: "6e" });
   assert.equal(sixth.progressionSource, "certified");
   assert.equal(sixth.lessonCount, 34);
   assert.equal(sixth.counts.total, 34);
   const fifth = buildCatalogueNavigationModel(LESSON_CATALOGUE, snapshot, { level: "5e" });
   assert.equal(fifth.progressionSource, "certified");
-  assert.equal(fifth.lessonCount, 21);
-  assert.equal(fifth.counts.total, 21);
+  assert.equal(fifth.lessonCount, 37);
+  assert.equal(fifth.counts.total, 37);
   assert.ok(sixth.lessons.every(lesson => lesson.status === "notStarted"));
   const seconde = buildCatalogueNavigationModel(LESSON_CATALOGUE, snapshot, { level: "Seconde" });
   assert.equal(seconde.progressionSource, "certified");
