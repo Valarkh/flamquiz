@@ -36,7 +36,7 @@ Le lot se limite aux séquences, entrées/sorties, formules simples, prédiction
 - Les exemples de séquences sont simulables instruction par instruction.
 - Les formules d'aire et de périmètre sont distinguées.
 - Les répétitions géométriques explicitent nombre d'actions, distance et rotation.
-- Une coquille rédactionnelle reste à supprimer dans PI-02 Q2 : le corrigé doit être présenté directement comme 4×3+6=18, réponse B, sans phrase de correction intermédiaire.
+- La correction de PI-02 Q2 a été nettoyée : 4×3+6=18, réponse B.
 - Les formulations de pseudo-code restent indépendantes d'un langage réel ; si le produit cible un environnement précis, une adaptation technique sera nécessaire.
 
 ## 5. Contrôles restant avant validation
