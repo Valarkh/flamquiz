@@ -455,6 +455,8 @@ Le registre détaillé des contenus, corrections, fusions, reclassements et cont
 
 Dernier lot de consolidation enregistré : PS-30 à PS-32 (propriétés des diagonales, angles et parallélisme, probabilité théorique/fréquence observée), avec correction de PS-28 et vérification arithmétique de PS-29. Ces éléments restent au statut rédactionnel, en attente de relecture intégrale et corroboration.
 
+Lot suivant enregistré : PS-33 à PS-35 (repérage dans un plan, bissectrice, symétrie centrale). Les calculs ont été contrôlés ; la construction géométrique de PS-35 devra être matérialisée dans le support final. Statut rédactionnel, intégration et revue globale restant à faire.
+
 Ordre de travail :
 1. Terminer le socle complet de mathématiques 5e avant l'audit croisé 6e/5e.
 2. Rassembler et relire les textes intégraux de chaque leçon, exemple, question, distracteur, correction et transfert.
