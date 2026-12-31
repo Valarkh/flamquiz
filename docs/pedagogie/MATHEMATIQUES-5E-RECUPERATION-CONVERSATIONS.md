@@ -536,3 +536,12 @@ Le catalogue applicatif contient 11 IDs 5e. Le niveau 5e a été ajouté à la l
 ### Correction de provenance M182 — 31/12/2026
 
 L'audit structurel des trois lots M182 a détecté des champs de provenance contenant littéralement « undefined » dans les lots relatifs 01 et 02 (8 objets du lot 01, 14 du lot 02). Les identifiants de source existaient, mais le libellé généré était défectueux. Les 22 champs ont été reconstruits à partir des sourceIds réellement attachés aux leçons/ressources, avec les titres exacts des sources ; les deux tests d'import vérifient désormais l'absence de « undefined » et la présence de « Sources de provenance ». Le lot 6e n'avait pas ce défaut. Cela corrige la traçabilité affichée, sans modifier les contenus mathématiques.
+
+## 7. Consolidation documentaire des opérations — 31/12/2026
+
+Le bloc OPS-01 à OPS-11 a fait l'objet d'une consolidation anti-doublon :
+- OPS-06 (distributivité numérique), NC33 et NC34/ALG-FACTORISER sont réunis dans NC-03 du fichier fractions/calcul littéral. NC-03 couvre réduction, développement, factorisation simple, six exercices et transfert ; OPS-06 et ALG-FACTORISER sont désormais des renvois.
+- OPS-05 porte le vocabulaire des opérations ; OPS-07 porte multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
+- L'ID provisoire précédemment calculé pour OPS-06 est annulé. Ne pas créer de leçon distincte pour ALG-FACTORISER/NC34.
+- Le texte OPS-01 à OPS-11 est une reconstitution éditoriale ; aucune récupération exacte des corps historiques n'est revendiquée.
+- Rapport d'audit : `mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md`.
