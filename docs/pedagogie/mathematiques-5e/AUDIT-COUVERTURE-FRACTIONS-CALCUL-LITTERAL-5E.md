@@ -80,3 +80,14 @@ Nouveau livrable : `NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md` (c
 **Frontières vérifiées dans cette rédaction :** addition et soustraction de relatifs décimaux, enchaînements, priorités opératoires déjà connues, problèmes de température/altitude/solde. Aucune multiplication/division de relatifs n'est introduite. Les produits dans les exercices de priorité comportent un facteur entier positif et servent à rappeler l'ordre des opérations.
 
 **Statut :** première rédaction complète et contrôle arithmétique interne effectué ; aucune validation indépendante ou qualifiée n'est revendiquée. Le recueil fractions/calcul littéral demeure distinct ; les deux lots devront être réunis dans une progression canonique après arbitrage des IDs et dédoublonnage.
+
+
+## Addendum — reconstitution du socle opérations et calcul (31/12/2026)
+
+Nouveau livrable : `OPERATIONS-CALCULS-DIVISIBILITE-DIVISIONS-DECIMALES.md` (commit initial `827d1e38adfdf81bbdf331196b91d69a294ccd6a`, correction QCM R4 `187020d1f3e5f3d77924ce459ee39f6a4ad777e3`).
+
+Le lot contient dix leçons sémantiques OPS-01 à OPS-10 : choisir une opération ; traduire un problème en expression ; priorités ; enchaînements ; vocabulaire ; distributivité ; multiples/diviseurs ; critères de divisibilité par 3 et 9 ; division décimale par décimale ; estimation et contrôle. Il comporte 10 problèmes corrigés, 10 automatismes, 12 QCM et une évaluation corrigée de 20 points.
+
+**Précaution d'identifiants :** le document utilise OPS-01 à OPS-10 et ne réattribue pas les anciens NC-01 à NC-10. Les codes canoniques devront être arbitrés à partir des sources historiques. OPS-06 recoupe la distributivité déjà rédigée dans le calcul littéral : fusion/référence croisée obligatoire avant intégration finale.
+
+**Provenance et statut :** reconstitution éditoriale à partir de l'inventaire, non transcription historique. Première rédaction et contrôle arithmétique interne ; non validée indépendamment ou par un enseignant, non publiable.
