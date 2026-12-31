@@ -198,27 +198,73 @@ Multiplier le premier terme seulement et oublier de multiplier le second.
 
 ---
 
-# OPS-07 — Reconnaître multiples et diviseurs
+# OPS-07 — Reconnaître multiples, diviseurs et division euclidienne
 
 ## Objectifs
-- Reconnaître un multiple d'un entier.
-- Déterminer si un entier est diviseur d'un autre.
-- Utiliser les tables de multiplication et une division exacte.
+- Reconnaître un multiple d'un entier et un diviseur.
+- Déterminer le quotient et le reste d'une division euclidienne.
+- Vérifier que le reste est inférieur au diviseur.
+- Factoriser simplement un entier en produit de deux entiers différents de 1.
 
 ## Cours
-Un entier \(a\) est un multiple de \(b\) si \(a=b\times k\) pour un entier \(k\). Dans ce cas, \(b\) est un diviseur de \(a\).
+Un entier naturel a est un multiple de l'entier naturel non nul b si a=b×k pour un entier naturel k. Dans ce cas, b est un diviseur de a. Exemple : 42 est un multiple de 6 car 42=6×7 ; 6 est donc un diviseur de 42.
 
-Exemple : 42 est un multiple de 6 car \(42=6\times7\). Donc 6 est un diviseur de 42.
+Dans une division euclidienne d'un entier naturel a par un entier naturel b non nul, on cherche deux entiers naturels q (quotient) et r (reste) tels que :
+\[
+a=b\times q+r\quad\text{avec}\quad0\le r<b.
+\]
+Le reste est toujours positif ou nul et strictement inférieur au diviseur. Exemple : 41=6×6+5. Le quotient de 41 par 6 est 6 et le reste est 5, car 5<6.
 
-Un nombre possède plusieurs diviseurs. Pour vérifier si \(b\) divise \(a\), on peut effectuer \(a\div b\) : le quotient doit être entier et le reste nul.
+On peut aussi utiliser une multiplication pour factoriser simplement un entier : 21=3×7. Les nombres 3 et 7 sont deux facteurs différents de 1. En 5e, il s'agit de reconnaître ou produire des décompositions simples avec les tables, pas de réaliser une décomposition en facteurs premiers.
+
+## Méthodes
+**Pour reconnaître un multiple :**
+1. Chercher un entier k tel que a=b×k.
+2. Ou effectuer a÷b et vérifier que le reste est nul.
+
+**Pour déterminer quotient et reste :**
+1. Chercher le plus grand multiple de b inférieur ou égal à a.
+2. Écrire a=b×q+r.
+3. Vérifier 0≤r<b.
+
+**Pour factoriser simplement :**
+1. Chercher deux facteurs entiers différents de 1.
+2. Vérifier leur produit.
+3. Ne pas confondre cette décomposition avec une décomposition en facteurs premiers.
+
+## Exemples résolus
+- 45 est un multiple de 5 car 45=5×9.
+- 50 n'est pas divisible par 7 car 50=7×7+1 ; le reste n'est pas nul.
+- 53=7×7+4 : quotient 7, reste 4, et 4<7.
+- 21=3×7 : deux facteurs différents de 1.
 
 ## Questions corrigées
-1. 45 est-il multiple de 5 ? **Oui**, \(45=5\times9\).
-2. 7 est-il un diviseur de 50 ? **Non**, \(50\div7\) n'est pas un entier.
+1. 45 est-il multiple de 5 ? **Oui**, 45=5×9.
+2. 7 est-il un diviseur de 50 ? **Non**, 50=7×7+1.
 3. Citer trois multiples de 8 : **8, 16, 24** (d'autres réponses conviennent).
+4. Dans la division euclidienne de 53 par 7, quel est le quotient et le reste ? **Quotient 7, reste 4**, car 53=7×7+4 et 4<7.
+5. Quelle égalité donne la division euclidienne de 41 par 6 ? **41=6×6+5** ; le reste 5 est inférieur au diviseur 6.
+6. Quelle décomposition de 21 utilise deux facteurs entiers différents de 1 ? **21=3×7**.
 
-## Erreur fréquente
-Confondre « être multiple de » et « être diviseur de ».
+## Erreurs fréquentes
+- Confondre « être multiple de » et « être diviseur de ».
+- Accepter un reste égal au diviseur ou supérieur à celui-ci.
+- Confondre quotient et reste.
+- Croire que la factorisation simple demandée impose une décomposition en facteurs premiers.
+
+## Exercices corrigés
+1. Vérifier si 72 est multiple de 8. **Correction :** oui, 72=8×9.
+2. Déterminer quotient et reste de 47 par 5. **Correction :** 47=5×9+2, quotient 9, reste 2.
+3. Déterminer quotient et reste de 68 par 9. **Correction :** 68=9×7+5, quotient 7, reste 5.
+4. Écrire 35 comme produit de deux entiers différents de 1. **Correction :** 35=5×7.
+5. Expliquer pourquoi 41=6×6+5 est une division euclidienne par 6. **Correction :** 5 est positif ou nul et strictement inférieur à 6.
+6. Dire si 43=6×6+7 est une division euclidienne par 6. **Correction :** non, car le reste 7 est supérieur au diviseur 6.
+
+## Transfert corrigé
+Une association répartit 95 cartes en paquets de 8. On a 95=8×11+7. Elle peut faire 11 paquets complets et il reste 7 cartes. Le reste est bien inférieur à 8.
+
+## Critère de maîtrise
+L'élève reconnaît multiples et diviseurs, écrit une division euclidienne sous la forme a=b×q+r avec 0≤r<b, et produit une factorisation simple d'un entier.
 
 ---
 

@@ -503,3 +503,19 @@ L'utilisateur demande que tous les contenus 6e/5e déjà produits soient intégr
 5. publication publique uniquement après revue professionnelle documentée, droits confirmés et autorisation explicite.
 
 La validation interne n'est pas une validation par un enseignant. L'intégration documentaire n'est pas une disponibilité dans l'application. La disponibilité en bêta n'est pas une publication publique. Les statuts détaillés sont définis dans docs/METHODE-PRODUCTION-PEDAGOGIQUE.md et docs/ROADMAP.md.
+
+### Référentiel canonique nombres et calculs 5e — 31/12/2026
+
+Le fichier REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md rapproche les codes historiques et provisoires et documente les collisions. Il doit être consulté avant toute nouvelle leçon ou tout futur import M182.
+
+Corrections de révisions : M5-REV-NC03 Q3 utilise maintenant uniquement une version à réponse unique ; le transfert NC05 de forme ax+b=c a été remplacé par un problème numérique 5e. Les versions sources invalides sont exclues des contenus actifs.
+
+Gaps à combler avant validation interne : placement NC12, opérations par 10/100/1000 et produits décimaux, division euclidienne dans le cours, 1/10/50 % d'une quantité, factorisation simple, démonstration générale par calcul littéral, puissance dans une expression littérale.
+### Compléments prioritaires nombres et calculs — 31/12/2026
+
+Le fichier COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md ajoute six leçons/reconstitutions pour couvrir les manques relevés par le programme : opérations décimales et puissances de 10, placement des relatifs, pourcentages usuels, factorisation simple, preuve générale et expression littérale contenant une puissance. OPS-07 inclut maintenant la division euclidienne et la factorisation simple d'entiers.
+
+Les révisions NC03/NC05 ont été nettoyées ; les versions sources hors niveau ou à réponse multiple ne sont plus actives. Les nouveaux contenus restent en audit interne et leurs codes restent provisoires.
+### Pensée informatique 5e — complément du 31/12/2026
+
+Le fichier PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md a été enrichi avec PI-PARAMETRES-VALEURS et PI-CONJECTURE ; la section de répétition provisoirement nommée PI-06 est désormais PI-REPETITION-FIXE pour éviter la collision avec le code historique PI06 (paramètres/valeurs). Le corpus compte 8 sections, 30 exercices et 20 QCM. Le rapprochement détaillé NC42–NC45 / PI01–PI08 reste à faire.
