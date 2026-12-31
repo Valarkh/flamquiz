@@ -130,15 +130,19 @@ Les codes NC-01 à NC-04 du fichier FRACTIONS-CALCUL-LITTERAL sont en collision 
 
 ## 7. Transfert NC42 à NC45 vers pensée informatique
 
-Les thèmes NC42–NC45 sont attestés dans l'inventaire nombres/calculs, mais doivent être déplacés vers le domaine de pensée informatique (PI), sans perdre les liens pédagogiques :
-- garder les tâches de séquence simple, entrée/sortie, prédiction d'un résultat et boucle simple non conditionnelle en 5e ;
-- ne pas introduire prématurément les conditions, variables manipulées indépendamment et boucles conditionnelles reclassées aux niveaux ultérieurs ;
-- relier les algorithmes de calcul aux opérations et aux conjectures littérales, sans dupliquer les leçons de calcul.
+Les thèmes NC42–NC45 sont attestés dans l'inventaire nombres/calculs et doivent être rapprochés sémantiquement des contenus de pensée informatique, sans conserver de doublons. Le corpus PI a été complété dans PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md :
+- PI01–PI05 couvrent algorithme/instructions, séquences, entrées/sorties, formules et prédiction ;
+- l'historique PI06 (paramètres/valeurs) est maintenant couvert par PI-PARAMETRES-VALEURS ;
+- les répétitions fixes PI07–PI08 sont regroupées sous le code sémantique PI-REPETITION-FIXE (l'ancien code provisoire PI-06 a été renommé pour éviter la collision) ;
+- PI-CONJECTURE couvre la formulation d'une conjecture à partir d'un tableau, d'un algorithme ou d'un tableur et renvoie à ALG-PREUVE pour la démonstration générale.
+- conserver les séquences simples, les entrées/sorties, la prédiction et la répétition non conditionnelle en 5e ;
+- ne pas introduire prématurément les conditions, les boucles conditionnelles ou les structures avancées.
+La correspondance exacte de chaque NC42–NC45 avec les exercices historiques reste à vérifier ; les corps historiques ne sont pas tous récupérés.
 
 ## 8. Révisions et évaluations : points de contrôle
 
-- M5-REV-NC03 Q3 contient encore une version source avec deux réponses équivalentes (5/10 et 1/2), puis une version de remplacement proposée. **Seule la version de remplacement** (4/10, 5/10, 6/10 ; réponse 5/10) peut être conservée dans un futur lot M182 ; la version source doit rester dans l'archive de provenance, non dans le payload.
-- M5-REV-NC05 comporte un transfert source menant à 2x+8=26, forme hors du socle 5e. Utiliser uniquement le remplacement numérique proposé (rectangle 9 cm × 4 cm, périmètre 26 cm).
+- M5-REV-NC03 Q3 a été nettoyée : seule la version active à réponse unique (4/10, 5/10, 6/10 ; réponse 5/10) reste dans le document ; la version source à deux réponses équivalentes est exclue du payload et conservée comme provenance.
+- M5-REV-NC05 a été nettoyée : le transfert source menant à 2x+8=26 est exclu ; seul le problème numérique de périmètre (rectangle 9 cm × 4 cm, périmètre 26 cm) reste actif.
 - Les évaluations de synthèse doivent être reliées aux IDs canoniques et ne pas compter deux fois une même notion fusionnée.
 - Chaque question doit avoir une seule bonne réponse, une explication exacte, un niveau de difficulté adapté et une ressource corrective liée pour l'import M182.
 
