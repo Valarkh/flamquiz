@@ -1,13 +1,13 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
-> **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 30 décembre 2026.  
-> **Branche de suivi :** `integration/progression-hardening-m171-20261229`. HEAD applicatif vérifié avant consolidation documentaire : `512dfc72a1e44c43b8bb8beff2c9444eef0fc231`. Dernier SHA applicatif validé par CI : `512dfc72a1e44c43b8bb8beff2c9444eef0fc231` (M173). Les commits documentaires qui suivent ce SHA ne modifient pas le code applicatif et ne sont pas présentés comme revalidés par ces CI.  
-> **CI M173 :** HOME-NATIVE [52824217685](https://github.com/Valarkh/flamquiz/actions/runs/52824217685) et Progression/runtime [52824217659](https://github.com/Valarkh/flamquiz/actions/runs/52824217659), toutes deux réussies sur le SHA applicatif exact. `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147`. La conformité P9 globale reste ouverte.  
+> **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 31 décembre 2026.  
+> **Branche de suivi :** `integration/progression-hardening-m171-20261229`. HEAD de suivi vérifié : `bfffe4b20c61b72c936c7caed07b5ec8c55e7fc6` (M175.1). Dernier SHA exact validé par les deux workflows CI : `bfffe4b20c61b72c936c7caed07b5ec8c55e7fc6`. M175.1 est documentaire/pédagogique (dossier de revue, candidat et schémas), sans modification du code applicatif ; les CI confirment les suites exécutées sur ce SHA, pas une conformité globale.  
+> **CI M175.1 :** HOME-NATIVE [52839243042](https://github.com/Valarkh/flamquiz/actions/runs/52839243042) et Progression/runtime [52839243035](https://github.com/Valarkh/flamquiz/actions/runs/52839243035), toutes deux réussies sur le HEAD exact. `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147`. La conformité P9 globale reste ouverte.  
 > **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
 Cette roadmap distingue les fonctionnalités livrées, les intégrations en cours, les validations encore nécessaires et les objectifs futurs. Une fonctionnalité présente dans le code ou couverte par un test isolé n'est pas automatiquement considérée comme terminée.
 
-## 1. État synthétique au 30 décembre 2026
+## 1. État synthétique au 31 décembre 2026
 
 | Domaine | État actuel | Ce qui reste à faire |
 |---|---|---|
@@ -20,7 +20,8 @@ Cette roadmap distingue les fonctionnalités livrées, les intégrations en cour
 | Catalogue pédagogique | Navigation intégrée et registre global partagé M173 livrés ; 56 références | Mettre en place le processus curateur et ses habilitations opérationnelles, arbitrer les politiques résiduelles et publier les premiers contenus réels validés ; aucun contenu n'est actuellement autorisé. |
 | Accueil enfant natif | Première intégration livrée | Terminer le parcours de bout en bout et raccorder les fonctionnalités restantes. |
 | Espace parental | Fondations partielles | Construire et intégrer le véritable espace parent. |
-| Design, Flamme et accessibilité | À reprendre après intégration | Harmoniser l'expérience et tester sur appareils représentatifs. |
+| Cycle famille et appareils | Fondations partielles | Terminer récupération, révocation, export, suppression, sauvegarde et restauration sur appareils représentatifs. |
+| Design, Flamme et accessibilité | Chapitre 6 — planifié après les parcours fonctionnels | Adapter les écrans réels à la planche esthétique, puis tester accessibilité et responsive. |
 | Bêta familiale et lancement | Non démarrés | Tests physiques, conformité, bêta privée et autorisation explicite. |
 
 ## 2. Livraisons techniques confirmées
@@ -47,11 +48,15 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 - A11 : intégrité du document IA protégée par document_content_hash, contrôle avant écriture côté compatibility layer et backend ; seules les évolutions autorisées de best sont acceptées. Les générations historiques sans empreinte restent volontairement fail-closed.
 - A12 : identité des générations et validation des enveloppes completed durcies ; le pending est préservé en cas d'identité ambiguë. Un HTTP 404 pendant un retry peut laisser une intention en attente, comportement conservateur à arbitrer séparément si nécessaire.
 - M172 : autorisation pédagogique serveur initiale du catalogue livrée sur `b506e9e963be40778c37d72f0cb2230d994d2d92` ; séparation des documents personnels, versions techniques et autorisations. Cette portée famille/profil a été remplacée par M173 avant toute alimentation réelle.
-- M173 : registre éditorial global partagé livré sur `512dfc72a1e44c43b8bb8beff2c9444eef0fc231`. Identité canonique leçon/quiz/version/question ; versions immuables et hashes ; contributions et attestations de droits séparées ; registrateurs liés à des comptes authentifiés, permissions serveur et audit append-only ; RLS et privilèges publics fermés. Les autorisations officielles ne portent plus de famille/profil ; quiz personnels, documents, tentatives, snapshots et progression restent privés. Dix scénarios métier PostgreSQL réels couvrent deux familles, déduplication des contributions, complétions, isolation, versions, révocations, expirations et permissions. CI HOME-NATIVE [52824217685](https://github.com/Valarkh/flamquiz/actions/runs/52824217685) et Progression/runtime [52824217659](https://github.com/Valarkh/flamquiz/actions/runs/52824217659) réussies sur le SHA exact. Backend L1 175/175, runtime L1 138/138, unit 41/41, Chromium L2 86/86, L3 63 pass / 0 fail / 1 skip conditionnel préexistant M170-B1 ; M166 6/6 et M169 6/6. **Limites :** aucune autorisation ni aucun contenu existant approuvé ; pas d'interface curateur ni de routes HTTP d'administration ; amorçage initial des administrateurs par opération SQL de confiance à encadrer ; les preuves automatisées ne démontrent ni vérité ni indépendance réelle des sources, et les attestations de droits ne sont pas vérifiées juridiquement. La révocation d'une question invalide actuellement toute la variante ; politique à arbitrer. Migration M173 refusée si les tables d'autorisation M172 ne sont pas vides : précondition à vérifier avant migration d'un environnement existant. Les autorisations ne sont pas disponibles hors ligne ; le shell/lecteur legacy conserve sa limite M169. La politique d'effacement/anonymisation des contributeurs face aux journaux append-only reste à arbitrer. Aucun déploiement hébergé ; pas de conformité P9 globale.
+- M173 : registre éditorial global partagé livré sur `512dfc72a1e44c43b8bb8beff2c9444eef0fc231`.
+- M174 : processus de curation et d'administration éditoriale intégré (soumissions privées, revue question par question, validation humaine/automatique, publication explicite, révocation, habilitations et audit). La première CI intégrée a révélé un test PIN M160 non déterministe, corrigé ensuite.
+- M174.1 : correction du test PIN uniquement, sans changement fonctionnel. Vérification déterministe du format, de la relation cryptographique et de l'absence de fuite ; 21/21 campagnes M160, L3 76 réussis / 0 échec / 1 skip préexistant M170-B1. CI HOME-NATIVE [52831842060](https://github.com/Valarkh/flamquiz/actions/runs/52831842060) et Progression/runtime [52831842072](https://github.com/Valarkh/flamquiz/actions/runs/52831842072) réussies.
+- M175 : premier candidat de leçon 6e « Solides et volumes », huit questions candidates ; scénario PostgreSQL multi-familles et révocation globale. Le contenu reste candidat de test, non publié. CI HOME-NATIVE [52837433869](https://github.com/Valarkh/flamquiz/actions/runs/52837433869) et Progression/runtime [52837433829](https://github.com/Valarkh/flamquiz/actions/runs/52837433829) réussies.
+- M175.1 : dossier de revue pédagogique, candidat JSON et schémas Q05/Q06. Toutes les questions restent `pending_human_review` ; aucune approbation humaine, autorisation, confirmation des droits, soumission ou publication. CI exacte M175.1 : HOME-NATIVE [52839243042](https://github.com/Valarkh/flamquiz/actions/runs/52839243042) et Progression/runtime [52839243035](https://github.com/Valarkh/flamquiz/actions/runs/52839243035), réussies. Identité canonique leçon/quiz/version/question ; versions immuables et hashes ; contributions et attestations de droits séparées ; registrateurs liés à des comptes authentifiés, permissions serveur et audit append-only ; RLS et privilèges publics fermés. Les autorisations officielles ne portent plus de famille/profil ; quiz personnels, documents, tentatives, snapshots et progression restent privés. Dix scénarios métier PostgreSQL réels couvrent deux familles, déduplication des contributions, complétions, isolation, versions, révocations, expirations et permissions. CI HOME-NATIVE [52824217685](https://github.com/Valarkh/flamquiz/actions/runs/52824217685) et Progression/runtime [52824217659](https://github.com/Valarkh/flamquiz/actions/runs/52824217659) réussies sur le SHA exact. Backend L1 175/175, runtime L1 138/138, unit 41/41, Chromium L2 86/86, L3 63 pass / 0 fail / 1 skip conditionnel préexistant M170-B1 ; M166 6/6 et M169 6/6. **Limites :** aucune autorisation ni aucun contenu existant approuvé ; pas d'interface curateur ni de routes HTTP d'administration ; amorçage initial des administrateurs par opération SQL de confiance à encadrer ; les preuves automatisées ne démontrent ni vérité ni indépendance réelle des sources, et les attestations de droits ne sont pas vérifiées juridiquement. La révocation d'une question invalide actuellement toute la variante ; politique à arbitrer. Migration M173 refusée si les tables d'autorisation M172 ne sont pas vides : précondition à vérifier avant migration d'un environnement existant. Les autorisations ne sont pas disponibles hors ligne ; le shell/lecteur legacy conserve sa limite M169. La politique d'effacement/anonymisation des contributeurs face aux journaux append-only reste à arbitrer. Aucun déploiement hébergé ; pas de conformité P9 globale.
 
 ### Dernière validation connue
 
-Sur le commit applicatif M173 `512dfc72a1e44c43b8bb8beff2c9444eef0fc231` :
+Sur le HEAD M175.1 `bfffe4b20c61b72c936c7caed07b5ec8c55e7fc6` :
 
 - HOME-NATIVE-V1 : run [52824217685](https://github.com/Valarkh/flamquiz/actions/runs/52824217685), succès.
 - Backend L1 : 175/175 ; Runtime L1 : 138/138 ; Application unit L1 : 41/41.
@@ -222,7 +227,7 @@ Critères de sortie :
 - Aucun appel IA ou débit de quota involontaire.
 - Parcours hors ligne préservé pour les contenus déjà disponibles.
 
-## 7. Phase 4 — Espace parental et famille
+## 7. Phase 4 — Espace parental
 
 **État : fondations partielles ; véritable interface à intégrer.**
 
@@ -231,25 +236,51 @@ Travaux :
 - Afficher les profils de la famille et leurs paramètres autorisés.
 - Permettre la consultation des résultats et de l'activité pédagogique, sans modifier les réponses ou résultats de l'enfant.
 - Gérer les paramètres de sécurité des profils, dont le PIN, avec confirmation et réauthentification adaptées.
-- Gérer rattachement des appareils, sessions et révocations.
-- Prévoir export, suppression de profil et suppression de compte.
 - Présenter clairement synchronisation, état hors ligne et erreurs de sauvegarde.
-- Ne pas exposer les données d'un autre profil.
-- Ne pas créer de messagerie ou de réseau social.
+- Ne pas exposer les données d'un autre profil ; ne pas créer de messagerie ou de réseau social.
 
 Critères de sortie :
 - Un parent peut se connecter, retrouver sa famille, gérer les paramètres autorisés et consulter les informations attendues.
 - Les limites de supervision sont respectées.
-- Parcours parent testé avec plusieurs profils et appareils.
+- Parcours parent testé avec plusieurs profils.
 
-## 8. Phase 5 — Interface, Flamme, accessibilité et internationalisation
+## 8. Phase 5 — Cycle famille, appareils et continuité opérationnelle
 
-**État : à reprendre après stabilisation des parcours fonctionnels.**
+**État : fondations partielles ; validation de bout en bout restante.**
+
+Ce chapitre regroupe les opérations transversales qui rendent l'application récupérable et fiable pour une famille utilisant plusieurs appareils. Il complète l'espace parental sans se confondre avec son interface.
 
 Travaux :
-- Harmoniser l'interface native et ses composants.
-- Réutiliser les éléments utiles de l'ancien accueil, notamment Flamme, la baguette magique et les étoiles.
-- Ne pas conserver les anciens mécanismes incompatibles avec l'architecture actuelle.
+- Vérifier le cycle complet compte adulte → famille → profils → appareils → sessions → révocation.
+- Tester l'ajout d'un nouvel appareil et la récupération des données de la famille.
+- Tester les conflits multi-appareils, multi-onglets et les synchronisations interrompues.
+- Terminer export puis réimport de données représentatives.
+- Démontrer la suppression d'un profil et d'un compte, avec purge des données locales et distantes selon les règles de conservation.
+- Mettre en place et tester sauvegardes indépendantes, restauration complète et retour arrière.
+- Tester sur appareils physiques, réseaux instables et après coupure réelle du réseau.
+- Mesurer les objectifs RPO/RTO retenus : progression et résultats RPO 15 minutes ; quiz et leçons personnels 1 heure ; comptes et paramètres 1 heure ; RTO 4 heures pour incident courant et 24 heures pour incident majeur.
+- Vérifier la mise à jour du shell et du cache hors ligne, sans imposer une connexion permanente pour apprendre.
+
+Critères de sortie :
+- Un compte et sa famille peuvent être récupérés sur un nouvel appareil.
+- Les révocations et suppressions sont effectives et vérifiables.
+- Les données sont sauvegardées et restaurables dans les objectifs retenus.
+- Les conflits et interruptions sont traités sans perte silencieuse ni mélange entre profils.
+- Les limites hors ligne restantes sont explicites et acceptées.
+
+## 9. Phase 6 — UI/UX, identité visuelle, Flamme et accessibilité
+
+**État : planifié ; à engager après stabilisation des parcours fonctionnels des chapitres 1 à 5.**
+
+Travaux :
+- Auditer les écrans réellement présents et les confronter un à un aux maquettes de référence fournies par le propriétaire.
+- Inventorier les composants, illustrations, mascotte Flamme, icônes, typographies, couleurs, fonds et animations existants.
+- Distinguer les éléments réutilisables, ceux à adapter et ceux à remplacer ; ne présumer d'aucune conservation artistique obligatoire.
+- Construire un système visuel cohérent : couleurs, typographies, espacements, cartes, boutons, panneaux, états, navigation et règles responsive.
+- Adapter les écrans de la planche aux fonctionnalités actuelles et aux parcours finalisés des chapitres précédents.
+- Résoudre les incohérences entre l'accueil natif et le lecteur/les écrans historiques intégrés, sans régression fonctionnelle.
+- Adapter densité, ton et présentation au public collège et lycée, sans infantilisation.
+- Présenter les propositions artistiques au propriétaire pour arbitrage ; aucune direction artistique nouvelle n'est considérée comme validée avant son choix.
 - Revoir hiérarchie visuelle, lisibilité, navigation tactile et états de l'interface.
 - Vérifier les animations de Flamme sans refondre son rig sans analyse.
 - Respecter la réduction des animations.
@@ -263,7 +294,7 @@ Critères de sortie :
 - Accessibilité et performances vérifiées.
 - Aucune animation ne gêne la compréhension ou l'apprentissage.
 
-## 9. Phase 6 — Économie, publicité et maîtrise des coûts IA
+## 10. Phase 7 — Économie, publicité et maîtrise des coûts IA
 
 **État : conception cible, réalisation ultérieure.**
 
@@ -283,7 +314,7 @@ Critères de sortie :
 - Confidentialité des enfants préservée.
 - Parcours gratuit et Premium compréhensibles.
 
-## 10. Phase 7 — Bêta familiale, conformité et lancement
+## 11. Phase 8 — Bêta familiale, conformité et lancement
 
 **État : non démarré.**
 
@@ -306,20 +337,22 @@ Critères de sortie :
 - Retours de bêta analysés et corrections prioritaires effectuées.
 - Autorisation explicite du propriétaire.
 
-## 11. Ordre opérationnel des prochains lots
+## 12. Ordre opérationnel des prochains lots
 
-1. **Stabilisation ciblée des risques P0/P1** : reproduire et corriger les anomalies réellement ouvertes, puis faire une contre-vérification indépendante sur le SHA final ; poursuivre la matrice P9 sans retarder inutilement le MVP pour des audits horizontaux répétitifs.
-2. **Processus éditorial et premiers contenus réels** : construire les habilitations et le parcours curateur autour de M172, puis valider et autoriser question par question les premières leçons candidates de 6e. Ne pas considérer les références existantes comme des contenus prêts à jouer.
-3. **Parcours enfant complet** : accueil → profil → catalogue/quiz → jeu → résultats → progression, sans contenu fictif.
-4. **Espace parental** : tableau de bord d'activité/résultats, puis paramètres autorisés et actions serveur manquantes.
-5. **Cycle famille et appareils** : récupération, révocation, export, suppression et restauration.
-6. **UI/UX et Flamme** : passe esthétique cohérente sur les parcours fonctionnels.
-7. **Appareils physiques et bêta familiale**.
-8. **Économie, conformité finale et lancement**.
+L'ordre de réalisation suit les chapitres de cette roadmap. Le design est volontairement placé au **chapitre 6**, après la finalisation des parcours fonctionnels, de l'espace parental et du cycle famille/appareils.
 
-L'ordre peut être réajusté si un défaut de sécurité ou de données devient bloquant. Les lots doivent rester non concurrents : un seul intervenant modifie un ensemble de fichiers donné à la fois.
+1. **Stabilisation ciblée et fondations restantes (chapitres 1–2)** : reproduire et corriger les anomalies P0/P1 réellement ouvertes ; compléter les contrôles de sécurité et les preuves P9 sans relancer des audits horizontaux répétitifs sans anomalie nouvelle.
+2. **Catalogue opérationnel et premiers contenus réels (chapitre 3)** : finaliser les habilitations et le processus curateur, les contrôles de sources et de droits, puis faire examiner et autoriser question par question les premières leçons candidates. Ne pas publier M175/M175.1 en l'état.
+3. **Parcours enfant complet (chapitre 3)** : accueil → profil → catalogue ou quiz personnel → activité → correction → résultat → progression, sans contenu fictif.
+4. **Espace parental complet (chapitre 4)** : connexion adulte, famille, consultation de l'activité et des résultats, paramètres autorisés et actions de sécurité.
+5. **Cycle famille, appareils et continuité (chapitre 5)** : récupération, association/révocation, export, suppression, sauvegarde, restauration et tests sur appareils réels.
+6. **UI/UX et identité visuelle (chapitre 6)** : audit des écrans réels, adaptation de la planche esthétique, cohérence native/lecteur, accessibilité et responsive. Aucun chantier de refonte globale avant cette étape, sauf correction ciblée d'un blocage d'usage.
+7. **Bêta familiale (chapitre 8)** : essais avec plusieurs familles et appareils, analyse des retours et corrections prioritaires.
+8. **Économie, conformité finale et lancement (chapitres 7–8)** : coûts et quotas IA, éventuelle offre Premium/publicité, conformité, exploitation et autorisation explicite de lancement.
 
-## 12. Gouvernance et règles de livraison
+L'ordre peut être réajusté si un défaut de sécurité, de données ou un blocage d'usage devient critique. Les lots doivent rester non concurrents : un seul intervenant modifie un ensemble de fichiers donné à la fois.
+
+## 13. Gouvernance et règles de livraison
 
 - Réutiliser les branches existantes ; ne pas créer de branche préparatoire sans nécessité démontrée.
 - `main` et `preserved/` restent intouchables sans autorisation explicite.
