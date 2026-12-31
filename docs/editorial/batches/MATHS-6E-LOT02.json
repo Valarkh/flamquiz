@@ -1,0 +1,2865 @@
+{
+  "contractVersion": 1,
+  "batchId": "maths-6e-lot02-m182-v1",
+  "sources": [
+    {
+      "sourceId": "src-programme-cycle3-2025",
+      "title": "Programme de mathématiques du cycle 3",
+      "publisher": "Ministère de l’Éducation nationale",
+      "url": "https://www.education.gouv.fr/sites/default/files/programme-de-math-matiques-pour-le-cycle-3-439827.pdf",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "official-program",
+      "independenceGroup": "men-programmes-cycle3",
+      "provenance": "Programme officiel de mathématiques du cycle 3. Source de cadrage du niveau 6e ; les formulations d’attendus de ce lot sont des synthèses éditoriales et non des citations littérales."
+    },
+    {
+      "sourceId": "src-banque-questions-lot02",
+      "title": "Banque de questions mathématiques 6e — lot 02",
+      "publisher": "Flam’Quiz",
+      "url": "https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-6e/BANQUE-QUESTIONS-LOT02.md",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "editorial",
+      "provenance": "Banque récupérée du classeur éditorial lot 02. Les questions restent des candidates en attente de revue professionnelle."
+    },
+    {
+      "sourceId": "src-m6-num-01-course",
+      "title": "Cours M6-NUM-01 — Lire, écrire et décomposer les grands nombres",
+      "publisher": "Flam’Quiz",
+      "url": "https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-6e/M6-NUM-01.md",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "editorial",
+      "provenance": "Cours récupéré du classeur éditorial lot 02 et versionné dans le dépôt. La source établit la provenance du texte, pas sa validation professionnelle."
+    },
+    {
+      "sourceId": "src-m6-dec-01-course",
+      "title": "Cours M6-DEC-01 — Comprendre la valeur des chiffres dans un nombre décimal",
+      "publisher": "Flam’Quiz",
+      "url": "https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-6e/M6-DEC-01.md",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "editorial",
+      "provenance": "Cours récupéré du classeur éditorial lot 02 et versionné dans le dépôt. La source établit la provenance du texte, pas sa validation professionnelle."
+    },
+    {
+      "sourceId": "src-m6-fra-01-course",
+      "title": "Cours M6-FRA-01 — Comprendre une fraction comme nombre et comme mesure",
+      "publisher": "Flam’Quiz",
+      "url": "https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-6e/M6-FRA-01.md",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "editorial",
+      "provenance": "Cours récupéré du classeur éditorial lot 02 et versionné dans le dépôt. La source établit la provenance du texte, pas sa validation professionnelle."
+    },
+    {
+      "sourceId": "src-m6-cal-01-course",
+      "title": "Cours M6-CAL-01 — Calculer avec les nombres décimaux et contrôler un résultat",
+      "publisher": "Flam’Quiz",
+      "url": "https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-6e/M6-CAL-01.md",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "editorial",
+      "provenance": "Cours récupéré du classeur éditorial lot 02 et versionné dans le dépôt. La source établit la provenance du texte, pas sa validation professionnelle."
+    }
+  ],
+  "lessons": [
+    {
+      "contentId": "m6-num-01",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m6-num-01-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot 02 récupéré et migré vers le contrat M182. Première revue de cohérence de migration effectuée ; revue professionnelle et attestation des droits en attente.",
+      "defaultSimpleJustification": "Le texte, les choix et l’explication suffisent à vérifier cette notion ; aucun média ni interaction n’apporte ici de bénéfice pédagogique nécessaire.",
+      "provenance": "Cours et questions récupérés à partir du classeur FlamQuiz_referentiel_editorial_lot02.xlsx ; sources versionnées dans docs/pedagogie/mathematiques-6e. Les questions restent en brouillon.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n’est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2025-MENE2504620A",
+        "programVersion": "2025-cycle3-6e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "6e",
+        "domain": "Numération",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "6e.maths.nombres-et-calculs.nombres-entiers",
+        "title": "Lire, écrire et décomposer les grands nombres"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m6-num-01",
+          "text": "Lire, écrire, décomposer, comparer et placer des nombres entiers jusqu'au milliard.",
+          "notionIds": [
+            "notion-m6-num-01"
+          ],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-num-01-course"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m6-num-01",
+          "text": "Lire, écrire, décomposer, comparer et placer des nombres entiers jusqu'au milliard.",
+          "sourceIds": [
+            "src-programme-cycle3-2025"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m6-num-01",
+          "title": "Valeur de position des nombres entiers",
+          "definition": "Dans un nombre entier, chaque chiffre possède une valeur déterminée par son rang. Les rangs sont regroupés par classes de trois chiffres : unités, milliers, millions et milliards.",
+          "competencyIds": [
+            "competency-m6-num-01"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m6-num-01",
+          "notionId": "notion-m6-num-01",
+          "title": "Lire, écrire, décomposer, comparer et placer des nombres entiers jusqu'au milliard.",
+          "officialExpectationIds": [
+            "expectation-m6-num-01"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m6-num-01-course",
+            "notionId": "notion-m6-num-01",
+            "title": "Cours",
+            "body": "Notre système de numération est décimal : dix unités d'un rang forment une unité du rang immédiatement supérieur. Les chiffres 0 à 9 n'ont pas une valeur fixe : leur valeur dépend de leur position. Dans 4 582 031, le 5 vaut 500 000 car il occupe le rang des centaines de milliers.\n\nPour lire un grand nombre, on le découpe en classes de trois chiffres en partant de la droite : unités, milliers, millions, milliards. On lit chaque classe, puis on nomme la classe. Les zéros servent à conserver les rangs vides : 7 004 020 se lit « sept millions quatre mille vingt ».\n\nDécomposer un nombre, c'est l'écrire comme une somme de valeurs de position : 3 205 018 = 3 000 000 + 200 000 + 5 000 + 10 + 8. On peut aussi utiliser une décomposition multiplicative. Pour comparer deux entiers, on compare d'abord leur nombre de chiffres ; s'ils en ont autant, on compare les chiffres de gauche à droite jusqu'au premier rang différent. Sur une demi-droite graduée, l'écart entre deux graduations doit être constant.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-num-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m6-num-01-definition",
+            "notionId": "notion-m6-num-01",
+            "title": "Définition",
+            "body": "Dans un nombre entier, chaque chiffre possède une valeur déterminée par son rang. Les rangs sont regroupés par classes de trois chiffres : unités, milliers, millions et milliards.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-num-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m6-num-01-method",
+            "notionId": "notion-m6-num-01",
+            "title": "Méthode",
+            "body": "Pour lire ou écrire un grand nombre, le découper en classes de trois chiffres en partant de la droite. Pour comparer deux nombres, comparer d'abord leur nombre de chiffres, puis les chiffres de gauche à droite jusqu'au premier rang différent.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-num-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m6-num-01-example",
+            "notionId": "notion-m6-num-01",
+            "title": "Exemple résolu",
+            "body": "Dans 4 582 031, le chiffre 5 vaut 500 000 car il occupe le rang des centaines de milliers. Une décomposition additive possible est 4 000 000 + 500 000 + 80 000 + 2 000 + 30 + 1.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-num-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m6-num-01-errors",
+            "notionId": "notion-m6-num-01",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas confondre chiffre et nombre ; ne pas supprimer les zéros qui conservent les rangs vides ; ne pas comparer seulement les derniers chiffres.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-num-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "M6-NUM-01-Q01",
+          "M6-NUM-01-Q02",
+          "M6-NUM-01-Q03",
+          "M6-NUM-01-Q04",
+          "M6-NUM-01-Q05",
+          "M6-NUM-01-Q06"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M6-NUM-01-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-num-01",
+          "competencyId": "competency-m6-num-01",
+          "prompt": "Dans 6 482 105, quelle est la valeur du chiffre 8 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-NUM-01-Q01-A",
+              "text": "80 000"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q01-B",
+              "text": "8"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q01-C",
+              "text": "800"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q01-D",
+              "text": "800 000"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-NUM-01-Q01-A"
+          ],
+          "explanation": "Le 8 est au rang des dizaines de milliers : il représente 8 × 10 000, donc 80 000.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-num-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou écrire un grand nombre, le découper en classes de trois chiffres en partant de la droite. Pour comparer deu » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-num-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-NUM-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-NUM-01-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-num-01",
+          "competencyId": "competency-m6-num-01",
+          "prompt": "Écris en chiffres : « quarante-deux millions cinq mille neuf ».",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-NUM-01-Q02-A",
+              "text": "42 005 009"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q02-B",
+              "text": "42 500 009"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q02-C",
+              "text": "42 005 900"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q02-D",
+              "text": "42 000 509"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-NUM-01-Q02-A"
+          ],
+          "explanation": "La classe des millions vaut 42 ; la classe des milliers vaut 005 ; la classe des unités vaut 009. Les zéros conservent les rangs vides.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-num-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou écrire un grand nombre, le découper en classes de trois chiffres en partant de la droite. Pour comparer deu » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-num-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-NUM-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-NUM-01-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-num-01",
+          "competencyId": "competency-m6-num-01",
+          "prompt": "Quelle décomposition additive correspond à 5 040 208 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-NUM-01-Q03-A",
+              "text": "5 000 000 + 40 000 + 200 + 8"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q03-B",
+              "text": "5 000 000 + 4 000 + 200 + 8"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q03-C",
+              "text": "5 000 000 + 40 000 + 20 + 8"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q03-D",
+              "text": "5 000 000 + 400 000 + 200 + 8"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-NUM-01-Q03-A"
+          ],
+          "explanation": "Le 4 est au rang des dizaines de milliers ; le 2 est au rang des centaines. Les rangs vides ne contribuent pas à la somme.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-num-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou écrire un grand nombre, le découper en classes de trois chiffres en partant de la droite. Pour comparer deu » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-num-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-NUM-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-NUM-01-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-num-01",
+          "competencyId": "competency-m6-num-01",
+          "prompt": "Quel signe convient : 9 080 010 … 9 008 100 ? ",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-NUM-01-Q04-A",
+              "text": ">"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q04-B",
+              "text": "<"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q04-C",
+              "text": "="
+            },
+            {
+              "choiceId": "M6-NUM-01-Q04-D",
+              "text": "Impossible à savoir"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-NUM-01-Q04-A"
+          ],
+          "explanation": "Les deux nombres ont la même classe des millions. On compare ensuite les milliers : 80 010 est supérieur à 8 100.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-num-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou écrire un grand nombre, le découper en classes de trois chiffres en partant de la droite. Pour comparer deu » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-num-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-NUM-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-NUM-01-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-num-01",
+          "competencyId": "competency-m6-num-01",
+          "prompt": "Un élève écrit « trois millions vingt mille six » : 3 020 006. Son écriture est-elle correcte ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-NUM-01-Q05-A",
+              "text": "Oui"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q05-B",
+              "text": "Non, il faut 3 200 006"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q05-C",
+              "text": "Non, il faut 3 020 600"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q05-D",
+              "text": "Non, il faut 3 002 006"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-NUM-01-Q05-A"
+          ],
+          "explanation": "La classe des milliers est 020 et celle des unités est 006. Les zéros de position sont nécessaires.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-num-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou écrire un grand nombre, le découper en classes de trois chiffres en partant de la droite. Pour comparer deu » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-num-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-NUM-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-NUM-01-Q06",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-num-01",
+          "competencyId": "competency-m6-num-01",
+          "prompt": "Une ville A compte 2 405 300 habitants et une ville B 2 450 030. Quelle ville est la plus peuplée ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-NUM-01-Q06-A",
+              "text": "La ville B"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q06-B",
+              "text": "La ville A"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q06-C",
+              "text": "Elles ont autant d’habitants"
+            },
+            {
+              "choiceId": "M6-NUM-01-Q06-D",
+              "text": "On ne peut pas comparer"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-NUM-01-Q06-A"
+          ],
+          "explanation": "Les millions sont égaux. Dans la classe des milliers, 450 030 est supérieur à 405 300.",
+          "difficulty": "approfondissement",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-num-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou écrire un grand nombre, le découper en classes de trois chiffres en partant de la droite. Pour comparer deu » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-num-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-NUM-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m6-dec-01",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m6-dec-01-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot 02 récupéré et migré vers le contrat M182. Première revue de cohérence de migration effectuée ; revue professionnelle et attestation des droits en attente.",
+      "defaultSimpleJustification": "Le texte, les choix et l’explication suffisent à vérifier cette notion ; aucun média ni interaction n’apporte ici de bénéfice pédagogique nécessaire.",
+      "provenance": "Cours et questions récupérés à partir du classeur FlamQuiz_referentiel_editorial_lot02.xlsx ; sources versionnées dans docs/pedagogie/mathematiques-6e. Les questions restent en brouillon.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n’est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2025-MENE2504620A",
+        "programVersion": "2025-cycle3-6e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "6e",
+        "domain": "Nombres décimaux",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "6e.maths.nombres-et-calculs.nombres-decimaux",
+        "title": "Comprendre la valeur des chiffres dans un nombre décimal"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m6-dec-01",
+          "text": "Expliquer la valeur des chiffres après la virgule, décomposer et comparer des nombres décimaux.",
+          "notionIds": [
+            "notion-m6-dec-01"
+          ],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-dec-01-course"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m6-dec-01",
+          "text": "Expliquer la valeur des chiffres après la virgule, décomposer et comparer des nombres décimaux.",
+          "sourceIds": [
+            "src-programme-cycle3-2025"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m6-dec-01",
+          "title": "Valeur de position des nombres décimaux",
+          "definition": "Dans un nombre décimal, les chiffres situés après la virgule occupent les rangs des dixièmes, des centièmes, des millièmes, etc. Chaque rang vaut dix fois moins que celui situé immédiatement à sa gauche.",
+          "competencyIds": [
+            "competency-m6-dec-01"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m6-dec-01",
+          "notionId": "notion-m6-dec-01",
+          "title": "Expliquer la valeur des chiffres après la virgule, décomposer et comparer des nombres décimaux.",
+          "officialExpectationIds": [
+            "expectation-m6-dec-01"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m6-dec-01-course",
+            "notionId": "notion-m6-dec-01",
+            "title": "Cours",
+            "body": "Un nombre décimal est composé d’une partie entière et d’une partie décimale. La virgule sépare les deux parties. À droite de la virgule, les rangs sont les dixièmes, les centièmes puis les millièmes. Chaque rang vaut dix fois moins que le rang situé immédiatement à sa gauche.\n\nDans 18,407 : 1 dizaine vaut 10 ; 8 unités valent 8 ; 4 dixièmes valent 0,4 ; 0 centième vaut 0 ; 7 millièmes valent 0,007. Ainsi 18,407 = 18 + 4/10 + 7/1000. Le zéro des centièmes est indispensable dans l’écriture positionnelle.\n\nLes fractions décimales ont pour dénominateur 10, 100, 1 000… Par exemple, 37/100 = 0,37 et 5/10 = 0,5. Ajouter un zéro à droite de la partie décimale ne change pas la valeur : 2,5 = 2,50 = 2,500. Pour comparer deux décimaux, on compare d’abord les parties entières puis les dixièmes, les centièmes et les millièmes.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-dec-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m6-dec-01-definition",
+            "notionId": "notion-m6-dec-01",
+            "title": "Définition",
+            "body": "Dans un nombre décimal, les chiffres situés après la virgule occupent les rangs des dixièmes, des centièmes, des millièmes, etc. Chaque rang vaut dix fois moins que celui situé immédiatement à sa gauche.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-dec-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m6-dec-01-method",
+            "notionId": "notion-m6-dec-01",
+            "title": "Méthode",
+            "body": "Pour lire ou décomposer un décimal, nommer les rangs. Pour comparer, aligner les rangs en ajoutant si nécessaire des zéros à droite de la partie décimale, puis comparer de gauche à droite.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-dec-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m6-dec-01-example",
+            "notionId": "notion-m6-dec-01",
+            "title": "Exemple résolu",
+            "body": "Dans 18,407, le 4 vaut 4 dixièmes, le 0 vaut 0 centième et le 7 vaut 7 millièmes : 18,407 = 18 + 4/10 + 7/1000.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-dec-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m6-dec-01-errors",
+            "notionId": "notion-m6-dec-01",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas comparer les parties décimales comme des entiers isolés ; ne pas confondre 0,4 et 0,04 ; ajouter un zéro à droite de la partie décimale ne change pas la valeur.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-dec-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "M6-DEC-01-Q01",
+          "M6-DEC-01-Q02",
+          "M6-DEC-01-Q03",
+          "M6-DEC-01-Q04",
+          "M6-DEC-01-Q05",
+          "M6-DEC-01-Q06"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M6-DEC-01-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-dec-01",
+          "competencyId": "competency-m6-dec-01",
+          "prompt": "Dans 7,306, que représente le chiffre 6 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-DEC-01-Q01-A",
+              "text": "Six millièmes, soit 0,006"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q01-B",
+              "text": "Six centièmes"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q01-C",
+              "text": "Six dixièmes"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q01-D",
+              "text": "Six unités"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-DEC-01-Q01-A"
+          ],
+          "explanation": "Après la virgule : 3 est au rang des dixièmes, 0 des centièmes et 6 des millièmes.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-dec-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou décomposer un décimal, nommer les rangs. Pour comparer, aligner les rangs en ajoutant si nécessaire des zér » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-dec-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-DEC-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-DEC-01-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-dec-01",
+          "competencyId": "competency-m6-dec-01",
+          "prompt": "Quelle écriture est égale à 4,5 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-DEC-01-Q02-A",
+              "text": "4,50"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q02-B",
+              "text": "4,05"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q02-C",
+              "text": "45"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q02-D",
+              "text": "4,5001"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-DEC-01-Q02-A"
+          ],
+          "explanation": "Ajouter un zéro à droite de la partie décimale ne change pas la valeur.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-dec-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou décomposer un décimal, nommer les rangs. Pour comparer, aligner les rangs en ajoutant si nécessaire des zér » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-dec-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-DEC-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-DEC-01-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-dec-01",
+          "competencyId": "competency-m6-dec-01",
+          "prompt": "Quel nombre est le plus grand : 5,08 ou 5,8 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-DEC-01-Q03-A",
+              "text": "5,8"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q03-B",
+              "text": "5,08"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q03-C",
+              "text": "Ils sont égaux"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q03-D",
+              "text": "Cela dépend de l’unité"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-DEC-01-Q03-A"
+          ],
+          "explanation": "On peut écrire 5,8 = 5,80. Puis 5,80 > 5,08 car 8 dixièmes sont supérieurs à 0 dixième.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-dec-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou décomposer un décimal, nommer les rangs. Pour comparer, aligner les rangs en ajoutant si nécessaire des zér » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-dec-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-DEC-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-DEC-01-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-dec-01",
+          "competencyId": "competency-m6-dec-01",
+          "prompt": "Quelle fraction décimale correspond à 0,37 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-DEC-01-Q04-A",
+              "text": "37/100"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q04-B",
+              "text": "37/10"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q04-C",
+              "text": "37/1000"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q04-D",
+              "text": "3/7"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-DEC-01-Q04-A"
+          ],
+          "explanation": "0,37 signifie 37 centièmes, donc 37/100.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-dec-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou décomposer un décimal, nommer les rangs. Pour comparer, aligner les rangs en ajoutant si nécessaire des zér » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-dec-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-DEC-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-DEC-01-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-dec-01",
+          "competencyId": "competency-m6-dec-01",
+          "prompt": "Lina affirme que 3,42 > 3,8 car 42 > 8. Quelle réponse corrige son raisonnement ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-DEC-01-Q05-A",
+              "text": "3,42 < 3,80 donc 3,42 < 3,8"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q05-B",
+              "text": "Lina a raison"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q05-C",
+              "text": "3,42 = 3,8"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q05-D",
+              "text": "3,42 > 3,8 car 42 est plus long"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-DEC-01-Q05-A"
+          ],
+          "explanation": "3,8 = 3,80. On compare les dixièmes : 4 dixièmes est inférieur à 8 dixièmes. Donc 3,42 < 3,80.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-dec-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou décomposer un décimal, nommer les rangs. Pour comparer, aligner les rangs en ajoutant si nécessaire des zér » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-dec-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-DEC-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-DEC-01-Q06",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-dec-01",
+          "competencyId": "competency-m6-dec-01",
+          "prompt": "Un ruban mesure 2,075 m. Quelle écriture donne la même longueur ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-DEC-01-Q06-A",
+              "text": "2 m + 7/100 m + 5/1000 m"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q06-B",
+              "text": "2 m + 75/100 m"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q06-C",
+              "text": "2 m + 7/10 m + 5/100 m"
+            },
+            {
+              "choiceId": "M6-DEC-01-Q06-D",
+              "text": "2075 m"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-DEC-01-Q06-A"
+          ],
+          "explanation": "Le chiffre 7 indique 7 centièmes et le chiffre 5 indique 5 millièmes.",
+          "difficulty": "approfondissement",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-dec-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Pour lire ou décomposer un décimal, nommer les rangs. Pour comparer, aligner les rangs en ajoutant si nécessaire des zér » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-dec-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-DEC-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m6-fra-01",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m6-fra-01-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot 02 récupéré et migré vers le contrat M182. Première revue de cohérence de migration effectuée ; revue professionnelle et attestation des droits en attente.",
+      "defaultSimpleJustification": "Le texte, les choix et l’explication suffisent à vérifier cette notion ; aucun média ni interaction n’apporte ici de bénéfice pédagogique nécessaire.",
+      "provenance": "Cours et questions récupérés à partir du classeur FlamQuiz_referentiel_editorial_lot02.xlsx ; sources versionnées dans docs/pedagogie/mathematiques-6e. Les questions restent en brouillon.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n’est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2025-MENE2504620A",
+        "programVersion": "2025-cycle3-6e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "6e",
+        "domain": "Fractions",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "6e.maths.nombres-et-calculs.fractions",
+        "title": "Comprendre une fraction comme nombre et comme mesure"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m6-fra-01",
+          "text": "Interpréter, représenter, lire et placer une fraction, y compris lorsqu’elle est supérieure à 1.",
+          "notionIds": [
+            "notion-m6-fra-01"
+          ],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-fra-01-course"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m6-fra-01",
+          "text": "Interpréter, représenter, lire et placer une fraction, y compris lorsqu’elle est supérieure à 1.",
+          "sourceIds": [
+            "src-programme-cycle3-2025"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m6-fra-01",
+          "title": "Fraction comme nombre et mesure",
+          "definition": "Une fraction a/b, avec b non nul, représente a parts de taille 1/b lorsque l’unité est partagée en b parts égales. Elle peut aussi représenter une mesure ou un quotient.",
+          "competencyIds": [
+            "competency-m6-fra-01"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m6-fra-01",
+          "notionId": "notion-m6-fra-01",
+          "title": "Interpréter, représenter, lire et placer une fraction, y compris lorsqu’elle est supérieure à 1.",
+          "officialExpectationIds": [
+            "expectation-m6-fra-01"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m6-fra-01-course",
+            "notionId": "notion-m6-fra-01",
+            "title": "Cours",
+            "body": "Une fraction a la forme a/b, avec b non nul. Le dénominateur b indique en combien de parts égales l’unité est partagée ; le numérateur a indique combien de ces parts on considère. Les parts doivent être de même taille.\n\nUne fraction ne représente pas seulement une partie d’un objet. Elle peut aussi représenter une mesure : 3/4 signifie trois fois la longueur d’un quart d’unité. Cette interprétation permet de comprendre les fractions supérieures à 1 : 7/4 correspond à sept quarts, soit 1 + 3/4.\n\nSur une demi-droite graduée, si l’unité est partagée en quatre intervalles égaux, chaque graduation vaut 1/4. On place 3/4 à la troisième graduation après 0 et 7/4 à la troisième graduation après 1. Deux fractions peuvent représenter le même nombre : 1/2 = 2/4 = 5/10. Pour comparer deux fractions de même dénominateur, on compare les numérateurs.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-fra-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m6-fra-01-definition",
+            "notionId": "notion-m6-fra-01",
+            "title": "Définition",
+            "body": "Une fraction a/b, avec b non nul, représente a parts de taille 1/b lorsque l’unité est partagée en b parts égales. Elle peut aussi représenter une mesure ou un quotient.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-fra-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m6-fra-01-method",
+            "notionId": "notion-m6-fra-01",
+            "title": "Méthode",
+            "body": "Identifier l’unité de référence, vérifier que les parts sont égales, lire le dénominateur puis le numérateur. Sur une droite, graduer chaque unité en autant d’intervalles que le dénominateur.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-fra-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m6-fra-01-example",
+            "notionId": "notion-m6-fra-01",
+            "title": "Exemple résolu",
+            "body": "Une bande unité est partagée en 5 parts égales. Sept parts mesurent 7/5 = 1 + 2/5 : la longueur dépasse une unité de deux cinquièmes.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-fra-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m6-fra-01-errors",
+            "notionId": "notion-m6-fra-01",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas croire qu’une fraction est toujours inférieure à 1 ; ne pas inverser numérateur et dénominateur ; ne pas dessiner des parts inégales.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-fra-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "M6-FRA-01-Q01",
+          "M6-FRA-01-Q02",
+          "M6-FRA-01-Q03",
+          "M6-FRA-01-Q04",
+          "M6-FRA-01-Q05",
+          "M6-FRA-01-Q06"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M6-FRA-01-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-fra-01",
+          "competencyId": "competency-m6-fra-01",
+          "prompt": "Dans 5/8, que signifie le dénominateur 8 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-FRA-01-Q01-A",
+              "text": "L’unité est partagée en huit parts égales"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q01-B",
+              "text": "On prend huit parts"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q01-C",
+              "text": "La fraction vaut huit"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q01-D",
+              "text": "On partage en cinq parts"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-FRA-01-Q01-A"
+          ],
+          "explanation": "Le dénominateur indique le nombre de parts égales qui constituent l’unité de référence.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-fra-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Identifier l’unité de référence, vérifier que les parts sont égales, lire le dénominateur puis le numérateur. Sur une dr » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-fra-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-FRA-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-FRA-01-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-fra-01",
+          "competencyId": "competency-m6-fra-01",
+          "prompt": "Une unité est partagée en quarts. Combien de quarts représentent 1 unité et 3/4 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-FRA-01-Q02-A",
+              "text": "7/4"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q02-B",
+              "text": "4/7"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q02-C",
+              "text": "3/4"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q02-D",
+              "text": "5/4"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-FRA-01-Q02-A"
+          ],
+          "explanation": "Une unité contient 4 quarts. Avec 3 quarts supplémentaires, on obtient 7 quarts.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-fra-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Identifier l’unité de référence, vérifier que les parts sont égales, lire le dénominateur puis le numérateur. Sur une dr » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-fra-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-FRA-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-FRA-01-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-fra-01",
+          "competencyId": "competency-m6-fra-01",
+          "prompt": "Sur une droite où chaque unité est divisée en 5 intervalles égaux, quelle fraction correspond à la 8e graduation après 0 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-FRA-01-Q03-A",
+              "text": "8/5"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q03-B",
+              "text": "5/8"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q03-C",
+              "text": "8/10"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q03-D",
+              "text": "3/5"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-FRA-01-Q03-A"
+          ],
+          "explanation": "Chaque intervalle vaut 1/5. Huit intervalles correspondent à 8 × 1/5 = 8/5.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-fra-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Identifier l’unité de référence, vérifier que les parts sont égales, lire le dénominateur puis le numérateur. Sur une dr » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-fra-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-FRA-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-FRA-01-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-fra-01",
+          "competencyId": "competency-m6-fra-01",
+          "prompt": "Quelle fraction est égale à 1/2 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-FRA-01-Q04-A",
+              "text": "4/8"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q04-B",
+              "text": "2/5"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q04-C",
+              "text": "1/4"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q04-D",
+              "text": "3/8"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-FRA-01-Q04-A"
+          ],
+          "explanation": "Quatre huitièmes représentent la moitié de l’unité : 4 parts sur 8.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-fra-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Identifier l’unité de référence, vérifier que les parts sont égales, lire le dénominateur puis le numérateur. Sur une dr » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-fra-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-FRA-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-FRA-01-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-fra-01",
+          "competencyId": "competency-m6-fra-01",
+          "prompt": "Quelle fraction est la plus grande : 5/9 ou 7/9 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-FRA-01-Q05-A",
+              "text": "7/9"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q05-B",
+              "text": "5/9"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q05-C",
+              "text": "Elles sont égales"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q05-D",
+              "text": "9/7"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-FRA-01-Q05-A"
+          ],
+          "explanation": "Les dénominateurs sont identiques : les parts ont la même taille. Sept parts sont plus nombreuses que cinq.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-fra-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Identifier l’unité de référence, vérifier que les parts sont égales, lire le dénominateur puis le numérateur. Sur une dr » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-fra-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-FRA-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-FRA-01-Q06",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-fra-01",
+          "competencyId": "competency-m6-fra-01",
+          "prompt": "Une bouteille contient 7/4 L de jus. Cette quantité correspond à :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-FRA-01-Q06-A",
+              "text": "1 L et 3/4 L"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q06-B",
+              "text": "7 L et 4 L"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q06-C",
+              "text": "1 L et 1/4 L"
+            },
+            {
+              "choiceId": "M6-FRA-01-Q06-D",
+              "text": "Moins d’un litre"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-FRA-01-Q06-A"
+          ],
+          "explanation": "4/4 L forme un litre ; il reste 3/4 L. Donc 7/4 = 1 + 3/4.",
+          "difficulty": "approfondissement",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-fra-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Identifier l’unité de référence, vérifier que les parts sont égales, lire le dénominateur puis le numérateur. Sur une dr » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-fra-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-FRA-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m6-cal-01",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m6-cal-01-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot 02 récupéré et migré vers le contrat M182. Première revue de cohérence de migration effectuée ; revue professionnelle et attestation des droits en attente.",
+      "defaultSimpleJustification": "Le texte, les choix et l’explication suffisent à vérifier cette notion ; aucun média ni interaction n’apporte ici de bénéfice pédagogique nécessaire.",
+      "provenance": "Cours et questions récupérés à partir du classeur FlamQuiz_referentiel_editorial_lot02.xlsx ; sources versionnées dans docs/pedagogie/mathematiques-6e. Les questions restent en brouillon.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n’est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2025-MENE2504620A",
+        "programVersion": "2025-cycle3-6e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "6e",
+        "domain": "Calcul",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "6e.maths.nombres-et-calculs.calcul",
+        "title": "Calculer avec les nombres décimaux et contrôler un résultat"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m6-cal-01",
+          "text": "Choisir une opération adaptée, calculer avec des décimaux et vérifier si le résultat est vraisemblable.",
+          "notionIds": [
+            "notion-m6-cal-01"
+          ],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-cal-01-course"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m6-cal-01",
+          "text": "Choisir une opération adaptée, calculer avec des décimaux et vérifier si le résultat est vraisemblable.",
+          "sourceIds": [
+            "src-programme-cycle3-2025"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m6-cal-01",
+          "title": "Calculs avec les nombres décimaux",
+          "definition": "Un calcul avec des nombres décimaux doit respecter la valeur de position des chiffres et le sens des opérations. Une estimation permet de contrôler l’ordre de grandeur du résultat.",
+          "competencyIds": [
+            "competency-m6-cal-01"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m6-cal-01",
+          "notionId": "notion-m6-cal-01",
+          "title": "Choisir une opération adaptée, calculer avec des décimaux et vérifier si le résultat est vraisemblable.",
+          "officialExpectationIds": [
+            "expectation-m6-cal-01"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m6-cal-01-course",
+            "notionId": "notion-m6-cal-01",
+            "title": "Cours",
+            "body": "Avant de calculer, il faut comprendre la situation et choisir l’opération adaptée. Additionner réunit des quantités ou augmente une quantité ; soustraire cherche un écart, un reste ou une diminution ; multiplier peut exprimer des groupes égaux, une échelle ou le produit de deux mesures ; diviser peut partager en parts égales ou déterminer combien de groupes tiennent dans une quantité.\n\nPour additionner ou soustraire des décimaux, on aligne les virgules afin de faire correspondre les mêmes rangs. On peut compléter avec des zéros : 4,7 devient 4,70. On calcule ensuite comme avec des entiers en conservant l’alignement.\n\nLa multiplication de deux décimaux peut être comprise à l’aide d’une aire : un rectangle de côtés 1,2 et 0,4 a une aire de 0,48 unité carrée. On peut décomposer 1,2 = 1 + 0,2, puis utiliser la distributivité : 1 × 0,4 + 0,2 × 0,4 = 0,4 + 0,08 = 0,48. Enfin, on contrôle le résultat par un ordre de grandeur.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-cal-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m6-cal-01-definition",
+            "notionId": "notion-m6-cal-01",
+            "title": "Définition",
+            "body": "Un calcul avec des nombres décimaux doit respecter la valeur de position des chiffres et le sens des opérations. Une estimation permet de contrôler l’ordre de grandeur du résultat.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-cal-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m6-cal-01-method",
+            "notionId": "notion-m6-cal-01",
+            "title": "Méthode",
+            "body": "Reformuler la question, choisir l’opération, estimer, aligner les rangs ou décomposer les facteurs, calculer, puis vérifier l’unité et l’ordre de grandeur.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-cal-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m6-cal-01-example",
+            "notionId": "notion-m6-cal-01",
+            "title": "Exemple résolu",
+            "body": "Pour 2,4 + 0,85, écrire 2,40 + 0,85 = 3,25. Le résultat est cohérent avec une estimation proche de 3,3.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-cal-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m6-cal-01-errors",
+            "notionId": "notion-m6-cal-01",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas choisir une opération à partir d’un mot-indice seul ; aligner les virgules en addition/soustraction ; ne pas placer mécaniquement la virgule dans un produit ; vérifier l’unité.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-cal-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "M6-CAL-01-Q01",
+          "M6-CAL-01-Q02",
+          "M6-CAL-01-Q03",
+          "M6-CAL-01-Q04",
+          "M6-CAL-01-Q05",
+          "M6-CAL-01-Q06"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M6-CAL-01-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-cal-01",
+          "competencyId": "competency-m6-cal-01",
+          "prompt": "Calcule 3,7 + 0,85.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-CAL-01-Q01-A",
+              "text": "4,55"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q01-B",
+              "text": "4,12"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q01-C",
+              "text": "3,155"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q01-D",
+              "text": "4,5"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-CAL-01-Q01-A"
+          ],
+          "explanation": "On aligne les virgules : 3,70 + 0,85 = 4,55.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-cal-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Reformuler la question, choisir l’opération, estimer, aligner les rangs ou décomposer les facteurs, calculer, puis vérif » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-cal-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-CAL-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-CAL-01-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-cal-01",
+          "competencyId": "competency-m6-cal-01",
+          "prompt": "Calcule 8,2 − 3,65.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-CAL-01-Q02-A",
+              "text": "4,55"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q02-B",
+              "text": "5,45"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q02-C",
+              "text": "4,65"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q02-D",
+              "text": "5,55"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-CAL-01-Q02-A"
+          ],
+          "explanation": "On écrit 8,20 − 3,65. La soustraction donne 4,55.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-cal-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Reformuler la question, choisir l’opération, estimer, aligner les rangs ou décomposer les facteurs, calculer, puis vérif » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-cal-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-CAL-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-CAL-01-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-cal-01",
+          "competencyId": "competency-m6-cal-01",
+          "prompt": "Un carnet coûte 2,40 €. Quel est le prix de 3 carnets identiques ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-CAL-01-Q03-A",
+              "text": "7,20 €"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q03-B",
+              "text": "5,40 €"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q03-C",
+              "text": "0,80 €"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q03-D",
+              "text": "6,40 €"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-CAL-01-Q03-A"
+          ],
+          "explanation": "Trois objets au même prix : 3 × 2,40 = 7,20. L’unité reste l’euro.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-cal-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Reformuler la question, choisir l’opération, estimer, aligner les rangs ou décomposer les facteurs, calculer, puis vérif » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-cal-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-CAL-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-CAL-01-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-cal-01",
+          "competencyId": "competency-m6-cal-01",
+          "prompt": "Avant de calculer 19,6 × 4,9, quel ordre de grandeur est le plus pertinent ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-CAL-01-Q04-A",
+              "text": "Environ 100"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q04-B",
+              "text": "Environ 10"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q04-C",
+              "text": "Environ 1 000"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q04-D",
+              "text": "Environ 20"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-CAL-01-Q04-A"
+          ],
+          "explanation": "19,6 est proche de 20 et 4,9 proche de 5 ; 20 × 5 = 100.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-cal-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Reformuler la question, choisir l’opération, estimer, aligner les rangs ou décomposer les facteurs, calculer, puis vérif » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-cal-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-CAL-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-CAL-01-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-cal-01",
+          "competencyId": "competency-m6-cal-01",
+          "prompt": "Sami calcule 2,4 + 0,56 et trouve 2,96. Son résultat est-il correct ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-CAL-01-Q05-A",
+              "text": "Oui : 2,40 + 0,56 = 2,96"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q05-B",
+              "text": "Non : le résultat est 2,60"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q05-C",
+              "text": "Non : le résultat est 2,100"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q05-D",
+              "text": "Non : le résultat est 8,0"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-CAL-01-Q05-A"
+          ],
+          "explanation": "2,4 = 2,40. Les virgules sont alignées : 2,40 + 0,56 = 2,96. Le résultat de Sami est exact.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-cal-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Reformuler la question, choisir l’opération, estimer, aligner les rangs ou décomposer les facteurs, calculer, puis vérif » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-cal-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-CAL-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M6-CAL-01-Q06",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-cal-01",
+          "competencyId": "competency-m6-cal-01",
+          "prompt": "Une recette utilise 0,75 L de lait. On prépare 4 fois la recette. Quelle quantité faut-il ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-CAL-01-Q06-A",
+              "text": "3 L"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q06-B",
+              "text": "1,75 L"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q06-C",
+              "text": "4,75 L"
+            },
+            {
+              "choiceId": "M6-CAL-01-Q06-D",
+              "text": "30 L"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-CAL-01-Q06-A"
+          ],
+          "explanation": "Quatre fois 0,75 L : 4 × 0,75 = 3 L. On peut aussi voir 0,75 comme les trois quarts : quatre fois trois quarts font trois unités.",
+          "difficulty": "approfondissement",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-banque-questions-lot02",
+            "src-m6-cal-01-course"
+          ],
+          "provenance": "Question récupérée de la banque du classeur lot 02 ; transcription et correction de référence conservées. Revue professionnelle encore en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d’erreur, relire la méthode « Reformuler la question, choisir l’opération, estimer, aligner les rangs ou décomposer les facteurs, calculer, puis vérif » puis répondre à la question de consolidation associée.",
+            "resource": {
+              "contentId": "m6-cal-01-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M6-CAL-01-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "contentId": "m6-num-01-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m6-num-01-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot 02 récupéré et migré vers le contrat M182. Première revue de cohérence de migration effectuée ; revue professionnelle et attestation des droits en attente.",
+      "defaultSimpleJustification": "Le texte, les choix et l’explication suffisent à vérifier cette notion ; aucun média ni interaction n’apporte ici de bénéfice pédagogique nécessaire.",
+      "provenance": "Ressource corrective créée à partir du classeur FlamQuiz_referentiel_editorial_lot02.xlsx ; sources versionnées dans docs/pedagogie/mathematiques-6e. Les questions restent en brouillon.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n’est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2025-MENE2504620A",
+        "programVersion": "2025-cycle3-6e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "6e",
+        "domain": "Numération",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "6e.maths.nombres-et-calculs.nombres-entiers",
+        "title": "Révision ciblée — Lire, écrire et décomposer les grands nombres"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m6-num-01-revision",
+          "text": "Lire, écrire, décomposer, comparer et placer des nombres entiers jusqu'au milliard.",
+          "notionIds": [
+            "notion-m6-num-01"
+          ],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-num-01-course"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m6-num-01",
+          "text": "Lire, écrire, décomposer, comparer et placer des nombres entiers jusqu'au milliard.",
+          "sourceIds": [
+            "src-programme-cycle3-2025"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m6-num-01",
+          "title": "Valeur de position des nombres entiers",
+          "definition": "Dans un nombre entier, chaque chiffre possède une valeur déterminée par son rang. Les rangs sont regroupés par classes de trois chiffres : unités, milliers, millions et milliards.",
+          "competencyIds": [
+            "competency-m6-num-01"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m6-num-01",
+          "notionId": "notion-m6-num-01",
+          "title": "Lire, écrire, décomposer, comparer et placer des nombres entiers jusqu'au milliard.",
+          "officialExpectationIds": [
+            "expectation-m6-num-01"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m6-num-01-revision-course",
+            "notionId": "notion-m6-num-01",
+            "title": "Rappel ciblé",
+            "body": "Rappel ciblé : Dans un nombre entier, chaque chiffre possède une valeur déterminée par son rang. Les rangs sont regroupés par classes de trois chiffres : unités, milliers, millions et milliards. Pour lire ou écrire un grand nombre, le découper en classes de trois chiffres en partant de la droite. Pour comparer deux nombres, comparer d'abord leur nombre de chiffres, puis les chiffres de gauche à droite jusqu'au premier rang différent.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-num-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m6-num-01-revision-definition",
+            "notionId": "notion-m6-num-01",
+            "title": "Définition",
+            "body": "Dans un nombre entier, chaque chiffre possède une valeur déterminée par son rang. Les rangs sont regroupés par classes de trois chiffres : unités, milliers, millions et milliards.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-num-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m6-num-01-revision-method",
+            "notionId": "notion-m6-num-01",
+            "title": "Méthode",
+            "body": "Pour lire ou écrire un grand nombre, le découper en classes de trois chiffres en partant de la droite. Pour comparer deux nombres, comparer d'abord leur nombre de chiffres, puis les chiffres de gauche à droite jusqu'au premier rang différent.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-num-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m6-num-01-revision-example",
+            "notionId": "notion-m6-num-01",
+            "title": "Exemple résolu",
+            "body": "Dans 4 582 031, le chiffre 5 vaut 500 000 car il occupe le rang des centaines de milliers. Une décomposition additive possible est 4 000 000 + 500 000 + 80 000 + 2 000 + 30 + 1.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-num-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m6-num-01-revision-errors",
+            "notionId": "notion-m6-num-01",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas confondre chiffre et nombre ; ne pas supprimer les zéros qui conservent les rangs vides ; ne pas comparer seulement les derniers chiffres.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-num-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "M6-NUM-01-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M6-NUM-01-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-num-01",
+          "competencyId": "competency-m6-num-01",
+          "prompt": "Quel rappel permet de vérifier la notion « Valeur de position des nombres entiers » ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-NUM-01-REV-Q01-A",
+              "text": "Dans un nombre entier, chaque chiffre possède une valeur déterminée par son rang. Les rangs sont regroupés par classes de trois chiffres : unités, milliers, millions et milliards."
+            },
+            {
+              "choiceId": "M6-NUM-01-REV-Q01-B",
+              "text": "Une règle différente sans rapport avec la notion"
+            },
+            {
+              "choiceId": "M6-NUM-01-REV-Q01-C",
+              "text": "Une interprétation qui inverse les rangs ou les rôles"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-NUM-01-REV-Q01-A"
+          ],
+          "explanation": "Pour lire ou écrire un grand nombre, le découper en classes de trois chiffres en partant de la droite. Pour comparer deux nombres, comparer d'abord leur nombre de chiffres, puis les chiffres de gauche à droite jusqu'au premier rang différent.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-num-01-course"
+          ],
+          "provenance": "Question de consolidation rédigée pour la ressource corrective à partir du cours versionné ; statut brouillon, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m6-dec-01-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m6-dec-01-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot 02 récupéré et migré vers le contrat M182. Première revue de cohérence de migration effectuée ; revue professionnelle et attestation des droits en attente.",
+      "defaultSimpleJustification": "Le texte, les choix et l’explication suffisent à vérifier cette notion ; aucun média ni interaction n’apporte ici de bénéfice pédagogique nécessaire.",
+      "provenance": "Ressource corrective créée à partir du classeur FlamQuiz_referentiel_editorial_lot02.xlsx ; sources versionnées dans docs/pedagogie/mathematiques-6e. Les questions restent en brouillon.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n’est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2025-MENE2504620A",
+        "programVersion": "2025-cycle3-6e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "6e",
+        "domain": "Nombres décimaux",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "6e.maths.nombres-et-calculs.nombres-decimaux",
+        "title": "Révision ciblée — Comprendre la valeur des chiffres dans un nombre décimal"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m6-dec-01-revision",
+          "text": "Expliquer la valeur des chiffres après la virgule, décomposer et comparer des nombres décimaux.",
+          "notionIds": [
+            "notion-m6-dec-01"
+          ],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-dec-01-course"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m6-dec-01",
+          "text": "Expliquer la valeur des chiffres après la virgule, décomposer et comparer des nombres décimaux.",
+          "sourceIds": [
+            "src-programme-cycle3-2025"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m6-dec-01",
+          "title": "Valeur de position des nombres décimaux",
+          "definition": "Dans un nombre décimal, les chiffres situés après la virgule occupent les rangs des dixièmes, des centièmes, des millièmes, etc. Chaque rang vaut dix fois moins que celui situé immédiatement à sa gauche.",
+          "competencyIds": [
+            "competency-m6-dec-01"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m6-dec-01",
+          "notionId": "notion-m6-dec-01",
+          "title": "Expliquer la valeur des chiffres après la virgule, décomposer et comparer des nombres décimaux.",
+          "officialExpectationIds": [
+            "expectation-m6-dec-01"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m6-dec-01-revision-course",
+            "notionId": "notion-m6-dec-01",
+            "title": "Rappel ciblé",
+            "body": "Rappel ciblé : Dans un nombre décimal, les chiffres situés après la virgule occupent les rangs des dixièmes, des centièmes, des millièmes, etc. Chaque rang vaut dix fois moins que celui situé immédiatement à sa gauche. Pour lire ou décomposer un décimal, nommer les rangs. Pour comparer, aligner les rangs en ajoutant si nécessaire des zéros à droite de la partie décimale, puis comparer de gauche à droite.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-dec-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m6-dec-01-revision-definition",
+            "notionId": "notion-m6-dec-01",
+            "title": "Définition",
+            "body": "Dans un nombre décimal, les chiffres situés après la virgule occupent les rangs des dixièmes, des centièmes, des millièmes, etc. Chaque rang vaut dix fois moins que celui situé immédiatement à sa gauche.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-dec-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m6-dec-01-revision-method",
+            "notionId": "notion-m6-dec-01",
+            "title": "Méthode",
+            "body": "Pour lire ou décomposer un décimal, nommer les rangs. Pour comparer, aligner les rangs en ajoutant si nécessaire des zéros à droite de la partie décimale, puis comparer de gauche à droite.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-dec-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m6-dec-01-revision-example",
+            "notionId": "notion-m6-dec-01",
+            "title": "Exemple résolu",
+            "body": "Dans 18,407, le 4 vaut 4 dixièmes, le 0 vaut 0 centième et le 7 vaut 7 millièmes : 18,407 = 18 + 4/10 + 7/1000.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-dec-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m6-dec-01-revision-errors",
+            "notionId": "notion-m6-dec-01",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas comparer les parties décimales comme des entiers isolés ; ne pas confondre 0,4 et 0,04 ; ajouter un zéro à droite de la partie décimale ne change pas la valeur.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-dec-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "M6-DEC-01-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M6-DEC-01-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-dec-01",
+          "competencyId": "competency-m6-dec-01",
+          "prompt": "Quel rappel permet de vérifier la notion « Valeur de position des nombres décimaux » ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-DEC-01-REV-Q01-A",
+              "text": "Dans un nombre décimal, les chiffres situés après la virgule occupent les rangs des dixièmes, des centièmes, des millièmes, etc. Chaque rang vaut dix fois moins que celui situé immédiatement à sa gauche."
+            },
+            {
+              "choiceId": "M6-DEC-01-REV-Q01-B",
+              "text": "Une règle différente sans rapport avec la notion"
+            },
+            {
+              "choiceId": "M6-DEC-01-REV-Q01-C",
+              "text": "Une interprétation qui inverse les rangs ou les rôles"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-DEC-01-REV-Q01-A"
+          ],
+          "explanation": "Pour lire ou décomposer un décimal, nommer les rangs. Pour comparer, aligner les rangs en ajoutant si nécessaire des zéros à droite de la partie décimale, puis comparer de gauche à droite.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-dec-01-course"
+          ],
+          "provenance": "Question de consolidation rédigée pour la ressource corrective à partir du cours versionné ; statut brouillon, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m6-fra-01-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m6-fra-01-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot 02 récupéré et migré vers le contrat M182. Première revue de cohérence de migration effectuée ; revue professionnelle et attestation des droits en attente.",
+      "defaultSimpleJustification": "Le texte, les choix et l’explication suffisent à vérifier cette notion ; aucun média ni interaction n’apporte ici de bénéfice pédagogique nécessaire.",
+      "provenance": "Ressource corrective créée à partir du classeur FlamQuiz_referentiel_editorial_lot02.xlsx ; sources versionnées dans docs/pedagogie/mathematiques-6e. Les questions restent en brouillon.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n’est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2025-MENE2504620A",
+        "programVersion": "2025-cycle3-6e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "6e",
+        "domain": "Fractions",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "6e.maths.nombres-et-calculs.fractions",
+        "title": "Révision ciblée — Comprendre une fraction comme nombre et comme mesure"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m6-fra-01-revision",
+          "text": "Interpréter, représenter, lire et placer une fraction, y compris lorsqu’elle est supérieure à 1.",
+          "notionIds": [
+            "notion-m6-fra-01"
+          ],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-fra-01-course"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m6-fra-01",
+          "text": "Interpréter, représenter, lire et placer une fraction, y compris lorsqu’elle est supérieure à 1.",
+          "sourceIds": [
+            "src-programme-cycle3-2025"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m6-fra-01",
+          "title": "Fraction comme nombre et mesure",
+          "definition": "Une fraction a/b, avec b non nul, représente a parts de taille 1/b lorsque l’unité est partagée en b parts égales. Elle peut aussi représenter une mesure ou un quotient.",
+          "competencyIds": [
+            "competency-m6-fra-01"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m6-fra-01",
+          "notionId": "notion-m6-fra-01",
+          "title": "Interpréter, représenter, lire et placer une fraction, y compris lorsqu’elle est supérieure à 1.",
+          "officialExpectationIds": [
+            "expectation-m6-fra-01"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m6-fra-01-revision-course",
+            "notionId": "notion-m6-fra-01",
+            "title": "Rappel ciblé",
+            "body": "Rappel ciblé : Une fraction a/b, avec b non nul, représente a parts de taille 1/b lorsque l’unité est partagée en b parts égales. Elle peut aussi représenter une mesure ou un quotient. Identifier l’unité de référence, vérifier que les parts sont égales, lire le dénominateur puis le numérateur. Sur une droite, graduer chaque unité en autant d’intervalles que le dénominateur.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-fra-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m6-fra-01-revision-definition",
+            "notionId": "notion-m6-fra-01",
+            "title": "Définition",
+            "body": "Une fraction a/b, avec b non nul, représente a parts de taille 1/b lorsque l’unité est partagée en b parts égales. Elle peut aussi représenter une mesure ou un quotient.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-fra-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m6-fra-01-revision-method",
+            "notionId": "notion-m6-fra-01",
+            "title": "Méthode",
+            "body": "Identifier l’unité de référence, vérifier que les parts sont égales, lire le dénominateur puis le numérateur. Sur une droite, graduer chaque unité en autant d’intervalles que le dénominateur.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-fra-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m6-fra-01-revision-example",
+            "notionId": "notion-m6-fra-01",
+            "title": "Exemple résolu",
+            "body": "Une bande unité est partagée en 5 parts égales. Sept parts mesurent 7/5 = 1 + 2/5 : la longueur dépasse une unité de deux cinquièmes.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-fra-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m6-fra-01-revision-errors",
+            "notionId": "notion-m6-fra-01",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas croire qu’une fraction est toujours inférieure à 1 ; ne pas inverser numérateur et dénominateur ; ne pas dessiner des parts inégales.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-fra-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "M6-FRA-01-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M6-FRA-01-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-fra-01",
+          "competencyId": "competency-m6-fra-01",
+          "prompt": "Quel rappel permet de vérifier la notion « Fraction comme nombre et mesure » ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-FRA-01-REV-Q01-A",
+              "text": "Une fraction a/b, avec b non nul, représente a parts de taille 1/b lorsque l’unité est partagée en b parts égales. Elle peut aussi représenter une mesure ou un quotient."
+            },
+            {
+              "choiceId": "M6-FRA-01-REV-Q01-B",
+              "text": "Une règle différente sans rapport avec la notion"
+            },
+            {
+              "choiceId": "M6-FRA-01-REV-Q01-C",
+              "text": "Une interprétation qui inverse les rangs ou les rôles"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-FRA-01-REV-Q01-A"
+          ],
+          "explanation": "Identifier l’unité de référence, vérifier que les parts sont égales, lire le dénominateur puis le numérateur. Sur une droite, graduer chaque unité en autant d’intervalles que le dénominateur.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-fra-01-course"
+          ],
+          "provenance": "Question de consolidation rédigée pour la ressource corrective à partir du cours versionné ; statut brouillon, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m6-cal-01-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m6-cal-01-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot 02 récupéré et migré vers le contrat M182. Première revue de cohérence de migration effectuée ; revue professionnelle et attestation des droits en attente.",
+      "defaultSimpleJustification": "Le texte, les choix et l’explication suffisent à vérifier cette notion ; aucun média ni interaction n’apporte ici de bénéfice pédagogique nécessaire.",
+      "provenance": "Ressource corrective créée à partir du classeur FlamQuiz_referentiel_editorial_lot02.xlsx ; sources versionnées dans docs/pedagogie/mathematiques-6e. Les questions restent en brouillon.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n’est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2025-MENE2504620A",
+        "programVersion": "2025-cycle3-6e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "6e",
+        "domain": "Calcul",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "6e.maths.nombres-et-calculs.calcul",
+        "title": "Révision ciblée — Calculer avec les nombres décimaux et contrôler un résultat"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m6-cal-01-revision",
+          "text": "Choisir une opération adaptée, calculer avec des décimaux et vérifier si le résultat est vraisemblable.",
+          "notionIds": [
+            "notion-m6-cal-01"
+          ],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-cal-01-course"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m6-cal-01",
+          "text": "Choisir une opération adaptée, calculer avec des décimaux et vérifier si le résultat est vraisemblable.",
+          "sourceIds": [
+            "src-programme-cycle3-2025"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m6-cal-01",
+          "title": "Calculs avec les nombres décimaux",
+          "definition": "Un calcul avec des nombres décimaux doit respecter la valeur de position des chiffres et le sens des opérations. Une estimation permet de contrôler l’ordre de grandeur du résultat.",
+          "competencyIds": [
+            "competency-m6-cal-01"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m6-cal-01",
+          "notionId": "notion-m6-cal-01",
+          "title": "Choisir une opération adaptée, calculer avec des décimaux et vérifier si le résultat est vraisemblable.",
+          "officialExpectationIds": [
+            "expectation-m6-cal-01"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m6-cal-01-revision-course",
+            "notionId": "notion-m6-cal-01",
+            "title": "Rappel ciblé",
+            "body": "Rappel ciblé : Un calcul avec des nombres décimaux doit respecter la valeur de position des chiffres et le sens des opérations. Une estimation permet de contrôler l’ordre de grandeur du résultat. Reformuler la question, choisir l’opération, estimer, aligner les rangs ou décomposer les facteurs, calculer, puis vérifier l’unité et l’ordre de grandeur.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-cal-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m6-cal-01-revision-definition",
+            "notionId": "notion-m6-cal-01",
+            "title": "Définition",
+            "body": "Un calcul avec des nombres décimaux doit respecter la valeur de position des chiffres et le sens des opérations. Une estimation permet de contrôler l’ordre de grandeur du résultat.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-cal-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m6-cal-01-revision-method",
+            "notionId": "notion-m6-cal-01",
+            "title": "Méthode",
+            "body": "Reformuler la question, choisir l’opération, estimer, aligner les rangs ou décomposer les facteurs, calculer, puis vérifier l’unité et l’ordre de grandeur.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-cal-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m6-cal-01-revision-example",
+            "notionId": "notion-m6-cal-01",
+            "title": "Exemple résolu",
+            "body": "Pour 2,4 + 0,85, écrire 2,40 + 0,85 = 3,25. Le résultat est cohérent avec une estimation proche de 3,3.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-cal-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m6-cal-01-revision-errors",
+            "notionId": "notion-m6-cal-01",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas choisir une opération à partir d’un mot-indice seul ; aligner les virgules en addition/soustraction ; ne pas placer mécaniquement la virgule dans un produit ; vérifier l’unité.",
+            "sourceIds": [
+              "src-programme-cycle3-2025",
+              "src-m6-cal-01-course",
+              "src-banque-questions-lot02"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "M6-CAL-01-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M6-CAL-01-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m6-cal-01",
+          "competencyId": "competency-m6-cal-01",
+          "prompt": "Quel rappel permet de vérifier la notion « Calculs avec les nombres décimaux » ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M6-CAL-01-REV-Q01-A",
+              "text": "Un calcul avec des nombres décimaux doit respecter la valeur de position des chiffres et le sens des opérations. Une estimation permet de contrôler l’ordre de grandeur du résultat."
+            },
+            {
+              "choiceId": "M6-CAL-01-REV-Q01-B",
+              "text": "Une règle différente sans rapport avec la notion"
+            },
+            {
+              "choiceId": "M6-CAL-01-REV-Q01-C",
+              "text": "Une interprétation qui inverse les rangs ou les rôles"
+            }
+          ],
+          "correctChoiceIds": [
+            "M6-CAL-01-REV-Q01-A"
+          ],
+          "explanation": "Reformuler la question, choisir l’opération, estimer, aligner les rangs ou décomposer les facteurs, calculer, puis vérifier l’unité et l’ordre de grandeur.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle3-2025",
+            "src-m6-cal-01-course"
+          ],
+          "provenance": "Question de consolidation rédigée pour la ressource corrective à partir du cours versionné ; statut brouillon, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    }
+  ]
+}
