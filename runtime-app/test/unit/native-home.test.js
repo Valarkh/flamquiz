@@ -215,13 +215,14 @@ test("catalogue natif : 56 références historiques et ajouts éditoriaux filtr�
   const sixth = normalizeCatalogueResponse(catalogueResponse(), PROFILE_A, "6e").catalogue;
   const seconde = normalizeCatalogueResponse(catalogueResponse(PROFILE_B, "Seconde"), PROFILE_B, "Seconde").catalogue;
   const fifth = normalizeCatalogueResponse(catalogueResponse(PROFILE_A, "5e"), PROFILE_A, "5e").catalogue;
-  assert.equal(LESSON_CATALOGUE.length, 68);
+  assert.equal(LESSON_CATALOGUE.length, 78);
   assert.equal(LESSON_CATALOGUE.filter(lesson => lesson.catalogueType !== "editorial").length, 56);
-  assert.equal(LESSON_CATALOGUE.filter(lesson => lesson.catalogueType === "editorial").length, 12);
+  assert.equal(LESSON_CATALOGUE.filter(lesson => lesson.catalogueType === "editorial").length, 22);
   assert.equal(sixth.lessons.length, 34);
   assert.ok(sixth.lessons.some(lesson => lesson.lessonId === "6e.maths.nombres-et-calculs.nombres-entiers"));
-  assert.equal(fifth.lessons.length, 11);
+  assert.equal(fifth.lessons.length, 21);
   assert.ok(fifth.lessons.some(lesson => lesson.lessonId === "5e.maths.nombres-et-calculs.comprendre-les-nombres-relatifs"));
+  assert.ok(fifth.lessons.some(lesson => lesson.lessonId === "5e.maths.nombres-et-calculs.choisir-l-operation-adaptee-a-un-probleme"));
   assert.equal(seconde.lessons.length, 23);
   assert.ok(sixth.lessons.every(lesson => lesson.level === "6e"));
   assert.ok(seconde.lessons.every(lesson => lesson.level === "Seconde"));
