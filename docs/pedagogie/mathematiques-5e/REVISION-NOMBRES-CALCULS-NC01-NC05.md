@@ -102,12 +102,12 @@
 
 **Réponse : A.** Les dénominateurs sont identiques ; on compare les numérateurs : (5/8>3/8>2/8).
 
-**Q3.** Calcule (2/5+1/10).
+**Q3 — version source, à corriger.** Calcule (2/5+1/10).
 - A. (3/15)
 - B. (5/10)
 - C. (1/2)
 
-**Réponse : C.** (2/5=4/10), donc (4/10+1/10=5/10=1/2).
+**Défaut détecté :** B et C sont toutes les deux correctes puisque (5/10=1/2). La version source n'a donc pas de réponse unique. **Version de remplacement proposée :** options A. (4/10), B. (5/10), C. (6/10). Réponse B. En effet, (2/5=4/10), donc (4/10+1/10=5/10).
 
 **Q4.** Quel est le tiers de 27 ?
 - A. 3
