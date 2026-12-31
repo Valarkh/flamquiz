@@ -347,28 +347,37 @@ test('L3 catalogue natif : niveau serveur, leçons canoniques et autorisation in
   const profileA = await runtime.createProfile('Alice catalogue', familySnapshot.snapshot.revision, '6e');
   familySnapshot = await runtime.getFamilySnapshot();
   const profileB = await runtime.createProfile('Bob catalogue', familySnapshot.snapshot.revision, 'Seconde');
+  familySnapshot = await runtime.getFamilySnapshot();
+  const profileC = await runtime.createProfile('Camille catalogue', familySnapshot.snapshot.revision, '5e');
   const profileAId = profileA.profile.profile_id;
   const profileBId = profileB.profile.profile_id;
+  const profileCId = profileC.profile.profile_id;
 
-  const [catalogueA, catalogueB] = await Promise.all([
+  const [catalogueA, catalogueB, catalogueC] = await Promise.all([
     runtime.getProfileCatalogue(profileAId),
-    runtime.getProfileCatalogue(profileBId)
+    runtime.getProfileCatalogue(profileBId),
+    runtime.getProfileCatalogue(profileCId)
   ]);
   assert.equal(catalogueA.catalogue.profileId, profileAId);
   assert.equal(catalogueA.catalogue.level, '6e');
   assert.equal(catalogueA.catalogue.contentAvailability, 'referenced');
-  assert.equal(catalogueA.catalogue.lessons.length, 33);
+  assert.equal(catalogueA.catalogue.lessons.length, 34);
   assert.ok(catalogueA.catalogue.lessons.every(lesson => lesson.level === '6e' && lesson.lessonId.startsWith('6e.')));
   assert.equal(catalogueB.catalogue.profileId, profileBId);
   assert.equal(catalogueB.catalogue.level, 'Seconde');
   assert.equal(catalogueB.catalogue.lessons.length, 23);
   assert.ok(catalogueB.catalogue.lessons.every(lesson => lesson.level === 'Seconde' && lesson.lessonId.startsWith('seconde.')));
-  assert.ok([...catalogueA.catalogue.lessons, ...catalogueB.catalogue.lessons].every(lesson => (
+  assert.equal(catalogueC.catalogue.profileId, profileCId);
+  assert.equal(catalogueC.catalogue.level, '5e');
+  assert.equal(catalogueC.catalogue.contentAvailability, 'referenced');
+  assert.equal(catalogueC.catalogue.lessons.length, 11);
+  assert.ok(catalogueC.catalogue.lessons.every(lesson => lesson.level === '5e' && lesson.lessonId.startsWith('5e.')));
+  assert.ok([...catalogueA.catalogue.lessons, ...catalogueB.catalogue.lessons, ...catalogueC.catalogue.lessons].every(lesson => (
     typeof lesson.lessonId === 'string' && typeof lesson.subjectId === 'string'
     && typeof lesson.chapterId === 'string' && typeof lesson.title === 'string'
     && !('questions' in lesson) && !('content' in lesson)
   )));
-  assert.equal(new Set([...catalogueA.catalogue.lessons, ...catalogueB.catalogue.lessons].map(lesson => lesson.lessonId)).size, 56);
+  assert.equal(new Set([...catalogueA.catalogue.lessons, ...catalogueB.catalogue.lessons, ...catalogueC.catalogue.lessons].map(lesson => lesson.lessonId)).size, 68);
   assert.equal(requests.some(url => url.includes('/ai/')), false, 'aucun appel IA ou quota pendant la consultation');
 
   const otherEmail = `m165-catalogue-other-${suffix}@example.test`;
@@ -379,6 +388,7 @@ test('L3 catalogue natif : niveau serveur, leçons canoniques et autorisation in
   await otherRuntime.createFamily('Autre famille catalogue');
   await assert.rejects(() => otherRuntime.getProfileCatalogue(profileAId), error => error?.status === 403);
   await assert.rejects(() => otherRuntime.getProfileCatalogue(profileBId), error => error?.status === 403);
+  await assert.rejects(() => otherRuntime.getProfileCatalogue(profileCId), error => error?.status === 403);
 });
 
 
