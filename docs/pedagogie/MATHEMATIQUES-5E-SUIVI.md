@@ -337,3 +337,16 @@ Arbitrage anti-doublon :
 Ne pas créer de copies GEO-99/100 : conserver C01/C02 et attribuer des alias de catalogue au moment de l'harmonisation globale. Hauteur et médiane restent deux leçons distinctes.
 
 Ces fichiers sont des reconstitutions éditoriales, non des textes historiques récupérés. Ils restent à contrôler et ne sont pas publiables en l'état.
+
+
+## 19. Audit de couverture géométrie GEO-01 à GEO-100
+
+Référence : [AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-100.md](mathematiques-5e/AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-100.md)
+
+- GEO-01 à GEO-45 : inventaire global dans les traces ; détail individuel et textes intégraux non retrouvés.
+- GEO-46 à GEO-89 : fragments et arbitrages partiels ; fusions proposées non démontrées sur textes sources pour la plupart.
+- GEO-90 à GEO-98 : reconstitutions éditoriales versionnées ; GEO-99/C01, GEO-100/C02, GEO-50/C03.
+- GEO-A07 : reconstitution éditoriale de l'aire du triangle.
+- GEO-97 : démonstration de la somme des angles ajoutée.
+- GEO-98 : périmètre borné aux triangles particuliers, conformément au BO 5e.
+- Statut : géométrie non terminée, non validée, non publiable. Les révisions GE01–GE03 et l'évaluation de géométrie restent à contrôler.
