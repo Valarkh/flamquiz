@@ -279,7 +279,7 @@ export function createFlamQuizRuntime({
       await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/pin/device");
     },
-    async generateQuiz({ profileId, prompt, images, level, chapterId, generationId, signal, onProgress }) {
+    async generateQuiz({ profileId, prompt, images, level, chapterId, generationId, revisionOf, signal, onProgress }) {
       await requireSession();
       await ensureDevice();
       assert(typeof profileId === "string" && profileId.length > 0, "profileId is required for quiz generation");
@@ -291,7 +291,7 @@ export function createFlamQuizRuntime({
       // M168 — generationId porte l'idempotence durable de l'intention (registre serveur).
       const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quiz", {
         method: "POST",
-        body: { prompt, images, level, chapterId, ...(typeof generationId === "string" && generationId ? { generationId } : {}) },
+        body: { prompt, images, level, chapterId, ...(revisionOf ? { revisionOf } : {}), ...(typeof generationId === "string" && generationId ? { generationId } : {}) },
         signal
       });
       if (typeof onProgress === "function") onProgress("completed");
@@ -318,6 +318,13 @@ export function createFlamQuizRuntime({
       assert(typeof profileId === "string" && profileId.length > 0, "profileId is required");
       const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quota");
       return result.quota ?? null;
+    },
+    async getAiMetrics(profileId) {
+      await requireSession();
+      await ensureDevice();
+      assert(typeof profileId === "string" && profileId.length > 0, "profileId is required");
+      const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/metrics");
+      return result.metrics ?? null;
     }
   });
 }

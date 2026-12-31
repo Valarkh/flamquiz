@@ -150,6 +150,9 @@ function sanitizeSubmission(submission, reviews = null) {
       ...(payload.pedagogicalContractVersion !== undefined
         ? { pedagogicalContractVersion: payload.pedagogicalContractVersion }
         : {}),
+      ...(payload.contentProductionVersion !== undefined
+        ? { contentProductionVersion: payload.contentProductionVersion }
+        : {}),
       questions: clone(payload.questions || [])
     };
     result.reviews = reviews.map(sanitizeReview);
@@ -289,6 +292,9 @@ async function reviewQuestion(tx, principal, submissionId, input, now) {
     approvedAt = currentDate;
     expiresAt = input.expiresAt === undefined || input.expiresAt === null ? null : dateValue(input.expiresAt);
     assert(!input.expiresAt || (expiresAt && expiresAt > currentDate), 400, 'CATALOGUE_REVIEW_INVALID', 'invalid validation expiry');
+    if (submission.source_payload.contentProductionVersion === 1) {
+      assert(evidence.classificationChecked === true, 400, 'CATALOGUE_CLASSIFICATION_CHECK_REQUIRED', 'classification and pedagogical justification must be reviewed');
+    }
     validateCatalogueEvidence(method, registrarId, evidence, { approvedAt, now: currentDate });
   } else if (input.decision === 'rejected') {
     assert(validText(input.reason, 2000), 400, 'CATALOGUE_REVIEW_INVALID', 'rejection reason is required');

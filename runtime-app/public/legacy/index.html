@@ -132,7 +132,7 @@ body:has(.quiz){background:linear-gradient(#001841,#004a62) fixed}
 
 .bgc{position:fixed;inset:0;width:100%;height:100%;z-index:-2}body:not(:has(.quiz)) .bgc{display:none}
 .qcard{position:relative;background:none;padding:0;border-radius:0}.qcard canvas{display:block;width:100%;height:auto}
-.qinteraction{position:relative}.qmedia{margin:0 0 1rem}.qmedia img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain}
+.qinteraction{position:relative}.qguide{margin:0 0 1rem;padding:1rem;border:2px solid #b9d6fb;border-radius:16px;background:#eef5ff;color:#14214f;font-weight:700}.qmedia{margin:0 0 1rem}.qmedia img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain}
 .qcard .hit{position:absolute;left:4%;width:92%;margin:0;padding:0;background:transparent!important;border:0!important;border-radius:999px;min-height:0;font-size:0}
 #maques{position:absolute;pointer-events:none;z-index:4}
 #maques .main-g,#maques .main-d{position:absolute;top:0;width:70px;height:70px}
@@ -2467,6 +2467,7 @@ function play(quiz,reprise){
     const flq=flammeTete();app.append(flq);
     if(i>0)setTimeout(()=>{if(flq.isConnected&&flq._fl){flq._fl.gaze(0,.7);setTimeout(()=>flq.isConnected&&flq._fl.gaze(0,0),1300)}},260);
     const card=box('qcard'),cv=document.createElement('canvas'),F='Nunito,system-ui,sans-serif',W=1000,hits=[],interaction=box('qinteraction');
+    if(x.interaction){const guide=box('qguide');guide.dataset.interactionKind=x.interaction.kind;guide.setAttribute('role','note');guide.setAttribute('aria-label','Manipulation guidée');guide.textContent='Manipulation guidée : '+x.interaction.instruction;card.append(guide)}
     if(Array.isArray(x.media))for(const media of x.media){const figure=document.createElement('figure');figure.className='qmedia';const img=new Image();img.src='data:'+media.mimeType+';base64,'+media.dataBase64;img.alt=media.alt;img.width=media.width;img.height=media.height;img.dataset.mediaId=media.mediaId;img.dataset.questionVersion=media.questionVersion;figure.append(img);card.append(figure)}
     interaction.append(cv);card.append(interaction);if(i>0)card.classList.add('suite');
     let picked=answers[i]===null||answers[i]===undefined?-1:answers[i],next=null;
@@ -2986,6 +2987,20 @@ function sessionPost(type,extra){
     window.parent.postMessage(Object.assign({v:SESSION_V,type:'flamquiz:session:'+type,profileId:PROFIL},extra||{}),location.origin);
   }catch(e){}
 }
+function classificationValide(quiz){
+  if(quiz.contentProductionVersion!==undefined&&quiz.contentProductionVersion!==1)return false;
+  return quiz.questions.every(question=>{
+    const classification=question.contentClassification,interaction=question.interaction;
+    if(classification===undefined)return interaction===undefined&&quiz.contentProductionVersion===undefined;
+    if(!classification||typeof classification!=='object'||Array.isArray(classification)||Object.keys(classification).some(key=>!['level','justification'].includes(key))||!['SIMPLE','VISUEL','INTERACTIF'].includes(classification.level)||typeof classification.justification!=='string'||!classification.justification.trim()||classification.justification.length>500)return false;
+    const media=Array.isArray(question.media)&&question.media.length>0;
+    if(question.media!==undefined&&(!Array.isArray(question.media)||question.media.length>2))return false;
+    if(interaction!==undefined&&(!interaction||typeof interaction!=='object'||Array.isArray(interaction)||Object.keys(interaction).some(key=>!['kind','instruction','benefit'].includes(key))||interaction.kind!=='physical-manipulation'||typeof interaction.instruction!=='string'||!interaction.instruction.trim()||interaction.instruction.length>500||typeof interaction.benefit!=='string'||!interaction.benefit.trim()||interaction.benefit.length>500))return false;
+    if(classification.level==='SIMPLE')return !media&&interaction===undefined&&question.mediaRequired!==true;
+    if(classification.level==='VISUEL')return media&&question.mediaRequired===true&&interaction===undefined;
+    return interaction!==undefined;
+  });
+}
 function pedagogicalQuizValide(quiz){
   const fields=['questionId','questionVersion','mediaRequired','media','feedbackByChoice','transferCheck','hasTransferCheck','transferCheckId','sourceRefs','provenance'];
   const used=quiz.pedagogicalContractVersion!==undefined||quiz.questions.some(question=>fields.some(key=>question[key]!==undefined));
@@ -3019,7 +3034,7 @@ function quizStartValide(quiz){
   if(quiz.profileId!==undefined&&(typeof quiz.profileId!=='string'||!quiz.profileId.trim()||quiz.profileId.length>128||quiz.profileId!==PROFIL))return false;
   if(quiz.best!==undefined&&quiz.best!==null&&(typeof quiz.best!=='number'||!Number.isFinite(quiz.best)||quiz.best<0))return false;
   for(const key of ['train','rev','bonus'])if(quiz[key]!==undefined&&typeof quiz[key]!=='boolean')return false;
-  return pedagogicalQuizValide(quiz)&&quiz.questions.every(question=>typeof question.q==='string'&&!!question.q.trim()&&question.q.length<=2000&&typeof question.why==='string'&&!!question.why.trim()&&question.why.length<=2000&&question.choices.every(choice=>typeof choice==='string'&&!!choice.trim()&&choice.length<=500)&&(question.tip===undefined||(typeof question.tip==='string'&&question.tip.length<=1000)));
+  return classificationValide(quiz)&&pedagogicalQuizValide(quiz)&&quiz.questions.every(question=>typeof question.q==='string'&&!!question.q.trim()&&question.q.length<=2000&&typeof question.why==='string'&&!!question.why.trim()&&question.why.length<=2000&&question.choices.every(choice=>typeof choice==='string'&&!!choice.trim()&&choice.length<=500)&&(question.tip===undefined||(typeof question.tip==='string'&&question.tip.length<=1000)));
 }
 function sessionTimestampValide(value){
   if(typeof value!=='string')return false;

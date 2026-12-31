@@ -1,0 +1,47 @@
+{
+  "mission": "M178",
+  "measuredAt": "2026-12-31T10:46:25.024Z",
+  "evidence": "tests/l3/m178.test.js sur stack Supabase native loopback neuve",
+  "provider": "HTTP simulé uniquement à la frontière fetchImpl ; aucun fournisseur externe contacté",
+  "externalBenchmark": false,
+  "generationCount": 4,
+  "completedCount": 3,
+  "attemptCount": 5,
+  "providerCallAttempts": 5,
+  "regeneratedGenerationCount": 1,
+  "regenerationRate": 0.25,
+  "rejectedCount": 1,
+  "rejectionRate": 0.25,
+  "rejectionReasons": {
+    "AI_QUIZ_INVALID": 1
+  },
+  "completedDurationMs": [
+    13,
+    7,
+    12
+  ],
+  "durationTotalMs": 32,
+  "averageDurationMsPerLesson": 10.666666666666666,
+  "averageDurationMsPerQuestion": 5.333333333333333,
+  "durationPerQuestionBasis": "derived average from single-pass durations, not individual question timings",
+  "generatedBytes": 5502,
+  "questionCount": 6,
+  "classificationCounts": {
+    "SIMPLE": 4,
+    "VISUEL": 1,
+    "INTERACTIF": 1
+  },
+  "classificationProportions": {
+    "SIMPLE": 0.6666666666666666,
+    "VISUEL": 0.16666666666666666,
+    "INTERACTIF": 0.16666666666666666
+  },
+  "inputTokens": 30,
+  "outputTokens": 60,
+  "cost": {
+    "status": "not_measured",
+    "amount": null,
+    "currency": null,
+    "reason": "provider pricing and billing data are not configured"
+  }
+}

@@ -32,6 +32,27 @@ Le contributeur ne peut pas relire ou publier sa propre contribution. Un adminis
 
 L’interface d’administration signale les erreurs réseau sans présenter une copie locale comme une nouvelle autorisation officielle. Les caches publics et personnels existants conservent leur politique M173.
 
+## Classification de production M178
+
+Les nouvelles contributions peuvent déclarer `contentProductionVersion: 1`. Ce contrat additif exige alors sur chaque question :
+
+```json
+{
+  "contentClassification": {
+    "level": "SIMPLE",
+    "justification": "La question texte et son explication suffisent à l’objectif visé."
+  }
+}
+```
+
+- `SIMPLE` est le format par défaut : texte, choix, réponse, explication courte et distracteurs, sans média ni manipulation.
+- `VISUEL` exige `mediaRequired: true` et au moins un média M177 valide, accessible et lié à la version de la question. Sa justification doit expliquer le bénéfice de la représentation.
+- `INTERACTIF` exige `interaction: { kind: "physical-manipulation", instruction, benefit }`. Seule une manipulation physique guidée est actuellement rendue par le moteur enfant ; une animation décorative ou un type arbitraire est refusé.
+
+La classification et sa justification font partie du hash de la question et de la version technique. Les médias sont ancrés par un `mediaDigest` sans dupliquer leur base64 dans la version technique. La revue d’une contribution M178 exige `classificationChecked: true` dans les preuves ; cela ne remplace ni la validation pédagogique humaine ni les droits.
+
+Un curateur habilité à contribuer utilise **Créer une version corrigée**. Cette action préremplit une nouvelle contribution sans cocher l’attestation de droits. La correction doit être relue par un autre compte et produit une nouvelle `quizVersion` ; aucune question ou revue existante n’est mutée. Les contributions legacy sans `contentProductionVersion` restent acceptées sans classification ajoutée automatiquement.
+
 ## Amorçage exceptionnel du premier administrateur
 
 Le premier administrateur doit être amorcé par le propriétaire avec une opération SQL contrôlée, après vérification hors bande de l’UUID du compte. Ce n’est pas un parcours libre-service et ce ne doit pas devenir le mode courant de gestion.

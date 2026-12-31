@@ -404,6 +404,12 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         return sendJson(res, 200, { ok: true, quota: await aiGenerations.getQuota(principal) });
       }
 
+      const aiMetricsMatch = /^\/profiles\/([0-9a-f-]{36})\/ai\/metrics$/.exec(path);
+      if (method === 'GET' && aiMetricsMatch) {
+        const principal = await authenticator.authorize(req, aiMetricsMatch[1]);
+        return sendJson(res, 200, { ok: true, metrics: await aiGenerations.getMetrics(principal) });
+      }
+
       const aiGenerationMatch = /^\/profiles\/([0-9a-f-]{36})\/ai\/quiz\/([A-Za-z0-9._:-]{1,128})$/.exec(path);
       if (method === 'GET' && aiGenerationMatch) {
         const principal = await authenticator.authorize(req, aiGenerationMatch[1]);

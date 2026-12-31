@@ -3,6 +3,12 @@ import { canonicalize } from '../../prototype-local/m153-quiz-completion/src/can
 import { computeQuizOutcome, identifier } from '../../prototype-local/m153-quiz-completion/src/model.js';
 import { lockActiveSession } from './auth.js';
 import { assert } from './http.js';
+import {
+  isValidClassificationEnrichment,
+  isValidContentClassification,
+  isValidInteraction,
+  isValidMediaDigest
+} from '../../runtime/src/content-classification.js';
 
 function normalizeQuiz(principal, body, profileLevel) {
   assert(body && typeof body === 'object' && !Array.isArray(body), 400, 'INVALID_QUIZ', 'quiz body must be an object');
@@ -32,7 +38,29 @@ function normalizeQuiz(principal, body, profileLevel) {
     });
     const correctChoiceId = identifier(question.correctChoiceId, 'correctChoiceId');
     assert(choices.some(choice => choice.id === correctChoiceId), 400, 'INVALID_QUIZ', 'correct choice is not in the choices');
-    return { id, points: 1, choices, correctChoiceId };
+    const hasMedia = Array.isArray(question.mediaDigest) && question.mediaDigest.length > 0;
+    assert(question.contentClassification === undefined || isValidContentClassification(question.contentClassification),
+      400, 'INVALID_QUIZ', 'question classification is invalid');
+    assert(question.interaction === undefined || isValidInteraction(question.interaction),
+      400, 'INVALID_QUIZ', 'question interaction is invalid');
+    assert(question.mediaDigest === undefined || isValidMediaDigest(question.mediaDigest),
+      400, 'INVALID_QUIZ', 'question media digest is invalid');
+    assert(question.contentClassification === undefined || isValidClassificationEnrichment(question.contentClassification, {
+      hasMedia,
+      hasInteraction: question.interaction !== undefined,
+      mediaRequired: hasMedia
+    }), 400, 'INVALID_QUIZ', 'question classification does not match its enrichment');
+    assert(question.contentClassification !== undefined || question.interaction === undefined,
+      400, 'INVALID_QUIZ', 'interaction requires an explicit classification');
+    return {
+      id,
+      points: 1,
+      choices,
+      correctChoiceId,
+      ...(question.contentClassification !== undefined ? { contentClassification: question.contentClassification } : {}),
+      ...(question.interaction !== undefined ? { interaction: question.interaction } : {}),
+      ...(question.mediaDigest !== undefined ? { mediaDigest: question.mediaDigest } : {})
+    };
   });
   assert(new Set(questions.map(question => question.id)).size === questions.length, 400, 'INVALID_QUIZ', 'question ids must be unique');
   const reward = { bonus: body.bonus === true || quizType === 'bonus' || quizType === 'training', thresholds: [] };

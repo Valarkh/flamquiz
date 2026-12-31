@@ -4,6 +4,8 @@
 // d'image ou de prompt. Seuls des codes stables sont exposés.
 import { createHash } from 'node:crypto';
 import { HttpError, assert } from './http.js';
+import { isValidQuizForStart } from '../../runtime/src/session-protocol.js';
+import { CONTENT_PRODUCTION_VERSION } from '../../runtime/src/content-classification.js';
 
 const SUBJECTS = new Set(['Maths', 'Français', 'Histoire', 'Géographie', 'Sciences', 'Anglais', 'Autres']);
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -137,6 +139,23 @@ function normalizeQuestionText(value) {
   return value.normalize('NFC').toLocaleLowerCase('fr-FR').replace(/\s+/g, ' ').trim();
 }
 
+const AI_OPTIONAL_QUESTION_FIELDS = [
+  'questionId', 'questionVersion', 'mediaRequired', 'media', 'feedbackByChoice',
+  'transferCheck', 'sourceRefs', 'provenance', 'interaction'
+];
+const AI_PEDAGOGICAL_FIELDS = [
+  'questionId', 'questionVersion', 'mediaRequired', 'media', 'feedbackByChoice',
+  'transferCheck', 'sourceRefs', 'provenance'
+];
+const DEFAULT_SIMPLE_CLASSIFICATION = Object.freeze({
+  level: 'SIMPLE',
+  justification: 'Question textuelle sans média ni manipulation : format SIMPLE appliqué par défaut.'
+});
+
+function cloneAiValue(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
 function validateQuiz(value) {
   assert(value && typeof value === 'object' && !Array.isArray(value), 502, 'AI_RESPONSE_INVALID', 'AI response must be an object');
   const title = typeof value.title === 'string' ? value.title.trim() : '';
@@ -144,8 +163,6 @@ function validateQuiz(value) {
   assert(title.length > 0, 502, 'AI_QUIZ_INVALID', 'AI response title is missing');
   assert(title.length <= 120, 502, 'AI_QUIZ_INVALID', 'AI response title exceeds the length limit');
   assert(Array.isArray(value.questions), 502, 'AI_RESPONSE_INVALID', 'AI response questions are missing');
-  // questions: [] est la sortie convenue pour une source illisible : ce n'est PAS un quiz
-  // publiable. La route le traduit en état métier `unusable_source` explicite.
   if (value.questions.length === 0) return { title, subject, questions: [] };
   assert(value.questions.length >= 1 && value.questions.length <= 8, 502, 'AI_QUIZ_INVALID', 'AI response must contain between one and eight questions');
   const seenQuestions = new Set();
@@ -168,12 +185,30 @@ function validateQuiz(value) {
       }
     }
     assert(Number.isInteger(answer) && answer >= 0 && answer < choices.length, 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' answer index is invalid');
-    // M168 — deux questions identique­ment formulées sont ambiguës pour l'enfant : refus.
     const key = normalizeQuestionText(q);
     assert(!seenQuestions.has(key), 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' duplicates another question');
     seenQuestions.add(key);
-    return { q, choices, answer, why, tip };
+    const normalized = { q, choices, answer, why, tip };
+    for (const field of AI_OPTIONAL_QUESTION_FIELDS) {
+      if (question[field] !== undefined) normalized[field] = cloneAiValue(question[field]);
+    }
+    normalized.contentClassification = question.contentClassification === undefined
+      ? { ...DEFAULT_SIMPLE_CLASSIFICATION }
+      : cloneAiValue(question.contentClassification);
+    return normalized;
   });
+  const pedagogical = questions.some(question => AI_PEDAGOGICAL_FIELDS.some(field => question[field] !== undefined));
+  const candidate = {
+    title,
+    subject,
+    contentProductionVersion: CONTENT_PRODUCTION_VERSION,
+    ...(pedagogical ? { pedagogicalContractVersion: 1 } : {}),
+    questions: questions.map((question, index) => ({
+      ...question,
+      choiceIds: question.choices.map((_choice, choiceIndex) => `q${index + 1}-c${choiceIndex + 1}`)
+    }))
+  };
+  assert(isValidQuizForStart(candidate), 502, 'AI_QUIZ_INVALID', 'AI question classification or pedagogical contract is invalid');
   return { title, subject, questions };
 }
 
@@ -276,7 +311,7 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
     const parsed = parsedImages || parseImages(images);
     assertProviderConfigured({ provider, apiKey, model });
     assert(typeof fetchImpl === 'function', 503, 'AI_PROVIDER_UNAVAILABLE', 'AI network client is unavailable');
-    const system = 'Tu es un assistant pédagogique pour enfants francophones. Analyse uniquement les leçons visibles dans les images. Produis du JSON valide, sans markdown, avec title, subject (Maths, Français, Histoire, Géographie, Sciences, Anglais ou Autres) et questions. Produis entre 1 et 8 questions publiables, en adaptant leur nombre à la quantité de contenu réellement exploitable et à la qualité des questions possibles : une petite leçon peut donner un quiz court. Ne complète jamais artificiellement pour atteindre 8 et écarte toute question dont la réponse ne peut pas être justifiée par la source. Chaque question contient q, choices (3 ou 4 réponses distinctes), answer (indice entier de la bonne réponse), why (explication courte) et tip (astuce courte). N’invente pas de faits absents de la leçon. Si les images sont illisibles, ne montrent pas une leçon exploitable ou ne permettent aucune question fiable, renvoie questions:[] avec un titre court.';
+    const system = 'Tu es un assistant pédagogique pour enfants francophones. Analyse uniquement les leçons visibles dans les images ou la leçon textuelle explicitement fournie. Produis du JSON valide, sans markdown, avec title, subject (Maths, Français, Histoire, Géographie, Sciences, Anglais ou Autres) et questions. Produis entre 1 et 8 questions publiables, en adaptant leur nombre à la quantité de contenu réellement exploitable et à la qualité des questions possibles : une petite leçon peut donner un quiz court. Ne complète jamais artificiellement pour atteindre 8 et écarte toute question dont la réponse ne peut pas être justifiée par la source. Chaque question contient q, choices (3 ou 4 réponses distinctes), answer (indice entier de la bonne réponse), why (explication courte), tip (astuce courte) et contentClassification avec level SIMPLE, VISUEL ou INTERACTIF et une justification pédagogique courte. SIMPLE est le défaut : aucun média ni appel supplémentaire. VISUEL exige un média PNG ou SVG utile, accessible et conforme au contrat M177 dans la même réponse. INTERACTIF exige interaction avec kind physical-manipulation, instruction et benefit identifiables ; n’invente aucune animation. Ajoute transferCheck seulement lorsqu’un transfert distinct est utile, ainsi que sourceRefs et provenance vérifiables lorsque le contrat M177 est utilisé. Ne génère aucun média par un appel séparé et n’invente pas de faits absents de la leçon. Pour une révision, produis uniquement des questions SIMPLE indépendantes sans recopier les questions sources. Si les images sont illisibles, ne montrent pas une leçon exploitable ou ne permettent aucune question fiable, renvoie questions:[] avec un titre court.';
 
     // M168 — timeout serveur borné + annulation client distinguée. L'abandon du navigateur ne
     // prouve pas l'arrêt du fournisseur : la route marque alors l'opération `outcome_unknown`.

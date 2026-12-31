@@ -46,6 +46,16 @@ test('curator rend la version du contrat pédagogique explicite sans changer les
   assert.equal(current.questions, questions);
 });
 
+test('curator rend la production M178 explicite sans changer les anciens payloads', () => {
+  const questions = [{ q: 'Question ?', choices: ['A', 'B'], answer: 0, why: 'Explication.' }];
+  const legacy = buildCuratorContributionPayload(lesson, 'Titre', questions);
+  assert.equal(Object.hasOwn(legacy, 'contentProductionVersion'), false);
+  const current = buildCuratorContributionPayload(lesson, 'Titre', questions, { contentProductionVersion: '1' });
+  assert.equal(current.contentProductionVersion, 1);
+  assert.equal(current.questions, questions);
+  assert.match(curatorErrorMessage({ code: 'CATALOGUE_CLASSIFICATION_CHECK_REQUIRED' }), /classification/i);
+});
+
 test('curator refuse un contenu vide ou supérieur à cinquante questions', () => {
   assert.throws(() => buildCuratorContributionPayload(lesson, '', []), error => error.code === 'CATALOGUE_SUBMISSION_INVALID');
   assert.throws(() => buildCuratorContributionPayload(lesson, 'Titre', Array.from({ length: 51 }, () => ({}))), error => error.code === 'CATALOGUE_SUBMISSION_INVALID');

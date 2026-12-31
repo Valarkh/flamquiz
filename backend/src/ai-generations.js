@@ -20,20 +20,27 @@ import {
 import { publishQuizVersion } from './quizzes.js';
 import { revisionFromDatabase } from './db.js';
 import { parseImages, assertProviderConfigured } from './ai.js';
+import { isValidQuizForStart } from '../../runtime/src/session-protocol.js';
+import {
+  CONTENT_PRODUCTION_VERSION,
+  classificationCounts,
+  mediaDigestForQuestion
+} from '../../runtime/src/content-classification.js';
 
 export const GENERATION_ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
 const HASH_VERSION = 1;
 const MAX_DISPLAY_DOCUMENT_BYTES = 48 * 1024;
 const ACTIVE_STATUSES = ['accepted', 'running'];
 
-export function hashGenerationRequest({ prompt, images, level }) {
+export function hashGenerationRequest({ prompt, images, level, revisionOf = null }) {
   // Empreinte versionnée : prompt utile + niveau autoritaire serveur + octets d'image
   // (SHA-256 par image, dans l'ordre de la requête). Les octets eux-mêmes ne sont pas stockés.
   const payload = {
     hashVersion: HASH_VERSION,
     prompt: String(prompt),
     level: typeof level === 'string' ? level : null,
-    images: images.map(image => ({ mediaType: image.mediaType, bytes: image.bytes, sha256: image.sha256 }))
+    images: images.map(image => ({ mediaType: image.mediaType, bytes: image.bytes, sha256: image.sha256 })),
+    ...(revisionOf ? { revisionOf: { quizId: revisionOf.quizId, quizVersion: revisionOf.quizVersion } } : {})
   };
   return createHash('sha256').update(canonicalize(payload), 'utf8').digest('hex');
 }
@@ -52,6 +59,18 @@ function generationContent(payload) {
   return content;
 }
 
+function isoValue(value) {
+  if (!value) return null;
+  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
+}
+
+function durationMilliseconds(row) {
+  if (!row.started_at || !row.finished_at) return null;
+  const started = new Date(row.started_at).getTime();
+  const finished = new Date(row.finished_at).getTime();
+  return Number.isFinite(started) && Number.isFinite(finished) && finished >= started ? finished - started : null;
+}
+
 function publicView(row) {
   return {
     generationId: row.generation_id,
@@ -62,8 +81,18 @@ function publicView(row) {
     quizVersion: row.quiz_version ?? null,
     documentRevision: row.document_revision === null ? null : revisionFromDatabase(row.document_revision),
     providerCode: row.provider_code ?? null,
-    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : new Date(row.created_at).toISOString(),
-    finishedAt: row.finished_at ? (row.finished_at instanceof Date ? row.finished_at.toISOString() : new Date(row.finished_at).toISOString()) : null
+    createdAt: isoValue(row.created_at),
+    startedAt: isoValue(row.started_at),
+    finishedAt: isoValue(row.finished_at),
+    durationMs: durationMilliseconds(row),
+    attemptCount: row.attempt_count === null || row.attempt_count === undefined ? null : Number(row.attempt_count),
+    providerCallAttempts: row.provider_call_count === null || row.provider_call_count === undefined ? null : Number(row.provider_call_count),
+    inputTokens: row.input_tokens === null || row.input_tokens === undefined ? null : Number(row.input_tokens),
+    outputTokens: row.output_tokens === null || row.output_tokens === undefined ? null : Number(row.output_tokens),
+    generatedBytes: row.generated_bytes === null || row.generated_bytes === undefined ? null : Number(row.generated_bytes),
+    questionCount: row.question_count === null || row.question_count === undefined ? null : Number(row.question_count),
+    classificationCounts: row.metrics_version === 1 ? row.classification_counts : null,
+    cost: null
   };
 }
 
@@ -87,7 +116,8 @@ export function shuffleDisplayQuestions(questions, random) {
   return questions.map((question, index) => {
     const questionId = 'q' + (index + 1);
     const choiceIds = question.choices.map((_choice, choiceIndex) => questionId + '-c' + (choiceIndex + 1));
-    const fixed = POSITION_REFERENCE.test([question.why, question.tip, ...question.choices].join(' '));
+    const fixed = POSITION_REFERENCE.test([question.why, question.tip, ...question.choices].join(' '))
+      || question.feedbackByChoice !== undefined || question.transferCheck !== undefined;
     const order = [...question.choices.keys()];
     if (!fixed) {
       for (let left = order.length - 1; left > 0; left--) {
@@ -101,9 +131,77 @@ export function shuffleDisplayQuestions(questions, random) {
       choiceIds: order.map(i => choiceIds[i]),
       answer: order.indexOf(question.answer),
       why: question.why,
-      tip: question.tip
+      tip: question.tip,
+      ...(question.contentClassification !== undefined ? { contentClassification: question.contentClassification } : {}),
+      ...(question.questionId !== undefined ? { questionId: question.questionId } : {}),
+      ...(question.questionVersion !== undefined ? { questionVersion: question.questionVersion } : {}),
+      ...(question.mediaRequired !== undefined ? { mediaRequired: question.mediaRequired } : {}),
+      ...(question.media !== undefined ? { media: question.media } : {}),
+      ...(question.feedbackByChoice !== undefined ? { feedbackByChoice: question.feedbackByChoice } : {}),
+      ...(question.transferCheck !== undefined ? { transferCheck: question.transferCheck } : {}),
+      ...(question.sourceRefs !== undefined ? { sourceRefs: question.sourceRefs } : {}),
+      ...(question.provenance !== undefined ? { provenance: question.provenance } : {}),
+      ...(question.interaction !== undefined ? { interaction: question.interaction } : {})
     };
   });
+}
+
+async function readRevisionSource(sql, principal, revisionOf) {
+  assert(revisionOf && typeof revisionOf === 'object' && !Array.isArray(revisionOf)
+    && GENERATION_ID_PATTERN.test(String(revisionOf.quizId || ''))
+    && GENERATION_ID_PATTERN.test(String(revisionOf.quizVersion || '')),
+  400, 'AI_REVISION_SOURCE_INVALID', 'revision source identity is invalid');
+  const rows = await sql`
+    select payload, payload_hash from flamquiz.profile_documents
+    where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+      and document_id = ${revisionOf.quizId} and payload->>'quizVersion' = ${revisionOf.quizVersion}
+    order by revision desc limit 1
+  `;
+  const row = rows[0];
+  assert(row, 404, 'AI_REVISION_SOURCE_NOT_FOUND', 'revision source version not found');
+  const payload = row.payload;
+  const json = JSON.stringify(canonical(payload));
+  assert(createHash('sha256').update(json).digest('hex') === row.payload_hash
+    && payload && typeof payload === 'object' && !Array.isArray(payload)
+    && (payload.quizId || payload.id) === revisionOf.quizId
+    && payload.quizVersion === revisionOf.quizVersion && isValidQuizForStart(payload),
+  409, 'AI_REVISION_SOURCE_INVALID', 'revision source document is not intact');
+  return {
+    quizId: revisionOf.quizId,
+    quizVersion: revisionOf.quizVersion,
+    title: payload.title,
+    chapterId: payload.chapterId || payload.chapitre || payload.title,
+    lessonId: payload.lessonId || null,
+    subject: payload.subject || 'Autres',
+    questions: payload.questions
+  };
+}
+
+function normalizedRevisionQuestion(value) {
+  return String(value || '').normalize('NFC').toLocaleLowerCase('fr-FR').replace(/\s+/g, ' ').trim();
+}
+
+export function assertIndependentRevisionQuestions(sourceQuestions, generatedQuestions) {
+  const source = new Set((sourceQuestions || []).map(question => normalizedRevisionQuestion(question.q)));
+  assert(Array.isArray(generatedQuestions) && generatedQuestions.every(question =>
+    question && !source.has(normalizedRevisionQuestion(question.q))),
+  502, 'AI_QUIZ_INVALID', 'revision questions must be independent from the source lesson');
+}
+
+function revisionPrompt(source, prompt) {
+  const lesson = JSON.stringify({
+    title: source.title,
+    subject: source.subject,
+    questions: source.questions.map(question => ({
+      q: question.q,
+      choices: question.choices,
+      answer: question.answer,
+      why: question.why
+    }))
+  });
+  const combined = `Réutilise cette leçon pour créer des questions SIMPLE indépendantes, sans recopier ses énoncés. Leçon source : ${lesson}\nConsigne additionnelle : ${prompt}`;
+  assert(combined.length <= 12000, 400, 'AI_PROMPT_INVALID', 'revision prompt is too long');
+  return combined;
 }
 
 export function createAiGenerationService({ sql, generateQuiz, providerConfig = {}, quotaLimit = null, quotaPeriod = 'all', maxConcurrent = 1, random = Math.random }) {
@@ -177,10 +275,10 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
   }
 
   // Étape 1 — enregistrement atomique de l'intention (ou restitution de l'existant).
-  async function beginGeneration(principal, { generationId, prompt, images }) {
+  async function beginGeneration(principal, { generationId, prompt, images, revisionOf = null }) {
     return await sql.begin(async tx => {
       const level = await lockProfile(tx, principal);
-      const requestHash = hashGenerationRequest({ prompt, images, level });
+      const requestHash = hashGenerationRequest({ prompt, images, level, revisionOf });
       const id = generationId === undefined || generationId === null ? 'gen-' + randomUUID() : String(generationId);
       assert(GENERATION_ID_PATTERN.test(id), 400, 'AI_GENERATION_ID_INVALID', 'generation id is invalid');
       const existing = await tx`
@@ -196,35 +294,44 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         if (row.status === 'failed_retryable') {
           // Reprise EXPLICITE autorisée : la tentative précédente est définitivement inactive
           // (échec certain, rien publié). Nouvelle réservation atomique puis running.
+          const revision = revisionOf ? await readRevisionSource(tx, principal, revisionOf) : null;
           await reserve(tx, principal, id);
           const updated = await tx`
             update flamquiz.ai_generations set status = 'running', started_at = now(), finished_at = null,
-              provider_code = null, retryable = false, retry_after_seconds = null
+              provider_code = null, retryable = false, retry_after_seconds = null,
+              metrics_version = case when metrics_version = 1 then 1 else null end,
+              attempt_count = case when metrics_version = 1 then coalesce(attempt_count, 0) + 1 else null end,
+              provider_call_count = case when metrics_version = 1 then coalesce(provider_call_count, 0) + 1 else null end
             where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${id}
             returning *
           `;
-          return { created: true, resumed: true, generation: updated[0], requestHash, level, generationId: id };
+          return { created: true, resumed: true, generation: updated[0], requestHash, level, generationId: id, revision };
         }
         return { created: false, resumed: false, generation: row, requestHash, level, generationId: id };
       }
+      const revision = revisionOf ? await readRevisionSource(tx, principal, revisionOf) : null;
       await reserve(tx, principal, id);
       const quizId = 'ai-' + randomUUID();
       const inserted = await tx`
         insert into flamquiz.ai_generations(
-          family_id, profile_id, generation_id, request_hash, hash_version, status, quiz_id, image_count
+          family_id, profile_id, generation_id, request_hash, hash_version, status, quiz_id, image_count,
+          metrics_version, attempt_count, provider_call_count
         ) values (
           ${principal.familyId}, ${principal.profileId}, ${id}, ${requestHash}, ${HASH_VERSION},
-          'accepted', ${quizId}, ${images.length}
+          'accepted', ${quizId}, ${images.length}, 1, 0, 0
         )
         returning *
       `;
-      return { created: true, resumed: false, generation: inserted[0], requestHash, level, generationId: id };
+      return { created: true, resumed: false, generation: inserted[0], requestHash, level, generationId: id, revision };
     });
   }
 
   async function markRunning(principal, generationId, requestHash) {
     const updated = await sql`
-      update flamquiz.ai_generations set status = 'running', started_at = now()
+      update flamquiz.ai_generations set status = 'running', started_at = now(),
+        metrics_version = case when metrics_version = 1 then 1 else null end,
+        attempt_count = case when metrics_version = 1 then coalesce(attempt_count, 0) + 1 else null end,
+        provider_call_count = case when metrics_version = 1 then coalesce(provider_call_count, 0) + 1 else null end
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
         and generation_id = ${generationId} and request_hash = ${requestHash} and status = 'accepted'
       returning *
@@ -238,7 +345,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
   // Étape 3 — finalisation atomique : publication immuable + document affichable + registre
   // completed + débit du quota, dans UNE transaction. Publication et completed ne peuvent
   // donc jamais exister l'un sans l'autre (plus de fenêtre de crash intermédiaire).
-  async function completeGeneration(principal, { generationId, requestHash, generated, chapterId, level }) {
+  async function completeGeneration(principal, { generationId, requestHash, generated, chapterId, level, quizType = 'photo', lessonId = null }) {
     return await sql.begin(async tx => {
       await lockProfile(tx, principal);
       const rows = await tx`
@@ -260,17 +367,25 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       const quizId = row.quiz_id;
       const questions = generated.questions.map((question, index) => {
         const questionId = 'q' + (index + 1);
+        const mediaDigest = mediaDigestForQuestion(question);
         return {
           id: questionId,
           choices: question.choices.map((_choice, choiceIndex) => ({ id: questionId + '-c' + (choiceIndex + 1) })),
-          correctChoiceId: questionId + '-c' + (question.answer + 1)
+          correctChoiceId: questionId + '-c' + (question.answer + 1),
+          ...(question.contentClassification !== undefined ? { contentClassification: question.contentClassification } : {}),
+          ...(question.interaction !== undefined ? { interaction: question.interaction } : {}),
+          ...(mediaDigest !== undefined ? { mediaDigest } : {})
         };
       });
       const published = await publishQuizVersion(tx, principal, {
         quizId, chapterId, title: generated.title, subject: generated.subject,
-        quizType: 'photo', bonus: false, questions
+        quizType, lessonId, bonus: false, questions
       }, { tx });
       const displayQuestions = shuffleDisplayQuestions(generated.questions, random);
+      const pedagogical = displayQuestions.some(question => [
+        'questionId', 'questionVersion', 'mediaRequired', 'media', 'feedbackByChoice',
+        'transferCheck', 'sourceRefs', 'provenance'
+      ].some(field => question[field] !== undefined));
       // M168 — `chapitre` reprend la valeur de chapterId : le pont et le jeu dérivent les
       // métadonnées de republication depuis `chapitre` (pas depuis `chapterId`). Sans ce champ,
       // la mise à jour du document après une completion (best) dériverait un chapterId différent
@@ -285,14 +400,20 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         level,
         chapterId,
         chapitre: chapterId,
-        quizType: 'photo',
+        ...(lessonId ? { lessonId } : {}),
+        quizType,
+        ...(quizType === 'revision' ? { rev: true } : {}),
+        contentProductionVersion: CONTENT_PRODUCTION_VERSION,
+        ...(pedagogical ? { pedagogicalContractVersion: 1 } : {}),
         questions: displayQuestions,
         best: null,
         createdAt: new Date().toISOString()
       });
       const documentJson = JSON.stringify(documentPayload);
+      assert(isValidQuizForStart(documentPayload), 502, 'AI_QUIZ_INVALID', 'generated quiz does not satisfy the production contract');
       assert(!/data:image\//i.test(documentJson), 502, 'AI_QUIZ_INVALID', 'generated quiz contains forbidden image data');
-      assert(Buffer.byteLength(documentJson, 'utf8') <= MAX_DISPLAY_DOCUMENT_BYTES, 502, 'AI_QUIZ_INVALID', 'generated quiz exceeds the display document size limit');
+      const generatedBytes = Buffer.byteLength(documentJson, 'utf8');
+      assert(generatedBytes <= MAX_DISPLAY_DOCUMENT_BYTES, 502, 'AI_QUIZ_INVALID', 'generated quiz exceeds the display document size limit');
       const documentHash = createHash('sha256').update(documentJson).digest('hex');
       const documentContentJson = JSON.stringify(generationContent(documentPayload));
       const documentContentHash = createHash('sha256').update(documentContentJson).digest('hex');
@@ -313,6 +434,8 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
           quota_debited = true,
           input_tokens = ${generated.usage?.inputTokens ?? null},
           output_tokens = ${generated.usage?.outputTokens ?? null},
+          generated_bytes = ${generatedBytes}, question_count = ${displayQuestions.length},
+          classification_counts = ${tx.json(classificationCounts(displayQuestions))},
           retryable = false, retry_after_seconds = null, finished_at = now()
         where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and generation_id = ${generationId}
         returning *
@@ -426,6 +549,66 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     return { generation: view, quiz: document.payload };
   }
 
+  async function getMetrics(principal) {
+    const rows = await sql`
+      select status, provider_code, attempt_count, provider_call_count, generated_bytes,
+        question_count, classification_counts, started_at, finished_at
+      from flamquiz.ai_generations
+      where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
+        and metrics_version = 1
+      order by created_at, generation_id
+    `;
+    const completed = rows.filter(row => row.status === 'completed');
+    const rejected = rows.filter(row => row.status === 'failed_final' || row.status === 'unusable_source');
+    const durations = completed.map(durationMilliseconds).filter(value => value !== null);
+    const questionCount = completed.reduce((sum, row) => sum + Number(row.question_count || 0), 0);
+    const durationTotal = durations.reduce((sum, value) => sum + value, 0);
+    const counts = classificationCounts([]);
+    for (const row of completed) {
+      for (const level of Object.keys(counts)) {
+        counts[level] += Number(row.classification_counts?.[level] || 0);
+      }
+    }
+    const reasons = {};
+    for (const row of rejected) {
+      const code = row.provider_code || 'AI_GENERATION_REJECTED';
+      reasons[code] = (reasons[code] || 0) + 1;
+    }
+    const regenerated = rows.filter(row => Number(row.attempt_count || 0) > 1).length;
+    return {
+      metricsVersion: 1,
+      generationCount: rows.length,
+      completedCount: completed.length,
+      attemptCount: rows.reduce((sum, row) => sum + Number(row.attempt_count || 0), 0),
+      providerCallAttempts: rows.reduce((sum, row) => sum + Number(row.provider_call_count || 0), 0),
+      regeneratedGenerationCount: regenerated,
+      regenerationRate: rows.length ? regenerated / rows.length : 0,
+      averageDurationMsPerLesson: durations.length ? durationTotal / durations.length : null,
+      averageDurationMsPerQuestion: questionCount && durations.length === completed.length ? durationTotal / questionCount : null,
+      generatedBytes: completed.reduce((sum, row) => sum + Number(row.generated_bytes || 0), 0),
+      questionCount,
+      classificationCounts: counts,
+      classificationProportions: Object.fromEntries(Object.entries(counts).map(([level, count]) =>
+        [level, questionCount ? count / questionCount : 0]
+      )),
+      rejectedCount: rejected.length,
+      rejectionRate: rows.length ? rejected.length / rows.length : 0,
+      rejectionReasons: reasons,
+      cost: {
+        status: 'not_measured',
+        amount: null,
+        currency: null,
+        reason: 'provider pricing and billing data are not configured'
+      },
+      measurement: {
+        scope: 'authenticated family and profile only',
+        providerCalls: 'attempted calls; an interrupted call can remain outcome_unknown',
+        perQuestion: 'derived average from single-pass duration and published question count, not individual timings',
+        externalBenchmark: false
+      }
+    };
+  }
+
   async function getQuota(principal) {
     return await sql.begin(async tx => {
       await lockAccount(tx, principal.accountId);
@@ -509,13 +692,17 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       400, 'AI_PROMPT_INVALID', 'quiz prompt is invalid');
     // Validation complète AVANT toute écriture au registre : une requête invalide n'est pas
     // une génération et ne laisse aucune trace.
-    const images = parseImages(body.images);
+    const revisionOf = body.revisionOf === undefined || body.revisionOf === null ? null : body.revisionOf;
+    if (revisionOf) assert(body.images === undefined, 400, 'AI_REVISION_SOURCE_INVALID', 'revision reuse does not accept new images');
+    const images = revisionOf ? [] : parseImages(body.images);
     assertProviderConfigured(providerConfig);
     const begun = await beginGeneration(principal, {
-      generationId: body.generationId, prompt, images
+      generationId: body.generationId, prompt, images, revisionOf
     });
     const generationId = begun.generationId;
     const row = begun.generation;
+    const revision = begun.revision || null;
+    const providerPrompt = revision ? revisionPrompt(revision, prompt) : prompt;
     if (!begun.created) {
       // Même clé + même empreinte : restitution sans nouvel appel fournisseur.
       if (row.status === 'completed') {
@@ -559,7 +746,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     }
     try {
       if (!begun.resumed) await markRunning(principal, generationId, begun.requestHash);
-      const generated = await generateQuiz({ prompt, parsedImages: images, signal });
+      const generated = await generateQuiz({ prompt: providerPrompt, parsedImages: images, signal });
       if (!Array.isArray(generated.questions) || generated.questions.length === 0) {
         const unusable = await markUnusableSource(principal, { generationId, requestHash: begun.requestHash });
         return {
@@ -567,11 +754,19 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
           body: { ok: false, code: 'AI_SOURCE_UNUSABLE', message: 'lesson source is not usable', retryable: false, generation: publicView(unusable) }
         };
       }
-      const chapterId = String(body.chapterId || generated.title || 'sans-chapitre')
+      if (revision) {
+        assert(generated.questions.every(question => question.contentClassification?.level === 'SIMPLE'
+          && question.media === undefined && question.interaction === undefined),
+        502, 'AI_QUIZ_INVALID', 'revision generation must contain independent SIMPLE questions only');
+        assertIndependentRevisionQuestions(revision.questions, generated.questions);
+      }
+      const chapterSource = revision ? revision.chapterId : String(body.chapterId || generated.title || 'sans-chapitre');
+      const chapterId = String(chapterSource)
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
         .replace(/[^a-z0-9._:-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 128) || 'sans-chapitre';
       const completed = await completeGeneration(principal, {
-        generationId, requestHash: begun.requestHash, generated, chapterId, level: begun.level
+        generationId, requestHash: begun.requestHash, generated, chapterId, level: begun.level,
+        quizType: revision ? 'revision' : 'photo', lessonId: revision?.lessonId || null
       });
       if (completed.duplicate) {
         const result = await getGeneration(principal, generationId);
@@ -598,5 +793,5 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     }
   }
 
-  return { generate, getGeneration, getQuota, reconcileOrphanedGenerations, beginGeneration };
+  return { generate, getGeneration, getQuota, getMetrics, reconcileOrphanedGenerations, beginGeneration };
 }

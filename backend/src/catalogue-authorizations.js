@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { canonicalize } from '../../prototype-local/m153-quiz-completion/src/canonical.js';
 import { isValidQuizForStart } from '../../runtime/src/session-protocol.js';
+import { mediaDigestForQuestion } from '../../runtime/src/content-classification.js';
 import { LESSON_CATALOGUE_BY_ID } from './lesson-catalogue.js';
 import { assert } from './http.js';
 import { assertCatalogueRegistrar, recordCatalogueAudit } from './catalogue-registrars.js';
@@ -51,6 +52,19 @@ function slugIdentifier(value) {
 
 function headerKey(row) {
   return JSON.stringify([row.quiz_id, row.quiz_version]);
+}
+
+function technicalQuestion(question, index, choiceIds, { points = false } = {}) {
+  const mediaDigest = mediaDigestForQuestion(question);
+  return {
+    id: `q${index + 1}`,
+    ...(points ? { points: 1 } : {}),
+    choices: choiceIds.map(choiceId => ({ id: choiceId })),
+    correctChoiceId: choiceIds[question.answer],
+    ...(question.contentClassification !== undefined ? { contentClassification: clone(question.contentClassification) } : {}),
+    ...(question.interaction !== undefined ? { interaction: clone(question.interaction) } : {}),
+    ...(mediaDigest !== undefined ? { mediaDigest: clone(mediaDigest) } : {})
+  };
 }
 
 function normalizeDisplayPayload(principal, technical, payload, { official = false } = {}) {
@@ -116,6 +130,8 @@ function normalizeDisplayPayload(principal, technical, payload, { official = fal
       ...(question.transferCheck !== undefined ? { transferCheck: clone(question.transferCheck) } : {}),
       ...(question.sourceRefs !== undefined ? { sourceRefs: clone(question.sourceRefs) } : {}),
       ...(question.provenance !== undefined ? { provenance: question.provenance } : {}),
+      ...(question.contentClassification !== undefined ? { contentClassification: clone(question.contentClassification) } : {}),
+      ...(question.interaction !== undefined ? { interaction: clone(question.interaction) } : {}),
       choiceIds: Array.isArray(choiceIds) ? clone(choiceIds) : choiceIds
     };
   });
@@ -136,6 +152,9 @@ function normalizeDisplayPayload(principal, technical, payload, { official = fal
     ...(payload.pedagogicalContractVersion !== undefined
       ? { pedagogicalContractVersion: payload.pedagogicalContractVersion }
       : {}),
+    ...(payload.contentProductionVersion !== undefined
+      ? { contentProductionVersion: payload.contentProductionVersion }
+      : {}),
     ...(official ? { contentScope: 'official' } : {}),
     questions,
     best: null
@@ -151,6 +170,14 @@ function normalizeDisplayPayload(principal, technical, payload, { official = fal
       && canonicalize(technicalQuestion.choices.map(choice => choice?.id)) === canonicalize(question.choiceIds)
       && technicalQuestion.correctChoiceId === question.choiceIds[question.answer],
     400, 'CATALOGUE_VERSION_CONTENT_MISMATCH', 'catalogue choices or answer differ from the immutable version');
+    const legacyEnrichment = normalized.contentProductionVersion === undefined
+      && question.contentClassification === undefined && question.interaction === undefined
+      && technicalQuestion.contentClassification === undefined && technicalQuestion.interaction === undefined
+      && technicalQuestion.mediaDigest === undefined;
+    assert(legacyEnrichment || (canonicalize(technicalQuestion.contentClassification ?? null) === canonicalize(question.contentClassification ?? null)
+      && canonicalize(technicalQuestion.interaction ?? null) === canonicalize(question.interaction ?? null)
+      && canonicalize(technicalQuestion.mediaDigest ?? null) === canonicalize(mediaDigestForQuestion(question) ?? null)),
+    400, 'CATALOGUE_VERSION_CONTENT_MISMATCH', 'catalogue classification or enrichment differs from the immutable version');
   });
   return normalized;
 }
@@ -338,12 +365,7 @@ export function normalizeCatalogueSubmissionSource(input) {
       ? question.choices.map((_choice, choiceIndex) => `q${index + 1}-c${choiceIndex + 1}`)
       : question.choiceIds;
     assert(Array.isArray(choiceIds), 400, 'CATALOGUE_QUESTIONS_INVALID', 'invalid catalogue choice identifiers');
-    return {
-      id: `q${index + 1}`,
-      points: 1,
-      choices: choiceIds.map(choiceId => ({ id: choiceId })),
-      correctChoiceId: choiceIds[question.answer]
-    };
+    return technicalQuestion(question, index, choiceIds, { points: true });
   });
   const sourceQuizId = `submission-${randomUUID()}`;
   const reward = { bonus: true, thresholds: [] };
@@ -480,12 +502,9 @@ export async function registerCatalogueQuizAuthorization(sql, principal, input, 
       question.choiceIds = question.choices.map((_choice, choiceIndex) => `q${index + 1}-c${choiceIndex + 1}`);
       return question;
     });
-    const technicalQuestions = questions.map((question, index) => ({
-      id: `q${index + 1}`,
-      points: 1,
-      choices: question.choiceIds.map(choiceId => ({ id: choiceId })),
-      correctChoiceId: question.choiceIds[question.answer]
-    }));
+    const technicalQuestions = questions.map((question, index) =>
+      technicalQuestion(question, index, question.choiceIds, { points: true })
+    );
     const reward = { bonus: true, thresholds: [] };
     const contentHash = digest(displayContent({
       ...sourcePayload,
