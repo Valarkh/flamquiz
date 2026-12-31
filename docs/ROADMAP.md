@@ -793,3 +793,14 @@ Ce lot rédige les quatre leçons NC-18 à NC-21 (soustraction, parenthèses, en
 **Avancement réel :** le bloc des relatifs dispose désormais de matière rédigée pour sens/placement, opposé, distance/valeur absolue, comparaison/rangement, addition, soustraction, sommes avec parenthèses, enchaînements et problèmes. Ce bloc n'est pas encore un corpus final intégré : il reste à arbitrer les IDs, fusionner les fichiers sans perdre la provenance, dédoublonner et faire une revue indépendante/qualifiée.
 
 **Prochaine priorité nombres et calculs :** reprendre le bloc initial NC-01 à NC-10 (opérations, priorités, divisions décimales, multiples/diviseurs, divisibilité, estimation), combler les leçons qui ne sont présentes qu'en révisions ou inventaires, puis finaliser l'intégration des fractions et du calcul littéral déjà rédigés. Maintenir les frontières 5e/4e : pas de multiplication/division des relatifs, pas de simplification irréductible, pas d'équations (ax+b=c).
+
+
+### Mathématiques 5e — socle opérations et calcul (31/12/2026)
+
+Nouveau livrable : `docs/pedagogie/mathematiques-5e/OPERATIONS-CALCULS-DIVISIBILITE-DIVISIONS-DECIMALES.md` — commit de création `827d1e38adfdf81bbdf331196b91d69a294ccd6a`, correction de la QCM R4 `187020d1f3e5f3d77924ce459ee39f6a4ad777e3`.
+
+Dix leçons OPS sémantiques couvrent le choix des opérations, expressions numériques, priorités, enchaînements, vocabulaire, distributivité, multiples/diviseurs, divisibilité 3/9, division décimale et estimation ; s'y ajoutent 10 problèmes, 10 automatismes, 12 QCM et une évaluation de 20 points.
+
+Les codes OPS sont provisoires pour éviter les collisions avec les identifiants NC historiques. OPS-06 devra être fusionnée avec la distributivité du calcul littéral. Le lot est une reconstitution, pas une récupération historique ; non validé, non publiable.
+
+**Suite immédiate :** réaliser un arbitrage unique des identifiants NC historiques et des codes sémantiques pour tout le domaine nombres/calculs ; fusionner les doublons (distributivité, puissances/calcul littéral), puis combler les leçons opérations qui ne sont encore présentes qu'en révisions/inventaires. Maintenir les frontières du programme 5e/4e.
