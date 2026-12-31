@@ -602,3 +602,11 @@ PF01 : questions, choix, réponses et transfert retrouvés ; explications histor
 - A09–A11 : uniquement existence mentionnée, contenu exact non récupéré.
 - Fusions/reclassements GEO consignés dans l'archive : 48/83/84 ; 64/65 ; 62/87 ; 73/89 à comparer ; 79/85 ; 59/88 séparés ; 67/68 (translation→4e) ; 69/71 ; 90–100 ; GEO-46 approfondissement ; GEO-98 hors socle ; GEO-70 à arbitrer.
 - Statut : lot géométrie toujours incomplet, fusions pas encore appliquées au corpus complet.
+
+
+### Géométrie 5e — C01 à C03 reconstituées (31/12/2026)
+- Nouvelle archive : `docs/pedagogie/mathematiques-5e/LECONS-GEOMETRIE-C01-C03-RECONSTITUTION-EDITORIALE.md`.
+- C01 hauteurs/orthocentre, C02 médianes/aires égales, C03 parallélisme/angles : les recherches attestent les textes historiques complets mais n'en restituent pas le corps. Les versions archivées sont donc des **reconstitutions éditoriales**, pas des copies verbatim.
+- Chaque leçon comporte objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, trois QCM corrigés, transfert et critère de maîtrise.
+- À faire : contrôler le programme 5e 2026-2027, produire/vérifier les figures, vérifier propriété/réciproque, harmoniser les IDs et fusions GEO, faire valider pédagogiquement.
+- GEO-90 à GEO-100 : texte intégral non récupéré ; seules les mentions de thèmes et décisions de fusion sont disponibles. Ne pas déclarer ce lot terminé.
