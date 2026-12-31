@@ -9,6 +9,7 @@ const batch = JSON.parse(await readFile(new URL("../../docs/editorial/batches/MA
 test("M182 — le premier lot de relatifs 5e compile sans soumission ni publication", () => {
   const compiled = compileEditorialBatch(batch, { lessonCatalogue: LESSON_CATALOGUE, now: new Date("2026-12-31T21:00:00.000Z") });
   assert.equal(compiled.valid, true);
+  assert.ok([...batch.lessons, ...batch.resources].every(item => !item.provenance.includes("undefined") && item.provenance.includes("Sources de provenance :")));
   assert.equal(compiled.candidates.length, 8);
   assert.deepEqual(compiled.report.counts, { sources: 3, lessons: 4, resources: 4, questions: 24, submissionReady: 0 });
   assert.equal(compiled.report.missingBindings.length, 20);
