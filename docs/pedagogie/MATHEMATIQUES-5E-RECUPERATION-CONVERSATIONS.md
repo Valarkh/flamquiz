@@ -455,3 +455,13 @@ Nouveau fichier : `mathematiques-5e/LECONS-GEO-90-A-95-RECONSTITUTIONS-EDITORIAL
 Chaque leçon comporte objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, trois QCM corrigés, transfert corrigé et critère de maîtrise. Le fichier précise que ce sont de nouvelles reconstitutions éditoriales et non les textes historiques retrouvés. Les identifiants sont provisoires et la fusion canonique reste à faire.
 
 Points de contrôle intégrés : ne pas conclure rectangle/losange/carré à partir d'une propriété isolée sans les hypothèses nécessaires ; un carré est à la fois rectangle et losange ; pour l'aire du parallélogramme, utiliser la hauteur perpendiculaire correspondant à la base, non le côté oblique ; convertir les unités avant calcul. Validation des figures, contrôle pédagogique indépendant et harmonisation du catalogue restent nécessaires.
+
+
+### Mathématiques 5e — GEO-96 à GEO-98 rédigées en reconstitution (31/12/2026)
+- Nouveau livrable : `docs/pedagogie/mathematiques-5e/LECONS-GEO-96-A-98-RECONSTITUTIONS-EDITORIALES.md`.
+- GEO-96 : construire un triangle à partir de longueurs et/ou d'angles donnés ; constructions au compas et au rapporteur, vérification des contraintes.
+- GEO-97 : somme des angles d'un triangle égale à 180° ; calcul d'un angle manquant, cas rectangle et isocèle.
+- GEO-98 : médiatrice, équidistance et construction du cercle circonscrit ; exclusion explicite de la propriété du triangle rectangle inscrit dans un demi-cercle (niveau ultérieur).
+- Chaque leçon comporte objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, 3 QCM corrigés, transfert corrigé et critère de maîtrise.
+- Statut : reconstitutions éditoriales nouvelles, non transcriptions historiques. Identifiants provisoires ; figures, contrôle de conformité au programme, revue indépendante et validation qualifiée restent à faire.
+- Le lot GEO-90 à GEO-98 dispose désormais de textes reconstitués versionnés ; GEO-99/100 restent couverts par C01/C02 et doivent être harmonisés avec le catalogue global.
