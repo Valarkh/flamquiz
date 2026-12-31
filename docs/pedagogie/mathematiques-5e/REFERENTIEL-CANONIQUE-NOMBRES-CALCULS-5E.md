@@ -238,3 +238,29 @@ L'attendu d'algorithme de calcul numérique est couvert par la lecture/exécutio
 ### État du lot M182 opérations après enrichissement — 31/12/2026
 
 Le fichier `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json` contient 10 leçons, 10 ressources correctives, 35 questions de leçon et 10 questions correctives. Les questions OPS-07-Q04 à Q06 et OPS-11-Q04 à Q05 ont été ajoutées pour ne pas perdre des attendus présents dans les sources. Les dix IDs canoniques ont été enregistrés dans `backend/src/lesson-catalogue.js` sur la branche applicative. Le test d'import dédié et les tests des trois autres lots M182 sont exécutés avec succès dans la CI backend/runtime (53/53 tests). Les contrôles natifs L2/L3 restent en cours. Les droits restent non confirmés et 35 bindings correctifs sont manquants.
+
+
+## 12. Identifiants canoniques du lot fractions/calcul littéral M182 — 31/12/2026
+
+Les 16 identifiants ci-dessous sont calculés par `makeLessonId("5e", "Maths", "Nombres et calculs", titre)` et enregistrés dans `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`. Ils restent en attente d'enregistrement dans le catalogue applicatif.
+
+| Code éditorial | Titre canonique | lessonId |
+|---|---|---|
+| F-01 | Comprendre une fraction comme quotient et comme nombre | `5e.maths.nombres-et-calculs.comprendre-une-fraction-comme-quotient-et-comme-nombre` |
+| F-02 | Placer une fraction sur une droite graduée | `5e.maths.nombres-et-calculs.placer-une-fraction-sur-une-droite-graduee` |
+| F-03 | Reconnaître des fractions équivalentes | `5e.maths.nombres-et-calculs.reconnaitre-des-fractions-equivalentes` |
+| F-04 | Calculer une fraction d'une quantité | `5e.maths.nombres-et-calculs.calculer-une-fraction-d-une-quantite` |
+| F-05 | Comparer des fractions | `5e.maths.nombres-et-calculs.comparer-des-fractions` |
+| F-06 | Encadrer une fraction par deux entiers consécutifs | `5e.maths.nombres-et-calculs.encadrer-une-fraction-par-deux-entiers-consecutifs` |
+| F-07 | Relier fractions, décimaux et pourcentages | `5e.maths.nombres-et-calculs.relier-fractions-decimaux-et-pourcentages` |
+| F-08 | Additionner des fractions de même dénominateur | `5e.maths.nombres-et-calculs.additionner-des-fractions-de-meme-denominateur` |
+| F-09 | Additionner des fractions de dénominateurs différents | `5e.maths.nombres-et-calculs.additionner-des-fractions-de-denominateurs-differents` |
+| F-10 | Soustraire des fractions | `5e.maths.nombres-et-calculs.soustraire-des-fractions` |
+| F-11 | Résoudre des problèmes avec des fractions | `5e.maths.nombres-et-calculs.resoudre-des-problemes-avec-des-fractions` |
+| NC-01 | Comprendre les puissances simples : carré et cube | `5e.maths.nombres-et-calculs.comprendre-les-puissances-simples-carre-et-cube` |
+| NC-02 | Utiliser une lettre pour représenter un nombre | `5e.maths.nombres-et-calculs.utiliser-une-lettre-pour-representer-un-nombre` |
+| NC-03 | Réduire une expression simple et utiliser la distributivité | `5e.maths.nombres-et-calculs.reduire-une-expression-simple-et-utiliser-la-distributivite` |
+| NC-04 | Comprendre une égalité et résoudre des équations simples | `5e.maths.nombres-et-calculs.comprendre-une-egalite-et-resoudre-des-equations-simples` |
+| ALG-PREUVE | Démontrer une propriété générale par calcul littéral | `5e.maths.nombres-et-calculs.demontrer-une-propriete-generale-par-calcul-litteral` |
+
+Aucun identifiant autonome n'est créé pour F-12/F-13/F-PCT/NC-C05 à NC-C08/ALG-FACTORISER/ALG-POWERS : ces codes renvoient aux leçons principales fusionnées.
