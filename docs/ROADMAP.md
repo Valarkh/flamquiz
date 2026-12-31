@@ -662,3 +662,15 @@ Sur la branche documentaire `docs/methode-production-pedagogique`, création de 
 - ES-03 : patrons du cube, pavé, prisme et cylindre.
 
 Ce sont des reconstitutions éditoriales nouvelles, non des textes historiques récupérés. Les automatismes (reconnaissance de vues, dénombrement, cube/pavé en perspective, patron du cube) sont distingués des objectifs de construction et de liaison perspective-patron. Les identifiants ES sont provisoires. Figures, comparaison aux contenus historiques GEO-56/62/87/88 et révision GE03, audit des leçons de volumes/conversions GM, revue pédagogique et validation restent à faire. Aucun contenu n'est autorisé à la publication. Le socle mathématiques 5e demeure en cours ; l'audit croisé 6e/5e reste différé.
+
+
+### Mathématiques 5e — grand lot grandeurs, mesures et volumes (31/12/2026)
+Deux livrables ajoutés sur `docs/methode-production-pedagogique` :
+- `docs/pedagogie/mathematiques-5e/AUDIT-GRANDEURS-MESURES-5E.md` : audit de récupération, frontières du programme et matrice de couverture.
+- `docs/pedagogie/mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` : GM-01 à GM-08, 12 problèmes corrigés, 12 QCM de révision, une évaluation de synthèse sur 20 points et son corrigé.
+
+Le lot couvre conversions de longueurs/aires utiles aux problèmes, volume/unité cubique/dénombrement, cube et pavé droit, prisme droit, conversions volume/capacité, aire du disque, volume du cylindre et solides composés. L'aire du triangle (GEO-A07), l'aire du parallélogramme (GEO-95) et les perspectives/patrons (ES-01 à ES-03) restent dans leurs fichiers dédiés pour éviter les doublons.
+
+Récupération : GE03 conserve cinq questions et un transfert ; GM01–GM07 ne sont présents dans le dépôt que comme identifiants/résumés, leurs textes intégraux n'ont pas été retrouvés. Les nouveaux cours et exercices sont donc qualifiés de reconstitutions éditoriales.
+
+Statut : première rédaction complète du périmètre, non validée et non publiable. À faire : figures, revue indépendante, contrôle complet des distracteurs, comparaison aux textes historiques GM si retrouvés, dédoublonnage et attribution des IDs canoniques. Ne pas lancer l'audit croisé 6e/5e avant la clôture du socle 5e.
