@@ -318,6 +318,8 @@ et
 k(a-b)=ka-kb.
 \]
 
+Avant de transformer une expression, on identifie sa nature : 3x+2 est une somme (l'opération principale est l'addition) ; 5(x+2) est un produit (l'opération principale est la multiplication).
+
 La factorisation est le chemin inverse : on repère un facteur commun et on le met devant une parenthèse.
 - \(3x+6=3\times x+3\times2=3(x+2)\) ;
 - \(5a-10=5\times a-5\times2=5(a-2)\).
@@ -379,6 +381,13 @@ En 5e, on se limite à des cas simples où le facteur commun est évident. On n'
 - C. \(4x-8=x(4-8)\)
 
 **Réponse : A.** En développant \(4(x-2)\), on retrouve \(4x-8\).
+
+**Q6.** Quelle expression est un produit ?
+- A. 3x+2
+- B. 5(x+2)
+- C. x−7
+
+**Réponse : B.** L'opération principale de 5(x+2) est la multiplication par 5 ; les deux autres expressions sont des sommes ou différences.
 
 ## Exercices corrigés
 1. Factoriser \(2x+8\). **Correction :** \(2(x+4)\).
