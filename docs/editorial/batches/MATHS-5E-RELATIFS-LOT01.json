@@ -1,0 +1,2546 @@
+{
+  "contractVersion": 1,
+  "batchId": "maths-5e-relatifs-lot01-m182-v1",
+  "sources": [
+    {
+      "sourceId": "src-programme-cycle4-2026",
+      "title": "Programme de mathématiques du cycle 4 — 5e",
+      "publisher": "Ministère de l’Éducation nationale",
+      "url": "https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "official-program",
+      "independenceGroup": "men-programmes-cycle4",
+      "provenance": "Arrêté MENE2602912A du 18 février 2026, BO n°10 du 5 mars 2026 ; application en 5e à la rentrée 2026-2027."
+    },
+    {
+      "sourceId": "src-relatifs-main",
+      "title": "Leçons complètes de nombres relatifs NC-11/16/17",
+      "publisher": "Flam’Quiz",
+      "url": "https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "editorial",
+      "provenance": "Corps de cours complet dans la version de travail ; transcription historique exacte non démontrée."
+    },
+    {
+      "sourceId": "src-complements-nombres-calculs-5e",
+      "title": "Compléments nombres et calculs 5e — placement des relatifs",
+      "publisher": "Flam’Quiz",
+      "url": "https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "editorial",
+      "provenance": "Reconstitution éditoriale de la leçon de placement, produite pour couvrir l'attendu officiel."
+    }
+  ],
+  "lessons": [
+    {
+      "contentId": "m5-rel-comprendre",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-comprendre-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source : undefined. Corps de cours de la version de travail ; caractère historique exact non établi.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.comprendre-les-nombres-relatifs",
+        "title": "Comprendre les nombres relatifs"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-comprendre",
+          "text": "Reconnaître les nombres positifs, négatifs ou nuls et interpréter un nombre relatif dans un contexte.",
+          "notionIds": [
+            "notion-m5-rel-comprendre"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-comprendre",
+          "text": "Reconnaître les nombres positifs, négatifs ou nuls et interpréter un nombre relatif dans un contexte.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-comprendre",
+          "title": "Nombres relatifs et repère zéro",
+          "definition": "Un nombre relatif représente une valeur située de part et d'autre d'une origine. Les positifs sont supérieurs à zéro, les négatifs inférieurs à zéro ; zéro n'est ni positif ni négatif.",
+          "competencyIds": [
+            "competency-m5-rel-comprendre"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-comprendre",
+          "notionId": "notion-m5-rel-comprendre",
+          "title": "Reconnaître les nombres positifs, négatifs ou nuls et interpréter un nombre relatif dans un contexte.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-comprendre"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-comprendre-course",
+            "notionId": "notion-m5-rel-comprendre",
+            "title": "Cours",
+            "body": "Les nombres relatifs représentent des valeurs de part et d'autre d'une origine. Un nombre positif est supérieur à zéro, un nombre négatif est inférieur à zéro ; zéro n'est ni positif ni négatif. On les utilise pour les températures, les altitudes, les étages, les gains et les pertes. Sur une droite graduée, les nombres augmentent vers la droite : −2 est plus grand que −5 car il est situé à droite de −5.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-comprendre-definition",
+            "notionId": "notion-m5-rel-comprendre",
+            "title": "Définition",
+            "body": "Un nombre relatif représente une valeur située de part et d'autre d'une origine. Les positifs sont supérieurs à zéro, les négatifs inférieurs à zéro ; zéro n'est ni positif ni négatif.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-comprendre-method",
+            "notionId": "notion-m5-rel-comprendre",
+            "title": "Méthode",
+            "body": "Définir l'origine et le sens positif, puis traduire une position ou une variation par un nombre signé. Sur une droite graduée, les nombres augmentent vers la droite.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-comprendre-example",
+            "notionId": "notion-m5-rel-comprendre",
+            "title": "Exemple résolu",
+            "body": "Un plongeur est à −8 m et un oiseau à +12 m par rapport à la surface : le premier est sous la surface, le second au-dessus.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-comprendre-errors",
+            "notionId": "notion-m5-rel-comprendre",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas comparer les nombres négatifs comme des positifs ; zéro n'est ni positif ni négatif ; distinguer position et variation.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "M5-NC-11-Q01",
+          "M5-NC-11-Q02",
+          "M5-NC-11-Q03",
+          "M5-NC-11-Q04",
+          "M5-NC-11-Q05"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M5-NC-11-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comprendre",
+          "competencyId": "competency-m5-rel-comprendre",
+          "prompt": "Parmi −4, 0 et +3, lesquels sont négatifs ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-11-Q01-A",
+              "text": "−4 uniquement"
+            },
+            {
+              "choiceId": "M5-NC-11-Q01-B",
+              "text": "0 et +3"
+            },
+            {
+              "choiceId": "M5-NC-11-Q01-C",
+              "text": "−4 et 0"
+            },
+            {
+              "choiceId": "M5-NC-11-Q01-D",
+              "text": "Aucun"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-11-Q01-A"
+          ],
+          "explanation": "Un nombre négatif est strictement inférieur à zéro.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-comprendre-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-11-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-11-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comprendre",
+          "competencyId": "competency-m5-rel-comprendre",
+          "prompt": "Une température de −6 °C est-elle au-dessus ou au-dessous de zéro ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-11-Q02-A",
+              "text": "Au-dessous de zéro"
+            },
+            {
+              "choiceId": "M5-NC-11-Q02-B",
+              "text": "Au-dessus de zéro"
+            },
+            {
+              "choiceId": "M5-NC-11-Q02-C",
+              "text": "Exactement à zéro"
+            },
+            {
+              "choiceId": "M5-NC-11-Q02-D",
+              "text": "On ne peut pas savoir"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-11-Q02-A"
+          ],
+          "explanation": "−6 est inférieur à zéro.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-comprendre-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-11-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-11-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comprendre",
+          "competencyId": "competency-m5-rel-comprendre",
+          "prompt": "Quel nombre est le plus grand : −2 ou −7 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-11-Q03-A",
+              "text": "−2"
+            },
+            {
+              "choiceId": "M5-NC-11-Q03-B",
+              "text": "−7"
+            },
+            {
+              "choiceId": "M5-NC-11-Q03-C",
+              "text": "Ils sont égaux"
+            },
+            {
+              "choiceId": "M5-NC-11-Q03-D",
+              "text": "Cela dépend de l'unité"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-11-Q03-A"
+          ],
+          "explanation": "−2 se trouve à droite de −7.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-comprendre-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-11-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-11-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comprendre",
+          "competencyId": "competency-m5-rel-comprendre",
+          "prompt": "Une cave est au niveau −3 et le rez-de-chaussée au niveau 0. La cave est-elle plus haute ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-11-Q04-A",
+              "text": "Non"
+            },
+            {
+              "choiceId": "M5-NC-11-Q04-B",
+              "text": "Oui"
+            },
+            {
+              "choiceId": "M5-NC-11-Q04-C",
+              "text": "Ils sont au même niveau"
+            },
+            {
+              "choiceId": "M5-NC-11-Q04-D",
+              "text": "La cave est plus haute de 3 niveaux"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-11-Q04-A"
+          ],
+          "explanation": "−3 est inférieur à 0 : la cave est plus basse.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-comprendre-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-11-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-11-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comprendre",
+          "competencyId": "competency-m5-rel-comprendre",
+          "prompt": "Quel nombre correspond à 5 unités à gauche de zéro ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-11-Q05-A",
+              "text": "−5"
+            },
+            {
+              "choiceId": "M5-NC-11-Q05-B",
+              "text": "+5"
+            },
+            {
+              "choiceId": "M5-NC-11-Q05-C",
+              "text": "0"
+            },
+            {
+              "choiceId": "M5-NC-11-Q05-D",
+              "text": "−10"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-11-Q05-A"
+          ],
+          "explanation": "À gauche de zéro, les abscisses sont négatives.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-comprendre-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-11-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-placement",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-placement-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.lire-et-placer-un-nombre-relatif-sur-une-droite-graduee",
+        "title": "Lire et placer un nombre relatif sur une droite graduée"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-placement",
+          "text": "Lire l'abscisse d'un point et placer un nombre relatif sur une droite graduée à échelle régulière.",
+          "notionIds": [
+            "notion-m5-rel-placement"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs-5e"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-placement",
+          "text": "Lire l'abscisse d'un point et placer un nombre relatif sur une droite graduée à échelle régulière.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-placement",
+          "title": "Abscisse et placement d'un relatif",
+          "definition": "Zéro est l'origine ; les positifs sont à droite, les négatifs à gauche. La valeur d'un intervalle est constante.",
+          "competencyIds": [
+            "competency-m5-rel-placement"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-placement",
+          "notionId": "notion-m5-rel-placement",
+          "title": "Lire l'abscisse d'un point et placer un nombre relatif sur une droite graduée à échelle régulière.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-placement"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-placement-course",
+            "notionId": "notion-m5-rel-placement",
+            "title": "Cours",
+            "body": "Sur une droite graduée, zéro est l'origine. Les nombres positifs se placent à droite et les négatifs à gauche. Les graduations sont régulièrement espacées. Pour lire une abscisse, repérer zéro, identifier la valeur d'un intervalle, compter les intervalles et appliquer le signe selon le côté. Pour placer une abscisse, convertir sa valeur en nombre d'intervalles puis se déplacer du bon côté.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-complements-nombres-calculs-5e"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-placement-definition",
+            "notionId": "notion-m5-rel-placement",
+            "title": "Définition",
+            "body": "Zéro est l'origine ; les positifs sont à droite, les négatifs à gauche. La valeur d'un intervalle est constante.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-complements-nombres-calculs-5e"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-placement-method",
+            "notionId": "notion-m5-rel-placement",
+            "title": "Méthode",
+            "body": "Repérer zéro, déterminer la valeur d'un intervalle, compter les intervalles et appliquer le signe selon le côté.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-complements-nombres-calculs-5e"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-placement-example",
+            "notionId": "notion-m5-rel-placement",
+            "title": "Exemple résolu",
+            "body": "Si chaque intervalle vaut 0,5, quatre intervalles à droite de zéro correspondent à +2.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-complements-nombres-calculs-5e"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-placement-errors",
+            "notionId": "notion-m5-rel-placement",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas placer les négatifs à droite ; compter les intervalles et non les traits ; respecter l'échelle.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-complements-nombres-calculs-5e"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "REL-PLACEMENT-Q01",
+          "REL-PLACEMENT-Q02",
+          "REL-PLACEMENT-Q03",
+          "REL-PLACEMENT-Q04",
+          "REL-PLACEMENT-Q05"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "REL-PLACEMENT-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-placement",
+          "competencyId": "competency-m5-rel-placement",
+          "prompt": "Sur une droite graduée, où se placent les nombres négatifs ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "REL-PLACEMENT-Q01-A",
+              "text": "À gauche de zéro"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q01-B",
+              "text": "À droite de zéro"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q01-C",
+              "text": "Uniquement sur zéro"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q01-D",
+              "text": "Des deux côtés sans règle"
+            }
+          ],
+          "correctChoiceIds": [
+            "REL-PLACEMENT-Q01-A"
+          ],
+          "explanation": "Les nombres négatifs sont inférieurs à zéro.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs-5e"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-placement-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "REL-PLACEMENT-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "REL-PLACEMENT-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-placement",
+          "competencyId": "competency-m5-rel-placement",
+          "prompt": "Chaque intervalle vaut 1. Un point est situé trois intervalles à gauche de zéro. Son abscisse est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "REL-PLACEMENT-Q02-A",
+              "text": "−3"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q02-B",
+              "text": "+3"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q02-C",
+              "text": "−1/3"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q02-D",
+              "text": "+1/3"
+            }
+          ],
+          "correctChoiceIds": [
+            "REL-PLACEMENT-Q02-A"
+          ],
+          "explanation": "Trois intervalles de longueur 1 à gauche correspondent à −3.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs-5e"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-placement-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "REL-PLACEMENT-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "REL-PLACEMENT-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-placement",
+          "competencyId": "competency-m5-rel-placement",
+          "prompt": "Chaque intervalle vaut 0,5. Un point est situé quatre intervalles à droite de zéro. Son abscisse est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "REL-PLACEMENT-Q03-A",
+              "text": "+2"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q03-B",
+              "text": "+4"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q03-C",
+              "text": "+0,5"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q03-D",
+              "text": "−2"
+            }
+          ],
+          "correctChoiceIds": [
+            "REL-PLACEMENT-Q03-A"
+          ],
+          "explanation": "Quatre intervalles de 0,5 valent 2 ; le point est à droite.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs-5e"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-placement-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "REL-PLACEMENT-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "REL-PLACEMENT-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-placement",
+          "competencyId": "competency-m5-rel-placement",
+          "prompt": "Quel point est le plus à gauche : −1,5 ou −2 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "REL-PLACEMENT-Q04-A",
+              "text": "−2"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q04-B",
+              "text": "−1,5"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q04-C",
+              "text": "Ils sont au même endroit"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q04-D",
+              "text": "Cela dépend de l'échelle"
+            }
+          ],
+          "correctChoiceIds": [
+            "REL-PLACEMENT-Q04-A"
+          ],
+          "explanation": "−2 est inférieur à −1,5.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs-5e"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-placement-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "REL-PLACEMENT-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "REL-PLACEMENT-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-placement",
+          "competencyId": "competency-m5-rel-placement",
+          "prompt": "Un point a pour abscisse +2,5. De quel côté de zéro se trouve-t-il ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "REL-PLACEMENT-Q05-A",
+              "text": "À droite"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q05-B",
+              "text": "À gauche"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q05-C",
+              "text": "Sur zéro"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-Q05-D",
+              "text": "On ne peut pas savoir"
+            }
+          ],
+          "correctChoiceIds": [
+            "REL-PLACEMENT-Q05-A"
+          ],
+          "explanation": "Une abscisse positive se place à droite de zéro.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs-5e"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-placement-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "REL-PLACEMENT-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-add-meme-signe",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-add-meme-signe-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source : undefined. Corps de cours de la version de travail ; caractère historique exact non établi.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.additionner-deux-nombres-relatifs-decimaux-de-meme-signe",
+        "title": "Additionner deux nombres relatifs décimaux de même signe"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-add-meme-signe",
+          "text": "Additionner deux nombres relatifs décimaux de même signe et déterminer le signe du résultat.",
+          "notionIds": [
+            "notion-m5-rel-add-meme-signe"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-add-meme-signe",
+          "text": "Additionner deux nombres relatifs décimaux de même signe et déterminer le signe du résultat.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-add-meme-signe",
+          "title": "Addition de relatifs de même signe",
+          "definition": "Lorsque deux nombres relatifs ont le même signe, on additionne leurs distances à zéro et on conserve leur signe commun.",
+          "competencyIds": [
+            "competency-m5-rel-add-meme-signe"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-add-meme-signe",
+          "notionId": "notion-m5-rel-add-meme-signe",
+          "title": "Additionner deux nombres relatifs décimaux de même signe et déterminer le signe du résultat.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-add-meme-signe"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-add-meme-signe-course",
+            "notionId": "notion-m5-rel-add-meme-signe",
+            "title": "Cours",
+            "body": "Lorsque deux nombres relatifs ont le même signe, on additionne leurs distances à zéro et on conserve leur signe commun. Exemples : (+3,4)+(+2,1)=+5,5 ; (−4,2)+(−1,3)=−5,5.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-add-meme-signe-definition",
+            "notionId": "notion-m5-rel-add-meme-signe",
+            "title": "Définition",
+            "body": "Lorsque deux nombres relatifs ont le même signe, on additionne leurs distances à zéro et on conserve leur signe commun.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-add-meme-signe-method",
+            "notionId": "notion-m5-rel-add-meme-signe",
+            "title": "Méthode",
+            "body": "Vérifier que les signes sont identiques, additionner les valeurs absolues puis recopier le signe commun.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-add-meme-signe-example",
+            "notionId": "notion-m5-rel-add-meme-signe",
+            "title": "Exemple résolu",
+            "body": "(−4,2)+(−1,3)=−5,5.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-add-meme-signe-errors",
+            "notionId": "notion-m5-rel-add-meme-signe",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas soustraire les distances ; ne pas oublier le signe négatif.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "M5-NC-16-Q01",
+          "M5-NC-16-Q02",
+          "M5-NC-16-Q03",
+          "M5-NC-16-Q04",
+          "M5-NC-16-Q05"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M5-NC-16-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-meme-signe",
+          "competencyId": "competency-m5-rel-add-meme-signe",
+          "prompt": "(+2,6)+(+1,7) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-16-Q01-A",
+              "text": "+4,3"
+            },
+            {
+              "choiceId": "M5-NC-16-Q01-B",
+              "text": "+0,9"
+            },
+            {
+              "choiceId": "M5-NC-16-Q01-C",
+              "text": "−4,3"
+            },
+            {
+              "choiceId": "M5-NC-16-Q01-D",
+              "text": "+4,2"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-16-Q01-A"
+          ],
+          "explanation": "2,6+1,7=4,3 et on conserve le signe positif.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-add-meme-signe-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-16-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-16-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-meme-signe",
+          "competencyId": "competency-m5-rel-add-meme-signe",
+          "prompt": "(−3,5)+(−2,4) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-16-Q02-A",
+              "text": "−5,9"
+            },
+            {
+              "choiceId": "M5-NC-16-Q02-B",
+              "text": "−1,1"
+            },
+            {
+              "choiceId": "M5-NC-16-Q02-C",
+              "text": "+5,9"
+            },
+            {
+              "choiceId": "M5-NC-16-Q02-D",
+              "text": "−5,7"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-16-Q02-A"
+          ],
+          "explanation": "3,5+2,4=5,9 et on garde le signe négatif.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-add-meme-signe-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-16-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-16-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-meme-signe",
+          "competencyId": "competency-m5-rel-add-meme-signe",
+          "prompt": "(+0,8)+(+1,25) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-16-Q03-A",
+              "text": "+2,05"
+            },
+            {
+              "choiceId": "M5-NC-16-Q03-B",
+              "text": "+1,45"
+            },
+            {
+              "choiceId": "M5-NC-16-Q03-C",
+              "text": "+2,5"
+            },
+            {
+              "choiceId": "M5-NC-16-Q03-D",
+              "text": "−2,05"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-16-Q03-A"
+          ],
+          "explanation": "0,8+1,25=2,05.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-add-meme-signe-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-16-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-16-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-meme-signe",
+          "competencyId": "competency-m5-rel-add-meme-signe",
+          "prompt": "(−0,75)+(−0,5) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-16-Q04-A",
+              "text": "−1,25"
+            },
+            {
+              "choiceId": "M5-NC-16-Q04-B",
+              "text": "−0,25"
+            },
+            {
+              "choiceId": "M5-NC-16-Q04-C",
+              "text": "+1,25"
+            },
+            {
+              "choiceId": "M5-NC-16-Q04-D",
+              "text": "−1,75"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-16-Q04-A"
+          ],
+          "explanation": "0,75+0,5=1,25 et le signe est négatif.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-add-meme-signe-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-16-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-16-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-meme-signe",
+          "competencyId": "competency-m5-rel-add-meme-signe",
+          "prompt": "Une dette de 12,50 € augmente de 3,20 €. Quel est le nouveau solde ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-16-Q05-A",
+              "text": "−15,70 €"
+            },
+            {
+              "choiceId": "M5-NC-16-Q05-B",
+              "text": "−9,30 €"
+            },
+            {
+              "choiceId": "M5-NC-16-Q05-C",
+              "text": "+15,70 €"
+            },
+            {
+              "choiceId": "M5-NC-16-Q05-D",
+              "text": "−12,50 €"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-16-Q05-A"
+          ],
+          "explanation": "−12,50+(−3,20)=−15,70 €.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-add-meme-signe-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-16-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-add-signes-differents",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-add-signes-differents-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source : undefined. Corps de cours de la version de travail ; caractère historique exact non établi.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.additionner-deux-nombres-relatifs-decimaux-de-signes-differents",
+        "title": "Additionner deux nombres relatifs décimaux de signes différents"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-add-signes-differents",
+          "text": "Additionner deux nombres relatifs de signes différents en comparant leurs distances à zéro.",
+          "notionIds": [
+            "notion-m5-rel-add-signes-differents"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-add-signes-differents",
+          "text": "Additionner deux nombres relatifs de signes différents en comparant leurs distances à zéro.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-add-signes-differents",
+          "title": "Addition de relatifs de signes différents",
+          "definition": "On soustrait la plus petite distance à zéro de la plus grande et on conserve le signe du nombre le plus éloigné de zéro ; si les distances sont égales, la somme est nulle.",
+          "competencyIds": [
+            "competency-m5-rel-add-signes-differents"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-add-signes-differents",
+          "notionId": "notion-m5-rel-add-signes-differents",
+          "title": "Additionner deux nombres relatifs de signes différents en comparant leurs distances à zéro.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-add-signes-differents"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-add-signes-differents-course",
+            "notionId": "notion-m5-rel-add-signes-differents",
+            "title": "Cours",
+            "body": "Lorsque deux nombres relatifs ont des signes différents, on compare leurs distances à zéro, on soustrait la plus petite de la plus grande, puis on donne au résultat le signe du nombre le plus éloigné de zéro. Si les distances sont égales, la somme est nulle.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-add-signes-differents-definition",
+            "notionId": "notion-m5-rel-add-signes-differents",
+            "title": "Définition",
+            "body": "On soustrait la plus petite distance à zéro de la plus grande et on conserve le signe du nombre le plus éloigné de zéro ; si les distances sont égales, la somme est nulle.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-add-signes-differents-method",
+            "notionId": "notion-m5-rel-add-signes-differents",
+            "title": "Méthode",
+            "body": "Comparer les distances à zéro, calculer leur différence, puis choisir le signe du nombre dont la distance est la plus grande.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-add-signes-differents-example",
+            "notionId": "notion-m5-rel-add-signes-differents",
+            "title": "Exemple résolu",
+            "body": "(+7,2)+(−3,5)=+3,7.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-add-signes-differents-errors",
+            "notionId": "notion-m5-rel-add-signes-differents",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas additionner les distances ; ne pas choisir le signe du premier terme sans comparer.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "M5-NC-17-Q01",
+          "M5-NC-17-Q02",
+          "M5-NC-17-Q03",
+          "M5-NC-17-Q04",
+          "M5-NC-17-Q05"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M5-NC-17-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-signes-differents",
+          "competencyId": "competency-m5-rel-add-signes-differents",
+          "prompt": "(+8,5)+(−3,2) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-17-Q01-A",
+              "text": "+5,3"
+            },
+            {
+              "choiceId": "M5-NC-17-Q01-B",
+              "text": "+11,7"
+            },
+            {
+              "choiceId": "M5-NC-17-Q01-C",
+              "text": "−5,3"
+            },
+            {
+              "choiceId": "M5-NC-17-Q01-D",
+              "text": "+5,7"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-17-Q01-A"
+          ],
+          "explanation": "8,5−3,2=5,3 et le terme positif est le plus éloigné.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-add-signes-differents-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-17-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-17-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-signes-differents",
+          "competencyId": "competency-m5-rel-add-signes-differents",
+          "prompt": "(−9,1)+(+4,6) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-17-Q02-A",
+              "text": "−4,5"
+            },
+            {
+              "choiceId": "M5-NC-17-Q02-B",
+              "text": "−13,7"
+            },
+            {
+              "choiceId": "M5-NC-17-Q02-C",
+              "text": "+4,5"
+            },
+            {
+              "choiceId": "M5-NC-17-Q02-D",
+              "text": "−5,5"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-17-Q02-A"
+          ],
+          "explanation": "9,1−4,6=4,5 et le terme négatif est le plus éloigné.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-add-signes-differents-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-17-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-17-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-signes-differents",
+          "competencyId": "competency-m5-rel-add-signes-differents",
+          "prompt": "(+2,75)+(−1,5) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-17-Q03-A",
+              "text": "+1,25"
+            },
+            {
+              "choiceId": "M5-NC-17-Q03-B",
+              "text": "+4,25"
+            },
+            {
+              "choiceId": "M5-NC-17-Q03-C",
+              "text": "−1,25"
+            },
+            {
+              "choiceId": "M5-NC-17-Q03-D",
+              "text": "+1,15"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-17-Q03-A"
+          ],
+          "explanation": "2,75−1,5=1,25.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-add-signes-differents-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-17-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-17-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-signes-differents",
+          "competencyId": "competency-m5-rel-add-signes-differents",
+          "prompt": "(−3,8)+(+6,2) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-17-Q04-A",
+              "text": "+2,4"
+            },
+            {
+              "choiceId": "M5-NC-17-Q04-B",
+              "text": "−10"
+            },
+            {
+              "choiceId": "M5-NC-17-Q04-C",
+              "text": "−2,4"
+            },
+            {
+              "choiceId": "M5-NC-17-Q04-D",
+              "text": "+10"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-17-Q04-A"
+          ],
+          "explanation": "6,2−3,8=2,4 et le terme positif est le plus éloigné.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-add-signes-differents-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-17-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-NC-17-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-signes-differents",
+          "competencyId": "competency-m5-rel-add-signes-differents",
+          "prompt": "(+7,35)+(−7,35) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-17-Q05-A",
+              "text": "0"
+            },
+            {
+              "choiceId": "M5-NC-17-Q05-B",
+              "text": "+7,35"
+            },
+            {
+              "choiceId": "M5-NC-17-Q05-C",
+              "text": "−7,35"
+            },
+            {
+              "choiceId": "M5-NC-17-Q05-D",
+              "text": "+14,7"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-17-Q05-A"
+          ],
+          "explanation": "Les deux termes sont opposés ; la somme est nulle.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-add-signes-differents-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-NC-17-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "contentId": "m5-rel-comprendre-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-comprendre-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source : undefined. Corps de cours de la version de travail ; caractère historique exact non établi.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.comprendre-les-nombres-relatifs",
+        "title": "Révision ciblée — Comprendre les nombres relatifs"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-comprendre-revision",
+          "text": "Reconnaître les nombres positifs, négatifs ou nuls et interpréter un nombre relatif dans un contexte.",
+          "notionIds": [
+            "notion-m5-rel-comprendre"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-comprendre",
+          "text": "Reconnaître les nombres positifs, négatifs ou nuls et interpréter un nombre relatif dans un contexte.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-comprendre",
+          "title": "Nombres relatifs et repère zéro",
+          "definition": "Un nombre relatif représente une valeur située de part et d'autre d'une origine. Les positifs sont supérieurs à zéro, les négatifs inférieurs à zéro ; zéro n'est ni positif ni négatif.",
+          "competencyIds": [
+            "competency-m5-rel-comprendre"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-comprendre",
+          "notionId": "notion-m5-rel-comprendre",
+          "title": "Reconnaître les nombres positifs, négatifs ou nuls et interpréter un nombre relatif dans un contexte.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-comprendre"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-comprendre-revision-course",
+            "notionId": "notion-m5-rel-comprendre",
+            "title": "Rappel ciblé",
+            "body": "Un nombre relatif représente une valeur située de part et d'autre d'une origine. Les positifs sont supérieurs à zéro, les négatifs inférieurs à zéro ; zéro n'est ni positif ni négatif. Définir l'origine et le sens positif, puis traduire une position ou une variation par un nombre signé. Sur une droite graduée, les nombres augmentent vers la droite.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-comprendre-revision-definition",
+            "notionId": "notion-m5-rel-comprendre",
+            "title": "Définition",
+            "body": "Un nombre relatif représente une valeur située de part et d'autre d'une origine. Les positifs sont supérieurs à zéro, les négatifs inférieurs à zéro ; zéro n'est ni positif ni négatif.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-comprendre-revision-method",
+            "notionId": "notion-m5-rel-comprendre",
+            "title": "Méthode",
+            "body": "Définir l'origine et le sens positif, puis traduire une position ou une variation par un nombre signé. Sur une droite graduée, les nombres augmentent vers la droite.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-comprendre-revision-example",
+            "notionId": "notion-m5-rel-comprendre",
+            "title": "Exemple résolu",
+            "body": "Un plongeur est à −8 m et un oiseau à +12 m par rapport à la surface : le premier est sous la surface, le second au-dessus.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-comprendre-revision-errors",
+            "notionId": "notion-m5-rel-comprendre",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas comparer les nombres négatifs comme des positifs ; zéro n'est ni positif ni négatif ; distinguer position et variation.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "M5-NC-11-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M5-NC-11-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comprendre",
+          "competencyId": "competency-m5-rel-comprendre",
+          "prompt": "Quel nombre relatif représente une position située 4 unités sous l'origine ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-11-REV-Q01-A",
+              "text": "−4"
+            },
+            {
+              "choiceId": "M5-NC-11-REV-Q01-B",
+              "text": "+4"
+            },
+            {
+              "choiceId": "M5-NC-11-REV-Q01-C",
+              "text": "0"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-11-REV-Q01-A"
+          ],
+          "explanation": "Une position sous l'origine est négative ; à quatre unités, elle vaut −4.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-placement-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-placement-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.lire-et-placer-un-nombre-relatif-sur-une-droite-graduee",
+        "title": "Révision ciblée — Lire et placer un nombre relatif sur une droite graduée"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-placement-revision",
+          "text": "Lire l'abscisse d'un point et placer un nombre relatif sur une droite graduée à échelle régulière.",
+          "notionIds": [
+            "notion-m5-rel-placement"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs-5e"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-placement",
+          "text": "Lire l'abscisse d'un point et placer un nombre relatif sur une droite graduée à échelle régulière.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-placement",
+          "title": "Abscisse et placement d'un relatif",
+          "definition": "Zéro est l'origine ; les positifs sont à droite, les négatifs à gauche. La valeur d'un intervalle est constante.",
+          "competencyIds": [
+            "competency-m5-rel-placement"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-placement",
+          "notionId": "notion-m5-rel-placement",
+          "title": "Lire l'abscisse d'un point et placer un nombre relatif sur une droite graduée à échelle régulière.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-placement"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-placement-revision-course",
+            "notionId": "notion-m5-rel-placement",
+            "title": "Rappel ciblé",
+            "body": "Zéro est l'origine ; les positifs sont à droite, les négatifs à gauche. La valeur d'un intervalle est constante. Repérer zéro, déterminer la valeur d'un intervalle, compter les intervalles et appliquer le signe selon le côté.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-complements-nombres-calculs-5e"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-placement-revision-definition",
+            "notionId": "notion-m5-rel-placement",
+            "title": "Définition",
+            "body": "Zéro est l'origine ; les positifs sont à droite, les négatifs à gauche. La valeur d'un intervalle est constante.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-complements-nombres-calculs-5e"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-placement-revision-method",
+            "notionId": "notion-m5-rel-placement",
+            "title": "Méthode",
+            "body": "Repérer zéro, déterminer la valeur d'un intervalle, compter les intervalles et appliquer le signe selon le côté.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-complements-nombres-calculs-5e"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-placement-revision-example",
+            "notionId": "notion-m5-rel-placement",
+            "title": "Exemple résolu",
+            "body": "Si chaque intervalle vaut 0,5, quatre intervalles à droite de zéro correspondent à +2.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-complements-nombres-calculs-5e"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-placement-revision-errors",
+            "notionId": "notion-m5-rel-placement",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas placer les négatifs à droite ; compter les intervalles et non les traits ; respecter l'échelle.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-complements-nombres-calculs-5e"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "REL-PLACEMENT-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "REL-PLACEMENT-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-placement",
+          "competencyId": "competency-m5-rel-placement",
+          "prompt": "Chaque intervalle vaut 0,2. Quelle abscisse correspond à six intervalles à gauche de zéro ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "REL-PLACEMENT-REV-Q01-A",
+              "text": "−1,2"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-REV-Q01-B",
+              "text": "+1,2"
+            },
+            {
+              "choiceId": "REL-PLACEMENT-REV-Q01-C",
+              "text": "−0,6"
+            }
+          ],
+          "correctChoiceIds": [
+            "REL-PLACEMENT-REV-Q01-A"
+          ],
+          "explanation": "Six intervalles de 0,2 valent 1,2 ; à gauche, l'abscisse est négative.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs-5e"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-add-meme-signe-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-add-meme-signe-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source : undefined. Corps de cours de la version de travail ; caractère historique exact non établi.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.additionner-deux-nombres-relatifs-decimaux-de-meme-signe",
+        "title": "Révision ciblée — Additionner deux nombres relatifs décimaux de même signe"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-add-meme-signe-revision",
+          "text": "Additionner deux nombres relatifs décimaux de même signe et déterminer le signe du résultat.",
+          "notionIds": [
+            "notion-m5-rel-add-meme-signe"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-add-meme-signe",
+          "text": "Additionner deux nombres relatifs décimaux de même signe et déterminer le signe du résultat.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-add-meme-signe",
+          "title": "Addition de relatifs de même signe",
+          "definition": "Lorsque deux nombres relatifs ont le même signe, on additionne leurs distances à zéro et on conserve leur signe commun.",
+          "competencyIds": [
+            "competency-m5-rel-add-meme-signe"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-add-meme-signe",
+          "notionId": "notion-m5-rel-add-meme-signe",
+          "title": "Additionner deux nombres relatifs décimaux de même signe et déterminer le signe du résultat.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-add-meme-signe"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-add-meme-signe-revision-course",
+            "notionId": "notion-m5-rel-add-meme-signe",
+            "title": "Rappel ciblé",
+            "body": "Lorsque deux nombres relatifs ont le même signe, on additionne leurs distances à zéro et on conserve leur signe commun. Vérifier que les signes sont identiques, additionner les valeurs absolues puis recopier le signe commun.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-add-meme-signe-revision-definition",
+            "notionId": "notion-m5-rel-add-meme-signe",
+            "title": "Définition",
+            "body": "Lorsque deux nombres relatifs ont le même signe, on additionne leurs distances à zéro et on conserve leur signe commun.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-add-meme-signe-revision-method",
+            "notionId": "notion-m5-rel-add-meme-signe",
+            "title": "Méthode",
+            "body": "Vérifier que les signes sont identiques, additionner les valeurs absolues puis recopier le signe commun.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-add-meme-signe-revision-example",
+            "notionId": "notion-m5-rel-add-meme-signe",
+            "title": "Exemple résolu",
+            "body": "(−4,2)+(−1,3)=−5,5.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-add-meme-signe-revision-errors",
+            "notionId": "notion-m5-rel-add-meme-signe",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas soustraire les distances ; ne pas oublier le signe négatif.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "M5-NC-16-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M5-NC-16-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-meme-signe",
+          "competencyId": "competency-m5-rel-add-meme-signe",
+          "prompt": "Calculer (−2,5)+(−1,5).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-16-REV-Q01-A",
+              "text": "−4"
+            },
+            {
+              "choiceId": "M5-NC-16-REV-Q01-B",
+              "text": "−1"
+            },
+            {
+              "choiceId": "M5-NC-16-REV-Q01-C",
+              "text": "+4"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-16-REV-Q01-A"
+          ],
+          "explanation": "Les signes sont négatifs : 2,5+1,5=4, puis on conserve le signe −.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-add-signes-differents-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-add-signes-differents-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source : undefined. Corps de cours de la version de travail ; caractère historique exact non établi.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.additionner-deux-nombres-relatifs-decimaux-de-signes-differents",
+        "title": "Révision ciblée — Additionner deux nombres relatifs décimaux de signes différents"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-add-signes-differents-revision",
+          "text": "Additionner deux nombres relatifs de signes différents en comparant leurs distances à zéro.",
+          "notionIds": [
+            "notion-m5-rel-add-signes-differents"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-add-signes-differents",
+          "text": "Additionner deux nombres relatifs de signes différents en comparant leurs distances à zéro.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-add-signes-differents",
+          "title": "Addition de relatifs de signes différents",
+          "definition": "On soustrait la plus petite distance à zéro de la plus grande et on conserve le signe du nombre le plus éloigné de zéro ; si les distances sont égales, la somme est nulle.",
+          "competencyIds": [
+            "competency-m5-rel-add-signes-differents"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-add-signes-differents",
+          "notionId": "notion-m5-rel-add-signes-differents",
+          "title": "Additionner deux nombres relatifs de signes différents en comparant leurs distances à zéro.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-add-signes-differents"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-add-signes-differents-revision-course",
+            "notionId": "notion-m5-rel-add-signes-differents",
+            "title": "Rappel ciblé",
+            "body": "On soustrait la plus petite distance à zéro de la plus grande et on conserve le signe du nombre le plus éloigné de zéro ; si les distances sont égales, la somme est nulle. Comparer les distances à zéro, calculer leur différence, puis choisir le signe du nombre dont la distance est la plus grande.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-add-signes-differents-revision-definition",
+            "notionId": "notion-m5-rel-add-signes-differents",
+            "title": "Définition",
+            "body": "On soustrait la plus petite distance à zéro de la plus grande et on conserve le signe du nombre le plus éloigné de zéro ; si les distances sont égales, la somme est nulle.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-add-signes-differents-revision-method",
+            "notionId": "notion-m5-rel-add-signes-differents",
+            "title": "Méthode",
+            "body": "Comparer les distances à zéro, calculer leur différence, puis choisir le signe du nombre dont la distance est la plus grande.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-add-signes-differents-revision-example",
+            "notionId": "notion-m5-rel-add-signes-differents",
+            "title": "Exemple résolu",
+            "body": "(+7,2)+(−3,5)=+3,7.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-add-signes-differents-revision-errors",
+            "notionId": "notion-m5-rel-add-signes-differents",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas additionner les distances ; ne pas choisir le signe du premier terme sans comparer.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-main"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "M5-NC-17-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "M5-NC-17-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-add-signes-differents",
+          "competencyId": "competency-m5-rel-add-signes-differents",
+          "prompt": "Calculer (+6,4)+(−2,1).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-NC-17-REV-Q01-A",
+              "text": "+4,3"
+            },
+            {
+              "choiceId": "M5-NC-17-REV-Q01-B",
+              "text": "−4,3"
+            },
+            {
+              "choiceId": "M5-NC-17-REV-Q01-C",
+              "text": "+8,5"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-NC-17-REV-Q01-A"
+          ],
+          "explanation": "6,4−2,1=4,3 et le terme positif est le plus éloigné.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-main"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    }
+  ]
+}
