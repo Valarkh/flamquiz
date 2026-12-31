@@ -855,3 +855,10 @@ Les révisions NC03/NC05 ont été nettoyées ; le bilan du recueil fractions/ca
 ## 15. Pensée informatique 5e — complément et harmonisation des codes
 
 Le corpus PI est enrichi de PI-PARAMETRES-VALEURS (historique PI06) et PI-CONJECTURE (tableau/algorithme/tableur). L'ancienne section provisoire PI-06 sur les répétitions est renommée PI-REPETITION-FIXE, afin d'éviter une collision d'identifiants. Le bilan est désormais 8 sections, 30 exercices, 12 automatismes, 20 QCM et une évaluation sur 20 points. L'audit interne et le rapprochement NC42–NC45 / PI01–PI08 restent à clôturer.
+## 16. Premier lot M182 de relatifs 5e — 31 décembre 2026
+
+- 11 IDs canoniques NC11–NC21 ajoutés au catalogue applicatif comme entrées éditoriales ; 4 contenus sont préparés dans docs/editorial/batches/MATHS-5E-RELATIFS-LOT01.json (NC11, NC12, NC16, NC17).
+- Le lot comprend 4 leçons, 4 ressources correctives, 24 questions candidates et 3 sources.
+- Le test M182 dédié est ajouté dans backend/test/m182-real-corpus-5e-relatifs.test.js.
+- Droits non confirmés ; 20 bindings de révision manquants ; aucune soumission ni publication. Les 7 autres contenus relatifs restent à migrer.
+- Le catalogue applicatif contient maintenant 68 entrées : 56 historiques inchangées, 12 éditoriales (1 en 6e, 11 en 5e).
