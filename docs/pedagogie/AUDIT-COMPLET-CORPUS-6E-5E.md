@@ -256,3 +256,12 @@ Il contient trois leçons complètes nouvellement rédigées (opposé, distance 
 Ce lot augmente le nombre de leçons 5e intégrales versionnées, mais il ne s'agit pas d'une récupération verbatim des conversations. Les identifiants numériques NC-13/14/15 sont contradictoires entre les sources : les leçons conservent donc des identifiants sémantiques provisoires. Aucune fusion avec le registre canonique ni import/publication n'est autorisé sur la seule base de ce lot.
 
 **Comptage documentaire actualisé :** trois leçons historiques déjà versionnées (NC-11, NC-16, NC-17) et trois leçons de remplacement nouvellement rédigées (opposé, distance à zéro/valeur absolue, comparaison/rangement). Toutes restent à contrôler dans la progression complète ; les nouvelles rédactions ne sont ni corroborées indépendamment ni validées par un enseignant.
+
+
+## Mise à jour — révisions 5e DP01 et PR01
+
+Le fichier `docs/pedagogie/mathematiques-5e/REVISION-STATISTIQUES-PROBABILITES-DP01-PR01-RECUPERATION.md` versionne les éléments retrouvés de M5-REV-DP01 et M5-REV-PR01.
+
+DP01 : cinq questions/choix/réponses et consigne de transfert retrouvés ; explications détaillées et corrigé historique du transfert absents. PR01 : cinq questions/choix/réponses, explication historique Q5 et consigne de transfert retrouvés ; explications Q1–Q4 et corrigé historique du transfert absents. Les compléments de correction rédigés lors de la consolidation sont identifiés séparément.
+
+Ce lot ne doit pas être compté comme deux révisions historiquement intégrales : DP01 est partiellement récupérée et PR01 conserve des lacunes de corrigé historique.
