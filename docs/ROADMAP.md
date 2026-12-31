@@ -17,7 +17,7 @@ Cette roadmap distingue les fonctionnalités livrées, les intégrations en cour
 | Persistance et progression | Base serveur et parcours majeurs testés | Compléter les tests de restauration, conflits, multi-appareils et audit P9 global. |
 | Hors ligne | Plusieurs parcours validés | Compléter les scénarios appareils réels, cache, reprise et révocation. |
 | Génération IA | Chaîne de production M178 livrée et testée sur fournisseur simulé | Raccorder le parcours enfant aux révisions ; mesurer un fournisseur réel, ses coûts et sa qualité ; supervision et contrôle opérationnel. |
-| Catalogue pédagogique | Navigation intégrée, registre global partagé et curation M174/M178 renforcée ; recherche élève ajoutée à la roadmap (non implémentée) | Finaliser les habilitations et le parcours opérationnel curateur ; examiner sources et droits ; publier uniquement après validation question par question ; concevoir et intégrer la recherche indexée cours/révisions ; aucun contenu réel n'est actuellement autorisé. |
+| Catalogue pédagogique | Navigation, registre global partagé et curation M174/M178 intégrés ; corpus documentaire réel 6e/5e présent sur la branche pédagogique, mais pas encore alimenté dans le catalogue enfant | Migrer les contenus par lots vers la branche applicative ; convertir les leçons en payloads conformes, établir les IDs canoniques 5e, documenter provenance/droits, passer la revue interne puis le circuit curateur ; ouvrir progressivement en environnement de test/bêta ; revue professionnelle avant toute ouverture publique ; recherche indexée cours/révisions à intégrer. |
 | Accueil enfant natif | Première intégration livrée | Terminer le parcours de bout en bout et raccorder les fonctionnalités restantes. |
 | Espace parental | Fondations partielles | Construire et intégrer le véritable espace parent. |
 | Cycle famille et appareils | Fondations partielles | Terminer récupération, révocation, export, suppression, sauvegarde et restauration sur appareils représentatifs. |
@@ -813,3 +813,31 @@ Nouveau livrable : `docs/pedagogie/mathematiques-5e/COMPLEMENTS-FRACTIONS-PUISSA
 Le lot complète F-12/F-13 (calcul mental et décomposition de fractions), les carrés usuels, les expressions avec puissances, la vérification d'égalités/solutions et la production de formules. Il ajoute 16 exercices, 12 automatismes, 12 QCM et une évaluation de 20 points. Codes provisoires et contenus éditoriaux à harmoniser ; non validés, non publiables.
 
 **Étape de consolidation suivante :** audit croisé des fichiers opérations, relatifs, fractions et calcul littéral ; vérifier les doublons, les corrections, les bornes du programme et les évaluations, puis construire un seul référentiel canonique de notions et d'identifiants pour le domaine nombres et calculs.
+
+
+## 12. Construction progressive du catalogue 6e/5e — décision du 31/12/2026
+
+**Décision produit :** ne pas attendre la fin de toutes les matières ou de tous les niveaux pour alimenter l'application. Les contenus sont produits, contrôlés en interne, intégrés par lots et rendus disponibles progressivement en environnement de test/bêta. La revue par des professionnels est organisée lot par lot et doit être achevée avant toute publication publique.
+
+### État documentaire vérifié
+
+- **Mathématiques 6e :** quatre cours complets du lot 02 versionnés (M6-NUM-01, M6-DEC-01, M6-FRA-01, M6-CAL-01), une cartographie de parcours et une banque de questions de lot 02 (24 questions). Ce lot est un brouillon éditorial récupéré, incomplet au regard du programme et non encore intégré au catalogue applicatif.
+- **Mathématiques 5e :** corpus documentaire multi-domaines versionné : nombres/calculs, fractions/calcul littéral, relatifs, géométrie, grandeurs/mesures, statistiques/probabilités, proportionnalité/fonctions et pensée informatique, avec exercices, révisions et évaluations de complétude variable. Les reconstitutions sont explicitement distinguées des textes historiques. Le domaine nombres/calculs nécessite encore l'audit canonique des IDs et doublons.
+- **Application :** le catalogue canonique M165 comporte 56 références historiques (33 en 6e et 23 en Seconde) ; il ne constitue pas un référentiel complet des nouveaux contenus. Le niveau 5e doit être ajouté avec des identifiants stables. M174 exige contribution, revue question par question, preuve de droits, habilitations et publication explicite.
+
+### Ordre de réalisation
+
+1. Copier/versionner dans la branche applicative l'ensemble des sources pédagogiques 6e/5e déjà produites, sans écraser les branches protégées.
+2. Construire un manifeste de migration reliant chaque document, leçon, question et évaluation à son niveau, chapitre, statut éditorial, provenance et futur identifiant canonique.
+3. Auditer et valider en interne chaque lot avant de le transformer en payload enfant ; commencer par les lots déjà les plus complets et réutilisables.
+4. Ajouter les références canoniques de leçons manquantes (notamment 5e) sans modifier les identités historiques existantes.
+5. Produire des contributions M174 conformes à M177/M178, avec droits attestés par le propriétaire ; les soumettre au curateur et conserver les décisions.
+6. Rendre les lots accessibles en environnement de test/bêta après intégration technique et contrôles ; recueillir les retours professionnels sans attendre les autres lots.
+7. N'autoriser la diffusion publique d'un lot qu'après revue professionnelle documentée, contrôle des droits et décision explicite du propriétaire.
+
+### Interdictions de statut
+
+- « Intégré au dépôt » ne signifie pas « visible dans l'application ».
+- « Validé en interne » ne signifie pas « validé par un enseignant ».
+- « Disponible en bêta » ne signifie pas « autorisé au public ».
+- Ne pas déclarer un contenu publié tant qu'une preuve de disponibilité réelle dans l'environnement visé n'existe pas.
