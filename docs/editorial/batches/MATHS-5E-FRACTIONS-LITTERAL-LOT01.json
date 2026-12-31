@@ -189,9 +189,14 @@
         "advanced": [],
         "exercises": [
           "F01-Q01",
-          "F01-Q02"
+          "F01-Q02",
+          "F01-EX01",
+          "F01-EX02"
         ],
-        "revisions": [],
+        "revisions": [
+          "F01-AUTO-05",
+          "F01-REV-01"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -287,6 +292,226 @@
             "src-fractions-calcul-litteral-cours"
           ],
           "provenance": "Question issue de la reconstitution éditoriale F-01 ; réponse et explication intégrées au contrôle interne initial, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-01-quotient-nombre-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F01-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F01-EX01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-01-quotient-nombre",
+          "competencyId": "competency-m5-frac-01-quotient-nombre",
+          "prompt": "5 gâteaux sont partagés équitablement entre 8 enfants. Quelle quantité reçoit chaque enfant ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F01-EX01-A",
+              "text": "5/8 de gâteau"
+            },
+            {
+              "choiceId": "F01-EX01-B",
+              "text": "8/5 de gâteau"
+            },
+            {
+              "choiceId": "F01-EX01-C",
+              "text": "5/4 de gâteau"
+            },
+            {
+              "choiceId": "F01-EX01-D",
+              "text": "13/8 de gâteau"
+            }
+          ],
+          "correctChoiceIds": [
+            "F01-EX01-A"
+          ],
+          "explanation": "On partage 5 gâteaux en 8 parts égales : chaque enfant reçoit 5/8 de gâteau.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-01-quotient-nombre-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F01-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F01-EX02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-01-quotient-nombre",
+          "competencyId": "competency-m5-frac-01-quotient-nombre",
+          "prompt": "11/4 s'écrit sous la forme d'un entier et d'une fraction inférieure à 1 :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F01-EX02-A",
+              "text": "2 + 3/4"
+            },
+            {
+              "choiceId": "F01-EX02-B",
+              "text": "2 + 1/4"
+            },
+            {
+              "choiceId": "F01-EX02-C",
+              "text": "3 + 1/4"
+            },
+            {
+              "choiceId": "F01-EX02-D",
+              "text": "1 + 3/4"
+            }
+          ],
+          "correctChoiceIds": [
+            "F01-EX02-A"
+          ],
+          "explanation": "11/4 = 8/4 + 3/4 = 2 + 3/4.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-01-quotient-nombre-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F01-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F01-AUTO-05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-01-quotient-nombre",
+          "competencyId": "competency-m5-frac-01-quotient-nombre",
+          "prompt": "7/4 s'écrit :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F01-AUTO-05-A",
+              "text": "1 + 3/4"
+            },
+            {
+              "choiceId": "F01-AUTO-05-B",
+              "text": "1 + 4/3"
+            },
+            {
+              "choiceId": "F01-AUTO-05-C",
+              "text": "2 + 1/4"
+            }
+          ],
+          "correctChoiceIds": [
+            "F01-AUTO-05-A"
+          ],
+          "explanation": "7/4 = 4/4 + 3/4 = 1 + 3/4.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-01-quotient-nombre-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F01-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F01-REV-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-01-quotient-nombre",
+          "competencyId": "competency-m5-frac-01-quotient-nombre",
+          "prompt": "7/5 représente :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F01-REV-01-A",
+              "text": "Moins d'une unité"
+            },
+            {
+              "choiceId": "F01-REV-01-B",
+              "text": "Une unité et deux cinquièmes"
+            },
+            {
+              "choiceId": "F01-REV-01-C",
+              "text": "Sept unités"
+            },
+            {
+              "choiceId": "F01-REV-01-D",
+              "text": "Cinq unités et deux septièmes"
+            }
+          ],
+          "correctChoiceIds": [
+            "F01-REV-01-B"
+          ],
+          "explanation": "7/5 = 5/5 + 2/5 = 1 + 2/5.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
           "editorialStatus": "draft",
           "audience": "official",
           "contentClassification": null,
@@ -428,7 +653,8 @@
         "advanced": [],
         "exercises": [
           "F02-Q01",
-          "F02-Q02"
+          "F02-Q02",
+          "F02-EX03"
         ],
         "revisions": [],
         "evaluation": []
@@ -526,6 +752,62 @@
             "src-fractions-calcul-litteral-cours"
           ],
           "provenance": "Question issue de la reconstitution éditoriale F-02 ; réponse et explication intégrées au contrôle interne initial, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-02-droite-graduee-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F02-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F02-EX03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-02-droite-graduee",
+          "competencyId": "competency-m5-frac-02-droite-graduee",
+          "prompt": "Sur une droite graduée en cinquièmes, où placer 9/5 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F02-EX03-A",
+              "text": "À 1 + 4/5"
+            },
+            {
+              "choiceId": "F02-EX03-B",
+              "text": "À 1 + 2/5"
+            },
+            {
+              "choiceId": "F02-EX03-C",
+              "text": "À 2 + 1/5"
+            },
+            {
+              "choiceId": "F02-EX03-D",
+              "text": "Avant 1"
+            }
+          ],
+          "correctChoiceIds": [
+            "F02-EX03-A"
+          ],
+          "explanation": "9/5 = 5/5 + 4/5 = 1 + 4/5.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
           "editorialStatus": "draft",
           "audience": "official",
           "contentClassification": null,
@@ -667,9 +949,12 @@
         "advanced": [],
         "exercises": [
           "F03-Q01",
-          "F03-Q02"
+          "F03-Q02",
+          "F03-EX04"
         ],
-        "revisions": [],
+        "revisions": [
+          "F03-REV-02"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -765,6 +1050,118 @@
             "src-fractions-calcul-litteral-cours"
           ],
           "provenance": "Question issue de la reconstitution éditoriale F-03 ; réponse et explication intégrées au contrôle interne initial, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-03-equivalentes-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F03-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F03-EX04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-03-equivalentes",
+          "competencyId": "competency-m5-frac-03-equivalentes",
+          "prompt": "Une fraction équivalente à 4/7 avec le dénominateur 21 est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F03-EX04-A",
+              "text": "8/21"
+            },
+            {
+              "choiceId": "F03-EX04-B",
+              "text": "12/21"
+            },
+            {
+              "choiceId": "F03-EX04-C",
+              "text": "4/21"
+            },
+            {
+              "choiceId": "F03-EX04-D",
+              "text": "21/7"
+            }
+          ],
+          "correctChoiceIds": [
+            "F03-EX04-B"
+          ],
+          "explanation": "On multiplie numérateur et dénominateur par 3 : 4/7 = 12/21.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-03-equivalentes-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F03-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F03-REV-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-03-equivalentes",
+          "competencyId": "competency-m5-frac-03-equivalentes",
+          "prompt": "Une fraction équivalente à 3/4 est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F03-REV-02-A",
+              "text": "6/8"
+            },
+            {
+              "choiceId": "F03-REV-02-B",
+              "text": "3/8"
+            },
+            {
+              "choiceId": "F03-REV-02-C",
+              "text": "4/3"
+            },
+            {
+              "choiceId": "F03-REV-02-D",
+              "text": "9/16"
+            }
+          ],
+          "correctChoiceIds": [
+            "F03-REV-02-A"
+          ],
+          "explanation": "On multiplie le numérateur et le dénominateur de 3/4 par 2 : 6/8.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
           "editorialStatus": "draft",
           "audience": "official",
           "contentClassification": null,
@@ -924,9 +1321,13 @@
           "F04-Q04",
           "F04-Q05",
           "F04-Q06",
-          "F04-Q07"
+          "F04-Q07",
+          "F04-EX05"
         ],
-        "revisions": [],
+        "revisions": [
+          "F04-AUTO-04",
+          "F04-REV-03"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -1301,6 +1702,170 @@
               ]
             }
           }
+        },
+        {
+          "questionId": "F04-EX05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-04-fraction-quantite",
+          "competencyId": "competency-m5-frac-04-fraction-quantite",
+          "prompt": "5/6 de 42 km vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F04-EX05-A",
+              "text": "30 km"
+            },
+            {
+              "choiceId": "F04-EX05-B",
+              "text": "32 km"
+            },
+            {
+              "choiceId": "F04-EX05-C",
+              "text": "35 km"
+            },
+            {
+              "choiceId": "F04-EX05-D",
+              "text": "36 km"
+            }
+          ],
+          "correctChoiceIds": [
+            "F04-EX05-C"
+          ],
+          "explanation": "42 ÷ 6 = 7, puis 7 × 5 = 35 km.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-04-fraction-quantite-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F04-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F04-AUTO-04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-04-fraction-quantite",
+          "competencyId": "competency-m5-frac-04-fraction-quantite",
+          "prompt": "3/5 de 40 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F04-AUTO-04-A",
+              "text": "8"
+            },
+            {
+              "choiceId": "F04-AUTO-04-B",
+              "text": "24"
+            },
+            {
+              "choiceId": "F04-AUTO-04-C",
+              "text": "30"
+            }
+          ],
+          "correctChoiceIds": [
+            "F04-AUTO-04-B"
+          ],
+          "explanation": "40 ÷ 5 = 8, puis 8 × 3 = 24.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-04-fraction-quantite-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F04-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F04-REV-03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-04-fraction-quantite",
+          "competencyId": "competency-m5-frac-04-fraction-quantite",
+          "prompt": "2/3 de 27 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F04-REV-03-A",
+              "text": "9"
+            },
+            {
+              "choiceId": "F04-REV-03-B",
+              "text": "12"
+            },
+            {
+              "choiceId": "F04-REV-03-C",
+              "text": "18"
+            },
+            {
+              "choiceId": "F04-REV-03-D",
+              "text": "21"
+            }
+          ],
+          "correctChoiceIds": [
+            "F04-REV-03-C"
+          ],
+          "explanation": "27 ÷ 3 × 2 = 18.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-04-fraction-quantite-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F04-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -1423,9 +1988,12 @@
         "advanced": [],
         "exercises": [
           "F05-Q01",
-          "F05-Q02"
+          "F05-Q02",
+          "F05-EX06"
         ],
-        "revisions": [],
+        "revisions": [
+          "F05-REV-04"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -1521,6 +2089,118 @@
             "src-fractions-calcul-litteral-cours"
           ],
           "provenance": "Question issue de la reconstitution éditoriale F-05 ; réponse et explication intégrées au contrôle interne initial, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-05-comparer-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F05-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F05-EX06",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-05-comparer",
+          "competencyId": "competency-m5-frac-05-comparer",
+          "prompt": "Comparer 5/6 et 7/9 :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F05-EX06-A",
+              "text": "5/6 < 7/9"
+            },
+            {
+              "choiceId": "F05-EX06-B",
+              "text": "5/6 = 7/9"
+            },
+            {
+              "choiceId": "F05-EX06-C",
+              "text": "5/6 > 7/9"
+            },
+            {
+              "choiceId": "F05-EX06-D",
+              "text": "Impossible à comparer"
+            }
+          ],
+          "correctChoiceIds": [
+            "F05-EX06-C"
+          ],
+          "explanation": "5/6 = 15/18 et 7/9 = 14/18 ; donc 5/6 > 7/9.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-05-comparer-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F05-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F05-REV-04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-05-comparer",
+          "competencyId": "competency-m5-frac-05-comparer",
+          "prompt": "La comparaison correcte est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F05-REV-04-A",
+              "text": "3/5 > 4/5"
+            },
+            {
+              "choiceId": "F05-REV-04-B",
+              "text": "3/5 < 4/5"
+            },
+            {
+              "choiceId": "F05-REV-04-C",
+              "text": "3/5 = 4/5"
+            },
+            {
+              "choiceId": "F05-REV-04-D",
+              "text": "Impossible"
+            }
+          ],
+          "correctChoiceIds": [
+            "F05-REV-04-B"
+          ],
+          "explanation": "Les dénominateurs sont identiques ; 3 est inférieur à 4.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
           "editorialStatus": "draft",
           "audience": "official",
           "contentClassification": null,
@@ -1662,9 +2342,12 @@
         "advanced": [],
         "exercises": [
           "F06-Q01",
-          "F06-Q02"
+          "F06-Q02",
+          "F06-EX07"
         ],
-        "revisions": [],
+        "revisions": [
+          "F06-REV-05"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -1760,6 +2443,118 @@
             "src-fractions-calcul-litteral-cours"
           ],
           "provenance": "Question issue de la reconstitution éditoriale F-06 ; réponse et explication intégrées au contrôle interne initial, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-06-encadrer-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F06-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F06-EX07",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-06-encadrer",
+          "competencyId": "competency-m5-frac-06-encadrer",
+          "prompt": "L'encadrement de 23/7 par deux entiers consécutifs est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F06-EX07-A",
+              "text": "2 < 23/7 < 3"
+            },
+            {
+              "choiceId": "F06-EX07-B",
+              "text": "3 < 23/7 < 4"
+            },
+            {
+              "choiceId": "F06-EX07-C",
+              "text": "4 < 23/7 < 5"
+            },
+            {
+              "choiceId": "F06-EX07-D",
+              "text": "23/7 = 3"
+            }
+          ],
+          "correctChoiceIds": [
+            "F06-EX07-B"
+          ],
+          "explanation": "21/7 < 23/7 < 28/7, donc 3 < 23/7 < 4.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-06-encadrer-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F06-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F06-REV-05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-06-encadrer",
+          "competencyId": "competency-m5-frac-06-encadrer",
+          "prompt": "11/4 est compris entre :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F06-REV-05-A",
+              "text": "1 et 2"
+            },
+            {
+              "choiceId": "F06-REV-05-B",
+              "text": "2 et 3"
+            },
+            {
+              "choiceId": "F06-REV-05-C",
+              "text": "3 et 4"
+            },
+            {
+              "choiceId": "F06-REV-05-D",
+              "text": "4 et 5"
+            }
+          ],
+          "correctChoiceIds": [
+            "F06-REV-05-B"
+          ],
+          "explanation": "8/4 < 11/4 < 12/4, donc 2 < 11/4 < 3.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
           "editorialStatus": "draft",
           "audience": "official",
           "contentClassification": null,
@@ -1906,9 +2701,13 @@
           "F07-Q04",
           "F07-Q05",
           "F07-Q06",
-          "F07-Q07"
+          "F07-Q07",
+          "F07-EX08"
         ],
-        "revisions": [],
+        "revisions": [
+          "F07-AUTO-06",
+          "F07-REV-06"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -2283,6 +3082,170 @@
               ]
             }
           }
+        },
+        {
+          "questionId": "F07-EX08",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-07-decimaux-pourcentages",
+          "competencyId": "competency-m5-frac-07-decimaux-pourcentages",
+          "prompt": "0,45 correspond à :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F07-EX08-A",
+              "text": "45/100 et 45 %"
+            },
+            {
+              "choiceId": "F07-EX08-B",
+              "text": "4,5/100 et 4,5 %"
+            },
+            {
+              "choiceId": "F07-EX08-C",
+              "text": "45/10 et 450 %"
+            },
+            {
+              "choiceId": "F07-EX08-D",
+              "text": "5/100 et 5 %"
+            }
+          ],
+          "correctChoiceIds": [
+            "F07-EX08-A"
+          ],
+          "explanation": "0,45 = 45/100 ; en pourcentage, cela donne 45 %.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-07-decimaux-pourcentages-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F07-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F07-AUTO-06",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-07-decimaux-pourcentages",
+          "competencyId": "competency-m5-frac-07-decimaux-pourcentages",
+          "prompt": "0,7 en pourcentage vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F07-AUTO-06-A",
+              "text": "7 %"
+            },
+            {
+              "choiceId": "F07-AUTO-06-B",
+              "text": "70 %"
+            },
+            {
+              "choiceId": "F07-AUTO-06-C",
+              "text": "700 %"
+            }
+          ],
+          "correctChoiceIds": [
+            "F07-AUTO-06-B"
+          ],
+          "explanation": "Pour passer d'un nombre décimal à un pourcentage, on multiplie par 100 : 0,7 = 70 %.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-07-decimaux-pourcentages-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F07-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F07-REV-06",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-07-decimaux-pourcentages",
+          "competencyId": "competency-m5-frac-07-decimaux-pourcentages",
+          "prompt": "0,4 correspond à :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F07-REV-06-A",
+              "text": "4 %"
+            },
+            {
+              "choiceId": "F07-REV-06-B",
+              "text": "40 %"
+            },
+            {
+              "choiceId": "F07-REV-06-C",
+              "text": "400 %"
+            },
+            {
+              "choiceId": "F07-REV-06-D",
+              "text": "0,4 %"
+            }
+          ],
+          "correctChoiceIds": [
+            "F07-REV-06-B"
+          ],
+          "explanation": "0,4 × 100 = 40 %.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-07-decimaux-pourcentages-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F07-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -2410,9 +3373,13 @@
           "F08-Q04",
           "F08-Q05",
           "F08-Q06",
-          "F08-Q07"
+          "F08-Q07",
+          "F08-EX09"
         ],
-        "revisions": [],
+        "revisions": [
+          "F08-AUTO-01",
+          "F08-REV-07"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -2787,6 +3754,170 @@
               ]
             }
           }
+        },
+        {
+          "questionId": "F08-EX09",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-08-addition-meme-denominateur",
+          "competencyId": "competency-m5-frac-08-addition-meme-denominateur",
+          "prompt": "3/11 + 5/11 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F08-EX09-A",
+              "text": "8/11"
+            },
+            {
+              "choiceId": "F08-EX09-B",
+              "text": "8/22"
+            },
+            {
+              "choiceId": "F08-EX09-C",
+              "text": "15/11"
+            },
+            {
+              "choiceId": "F08-EX09-D",
+              "text": "2/11"
+            }
+          ],
+          "correctChoiceIds": [
+            "F08-EX09-A"
+          ],
+          "explanation": "Les dénominateurs sont identiques : on additionne 3 et 5, puis on conserve 11.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-08-addition-meme-denominateur-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F08-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F08-AUTO-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-08-addition-meme-denominateur",
+          "competencyId": "competency-m5-frac-08-addition-meme-denominateur",
+          "prompt": "3/8 + 2/8 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F08-AUTO-01-A",
+              "text": "5/8"
+            },
+            {
+              "choiceId": "F08-AUTO-01-B",
+              "text": "5/16"
+            },
+            {
+              "choiceId": "F08-AUTO-01-C",
+              "text": "6/8"
+            }
+          ],
+          "correctChoiceIds": [
+            "F08-AUTO-01-A"
+          ],
+          "explanation": "On additionne les numérateurs et on conserve le dénominateur 8.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-08-addition-meme-denominateur-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F08-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F08-REV-07",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-08-addition-meme-denominateur",
+          "competencyId": "competency-m5-frac-08-addition-meme-denominateur",
+          "prompt": "2/7 + 3/7 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F08-REV-07-A",
+              "text": "5/7"
+            },
+            {
+              "choiceId": "F08-REV-07-B",
+              "text": "5/14"
+            },
+            {
+              "choiceId": "F08-REV-07-C",
+              "text": "6/7"
+            },
+            {
+              "choiceId": "F08-REV-07-D",
+              "text": "1/7"
+            }
+          ],
+          "correctChoiceIds": [
+            "F08-REV-07-A"
+          ],
+          "explanation": "Les dénominateurs sont identiques : 2/7 + 3/7 = 5/7.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-08-addition-meme-denominateur-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F08-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -2922,9 +4053,13 @@
         "advanced": [],
         "exercises": [
           "F09-Q01",
-          "F09-Q02"
+          "F09-Q02",
+          "F09-EX10"
         ],
-        "revisions": [],
+        "revisions": [
+          "F09-AUTO-02",
+          "F09-REV-08"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -3020,6 +4155,170 @@
             "src-fractions-calcul-litteral-cours"
           ],
           "provenance": "Question issue de la reconstitution éditoriale F-09 ; réponse et explication intégrées au contrôle interne initial, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-09-addition-denominateurs-differents-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F09-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F09-EX10",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-09-addition-denominateurs-differents",
+          "competencyId": "competency-m5-frac-09-addition-denominateurs-differents",
+          "prompt": "2/3 + 1/5 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F09-EX10-A",
+              "text": "11/15"
+            },
+            {
+              "choiceId": "F09-EX10-B",
+              "text": "13/15"
+            },
+            {
+              "choiceId": "F09-EX10-C",
+              "text": "3/8"
+            },
+            {
+              "choiceId": "F09-EX10-D",
+              "text": "2/15"
+            }
+          ],
+          "correctChoiceIds": [
+            "F09-EX10-B"
+          ],
+          "explanation": "2/3 = 10/15 et 1/5 = 3/15 ; somme = 13/15.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-09-addition-denominateurs-differents-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F09-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F09-AUTO-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-09-addition-denominateurs-differents",
+          "competencyId": "competency-m5-frac-09-addition-denominateurs-differents",
+          "prompt": "1/2 + 1/4 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F09-AUTO-02-A",
+              "text": "2/6"
+            },
+            {
+              "choiceId": "F09-AUTO-02-B",
+              "text": "3/4"
+            },
+            {
+              "choiceId": "F09-AUTO-02-C",
+              "text": "1/6"
+            }
+          ],
+          "correctChoiceIds": [
+            "F09-AUTO-02-B"
+          ],
+          "explanation": "1/2 = 2/4 ; 2/4 + 1/4 = 3/4.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-09-addition-denominateurs-differents-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F09-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F09-REV-08",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-09-addition-denominateurs-differents",
+          "competencyId": "competency-m5-frac-09-addition-denominateurs-differents",
+          "prompt": "1/2 + 1/5 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F09-REV-08-A",
+              "text": "2/7"
+            },
+            {
+              "choiceId": "F09-REV-08-B",
+              "text": "7/10"
+            },
+            {
+              "choiceId": "F09-REV-08-C",
+              "text": "2/10"
+            },
+            {
+              "choiceId": "F09-REV-08-D",
+              "text": "1/10"
+            }
+          ],
+          "correctChoiceIds": [
+            "F09-REV-08-B"
+          ],
+          "explanation": "1/2 = 5/10 et 1/5 = 2/10 ; somme = 7/10.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
           "editorialStatus": "draft",
           "audience": "official",
           "contentClassification": null,
@@ -3161,9 +4460,13 @@
         "advanced": [],
         "exercises": [
           "F10-Q01",
-          "F10-Q02"
+          "F10-Q02",
+          "F10-EX11"
         ],
-        "revisions": [],
+        "revisions": [
+          "F10-AUTO-03",
+          "F10-REV-09"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -3259,6 +4562,170 @@
             "src-fractions-calcul-litteral-cours"
           ],
           "provenance": "Question issue de la reconstitution éditoriale F-10 ; réponse et explication intégrées au contrôle interne initial, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-10-soustraction-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F10-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F10-EX11",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-10-soustraction",
+          "competencyId": "competency-m5-frac-10-soustraction",
+          "prompt": "7/8 − 1/3 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F10-EX11-A",
+              "text": "13/24"
+            },
+            {
+              "choiceId": "F10-EX11-B",
+              "text": "6/5"
+            },
+            {
+              "choiceId": "F10-EX11-C",
+              "text": "5/24"
+            },
+            {
+              "choiceId": "F10-EX11-D",
+              "text": "13/11"
+            }
+          ],
+          "correctChoiceIds": [
+            "F10-EX11-A"
+          ],
+          "explanation": "7/8 = 21/24 et 1/3 = 8/24 ; différence = 13/24.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-10-soustraction-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F10-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F10-AUTO-03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-10-soustraction",
+          "competencyId": "competency-m5-frac-10-soustraction",
+          "prompt": "5/6 − 1/3 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F10-AUTO-03-A",
+              "text": "4/3"
+            },
+            {
+              "choiceId": "F10-AUTO-03-B",
+              "text": "1/2"
+            },
+            {
+              "choiceId": "F10-AUTO-03-C",
+              "text": "2/3"
+            }
+          ],
+          "correctChoiceIds": [
+            "F10-AUTO-03-B"
+          ],
+          "explanation": "1/3 = 2/6 ; 5/6 − 2/6 = 3/6 = 1/2.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-10-soustraction-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F10-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F10-REV-09",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-10-soustraction",
+          "competencyId": "competency-m5-frac-10-soustraction",
+          "prompt": "5/6 − 1/3 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F10-REV-09-A",
+              "text": "4/3"
+            },
+            {
+              "choiceId": "F10-REV-09-B",
+              "text": "4/6"
+            },
+            {
+              "choiceId": "F10-REV-09-C",
+              "text": "1/2"
+            },
+            {
+              "choiceId": "F10-REV-09-D",
+              "text": "2/3"
+            }
+          ],
+          "correctChoiceIds": [
+            "F10-REV-09-C"
+          ],
+          "explanation": "5/6 − 2/6 = 3/6 = 1/2.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
           "editorialStatus": "draft",
           "audience": "official",
           "contentClassification": null,
@@ -3413,7 +4880,10 @@
         "advanced": [],
         "exercises": [
           "F11-Q01",
-          "F11-Q02"
+          "F11-Q02",
+          "F11-EX12",
+          "F11-EX13",
+          "F11-EX14"
         ],
         "revisions": [],
         "evaluation": []
@@ -3511,6 +4981,174 @@
             "src-fractions-calcul-litteral-cours"
           ],
           "provenance": "Question issue de la reconstitution éditoriale F-11 ; réponse et explication intégrées au contrôle interne initial, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-11-problemes-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F11-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F11-EX12",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-11-problemes",
+          "competencyId": "competency-m5-frac-11-problemes",
+          "prompt": "Un élève lit 2/9 d'un roman lundi et 4/9 mardi. Quelle fraction a-t-il lue au total et quelle fraction reste-t-il ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F11-EX12-A",
+              "text": "6/9 lus et 3/9 restants"
+            },
+            {
+              "choiceId": "F11-EX12-B",
+              "text": "6/9 lus et 4/9 restants"
+            },
+            {
+              "choiceId": "F11-EX12-C",
+              "text": "5/9 lus et 4/9 restants"
+            },
+            {
+              "choiceId": "F11-EX12-D",
+              "text": "2/9 lus et 7/9 restants"
+            }
+          ],
+          "correctChoiceIds": [
+            "F11-EX12-A"
+          ],
+          "explanation": "Lu : 2/9 + 4/9 = 6/9 ; reste : 9/9 − 6/9 = 3/9.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-11-problemes-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F11-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F11-EX13",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-11-problemes",
+          "competencyId": "competency-m5-frac-11-problemes",
+          "prompt": "Une recette utilise 3/4 L de lait et 2/3 L d'eau. Quel volume total cela représente-t-il ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F11-EX13-A",
+              "text": "5/7 L"
+            },
+            {
+              "choiceId": "F11-EX13-B",
+              "text": "17/12 L"
+            },
+            {
+              "choiceId": "F11-EX13-C",
+              "text": "13/12 L"
+            },
+            {
+              "choiceId": "F11-EX13-D",
+              "text": "1/12 L"
+            }
+          ],
+          "correctChoiceIds": [
+            "F11-EX13-B"
+          ],
+          "explanation": "3/4 = 9/12 et 2/3 = 8/12 ; total = 17/12 L, soit 1 + 5/12 L.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-frac-11-problemes-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "F11-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "F11-EX14",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-frac-11-problemes",
+          "competencyId": "competency-m5-frac-11-problemes",
+          "prompt": "Une citerne contient 5/6 de sa capacité. On utilise 1/4 de la capacité totale. Quelle fraction reste-t-il ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "F11-EX14-A",
+              "text": "7/12"
+            },
+            {
+              "choiceId": "F11-EX14-B",
+              "text": "4/10"
+            },
+            {
+              "choiceId": "F11-EX14-C",
+              "text": "1/2"
+            },
+            {
+              "choiceId": "F11-EX14-D",
+              "text": "3/12"
+            }
+          ],
+          "correctChoiceIds": [
+            "F11-EX14-A"
+          ],
+          "explanation": "5/6 − 1/4 = 10/12 − 3/12 = 7/12.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
           "editorialStatus": "draft",
           "audience": "official",
           "contentClassification": null,
@@ -3644,9 +5282,15 @@
           "NC01-Q04",
           "NC01-Q05",
           "NC01-Q06",
-          "NC01-Q07"
+          "NC01-Q07",
+          "NC01-EX15",
+          "NC01-EX16"
         ],
-        "revisions": [],
+        "revisions": [
+          "NC01-AUTO-07",
+          "NC01-AUTO-08",
+          "NC01-REV-10"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -4021,6 +5665,278 @@
               ]
             }
           }
+        },
+        {
+          "questionId": "NC01-EX15",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-01-puissances",
+          "competencyId": "competency-m5-alg-01-puissances",
+          "prompt": "12² vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC01-EX15-A",
+              "text": "24"
+            },
+            {
+              "choiceId": "NC01-EX15-B",
+              "text": "124"
+            },
+            {
+              "choiceId": "NC01-EX15-C",
+              "text": "144"
+            },
+            {
+              "choiceId": "NC01-EX15-D",
+              "text": "1 728"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC01-EX15-C"
+          ],
+          "explanation": "12² = 12 × 12 = 144 ; cela représente aussi l'aire d'un carré de côté 12 unités.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-01-puissances-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC01-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC01-EX16",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-01-puissances",
+          "competencyId": "competency-m5-alg-01-puissances",
+          "prompt": "4³ vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC01-EX16-A",
+              "text": "12"
+            },
+            {
+              "choiceId": "NC01-EX16-B",
+              "text": "16"
+            },
+            {
+              "choiceId": "NC01-EX16-C",
+              "text": "64"
+            },
+            {
+              "choiceId": "NC01-EX16-D",
+              "text": "256"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC01-EX16-C"
+          ],
+          "explanation": "4³ = 4 × 4 × 4 = 64.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-01-puissances-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC01-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC01-AUTO-07",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-01-puissances",
+          "competencyId": "competency-m5-alg-01-puissances",
+          "prompt": "6² vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC01-AUTO-07-A",
+              "text": "12"
+            },
+            {
+              "choiceId": "NC01-AUTO-07-B",
+              "text": "36"
+            },
+            {
+              "choiceId": "NC01-AUTO-07-C",
+              "text": "64"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC01-AUTO-07-B"
+          ],
+          "explanation": "6² = 6 × 6 = 36.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-01-puissances-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC01-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC01-AUTO-08",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-01-puissances",
+          "competencyId": "competency-m5-alg-01-puissances",
+          "prompt": "2³ vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC01-AUTO-08-A",
+              "text": "6"
+            },
+            {
+              "choiceId": "NC01-AUTO-08-B",
+              "text": "8"
+            },
+            {
+              "choiceId": "NC01-AUTO-08-C",
+              "text": "9"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC01-AUTO-08-B"
+          ],
+          "explanation": "2³ = 2 × 2 × 2 = 8.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-01-puissances-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC01-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC01-REV-10",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-01-puissances",
+          "competencyId": "competency-m5-alg-01-puissances",
+          "prompt": "5² vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC01-REV-10-A",
+              "text": "10"
+            },
+            {
+              "choiceId": "NC01-REV-10-B",
+              "text": "15"
+            },
+            {
+              "choiceId": "NC01-REV-10-C",
+              "text": "25"
+            },
+            {
+              "choiceId": "NC01-REV-10-D",
+              "text": "32"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC01-REV-10-C"
+          ],
+          "explanation": "5² = 5 × 5 = 25.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-01-puissances-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC01-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -4150,9 +6066,13 @@
           "NC02-Q06",
           "NC02-Q07",
           "NC02-Q08",
-          "NC02-Q09"
+          "NC02-Q09",
+          "NC02-EX17",
+          "NC02-EX18"
         ],
-        "revisions": [],
+        "revisions": [
+          "NC02-REV-11"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -4631,6 +6551,174 @@
               ]
             }
           }
+        },
+        {
+          "questionId": "NC02-EX17",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-02-lettre-formules",
+          "competencyId": "competency-m5-alg-02-lettre-formules",
+          "prompt": "Un billet coûte p euros. Le prix de 6 billets est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC02-EX17-A",
+              "text": "p + 6"
+            },
+            {
+              "choiceId": "NC02-EX17-B",
+              "text": "6p"
+            },
+            {
+              "choiceId": "NC02-EX17-C",
+              "text": "p⁶"
+            },
+            {
+              "choiceId": "NC02-EX17-D",
+              "text": "6 + p"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC02-EX17-B"
+          ],
+          "explanation": "On multiplie le prix unitaire p par 6 : le prix total est 6p.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-02-lettre-formules-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC02-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC02-EX18",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-02-lettre-formules",
+          "competencyId": "competency-m5-alg-02-lettre-formules",
+          "prompt": "Pour a = 4, 5a − 3 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC02-EX18-A",
+              "text": "17"
+            },
+            {
+              "choiceId": "NC02-EX18-B",
+              "text": "20"
+            },
+            {
+              "choiceId": "NC02-EX18-C",
+              "text": "23"
+            },
+            {
+              "choiceId": "NC02-EX18-D",
+              "text": "7"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC02-EX18-A"
+          ],
+          "explanation": "5 × 4 − 3 = 20 − 3 = 17.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-02-lettre-formules-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC02-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC02-REV-11",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-02-lettre-formules",
+          "competencyId": "competency-m5-alg-02-lettre-formules",
+          "prompt": "Pour x=4, 3x+2 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC02-REV-11-A",
+              "text": "10"
+            },
+            {
+              "choiceId": "NC02-REV-11-B",
+              "text": "12"
+            },
+            {
+              "choiceId": "NC02-REV-11-C",
+              "text": "14"
+            },
+            {
+              "choiceId": "NC02-REV-11-D",
+              "text": "18"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC02-REV-11-C"
+          ],
+          "explanation": "3 × 4 + 2 = 14.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-02-lettre-formules-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC02-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -4772,9 +6860,16 @@
           "NC03-Q05",
           "NC03-Q06",
           "NC03-Q07",
-          "NC03-Q08"
+          "NC03-Q08",
+          "NC03-EX19",
+          "NC03-EX20"
         ],
-        "revisions": [],
+        "revisions": [
+          "NC03-AUTO-09",
+          "NC03-AUTO-10",
+          "NC03-REV-12",
+          "NC03-REV-13"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -5201,6 +7296,334 @@
               ]
             }
           }
+        },
+        {
+          "questionId": "NC03-EX19",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-03-distributivite",
+          "competencyId": "competency-m5-alg-03-distributivite",
+          "prompt": "Réduire 7x + 3 + 2x + 8 :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC03-EX19-A",
+              "text": "9x + 11"
+            },
+            {
+              "choiceId": "NC03-EX19-B",
+              "text": "9x + 5"
+            },
+            {
+              "choiceId": "NC03-EX19-C",
+              "text": "14x"
+            },
+            {
+              "choiceId": "NC03-EX19-D",
+              "text": "7x + 11"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC03-EX19-A"
+          ],
+          "explanation": "On regroupe les termes en x et les nombres : 7x + 2x = 9x et 3 + 8 = 11.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-03-distributivite-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC03-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC03-EX20",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-03-distributivite",
+          "competencyId": "competency-m5-alg-03-distributivite",
+          "prompt": "Développer 4(x + 3) :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC03-EX20-A",
+              "text": "4x + 3"
+            },
+            {
+              "choiceId": "NC03-EX20-B",
+              "text": "4x + 12"
+            },
+            {
+              "choiceId": "NC03-EX20-C",
+              "text": "x + 12"
+            },
+            {
+              "choiceId": "NC03-EX20-D",
+              "text": "7x"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC03-EX20-B"
+          ],
+          "explanation": "Le facteur 4 multiplie chacun des deux termes : 4x + 12.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-03-distributivite-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC03-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC03-AUTO-09",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-03-distributivite",
+          "competencyId": "competency-m5-alg-03-distributivite",
+          "prompt": "3x + 5x se réduit à :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC03-AUTO-09-A",
+              "text": "8"
+            },
+            {
+              "choiceId": "NC03-AUTO-09-B",
+              "text": "8x"
+            },
+            {
+              "choiceId": "NC03-AUTO-09-C",
+              "text": "15x"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC03-AUTO-09-B"
+          ],
+          "explanation": "On additionne les coefficients des termes en x : 3x + 5x = 8x.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-03-distributivite-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC03-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC03-AUTO-10",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-03-distributivite",
+          "competencyId": "competency-m5-alg-03-distributivite",
+          "prompt": "2(x + 4) développé vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC03-AUTO-10-A",
+              "text": "2x + 4"
+            },
+            {
+              "choiceId": "NC03-AUTO-10-B",
+              "text": "2x + 8"
+            },
+            {
+              "choiceId": "NC03-AUTO-10-C",
+              "text": "x + 8"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC03-AUTO-10-B"
+          ],
+          "explanation": "Le facteur 2 multiplie x et 4 : 2x + 8.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-03-distributivite-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC03-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC03-REV-12",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-03-distributivite",
+          "competencyId": "competency-m5-alg-03-distributivite",
+          "prompt": "4a + 2a se réduit à :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC03-REV-12-A",
+              "text": "6"
+            },
+            {
+              "choiceId": "NC03-REV-12-B",
+              "text": "6a"
+            },
+            {
+              "choiceId": "NC03-REV-12-C",
+              "text": "8a"
+            },
+            {
+              "choiceId": "NC03-REV-12-D",
+              "text": "4a²"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC03-REV-12-B"
+          ],
+          "explanation": "On additionne les coefficients : 4a + 2a = 6a.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-03-distributivite-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC03-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC03-REV-13",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-03-distributivite",
+          "competencyId": "competency-m5-alg-03-distributivite",
+          "prompt": "3(x + 2) développé vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC03-REV-13-A",
+              "text": "3x + 2"
+            },
+            {
+              "choiceId": "NC03-REV-13-B",
+              "text": "3x + 6"
+            },
+            {
+              "choiceId": "NC03-REV-13-C",
+              "text": "x + 6"
+            },
+            {
+              "choiceId": "NC03-REV-13-D",
+              "text": "5x"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC03-REV-13-B"
+          ],
+          "explanation": "Le facteur 3 multiplie chacun des deux termes : 3x + 6.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-03-distributivite-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC03-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -5331,9 +7754,18 @@
           "NC04-Q07",
           "NC04-Q08",
           "NC04-Q09",
-          "NC04-Q10"
+          "NC04-Q10",
+          "NC04-EX21",
+          "NC04-EX22",
+          "NC04-EX23",
+          "NC04-EX24"
         ],
-        "revisions": [],
+        "revisions": [
+          "NC04-AUTO-11",
+          "NC04-AUTO-12",
+          "NC04-REV-14",
+          "NC04-REV-15"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -5852,6 +8284,446 @@
               ]
             }
           }
+        },
+        {
+          "questionId": "NC04-EX21",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-04-equations",
+          "competencyId": "competency-m5-alg-04-equations",
+          "prompt": "Un rectangle a pour longueur x+2 et largeur x. Son périmètre pour x=5 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC04-EX21-A",
+              "text": "20"
+            },
+            {
+              "choiceId": "NC04-EX21-B",
+              "text": "22"
+            },
+            {
+              "choiceId": "NC04-EX21-C",
+              "text": "24"
+            },
+            {
+              "choiceId": "NC04-EX21-D",
+              "text": "28"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC04-EX21-C"
+          ],
+          "explanation": "P = 2(x+2)+2x = 4x+4 ; pour x=5, P=24 unités.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-04-equations-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC04-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC04-EX22",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-04-equations",
+          "competencyId": "competency-m5-alg-04-equations",
+          "prompt": "Résoudre x + 13 = 31 :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC04-EX22-A",
+              "text": "16"
+            },
+            {
+              "choiceId": "NC04-EX22-B",
+              "text": "18"
+            },
+            {
+              "choiceId": "NC04-EX22-C",
+              "text": "20"
+            },
+            {
+              "choiceId": "NC04-EX22-D",
+              "text": "44"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC04-EX22-B"
+          ],
+          "explanation": "On soustrait 13 aux deux membres : x = 31 − 13 = 18.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-04-equations-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC04-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC04-EX23",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-04-equations",
+          "competencyId": "competency-m5-alg-04-equations",
+          "prompt": "Résoudre 7x = 56 :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC04-EX23-A",
+              "text": "7"
+            },
+            {
+              "choiceId": "NC04-EX23-B",
+              "text": "8"
+            },
+            {
+              "choiceId": "NC04-EX23-C",
+              "text": "9"
+            },
+            {
+              "choiceId": "NC04-EX23-D",
+              "text": "49"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC04-EX23-B"
+          ],
+          "explanation": "On divise les deux membres par 7 : x = 56 ÷ 7 = 8.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-04-equations-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC04-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC04-EX24",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-04-equations",
+          "competencyId": "competency-m5-alg-04-equations",
+          "prompt": "Après avoir reçu 8 cartes, Noé en possède 23. Combien en avait-il avant ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC04-EX24-A",
+              "text": "13"
+            },
+            {
+              "choiceId": "NC04-EX24-B",
+              "text": "14"
+            },
+            {
+              "choiceId": "NC04-EX24-C",
+              "text": "15"
+            },
+            {
+              "choiceId": "NC04-EX24-D",
+              "text": "31"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC04-EX24-C"
+          ],
+          "explanation": "On écrit x + 8 = 23 ; donc x = 23 − 8 = 15 cartes.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-04-equations-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC04-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC04-AUTO-11",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-04-equations",
+          "competencyId": "competency-m5-alg-04-equations",
+          "prompt": "La solution de x + 6 = 14 est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC04-AUTO-11-A",
+              "text": "6"
+            },
+            {
+              "choiceId": "NC04-AUTO-11-B",
+              "text": "8"
+            },
+            {
+              "choiceId": "NC04-AUTO-11-C",
+              "text": "20"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC04-AUTO-11-B"
+          ],
+          "explanation": "x = 14 − 6 = 8.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-04-equations-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC04-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC04-AUTO-12",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-04-equations",
+          "competencyId": "competency-m5-alg-04-equations",
+          "prompt": "La solution de 5x = 45 est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC04-AUTO-12-A",
+              "text": "8"
+            },
+            {
+              "choiceId": "NC04-AUTO-12-B",
+              "text": "9"
+            },
+            {
+              "choiceId": "NC04-AUTO-12-C",
+              "text": "10"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC04-AUTO-12-B"
+          ],
+          "explanation": "x = 45 ÷ 5 = 9.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-04-equations-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC04-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC04-REV-14",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-04-equations",
+          "competencyId": "competency-m5-alg-04-equations",
+          "prompt": "La solution de x + 12 = 20 est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC04-REV-14-A",
+              "text": "6"
+            },
+            {
+              "choiceId": "NC04-REV-14-B",
+              "text": "8"
+            },
+            {
+              "choiceId": "NC04-REV-14-C",
+              "text": "12"
+            },
+            {
+              "choiceId": "NC04-REV-14-D",
+              "text": "32"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC04-REV-14-B"
+          ],
+          "explanation": "x = 20 − 12 = 8.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-04-equations-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC04-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC04-REV-15",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-04-equations",
+          "competencyId": "competency-m5-alg-04-equations",
+          "prompt": "La solution de 6x = 42 est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC04-REV-15-A",
+              "text": "6"
+            },
+            {
+              "choiceId": "NC04-REV-15-B",
+              "text": "7"
+            },
+            {
+              "choiceId": "NC04-REV-15-C",
+              "text": "8"
+            },
+            {
+              "choiceId": "NC04-REV-15-D",
+              "text": "36"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC04-REV-15-B"
+          ],
+          "explanation": "x = 42 ÷ 6 = 7.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-fractions-calcul-litteral-cours"
+          ],
+          "provenance": "Question issue de la banque de révision/automatismes du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-04-equations-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC04-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -5995,7 +8867,14 @@
           "ALGPREUVE-Q02",
           "ALGPREUVE-Q03",
           "ALGPREUVE-Q04",
-          "ALGPREUVE-Q05"
+          "ALGPREUVE-Q05",
+          "ALG-PR-EX01",
+          "ALG-PR-EX02",
+          "ALG-PR-EX03",
+          "ALG-PR-EX04",
+          "ALG-PR-EX05",
+          "ALG-PR-EX06",
+          "ALG-PR-EX07"
         ],
         "revisions": [],
         "evaluation": []
@@ -6242,6 +9121,377 @@
             "src-eduscol-calcul-litteral"
           ],
           "provenance": "Question issue de la reconstitution éditoriale ALG-PREUVE ; réponse et explication intégrées au contrôle interne initial, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-05-preuve-generale-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "ALGPREUVE-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "ALG-PR-EX01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-05-preuve-generale",
+          "competencyId": "competency-m5-alg-05-preuve-generale",
+          "prompt": "Trois entiers consécutifs à partir de n s'écrivent :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "ALG-PR-EX01-A",
+              "text": "n, n+1, n+2"
+            },
+            {
+              "choiceId": "ALG-PR-EX01-B",
+              "text": "n, 2n, 3n"
+            },
+            {
+              "choiceId": "ALG-PR-EX01-C",
+              "text": "n, n+2, n+4"
+            }
+          ],
+          "correctChoiceIds": [
+            "ALG-PR-EX01-A"
+          ],
+          "explanation": "Deux entiers consécutifs diffèrent de 1.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs",
+            "src-eduscol-calcul-litteral"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-05-preuve-generale-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "ALGPREUVE-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "ALG-PR-EX02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-05-preuve-generale",
+          "competencyId": "competency-m5-alg-05-preuve-generale",
+          "prompt": "La somme de n, n+1 et n+2 se réduit à :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "ALG-PR-EX02-A",
+              "text": "3n+3"
+            },
+            {
+              "choiceId": "ALG-PR-EX02-B",
+              "text": "3n+2"
+            },
+            {
+              "choiceId": "ALG-PR-EX02-C",
+              "text": "n+3"
+            }
+          ],
+          "correctChoiceIds": [
+            "ALG-PR-EX02-A"
+          ],
+          "explanation": "n+(n+1)+(n+2)=3n+3.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs",
+            "src-eduscol-calcul-litteral"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-05-preuve-generale-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "ALGPREUVE-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "ALG-PR-EX03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-05-preuve-generale",
+          "competencyId": "competency-m5-alg-05-preuve-generale",
+          "prompt": "La factorisation de 3n+3 est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "ALG-PR-EX03-A",
+              "text": "3(n+1)"
+            },
+            {
+              "choiceId": "ALG-PR-EX03-B",
+              "text": "3(n+3)"
+            },
+            {
+              "choiceId": "ALG-PR-EX03-C",
+              "text": "n(3+3)"
+            }
+          ],
+          "correctChoiceIds": [
+            "ALG-PR-EX03-A"
+          ],
+          "explanation": "On met 3 en facteur : 3n+3=3(n+1).",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs",
+            "src-eduscol-calcul-litteral"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-05-preuve-generale-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "ALGPREUVE-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "ALG-PR-EX04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-05-preuve-generale",
+          "competencyId": "competency-m5-alg-05-preuve-generale",
+          "prompt": "Pourquoi la somme de trois entiers consécutifs est-elle divisible par 3 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "ALG-PR-EX04-A",
+              "text": "Elle s'écrit 3(n+1)"
+            },
+            {
+              "choiceId": "ALG-PR-EX04-B",
+              "text": "Elle est toujours paire"
+            },
+            {
+              "choiceId": "ALG-PR-EX04-C",
+              "text": "n vaut forcément 3"
+            }
+          ],
+          "correctChoiceIds": [
+            "ALG-PR-EX04-A"
+          ],
+          "explanation": "n+1 est un entier ; la somme est donc un multiple de 3.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs",
+            "src-eduscol-calcul-litteral"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-05-preuve-generale-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "ALGPREUVE-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "ALG-PR-EX05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-05-preuve-generale",
+          "competencyId": "competency-m5-alg-05-preuve-generale",
+          "prompt": "Un contre-exemple à « le carré de tout entier est strictement positif » est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "ALG-PR-EX05-A",
+              "text": "−2"
+            },
+            {
+              "choiceId": "ALG-PR-EX05-B",
+              "text": "0"
+            },
+            {
+              "choiceId": "ALG-PR-EX05-C",
+              "text": "3"
+            }
+          ],
+          "correctChoiceIds": [
+            "ALG-PR-EX05-B"
+          ],
+          "explanation": "0²=0, qui n'est pas strictement positif.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs",
+            "src-eduscol-calcul-litteral"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-05-preuve-generale-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "ALGPREUVE-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "ALG-PR-EX06",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-05-preuve-generale",
+          "competencyId": "competency-m5-alg-05-preuve-generale",
+          "prompt": "Pourquoi 2²=4 et 3²=9 ne suffisent-ils pas à démontrer une propriété sur tous les entiers ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "ALG-PR-EX06-A",
+              "text": "Ce sont seulement deux cas particuliers"
+            },
+            {
+              "choiceId": "ALG-PR-EX06-B",
+              "text": "Les calculs sont faux"
+            },
+            {
+              "choiceId": "ALG-PR-EX06-C",
+              "text": "Un carré est toujours négatif"
+            }
+          ],
+          "correctChoiceIds": [
+            "ALG-PR-EX06-A"
+          ],
+          "explanation": "Une démonstration générale doit être valable pour tout entier du domaine annoncé.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs",
+            "src-eduscol-calcul-litteral"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-alg-05-preuve-generale-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "ALGPREUVE-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "ALG-PR-EX07",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-alg-05-preuve-generale",
+          "competencyId": "competency-m5-alg-05-preuve-generale",
+          "prompt": "La somme de deux entiers consécutifs est toujours paire. Cette affirmation est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "ALG-PR-EX07-A",
+              "text": "Vraie, car elle vaut 2n"
+            },
+            {
+              "choiceId": "ALG-PR-EX07-B",
+              "text": "Fausse : n+(n+1)=2n+1 est impair"
+            },
+            {
+              "choiceId": "ALG-PR-EX07-C",
+              "text": "Vraie pour n pair seulement"
+            }
+          ],
+          "correctChoiceIds": [
+            "ALG-PR-EX07-B"
+          ],
+          "explanation": "La somme vaut 2n+1, qui est impair ; par exemple 4+5=9.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-complements-nombres-calculs",
+            "src-eduscol-calcul-litteral"
+          ],
+          "provenance": "Question issue de la banque d'exercices corrigés du recueil consolidé ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
           "editorialStatus": "draft",
           "audience": "official",
           "contentClassification": null,
