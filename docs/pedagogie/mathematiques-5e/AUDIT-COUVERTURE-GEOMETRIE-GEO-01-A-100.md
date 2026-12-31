@@ -89,6 +89,7 @@ Le BO distingue les automatismes des objectifs d'apprentissage. Le corpus doit p
 | `LECONS-GEO-90-A-95-RECONSTITUTIONS-EDITORIALES.md` | Famille des parallélogrammes, construction, aire du parallélogramme | Reconstitutions éditoriales, non historiques |
 | `LECONS-GEO-96-A-98-RECONSTITUTIONS-EDITORIALES.md` | Construction de triangles ; somme des angles avec démonstration ; médiatrices/cercle circonscrit en cas particulier | Reconstitutions éditoriales, non historiques |
 | `LECONS-GEO-96-A-98-RECONSTITUTIONS-EDITORIALES.md` | Ajout GEO-A07 : aire du triangle | Reconstitution éditoriale, non historique |
+| `REPERAGE-SYMETRIE-CENTRALE-ANGLES-AUTOMATISMES.md` | Repérage sur droite/plan, symétrie centrale, automatismes d'angles et symétrie axiale | Reconstitution éditoriale, non historique |
 | `REVISION-GEOMETRIE-GE01-GE03-RECUPERATION.md` | Révisions angles/parallélisme, triangles/droites remarquables, solides/volumes | Récupération partielle ; formulations et corrections parfois incomplètes |
 | `GEOMETRIE-COMPLEMENT-QUESTIONS-ET-FUSIONS-RECUPERATION.md` | Quatre items partiels du complément 12 questions et registre de fusions | Récupération partielle, pas une évaluation complète |
 
@@ -97,7 +98,7 @@ Le BO distingue les automatismes des objectifs d'apprentissage. Le corpus doit p
 1. **GEO-01 à GEO-45 :** retrouver les textes ou les reconstruire depuis un inventaire détaillé ; le registre actuel ne permet pas de savoir précisément quelles notions et questions sont couvertes par chaque identifiant.
 2. **GEO-46 à GEO-89 :** retrouver les textes intégraux avant toute fusion effective ; les arbitrages existants restent des propositions lorsqu'ils reposent sur des résumés.
 3. **Solides et espace :** consolider les cours sur perspectives, patrons, vues, volumes et conversions ; vérifier chaque item au BO et les révisions GE03.
-4. **Symétries :** fusionner GEO-64/65 et séparer clairement automatisme axial / objectif de symétrie centrale.
+4. **Symétries :** un premier recueil RSP-02/RSP-03 couvre désormais la symétrie centrale et les automatismes axiaux ; fusionner GEO-64/65 et comparer les exercices historiques avant harmonisation.
 5. **Médiatrices :** rapprocher GEO-79/85/A06/GEO-98, mais borner la progression aux triangles particuliers 5e.
 6. **Aire du triangle :** GEO-A07 est désormais rédigé, mais doit être relié à la leçon sur les hauteurs et à des problèmes de figures composées.
 7. **Révisions GE01–GE03 :** les textes exacts, distracteurs, figures et explications sont incomplets ; ne pas les déclarer intégralement récupérés.
@@ -148,3 +149,16 @@ Le fichier `../mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` c
 L'audit spécifique est `AUDIT-GRANDEURS-MESURES-5E.md`. Les questions GE03 historiquement récupérées sont distinguées des nouvelles reconstitutions. Les identifiants GM01–GM07 sont attestés dans le suivi, mais leurs textes intégraux n'ont pas été retrouvés dans le dépôt inspecté.
 
 **Correction de l'addendum 10 :** la phrase indiquant que les calculs de volumes, les conversions volume/capacité, l'aire du disque et le volume du cylindre n'étaient pas couverts est désormais dépassée. Ces thèmes ont une première rédaction dédiée ; ils restent à illustrer, relire indépendamment et valider. Le lot géométrie/espace et grandeurs/mesures demeure non terminé, non validé et non publiable.
+
+
+## 12. Addendum — repérage, symétrie centrale et automatismes (31/12/2026)
+
+Nouveau recueil : `REPERAGE-SYMETRIE-CENTRALE-ANGLES-AUTOMATISMES.md`.
+- RSP-01 : lire et placer des abscisses et coordonnées dans un repère orthogonal, en tenant compte des graduations et d'échelles différentes.
+- RSP-02 : définir et construire la symétrie centrale comme demi-tour ; propriétés de conservation.
+- RSP-03 : automatismes de vocabulaire des angles, angles supplémentaires/opposés par le sommet, bissectrice et symétrie axiale.
+- Exercices : 8 exercices/problèmes corrigés ; 10 automatismes ; 12 QCM corrigés ; évaluation de synthèse sur 20 points avec corrigé et barème.
+
+Ce lot traite explicitement les attendus 5e de repérage sur droite et dans le plan, de demi-tour/symétrie centrale et les automatismes de symétrie axiale et d'angles. La translation reste exclue du socle 5e et est réservée à la 4e. Les identifiants RSP sont provisoires et ne préjugent pas des fusions GEO-64/65/67.
+
+**Statut :** première rédaction complète, nouvelle reconstitution éditoriale ; figures, revue indépendante, comparaison aux textes historiques, harmonisation des identifiants et validation qualifiée restent à faire. Ne pas compter ce lot comme récupération historique ni comme contenu publiable.
