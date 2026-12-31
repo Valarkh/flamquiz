@@ -362,3 +362,13 @@ Les éléments retrouvés des révisions de statistiques et de probabilités son
 - PR01 : cinq énoncés, choix, réponses et consigne de transfert retrouvés ; l'explication historique de Q5 est disponible. Les explications historiques séparées de Q1–Q4 et la solution historique du transfert n'ont pas été retrouvées.
 
 Le document sépare explicitement les traces récupérées des compléments de correction rédigés maintenant. Les compléments ne doivent pas être confondus avec une récupération verbatim.
+
+
+## 15. Révisions PF01 et PI01 — récupération ciblée
+
+Les éléments retrouvés des révisions de proportionnalité/fonctions et de pensée informatique sont versionnés dans `mathematiques-5e/REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md`.
+
+- PF01 : cinq énoncés, choix, réponses et consigne de transfert retrouvés ; indication historique de prix unitaire pour Q1. Les autres explications détaillées et la solution historique du transfert ne sont pas disponibles.
+- PI01 : cinq énoncés, choix, réponses et consigne de transfert retrouvés. Aucun corrigé historique développé ni solution historique du transfert n'a été restitué.
+
+Les solutions et explications proposées maintenant sont isolées dans des sections de compléments éditoriaux ; elles ne sont pas présentées comme du texte historique.
