@@ -333,7 +333,7 @@ test("HOME-NATIVE-V1 L2 : catalogue natif, navigation hiérarchique, recherche e
   await login(page);
   await openNativeHome(page);
   await page.locator("[data-native-nav=catalogue]").click();
-  await waitForCatalogueCount(page, 33);
+  await waitForCatalogueCount(page, 34);
   assert.equal(await page.locator("[data-catalogue-level=Seconde]").count(), 0);
   assert.equal(await page.locator("[data-native-catalogue-root]").getAttribute("data-catalogue-progression"), "unavailable");
   const sixth = LESSON_CATALOGUE.filter(lesson => lesson.level === "6e");
@@ -367,7 +367,7 @@ test("HOME-NATIVE-V1 L2 : catalogue isolé par profil et cache disponible hors l
   await login(page);
   await openNativeHome(page, PROFILE_A);
   await page.locator("[data-native-nav=catalogue]").click();
-  await waitForCatalogueCount(page, 33);
+  await waitForCatalogueCount(page, 34);
   await page.locator("#switch-profile").click();
   await openNativeHome(page, PROFILE_B);
   await page.locator("[data-native-nav=catalogue]").click();
@@ -378,7 +378,7 @@ test("HOME-NATIVE-V1 L2 : catalogue isolé par profil et cache disponible hors l
   world.offline = true;
   await context.setOffline(true);
   await page.locator("[data-native-nav=catalogue]").click();
-  await waitForCatalogueCount(page, 33);
+  await waitForCatalogueCount(page, 34);
   await page.locator("[data-catalogue-source]").filter({ hasText: "Hors ligne" }).waitFor();
   assert.equal(await page.locator("[data-catalogue-lesson^=\"seconde.\"]").count(), 0);
   assert.ok(world.catalogueCalls.includes(PROFILE_A) && world.catalogueCalls.includes(PROFILE_B));
@@ -417,7 +417,7 @@ test("HOME-NATIVE-V1 L2 : une leçon affiche et lance ses contenus autorisés ex
   await login(page);
   await openNativeHome(page);
   await page.locator("[data-native-nav=catalogue]").click();
-  await waitForCatalogueCount(page, 33);
+  await waitForCatalogueCount(page, 34);
   await selectCatalogueLesson(page, lesson);
   assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /2 contenus pédagogiques autorisés/);
   assert.deepEqual(await page.locator("[data-catalogue-quiz]").evaluateAll(buttons => buttons.map(button => button.dataset.quizId)), ["catalogue-calcul-a", "catalogue-calcul-b"]);
@@ -437,7 +437,7 @@ test("HOME-NATIVE-V1 L2 : un quiz personnel avec lessonId reste hors catalogue m
   await login(page);
   await openNativeHome(page);
   await page.locator("[data-native-nav=catalogue]").click();
-  await waitForCatalogueCount(page, 33);
+  await waitForCatalogueCount(page, 34);
   await selectCatalogueLesson(page, lesson);
   assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /Aucun contenu pédagogique autorisé/);
   assert.equal(await page.locator("[data-catalogue-quiz]").count(), 0);
@@ -461,7 +461,7 @@ test("HOME-NATIVE-V1 L2 : le catalogue refuse les associations autorisées contr
   await login(page);
   await openNativeHome(page);
   await page.locator("[data-native-nav=catalogue]").click();
-  await waitForCatalogueCount(page, 33);
+  await waitForCatalogueCount(page, 34);
   await selectCatalogueLesson(page, lesson);
   assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /Aucun contenu pédagogique autorisé/);
   assert.equal(await page.locator("[data-catalogue-quiz]").count(), 0);
@@ -483,7 +483,7 @@ test("HOME-NATIVE-V1 L2 : une réponse autorisation falsifiée invalide tout le 
   await login(page);
   await openNativeHome(page);
   await page.locator("[data-native-nav=catalogue]").click();
-  await waitForCatalogueCount(page, 33);
+  await waitForCatalogueCount(page, 34);
   await selectCatalogueLesson(page, lesson);
   assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /sans preuve serveur fraîche/);
   assert.equal(await page.locator("[data-catalogue-quiz]").count(), 0);
@@ -500,7 +500,7 @@ test("HOME-NATIVE-V1 L2 : un quiz de catalogue obsolète ne se lance pas après 
   await login(page);
   await openNativeHome(page, PROFILE_A);
   await page.locator("[data-native-nav=catalogue]").click();
-  await waitForCatalogueCount(page, 33);
+  await waitForCatalogueCount(page, 34);
   await selectCatalogueLesson(page, lesson);
   const staleButton = await page.locator("[data-catalogue-quiz][data-quiz-id=quiz-calcul]").elementHandle();
   await page.locator("#switch-profile").click();
@@ -524,7 +524,7 @@ test("HOME-NATIVE-V1 L2 : autorisations non cachées hors ligne et quiz personne
   await login(page);
   await openNativeHome(page);
   await page.locator("[data-native-nav=catalogue]").click();
-  await waitForCatalogueCount(page, 33);
+  await waitForCatalogueCount(page, 34);
   await selectCatalogueLesson(page, lesson);
   await page.locator("[data-catalogue-quiz][data-quiz-id=catalogue-offline]").waitFor();
   await page.evaluate(({ profileId, quiz }) => {
@@ -540,7 +540,7 @@ test("HOME-NATIVE-V1 L2 : autorisations non cachées hors ligne et quiz personne
   await openNativeHome(page, PROFILE_A, "cache");
   world.offline = true;
   await page.locator("[data-native-nav=catalogue]").click();
-  await waitForCatalogueCount(page, 33);
+  await waitForCatalogueCount(page, 34);
   await page.locator("[data-catalogue-source]").filter({ hasText: "Actualisation impossible" }).waitFor();
   await selectCatalogueLesson(page, lesson);
   assert.match(await page.locator("[data-catalogue-lesson-detail]").textContent(), /sans preuve serveur fraîche/);
@@ -576,7 +576,7 @@ test("HOME-NATIVE-V1 L2 : lancement, sauvegarde, reprise, fin et retour à l’a
   await page.locator("[data-paused-quiz=quiz-42]").waitFor();
   assert.equal(await page.locator("iframe.game-frame").count(), 0);
   await page.locator("[data-native-nav=catalogue]").click();
-  await waitForCatalogueCount(page, 33);
+  await waitForCatalogueCount(page, 34);
   await page.locator("[data-paused-quiz=quiz-42]").waitFor();
   await page.locator("#resume-quiz").click();
   frame = page.frameLocator("iframe.game-frame");
