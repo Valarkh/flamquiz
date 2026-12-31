@@ -16,7 +16,7 @@ import { createRevisionResourceService } from './revision-resources.js';
 import { createRevisionOfflineSigner } from './revision-offline.js';
 
 // M165.1 — liste blanche des niveaux de profil (miroir de la contrainte SQL profiles.level).
-const PROFILE_LEVELS = new Set(['6e', 'Seconde']);
+const PROFILE_LEVELS = new Set(['6e', '5e', 'Seconde']);
 
 export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride, pinPepper = '', reauthParent = null, revisionOfflinePrivateKey = null, revisionOfflineKeyring = null, revisionOfflineTtlMs = undefined, revisionOfflineSigner = null, revisionNow = () => new Date() }) {
   const authenticator = createAuthenticator({

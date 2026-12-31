@@ -253,7 +253,7 @@ export function writeNativeQuizCache(storage, profileId, quizzes, at = Date.now(
 }
 
 function validCatalogueLevel(level) {
-  return level === "6e" || level === "Seconde";
+  return level === "6e" || level === "5e" || level === "Seconde";
 }
 
 export function normalizeCatalogueResponse(response, profileId, expectedLevel) {
