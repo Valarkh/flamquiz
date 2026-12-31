@@ -73,6 +73,25 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function normalizedRevisionOf(value) {
+  if (value === undefined || value === null) return null;
+  if (!value || typeof value !== "object" || Array.isArray(value)
+    || !safeIdentifier(value.quizId, "") || !safeIdentifier(value.quizVersion, "")) {
+    throw new TypeError("revisionOf requires a valid quizId and quizVersion");
+  }
+  return { quizId: value.quizId, quizVersion: value.quizVersion };
+}
+
+export function isValidRevisionQuiz(quiz, revisionOf) {
+  const expectedScope = revisionOf.quizId.startsWith("catalogue-") ? "official" : "personal";
+  return quiz?.quizType === "revision" && quiz.rev === true
+    && quiz.revisionOf?.quizId === revisionOf.quizId
+    && quiz.revisionOf?.quizVersion === revisionOf.quizVersion
+    && quiz.revisionOf?.sourceScope === expectedScope
+    && quiz.questions.every(question => question.contentClassification?.level === "SIMPLE"
+      && question.media === undefined && question.interaction === undefined);
+}
+
 function canonicalDocumentContent(value) {
   const { best: _best, documentRevision: _documentRevision, generationStatus: _generationStatus, ...content } = value;
   const sort = item => {
@@ -390,8 +409,11 @@ export function createClaudeCompatibility({
     async json(prompt, options = {}) {
       if (typeof prompt !== "string" || !prompt.trim()) throw new TypeError("quiz prompt is required");
       const sourceImages = Array.isArray(options.images) ? options.images : [];
+      const revisionOf = normalizedRevisionOf(options.revisionOf);
+      if (revisionOf && sourceImages.length > 0) throw new TypeError("revision reuse does not accept images");
       const images = await Promise.all(sourceImages.map(imageBlobToDataUrl));
-      const fingerprint = await hashPort.sha256(prompt + "\n" + images.join("\n"));
+      const revisionFingerprint = revisionOf ? "\n" + JSON.stringify(revisionOf) : "";
+      const fingerprint = await hashPort.sha256(prompt + "\n" + images.join("\n") + revisionFingerprint);
       let pending = readPendingGeneration();
       if (pending && pending.fingerprint !== fingerprint) {
         // Never overwrite an intent whose publication or quota outcome is uncertain.
@@ -426,7 +448,13 @@ export function createClaudeCompatibility({
           generationId: typeof options.generationId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(options.generationId)
             ? options.generationId : createOperationId("gen"),
           fingerprint,
-          createdAt: new Date().toISOString()
+          createdAt: new Date().toISOString(),
+          ...(revisionOf ? { request: {
+            prompt,
+            revisionOf,
+            level: typeof options.level === "string" ? options.level : null,
+            chapterId: typeof options.chapterId === "string" ? options.chapterId : null
+          } } : {})
         };
         writePendingGeneration(pending);
       }
@@ -438,6 +466,7 @@ export function createClaudeCompatibility({
           images,
           level: options.level,
           chapterId: options.chapterId,
+          ...(revisionOf ? { revisionOf } : {}),
           generationId: pending.generationId,
           signal: options.signal,
           onProgress: options.onText
@@ -478,6 +507,9 @@ export function createClaudeCompatibility({
         || (quiz.profileId && quiz.profileId !== profileId)) {
         throw new M153Error("SERVER_RESPONSE_INVALID", "Generated quiz response is invalid; recovery intent was preserved");
       }
+      if (revisionOf && !isValidRevisionQuiz(quiz, revisionOf)) {
+        throw new M153Error("SERVER_RESPONSE_INVALID", "Generated revision does not match its source or SIMPLE contract; recovery intent was preserved");
+      }
       if (generated?.quota && typeof onAiQuotaChange === "function") {
         try { onAiQuotaChange(generated.quota); } catch { }
       }
@@ -494,6 +526,10 @@ export function createClaudeCompatibility({
     async getGeneration(generationId) {
       if (typeof runtime.getAiGeneration !== "function") throw new TypeError("generation recovery is not available");
       return runtime.getAiGeneration(profileId, generationId);
+    },
+    getPending() {
+      const pending = readPendingGeneration();
+      return pending ? clone(pending) : null;
     }
   });
 

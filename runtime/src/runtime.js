@@ -288,10 +288,15 @@ export function createFlamQuizRuntime({
         error.code = "AI_PROVIDER_NOT_CONFIGURED";
         throw error;
       }
+      if (revisionOf && images !== undefined && (!Array.isArray(images) || images.length > 0)) {
+        const error = new Error("revision reuse does not accept images");
+        error.code = "AI_REVISION_SOURCE_INVALID";
+        throw error;
+      }
       // M168 — generationId porte l'idempotence durable de l'intention (registre serveur).
       const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quiz", {
         method: "POST",
-        body: { prompt, images, level, chapterId, ...(revisionOf ? { revisionOf } : {}), ...(typeof generationId === "string" && generationId ? { generationId } : {}) },
+        body: { prompt, ...(revisionOf ? { revisionOf } : { images }), level, chapterId, ...(typeof generationId === "string" && generationId ? { generationId } : {}) },
         signal
       });
       if (typeof onProgress === "function") onProgress("completed");

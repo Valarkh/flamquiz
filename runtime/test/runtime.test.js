@@ -257,6 +257,38 @@ test("runtime generation uses the revision carried by a duplicate generation rec
   assert.equal(result.generation.documentRevision, 3);
 });
 
+test("M179 runtime revision refuse les images et omet le champ images vide dans la requête", async () => {
+  const session = { access_token: "jwt", user: { id: "parent-id" } };
+  const client = { auth: {
+    getSession: async () => ({ data: { session }, error: null }),
+    signOut: async () => ({ data: {}, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+  }};
+  const bodies = [];
+  const runtime = createFlamQuizRuntime({
+    config: parseRuntimeConfig({ ...configInput, ai: { provider: "server" } }),
+    createSupabaseClient: () => client,
+    deviceStorage: { get: async () => "device-1", set: async () => {} },
+    fetchImpl: async (_url, init) => {
+      bodies.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({
+        ok: true, quiz: makeValidGeneratedQuiz(),
+        generation: { generationId: "gen-revision", status: "completed", quizId: "quiz-1", quizVersion: "v1", documentRevision: 1 },
+        documentRevision: 1
+      }), { status: 200 });
+    }
+  });
+  const revisionOf = { quizId: "catalogue-m179", quizVersion: "v1" };
+  await assert.rejects(() => runtime.generateQuiz({
+    profileId: "profile-1", prompt: "Révision", images: ["data:image/png;base64,AA=="], revisionOf
+  }), error => error.code === "AI_REVISION_SOURCE_INVALID");
+  assert.equal(bodies.length, 0);
+  await runtime.generateQuiz({ profileId: "profile-1", prompt: "Révision", images: [], revisionOf });
+  assert.equal(bodies.length, 1);
+  assert.equal(Object.hasOwn(bodies[0], "images"), false);
+  assert.deepEqual(bodies[0].revisionOf, revisionOf);
+});
+
 test("runtime does not call protected API without an authenticated session", async () => {
   const client = { auth: {
     signUp: async () => ({ data: {}, error: null }),

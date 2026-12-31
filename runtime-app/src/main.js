@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { scrypt } from "@noble/hashes/scrypt";
 import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig, createPinClient, createBrowserPinStorage } from "../../runtime/src/index.js";
 import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
-import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
+import { isValidCompletedGeneration, isValidRevisionQuiz } from "../../runtime/src/claude-compat.js";
 import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, startVersionForQuiz } from "../../runtime/src/session-protocol.js";
 import { getNearTransferCheck, resolveAnswerFeedback } from "../../runtime/src/pedagogical-feedback.js";
 import { resolveSnapshotApplication, snapshotGuardError, validateServerSnapshot } from "../../runtime/src/snapshot-guard.js";
@@ -739,6 +739,134 @@ function nativeQuizButton(native, index) {
   </button>`;
 }
 
+function quizIdentity(quiz) {
+  return {
+    quizId: quiz?.quizId || quiz?.id || "",
+    quizVersion: quiz?.quizVersion || ""
+  };
+}
+
+function sameQuizIdentity(left, right) {
+  const a = quizIdentity(left);
+  const b = quizIdentity(right);
+  return Boolean(a.quizId && a.quizVersion && a.quizId === b.quizId && a.quizVersion === b.quizVersion);
+}
+
+function trackNativeRevisionMistakes(native, sessionState) {
+  if (!native.activeQuiz || !sameQuizIdentity(native.activeQuiz, sessionState?.quiz)) return;
+  sessionState.answers.forEach((answer, index) => {
+    if (answer !== null && answer !== sessionState.quiz.questions[index]?.answer) {
+      native.revisionMistakeQuestions.add(index);
+    }
+  });
+}
+
+function captureCompletedRevision(native, outcome) {
+  const current = state.currentQuizState;
+  const source = native.activeQuiz;
+  if (outcome !== "finished" || !current || !source || !sameQuizIdentity(source, current.quiz)
+    || source.quizType === "revision" || source.rev === true
+    || current.answers.length !== source.questions.length
+    || current.answers.some(answer => !Number.isInteger(answer))) return;
+  trackNativeRevisionMistakes(native, current);
+  const incorrectCount = native.revisionMistakeQuestions.size;
+  if (incorrectCount > 0) native.completedRevision = { source, incorrectCount };
+}
+
+function revisionRequest(source, native, incorrectCount) {
+  const revisionOf = quizIdentity(source);
+  if (!/^[A-Za-z0-9._:-]{1,128}$/.test(revisionOf.quizId)
+    || !/^[A-Za-z0-9._:-]{1,128}$/.test(revisionOf.quizVersion)) return null;
+  const level = typeof source.level === "string" && source.level ? source.level : native.profile.level || "6e";
+  const chapterId = typeof source.chapterId === "string" && source.chapterId
+    ? source.chapterId : typeof source.chapitre === "string" ? source.chapitre : null;
+  return {
+    prompt: `Créer une révision avec des questions nouvelles sur les notions de « ${source.title} ». L'élève a rencontré ${incorrectCount} difficulté${incorrectCount > 1 ? "s" : ""}; ne recopier aucun énoncé source.`,
+    revisionOf,
+    level,
+    chapterId
+  };
+}
+
+function ownedGeneratedQuiz(quiz, profileId) {
+  if (quiz.profileId === undefined) {
+    Object.defineProperty(quiz, "profileId", {
+      value: profileId,
+      enumerable: false,
+      configurable: true,
+      writable: true
+    });
+  }
+  return quiz;
+}
+
+function pendingRevisionRequest(pending) {
+  const request = pending?.request;
+  const revisionOf = request?.revisionOf;
+  if (!request || typeof request.prompt !== "string" || !request.prompt.trim() || request.prompt.length > 12000
+    || !revisionOf || typeof revisionOf !== "object"
+    || !/^[A-Za-z0-9._:-]{1,128}$/.test(revisionOf.quizId || "")
+    || !/^[A-Za-z0-9._:-]{1,128}$/.test(revisionOf.quizVersion || "")
+    || (request.level !== null && typeof request.level !== "string")
+    || (request.chapterId !== null && typeof request.chapterId !== "string")) return null;
+  return {
+    prompt: request.prompt,
+    revisionOf: { quizId: revisionOf.quizId, quizVersion: revisionOf.quizVersion },
+    level: request.level,
+    chapterId: request.chapterId
+  };
+}
+
+function proposalFromPending(native, pending, request) {
+  return {
+    ...request,
+    source: {
+      title: "Ton activité précédente",
+      ...request.revisionOf,
+      level: request.level || native.profile.level
+    },
+    incorrectCount: null,
+    generationId: pending.generationId,
+    status: "waiting",
+    message: "Recherche de ta révision précédente…",
+    retryable: false,
+    quiz: null
+  };
+}
+
+function revisionErrorMessage(error) {
+  if (error?.code === "NETWORK_UNAVAILABLE") return "La connexion est nécessaire pour créer ou retrouver cette révision. Ta demande est conservée sur cet appareil ; réessaie lorsque le réseau revient.";
+  if (error?.code === "AI_REVISION_SOURCE_NOT_FOUND") return "La source de cette révision n’est plus disponible ou autorisée. Aucune nouvelle génération n’a été lancée.";
+  if (error?.code === "AI_REVISION_SOURCE_INVALID") return "La source de cette révision n’est plus intacte. Aucune nouvelle génération n’a été lancée.";
+  if (error?.code === "AI_GENERATION_OUTCOME_UNKNOWN" || error?.code === "AI_GENERATION_IN_PROGRESS") return "La création précédente est encore en vérification. Ne lance pas une seconde révision ; utilise « Vérifier ».";
+  if (error?.code === "AI_QUOTA_EXCEEDED") return "Le quota de génération est atteint. Demande à un adulte ; ton activité précédente reste inchangée.";
+  return "La révision n’a pas pu aboutir. Ton activité et ton résultat précédents sont inchangés.";
+}
+
+function nativeRevisionPanel(native) {
+  const proposal = native.revisionProposal;
+  if (!proposal) return "";
+  const offered = proposal.status === "offered";
+  const ready = proposal.status === "ready" && proposal.quiz;
+  const loading = proposal.status === "loading" || native.revisionBusy || native.revisionReconciling;
+  const waiting = proposal.status === "waiting";
+  const canAccept = offered || ((proposal.status === "error" || proposal.status === "offline") && proposal.retryable);
+  const message = proposal.message || (offered
+    ? `Tu as rencontré ${proposal.incorrectCount} difficulté${proposal.incorrectCount > 1 ? "s" : ""} dans « ${proposal.source.title} ». Veux-tu t’entraîner avec des questions différentes ?`
+    : "Ta révision est une activité séparée.");
+  return `<section class="panel native-revision" data-revision-proposal data-revision-status="${escapeText(proposal.status)}">
+    <h2>Réviser autrement</h2>
+    <p data-revision-message>${escapeText(message)}</p>
+    <p class="small muted">Cette activité ne modifie ni ton résultat précédent, ni ta maîtrise de la leçon, ni tes récompenses. ${offered ? "Si tu acceptes, une génération IA utilisera le quota prévu pour ton profil. Tu peux aussi ignorer cette proposition sans rien perdre." : ""}</p>
+    <div class="actions">
+      ${canAccept && !loading ? `<button class="primary" type="button" data-revision-accept>${offered ? "Oui, créer ma révision" : "Réessayer"}</button>` : ""}
+      ${ready && !loading ? '<button class="primary" type="button" data-revision-open>Ouvrir ma révision</button>' : ""}
+      ${waiting && !loading ? '<button class="secondary" type="button" data-revision-check>Vérifier</button>' : ""}
+      ${!loading ? `<button class="secondary" type="button" data-revision-dismiss>${offered ? "Non, merci" : "Plus tard"}</button>` : ""}
+    </div>
+  </section>`;
+}
+
 function createNativeStartId() {
   if (globalThis.crypto?.randomUUID) return `start-${globalThis.crypto.randomUUID()}`;
   return `start-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -936,7 +1064,7 @@ function renderNativeContent() {
   if (native.view === "quizzes") {
     const groups = groupQuizzesBySubject(native.quizzes);
     content.innerHTML = `<section class="native-view-heading"><h1>Mes quiz / Révisions</h1><p class="muted" data-quiz-source>${escapeText(nativeSourceText(native.quizSource, "quizzes"))}</p></section>
-      ${notice}
+      ${notice}${nativeRevisionPanel(native)}
       ${native.invalidQuizCount ? `<p class="status error">${native.invalidQuizCount} document(s) illisible(s) ignoré(s), sans modification.</p>` : ""}
       ${groups.length ? groups.map(([subject, quizzes]) => `<section class="native-quiz-group"><h2>${escapeText(subject)}</h2><div class="native-card-grid">${quizzes.map(quiz => nativeQuizButton(native, native.quizzes.indexOf(quiz))).join("")}</div></section>`).join("") : `<section class="panel"><p>${native.quizSource === "unavailable" ? "Les quiz ne peuvent pas être actualisés. Réessaie lorsque la connexion sera rétablie." : "Aucun quiz enregistré dans ce profil pour le moment."}</p></section>`}
       <p class="small muted">Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue.</p>`;
@@ -953,7 +1081,7 @@ function renderNativeContent() {
   } else {
     const activities = native.quizzes.slice(0, 3).map(quiz => nativeQuizButton(native, native.quizzes.indexOf(quiz))).join("");
     content.innerHTML = `<section class="native-hero"><div><span class="pill">Niveau ${escapeText(native.profile.level || "non renseigné")}</span><h1>Bonjour ${escapeText(native.profile.displayName)}</h1><p class="muted">Retrouve tes quiz et ta progression.</p></div><img class="native-mascot" src="/illustrations/mascotte-emotion-joy.webp" alt="Flamme, la mascotte Flam’Quiz"></section>
-      ${notice}${nativeProjectionPanel(native)}
+      ${notice}${nativeProjectionPanel(native)}${nativeRevisionPanel(native)}
       ${paused ? "" : ""}
       <section class="native-activities"><div class="native-section-heading"><h2>Mes activités</h2><button class="link-button" type="button" data-native-go="quizzes">Tous mes quiz</button></div>
         <p class="small muted" data-quiz-source>${escapeText(nativeSourceText(native.quizSource, "quizzes"))}</p>
@@ -971,10 +1099,172 @@ function renderNativeContent() {
       if (quiz) void startNativeQuiz(quiz);
     });
   }
+  const revisionAccept = content.querySelector("[data-revision-accept]");
+  if (revisionAccept) revisionAccept.addEventListener("click", () => { void acceptNativeRevision(native); });
+  const revisionOpen = content.querySelector("[data-revision-open]");
+  if (revisionOpen) revisionOpen.addEventListener("click", () => {
+    if (native.revisionProposal?.quiz) void startNativeQuiz(native.revisionProposal.quiz);
+  });
+  const revisionCheck = content.querySelector("[data-revision-check]");
+  if (revisionCheck) revisionCheck.addEventListener("click", () => { void reconcilePendingRevision(native); });
+  const revisionDismiss = content.querySelector("[data-revision-dismiss]");
+  if (revisionDismiss) revisionDismiss.addEventListener("click", () => {
+    native.dismissedRevisionId = native.revisionProposal?.generationId || null;
+    native.revisionProposal = null;
+    native.completedRevision = null;
+    renderNativeContent();
+  });
   const resume = pausedContainer.querySelector("#resume-quiz");
   if (resume) resume.addEventListener("click", () => { if (native.paused) void startNativeQuiz(native.paused.quiz, native.paused); });
   const abandon = pausedContainer.querySelector("#abandon-quiz");
   if (abandon) abandon.addEventListener("click", () => { void abandonNativeQuiz(); });
+}
+
+async function acceptNativeRevision(native) {
+  const proposal = native.revisionProposal;
+  if (!proposal || native.revisionBusy || native.revisionReconciling || state.activeProfileId !== native.profile.profileId) return;
+  const generation = state.profileFlowGeneration;
+  const sample = state.activeBridge?.use("sample");
+  if (!sample) return;
+  proposal.generationId ||= createNativeStartId().replace(/^start-/, "gen-");
+  proposal.status = "loading";
+  proposal.message = "Création de ta révision en cours. Tu peux quitter cet écran ; la demande sera retrouvée sur cet appareil.";
+  proposal.retryable = false;
+  native.dismissedRevisionId = null;
+  native.revisionBusy = true;
+  renderNativeContent();
+  try {
+    const quiz = await sample.json(proposal.prompt, {
+      images: [],
+      level: proposal.level,
+      chapterId: proposal.chapterId,
+      generationId: proposal.generationId,
+      revisionOf: proposal.revisionOf
+    });
+    if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
+    proposal.quiz = ownedGeneratedQuiz(quiz, native.profile.profileId);
+    proposal.generationId = quiz.generationId || proposal.generationId;
+    proposal.status = "ready";
+    proposal.message = `Ta révision « ${quiz.title} » est prête. Elle contient uniquement des questions simples, sans image ni manipulation.`;
+    await refreshNativeData(native);
+  } catch (error) {
+    if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
+    let pending = null;
+    try { pending = sample.getPending(); } catch {}
+    proposal.generationId = pending?.generationId || proposal.generationId;
+    proposal.status = error?.code === "NETWORK_UNAVAILABLE" ? "offline" : "error";
+    proposal.retryable = error?.retryable === true || ["NETWORK_UNAVAILABLE", "AI_GENERATION_IN_PROGRESS", "AI_RECOVERY_PENDING", "AI_GENERATION_NOT_FOUND"].includes(error?.code);
+    proposal.message = revisionErrorMessage(error);
+  } finally {
+    if (generation === state.profileFlowGeneration && state.native === native && !native.destroyed) {
+      native.revisionBusy = false;
+      renderNativeContent();
+    }
+  }
+}
+
+async function reconcilePendingRevision(native) {
+  if (!native || native.destroyed || native.revisionBusy || native.revisionReconciling
+    || state.activeProfileId !== native.profile.profileId) return;
+  const sample = state.activeBridge?.use("sample");
+  if (!sample) return;
+  let pending;
+  try { pending = sample.getPending(); } catch { return; }
+  const request = pendingRevisionRequest(pending);
+  if (!request || native.dismissedRevisionId === pending.generationId) return;
+  const generation = state.profileFlowGeneration;
+  const proposal = native.revisionProposal?.generationId === pending.generationId
+    ? native.revisionProposal : proposalFromPending(native, pending, request);
+  native.revisionProposal = proposal;
+  native.revisionReconciling = true;
+  proposal.status = "waiting";
+  proposal.message = "Recherche de ta révision précédente…";
+  renderNativeContent();
+  let result = null;
+  let failure = null;
+  try {
+    result = await state.runtime.getAiGeneration(native.profile.profileId, pending.generationId);
+  } catch (error) {
+    failure = error;
+  }
+  if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
+  native.revisionReconciling = false;
+  if (failure) {
+    proposal.status = failure?.code === "AI_GENERATION_NOT_FOUND" ? "error" : "offline";
+    proposal.retryable = true;
+    proposal.message = failure?.code === "AI_GENERATION_NOT_FOUND"
+      ? "Cette demande n’a pas été enregistrée. Tu peux réessayer sans changer ton activité précédente."
+      : revisionErrorMessage(failure);
+    renderNativeContent();
+    return;
+  }
+  const status = result?.generation?.status;
+  const matches = result?.generation?.generationId === pending.generationId;
+  if (matches && status === "completed"
+    && isValidCompletedGeneration(result, pending.generationId, native.profile.profileId)
+    && isValidRevisionQuiz(result.quiz, request.revisionOf)) {
+    try { localStorage.removeItem("flamquiz.ai-pending." + native.profile.profileId); } catch {}
+    proposal.quiz = ownedGeneratedQuiz(result.quiz, native.profile.profileId);
+    proposal.status = "ready";
+    proposal.message = `Ta révision « ${result.quiz.title} » a été retrouvée. Aucun nouvel appel de génération n’a été nécessaire.`;
+  } else if (matches && status === "failed_retryable") {
+    proposal.status = "error";
+    proposal.retryable = true;
+    proposal.message = "La création précédente peut être reprise avec la même demande. Ton activité source sera vérifiée à nouveau.";
+  } else if (matches && (status === "failed_final" || status === "unusable_source")) {
+    try { localStorage.removeItem("flamquiz.ai-pending." + native.profile.profileId); } catch {}
+    proposal.status = "error";
+    proposal.retryable = false;
+    proposal.message = "La création précédente n’a pas abouti. Aucune nouvelle génération ne sera lancée automatiquement.";
+  } else {
+    proposal.status = "waiting";
+    proposal.retryable = false;
+    proposal.message = "La création précédente est encore en cours ou en vérification. Utilise « Vérifier » plus tard ; ne lance pas de seconde génération.";
+  }
+  renderNativeContent();
+}
+
+async function prepareNativeRevisionProposal(native) {
+  if (native.revisionProposal || state.sessionClearError) return;
+  const sample = state.activeBridge?.use("sample");
+  if (sample) {
+    let pending = null;
+    try { pending = sample.getPending(); } catch {}
+    if (pendingRevisionRequest(pending)) {
+      await reconcilePendingRevision(native);
+      return;
+    }
+  }
+  const completed = native.completedRevision;
+  native.completedRevision = null;
+  if (!completed || state.native !== native || native.destroyed) return;
+  let source = null;
+  if (isOfficialCatalogueQuiz(completed.source)) {
+    const revalidation = await revalidateOfficialQuiz(native.profile, completed.source);
+    if (state.native !== native || native.destroyed) return;
+    if (revalidation.status === "authorized") source = revalidation.quiz;
+    else {
+      native.notice = officialSessionNotice(revalidation.status);
+      native.noticeKind = "error";
+      renderNativeContent();
+      return;
+    }
+  } else if (native.quizSource === "fresh") {
+    source = native.quizzes.find(quiz => sameQuizIdentity(quiz, completed.source)) || null;
+  }
+  const request = source ? revisionRequest(source, native, completed.incorrectCount) : null;
+  if (!request || state.native !== native || native.destroyed) return;
+  native.revisionProposal = {
+    ...request,
+    source,
+    incorrectCount: completed.incorrectCount,
+    generationId: null,
+    status: "offered",
+    message: "",
+    retryable: false,
+    quiz: null
+  };
+  renderNativeContent();
 }
 
 function clearNativeTransfer(native) {
@@ -1269,7 +1559,12 @@ async function startNativeQuiz(quiz, resumeState = null) {
   }
   native.notice = "";
   native.view = "game";
+  native.revisionProposal = null;
+  native.completedRevision = null;
+  native.dismissedRevisionId = null;
+  native.revisionMistakeQuestions = new Set();
   native.activeQuiz = resumeState ? resumeState.quiz : quiz;
+  if (resumeState) trackNativeRevisionMistakes(native, resumeState);
   native.activeStartId = createNativeStartId();
   clearNativeTransfer(native);
   state.currentQuizState = resumeState;
@@ -1341,6 +1636,7 @@ async function finishNativeReturn(native) {
   native.view = "home";
   renderNativeContent();
   await refreshNativeData(native);
+  await prepareNativeRevisionProposal(native);
 }
 
 async function abandonNativeQuiz() {
@@ -1394,6 +1690,7 @@ function onNativeSessionMessage(event, native) {
     const authoritative = authoritativeSessionState(native, message.state);
     if (!authoritative) return;
     state.currentQuizState = authoritative;
+    trackNativeRevisionMistakes(native, authoritative);
     scheduleNativeSave(native);
     return;
   }
@@ -1402,6 +1699,7 @@ function onNativeSessionMessage(event, native) {
     return;
   }
   if (message.type === SESSION_MESSAGE_TYPES.END) {
+    captureCompletedRevision(native, message.outcome);
     clearNativeTransfer(native);
     state.currentQuizState = null;
     state.lastSessionSaveJson = "";
@@ -1526,6 +1824,12 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     activeQuiz: null,
     activeStartId: null,
     transfer: null,
+    revisionMistakeQuestions: new Set(),
+    completedRevision: null,
+    revisionProposal: null,
+    revisionBusy: false,
+    revisionReconciling: false,
+    dismissedRevisionId: null,
     helloReceived: false,
     pendingCommand: null,
     saveChain: Promise.resolve(),
@@ -1587,11 +1891,13 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
       }
     }).catch(() => {});
     void refreshNativeData(native);
+    void reconcilePendingRevision(native);
     if (native.view === "catalogue") void refreshNativeCatalogue(native);
   };
   window.addEventListener("online", state.sessionOnlineListener);
   renderNativeContent();
   void refreshNativeData(native);
+  void reconcilePendingRevision(native);
 }
 
 function detachSessionListener() {

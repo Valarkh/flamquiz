@@ -58,6 +58,7 @@ function retryableTransactionError(error) {
 
 export function calculateRewardStars({
   bonus = false,
+  revision = false,
   dailyRewardAlreadyGranted = false,
   percent,
   earnedPoints,
@@ -66,7 +67,7 @@ export function calculateRewardStars({
   assert(Number.isFinite(percent) && percent >= 0 && percent <= 100, 400, 'INVALID_REWARD_INPUT', 'percent is invalid');
   assert(Number.isSafeInteger(earnedPoints) && earnedPoints >= 0, 400, 'INVALID_REWARD_INPUT', 'earnedPoints is invalid');
   assert(previousBestEarnedPoints === null || (Number.isSafeInteger(previousBestEarnedPoints) && previousBestEarnedPoints >= 0), 400, 'INVALID_REWARD_INPUT', 'previous best score is invalid');
-  const newRecord = !bonus && previousBestEarnedPoints !== null && earnedPoints > previousBestEarnedPoints;
+  const newRecord = !bonus && !revision && previousBestEarnedPoints !== null && earnedPoints > previousBestEarnedPoints;
   return { stars: 0, recordBonus: false, newRecord };
 }
 
@@ -315,12 +316,13 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
             family_id: principal.familyId,
             profile_id: principal.profileId,
             chapter_id: official.authorization.chapter_id,
+            quiz_type: official.authorization.quiz_type,
             questions: official.authorization.technical_questions,
             reward: official.authorization.reward
           };
         } else {
           const quizRows = await tx`
-            select quiz_id, quiz_version, family_id, profile_id, chapter_id, questions, reward
+            select quiz_id, quiz_version, family_id, profile_id, chapter_id, quiz_type, questions, reward
             from flamquiz.quiz_versions
             where family_id = ${principal.familyId}
               and profile_id = ${principal.profileId}
@@ -382,6 +384,7 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
         `;
         const reward = calculateRewardStars({
           bonus: quizRow.reward?.bonus === true,
+          revision: quizRow.quiz_type === 'revision',
           dailyRewardAlreadyGranted: rewardStateRows[0].daily_reward_already_granted === true,
           percent: outcome.percent,
           earnedPoints: outcome.earnedPoints,

@@ -18,6 +18,7 @@ import {
   reserveGuestAllocation
 } from './guest-quota.js';
 import { publishQuizVersion } from './quizzes.js';
+import { getCatalogueOfficialQuizForCompletion } from './catalogue-authorizations.js';
 import { revisionFromDatabase } from './db.js';
 import { parseImages, assertProviderConfigured } from './ai.js';
 import { isValidQuizForStart } from '../../runtime/src/session-protocol.js';
@@ -151,6 +152,30 @@ async function readRevisionSource(sql, principal, revisionOf) {
     && GENERATION_ID_PATTERN.test(String(revisionOf.quizId || ''))
     && GENERATION_ID_PATTERN.test(String(revisionOf.quizVersion || '')),
   400, 'AI_REVISION_SOURCE_INVALID', 'revision source identity is invalid');
+  if (revisionOf.quizId.startsWith('catalogue-')) {
+    let official;
+    try {
+      official = await getCatalogueOfficialQuizForCompletion(
+        sql, principal, revisionOf.quizId, revisionOf.quizVersion
+      );
+    } catch (error) {
+      if (error?.code === 'QUIZ_NOT_FOUND') {
+        throw new HttpError(404, 'AI_REVISION_SOURCE_NOT_FOUND', 'authorized official revision source not found');
+      }
+      throw error;
+    }
+    const payload = official.payload;
+    return {
+      quizId: revisionOf.quizId,
+      quizVersion: revisionOf.quizVersion,
+      sourceScope: 'official',
+      title: payload.title,
+      chapterId: payload.chapterId || payload.chapitre || payload.title,
+      lessonId: payload.lessonId || null,
+      subject: payload.subject || 'Autres',
+      questions: payload.questions
+    };
+  }
   const rows = await sql`
     select payload, payload_hash from flamquiz.profile_documents
     where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
@@ -169,6 +194,7 @@ async function readRevisionSource(sql, principal, revisionOf) {
   return {
     quizId: revisionOf.quizId,
     quizVersion: revisionOf.quizVersion,
+    sourceScope: 'personal',
     title: payload.title,
     chapterId: payload.chapterId || payload.chapitre || payload.title,
     lessonId: payload.lessonId || null,
@@ -345,7 +371,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
   // Étape 3 — finalisation atomique : publication immuable + document affichable + registre
   // completed + débit du quota, dans UNE transaction. Publication et completed ne peuvent
   // donc jamais exister l'un sans l'autre (plus de fenêtre de crash intermédiaire).
-  async function completeGeneration(principal, { generationId, requestHash, generated, chapterId, level, quizType = 'photo', lessonId = null }) {
+  async function completeGeneration(principal, { generationId, requestHash, generated, chapterId, level, quizType = 'photo', lessonId = null, revisionOf = null }) {
     return await sql.begin(async tx => {
       await lockProfile(tx, principal);
       const rows = await tx`
@@ -403,6 +429,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         ...(lessonId ? { lessonId } : {}),
         quizType,
         ...(quizType === 'revision' ? { rev: true } : {}),
+        ...(revisionOf ? { revisionOf } : {}),
         contentProductionVersion: CONTENT_PRODUCTION_VERSION,
         ...(pedagogical ? { pedagogicalContractVersion: 1 } : {}),
         questions: displayQuestions,
@@ -766,7 +793,12 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         .replace(/[^a-z0-9._:-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 128) || 'sans-chapitre';
       const completed = await completeGeneration(principal, {
         generationId, requestHash: begun.requestHash, generated, chapterId, level: begun.level,
-        quizType: revision ? 'revision' : 'photo', lessonId: revision?.lessonId || null
+        quizType: revision ? 'revision' : 'photo', lessonId: revision?.lessonId || null,
+        revisionOf: revision ? {
+          quizId: revision.quizId,
+          quizVersion: revision.quizVersion,
+          sourceScope: revision.sourceScope
+        } : null
       });
       if (completed.duplicate) {
         const result = await getGeneration(principal, generationId);
