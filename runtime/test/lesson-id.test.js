@@ -49,8 +49,11 @@ test("L1 catalogue : 56 références historiques préservées et ajouts éditori
   const historical = LESSON_CATALOGUE.filter(lesson => lesson.catalogueType !== "editorial");
   const editorial = LESSON_CATALOGUE.filter(lesson => lesson.catalogueType === "editorial");
   assert.equal(historical.length, 56);
-  assert.equal(LESSON_CATALOGUE.length, 57);
-  assert.equal(editorial.length, 1);
+  assert.equal(LESSON_CATALOGUE.length, 68);
+  assert.equal(editorial.length, 12);
+  assert.equal(editorial.filter(lesson => lesson.level === "6e").length, 1);
+  assert.equal(editorial.filter(lesson => lesson.level === "5e").length, 11);
+  assert.equal(LESSON_CATALOGUE.filter(lesson => lesson.level === "5e").length, 11);
   const ids = LESSON_CATALOGUE.map(lesson => lesson.lessonId);
   assert.equal(new Set(ids).size, ids.length, "lessonId uniques");
   for (const lesson of LESSON_CATALOGUE) {

@@ -59,9 +59,9 @@ test("builds a canonical hierarchy and excludes ambiguous duplicates", () => {
 });
 
 test("accepts 57 canonical backend lessons, including the first editorial 6e addition", () => {
-  assert.equal(LESSON_CATALOGUE.length, 57);
+  assert.equal(LESSON_CATALOGUE.length, 68);
   const tree = buildCatalogueTree(LESSON_CATALOGUE);
-  assert.equal(tree.lessonCount, 57);
+  assert.equal(tree.lessonCount, 68);
   assert.equal(tree.invalidCount, 0);
   for (const lesson of LESSON_CATALOGUE) {
     const context = createCatalogueGenerationContext({
@@ -213,11 +213,14 @@ test("keeps the complete 57-lesson progression certified in filtered views", () 
   const snapshot = progressionFor(LESSON_CATALOGUE);
   const full = buildCatalogueNavigationModel(LESSON_CATALOGUE, snapshot);
   assert.equal(full.progressionSource, "certified");
-  assert.equal(full.counts.total, 57);
+  assert.equal(full.counts.total, 68);
   const sixth = buildCatalogueNavigationModel(LESSON_CATALOGUE, snapshot, { level: "6e" });
   assert.equal(sixth.progressionSource, "certified");
   assert.equal(sixth.lessonCount, 34);
   assert.equal(sixth.counts.total, 34);
+  const fifth = buildCatalogueProgression(LESSON_CATALOGUE, "5e");
+  assert.equal(fifth.lessonCount, 11);
+  assert.equal(fifth.counts.total, 11);
   assert.ok(sixth.lessons.every(lesson => lesson.status === "notStarted"));
   const seconde = buildCatalogueNavigationModel(LESSON_CATALOGUE, snapshot, { level: "Seconde" });
   assert.equal(seconde.progressionSource, "certified");
