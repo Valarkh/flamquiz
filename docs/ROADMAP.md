@@ -892,3 +892,12 @@ Le lot 02 (NC13–NC15 et NC18–NC21) est préparé avec 7 leçons, 7 ressource
 - Résultat : audit interne initial de structure/questions réussi dans le périmètre défini. Cela ne vaut pas revue pédagogique exhaustive, validation professionnelle, confirmation des droits ni autorisation de publication publique.
 - Revue professionnelle désormais possible par lot, sans attendre la fin du corpus complet.
 - Les mises à jour restent à synchroniser dans la branche applicative après la CI en cours sur le précédent commit.
+
+
+## 25. Audit initial opérations et calculs 5e — 31 décembre 2026
+
+- Rapport ajouté : `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md`.
+- Premier contrôle arithmétique et structurel des thèmes OPS-01 à OPS-11 effectué ; aucun défaut de calcul certain relevé dans les éléments contrôlés.
+- Arbitrages avant M182 : fusionner OPS-06/NC33/distributivité du fichier fractions-calcul-littéral ; séparer le vocabulaire OPS-05 de la maîtrise multiples/diviseurs et quotient/reste OPS-07 ; vérifier le rattachement de l'algorithme de calcul numérique à pensée informatique ; intégrer OPS-11 sans doublons.
+- 11 titres canoniques de travail sont proposés après fusion. Les IDs applicatifs ne sont pas encore enregistrés.
+- Statut : premier contrôle interne favorable, consolidation et audit pédagogique exhaustif encore nécessaires ; aucune validation professionnelle, confirmation de droits, soumission ou publication.
