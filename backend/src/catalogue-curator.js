@@ -153,6 +153,15 @@ function sanitizeSubmission(submission, reviews = null) {
       ...(payload.contentProductionVersion !== undefined
         ? { contentProductionVersion: payload.contentProductionVersion }
         : {}),
+      ...(payload.editorialImportContractVersion !== undefined
+        ? { editorialImportContractVersion: payload.editorialImportContractVersion }
+        : {}),
+      ...(payload.editorialContent !== undefined ? { editorialContent: clone(payload.editorialContent) } : {}),
+      ...(payload.revisionResourceContractVersion !== undefined
+        ? { revisionResourceContractVersion: payload.revisionResourceContractVersion }
+        : {}),
+      ...(payload.revisionLinks !== undefined ? { revisionLinks: clone(payload.revisionLinks) } : {}),
+      ...(payload.revisionResource !== undefined ? { revisionResource: clone(payload.revisionResource) } : {}),
       questions: clone(payload.questions || [])
     };
     result.reviews = reviews.map(sanitizeReview);

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { canonicalize } from '../../prototype-local/m153-quiz-completion/src/canonical.js';
 import { isValidQuizForStart } from '../../runtime/src/session-protocol.js';
 import { mediaDigestForQuestion } from '../../runtime/src/content-classification.js';
+import { EDITORIAL_SUBMITTABLE_STATUSES, editorialPayloadAdditionErrors } from '../../runtime/src/editorial-import.js';
 import { LESSON_CATALOGUE_BY_ID } from './lesson-catalogue.js';
 import { assert } from './http.js';
 import { assertCatalogueRegistrar, recordCatalogueAudit } from './catalogue-registrars.js';
@@ -69,6 +70,9 @@ function technicalQuestion(question, index, choiceIds, { points = false } = {}) 
 
 function normalizeDisplayPayload(principal, technical, payload, { official = false } = {}) {
   assert(isRecord(technical) && isRecord(payload), 400, 'CATALOGUE_AUTHORIZATION_INVALID', 'invalid catalogue authorization payload');
+  const editorialErrors = editorialPayloadAdditionErrors(payload);
+  assert(editorialErrors.length === 0, 400, 'CATALOGUE_EDITORIAL_IMPORT_INVALID',
+    editorialErrors[0] ? `${editorialErrors[0].code} at ${editorialErrors[0].field}` : 'invalid editorial additions');
   if (official) {
     assert(payload.contentScope === 'official' && PRIVATE_PAYLOAD_FIELDS.every(key => payload[key] === undefined),
       403, 'CATALOGUE_PRIVATE_SCOPE_FORBIDDEN', 'official catalogue payload must not contain private scope or contributor fields');
@@ -124,6 +128,14 @@ function normalizeDisplayPayload(principal, technical, payload, { official = fal
       ...(question.tip !== undefined ? { tip: question.tip } : {}),
       ...(question.questionId !== undefined ? { questionId: question.questionId } : {}),
       ...(question.questionVersion !== undefined ? { questionVersion: question.questionVersion } : {}),
+      ...(question.notionId !== undefined ? { notionId: question.notionId } : {}),
+      ...(question.competencyId !== undefined ? { competencyId: question.competencyId } : {}),
+      ...(question.answerType !== undefined ? { answerType: question.answerType } : {}),
+      ...(question.difficulty !== undefined ? { difficulty: question.difficulty } : {}),
+      ...(question.prerequisiteIds !== undefined ? { prerequisiteIds: clone(question.prerequisiteIds) } : {}),
+      ...(question.editorialStatus !== undefined ? { editorialStatus: question.editorialStatus } : {}),
+      ...(question.audience !== undefined ? { audience: question.audience } : {}),
+      ...(question.sourceIds !== undefined ? { sourceIds: clone(question.sourceIds) } : {}),
       ...(question.mediaRequired !== undefined ? { mediaRequired: question.mediaRequired } : {}),
       ...(question.media !== undefined ? { media: clone(question.media) } : {}),
       ...(question.feedbackByChoice !== undefined ? { feedbackByChoice: clone(question.feedbackByChoice) } : {}),
@@ -155,6 +167,10 @@ function normalizeDisplayPayload(principal, technical, payload, { official = fal
     ...(payload.contentProductionVersion !== undefined
       ? { contentProductionVersion: payload.contentProductionVersion }
       : {}),
+    ...(payload.editorialImportContractVersion !== undefined
+      ? { editorialImportContractVersion: payload.editorialImportContractVersion }
+      : {}),
+    ...(payload.editorialContent !== undefined ? { editorialContent: clone(payload.editorialContent) } : {}),
     ...(payload.revisionResourceContractVersion !== undefined
       ? { revisionResourceContractVersion: payload.revisionResourceContractVersion }
       : {}),
@@ -164,6 +180,9 @@ function normalizeDisplayPayload(principal, technical, payload, { official = fal
     questions,
     best: null
   };
+  const normalizedEditorialErrors = editorialPayloadAdditionErrors(normalized);
+  assert(normalizedEditorialErrors.length === 0, 400, 'CATALOGUE_EDITORIAL_IMPORT_INVALID',
+    normalizedEditorialErrors[0] ? `${normalizedEditorialErrors[0].code} at ${normalizedEditorialErrors[0].field}` : 'editorial additions were not preserved');
   assert(isValidQuizForStart(normalized), 400, 'CATALOGUE_QUESTIONS_INVALID', 'catalogue quiz is not valid for start');
   assert(Array.isArray(technical.questions) && technical.questions.length === questions.length,
     400, 'CATALOGUE_VERSION_CONTENT_MISMATCH', 'catalogue payload and technical version have different question counts');
@@ -357,6 +376,14 @@ export function normalizeCatalogueSubmissionSource(input) {
     && validText(input.payload.title, 200), 400, 'CATALOGUE_SUBMISSION_INVALID', 'invalid catalogue submission');
   const lesson = LESSON_CATALOGUE_BY_ID.get(input.lessonId);
   assert(lesson, 404, 'CATALOGUE_LESSON_NOT_FOUND', 'canonical lesson not found');
+  const editorialErrors = editorialPayloadAdditionErrors(input.payload);
+  assert(editorialErrors.length === 0, 400, 'CATALOGUE_EDITORIAL_IMPORT_INVALID',
+    editorialErrors[0] ? `${editorialErrors[0].code} at ${editorialErrors[0].field}` : 'invalid editorial additions');
+  if (input.payload.editorialContent !== undefined) {
+    assert(EDITORIAL_SUBMITTABLE_STATUSES.includes(input.payload.editorialContent.status)
+      && input.payload.editorialContent.editorialKey === input.editorialKey,
+    400, 'CATALOGUE_EDITORIAL_IMPORT_INVALID', 'editorial status or editorialKey is not submittable');
+  }
   assert(input.payload.lessonId === undefined || input.payload.lessonId === lesson.lessonId,
     400, 'CATALOGUE_LESSON_INVALID', 'catalogue lesson identity mismatch');
   const privateFields = ['familyId', 'profileId', 'contentScope', 'generationId', 'registrarId', 'contributionId',
@@ -381,10 +408,17 @@ export function normalizeCatalogueSubmissionSource(input) {
     ...(input.payload.revisionResource !== undefined ? { revisionResource: input.payload.revisionResource } : {})
   };
   const hasRevisionContract = Object.keys(revisionContract).length > 0;
+  const editorialContract = {
+    ...(input.payload.editorialImportContractVersion !== undefined
+      ? { editorialImportContractVersion: input.payload.editorialImportContractVersion } : {}),
+    ...(input.payload.editorialContent !== undefined ? { editorialContent: input.payload.editorialContent } : {})
+  };
+  const hasEditorialContract = Object.keys(editorialContract).length > 0;
   const displayHash = digest({
     title: input.payload.title,
     questions: input.payload.questions,
-    ...(hasRevisionContract ? { revisionContract } : {})
+    ...(hasRevisionContract ? { revisionContract } : {}),
+    ...(hasEditorialContract ? { editorialContract } : {})
   });
   const sourceQuizVersion = 'v-' + digest({
     title: input.payload.title,
@@ -396,6 +430,7 @@ export function normalizeCatalogueSubmissionSource(input) {
     questions: technicalQuestions,
     reward,
     ...(hasRevisionContract ? { revisionContract } : {}),
+    ...(hasEditorialContract ? { editorialContract } : {}),
     displayHash
   });
   const source = {
@@ -470,6 +505,11 @@ export async function registerCatalogueQuizAuthorization(sql, principal, input, 
   assert(isRecord(input) && isRecord(input.payload) && validIdentifier(input.registrarId)
     && validIdentifier(input.editorialKey), 400, 'CATALOGUE_REGISTRAR_INVALID', 'registrar, editorial key and payload are required');
   validateContribution(input.contribution);
+  if (input.payload.editorialContent !== undefined) {
+    assert(EDITORIAL_SUBMITTABLE_STATUSES.includes(input.payload.editorialContent.status)
+      && input.payload.editorialContent.editorialKey === input.editorialKey,
+    400, 'CATALOGUE_EDITORIAL_IMPORT_INVALID', 'editorial status or editorialKey is not submittable');
+  }
   const publish = async tx => {
     const granted = new Set();
     await assertCatalogueRegistrar(tx, principal, input.registrarId, permission);
