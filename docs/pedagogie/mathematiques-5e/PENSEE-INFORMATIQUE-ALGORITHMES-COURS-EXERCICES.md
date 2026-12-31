@@ -3,7 +3,7 @@
 - Date : 31 décembre 2026.
 - Référence : BO n°10 du 5 mars 2026, arrêté MENE2602912A, 5e applicable à la rentrée 2026-2027.
 - Nature : première rédaction complète, reconstitution éditoriale à partir de l'inventaire PI/NC.
-- Identifiants : PI-01 à PI-06 provisoires, à harmoniser avec PI01–PI08 et PI-A01–A05.
+- Identifiants : PI-01 à PI-05 provisoires ; PI-06 historique désigne paramètres/valeurs, tandis que l'ancienne section PI-06 sur les répétitions est renommée PI-REPETITION-FIXE ; PI-PARAMETRES-VALEURS et PI-CONJECTURE complètent le domaine.
 - Statut : non validé, non publiable.
 
 ## Périmètre 5e / limites
@@ -196,7 +196,80 @@ Réponse : **A**. (8−3)×4=20.
 
 Réponse : **B**. 32−3=29.
 
-## PI-06 — Comprendre une répétition simple à nombre fixé
+## PI-PARAMETRES-VALEURS — Utiliser des paramètres et des valeurs
+
+### Objectifs
+- Identifier les données qui paramètrent un algorithme simple.
+- Distinguer le nom d'une donnée et sa valeur numérique.
+- Comprendre qu'une même séquence d'instructions fonctionne pour plusieurs valeurs d'entrée.
+
+### Cours
+Un paramètre est une donnée nommée qui peut recevoir différentes valeurs lors de l'exécution d'un algorithme. Le nom reste le même ; la valeur peut changer d'une exécution à l'autre.
+
+Exemple : pour calculer le périmètre d'un rectangle, l'algorithme utilise les paramètres L (longueur) et l (largeur). Pour L=7 et l=3, le périmètre vaut 2×(7+3)=20. Pour L=8 et l=3, les mêmes instructions donnent 2×(8+3)=22.
+
+Les paramètres ne sont pas des instructions : ce sont des données utilisées par les instructions. Le programme reste identique lorsque les valeurs changent.
+
+### Méthode
+1. Repérer les données demandées à l'utilisateur.
+2. Identifier leur nom dans la formule ou le pseudo-code.
+3. Remplacer chaque nom par la valeur fournie.
+4. Exécuter les instructions dans l'ordre.
+5. Vérifier que le résultat correspond à la situation.
+
+### Exemple résolu
+Pseudo-code :
+lire L
+lire l
+P ← 2 × (L + l)
+afficher P
+
+Avec L=9 et l=4 : P=2×(9+4)=26.
+
+### Questions corrigées
+**Q1.** Dans un algorithme qui lit L et l pour calculer le périmètre d'un rectangle, les paramètres sont :
+- A. L et l
+- B. uniquement P
+- C. le résultat affiché
+- D. le nom du fichier
+
+Réponse : **A**. L et l sont les données utilisées par la formule.
+
+**Q2.** Pour L=7 et l=3, la valeur de P=2(L+l) est :
+- A. 10
+- B. 20
+- C. 21
+- D. 14
+
+Réponse : **B**. 2×(7+3)=20.
+
+**Q3.** Si L passe de 7 à 8 et l reste égal à 3, le même algorithme calcule :
+- A. 20
+- B. 21
+- C. 22
+- D. 24
+
+Réponse : **C**. 2×(8+3)=22.
+
+**Q4.** Quand les valeurs des paramètres changent, que doit-on modifier dans l'algorithme ?
+- A. Toutes les instructions
+- B. Seulement les valeurs fournies
+- C. Le sens de la formule
+- D. Rien ne peut changer
+
+Réponse : **B**. La séquence reste identique ; les données d'entrée changent.
+
+**Q5.** Dans P=6n, si n désigne le nombre de billets, le paramètre n reçoit :
+- A. le prix total
+- B. le nombre de billets saisi
+- C. le prix d'un billet
+- D. le nom du programme
+
+Réponse : **B**. n est la donnée qui indique combien de billets sont achetés.
+
+---
+
+## PI-REPETITION-FIXE — Comprendre une répétition simple à nombre fixé
 
 ### Objectifs
 - Reconnaître une boucle dont le nombre de répétitions est fixé.
@@ -235,7 +308,82 @@ Réponse : **D**. 4×90°=360°.
 
 ---
 
-# PARTIE B — 20 EXERCICES ET PROBLÈMES CORRIGÉS
+## PI-CONJECTURE — Formuler une conjecture à partir d'un tableau ou d'un algorithme
+
+### Objectifs
+- Observer une suite de résultats et repérer une régularité.
+- Formuler une conjecture simple.
+- Traduire cette conjecture en formule ou en algorithme.
+- Tester la formule sur une nouvelle valeur sans confondre test et preuve.
+
+### Cours
+Un tableau de valeurs ou l'exécution d'un algorithme peut faire apparaître une régularité. À partir de plusieurs exemples, on peut proposer une conjecture : une règle qui semble expliquer les résultats.
+
+Exemple : on observe le tableau suivant :
+
+| n | 1 | 2 | 3 | 4 |
+|---:|---:|---:|---:|---:|
+| résultat | 4 | 7 | 10 | 13 |
+
+Le résultat augmente de 3 à chaque étape. Une formule possible est 3n+1 : pour n=1, on obtient 4 ; pour n=2, 7 ; pour n=3, 10 ; pour n=4, 13.
+
+On peut programmer le calcul : lire n ; calculer 3×n+1 ; afficher le résultat. Dans un tableur, si la valeur de n est en A2, la formule =3*A2+1 calcule le résultat correspondant.
+
+La formule est une conjecture issue des observations. La tester sur n=5 donne 16, ce qui la confirme pour ce nouveau cas, mais plusieurs tests ne démontrent pas à eux seuls qu'elle est vraie pour toutes les valeurs. La démonstration générale relève du calcul littéral.
+
+### Méthode
+1. Organiser les valeurs dans un tableau.
+2. Comparer les résultats et rechercher une régularité.
+3. Proposer une formule qui explique les observations.
+4. Traduire la formule en instructions ou en formule de tableur.
+5. Tester une nouvelle valeur.
+6. Dire clairement qu'il s'agit d'une conjecture, pas encore d'une preuve.
+
+### Exemple résolu
+Pour n=1,2,3, les résultats sont 4,7,10. Ils augmentent de 3. On conjecture la formule 3n+1. Pour n=5, elle donne 3×5+1=16.
+
+### Questions corrigées
+**Q1.** Les résultats 4, 7, 10, 13 augmentent chaque fois de :
+- A. 2
+- B. 3
+- C. 4
+- D. 7
+
+Réponse : **B**. Chaque résultat est supérieur de 3 au précédent.
+
+**Q2.** Quelle formule correspond au tableau n=1→4, n=2→7, n=3→10 ?
+- A. 3n+1
+- B. 2n+2
+- C. n+3
+- D. 4n
+
+Réponse : **A**. Pour n=1, 3×1+1=4 ; pour n=2, 7 ; pour n=3, 10.
+
+**Q3.** Avec la conjecture résultat=3n+1, quel résultat obtient-on pour n=5 ?
+- A. 15
+- B. 16
+- C. 18
+- D. 20
+
+Réponse : **B**. 3×5+1=16.
+
+**Q4.** Tester la formule pour n=1,2,3 et 4 suffit-il à prouver qu'elle est vraie pour tous les entiers ?
+- A. Oui
+- B. Non
+
+Réponse : **B**. Les tests donnent des indices et permettent de formuler une conjecture, mais ne remplacent pas une démonstration générale.
+
+**Q5.** Dans un tableur, si n est en A2, quelle formule calcule 3n+1 ?
+- A. =3+A2
+- B. =3*A2+1
+- C. =A2+1
+- D. =3*(A2+1)
+
+Réponse : **B**. On multiplie la valeur de A2 par 3, puis on ajoute 1.
+
+---
+
+# PARTIE B — 30 EXERCICES ET PROBLÈMES CORRIGÉS
 
 ## PIEX-01 — Identifier une instruction
 Dans « saisir un prix, multiplier par 3, afficher le résultat », identifier l'entrée et la sortie.
@@ -344,6 +492,36 @@ Pour c=6 cm : P=24 cm et A=36 cm².
 
 ---
 
+## PIEX-21 — Paramètres et valeurs
+Un algorithme calcule P=2(L+l). Calculer P pour L=8 et l=5. **Correction :** 2×(8+5)=26.
+
+## PIEX-22 — Même algorithme, nouvelles valeurs
+Un programme calcule le prix T=6n. Donner le résultat pour n=7 puis n=9. **Correction :** 42 € puis 54 €.
+
+## PIEX-23 — Repérer une régularité
+Un tableau donne n=1,2,3 et résultats 5,8,11. Quelle régularité observes-tu ? **Correction :** le résultat augmente de 3 à chaque étape ; une conjecture est 3n+2.
+
+## PIEX-24 — Tester une conjecture
+On conjecture résultat=3n+2. Calculer le résultat pour n=6. **Correction :** 3×6+2=20.
+
+## PIEX-25 — Conjecture ou preuve
+Un élève teste une formule pour n=1,2,3,4 et obtient les bons résultats. A-t-il démontré qu'elle est vraie pour tout entier ? **Correction :** non ; il a testé quatre cas et formulé une conjecture, mais une preuve générale est nécessaire.
+
+## PIEX-26 — Tableur
+La valeur de n est saisie en A2. Écrire une formule de tableur pour calculer 5n−1. **Correction :** =5*A2-1.
+
+## PIEX-27 — Construire un algorithme
+Décrire un algorithme qui lit n, calcule 4n+3 et affiche le résultat. **Correction :** lire n ; calculer r=4×n+3 ; afficher r.
+
+## PIEX-28 — Vérifier une nouvelle valeur
+Le tableau n=1,2,3 donne 6,10,14. On conjecture 4n+2. Vérifier pour n=5. **Correction :** 4×5+2=22.
+
+## PIEX-29 — Paramètres d'un rectangle
+Un algorithme calcule l'aire A=L×l. Calculer A pour L=7 et l=4, puis pour L=8 et l=4. **Correction :** 28 unités² puis 32 unités².
+
+## PIEX-30 — Distinguer données et instructions
+Dans un programme qui lit une distance d puis affiche 2d, nommer le paramètre et le traitement. **Correction :** paramètre : d ; traitement : multiplier d par 2 ; sortie : 2d.
+
 # PARTIE C — AUTOMATISMES (12)
 
 1. Dans un algorithme, les données fournies sont les **entrées**.
@@ -361,7 +539,7 @@ Pour c=6 cm : P=24 cm et A=36 cm².
 
 ---
 
-# PARTIE D — RÉVISION QCM (15 QUESTIONS)
+# PARTIE D — RÉVISION QCM (20 QUESTIONS)
 
 **Q1.** Un algorithme est :
 - A. une suite d'instructions organisées
@@ -470,6 +648,41 @@ Réponse : **B**. 4×6=24.
 
 ---
 
+**Q16.** Dans P=2(L+l), L et l sont :
+- A. des sorties
+- B. des paramètres
+- C. des instructions
+- D. des commentaires
+Réponse : **B**. Ce sont les données qui reçoivent des valeurs.
+
+**Q17.** Pour L=8 et l=3, P=2(L+l) vaut :
+- A. 11
+- B. 16
+- C. 22
+- D. 24
+Réponse : **C**. 2×(8+3)=22.
+
+**Q18.** Les résultats 5, 8, 11, 14 augmentent de :
+- A. 2
+- B. 3
+- C. 4
+- D. 5
+Réponse : **B**.
+
+**Q19.** Pour la formule conjecturée 3n+2, quel résultat obtient-on pour n=4 ?
+- A. 12
+- B. 13
+- C. 14
+- D. 15
+Réponse : **C**. 3×4+2=14.
+
+**Q20.** Qu'est-ce qu'une conjecture issue d'un tableau ?
+- A. Une règle proposée à partir de régularités observées
+- B. Une preuve valable dans tous les cas
+- C. Une instruction d'affichage
+- D. Une valeur d'entrée
+Réponse : **A**. Une conjecture doit ensuite être justifiée par un raisonnement si l'on veut établir une propriété générale.
+
 # PARTIE E — ÉVALUATION DE SYNTHÈSE (20 POINTS)
 
 ## Exercice 1 — Séquence (5 points)
@@ -498,10 +711,14 @@ Un robot répète 4 fois « avancer de 3 cm ; tourner de 90° ».
 
 **Correction :** 4 avancées ; 12 cm ; 360° ; un carré de côté 3 cm.
 
-## Exercice 4 — Concevoir une séquence (5 points)
-Écrire un algorithme qui lit le prix unitaire p et la quantité n, calcule le prix total, puis affiche ce prix. Donner le résultat pour p=2,40 € et n=5.
+## Exercice 4 — Concevoir une séquence et formuler une conjecture (5 points)
+Un tableau donne les valeurs suivantes : n=1 → 4 ; n=2 → 7 ; n=3 → 10.
+1. Décrire la régularité observée. (1 pt)
+2. Proposer une formule qui pourrait donner le résultat pour n. (2 pts)
+3. Écrire les instructions d'un algorithme qui lit n et affiche le résultat calculé. (1 pt)
+4. Tester la formule pour n=5. (1 pt)
 
-**Correction :** lire p ; lire n ; calculer T=p×n ; afficher T. Pour les valeurs données : 2,40×5=12 €, résultat **12 €**.
+**Correction :** les résultats augmentent de 3 ; une conjecture est 3n+1 ; lire n, calculer r=3×n+1, afficher r ; pour n=5, r=16. Les exemples soutiennent la conjecture mais ne la démontrent pas pour toutes les valeurs.
 
 ## Barème indicatif
 - 17–20 : acquis solides.
@@ -519,11 +736,13 @@ Un robot répète 4 fois « avancer de 3 cm ; tourner de 90° ».
 - PI03 : entrées/sorties.
 - PI04 : traduction de formules.
 - PI05 : prédiction de résultats.
-- PI06 : paramètres et valeurs.
-- PI07 : répétitions simples à nombre fixé.
-- PI08 : boucle de tracé géométrique.
+- PI06 : paramètres et valeurs — correspondance désormais couverte par PI-PARAMETRES-VALEURS.
+- PI07 : répétitions simples à nombre fixé — correspondance désormais couverte par PI-REPETITION-FIXE.
+- PI08 : boucles de tracé géométrique — à rapprocher des exercices de répétition et de tracé.
 - PI-A01 à A05 : identifier entrées/instructions/sorties, séquencement, formule, prédiction et répétition fixe.
 - NC42 à NC45 : exercices algorithmiques à transférer ici, sans conserver de doublons dans nombres et calculs.
+- Attendu programme 5e ajouté : formuler une conjecture à partir d'un langage algorithmique ou d'un tableur, couvert par PI-CONJECTURE et relié à ALG-PREUVE.
+- L'ancienne section provisoire PI-06 sur les répétitions est renommée PI-REPETITION-FIXE pour éviter la collision avec l'inventaire historique PI06 (paramètres/valeurs).
 
 ## Contrôles restant
 1. Rapprocher les exercices historiques PI et NC42–45 et préserver les énoncés réellement récupérés.
@@ -533,4 +752,4 @@ Un robot répète 4 fois « avancer de 3 cm ; tourner de 90° ».
 5. Harmoniser les identifiants canoniques et les références dans la roadmap.
 6. Faire relire indépendamment et valider pédagogiquement avant publication.
 
-**Bilan du recueil :** 6 leçons, 20 exercices/problèmes corrigés, 12 automatismes, 15 QCM corrigés et une évaluation sur 20 points avec corrigé. Première rédaction, non validée et non publiable.
+**Bilan du recueil :** 8 leçons, 30 exercices/problèmes corrigés, 12 automatismes, 20 QCM corrigés et une évaluation sur 20 points avec corrigé. Première rédaction complétée, audit interne en cours, non validée par un professionnel et non publiable publiquement.
