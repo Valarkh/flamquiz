@@ -69,3 +69,14 @@ Reclassés hors du socle obligatoire de 5e :
 ## 7. Conclusion
 
 Le domaine dispose d'une base de rédaction consolidée qui couvre les notions recensées comme 5e dans le périmètre traité. Le corpus nombres et calculs dans son ensemble n'est pas encore terminé : les opérations sur nombres relatifs, certains automatismes, problèmes et révisions restent à harmoniser. Ce lot ne doit donc pas être marqué « terminé », « validé » ou « publiable ».
+
+
+## Addendum — fermeture rédactionnelle du bloc opératoire des relatifs (31/12/2026)
+
+Nouveau livrable : `NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md` (commit `744fa85f4938b40a2517b76aaef258600759e8df`). Il apporte quatre leçons de remplacement/reconstitution NC-18 à NC-21 : soustraction d'un relatif, simplification d'une somme avec parenthèses, enchaînements d'additions/soustractions et problèmes contextualisés. Le lot comporte 20 questions de compréhension corrigées, 12 exercices/problèmes, 12 automatismes, 12 QCM et une évaluation corrigée sur 20 points avec barème analytique.
+
+**Provenance :** les thèmes NC-18 à NC-21 sont attestés dans l'inventaire conversationnel, mais leurs corps historiques intégraux ne sont pas récupérés dans ce dépôt. Le nouveau fichier est donc une reconstitution éditoriale, pas une récupération exacte. NC-18 à NC-21 sont des identifiants provisoires jusqu'à harmonisation canonique.
+
+**Frontières vérifiées dans cette rédaction :** addition et soustraction de relatifs décimaux, enchaînements, priorités opératoires déjà connues, problèmes de température/altitude/solde. Aucune multiplication/division de relatifs n'est introduite. Les produits dans les exercices de priorité comportent un facteur entier positif et servent à rappeler l'ordre des opérations.
+
+**Statut :** première rédaction complète et contrôle arithmétique interne effectué ; aucune validation indépendante ou qualifiée n'est revendiquée. Le recueil fractions/calcul littéral demeure distinct ; les deux lots devront être réunis dans une progression canonique après arbitrage des IDs et dédoublonnage.
