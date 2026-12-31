@@ -51,9 +51,9 @@ Les thèmes historiques NC01–NC10 sont attestés dans l'inventaire, mais leurs
 | NC02 | OPS-02 | Traduire un problème en expression numérique | Reconstitution ; conserver les parenthèses et la traduction inverse |
 | NC03 | OPS-03 | Respecter les priorités opératoires | Reconstitution ; contrôler calculs et exemples |
 | NC04 | OPS-04 | Enchaîner plusieurs opérations | Reconstitution ; contrôler les expressions et les priorités |
-| NC05 | OPS-05 | Nommer les opérations et distinguer termes/facteurs | Reconstitution ; aligner avec le vocabulaire officiel |
-| NC06 | OPS-06 + NC-03 du fichier fractions/littéral | Utiliser la distributivité simple | Fusion obligatoire ; ne pas créer deux leçons redondantes |
-| NC07 | OPS-07 | Reconnaître multiples et diviseurs | Reconstitution ; compléter avec factorisation d'entiers et division euclidienne quotient/reste |
+| NC05 | OPS-05 | Nommer les opérations et distinguer termes/facteurs | Reconstitution ; quotient/reste traité dans OPS-07, sans doublon |
+| NC06 + NC33 + NC34 | NC-03 du fichier fractions/littéral (OPS-06 et ALG-FACTORISER sont des renvois) | Réduire, développer et factoriser par distributivité simple | **Fusion réalisée dans une seule leçon NC-03** ; aucun ID autonome OPS-06/ALG-FACTORISER |
+| NC07 | OPS-07 | Reconnaître multiples, diviseurs et division euclidienne | Reconstitution ; quotient/reste et factorisation simple d'entiers regroupés ici |
 | NC08 | OPS-08 | Utiliser les critères de divisibilité par 3 et 9 | Reconstitution ; contrôler les exemples |
 | NC09 | OPS-09 | Diviser un nombre décimal par un nombre décimal | Reconstitution ; contrôler les transformations équivalentes |
 | NC10 | OPS-10 | Estimer et contrôler la vraisemblance d'un résultat | Reconstitution ; conserver l'estimation distincte du résultat exact |
@@ -115,8 +115,8 @@ Les codes NC-01 à NC-04 du fichier FRACTIONS-CALCUL-LITTERAL sont en collision 
 | NC28 | COMPLEMENTS..., NC-C06 + COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md, ALG-POWERS | Calculer des expressions numériques et littérales contenant des puissances simples | Reconstitution rédigée ; audit interne à effectuer |
 | NC29 + NC30 | fichier fractions/littéral, NC-02 | Utiliser une lettre et calculer par substitution | Contenu disponible ; contrôler statut de la lettre et exemples |
 | NC31 + NC32 | fichier fractions/littéral, NC-03 | Réduire une expression littérale de la forme ax+b | Contenu disponible ; clarifier sommes/produits et termes de même nature |
-| NC33 | fichier fractions/littéral, NC-03 + OPS-06 | Développer par distributivité simple | Fusion obligatoire avec OPS-06 ; ajouter la factorisation simple par distributivité |
-| NC34 | COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md, ALG-FACTORISER | Factoriser une expression simple par distributivité | Reconstitution rédigée ; audit interne à effectuer |
+| NC33 | fichier fractions/littéral, NC-03 | Développer et factoriser par distributivité simple | Fusion réalisée dans NC-03 avec OPS-06 et ALG-FACTORISER ; pas de leçon distincte |
+| NC34 | fichier fractions/littéral, NC-03 (ancien ALG-FACTORISER) | Factoriser une expression simple par distributivité | Contenu intégré dans NC-03 ; ancien bloc ALG-FACTORISER transformé en renvoi, aucun ID séparé |
 | NC35 + NC36 | COMPLEMENTS..., NC-C07 | Tester une égalité et vérifier une solution | Contenu partiel ; relier aux formes d'équations simples |
 | NC37 + NC38 | fichier fractions/littéral, NC-04 | Résoudre x+b=c et ax=c par opérations inverses | Contenu disponible ; rester strictement dans ces formes |
 | NC39 | COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md, ALG-PREUVE | Démontrer une propriété générale par calcul littéral | Reconstitution rédigée ; audit interne à effectuer |
@@ -125,7 +125,7 @@ Les codes NC-01 à NC-04 du fichier FRACTIONS-CALCUL-LITTERAL sont en collision 
 
 ### Gaps calcul littéral à produire
 
-- La nature d'une expression (somme ou produit) est maintenant intégrée au cours ALG-FACTORISER ; son audit interne reste à effectuer.
+- La nature d'une expression (somme ou produit), le développement et la factorisation simple sont maintenant réunis dans NC-03 ; l'ancien bloc ALG-FACTORISER est un renvoi et ne doit pas être importé comme leçon distincte.
 - Une révision doit distinguer explicitement exemple, conjecture, preuve et contre-exemple.
 
 ## 7. Transfert NC42 à NC45 vers pensée informatique
@@ -153,7 +153,7 @@ La correspondance exacte de chaque NC42–NC45 avec les exercices historiques re
 | Nombres relatifs NC11/16/17 | Rédigé ; contrôle éditorial et calculs initiaux présents ; exactitude historique non démontrée | Comparaison historique et audit interne croisé |
 | Relatifs NC11/12/16/17 | 4 IDs canoniques enregistrés ; M182 lot 01 préparé (4 leçons, 4 ressources, 24 questions) ; droits non confirmés, 20 bindings de révision manquants | CI HOME-NATIVE, audit interne croisé et liaison des ressources avant M174 |
 | Relatifs NC13–15/18–21 | M182 lot 02 préparé (7 leçons, 7 ressources, 42 questions) ; droits non confirmés, 35 bindings de révision manquants | Synchroniser dans la branche applicative, exécuter la CI, auditer les QCM/évaluations et lier les ressources |
-| OPS01–11 | Reconstitutions rédigées ; OPS-07 complété (division euclidienne) et OPS-11 ajouté | Audit interne, fusion NC06/NC33, renvoi algorithmique |
+| OPS01–11 | Reconstitutions rédigées ; OPS-05 clarifié, OPS-06 fusionné dans NC-03, OPS-07 porte quotient/reste, OPS-11 ajouté | Audit pédagogique exhaustif, renvoi algorithmique, IDs et bindings |
 | Fractions F01–F13 + calcul littéral NC25–41 | Consolidation et compléments rédigés ; collision F04/NC01–04 documentée | Harmoniser IDs, contrôler pourcentages et fusions |
 | Compléments F12–13 / NC-C05–08 + NC34/NC39/puissances | Compléments rédigés ; factorisation, preuve générale et puissance littérale ajoutées | Audit interne des raisonnements et QCM |
 | Révisions NC01–05 | Récupérées ; NC03 Q3 et NC05 transfert nettoyés dans la version active | Audit final des cinq révisions et payload |
@@ -209,3 +209,15 @@ Les titres proposés ci-dessus ont été passés dans la fonction applicative `m
 | Diviser un nombre décimal par un nombre décimal | `5e.maths.nombres-et-calculs.diviser-un-nombre-decimal-par-un-nombre-decimal` |
 | Estimer et contrôler la vraisemblance d'un résultat | `5e.maths.nombres-et-calculs.estimer-et-controler-la-vraisemblance-d-un-resultat` |
 | Multiplier et diviser par 10, 100 et 1 000 et calculer des produits décimaux simples | `5e.maths.nombres-et-calculs.multiplier-et-diviser-par-10-100-et-1-000-et-calculer-des-produits-decimaux-simples` |
+
+
+### Mise à jour anti-doublon — distributivité et vocabulaire (31/12/2026)
+
+La consolidation documentaire est effectuée :
+- NC-03 du fichier fractions/calcul littéral est la seule leçon canonique de réduction simple, distributivité numérique et littérale, factorisation simple par facteur commun, avec six exercices et un transfert corrigé.
+- OPS-06 n'est plus qu'un renvoi historique vers NC-03.
+- ALG-FACTORISER n'est plus une leçon autonome ; son cours, ses exemples et exercices sont intégrés dans NC-03. Aucun ID séparé ne doit être créé pour NC34/ALG-FACTORISER.
+- OPS-05 traite le vocabulaire des opérations ; OPS-07 traite multiples/diviseurs, division euclidienne, quotient/reste et factorisation simple d'entiers.
+- Les codes historiques NC06, NC33 et NC34 ainsi que le code provisoire OPS-06 sont des références de provenance vers la même leçon NC-03. Attention à la distinction typographique entre NC03 historique (priorités opératoires) et NC-03 du fichier littéral (distributivité).
+
+Les 11 IDs déterministes calculés précédemment pour OPS-01 à OPS-11 doivent être revus avant toute création de lot : l'ID proposé pour OPS-06 est annulé, et l'ID canonique de NC-03 doit être calculé à partir du titre fusionné approuvé. Il ne faut donc pas enregistrer 11 IDs pour le bloc OPS : il comporte 10 leçons autonomes après fusion OPS-06 dans NC-03.
