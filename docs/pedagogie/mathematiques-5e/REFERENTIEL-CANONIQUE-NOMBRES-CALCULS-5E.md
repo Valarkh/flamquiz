@@ -221,3 +221,14 @@ La consolidation documentaire est effectuée :
 - Les codes historiques NC06, NC33 et NC34 ainsi que le code provisoire OPS-06 sont des références de provenance vers la même leçon NC-03. Attention à la distinction typographique entre NC03 historique (priorités opératoires) et NC-03 du fichier littéral (distributivité).
 
 Les 11 IDs déterministes calculés précédemment pour OPS-01 à OPS-11 doivent être revus avant toute création de lot : l'ID proposé pour OPS-06 est annulé, et l'ID canonique de NC-03 doit être calculé à partir du titre fusionné approuvé. Il ne faut donc pas enregistrer 11 IDs pour le bloc OPS : il comporte 10 leçons autonomes après fusion OPS-06 dans NC-03.
+
+
+### Correspondance algorithmique précisée — NC42 à NC45 (31/12/2026)
+
+Le rapprochement de travail est désormais explicite, sans créer de nouvelles leçons dupliquées :
+- NC42 (décrire une suite d'instructions de calcul) → PI-02, exécuter des instructions dans l'ordre, avec PI-01 pour identifier un algorithme ;
+- NC43 (traduire une formule en instructions) → PI-04 ;
+- NC44 (prévoir le résultat d'un algorithme) → PI-05 ;
+- NC45 (répétition simple) → PI-REPETITION-FIXE.
+
+L'attendu d'algorithme de calcul numérique est couvert par la lecture/exécution d'une séquence, la traduction d'une formule en instructions et la prédiction du résultat. Le lien doit être confirmé dans l'audit pédagogique croisé des exercices PI, mais il n'y a pas lieu de créer une leçon OPS supplémentaire qui répéterait PI-02/PI-04/PI-05.
