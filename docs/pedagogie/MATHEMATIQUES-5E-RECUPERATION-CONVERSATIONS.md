@@ -377,3 +377,8 @@ Les solutions et explications proposées maintenant sont isolées dans des secti
 ## 18. Problèmes PS-21 à PS-25 — récupération partielle
 
 Les données et résultats numériques retrouvés pour PS-21, PS-22, PS-24 et PS-25, ainsi que les seuls domaines connus pour PS-23, sont consignés dans `mathematiques-5e/PROBLEMES-PS21-PS25-RECUPERATION-PARTIELLE.md`. Ce fichier sépare les faits récupérés des formulations, questions, distracteurs et corrigés historiques manquants. Aucun de ces problèmes n'est déclaré intégralement récupéré ou prêt à publier.
+
+
+## 19. Problèmes PS-26 à PS-29 — contenus reconstitués et contrôlés
+
+Les données, questions/résultats récupérés et calculs vérifiés sont mis en forme dans `mathematiques-5e/PROBLEMES-PS26-PS29-CONTENUS-RECONSTITUES.md`. PS-26 intègre le remplacement obligatoire de l'équation hors niveau `5x+8=43` par `5x=35`. PS-28 explicite la condition selon laquelle le carré est entièrement dans la cour pour calculer la surface restante. Les formulations non restituées mot pour mot ne sont pas présentées comme verbatim. Brouillons non validés et non publiables.
