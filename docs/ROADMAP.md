@@ -915,3 +915,13 @@ Les 11 titres de travail OPS-01 à OPS-11 après fusion OPS-06/NC33 ont été pa
 - OPS-05 a été recentré sur le vocabulaire des opérations ; OPS-07 porte multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
 - Le référentiel canonique annule l'ancien ID proposé pour OPS-06 et précise les correspondances NC42–NC45 vers PI-01/PI-02/PI-04/PI-05/PI-REPETITION-FIXE.
 - Le rapport `AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md` a été actualisé : premier contrôle arithmétique favorable, consolidations documentaires effectuées ; audit pédagogique exhaustif, validation professionnelle, droits et intégration technique restent en attente.
+
+
+## 27. Premier lot M182 opérations et calculs 5e — 31 décembre 2026
+
+- Candidat ajouté : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
+- 10 leçons autonomes (OPS-01 à OPS-05, OPS-07 à OPS-11), 10 ressources correctives, 30 questions de leçon et 10 questions de remédiation.
+- OPS-06 est fusionnée dans NC-03 ; elle ne produit ni ID ni leçon M182 autonome.
+- Contrôle structurel local : 20 contentIds uniques, 120 choiceIds uniques, 40 prompts uniques, sourceIds présents, une seule bonne réponse par question, 10 liens de remédiation résolus, aucune provenance « undefined ».
+- Premier contrôle arithmétique favorable ; test d'import automatisé avec le catalogue applicatif en attente.
+- Statut : brouillon, droits non confirmés, 30 bindings correctifs manquants, aucune soumission/publication. Revue professionnelle possible sur la version de travail.
