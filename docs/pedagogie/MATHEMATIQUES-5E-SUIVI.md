@@ -616,3 +616,6 @@ Le contrôle du BO 2026 a confirmé que la 5e travaille l'addition et la soustra
 ### Support technique du profil 5e — 31/12/2026
 
 Le catalogue applicatif contient 11 IDs 5e. Le niveau 5e a été ajouté à la liste blanche API et au normaliseur natif ; la contrainte SQL historique `profiles.level` a été élargie par la migration M181 (`20261231160000_m181_5e_profile_level.sql`). Le test L3 crée désormais un profil 5e et vérifie ses 11 entrées, leur statut référencé et l'isolation inter-familles. Les entrées éditoriales ne sont pas encore des quiz autorisés : aucun contenu 5e n'est rendu publiquement disponible avant les validations requises.
+### Correction de provenance M182 — 31/12/2026
+
+L'audit structurel des trois lots M182 a détecté des champs de provenance contenant littéralement « undefined » dans les lots relatifs 01 et 02 (8 objets du lot 01, 14 du lot 02). Les identifiants de source existaient, mais le libellé généré était défectueux. Les 22 champs ont été reconstruits à partir des sourceIds réellement attachés aux leçons/ressources, avec les titres exacts des sources ; les deux tests d'import vérifient désormais l'absence de « undefined » et la présence de « Sources de provenance ». Le lot 6e n'avait pas ce défaut. Cela corrige la traçabilité affichée, sans modifier les contenus mathématiques.

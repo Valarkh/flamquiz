@@ -26,8 +26,8 @@ La validation professionnelle doit identifier le lot, les fichiers et le commit 
 
 | Lot | Niveau / domaine | Contenu disponible | État actuel | Revue professionnelle possible |
 |---|---|---|---|---|
-| M6-MATHS-LOT02 | 6e — nombres et calculs | 4 leçons, 4 ressources correctives, 28 questions candidates | M182 versionné dans la branche applicative ; CI d'import verte ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
-| M5-REL-LOT01 | 5e — nombres relatifs | 4 leçons, 4 ressources correctives, 24 questions candidates | M182 versionné dans la branche applicative ; CI d'import verte ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
+| M6-MATHS-LOT02 | 6e — nombres et calculs | 4 leçons, 4 ressources correctives, 28 questions candidates | M182 versionné dans la branche applicative ; audit interne initial structure/questions réussi ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
+| M5-REL-LOT01 | 5e — nombres relatifs | 4 leçons, 4 ressources correctives, 24 questions candidates | M182 versionné dans la branche applicative ; audit interne initial structure/questions réussi ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
 | M5-REL-LOT02 | 5e — nombres relatifs | 7 leçons, 7 ressources correctives, 42 questions candidates | M182 versionné dans la branche applicative ; CI d'import verte ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
 | M5-OPS | 5e — opérations | 11 thèmes OPS, dont division euclidienne et produits décimaux | Reconstitutions rédigées ; audit interne en cours | Oui, en distinguant les reconstitutions |
 | M5-FRACTIONS-ALG | 5e — fractions, puissances, calcul littéral | Cours, exercices, révisions et compléments ; collisions d'IDs documentées | Consolidation et audit en cours | Oui, après consultation du référentiel canonique |
@@ -35,7 +35,11 @@ La validation professionnelle doit identifier le lot, les fichiers et le commit 
 
 Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. Les textes sources et les deux lots relatifs M182 peuvent être transmis à des professionnels pour une première lecture ; les candidats techniques restent bloqués tant que les droits et bindings ne sont pas réglés.
 
-## 3. Liens vers les dossiers de revue
+## 3. Rapport d'audit interne initial
+
+- [Audit interne initial des trois lots M182 6e/5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/AUDIT-INTERNE-M182-LOTS-6E-5E-RELATIFS.md) — contrôle de structure, traçabilité, unicité des IDs, liens de remédiation et 79 questions candidates. Ce rapport ne remplace pas la revue pédagogique professionnelle.
+
+## 4. Liens vers les dossiers de revue
 
 ### 6e — mathématiques, lot 02
 - [Cours M6-NUM-01 — grands nombres](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-6e/M6-NUM-01.md)
@@ -61,7 +65,7 @@ Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. 
 - [Compléments prioritaires pour fermer les gaps officiels](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md)
 - [Pensée informatique et algorithmes](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md)
 
-## 4. Grille de relecture professionnelle
+## 5. Grille de relecture professionnelle
 
 Pour chaque leçon ou lot, le professionnel peut consigner :
 
@@ -78,7 +82,7 @@ Pour chaque leçon ou lot, le professionnel peut consigner :
 | Accessibilité | Les formulations sont-elles claires, inclusives et lisibles ? | À compléter |
 | Réutilisation | Le contenu peut-il être utilisé en autonomie, en révision et en remédiation ? | À compléter |
 
-## 5. Fiche de décision à remplir pour chaque lot
+## 6. Fiche de décision à remplir pour chaque lot
 
 - Lot et niveau :
 - Fichiers et commit exacts examinés :
@@ -92,7 +96,7 @@ Pour chaque leçon ou lot, le professionnel peut consigner :
 - Validation finale explicite :
 - Date de validation finale :
 
-## 6. Règles de traçabilité
+## 7. Règles de traçabilité
 
 - Ne jamais écraser une source historique par une reconstitution.
 - Conserver les codes historiques dans la provenance et utiliser les IDs applicatifs canoniques pour l'application.
@@ -108,3 +112,7 @@ Pour chaque leçon ou lot, le professionnel peut consigner :
 Les trois candidats M182 listés ci-dessus et leurs tests sont synchronisés dans la branche `integration/progression-hardening-m171-20261229`, commit `acd501b9cce7c461773086ed10278a25e040c703`. Les workflows associés à ce commit sont verts : progression/runtime run `53016046445` et HOME-NATIVE-V1 run `53016046529`. Cela établit le versionnement et la réussite des contrôles automatisés exécutés, pas une validation pédagogique professionnelle, une confirmation de droits ou une autorisation de publication publique.
 
 La revue peut donc commencer dès maintenant sur les trois lots, sans attendre la fin du corpus 5e. La fiche de décision doit citer la version exacte du lot et le commit examiné.
+
+### Correction de provenance M182 — 31/12/2026
+
+L'audit structurel des trois lots M182 a détecté des champs de provenance contenant littéralement « undefined » dans les lots relatifs 01 et 02 (8 objets du lot 01, 14 du lot 02). Les identifiants de source existaient, mais le libellé généré était défectueux. Les 22 champs ont été reconstruits à partir des sourceIds réellement attachés aux leçons/ressources, avec les titres exacts des sources ; les deux tests d'import vérifient désormais l'absence de « undefined » et la présence de « Sources de provenance ». Le lot 6e n'avait pas ce défaut. Cela corrige la traçabilité affichée, sans modifier les contenus mathématiques.

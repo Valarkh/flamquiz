@@ -37,7 +37,7 @@ Pour les produits décimaux simples, on peut utiliser les tables et la décompos
 ## Méthode
 1. Identifier le facteur ou le diviseur 10, 100 ou 1 000.
 2. Repérer les rangs des chiffres dans le nombre.
-3. Déplacer chaque chiffre du nombre du nombre de rangs correspondant, ou raisonner en fractions décimales.
+3. Décaler les chiffres du nombre vers la gauche ou la droite selon le nombre de rangs indiqué, ou raisonner en fractions décimales.
 4. Pour un produit décimal, calculer d'abord avec les chiffres significatifs puis replacer la valeur de position, ou décomposer le facteur.
 5. Contrôler l'ordre de grandeur.
 
