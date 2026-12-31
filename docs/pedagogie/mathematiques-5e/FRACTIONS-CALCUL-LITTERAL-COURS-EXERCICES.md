@@ -540,6 +540,13 @@ Réponse : **A**. En développant, \(3(x+4)=3x+12\).
 Réponse : **A**. Le développement donne \(5a-10\).
 
 
+**Q6.** Quelle expression est un produit ?
+- A. \(3x+2\)
+- B. \(5(x+2)\)
+- C. \(x-7\)
+
+Réponse : **B**. L'opération principale est la multiplication par 5 ; les autres expressions sont une somme ou une différence.
+
 ### Exercices corrigés
 1. Factoriser \(2x+8\). **Correction :** \(2(x+4)\).
 2. Factoriser \(5a+15\). **Correction :** \(5(a+3)\).
