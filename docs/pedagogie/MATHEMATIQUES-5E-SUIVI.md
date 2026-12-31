@@ -501,3 +501,18 @@ Le recueil GM a reçu une seconde passe éditoriale dans le commit `33085c048a2c
 - vocabulaire des dimensions intérieures et des contenances précisé dans les problèmes.
 
 Le recueil compte toujours 8 leçons, 15 problèmes, 10 automatismes, 12 QCM de révision et une évaluation de 20 points. **Statut inchangé : corrigé après M169, mais non validé pédagogiquement et non publiable.**
+
+
+## 16. Nombres relatifs — fermeture du bloc opératoire (31/12/2026)
+
+Nouveau fichier : `mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md` — commit `744fa85f4938b40a2517b76aaef258600759e8df`.
+
+- NC-18 : soustraire deux nombres relatifs.
+- NC-19 : simplifier une somme avec parenthèses.
+- NC-20 : enchaîner additions et soustractions en respectant les priorités.
+- NC-21 : résoudre des problèmes de relatifs (position, variation, écart).
+- Lot : 4 leçons, 20 questions de compréhension, 12 exercices/problèmes, 12 automatismes, 12 QCM, évaluation corrigée de 20 points et barème analytique.
+- Les contenus NC-11/16/17 restent dans `MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md`. Opposé, distance à zéro et comparaison restent dans `LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md`.
+- Les identifiants NC-18 à NC-21 sont provisoires. Les thèmes sont attestés dans le registre conversationnel, mais les nouveaux corps sont des reconstitutions et non des textes historiques retrouvés.
+
+**État du bloc relatifs :** les notions rédigées couvrent maintenant sens/placement (NC-11), opposé, distance/valeur absolue, comparaison/rangement, addition (NC-16/17), soustraction, sommes avec parenthèses, enchaînements et problèmes. Le bloc reste à fusionner, dédoublonner, numéroter canoniquement et faire relire indépendamment. Il n'est pas validé ni publiable.
