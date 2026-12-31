@@ -446,3 +446,20 @@ L'ordre peut être réajusté si un défaut de sécurité, de données ou un blo
 - Une CI verte prouve uniquement les scénarios exécutés.
 - Ne jamais déclarer P9 globalement conforme sans couverture de toutes les routes, décisions, exceptions et scénarios nécessaires.
 - Mettre à jour cette roadmap après les livraisons significatives, en indiquant date, commit et preuves.
+
+## 14. Production pédagogique — Mathématiques 5e (suivi versionné)
+
+**État au 31 décembre 2026 :** production rédactionnelle avancée dans les échanges ; consolidation et relecture intégrale non terminées. Aucun contenu n'est déclaré validé pédagogiquement, qualifié ou publiable par cette seule inscription.
+
+Le registre détaillé des contenus, corrections, fusions, reclassements et contrôles restants est maintenu dans [docs/pedagogie/MATHEMATIQUES-5E-SUIVI.md](pedagogie/MATHEMATIQUES-5E-SUIVI.md).
+
+Ordre de travail :
+1. Terminer le socle complet de mathématiques 5e avant l'audit croisé 6e/5e.
+2. Rassembler et relire les textes intégraux de chaque leçon, exemple, question, distracteur, correction et transfert.
+3. Appliquer les reclassements officiels 4e/3e, fusionner les doublons et contrôler les calculs.
+4. Vérifier exhaustivement la couverture du programme de cycle 4 2026 applicable en 5e à la rentrée 2026-2027.
+5. Contrôler révisions, problèmes, automatismes et évaluation finale.
+6. Distinguer revue éditoriale, corroboration indépendante, validation qualifiée et autorisation de publication.
+7. Après clôture du socle 5e seulement, effectuer l'audit croisé 6e/5e et ajouter les métadonnées de recherche.
+
+**Règle de conservation :** tout nouveau lot doit être inscrit dans le registre détaillé et reflété ici. Une production rédigée dans une conversation n'est pas considérée comme intégrée au référentiel applicatif, ni comme validée, tant que les artefacts et preuves correspondants n'existent pas.
