@@ -489,3 +489,15 @@ NC42–NC45 doivent être fusionnés/transférés dans PI ; les conditions et bo
 - L'évaluation comporte désormais 7 exercices et conserve exactement 20 points ; elle vérifie conversions de longueur/aire/volume/capacité, cube/pavé, prisme, disque, cylindre, dénombrement et volume composé.
 
 **Statut :** première version corrigée après audit indépendant, mais **non validée pédagogiquement et non publiable**. À faire : revue indépendante post-correction, figures vérifiées, harmonisation des IDs et rapprochement historique si les sources intégrales deviennent disponibles. Ne pas confondre corrections M169 appliquées et validation finale.
+
+
+### Complément de corrections mineures M169 (31/12/2026)
+
+Le recueil GM a reçu une seconde passe éditoriale dans le commit `33085c048a2ce292db539ea225ed302ceadf5106` :
+- distracteurs de plusieurs QCM GM-04, GM-07 et R4/R5 diversifiés pour éviter les répétitions d'erreurs d'unités ;
+- exemples GM-04 et GM-07 différenciés des questions historiques GE03 reprises plus loin ;
+- banque de problèmes renommée comme banque thématique, sans annoncer une progression linéaire non respectée ;
+- volumes composés explicitement présentés comme réinvestissement et non comme attendu autonome ;
+- vocabulaire des dimensions intérieures et des contenances précisé dans les problèmes.
+
+Le recueil compte toujours 8 leçons, 15 problèmes, 10 automatismes, 12 QCM de révision et une évaluation de 20 points. **Statut inchangé : corrigé après M169, mais non validé pédagogiquement et non publiable.**
