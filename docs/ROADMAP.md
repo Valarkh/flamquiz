@@ -584,3 +584,12 @@ PF01 : questions, choix, réponses et transfert retrouvés ; explications histor
 - Recherche complémentaire dans la bibliothèque sur les IDs, évaluations 5e, corrigés, évaluation de 20 exercices / 100 points : résultats vers les classeurs éditoriaux initiaux/lot 02 et audit général ; aucun sujet A01–A08 localisé.
 - Statut : contenu source non retrouvé. Ne pas inventer ni présenter une nouvelle rédaction comme une restauration.
 - L'évaluation transversale 20 exercices / 100 points reste elle aussi attestée mais non récupérée intégralement.
+
+
+### Évaluation finale 5e — 20 exercices / 100 points (récupération partielle)
+- Archive : `docs/pedagogie/mathematiques-5e/EVALUATION-FINALE-20-EXERCICES-RECUPERATION-PARTIELLE.md`.
+- Répartition proposée, non vérifiée sur le sujet : nombres/calculs25, géométrie25, statistiques/probabilités15, proportionnalité/fonctions20, pensée informatique5, transversal10.
+- Fragments retrouvés : exercice15 statistiques (moyenne simple/effectifs/fréquences), exercice17 probabilité (une expérience/équiprobabilité/fréquence), exercice20 informatique (séquence/boucle fixe) ; corrections PS-06 et PS-09 (remplacement par 5x=35, x=7).
+- Transfert M5-FIN-01 « Organiser une sortie scolaire » : 25 élèves, 8€ transport +5€ musée par élève, budget350€ ; total325€, reste25€ ; supplément2€/élève non finançable ; variante28 élèves, total364€, dépassement14€.
+- Une série de 12 questions est un complément et ne remplace pas l'évaluation de 20 exercices.
+- Sujet intégral, barème réel par exercice, corrections complètes non retrouvés ; ne pas déclarer l'évaluation finalisée.
