@@ -1077,7 +1077,7 @@ Réponse : **B**. π × 3² = 9π.
 - A. 8π cm³ ;
 - B. 16π cm³ ;
 - C. 32π cm³.
-Réponse : **C**. π × 2² × 4 = 16π cm³. **Correction de cohérence : la réponse correcte est B (16π cm³)**. Le choix C est un distracteur ; la réponse est donc **B**.
+Réponse : **B**. π × 2² × 4 = 16π cm³.
 
 **R8.** 750 cm³ correspondent à :
 - A. 750 mL ;
