@@ -8,7 +8,7 @@
 
 export const LESSON_CATALOGUE = Object.freeze([
   Object.freeze({"lessonId":"6e.maths.nombres-et-calculs.calcul", "level":"6e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Calcul"}),
-  Object.freeze({"lessonId":"6e.maths.nombres-et-calculs.nombres-entiers", "level":"6e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Nombres entiers"}),
+  Object.freeze({"lessonId":"6e.maths.nombres-et-calculs.nombres-entiers", "level":"6e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Nombres entiers", "catalogueType":"editorial"}),
   Object.freeze({"lessonId":"6e.maths.nombres-et-calculs.nombres-decimaux", "level":"6e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Nombres décimaux"}),
   Object.freeze({"lessonId":"6e.maths.nombres-et-calculs.fractions", "level":"6e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Fractions"}),
   Object.freeze({"lessonId":"6e.maths.geometrie-et-mesures.angles-figures-perimetres-et-aires", "level":"6e", "subjectId":"Maths", "chapterId":"Géométrie et mesures", "title":"Angles, figures, périmètres et aires"}),
