@@ -481,3 +481,8 @@ Points de contrôle intégrés : ne pas conclure rectangle/losange/carré à par
 - GEO-97 a reçu la démonstration requise de la somme des angles. GEO-98 a été limité aux propriétés des médiatrices/cercle circonscrit dans les triangles particuliers, sans généraliser la concurrence des trois médiatrices comme objectif de base 5e.
 - GEO-A07 « aire du triangle » a été rédigé. L'audit identifie encore les lacunes sur solides, symétries, repérage, révisions et évaluations.
 - Aucune récupération historique intégrale GEO-01 à GEO-89 n'est revendiquée ; aucun contenu n'est validé ou publiable.
+
+
+### Complément de récupération — opérations sur nombres relatifs NC-18 à NC-21 (31/12/2026)
+
+Le registre conversationnel atteste les thèmes et l'existence de contenus rédigés pour NC-18 (soustraction), NC-19 (simplifier des sommes avec parenthèses), NC-20 (enchaîner additions/soustractions) et NC-21 (problèmes avec relatifs). Les textes historiques intégraux ne sont pas établis comme récupérés dans le dépôt. Le fichier `mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md` contient donc une **reconstitution éditoriale complète**, avec leçons, exercices, automatismes, révision et évaluation ; ne pas la présenter comme transcription historique.
