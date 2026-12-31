@@ -768,3 +768,12 @@ Première rédaction :
 Périmètre : séquences, entrées/sorties, formules simples, prédiction, boucles à nombre fixé. Conditions et boucles conditionnelles exclues. NC42–NC45 à transférer ici.
 
 **Statut :** première rédaction, non validée et non publiable. Contrôle du programme, fusion avec PI historiques, harmonisation des IDs et revue indépendante restent nécessaires.
+
+
+### Mathématiques 5e — corrections du lot grandeurs/mesures après M169 (31/12/2026)
+
+Le rapport indépendant M169 a été livré sur la branche documentaire (commit `345a95f979771392f5157406aff53842543d948b`) avec verdict **VALIDABLE APRÈS CORRECTIONS — NON VALIDÉ ET NON PUBLIABLE EN L'ÉTAT**. Le rapport est conservé tel quel.
+
+Le recueil `docs/pedagogie/mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` a reçu les corrections ciblées M169 (commit `aee108a417b9d1d1abb8d30746d65fc3a9a632fc`) : preuve historique GM-04 Q1 clarifiée ; arrondi du disque corrigé ; volume intérieur/contenance clarifiés ; représentation de dénombrement ajoutée ; évaluation refondue à 7 exercices et 20 points avec barème analytique ; données répétées remplacées ; corrections mineures de vocabulaire, distracteurs et explications.
+
+**Statut :** corrections M169 appliquées, mais pas de validation humaine ou de publication. Prochaines actions : audit de contrôle post-correction, création/vérification des figures utiles, harmonisation des identifiants et contrôle des dépendances ES/GEO. Le rapport M169 original ne doit pas être modifié ; le nouvel audit devra constituer un addendum distinct.
