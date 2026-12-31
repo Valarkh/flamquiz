@@ -1,0 +1,192 @@
+# Suivi de production pédagogique — Mathématiques 5e
+
+> **Statut au 31 décembre 2026 :** production rédactionnelle avancée, consolidation en cours. Ce document est un registre de suivi, pas une validation pédagogique finale.
+>
+> **Programme de référence :** programme de mathématiques du cycle 4, Bulletin officiel n°10 du 5 mars 2026 (arrêté du 18 février 2026), applicable en 5e à la rentrée 2026-2027.
+>
+> **Ordre validé :** terminer le socle 5e avant l'audit croisé 6e/5e et l'ajout systématique des métadonnées de recherche.
+
+## 1. Règles de statut
+
+- **Rédigé dans les échanges :** un contenu a été produit en conversation ; cela ne prouve pas qu'il existe dans un fichier versionné.
+- **À contrôler :** le texte intégral, les réponses, les distracteurs et les corrections n'ont pas encore été relus intégralement.
+- **À corriger :** une anomalie est identifiée.
+- **À fusionner :** doublon ou chevauchement avec un autre contenu.
+- **À reclasser :** notion à déplacer vers un autre niveau ou à présenter comme approfondissement.
+- **Revu éditorialement :** texte complet contrôlé.
+- **Corroboré / validé / publiable :** statuts distincts, qui exigent des preuves propres. Aucun contenu de ce registre ne doit être réputé qualifié ou publié sur la seule base de sa rédaction conversationnelle.
+
+## 2. Programme officiel et frontières de niveau
+
+### 5e — contenus à couvrir
+
+- Nombres et calculs : opérations, priorités, division décimale, divisibilité, relatifs (addition/soustraction), fractions (addition/soustraction, comparaison, encadrement, fraction d'une quantité), carrés/cubes, calcul littéral simple, distributivité, équations (x+b=c) et (ax=c), raisonnement et contre-exemples.
+- Espace et géométrie : repérage, solides, patrons et perspective, symétrie axiale en automatisme, symétrie centrale/demi-tour, angles, parallélisme, triangles, médiatrices, hauteurs, médianes, parallélogrammes et cas particuliers.
+- Grandeurs et mesures : aires, volumes, conversions, disque, cube, pavé, prisme droit, cylindre, capacités.
+- Données et probabilités : effectifs, fréquences, tableaux, diagrammes, graphiques, moyenne simple, expériences aléatoires et équiprobabilité.
+- Proportionnalité et fonctions : coefficient, tableaux, linéarité, pourcentages simples, nuages de points, dépendances et formules simples.
+- Pensée informatique : séquences, entrées/sorties, lecture d'une donnée saisie, prévision de résultat et boucle inconditionnelle simple.
+
+### Reclassements hors socle obligatoire de 5e
+
+- Simplification de fractions : 4e ; mise sous forme irréductible : 3e.
+- Multiplication/division des fractions et des nombres relatifs : 4e.
+- Équations de forme (ax+b=c) : 4e.
+- Translation : 4e.
+- Moyenne pondérée, médiane et étendue : 4e.
+- Événement contraire, réunion/intersection, expériences à deux épreuves et fluctuation/comparaison avancée de distributions : 4e.
+- Augmentation/diminution avec coefficient multiplicateur : 4e.
+- Propriété du triangle rectangle inscrit dans un demi-cercle et centre de son cercle circonscrit : 4e.
+- Inégalité triangulaire : approfondissement, pas attendu central à imposer en 5e.
+- Variables manipulées de façon avancée, conditions et boucles conditionnelles : hors du périmètre 5e retenu.
+
+## 3. Inventaire de production existant dans les échanges
+
+### Nombres et calculs
+
+- NC-01 à NC-21 : opérations, divisibilité et nombres relatifs.
+- NC-F01 à NC-F13 : fractions et nombres rationnels.
+- NC-25 à NC-45 : puissances, calcul littéral, équations, raisonnement et algorithmes.
+- Compléments A07 à A09 : écriture mixte d'une fraction, expression littérale contenant un carré, production de formule.
+- Automatismes A01 à A06 : divisibilité, division euclidienne, calcul décimal, produits, écritures équivalentes et pourcentages simples.
+
+**Corrections / fusions recensées :**
+- F04 « Simplifier une fraction » à reclasser hors des attendus 5e.
+- F13 : corriger la coquille « Le tiers de ninety ? » en « Le tiers de 90 ? ».
+- F07 : distinguer encadrement strict et fraction égale à un entier.
+- F08 : distinguer écriture décimale exacte et approximation.
+- NC-28 Q5 : deux réponses étaient exactes ; remplacer par un QCM à réponse unique.
+- NC-30 Q5 : corriger la contradiction entre la lettre annoncée et le calcul.
+- Fusionner NC-06 et NC-33 sur la distributivité.
+- Reclasser NC-42 à NC-45 dans pensée informatique et fusionner avec les PI correspondants.
+- Contrôler que factorisation et démonstrations restent au niveau de complexité attendu.
+
+### Géométrie et grandeurs
+
+- Corpus GEO-01 à GEO-100 et compléments A01 à A08.
+- Contenus de grandeurs/mesures GM01 à GM07, automatismes GM-A01 à A10 et exercices GM-ET01 à GM-ET03.
+- Révisions GE01 à GE03 et évaluation de géométrie de 15 questions.
+
+**Corrections / fusions recensées :**
+- GEO-64/65 : fusion symétrie centrale.
+- GEO-62/87 : fusion vues de solides et empilements.
+- GEO-73/89 : fusion à examiner.
+- GEO-48/83/84 : harmoniser médianes et hauteurs.
+- GEO-79/85 : harmoniser médiatrices et cercle circonscrit.
+- GEO-59/88 : séparer aire du disque et patron du cylindre.
+- GEO-68 : translation à reclasser en 4e.
+- GEO-98 : retirer la propriété spécifique du triangle rectangle inscrit dans un demi-cercle du socle 5e.
+- GEO-46 : conserver l'inégalité triangulaire en approfondissement.
+- GEO-70 : intégrer le problème de périmètre dans les problèmes transversaux si redondant.
+- Vérifier les patrons, la perspective et les conversions de volumes au niveau des attendus officiels.
+
+### Statistiques et probabilités
+
+- DP-01 à DP-20, compléments DP-A01 à A03.
+- PR-01 à PR-10, compléments PR-A01 à A07.
+- Révisions DP01 et PR01.
+
+**Corrections / reclassements :**
+- DP : garder effectifs, fréquences, représentations, interprétation et moyenne simple.
+- Médiane, étendue et moyenne pondérée : 4e.
+- PR-09/10 sur expériences à deux étapes : 4e.
+- PR-A02 à A05 : formalismes avancés et comparaisons de distributions à reclasser en 4e.
+- PR-A06/A07 : conserver comme automatismes de 5e.
+- Contrôler les totaux d'effectifs, les fréquences, les angles des diagrammes et les arrondis.
+
+### Proportionnalité et fonctions
+
+- PRP-01 à PRP-17, compléments PRP-A01 à A06.
+- Révision PF01.
+
+**Corrections / fusions :**
+- PRP-09 : séparer pourcentage simple (5e) et augmentation/diminution par coefficient multiplicateur (4e).
+- Fusionner PRP-13 avec PRP-A01 sur les nuages de points.
+- Fusionner PRP-17 avec PRP-A02 sur les formules simples de dépendance.
+- Intégrer PRP-A03 aux pourcentages, A04 aux problèmes à plusieurs étapes, A05 à la non-proportionnalité et A06 au passage formule/tableau.
+
+### Pensée informatique
+
+- PI-01 à PI-08, compléments PI-A01 à A05.
+- Révision PI01.
+- Reclasser et fusionner NC-42 à NC-45 avec les PI correspondants.
+- Vérifier que les boucles sont à répétition fixée et que les exercices ne glissent pas vers des conditions ou variables avancées.
+
+## 4. Problèmes de synthèse
+
+- PS-01 à PS-20 : corpus déjà rédigé dans les échanges, à contrôler dans leur intégralité.
+- PS-21 à PS-29 : compléments rédigés dans les échanges :
+  - PS-21 sortie scolaire : budget, quantités, fractions et pourcentages.
+  - PS-22 jardin : périmètre, aires, clôture et formule.
+  - PS-23 consommation d'eau : tableau, moyenne simple, pourcentage et conversions.
+  - PS-24 boîtes : volume, capacité et surface de carton ; préciser que les 0,8 m² comprennent rabats et chutes.
+  - PS-25 tournoi : effectifs, fréquences, probabilité ; préciser que le tirage d'un participant est équiprobable.
+  - PS-26 programme de calcul : substitution, expression et distributivité ; ne pas demander de résoudre (5x+8=43) en 5e.
+  - PS-27 commande de fournitures : calculs décimaux, budget et pourcentage.
+  - PS-28 parcours dans la cour : périmètre, aire, angles et distance.
+  - PS-29 enquête sur les livres : effectifs, fréquence, moyenne simple et diagramme.
+- EM-01 à EM-05 : exercices de maîtrise, à contrôler.
+- EV-A09 à EV-A16 : compléments d'évaluation à contrôler.
+
+## 5. Révisions et évaluation finale
+
+Révisions recensées :
+- NC01 à NC05 ;
+- GE01 à GE03 ;
+- DP01, PR01, PF01, PI01.
+
+Évaluation finale existante : 20 exercices / 100 points, corrigé détaillé. Répartition proposée à vérifier sur les exercices réels :
+- Nombres et calculs : 25 points.
+- Géométrie : 25 points.
+- Statistiques/probabilités : 15 points.
+- Proportionnalité/fonctions : 20 points.
+- Pensée informatique : 5 points.
+- Problèmes transversaux : 10 points.
+
+Complément de contrôle rédigé dans les échanges : 12 questions, avec correction de la première question de relatifs après recalcul. Ne pas compter ce complément comme intégré à l'évaluation finale avant arbitrage éditorial.
+
+## 6. Compléments d'automatismes rédigés
+
+- AUT-01 : divisibilité et multiples.
+- AUT-02 : division euclidienne.
+- AUT-03 : calcul mental décimal.
+- AUT-04 : fractions usuelles.
+- AUT-05 : ordres de grandeur et contrôle de résultat.
+- Un test interactif de six questions a été rédigé dans la conversation.
+
+Ces fiches doivent être rapprochées des automatismes NC-A01 à A06 et fusionnées si elles répètent les mêmes compétences.
+
+## 7. Contrôles restant obligatoires
+
+1. Rassembler les textes intégraux des anciennes leçons ; les seuls inventaires et résumés ne suffisent pas à certifier leur correction.
+2. Relire chaque cours, exemple, question, distracteur, réponse, explication et transfert.
+3. Vérifier la couverture ligne à ligne du programme officiel 2026 applicable en 5e.
+4. Appliquer les reclassements 4e/3e et distinguer attendus obligatoires et approfondissements.
+5. Fusionner les doublons, préserver les identifiants canoniques et documenter les correspondances.
+6. Contrôler les calculs indépendamment, notamment les QCM à réponse unique.
+7. Vérifier progression, prérequis, difficulté, vocabulaire et absence de notions hors niveau.
+8. Faire une corroboration indépendante des contenus factuels et des sources.
+9. Distinguer revue éditoriale assistée, corroboration indépendante, validation qualifiée et autorisation de publication.
+10. Consolider l'évaluation finale et ses barèmes après contrôle des contenus.
+11. Intégrer les contenus corrigés au référentiel éditorial versionné.
+12. Une fois le socle 5e clôturé, lancer l'audit croisé 6e/5e et ajouter les métadonnées de recherche.
+
+## 8. Métadonnées de recherche — différées à l'audit croisé 6e/5e
+
+Champs à intégrer alors : titre, matière, niveau, chapitre, notions, mots-clés, synonymes, compétences, type de contenu, identifiant/version et statut de publication. Ne pas interrompre la finalisation du socle 5e pour indexer maintenant.
+
+## 9. État de clôture
+
+| Étape | Statut |
+|---|---|
+| Cartographie officielle et frontières de niveau | Réalisée comme base de travail, à confronter à la relecture finale |
+| Production rédactionnelle des domaines | Très avancée dans les échanges |
+| Problèmes et révisions | Produits en partie, à contrôler |
+| Relecture intégrale du corpus | À faire |
+| Fusions et reclassements effectifs | À faire |
+| Corroboration indépendante | À faire |
+| Validation qualifiée | Non acquise |
+| Intégration complète au référentiel éditorial | Non acquise |
+| Métadonnées de recherche 6e/5e | Phase ultérieure |
+
+**Règle de mise à jour :** après chaque lot, ajouter les nouveaux contenus, corrections et décisions ici et dans la roadmap. Ne jamais transformer une production en conversation en fichier livré, une correction proposée en correction appliquée, ni une revue IA en validation qualifiée sans preuve correspondante.
