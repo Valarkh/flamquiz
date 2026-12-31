@@ -465,3 +465,10 @@ Points de contrôle intégrés : ne pas conclure rectangle/losange/carré à par
 - Chaque leçon comporte objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, 3 QCM corrigés, transfert corrigé et critère de maîtrise.
 - Statut : reconstitutions éditoriales nouvelles, non transcriptions historiques. Identifiants provisoires ; figures, contrôle de conformité au programme, revue indépendante et validation qualifiée restent à faire.
 - Le lot GEO-90 à GEO-98 dispose désormais de textes reconstitués versionnés ; GEO-99/100 restent couverts par C01/C02 et doivent être harmonisés avec le catalogue global.
+
+
+### Rapprochement GEO-99/100 avec les leçons C01/C02 — 31/12/2026
+- Arbitrage anti-doublon consigné dans `CONSOLIDATION-GEO-90-A-100-ARBITRAGES-ET-LECONS-CIBLES.md`.
+- GEO-99 correspond à M5-GEO-C01 (hauteurs et orthocentre) ; GEO-100 correspond à M5-GEO-C02 (médiane et partage en deux aires égales). Pas de nouvelle copie des cours : conserver C01/C02 comme sources éditoriales et prévoir des alias GEO au moment de l'harmonisation du catalogue.
+- GEO-50 correspond à M5-GEO-C03 (parallélisme par les angles).
+- Les textes C01–C03 sont des reconstitutions éditoriales, pas des transcriptions historiques. Figures, contrôle programme, revue indépendante et validation pédagogique restent à faire.
