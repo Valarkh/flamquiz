@@ -894,54 +894,27 @@ Le lot 02 (NC13–NC15 et NC18–NC21) est préparé avec 7 leçons, 7 ressource
 - Les mises à jour restent à synchroniser dans la branche applicative après la CI en cours sur le précédent commit.
 
 
-## 25. Audit initial opérations et calculs 5e — 31 décembre 2026
+## 25. Lot M182 opérations et calculs 5e — 31 décembre 2026
 
-- Rapport ajouté : `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md`.
-- Premier contrôle arithmétique et structurel des thèmes OPS-01 à OPS-11 effectué ; aucun défaut de calcul certain relevé dans les éléments contrôlés.
-- Arbitrages avant M182 : fusionner OPS-06/NC33/distributivité du fichier fractions-calcul-littéral ; séparer le vocabulaire OPS-05 de la maîtrise multiples/diviseurs et quotient/reste OPS-07 ; vérifier le rattachement de l'algorithme de calcul numérique à pensée informatique ; intégrer OPS-11 sans doublons.
-- 11 titres canoniques de travail sont proposés après fusion. Les IDs applicatifs ne sont pas encore enregistrés.
-- Statut : premier contrôle interne favorable, consolidation et audit pédagogique exhaustif encore nécessaires ; aucune validation professionnelle, confirmation de droits, soumission ou publication.
+- Candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
+- 10 leçons autonomes (OPS-01 à OPS-05, OPS-07 à OPS-11), 10 ressources correctives, 35 questions de leçon et 10 questions correctives (45 au total).
+- OPS-06 est fusionnée dans NC-03 ; elle ne produit ni ID ni leçon autonome. OPS-05 porte le vocabulaire ; OPS-07 couvre multiples/diviseurs, division euclidienne, quotient/reste et factorisation simple d'entiers.
+- Les 10 IDs canoniques sont enregistrés dans le catalogue. Le lot a reçu un premier contrôle arithmétique et structurel favorable ; les consolidations et limites de niveau sont documentées.
+- Statut : brouillon, droits non confirmés, 35 bindings correctifs manquants, revue professionnelle en attente, aucune soumission ni publication.
 
-
-### Identifiants canoniques proposés pour opérations 5e
-
-Les 11 titres de travail OPS-01 à OPS-11 après fusion OPS-06/NC33 ont été passés dans la fonction applicative `makeLessonId`. Les IDs calculés sont consignés dans le référentiel canonique ; ils restent non enregistrés dans le catalogue tant que les titres et la consolidation n'ont pas été approuvés.
-
-
-## 26. Consolidation effective distributivité et factorisation — 31 décembre 2026
-
-- NC-03 du fichier fractions/calcul littéral est la leçon unique de réduction, distributivité numérique et littérale, factorisation simple par facteur commun ; six QCM, six exercices corrigés et un transfert sont présents.
-- OPS-06 et ALG-FACTORISER sont devenus des renvois historiques vers NC-03 ; aucune leçon/ID distinct ne doit être créé pour NC06/NC33/NC34 historiques.
-- OPS-05 a été recentré sur le vocabulaire des opérations ; OPS-07 porte multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
-- Le référentiel canonique annule l'ancien ID proposé pour OPS-06 et précise les correspondances NC42–NC45 vers PI-01/PI-02/PI-04/PI-05/PI-REPETITION-FIXE.
-- Le rapport `AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md` a été actualisé : premier contrôle arithmétique favorable, consolidations documentaires effectuées ; audit pédagogique exhaustif, validation professionnelle, droits et intégration technique restent en attente.
-
-
-## 27. Premier lot M182 opérations et calculs 5e — 31 décembre 2026
-
-- Candidat ajouté : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
-- 10 leçons autonomes (OPS-01 à OPS-05, OPS-07 à OPS-11), 10 ressources correctives, 30 questions de leçon et 10 questions de remédiation.
-- OPS-06 est fusionnée dans NC-03 ; elle ne produit ni ID ni leçon M182 autonome.
-- Contrôle structurel local : 20 contentIds uniques, 120 choiceIds uniques, 40 prompts uniques, sourceIds présents, une seule bonne réponse par question, 10 liens de remédiation résolus, aucune provenance « undefined ».
-- Premier contrôle arithmétique favorable ; test d'import automatisé avec le catalogue applicatif en attente.
-- Statut : brouillon, droits non confirmés, 30 bindings correctifs manquants, aucune soumission/publication. Revue professionnelle possible sur la version de travail.
-
-
-## 26. Lot M182 opérations 5e et consolidation des IDs — 31 décembre 2026
-
-- Lot `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json` : 10 leçons autonomes (OPS-01 à OPS-05, OPS-07 à OPS-11), 10 ressources correctives, 35 questions de leçon et 10 questions correctives.
-- OPS-06 est fusionnée dans NC-03 du corpus calcul littéral ; aucun ID ni import distinct. OPS-05 porte le vocabulaire ; OPS-07 couvre multiples/diviseurs, division euclidienne, quotient/reste et factorisation simple d'entiers.
-- Les dix IDs déterministes du lot sont enregistrés dans le catalogue applicatif ; les tests dédiés et les assertions globales de cardinalité du catalogue ont été actualisés.
-- Le test d'import M182 et les tests des trois autres lots M182 sont verts : CI backend/runtime 53/53 sur le commit `23d7895f081e4e8c3522a3337d1892f226800028`. Le workflow HOME-NATIVE-V1 a validé L1 ; les contrôles L2/L3 restent en cours.
-- Le lot reste en brouillon : droits non confirmés, 35 bindings correctifs manquants, revue professionnelle en attente, aucune soumission ni publication.
-
-
-## 27. Lot M182 fractions et calcul littéral 5e — 31 décembre 2026
+## 26. Lot M182 fractions et calcul littéral 5e — 31 décembre 2026
 
 - Candidat : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`.
-- 16 leçons canoniques : F-01 à F-11, NC-01 à NC-04 et ALG-PREUVE ; 16 ressources correctives.
-- 134 questions de leçon et 16 questions correctives, soit 150 questions ; 530 choix uniques.
-- F-12/F-13/F-PCT et NC-C05 à NC-C08/ALG-POWERS/ALG-FACTORISER sont fusionnés dans les leçons principales et transformés en renvois anti-doublons.
-- 16 IDs calculés avec `makeLessonId`, enregistrés dans le lot et le référentiel canonique ; catalogue applicatif et test d'import à intégrer.
-- Contrôle structurel local favorable : IDs uniques, sources déclarées, réponses uniques valides, liens correctifs résolus, aucune provenance « undefined ».
-- Statut : brouillon, droits non confirmés, 134 bindings correctifs manquants, test de compilation/import et revue professionnelle en attente. Aucun contenu n'est soumis ou publié.
+- 16 leçons canoniques (F-01 à F-11, NC-01 à NC-04, ALG-PREUVE), 16 ressources correctives, 134 questions de leçon et 16 questions correctives (150 au total).
+- 530 choix uniques ; 32 contentIds, 150 questionIds et 530 choiceIds uniques. Les 16 IDs canoniques sont enregistrés dans le catalogue.
+- F-12/F-13/F-PCT, NC-C05 à NC-C08, ALG-POWERS et ALG-FACTORISER sont fusionnés dans les leçons principales et conservés comme renvois, sans IDs supplémentaires.
+- Test d'import : 54/54 tests backend/runtime réussis. Workflow HOME-NATIVE-V1 `53045101755` entièrement vert sur le commit applicatif `66e448efe17fdb8afffa82446259c5627bc8cbe8` : L1, Chromium L2, L3 réels, backend/application intégrés et suites M166/M169/M174/M175/M177/M178/M180.
+- Statut : brouillon, droits non confirmés, 134 bindings correctifs manquants, revue professionnelle en attente, aucune soumission ni publication.
+
+## 27. Suite de production mathématiques 5e
+
+- Les trois lots M182 de nombres/calculs 5e (relatifs, opérations, fractions/calcul littéral) sont versionnés ; les contenus restent des reconstitutions éditoriales à faire relire professionnellement.
+- Poursuivre la consolidation des domaines déjà rédigés : géométrie plane, repérage/symétries/angles, espace et solides, grandeurs et mesures, proportionnalité/fonctions, statistiques/probabilités et pensée informatique.
+- Pour chaque domaine : vérifier les sources et frontières de programme, fusionner les doublons, canonicaliser les IDs, produire le lot M182 et ses tests, mettre à jour le suivi et le registre de revue.
+- Une fois le corpus complet de 5e terminé, effectuer l'audit croisé intégral 6e/5e avant toute décision de soumission ou publication.
+- Aucun lot de ce corpus n'est réputé validé professionnellement, libéré de droits, soumis ou publié tant que les preuves correspondantes ne sont pas enregistrées.
