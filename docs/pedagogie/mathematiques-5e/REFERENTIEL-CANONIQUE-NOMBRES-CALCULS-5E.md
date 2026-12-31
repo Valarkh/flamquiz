@@ -125,7 +125,7 @@ Les codes NC-01 à NC-04 du fichier FRACTIONS-CALCUL-LITTERAL sont en collision 
 
 ### Gaps calcul littéral à produire
 
-- Une activité sur la nature d'une expression (somme ou produit) et la réduction de termes doit être explicitement intégrée au cours de calcul littéral.
+- La nature d'une expression (somme ou produit) est maintenant intégrée au cours ALG-FACTORISER ; son audit interne reste à effectuer.
 - Une révision doit distinguer explicitement exemple, conjecture, preuve et contre-exemple.
 
 ## 7. Transfert NC42 à NC45 vers pensée informatique
