@@ -28,12 +28,12 @@ La validation professionnelle doit identifier le lot, les fichiers et le commit 
 |---|---|---|---|---|
 | M6-MATHS-LOT02 | 6e — nombres et calculs | 4 leçons, 4 ressources correctives, 28 questions candidates | Migré vers M182 ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
 | M5-REL-LOT01 | 5e — nombres relatifs | 4 leçons, 4 ressources correctives, 24 questions candidates | M182 préparé ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
-| M5-REL-RESTE | 5e — nombres relatifs | 7 autres leçons : comparaison, opposé, distance à zéro, soustraction, parenthèses, enchaînements, problèmes | IDs canoniques enregistrés ; migration M182 à préparer | Oui, sur les documents sources |
+| M5-REL-LOT02 | 5e — nombres relatifs | 7 leçons, 7 ressources correctives, 42 questions candidates | M182 préparé ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
 | M5-OPS | 5e — opérations | 11 thèmes OPS, dont division euclidienne et produits décimaux | Reconstitutions rédigées ; audit interne en cours | Oui, en distinguant les reconstitutions |
 | M5-FRACTIONS-ALG | 5e — fractions, puissances, calcul littéral | Cours, exercices, révisions et compléments ; collisions d'IDs documentées | Consolidation et audit en cours | Oui, après consultation du référentiel canonique |
 | M5-PI | 5e — pensée informatique | 8 sections, 30 exercices, 12 automatismes, 20 QCM de révision, évaluation | Corpus enrichi ; audit interne et rapprochement historique en cours | Oui |
 
-Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. Les textes sources peuvent néanmoins être transmis à des professionnels pour une première lecture.
+Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. Les textes sources et les deux lots relatifs M182 peuvent être transmis à des professionnels pour une première lecture ; les candidats techniques restent bloqués tant que les droits et bindings ne sont pas réglés.
 
 ## 3. Liens vers les dossiers de revue
 
@@ -50,6 +50,7 @@ Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. 
 - [Placement sur une droite graduée](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md)
 - [Référentiel canonique nombres et calculs 5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md)
 - [Candidat M182 du lot relatif 01](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/editorial/batches/MATHS-5E-RELATIFS-LOT01.json)
+- [Candidat M182 du lot relatif 02](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/editorial/batches/MATHS-5E-RELATIFS-LOT02.json)
 
 ### 5e — corpus complémentaire
 - [Leçons relatives reconstituées](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md)
