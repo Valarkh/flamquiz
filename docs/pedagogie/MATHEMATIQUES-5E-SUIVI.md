@@ -673,3 +673,13 @@ Fichier candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
 - Contrôle structurel local favorable : une seule bonne réponse par question, sourceIds déclarés, liens correctifs résolus, aucun « undefined » de provenance.
 - Les 16 IDs sont calculés avec `makeLessonId` et inscrits dans le référentiel canonique ; catalogue applicatif et test d'import dédiés à ajouter.
 - Version enrichie à 134 questions de leçon (150 au total) : test d'import M182 et backend/runtime **54/54 réussis**. Statut : brouillon ; droits non confirmés ; 134 bindings correctifs manquants ; revue professionnelle en attente ; aucune soumission/publication.
+
+
+## 25. Audit et canonicalisation préparatoire géométrie/grandeurs 5e — 31/12/2026
+
+- Rapport : `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-GEOMETRIE-ESPACE-GRANDEURS-5E.md`.
+- Cartographie de 26 leçons autonomes : 18 géométrie/espace et 8 grandeurs/mesures.
+- Référentiel : `docs/pedagogie/mathematiques-5e/REFERENTIEL-CANONIQUE-GEOMETRIE-5E.md` ; 26 IDs calculés avec `makeLessonId`, non encore enregistrés dans le catalogue.
+- RSP-03 reste un pack d'automatismes ; GEO-50/C03, GEO-99/C01, GEO-100/C02 et les autres doublons sont traités comme alias/fusions.
+- Le lot GM-01 à GM-08 dispose d'un audit indépendant M169 « VALIDABLE APRÈS CORRECTIONS » et les corrections documentaires sont appliquées ; cela ne vaut pas validation professionnelle enseignante.
+- Statut : inventaire et arbitrages effectués ; audit question par question des 18 leçons géométrie/espace, canonicalisation finale, lot M182, médias nécessaires, bindings et revue professionnelle restent à faire.
