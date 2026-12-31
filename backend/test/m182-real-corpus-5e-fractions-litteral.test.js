@@ -2,12 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { LESSON_CATALOGUE } from "../src/lesson-catalogue.js";
-import { compileEditorialBatch } from "../../runtime/src/editorial-import.js";
+import { compileEditorialBatch, validateEditorialBatch } from "../../runtime/src/editorial-import.js";
 import { makeLessonId } from "../../runtime/src/lesson-id.js";
 
 const batch = JSON.parse(await readFile(new URL("../../docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json", import.meta.url), "utf8"));
 
 test("M182 — le lot fractions/calcul littéral 5e compile avec 16 leçons et reste non soumis/non publié", () => {
+  const validation = validateEditorialBatch(batch, { lessonCatalogue: LESSON_CATALOGUE, now: new Date("2026-12-31T22:00:00.000Z") });
+  assert.equal(validation.valid, true, JSON.stringify(validation.errors, null, 2));
   const compiled = compileEditorialBatch(batch, {
     lessonCatalogue: LESSON_CATALOGUE,
     now: new Date("2026-12-31T22:00:00.000Z")
