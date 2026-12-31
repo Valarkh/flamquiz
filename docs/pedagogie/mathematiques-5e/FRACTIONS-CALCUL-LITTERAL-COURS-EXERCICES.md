@@ -862,4 +862,4 @@ Une association dispose de 48 kg de denrées. Elle distribue 3/8 de la quantité
 4. Vérification du niveau et des prérequis, notamment les additions/soustractions de fractions.
 5. Revue indépendante et validation pédagogique qualifiée.
 
-**Bilan du recueil :** 12 leçons, 24 exercices/problèmes corrigés, 12 automatismes, 15 QCM corrigés et une évaluation sur 20 points avec corrigé. Première consolidation éditoriale ; non validée et non publiable.
+**Bilan du recueil :** 15 sections de leçon (11 sections fractions F-01 à F-11 et 4 sections puissances/calcul littéral NC-01 à NC-04), 24 exercices/problèmes corrigés, 12 automatismes, 15 QCM corrigés et une évaluation sur 20 points avec corrigé. Les codes NC-01 à NC-04 et F-04 sont provisoires et en collision avec l'inventaire historique ; voir le référentiel canonique avant toute intégration. Première consolidation éditoriale ; audit interne en cours, non validée et non publiable.
