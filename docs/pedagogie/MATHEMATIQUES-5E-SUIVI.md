@@ -683,3 +683,14 @@ Fichier candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
 - RSP-03 reste un pack d'automatismes ; GEO-50/C03, GEO-99/C01, GEO-100/C02 et les autres doublons sont traités comme alias/fusions.
 - Le lot GM-01 à GM-08 dispose d'un audit indépendant M169 « VALIDABLE APRÈS CORRECTIONS » et les corrections documentaires sont appliquées ; cela ne vaut pas validation professionnelle enseignante.
 - Statut : inventaire et arbitrages effectués ; audit question par question des 18 leçons géométrie/espace, canonicalisation finale, lot M182, médias nécessaires, bindings et revue professionnelle restent à faire.
+
+
+## 23. Lot M182 opérations et calculs — premier audit interne (01/01/2027)
+
+Lot : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json` ; audit : `mathematiques-5e/AUDIT-INTERNE-LOT-OPERATIONS-M182-5E.md`.
+
+- 10 leçons autonomes (OPS-01 à OPS-05, OPS-07 à OPS-11), 10 ressources de remédiation, 35 questions de leçon et 10 questions correctives.
+- Premier contrôle structurel : IDs distincts, choix et bonnes réponses référencés, sources présentes, provenance sans `undefined), liens de remédiation cohérents.
+- Premier contrôle manuel : 45 questions relues ; aucun défaut de calcul ou réponse correcte contradictoire détecté.
+- Le lot reste `draft`. Audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Aucun contenu soumis ou publié.
+- Test automatisé ajouté : `backend/test/m182-real-corpus-5e-operations.test.js`; CI en attente de synchronisation applicative.
