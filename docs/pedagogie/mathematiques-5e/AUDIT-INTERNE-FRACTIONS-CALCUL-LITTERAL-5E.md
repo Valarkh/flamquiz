@@ -113,12 +113,12 @@ Fichier créé : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`
 
 - 16 leçons canoniques : F-01 à F-11, NC-01 à NC-04 et ALG-PREUVE.
 - 16 ressources correctives associées.
-- 76 questions de leçon et 16 questions correctives, soit 92 questions.
-- 317 choix ; 32 contentIds, 92 questionIds et 317 choiceIds uniques.
+- 134 questions de leçon et 16 questions correctives, soit 150 questions.
+- 530 choix ; 32 contentIds, 150 questionIds et 530 choiceIds uniques.
 - Contrôle structurel du JSON : toutes les questions ont une seule bonne réponse présente parmi les choix ; toutes les sources sont déclarées ; tous les liens de remédiation pointent vers une ressource et une question existantes ; aucun champ de provenance ne contient « undefined ».
 - Contrôle automatisé d'import M182 : **54/54 tests backend/runtime réussis**, dont le nouveau test de compilation de ce lot. Les erreurs initiales de contrat et de types de sources ont été corrigées.
 - Les 16 IDs de leçon sont calculés par la fonction réelle `makeLessonId` avec niveau 5e, matière Maths et chapitre Nombres et calculs.
-- Les questions reprennent les QCM corrigés des leçons consolidées ; les ressources correctives réutilisent une question d'entrée de chaque leçon comme rappel ciblé. Cette réutilisation devra être examinée en revue pédagogique.
-- Statut : brouillon ; droits non confirmés ; 76 bindings correctifs manquants ; test de compilation/import et intégration au catalogue applicatif en attente ; aucune soumission/publication.
+- Les questions reprennent les QCM corrigés des leçons consolidées, les 24 exercices corrigés, les 12 automatismes, les 15 QCM de révision et les 7 exercices de démonstration/contre-exemple ; les ressources correctives réutilisent une question d'entrée de chaque leçon comme rappel ciblé. Cette réutilisation devra être examinée en revue pédagogique.
+- Statut : brouillon ; droits non confirmés ; 134 bindings correctifs manquants ; test de compilation/import et intégration au catalogue applicatif en attente ; aucune soumission/publication.
 
 Le contrôle structurel local est favorable mais ne vaut pas validation pédagogique exhaustive. Les calculs et explications restent soumis à une revue de fond et à la revue professionnelle.
