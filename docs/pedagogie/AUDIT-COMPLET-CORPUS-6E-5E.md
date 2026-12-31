@@ -265,3 +265,10 @@ Le fichier `docs/pedagogie/mathematiques-5e/REVISION-STATISTIQUES-PROBABILITES-D
 DP01 : cinq questions/choix/réponses et consigne de transfert retrouvés ; explications détaillées et corrigé historique du transfert absents. PR01 : cinq questions/choix/réponses, explication historique Q5 et consigne de transfert retrouvés ; explications Q1–Q4 et corrigé historique du transfert absents. Les compléments de correction rédigés lors de la consolidation sont identifiés séparément.
 
 Ce lot ne doit pas être compté comme deux révisions historiquement intégrales : DP01 est partiellement récupérée et PR01 conserve des lacunes de corrigé historique.
+
+
+## Mise à jour — révisions 5e PF01 et PI01
+
+Le fichier `docs/pedagogie/mathematiques-5e/REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md` versionne les éléments retrouvés de M5-REV-PF01 et M5-REV-PI01.
+
+PF01 : cinq questions/choix/réponses et transfert retrouvés ; seule une indication historique accompagne Q1. PI01 : cinq questions/choix/réponses et transfert retrouvés. Les explications historiques détaillées manquantes et les solutions historiques des transferts ne sont pas inventées ; les compléments de correction sont séparés. Ces deux révisions restent des récupérations partielles quant à leur corrigé historique.
