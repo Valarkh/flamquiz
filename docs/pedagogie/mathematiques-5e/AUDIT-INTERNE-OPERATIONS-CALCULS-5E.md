@@ -52,7 +52,7 @@ La question OPS-04 qui donne (43/3=14\frac13) est mathématiquement correcte. So
 
 1. **Fusion distributivité OPS-06 / NC33 / NC34 / ALG-FACTORISER. — EFFECTUÉE.** NC-03 du fichier fractions-calcul-littéral réunit désormais réduction, distributivité numérique et littérale, factorisation simple, six exercices et un transfert. OPS-06 et ALG-FACTORISER sont devenus des renvois, sans ID ni import distinct.
 2. **Vocabulaire OPS-05 et division euclidienne OPS-07. — EFFECTUÉ.** OPS-05 couvre maintenant les termes/somme, différence, facteurs/produit, dividende/diviseur/quotient. OPS-07 conserve multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
-3. **Algorithme de calcul numérique. — À CONFIRMER.** Le référentiel officiel comprend cet attendu ; le renvoi exact au corpus de pensée informatique doit être établi, sans dupliquer les séquences/algorithmes déjà présents.
+3. **Algorithme de calcul numérique. — CORRESPONDANCE DE TRAVAIL ÉTABLIE.** NC42–NC45 sont rapprochés de PI-02, PI-04, PI-05 et PI-REPETITION-FIXE. La couverture des exercices doit encore être confirmée dans l'audit pédagogique croisé, sans créer de leçon OPS supplémentaire.
 4. **Automatismes. — À FINALISER.** Relier OPS-11 aux automatismes de produits décimaux et de multiplication/division par 10, 100 et 1 000 ; éviter une seconde leçon autonome qui répéterait les mêmes automatismes.
 5. **Identifiants. — À REVOIR APRÈS FUSION.** OPS-01 à OPS-11 sont des codes provisoires. L'ID proposé pour OPS-06 est annulé ; NC-03 est la leçon existante de fusion. Générer les IDs des autres leçons à partir des titres finaux approuvés.
 6. **Couverture.** Vérifier les correspondances aux attendus officiels, les prérequis, les exercices de transfert et la couverture de chaque objectif. Le présent audit n'est pas une preuve de couverture exhaustive du programme.
@@ -99,3 +99,8 @@ Les deux doublons identifiés ont été effectivement traités dans les sources 
 - `COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md` : ALG-FACTORISER est devenu un renvoi vers NC-03.
 
 Le premier audit arithmétique demeure favorable. En revanche, la canonicalisation doit être recalculée : l'ancien ID proposé pour OPS-06 est annulé et aucune leçon distincte ALG-FACTORISER/NC34 ne doit être créée. Le rattachement de l'algorithme de calcul numérique à PI-04 et le contrôle de couverture pédagogique restent à effectuer.
+
+
+### Rattachement de l'algorithme de calcul numérique — 31/12/2026
+
+Le référentiel associe désormais NC42 à PI-01/PI-02, NC43 à PI-04, NC44 à PI-05 et NC45 à PI-REPETITION-FIXE. Cette correspondance est cohérente au niveau des thèmes ; l'audit croisé des exercices et de la couverture exacte de l'attendu officiel reste requis.
