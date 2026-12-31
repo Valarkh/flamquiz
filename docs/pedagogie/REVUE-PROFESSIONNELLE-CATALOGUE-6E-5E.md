@@ -127,3 +127,10 @@ La revue peut donc commencer dès maintenant sur les cinq lots, sans attendre la
 ### Correction de provenance M182 — 31/12/2026
 
 L'audit structurel des trois lots M182 a détecté des champs de provenance contenant littéralement « undefined » dans les lots relatifs 01 et 02 (8 objets du lot 01, 14 du lot 02). Les identifiants de source existaient, mais le libellé généré était défectueux. Les 22 champs ont été reconstruits à partir des sourceIds réellement attachés aux leçons/ressources, avec les titres exacts des sources ; les deux tests d'import vérifient désormais l'absence de « undefined » et la présence de « Sources de provenance ». Le lot 6e n'avait pas ce défaut. Cela corrige la traçabilité affichée, sans modifier les contenus mathématiques.
+
+### Lot M182 opérations 5e — entrée de revue professionnelle
+
+- Rapport : `mathematiques-5e/AUDIT-INTERNE-LOT-OPERATIONS-M182-5E.md`.
+- Lot structuré : 10 leçons, 10 remédiations, 35 questions de leçon et 10 questions correctives.
+- Premier contrôle interne des 45 questions favorable ; ne vaut pas validation pédagogique indépendante.
+- Statut : `draft`, à examiner par un professionnel ; droits et bindings non confirmés ; aucune soumission/publication.
