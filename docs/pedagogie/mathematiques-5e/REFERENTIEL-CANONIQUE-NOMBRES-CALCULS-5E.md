@@ -152,11 +152,13 @@ La correspondance exacte de chaque NC42–NC45 avec les exercices historiques re
 |---|---|---|
 | Nombres relatifs NC11/16/17 | Rédigé ; contrôle éditorial et calculs initiaux présents ; exactitude historique non démontrée | Comparaison historique et audit interne croisé |
 | Relatifs NC11/12/16/17 | 4 IDs canoniques enregistrés ; M182 lot 01 préparé (4 leçons, 4 ressources, 24 questions) ; droits non confirmés, 20 bindings de révision manquants | CI HOME-NATIVE, audit interne croisé et liaison des ressources avant M174 |
-| Relatifs NC13–15/18–21 | 7 IDs canoniques enregistrés ; contenus rédigés ou reconstitués, pas encore migrés dans M182 | Préparer le lot M182 suivant et auditer les QCM/évaluations |
+| Relatifs NC13–15/18–21 | M182 lot 02 préparé (7 leçons, 7 ressources, 42 questions) ; droits non confirmés, 35 bindings de révision manquants | Synchroniser dans la branche applicative, exécuter la CI, auditer les QCM/évaluations et lier les ressources |
 | OPS01–11 | Reconstitutions rédigées ; OPS-07 complété (division euclidienne) et OPS-11 ajouté | Audit interne, fusion NC06/NC33, renvoi algorithmique |
 | Fractions F01–F13 + calcul littéral NC25–41 | Consolidation et compléments rédigés ; collision F04/NC01–04 documentée | Harmoniser IDs, contrôler pourcentages et fusions |
 | Compléments F12–13 / NC-C05–08 + NC34/NC39/puissances | Compléments rédigés ; factorisation, preuve générale et puissance littérale ajoutées | Audit interne des raisonnements et QCM |
 | Révisions NC01–05 | Récupérées ; NC03 Q3 et NC05 transfert nettoyés dans la version active | Audit final des cinq révisions et payload |
+
+Les deux lots relatifs M182 réunis couvrent les 11 leçons canoniques NC11–NC21 : 11 ressources correctives et 66 questions candidates. Les 55 questions des leçons attendent leurs bindings vers les ressources ; droits non confirmés ; aucune soumission ni publication. Les deux fichiers JSON et tests dédiés sont versionnés dans docs/editorial/batches/ et backend/test/.
 
 Les compléments de rédaction ferment plusieurs gaps, mais aucun de ces lots ne doit être qualifié « validé en interne » avant la réussite des contrôles listés et l'harmonisation des IDs. La revue professionnelle reste un statut distinct, planifiable lot par lot après validation interne.
 
