@@ -610,3 +610,6 @@ Le second lot M182 est préparé dans docs/editorial/batches/MATHS-5E-RELATIFS-L
 - 3 sources, dont le programme officiel 2026.
 
 Avec le lot 01, le domaine relatif complet compte 11 leçons, 11 ressources et 66 questions candidates. Les 55 questions de leçon attendent des bindings vers les ressources. Droits non confirmés ; aucune soumission ni publication. Le lot 02 et son test dédié sont préparés sur la branche documentaire ; synchronisation applicative et CI restent à effectuer.
+### Correction de frontière NC20 — 31/12/2026
+
+Le contrôle du BO 2026 a confirmé que la 5e travaille l'addition et la soustraction des nombres relatifs ; la multiplication et la division de relatifs sont des objectifs de 4e. Quatre occurrences de multiplications avec facteur négatif dans NC20 (QCM, exercice, automatisme, évaluation) ont été corrigées. Le lot M182 relatif 02 et son test ont été mis à jour.
