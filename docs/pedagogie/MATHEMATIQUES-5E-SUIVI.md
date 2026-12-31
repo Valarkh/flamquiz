@@ -635,7 +635,7 @@ Rapport : `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.m
 
 ### IDs opérations calculés avec makeLessonId — proposition à valider
 
-Le référentiel canonique contient maintenant les 11 IDs déterministes proposés pour OPS-01 à OPS-11 après fusion OPS-06/NC33. Ils ont été calculés avec la fonction réelle `makeLessonId`, et non fabriqués à partir d'une convention approximative. Ils ne sont pas encore enregistrés dans le catalogue applicatif ; les titres et la fusion doivent être arbitrés avant l'intégration.
+Cette note historique est dépassée : après fusion d'OPS-06 dans NC-03, le lot OPS comprend 10 leçons autonomes. Leurs IDs sont figés dans le lot M182 et enregistrés dans `backend/src/lesson-catalogue.js` sur la branche applicative. L'ID distinct OPS-06 est annulé ; NC-03 reste une leçon séparée du corpus calcul littéral.
 
 
 ## 22. Consolidation effective du bloc opérations/distributivité — 31/12/2026
@@ -658,7 +658,7 @@ Fichier candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
 
 - 10 leçons : OPS-01 à OPS-05 et OPS-07 à OPS-11 ; la distributivité OPS-06 est fusionnée dans NC-03 et n'est pas importée séparément.
 - 10 ressources correctives.
-- 30 questions de leçon + 10 questions correctives = 40 questions candidates.
-- Vérification structurelle locale : 20 contenus, 120 choix uniques, 40 prompts uniques, provenance et liens correctifs cohérents ; une seule bonne réponse par question.
-- Test d'import automatisé et catalogue applicatif : en attente.
-- Statut : brouillon, droits non confirmés, 30 bindings correctifs manquants, aucune soumission/publication. Revue professionnelle possible sur les textes, en distinguant les reconstitutions.
+- 35 questions de leçon + 10 questions correctives = 45 questions candidates. Les 3 questions supplémentaires OPS-07 et les 2 questions OPS-11 complètent les thèmes laissés de côté dans la première sélection.
+- Vérification structurelle : 20 contenus, 135 choix uniques, 45 prompts uniques, provenance et liens correctifs cohérents ; une seule bonne réponse par question.
+- Les 10 IDs canoniques sont enregistrés dans le catalogue applicatif ; le test d'import dédié est présent et la CI de validation est en cours.
+- Statut : brouillon, droits non confirmés, 35 bindings correctifs manquants, aucune soumission/publication. Revue professionnelle possible sur les textes, en distinguant les reconstitutions.
