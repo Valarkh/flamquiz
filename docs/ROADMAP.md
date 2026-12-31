@@ -58,12 +58,10 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 
 Sur le HEAD M175.1 `bfffe4b20c61b72c936c7caed07b5ec8c55e7fc6` :
 
-- HOME-NATIVE-V1 : run [52824217685](https://github.com/Valarkh/flamquiz/actions/runs/52824217685), succès.
-- Backend L1 : 175/175 ; Runtime L1 : 138/138 ; Application unit L1 : 41/41.
-- Chromium L2 : 86/86 ; PostgreSQL L3 : 63 pass, 0 fail, 1 skip conditionnel préexistant (M170-B1).
-- M166 : 6/6 ; M169 : 6/6.
-- Progression/runtime : run [52824217659](https://github.com/Valarkh/flamquiz/actions/runs/52824217659), succès ; suite runtime 120/120, boundaries progression/récompenses 34/34.
-- Le skip M170-B1 est lié à AUTOCONFIRM désactivé et n'a pas été introduit par M173.
+- HOME-NATIVE-V1 : run [52839243042](https://github.com/Valarkh/flamquiz/actions/runs/52839243042), succès.
+- Progression/runtime : run [52839243035](https://github.com/Valarkh/flamquiz/actions/runs/52839243035), succès.
+- M175.1 ne modifie pas le code applicatif ; les résultats détaillés des suites intégrées restent ceux des livraisons fonctionnelles précédentes. La réussite sur le HEAD confirme que les deux workflows ont abouti, sans constituer un nouvel audit global P9.
+- M175.1 contient huit questions candidates ; elles sont toutes en attente de revue humaine. Aucune n'est approuvée, autorisée ou publiable.
 
 Les validations antérieures ci-dessous sont conservées comme historique, et non comme dernière validation connue.
 
