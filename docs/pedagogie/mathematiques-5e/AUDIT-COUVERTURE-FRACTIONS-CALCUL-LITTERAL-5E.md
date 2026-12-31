@@ -135,3 +135,8 @@ Nettoyages effectués :
 - Le référentiel canonique a été mis à jour pour refléter les compléments, sans attribuer encore les IDs applicatifs définitifs.
 
 Points restant à contrôler : nature d'une expression (somme/produit) explicitement intégrée au cours ; liens avec pensée informatique pour les conjectures ; cohérence de la fusion OPS-06/NC33 ; harmonisation finale des codes et audit complet des exercices/évaluations.
+## Addendum — premier lot M182 relatifs 5e (31/12/2026)
+
+Le catalogue applicatif contient désormais les 11 IDs sémantiques relatifs NC11–NC21. Le lot M182 01 (NC11, NC12, NC16, NC17) est versionné dans docs/editorial/batches/MATHS-5E-RELATIFS-LOT01.json : 4 leçons, 4 ressources correctives, 24 questions, 3 sources. Le test dédié est ajouté dans backend/test/m182-real-corpus-5e-relatifs.test.js.
+
+Ce lot reste brouillon : 20 bindings de révision manquants, droits non confirmés, aucune soumission ni publication. Les 7 autres leçons relatives ont des IDs canoniques mais ne sont pas encore migrées dans M182.
