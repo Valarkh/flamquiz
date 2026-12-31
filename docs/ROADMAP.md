@@ -1,8 +1,8 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
 > **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 31 décembre 2026.  
-> **Branche de suivi :** `integration/progression-hardening-m171-20261229`. HEAD de suivi documentaire vérifié : `127cea06c8923dd233c5eb54d1046b396c02b330` (liaison ROADMAP/DECISIONS après M178). Dernier SHA applicatif exact validé par les deux workflows CI : `4f5b5b5137b8fce52e5349be5507051aa4dde2ad` (M178). M178 est une livraison applicative de production pédagogique et de mesures ; elle ne vaut ni validation pédagogique des contenus ni conformité globale.  
-> **CI M178 :** HOME-NATIVE [52950819574](https://github.com/Valarkh/flamquiz/actions/runs/52950819574) et Progression/runtime [52950819584](https://github.com/Valarkh/flamquiz/actions/runs/52950819584), toutes deux réussies sur le HEAD exact. `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147`. La conformité P9 globale reste ouverte.  
+> **Branche de suivi :** `integration/progression-hardening-m171-20261229`. Dernier SHA applicatif M181 validé par les deux workflows CI à la rédaction de cette note : `f2650a75f591c446c41d2e911cbef7efe4e1fea7`. M182 lui succède sur la même branche avec un format éditorial versionné, un validateur/compilateur de lots et un binding en deux temps vers M174/M180 ; son SHA final et ses preuves CI sont consignés dans la livraison Git et `reports/m182/RAPPORT-FINAL.md`. Ces livraisons ne valent ni validation pédagogique des contenus ni conformité globale.
+> **CI M181 :** HOME-NATIVE [52972640806](https://github.com/Valarkh/flamquiz/actions/runs/52972640806) et Progression/runtime [52972640813](https://github.com/Valarkh/flamquiz/actions/runs/52972640813), toutes deux réussies sur le HEAD exact `f2650a75f591c446c41d2e911cbef7efe4e1fea7`. `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147`. La conformité P9 globale reste ouverte.
 > **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
 Cette roadmap distingue les fonctionnalités livrées, les intégrations en cours, les validations encore nécessaires et les objectifs futurs. Une fonctionnalité présente dans le code ou couverte par un test isolé n'est pas automatiquement considérée comme terminée.
@@ -15,10 +15,10 @@ Cette roadmap distingue les fonctionnalités livrées, les intégrations en cour
 | Runtime et architecture native | Base avancée | Poursuivre l'intégration fonctionnelle ; ne pas revenir aux limites de l'ancien prototype. |
 | Authentification et profils | Partiellement implémentés et testés | Terminer les parcours parent/famille/appareils et les validations réelles. |
 | Persistance et progression | Base serveur et parcours majeurs testés | Compléter les tests de restauration, conflits, multi-appareils et audit P9 global. |
-| Hors ligne | Plusieurs parcours validés | Compléter les scénarios appareils réels, cache, reprise et révocation. |
-| Génération IA | Chaîne de production M178 livrée et testée sur fournisseur simulé | Raccorder le parcours enfant aux révisions ; mesurer un fournisseur réel, ses coûts et sa qualité ; supervision et contrôle opérationnel. |
-| Catalogue pédagogique | Navigation, registre global partagé et curation M174/M178 intégrés ; corpus documentaire réel 6e/5e présent sur la branche pédagogique, mais pas encore alimenté dans le catalogue enfant | Migrer les contenus par lots vers la branche applicative ; convertir les leçons en payloads conformes, établir les IDs canoniques 5e, documenter provenance/droits, passer la revue interne puis le circuit curateur ; ouvrir progressivement en environnement de test/bêta ; revue professionnelle avant toute ouverture publique ; recherche indexée cours/révisions à intégrer. |
-| Accueil enfant natif | Première intégration livrée | Terminer le parcours de bout en bout et raccorder les fonctionnalités restantes. |
+| Hors ligne | Parcours existants et révisions M180 à autorisation signée, bornée à 24 h ; contrat de rotation M181 implémenté et testé localement | Tester la rotation avec des secrets et appareils réels, exercer les procédures administrateur et documenter la fenêtre résiduelle entre synchronisations. |
+| Génération IA | Production M178 et révision enfant M179 livrées ; le nouveau parcours enfant M180 utilise des ressources préproduites sans IA | Fournir des ressources réelles autorisées ; mesurer les autres générations sur fournisseur réel, leurs coûts et leur qualité ; supervision et contrôle opérationnel. |
+| Catalogue pédagogique | Navigation, registre global, curation M174/M178 et import M182 outillés ; 49 fichiers pédagogiques/méthode synchronisés dans la branche applicative ; premier lot M182 6e structuré (4 leçons, 4 ressources correctives, 28 questions) ; référentiel canonique nombres/calculs 5e et compléments de rédaction présents | Rejouer/terminer la CI après ajout de la première référence 6e ; poursuivre l'audit interne ; créer les IDs canoniques 5e et le premier lot M182 5e ; obtenir l'attestation de droits du propriétaire, les bindings de ressources et les revues M174 indépendantes ; revue professionnelle avant toute diffusion publique. |
+| Accueil enfant natif | Parcours natif et révisions préproduites M180 testés avec fixtures synthétiques | Raccorder des contenus réels validés et terminer les fonctionnalités restantes ; ne pas assimiler les fixtures à une leçon officielle. |
 | Espace parental | Fondations partielles | Construire et intégrer le véritable espace parent. |
 | Cycle famille et appareils | Fondations partielles | Terminer récupération, révocation, export, suppression, sauvegarde et restauration sur appareils représentatifs. |
 | Design, Flamme et accessibilité | Chapitre 6 — planifié après les parcours fonctionnels | Adapter les écrans réels à la planche esthétique, puis tester accessibilité et responsive. |
@@ -53,11 +53,22 @@ Les éléments suivants ont des preuves de code et/ou de CI identifiées. Cette 
 - M174.1 : correction du test PIN uniquement, sans changement fonctionnel. Vérification déterministe du format, de la relation cryptographique et de l'absence de fuite ; 21/21 campagnes M160, L3 76 réussis / 0 échec / 1 skip préexistant M170-B1. CI HOME-NATIVE [52831842060](https://github.com/Valarkh/flamquiz/actions/runs/52831842060) et Progression/runtime [52831842072](https://github.com/Valarkh/flamquiz/actions/runs/52831842072) réussies.
 - M175 : premier candidat de leçon 6e « Solides et volumes », huit questions candidates ; scénario PostgreSQL multi-familles et révocation globale. Le contenu reste candidat de test, non publié. CI HOME-NATIVE [52837433869](https://github.com/Valarkh/flamquiz/actions/runs/52837433869) et Progression/runtime [52837433829](https://github.com/Valarkh/flamquiz/actions/runs/52837433829) réussies.
 - M178 : chaîne de production pédagogique industrialisée. Contrat additif `contentProductionVersion: 1`, classification `SIMPLE`/`VISUEL`/`INTERACTIF` avec justification, `SIMPLE` par défaut, une seule passe IA sans appel média supplémentaire, conservation des enrichissements et empreintes média dans les versions immuables, correction curateur par nouvelle contribution/version et génération de révisions `SIMPLE` depuis une source personnelle vérifiée. API de mesures IA scopée au profil ; coûts non mesurés. Vérification sur le SHA exact : Backend L1 197/197, Runtime L1 159/159, Application L1 54/54, Chromium L2 88/88, L3 106 réussites / 0 échec / 1 skip préexistant M170-B1, intégrations 45/45, M178 intégré 6/6 ; CI HOME-NATIVE [52950819574](https://github.com/Valarkh/flamquiz/actions/runs/52950819574) et Progression/runtime [52950819584](https://github.com/Valarkh/flamquiz/actions/runs/52950819584) réussies. Mesures : fixture locale avec fournisseur HTTP simulé uniquement, sans benchmark externe ni coût facturé. Limites : révision contrôlée contre les doublons textuels exacts, pas contre toutes les paraphrases sémantiques ; source de révision actuellement relue dans le périmètre famille/profil ; classification non équivalente à une validation pédagogique, de sources ou de droits. Aucun contenu réel n'a été validé ou publié ; M177 reste en attente des validations humaines et juridiques.
+- M179 : révisions enfant raccordées au moteur legacy sur `4dc10a1bd195cb3defe5b1e50ac6d58074634c2f`, avec sources personnelle/officielle vérifiées, provenance `revisionOf`, reprise et séparation de la progression. Cette version historique générait encore les questions par IA après acceptation. CI HOME-NATIVE [52954902633](https://github.com/Valarkh/flamquiz/actions/runs/52954902633) et Progression/runtime [52954902629](https://github.com/Valarkh/flamquiz/actions/runs/52954902629) réussies. M180 remplace ce mécanisme dans le nouveau parcours enfant, sans supprimer l'API historique hors de ce parcours.
+- M180 : révisions préproduites et sans IA à la demande. Contrat `revisionResourceContractVersion: 1`, liens question/notion/compétence/ressource, route de résolution profil-scopée, matérialisation privée idempotente et conservation des médias/feedback/transferts M177. Aucune ressource absente ne déclenche de fallback IA. Le hors ligne exige un grant Ed25519 liant profil, versions, questions et empreintes, avec expiration maximale de 24 h ; une révocation reçue purge le cache sans effacer l'historique. Preuves locales finales : Backend 197/197, Runtime Home 167/167, Runtime second workflow 149/149, Application 56/56, Chromium L2 88/88, L3 124 réussites/0 échec/1 skip préexistant, intégrations 56/56 dont M180 11/11, frontières 40/40. Limites : fixtures synthétiques seulement, shell parent hors ligne non résolu, fenêtre de révocation entre synchronisations, anciens tests photo/P9 non verts documentés dans le rapport. Aucun contenu réel validé ou publié ; SHA final et CI dans la livraison Git.
+- M181 : rotation et cycle de vie des autorisations hors ligne M180, contrat `revisionKeyringContractVersion: 1` additif et sans migration SQL. États `active`/`previous`/`retired`/`revoked`, `keyId` SHA-256 DER SPKI conservé, grâce `previous` explicite bornée à 24 h, endpoint public `no-store`, version monotone, tombstone anti-retour arrière et purge sélective des caches. Les configurations legacy M180 restent compatibles ; le build intégré utilise maintenant une entrée publique seule et un scan de canarie privée. Preuves locales : Backend 197/197, Runtime 153/153 et Runtime HOME 171/171, Application 64/64, Chromium L2 88/88, L3 130 réussites/0 échec/1 skip préexistant, intégrations 56/56, frontières 40/40 ; M180 Chromium 11/11 en mode legacy et 11/11 en mode versionné. Limites : aucune rotation avec secrets hébergés ou appareils physiques, révocation hors ligne seulement à la prochaine synchronisation dans la limite du grant de 24 h, trousseau non signé comme journal transparent. Aucun contenu pédagogique n'a été modifié, soumis ou publié. SHA final et CI dans la livraison Git et `reports/m181/RAPPORT-FINAL.md`.
+- M182 : intégration industrialisée du catalogue préproduit. Contrat `editorialImportContractVersion: 1`, format éditorial complet, compilateur fail-closed et CLI local sans réseau/IA/soumission/publication, contrôle des références et versions, SIMPLE par défaut journalisé, binding M180 en deux temps après publication manuelle de la ressource, additions M174 préservées dans les hashes et le détail curateur. Preuves locales : Backend 206/206, Runtime HOME 187/187, Runtime second workflow 169/169, Application 64/64, Chromium L2 88/88, L3 136 réussites/0 échec/1 skip préexistant, intégrations 56/56, frontières 40/40. Limites : aucun contenu réel de 5e ni entrée canonique de 5e, pas de nouveau lecteur de cours enfant, paraphrases sémantiques non détectées, `single-choice` uniquement, enveloppe maximale 64 Kio, grants hors ligne déjà signés soumis aux règles M180/M181 existantes. SHA final et CI dans la livraison Git et `reports/m182/RAPPORT-FINAL.md`.
 - M175.1 : dossier de revue pédagogique, candidat JSON et schémas Q05/Q06. Toutes les questions restent `pending_human_review` ; aucune approbation humaine, autorisation, confirmation des droits, soumission ou publication. CI exacte M175.1 : HOME-NATIVE [52839243042](https://github.com/Valarkh/flamquiz/actions/runs/52839243042) et Progression/runtime [52839243035](https://github.com/Valarkh/flamquiz/actions/runs/52839243035), réussies. Identité canonique leçon/quiz/version/question ; versions immuables et hashes ; contributions et attestations de droits séparées ; registrateurs liés à des comptes authentifiés, permissions serveur et audit append-only ; RLS et privilèges publics fermés. Les autorisations officielles ne portent plus de famille/profil ; quiz personnels, documents, tentatives, snapshots et progression restent privés. Dix scénarios métier PostgreSQL réels couvrent deux familles, déduplication des contributions, complétions, isolation, versions, révocations, expirations et permissions. CI HOME-NATIVE [52824217685](https://github.com/Valarkh/flamquiz/actions/runs/52824217685) et Progression/runtime [52824217659](https://github.com/Valarkh/flamquiz/actions/runs/52824217659) réussies sur le SHA exact. Backend L1 175/175, runtime L1 138/138, unit 41/41, Chromium L2 86/86, L3 63 pass / 0 fail / 1 skip conditionnel préexistant M170-B1 ; M166 6/6 et M169 6/6. **Limites :** aucune autorisation ni aucun contenu existant approuvé ; pas d'interface curateur ni de routes HTTP d'administration ; amorçage initial des administrateurs par opération SQL de confiance à encadrer ; les preuves automatisées ne démontrent ni vérité ni indépendance réelle des sources, et les attestations de droits ne sont pas vérifiées juridiquement. La révocation d'une question invalide actuellement toute la variante ; politique à arbitrer. Migration M173 refusée si les tables d'autorisation M172 ne sont pas vides : précondition à vérifier avant migration d'un environnement existant. Les autorisations ne sont pas disponibles hors ligne ; le shell/lecteur legacy conserve sa limite M169. La politique d'effacement/anonymisation des contributeurs face aux journaux append-only reste à arbitrer. Aucun déploiement hébergé ; pas de conformité P9 globale.
 
-### Dernière validation connue
+### Repères de validation
 
-Sur le HEAD M178 `4f5b5b5137b8fce52e5349be5507051aa4dde2ad` :
+Sur le HEAD M179 `4dc10a1bd195cb3defe5b1e50ac6d58074634c2f` :
+
+- HOME-NATIVE-V1 [52954902633](https://github.com/Valarkh/flamquiz/actions/runs/52954902633) et Progression/runtime [52954902629](https://github.com/Valarkh/flamquiz/actions/runs/52954902629) réussis sur le SHA exact.
+- Les résultats locaux M179 sont conservés dans `reports/m179/RAPPORT-FINAL.md`. Ils démontrent le raccordement technique avec fixtures, pas une validation pédagogique.
+
+Pour M180, les résultats locaux finaux sont consignés ci-dessus et dans `reports/m180/RAPPORT-FINAL.md`. Le SHA `9f9c0af4249cdea4cf561452e1a52b70fafc1609` a été validé par HOME-NATIVE [52968490278](https://github.com/Valarkh/flamquiz/actions/runs/52968490278) et Progression/runtime [52968490255](https://github.com/Valarkh/flamquiz/actions/runs/52968490255). Pour M181, les preuves locales sont distinguées des workflows sur le SHA final dans `reports/m181/RAPPORT-FINAL.md` et la livraison Git. Pour M182, les preuves locales et les limites sont consignées dans `reports/m182/RAPPORT-FINAL.md` ; le SHA final et les deux workflows sur ce SHA sont rapportés dans la livraison Git.
+
+Sur le HEAD historique M178 `4f5b5b5137b8fce52e5349be5507051aa4dde2ad` :
 
 - HOME-NATIVE-V1 : run [52950819574](https://github.com/Valarkh/flamquiz/actions/runs/52950819574), succès ; toutes les étapes L1, L2, L3, intégrations, cleanup et artefacts sont terminées avec succès.
 - Progression/runtime : run [52950819584](https://github.com/Valarkh/flamquiz/actions/runs/52950819584), succès ; runtime-config 11/11, runtime 141/141 et frontières 40/40.
@@ -201,49 +212,6 @@ Travaux livrés :
 - Préserver l'isolation stricte des quiz personnels, documents, résultats, tentatives, snapshots et caches par famille/profil ; le contenu officiel seul est partagé globalement.
 - Ne pas déclencher de génération IA ni consommer de quota en consultant le catalogue.
 
-#### Recherche élève dans le catalogue (exigence produit ajoutée le 31 décembre 2026)
-
-**État : décision produit enregistrée dans la roadmap ; conception détaillée et implémentation non commencées.**
-
-Objectif : permettre à un élève de retrouver directement un cours ou une révision ciblée, même lorsque le catalogue contient plusieurs centaines ou milliers de contenus, sans devoir parcourir manuellement toutes les matières et tous les chapitres.
-
-Fonctionnement attendu :
-- Ajouter un champ de recherche accessible depuis l'espace catalogue enfant.
-- Rechercher au minimum dans les titres, notions, chapitres, compétences, mots-clés et synonymes éditoriaux.
-- Tolérer les différences simples de formulation, accents et fautes de frappe courantes ; classer les résultats par pertinence sans masquer les correspondances exactes.
-- Proposer des suggestions pendant la saisie et des résultats immédiatement compréhensibles : titre, matière, niveau, chapitre et type de contenu.
-- Prévoir des filtres simples : matière, niveau et type de contenu (cours, révision, puis exercices lorsque ces contenus seront disponibles).
-- Présélectionner le niveau du profil enfant ; ne montrer d'autres niveaux que dans un parcours de navigation volontaire et contrôlé.
-- Permettre l'ouverture directe du contenu depuis le résultat.
-- Conserver en parallèle la navigation classique matière → chapitre → leçon, utile lorsque l'élève ne connaît pas le nom de la notion recherchée.
-- Prévoir les états de recherche vide, sans résultat, chargement, erreur, hors ligne et reprise ; proposer des termes proches en cas d'absence de résultat.
-- Garantir une interface concise, tactile, lisible et adaptée aux élèves du collège et du lycée.
-
-Index et modèle éditorial :
-- Enrichir le contrat de métadonnées des contenus avec des champs indexables : `title`, `subjectId`, `gradeId`, `chapterId`, `notionIds`, `keywords`, `synonyms`, `competencyIds`, `contentType`, `contentId`, `contentVersion`.
-- Construire et mettre à jour l'index lors de la préparation, validation et publication des contenus, et non à chaque recherche.
-- Utiliser un moteur de recherche local/serveur adapté au volume réel ; conserver une copie d'index cohérente avec les contenus déjà disponibles hors ligne, sans présenter comme accessibles les contenus non autorisés ou non téléchargés.
-- Réutiliser les identifiants canoniques et versions immuables du catalogue ; réindexer à chaque nouvelle version et retirer de l'index les contenus révoqués ou non publiés.
-- La recherche et les suggestions doivent fonctionner sans appel à une IA générative, sans génération de contenu et sans consommation de quota par recherche.
-
-Critères d'acceptation :
-- Un élève retrouve un cours par son titre, une notion, un synonyme ou un mot-clé.
-- Les filtres matière/niveau/type fonctionnent et le niveau du profil est présélectionné.
-- Les résultats distinguent clairement cours et révisions et ouvrent la bonne version autorisée.
-- Les contenus non publiés, révoqués ou hors périmètre d'accès ne sont jamais révélés par la recherche.
-- Les résultats restent cohérents avec les contenus disponibles hors ligne.
-- Les tests couvrent accents, fautes simples, synonymes, requêtes sans résultat, filtres, pagination/volume, révocation, changement de version, profils/niveaux et absence d'appel IA.
-- La navigation hiérarchique actuelle reste disponible en complément.
-
-Dépendances et ordre :
-1. Ajouter les métadonnées de recherche au référentiel éditorial dès la création de chaque leçon.
-2. Définir le contrat d'index et la stratégie de recherche avec le catalogue partagé et les versions immuables.
-3. Concevoir l'écran enfant et ses états avec le parcours catalogue.
-4. Implémenter l'indexation et la recherche, puis tests de sécurité, pertinence et hors ligne.
-5. Intégrer la recherche dans le parcours enfant avant la revue UI/UX globale, afin que le design final couvre réellement cette fonctionnalité.
-
-Cette exigence ne constitue pas une fonctionnalité livrée : aucune recherche élève n'est déclarée implémentée à ce stade.
-
 Limites actuelles :
 - Les tables officielles sont vides ; aucun contenu existant n'est autorisé ni approuvé.
 - La validation automatisée vérifie la structure des preuves déclarées, pas la véracité des sources ni leur indépendance effective ; l'attestation de droits est tracée mais non vérifiée juridiquement.
@@ -261,7 +229,6 @@ Limites actuelles :
 - Résultats, corrections, explications et progression.
 - Difficulté adaptative et répétition espacée.
 - Identification des notions à revoir.
-- Recherche directe de cours et de révisions dans le catalogue, avec filtres et index éditorial préparé en amont.
 - Validation pédagogique graduée, question par question : contrôle humain obligatoire pour les contenus sensibles, ambigus, complexes, contradictoires ou insuffisamment corroborés ; validation automatisée possible pour les faits simples uniquement avec sources pertinentes, fiables et réellement indépendantes, traçabilité et contrôle des réponses comme des explications.
 - Historique versionné sans altération des résultats anciens.
 
@@ -447,471 +414,103 @@ L'ordre peut être réajusté si un défaut de sécurité, de données ou un blo
 - Ne jamais déclarer P9 globalement conforme sans couverture de toutes les routes, décisions, exceptions et scénarios nécessaires.
 - Mettre à jour cette roadmap après les livraisons significatives, en indiquant date, commit et preuves.
 
-## 14. Production pédagogique — Mathématiques 5e (suivi versionné)
 
-**État actualisé au 31 décembre 2026 :** le corpus 5e est désormais structuré en plusieurs recueils intégraux ou reconstitués, mais reste en phase de consolidation. Aucun contenu n'est déclaré validé pédagogiquement, qualifié ou publiable. Le nombre de textes complets versionnés a progressé au-delà du premier lot NC-11/16/17 ; les anciens constats d'inventaire qui ne comptaient que ces trois leçons sont historiques et ne décrivent plus seuls l'état courant.
+## 14. Intégration progressive du corpus pédagogique 6e/5e — 31 décembre 2026
 
-Le registre détaillé des contenus, corrections, fusions, reclassements et contrôles restants est maintenu dans [docs/pedagogie/MATHEMATIQUES-5E-SUIVI.md](pedagogie/MATHEMATIQUES-5E-SUIVI.md).
+### Décision de production
 
-**Lots versionnés et état de rédaction :**
-- Nombres relatifs : NC-11, NC-16 et NC-17 en leçons complètes ; plusieurs reconstitutions de notions relatives complémentaires ; révisions NC01–NC05.
-- Géométrie : C01–C03 et GEO-90–GEO-98 en reconstitutions éditoriales ; GEO-99/100 couverts par C01/C02 ; GEO-A07 aire du triangle. L'audit GEO-01 à GEO-100 identifie les fragments, fusions et manques. Le domaine reste incomplet : GEO-01–89 à reprendre, identifiants/fusions à harmoniser, figures, révisions et évaluations à contrôler.
-- Espace et solides : ES-01 à ES-03 rédigées (perspectives, vues/empilements, patrons), avec figures et comparaison aux sources historiques à faire.
-- Grandeurs, mesures et volumes : GM-01 à GM-08, 15 problèmes corrigés, 10 automatismes, 12 QCM et une évaluation sur 20 points avec corrigé. Trois problèmes GM-ET sont reconstitués à partir de données historiques partielles. Première rédaction complète du périmètre, non validée.
-- Autres domaines : nombres/calculs, fractions, proportionnalité/fonctions, statistiques/probabilités et pensée informatique disposent de contenus, inventaires ou récupérations de qualité variable ; les reclassements officiels, corrections, dédoublonnages et contrôles complets restent à réconcilier dans les recueils de référence.
-- Problèmes et évaluations transversales : plusieurs fragments et résultats sont récupérés, mais les sujets complets et corrigés historiques manquent encore, notamment l'évaluation finale de 20 exercices/100 points.
+Le catalogue doit être alimenté par lots. La relecture professionnelle est organisée au fil de l'eau et reste obligatoire avant publication publique ; elle ne bloque pas la construction du corpus ni les essais en environnement privé. La validation interne, l'intégration au dépôt, la disponibilité en bêta et la publication publique sont quatre états distincts. La méthode et la taxonomie complète figurent dans docs/METHODE-PRODUCTION-PEDAGOGIQUE.md.
 
-**Priorité active :** terminer le socle complet de mathématiques 5e avant tout audit croisé 6e/5e. Le prochain contrôle indépendant porte sur le lot grandeurs/mesures/volumes (mission Vibe M169), sans modification des fichiers sources. En parallèle, préparer la consolidation géométrie/espace et les figures, sans concurrencer Vibe sur les mêmes fichiers.
+### Migration documentaire effectuée
 
-Ordre de clôture : (1) revue indépendante des lots rédigés ; (2) corrections bloquantes/importantes ; (3) harmonisation des IDs, fusions et frontières 5e/4e ; (4) figures et constructions ; (5) contrôle exhaustif des problèmes, révisions et évaluations ; (6) matrice de couverture finale et validation qualifiée. L'audit croisé 6e/5e et les métadonnées de recherche restent différés jusqu'à cette clôture.
+- Commit e7087c3bee48fdc1d2b540cd3b993a2365a747ab : 47 documents de pédagogie migrés depuis la branche documentaire vers la branche applicative, sans écrasement de fichiers existants. Le lot comprend les sources et audits de mathématiques 5e, les révisions/évaluations récupérées, les quatre cours 6e du lot 02, la banque de 24 questions et la cartographie de parcours.
+- Les documents sont maintenant versionnés avec le code applicatif, mais leur présence dans GitHub ne signifie pas qu'ils sont déjà visibles dans l'application.
 
-Ordre de travail :
-1. Terminer le socle complet de mathématiques 5e avant l'audit croisé 6e/5e.
-2. Rassembler et relire les textes intégraux de chaque leçon, exemple, question, distracteur, correction et transfert.
-3. Appliquer les reclassements officiels 4e/3e, fusionner les doublons et contrôler les calculs.
-4. Vérifier exhaustivement la couverture du programme de cycle 4 2026 applicable en 5e à la rentrée 2026-2027.
-5. Contrôler révisions, problèmes, automatismes et évaluation finale.
-6. Distinguer revue éditoriale, corroboration indépendante, validation qualifiée et autorisation de publication.
-7. Après clôture du socle 5e seulement, effectuer l'audit croisé 6e/5e et ajouter les métadonnées de recherche.
+### Premier lot M182 préparé
 
-**Règle de conservation :** tout nouveau lot doit être inscrit dans le registre détaillé et reflété ici. Une production rédigée dans une conversation n'est pas considérée comme intégrée au référentiel applicatif, ni comme validée, tant que les artefacts et preuves correspondants n'existent pas.
+- Commit fd991c46c9e2c7822f001c81fe73f49430d651bf : ajout de docs/editorial/batches/MATHS-6E-LOT02.json et d'un test backend dédié.
+- Le lot contient 4 leçons candidates (M6-NUM-01, M6-DEC-01, M6-FRA-01, M6-CAL-01), 4 ressources correctives et 28 questions au total (24 questions récupérées et 4 questions de consolidation).
+- Une nouvelle identité canonique éditoriale a été ajoutée pour les nombres entiers 6e : 6e.maths.nombres-et-calculs.nombres-entiers. Les 56 identités historiques restent conservées ; la nouvelle entrée est marquée catalogueType=editorial pour ne pas fausser les seuils historiques de badges.
+- M6-CAL-01-Q05 a été reformulée pour demander explicitement si le résultat de Sami est correct, sans changer le résultat mathématique 2,96.
+- Le test d'import M182 du lot a réussi lors de la CI HOME-NATIVE run 53009161823 ; la CI globale de ce SHA a néanmoins échoué sur l'ancienne assertion de cardinalité du catalogue (57 au lieu de 56). Les assertions backend et runtime ont ensuite été adaptées pour séparer les 56 entrées historiques des ajouts éditoriaux. Le nouveau HEAD doit être revalidé par les deux workflows ; aucune réussite globale n'est revendiquée à ce stade.
 
+### Statut éditorial et technique réel
 
-### Audit documentaire du corpus pédagogique — 31/12/2026
+- Les 4 leçons et 4 ressources sont encore en statut éditorial draft.
+- Les droits sont explicitement non confirmés ; aucune attestation n'a été fabriquée.
+- Les bindings des ressources correctives n'existent pas encore, car ils doivent provenir d'une publication réelle M174. Les 24 questions sources sont donc bloquées pour soumission tant que ces bindings ne sont pas établis.
+- Le lot n'a été ni soumis, ni autorisé, ni publié. Il est prêt pour une revue interne plus approfondie, puis pour la préparation des étapes M174 dès que le propriétaire aura confirmé les droits et que les ressources auront suivi le circuit de publication requis.
+- Aucun contenu 5e n'a encore d'identité canonique M182 dans le catalogue applicatif. Les identifiants 5e seront créés après l'audit croisé des fichiers, la résolution des doublons et l'harmonisation des codes provisoires ; aucune référence historique ne sera réécrite.
 
-Un inventaire réel des fichiers de la branche documentaire a été effectué et versionné dans `docs/pedagogie/ETAT-CORPUS-PEDAGOGIQUE.md`. Constat central : le registre 5e contient un inventaire et des résumés, mais pas les textes intégraux de la majorité des contenus. À ce jour, trois leçons intégrales 5e seulement sont dans un fichier de cours dédié (NC-11, NC-16, NC-17). Les autres identifiants, problèmes, révisions et évaluations doivent être repris/récupérés et versionnés en fichiers complets. M175/M177 sont des dossiers candidats de revue sur une leçon de mathématiques 6e « Solides et volumes », non une matière 6e complète et non validée. La suite du chantier doit prioriser la constitution des fichiers intégraux par domaine, puis le recueil de problèmes/évaluations et la matrice de couverture. Les métadonnées de recherche restent différées à l'audit croisé 6e/5e.
+### Prochain ordre de travail
 
+1. Obtenir une CI verte sur le HEAD qui contient les ajustements des assertions historiques (backend et runtime).
+2. Achever l'audit canonique du domaine nombres/calculs 5e : rapprochement des leçons historiques, reconstitutions, révisions et exercices ; résolution des doublons et frontières 5e/4e ; identifiants stables.
+3. Ajouter les entrées canoniques 5e et préparer un premier lot M182 nombres/calculs 5e.
+4. Convertir les autres domaines 5e et les parcours 6e restants en lots M182 indépendants, puis les intégrer progressivement.
+5. Organiser la revue professionnelle par lot et ne permettre la publication publique qu'après validation documentée, droits confirmés et autorisation explicite.
 
-### Audit complet 6e/5e — correctif d’inventaire du 31/12/2026
+Aucune modification de main, fusion, PR ou déploiement n'a été effectué dans cette livraison.
 
-Le document `docs/pedagogie/AUDIT-COMPLET-CORPUS-6E-5E.md` devient la référence d’état consolidée. Il réconcilie le dépôt GitHub avec les trois classeurs de la Library ChatGPT. Point de correction : quatre cours 6e et 24 questions existaient dans `FlamQuiz_referentiel_editorial_lot02.xlsx` (Library), mais n’étaient pas versionnés dans GitHub. Le classeur contient également 21 unités d’attendus et 17 parcours de cours ; ce sont des plans, pas 21/17 leçons intégrales. Le dépôt contient en plus une candidate M177 « Solides et volumes » (7 questions proposées, 1 exclue), toujours non validée et non publiée. Pour la 5e, seuls trois cours complets ont été identifiés dans des fichiers dédiés GitHub (NC-11, NC-16, NC-17) ; les autres contenus du registre et des échanges restent à versionner en intégralité. Le rapport détaille les objectifs manquants du programme 6e BO 2025, les corrections du classeur (dont l’explication de M6-DEC-01-Q05), et les règles de comptage. L’ordre convenu est maintenu : terminer le socle 5e, puis reprendre et compléter 6e/5e en audit croisé et ajouter les métadonnées de recherche.
 
+## 15. Synchronisation du corpus 6e/5e et compléments éditoriaux — 31 décembre 2026
 
-### Récupération des travaux issus des conversations — 31/12/2026
+- Commit e6ffd696766139f35b891d3917a4ee01f4d928f5 : synchronisation de 49 fichiers de méthode et de pédagogie depuis la branche documentaire. Les 10 différences comprennent les nouveaux référentiels/compléments et les corrections des contenus existants. Le document docs/ROADMAP.md de la branche applicative reste spécifique à cette branche et n'a pas été écrasé par la roadmap documentaire.
+- Mathématiques 5e : ajout du référentiel canonique nombres/calculs ; résolution documentée des collisions NC-01 à NC-04 et F-04 ; 6 compléments de rédaction (OPS-11, REL-PLACEMENT, F-PCT, ALG-FACTORISER, ALG-PREUVE, ALG-POWERS) ; OPS-07 complété avec division euclidienne ; révisions NC03/NC05 nettoyées.
+- Pensée informatique 5e : 8 sections de cours, 30 exercices, 12 automatismes, 20 QCM de révision et une évaluation sur 20 points ; ajout des paramètres/valeurs et des conjectures par algorithme/tableur ; collision historique PI06/provisoire PI-06 traitée par renommage sémantique.
+- Les contenus 5e sont désormais versionnés dans la branche applicative mais ne disposent pas encore d'un lot M182 ni d'IDs canoniques applicatifs. Le domaine relatif est le prochain lot à canonicaliser après audit interne croisé.
+- Le lot M182 6e reste en brouillon avec droits non confirmés et ressources correctives non liées par bindings ; aucune soumission ni publication publique n'a eu lieu.
+- Les corrections de tests sur la conservation des 56 identités historiques et l'ajout de la première entrée éditoriale 6e sont en cours de validation CI. Le test de compilation M182 du lot 6e a réussi ; ne pas revendiquer une CI globale verte avant la fin du workflow HOME-NATIVE.
 
-Récupération GitHub effectuée sur la branche documentaire : les quatre cours 6e du classeur lot 02 sont désormais enregistrés dans `docs/pedagogie/mathematiques-6e/`, avec la banque de 24 questions et la cartographie complète des 17 parcours, 21 unités d'attendus et cinq séquences transversales. Les cours restent brouillons et ne couvrent pas encore tous les attendus. Les corrections connues M6-DEC-01-Q05 et M6-CAL-01-Q05 sont consignées.
 
-Un dossier `docs/pedagogie/MATHEMATIQUES-5E-RECUPERATION-CONVERSATIONS.md` préserve les données retrouvées dans les échanges : identifiants, lots, problèmes, évaluations, révisions, réponses numériques, erreurs, fusions et reclassements. Ce dossier est un registre de récupération, pas un corpus de cours intégraux. Le suivi 5e le référence. Les textes complets absents doivent être retrouvés dans leurs conversations sources ou réécrits avant comptage comme livrables.
 
-**Priorité inchangée :** terminer le socle complet 5e, versionner chaque lot intégral, puis reprendre la couverture 6e et réaliser l'audit croisé 6e/5e avec métadonnées de recherche. Aucun changement à `main` ni à `preserved/`.
+## 16. Synchronisation applicative du corpus pédagogique et validation CI — 31 décembre 2026
 
+### Livraison documentaire
 
-### Récupération des révisions 5e — 31/12/2026
+- Commit `acd501b9cce7c461773086ed10278a25e040c703` : synchronisation de **54 fichiers** depuis `docs/methode-production-pedagogique` vers la branche applicative, sans toucher à `main`. Les fichiers comprennent les documents de méthode, les audits, les cours/reconstitutions/révisions/évaluations 5e, les quatre cours et la cartographie 6e, les trois lots éditoriaux M182 et les deux tests d'import des lots relatifs 5e.
+- Les contenus 6e et 5e sont maintenant réunis et versionnés avec le code applicatif. Cette synchronisation documentaire ne constitue ni une soumission M174, ni une autorisation de diffusion publique, ni une activation de tous les quiz dans l'interface.
 
-Le lot `M5-REV-NC01` à `NC05` a été transféré dans `docs/pedagogie/mathematiques-5e/REVISION-NOMBRES-CALCULS-NC01-NC05.md`. Contrôles effectués : NC03 Q3 avait deux bonnes réponses équivalentes ; le transfert NC05 impliquait une équation (ax+b=c) de 4e et a été reclassé/remplacé par un périmètre à dimensions connues. Le relevé `RECUPERATION-REVISION-ET-GEO-PARTIELLE.md` consigne les éléments partiels des révisions GE/DP/PR/PF/PI et des leçons géométriques retrouvées ; aucun distracteur ou texte non restitué n'a été inventé.
+### Lots M182 présents dans la branche applicative
 
+| Lot | Leçons | Ressources | Questions de leçon | Questions de révision | Total |
+|---|---:|---:|---:|---:|---:|
+| Mathématiques 6e — lot 02 | 4 | 4 | 24 | 4 | 28 |
+| Mathématiques 5e — relatifs lot 01 | 4 | 4 | 20 | 4 | 24 |
+| Mathématiques 5e — relatifs lot 02 | 7 | 7 | 35 | 7 | 42 |
+| **Total** | **15** | **15** | **79** | **15** | **94** |
 
-### Complément de récupération des révisions de géométrie — 31/12/2026
+### Preuves de CI sur le commit synchronisé
 
-Le fichier `docs/pedagogie/mathematiques-5e/REVISION-GEOMETRIE-GE01-GE03-RECUPERATION.md` conserve les éléments exacts restitués pour GE01 (angles/parallélisme), GE02 (triangles et droites remarquables) et GE03 (solides/volumes). Les énoncés/distracteurs non récupérés restent explicitement manquants ; GE03 est soumis à un contrôle de conformité de niveau avant réutilisation.
+- Workflow « Progression and runtime hardening tests », run `53016046445` : succès ; jobs `runtime-config` et `backend-boundaries` verts.
+- Workflow « HOME-NATIVE-V1 », run `53016046529` : succès ; job `validate` vert.
+- Ces résultats valident les suites effectivement exécutées sur ce SHA. Ils ne remplacent pas une revue pédagogique par un professionnel, une confirmation de droits ou les autorisations nécessaires à la mise à disposition publique.
 
+### État et prochaines étapes
 
-### Lot complémentaire 5e — trois leçons relatives reconstituées
+- Les lots éditoriaux restent des candidats de travail ; revue professionnelle à organiser par lot, droits à confirmer et bindings des ressources correctives à créer selon le circuit M174.
+- Le niveau 5e est pris en charge par la migration M181 et le catalogue de références, mais les contenus 5e restent référencés et non autorisés à la soumission publique.
+- Poursuivre la conversion des domaines 5e restants et des parcours 6e en lots M182 indépendants, puis intégrer chaque lot au runtime et à l'interface avec ses propres tests.
+- Maintenir une distinction explicite entre : rédigé, audit interne effectué, prêt pour revue professionnelle, validé par un professionnel, droits confirmés, autorisé, disponible en bêta privée et publié au public.
 
-Fichier créé sur la branche documentaire : `docs/pedagogie/mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md`.
+Aucune modification de `main`, fusion, PR ou déploiement n'a été effectuée.
 
-- Opposé d'un nombre relatif ;
-- Distance à zéro et valeur absolue ;
-- Comparaison et rangement de nombres relatifs décimaux.
 
-Chaque leçon contient le cours, les objectifs, prérequis, un exemple résolu, une méthode, les erreurs fréquentes, cinq QCM corrigés, un transfert corrigé et un critère de maîtrise. Ce sont des **nouvelles rédactions de remplacement**, pas des transcriptions récupérées. Elles portent des identifiants sémantiques provisoires car les traces de conversation et le registre GitHub divergent sur l'attribution de NC-13/14/15. Arbitrage d'identifiants, revue indépendante et validation pédagogique restent à faire. Ne pas les compter comme contenus canoniques ou publiables.
+## 17. Correction de provenance et audit interne M182 — 31 décembre 2026
 
+- Le contrôle CI du commit précédent `0055692d02ff55a33378fc1b706d8767794f2699` est terminé avec succès : Progression/runtime run `53036480869` et HOME-NATIVE-V1 run `53036480904`.
+- Synchronisation des dernières corrections depuis la branche documentaire : les deux lots relatifs 5e M182, leurs deux tests renforcés, le suivi 5e, le registre de récupération, le registre de revue professionnelle, le référentiel canonique nombres/calculs 5e, le rapport d'audit interne initial et le complément OPS-11 corrigé.
+- L'audit M182 couvre trois lots (6e lot 02, 5e relatifs lots 01 et 02), soit 15 leçons, 15 ressources correctives, 79 questions de leçon et 15 questions correctives. Les 79 questions de leçon ont fait l'objet d'une vérification manuelle des réponses et corrections dans le périmètre défini par le rapport.
+- Une anomalie de traçabilité a été corrigée : 22 champs de provenance des lots relatifs 5e contenaient « undefined » (8 dans le lot 01, 14 dans le lot 02). Les libellés sont reconstruits à partir des sourceIds réellement attachés ; les tests refusent désormais ces libellés défectueux.
+- Cette synchronisation et les tests automatisés ne constituent pas une validation professionnelle exhaustive. Les lots restent en brouillon, droits non confirmés, bindings correctifs en attente, non soumis et non publiés.
+- La branche `main` reste inchangée ; aucune fusion, PR ou déploiement n'est effectué.
 
-### Révisions 5e DP01 et PR01 récupérées partiellement
 
-Fichier : `docs/pedagogie/mathematiques-5e/REVISION-STATISTIQUES-PROBABILITES-DP01-PR01-RECUPERATION.md`.
+## 18. Consolidation pédagogique du bloc opérations 5e — 31 décembre 2026
 
-DP01 : questions, choix, réponses et transfert récupérés ; explications détaillées et solution historique du transfert manquantes. PR01 : questions, choix, réponses, explication de Q5 et transfert récupérés ; explications Q1–Q4 et solution historique du transfert manquantes. Les corrections nouvellement rédigées sont isolées de la récupération. Statut : récupérations partielles à relire, pas de validation ni publication.
-
-
-### Révisions 5e PF01 et PI01 récupérées
-
-Fichier : `docs/pedagogie/mathematiques-5e/REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md`.
-
-PF01 : questions, choix, réponses et transfert retrouvés ; explications historiques détaillées et solution historique du transfert manquantes. PI01 : questions, choix, réponses et transfert retrouvés ; corrigé historique développé et solution du transfert manquants. Des compléments nouvellement rédigés sont clairement séparés de la récupération. Statut : à relire, non validé, non publié.
-
-
-### Récupération complémentaire — problèmes PS-21 à PS-25 (31/12/2026)
-- Fichier d'archive : `docs/pedagogie/mathematiques-5e/PROBLEMES-PS21-PS25-RECUPERATION-PARTIELLE.md`.
-- PS-21, PS-22, PS-24 et PS-25 : données numériques et résultats partiels consignés, avec contrôles arithmétiques ; formulations, questions et distracteurs historiques incomplets.
-- PS-23 : domaines identifiés uniquement (tableau de consommation d'eau, moyenne simple, pourcentage, conversions), aucune donnée chiffrée retrouvée.
-- Aucun des cinq problèmes n'est déclaré intégralement récupéré, validé ou publiable.
-
-
-### Récupération PS-26 à PS-29 — 31/12/2026
-- Fichier : `docs/pedagogie/mathematiques-5e/PROBLEMES-PS26-PS29-CONTENUS-RECONSTITUES.md`.
-- PS-26 : programme de calcul, substitution et distributivité ; l'équation `5x+8=43` est écartée (4e) et remplacée par `5x=35`.
-- PS-27 : commande de fournitures, budgets et pourcentage ; données et sept résultats recalculés.
-- PS-28 : cour et parcours carré ; périmètres, aires, angles et tours recalculés ; inclusion du carré dans la cour explicitée pour justifier l'aire restante.
-- PS-29 : tableau de fréquences, moyenne simple et transfert recalculés.
-- Les contenus sont reconstitués à partir des traces retrouvées ; les formulations absentes ne sont pas présentées comme verbatim. Pas de validation pédagogique ou publication.
-
-
-### Récupération PS-30 à PS-35 — 31/12/2026
-- Archive : `docs/pedagogie/mathematiques-5e/PROBLEMES-PS30-PS35-RECUPERATION.md`.
-- PS-30 : énoncé central retrouvé sur les diagonales qui se coupent en leur milieu ; conclusion parallélogramme seulement.
-- PS-31 : deux parallèles et sécante, angle aigu 57°, résultats 57°/123° ; figure nécessaire pour désambiguïser.
-- PS-32 : urne 3 rouges/9 bleues, remise, 30 tirages dont 8 rouges ; théorique 25 %, observé ≈26,7 % ; transfert 12/50 =24 %.
-- PS-33 : rectangle A(1;2), B(6;2), C(6;5), D(1;5), échelle 10 m/unité, périmètre 160 m ; transfert à 5 m/unité : 80 m.
-- PS-34 : bissectrices 86°→43°, 124°→62°, supplémentaire de 70°→110° ; transfert 138°→69°.
-- PS-35 : symétrie centrale, O milieu de [AA′] et [BB′], conservation longueurs/alignement ; énoncé et questions complets à retrouver.
-- Les détails manquants ne sont pas inventés ; ces archives ne valent pas validation pédagogique.
-
-### Exercices de maîtrise EM-01 à EM-05 — récupération en attente
-- Les traces historiques donnent les thèmes (divisibilité ; durées ; angles/parallélisme ; médiatrice/cercle circonscrit ; graphique de proportionnalité/cycliste) et indiquent l'existence de cinq questions avec corrigé compact pour chacun.
-- Les énoncés, questions et corrigés exacts n'ont pas été restitués dans la recherche exploitable de cette reprise. Aucun fichier de contenu n'est créé à partir de simples intitulés. Pas de transfert séparé attesté.
-
-
-### Précision de provenance EM-01 à EM-05 — 31/12/2026
-- Une recherche de contexte antérieur a identifié une trace conversationnelle du 31/12/2026 vers 13:23 UTC (références internes c0/c1/c2) où les cinq exercices sont signalés comme intégralement rédigés : énoncé de cinq questions et corrigé pour chacun ; aucun QCM ni figure distincte n'y est signalé.
-- Les domaines et transferts associés sont confirmés : EM-01 nombres/calculs/divisibilité ; EM-02 grandeurs/mesures et conversions ; EM-03 géométrie/angles et parallélisme ; EM-04 géométrie/médiatrice et cercle circonscrit ; EM-05 données/statistiques et proportionnalité/fonctions.
-- Limite de récupération : la recherche de contexte n'a fourni qu'un résumé de cette trace, pas le corps des messages. Une seconde recherche ciblant explicitement les messages originaux n'a pas retrouvé la conversation. Les textes intégraux sont donc attestés comme existants dans l'historique, mais ne sont pas encore récupérés dans les fichiers du dépôt. Ne pas les reconstituer de mémoire ni déclarer leur récupération effectuée.
-- Le classeur éditorial initial et le classeur lot 02 ne contiennent pas les énoncés EM recherchés dans les extraits retrouvés.
-
-
-### Évaluations 5e EV-A09 à EV-A16 — récupération partielle consignée (31/12/2026)
-- Archive : `docs/pedagogie/mathematiques-5e/EVALUATIONS-EV-A09-A16-RECUPERATION-PARTIELLE.md`.
-- Les traces confirment l'existence des huit évaluations intégrales (énoncés, questions, corrections), mais leur corps source n'a pas été restitué. Le fichier ne contient que les résultats et corrections explicitement récupérés.
-- EV-A09 : résultat corrigé 0,9 °C (et non −1,1 °C).
-- EV-A10 : 48 kg ; 3/8=18 kg ; 1/4=12 kg ; utilisé30kg ; reste18kg.
-- EV-A11 : Q4 corrigée pour rester au niveau 5e : 4x+7=15, x=2 ; l'ancienne résolution 4x+7=27 est de niveau4e.
-- EV-A12 : parallélogramme, diagonales coupées en leur milieu ; AC8→demi-diagonale4 ; BD6→3 ; pas de conclusion rectangle.
-- EV-A13 : données2,4,3,5,6 livres ; total20 ; moyenne4 ; trois élèves ont lu au moins4 livres.
-- EV-A14 : 6 objets=450g ; 75g/unité ; 10=750g ; 14=1050g.
-- EV-A15 : boîte40×25×20cm ; 20 000cm³=20L.
-- EV-A16 : boucle 4 fois, avancer3/tourner90° ; distance12 ; rotation360° ; carré côté3.
-- Pas de barème détaillé attesté ; pas de transfert distinct attesté sauf la boucle de EV-A16. Relecture pédagogique/programme non faite.
-- EV-A01–A08 ne sont pas intégralement récupérées. L'évaluation transversale de 20 exercices/100 points est attestée mais son contenu intégral, son barème et son corrigé ne sont pas retrouvés. Elle reste distincte des EV-A09–A16.
-
-
-### EV-A01 à EV-A08 — recherche complémentaire (31/12/2026)
-- Archive : `docs/pedagogie/mathematiques-5e/EVALUATIONS-EV-A01-A08-ETAT-RECUPERATION.md`.
-- Les traces conversationnelles attestent la série et son statut « à contrôler et harmoniser », mais aucun énoncé individuel, question, corrigé, barème ou transfert A01–A08 n'a été retrouvé.
-- Recherche complémentaire dans la bibliothèque sur les IDs, évaluations 5e, corrigés, évaluation de 20 exercices / 100 points : résultats vers les classeurs éditoriaux initiaux/lot 02 et audit général ; aucun sujet A01–A08 localisé.
-- Statut : contenu source non retrouvé. Ne pas inventer ni présenter une nouvelle rédaction comme une restauration.
-- L'évaluation transversale 20 exercices / 100 points reste elle aussi attestée mais non récupérée intégralement.
-
-
-### Évaluation finale 5e — 20 exercices / 100 points (récupération partielle)
-- Archive : `docs/pedagogie/mathematiques-5e/EVALUATION-FINALE-20-EXERCICES-RECUPERATION-PARTIELLE.md`.
-- Répartition proposée, non vérifiée sur le sujet : nombres/calculs25, géométrie25, statistiques/probabilités15, proportionnalité/fonctions20, pensée informatique5, transversal10.
-- Fragments retrouvés : exercice15 statistiques (moyenne simple/effectifs/fréquences), exercice17 probabilité (une expérience/équiprobabilité/fréquence), exercice20 informatique (séquence/boucle fixe) ; corrections PS-06 et PS-09 (remplacement par 5x=35, x=7).
-- Transfert M5-FIN-01 « Organiser une sortie scolaire » : 25 élèves, 8€ transport +5€ musée par élève, budget350€ ; total325€, reste25€ ; supplément2€/élève non finançable ; variante28 élèves, total364€, dépassement14€.
-- Une série de 12 questions est un complément et ne remplace pas l'évaluation de 20 exercices.
-- Sujet intégral, barème réel par exercice, corrections complètes non retrouvés ; ne pas déclarer l'évaluation finalisée.
-
-
-### Géométrie 5e — complément et consolidation (31/12/2026)
-- Archive : `docs/pedagogie/mathematiques-5e/GEOMETRIE-COMPLEMENT-QUESTIONS-ET-FUSIONS-RECUPERATION.md`.
-- Clarification : le sujet autonome de géométrie à 15 questions n'a pas été retrouvé. Q5–Q8 sont quatre items partiellement récupérés d'un complément distinct de 12 questions : angles alternes-internes68° (B), triangle48°+67°→65° (B), définition de hauteur (A), prisme18cm²×7cm→126cm³ (C). Distracteurs/formulations exactes manquants ; contrôle de programme du prisme requis.
-- Leçons C01 hauteurs/orthocentre, C02 médianes/aires égales, C03 parallélisme/angles : existence et structure attestées (cours, exemple, trois QCM corrigés, erreur fréquente, transfert), mais texte intégral à réinsérer depuis les conversations sources.
-- A09–A11 : uniquement existence mentionnée, contenu exact non récupéré.
-- Fusions/reclassements GEO consignés dans l'archive : 48/83/84 ; 64/65 ; 62/87 ; 73/89 à comparer ; 79/85 ; 59/88 séparés ; 67/68 (translation→4e) ; 69/71 ; 90–100 ; GEO-46 approfondissement ; GEO-98 hors socle ; GEO-70 à arbitrer.
-- Statut : lot géométrie toujours incomplet, fusions pas encore appliquées au corpus complet.
-
-
-### Géométrie 5e — C01 à C03 reconstituées (31/12/2026)
-- Nouvelle archive : `docs/pedagogie/mathematiques-5e/LECONS-GEOMETRIE-C01-C03-RECONSTITUTION-EDITORIALE.md`.
-- C01 hauteurs/orthocentre, C02 médianes/aires égales, C03 parallélisme/angles : les recherches attestent les textes historiques complets mais n'en restituent pas le corps. Les versions archivées sont donc des **reconstitutions éditoriales**, pas des copies verbatim.
-- Chaque leçon comporte objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, trois QCM corrigés, transfert et critère de maîtrise.
-- À faire : contrôler le programme 5e 2026-2027, produire/vérifier les figures, vérifier propriété/réciproque, harmoniser les IDs et fusions GEO, faire valider pédagogiquement.
-- GEO-90 à GEO-100 : texte intégral non récupéré ; seules les mentions de thèmes et décisions de fusion sont disponibles. Ne pas déclarer ce lot terminé.
-
-
-### Mathématiques 5e — consolidation GEO-90 à GEO-100 (31/12/2026)
-- Nouveau document : `docs/pedagogie/mathematiques-5e/CONSOLIDATION-GEO-90-A-100-ARBITRAGES-ET-LECONS-CIBLES.md`.
-- Cartographie GEO-90 à GEO-100 et proposition de progression : famille des parallélogrammes et cas particuliers ; constructions ; aire ; triangles ; somme des angles ; médiatrices/cercle circonscrit ; hauteurs ; médianes.
-- BO 2026 confronté : parallélogrammes, propriétés caractéristiques, aire, angles, triangles, constructions, médiatrices/cercle circonscrit, hauteurs et médianes explicitement présents en 5e.
-- GEO-99 fusion cible avec C01 ; GEO-100 avec C02 ; GEO-50 avec C03 ; hauteur et médiane restent deux notions distinctes. GEO-98 exclut le cas du triangle rectangle inscrit dans un demi-cercle (4e).
-- Textes historiques GEO-90 à GEO-100 non récupérés. Reconstitutions GEO-90 à GEO-98, fusions effectives, figures et validation pédagogique restent à produire.
-
-
-### Mathématiques 5e — GEO-90 à GEO-95 rédigées en reconstitution (31/12/2026)
-- Nouveau livrable : `docs/pedagogie/mathematiques-5e/LECONS-GEO-90-A-95-RECONSTITUTIONS-EDITORIALES.md`.
-- Six leçons : parallélogramme, rectangle, losange, carré, construction du parallélogramme, aire du parallélogramme.
-- Chaque leçon : objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, 3 QCM corrigés, transfert corrigé, critère de maîtrise.
-- Statut : reconstitution éditoriale nouvelle, pas récupération historique. Identifiants encore provisoires. Contrôle des figures, comparaison/fusion avec le catalogue, revue pédagogique et validation restent à faire.
-- GEO-96 à GEO-98 restent à rédiger ; GEO-99/100 sont couverts par C01/C02 reconstituées et doivent être harmonisés avec les entrées historiques.
-
-
-### Production géométrie 5e — GEO-96 à GEO-98 (31/12/2026)
-Le fichier `docs/pedagogie/mathematiques-5e/LECONS-GEO-96-A-98-RECONSTITUTIONS-EDITORIALES.md` a été créé sur la branche documentaire. Il contient trois reconstitutions éditoriales complètes :
-- GEO-96 : constructions de triangles à partir de données ;
-- GEO-97 : somme des angles d'un triangle et calcul d'un angle manquant ;
-- GEO-98 : médiatrices, équidistance et cercle circonscrit, sans anticiper la propriété du triangle rectangle inscrit dans un demi-cercle.
-Chaque leçon comprend cours, exemple, méthode, erreurs fréquentes, trois QCM corrigés, transfert et critère de maîtrise. Ce ne sont pas des textes historiques récupérés. Les figures, l'harmonisation des identifiants, le contrôle approfondi du programme et la validation pédagogique restent à faire.
-
-**État du lot géométrie GEO-90 à GEO-100 :** GEO-90 à GEO-98 ont désormais des versions reconstituées dans deux fichiers (GEO-90–95 et GEO-96–98) ; GEO-99/100 sont couverts par les reconstitutions C01/C02. Le lot n'est pas clos : il reste à harmoniser les fusions, vérifier les figures et la progression, confronter les textes aux attendus officiels, puis effectuer une revue indépendante. Ne pas compter les reconstitutions comme récupérations historiques ni comme contenus publiables.
-
-
-### Consolidation du lot géométrie GEO-90 à GEO-100 — mise à jour 31/12/2026
-- GEO-90 à GEO-95 : six reconstitutions éditoriales versionnées dans `LECONS-GEO-90-A-95-RECONSTITUTIONS-EDITORIALES.md`.
-- GEO-96 à GEO-98 : trois reconstitutions éditoriales versionnées dans `LECONS-GEO-96-A-98-RECONSTITUTIONS-EDITORIALES.md`.
-- GEO-99 : réutilise M5-GEO-C01 (hauteurs/orthocentre) ; GEO-100 : réutilise M5-GEO-C02 (médiane/aires égales). Ne pas créer de copies ; prévoir les alias au catalogue.
-- GEO-50 réutilise M5-GEO-C03 (parallélisme/angles).
-- C01–C03 et GEO-90–98 sont des reconstitutions, non des récupérations historiques. Le lot reste non validé : figures, contrôle complet du programme, arbitrage final des identifiants, revue indépendante et validation pédagogique sont requis.
-
-
-### Mathématiques 5e — audit géométrie GEO-01 à GEO-100 (31/12/2026)
-Le fichier `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-100.md` devient le document de référence pour la couverture du domaine.
-- GEO-01 à GEO-45 : inventaire global seulement ; les détails par ID et les textes intégraux ne sont pas retrouvés dans le dépôt.
-- GEO-46 à GEO-89 : récupération fragmentaire ; décisions de fusion documentées mais non démontrées sur les textes originaux pour la plupart.
-- GEO-90 à GEO-98 : reconstitutions éditoriales ; GEO-99/C01, GEO-100/C02, GEO-50/C03 ; GEO-A07 aire du triangle rédigé.
-- GEO-97 enrichie avec la démonstration de la somme des angles. GEO-98 limité aux triangles particuliers conformément au BO.
-- Priorité suivante : consolider solides/représentations, symétries, repérage, puis reprendre les textes GEO-01 à GEO-89 lorsqu'ils peuvent être retrouvés. Ne pas déclarer la géométrie terminée avant couverture complète, fusions appliquées et révisions/évaluations contrôlées.
-
-
-### Production pédagogique — espace et solides 5e (31/12/2026)
-Sur la branche documentaire `docs/methode-production-pedagogique`, création de `docs/pedagogie/mathematiques-5e/LECONS-ESPACE-SOLIDES-PERSPECTIVES-VUES-PATRONS.md` :
-- ES-01 : perspective cavalière (cube, pavé, prisme, cylindre) ;
-- ES-02 : vues de solides et empilements de cubes ;
-- ES-03 : patrons du cube, pavé, prisme et cylindre.
-
-Ce sont des reconstitutions éditoriales nouvelles, non des textes historiques récupérés. Les automatismes (reconnaissance de vues, dénombrement, cube/pavé en perspective, patron du cube) sont distingués des objectifs de construction et de liaison perspective-patron. Les identifiants ES sont provisoires. Figures, comparaison aux contenus historiques GEO-56/62/87/88 et révision GE03, audit des leçons de volumes/conversions GM, revue pédagogique et validation restent à faire. Aucun contenu n'est autorisé à la publication. Le socle mathématiques 5e demeure en cours ; l'audit croisé 6e/5e reste différé.
-
-
-### Mathématiques 5e — grand lot grandeurs, mesures et volumes (31/12/2026)
-Deux livrables ajoutés sur `docs/methode-production-pedagogique` :
-- `docs/pedagogie/mathematiques-5e/AUDIT-GRANDEURS-MESURES-5E.md` : audit de récupération, frontières du programme et matrice de couverture.
-- `docs/pedagogie/mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` : GM-01 à GM-08, 12 problèmes corrigés, 12 QCM de révision, une évaluation de synthèse sur 20 points et son corrigé.
-
-Le lot couvre conversions de longueurs/aires utiles aux problèmes, volume/unité cubique/dénombrement, cube et pavé droit, prisme droit, conversions volume/capacité, aire du disque, volume du cylindre et solides composés. L'aire du triangle (GEO-A07), l'aire du parallélogramme (GEO-95) et les perspectives/patrons (ES-01 à ES-03) restent dans leurs fichiers dédiés pour éviter les doublons.
-
-Récupération : GE03 conserve cinq questions et un transfert ; GM01–GM07 ne sont présents dans le dépôt que comme identifiants/résumés, leurs textes intégraux n'ont pas été retrouvés. Les nouveaux cours et exercices sont donc qualifiés de reconstitutions éditoriales.
-
-Statut : première rédaction complète du périmètre, non validée et non publiable. À faire : figures, revue indépendante, contrôle complet des distracteurs, comparaison aux textes historiques GM si retrouvés, dédoublonnage et attribution des IDs canoniques. Ne pas lancer l'audit croisé 6e/5e avant la clôture du socle 5e.
-
-
-#### Extension du lot grandeurs/mesures 5e — GM-ET et automatismes (31/12/2026)
-Le recueil `GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` comprend désormais 15 problèmes corrigés, 10 automatismes, 12 QCM de révision et une évaluation sur 20 points. PS-GM-13 à PS-GM-15 reconstituent à partir des données historiques partielles GM-ET01 (carton), GM-ET02 (piscine cylindrique) et GM-ET03 (cube). Les données et résultats sont conservés ; les formulations intégrales historiques ne sont pas retrouvées. Les automatismes ajoutés sont nouveaux, sans prétendre récupérer GM-A01–A10. Le statut reste non validé et non publiable.
-
-
-### Mathématiques 5e — repérage, symétrie centrale et automatismes de géométrie (31/12/2026)
-
-Nouveau fichier versionné : `docs/pedagogie/mathematiques-5e/REPERAGE-SYMETRIE-CENTRALE-ANGLES-AUTOMATISMES.md`.
-- RSP-01 : repérage sur droite graduée et dans un repère orthogonal.
-- RSP-02 : demi-tour/symétrie centrale, constructions et propriétés de conservation.
-- RSP-03 : automatismes de vocabulaire des angles, bissectrice et symétrie axiale.
-- Banque : 8 exercices/problèmes corrigés, 10 automatismes, 12 QCM corrigés et une évaluation sur 20 points.
-
-Ce lot couvre en première rédaction les attendus de repérage, de symétrie centrale et les automatismes de géométrie du programme 5e 2026-2027. La translation reste reclassée en 4e. Ce sont de nouvelles reconstitutions, pas des récupérations historiques. Les figures, l'harmonisation avec GEO-64/65/67 et GE01, la revue indépendante et la validation pédagogique restent à faire. Aucun contenu n'est autorisé à la publication.
-
-
-### Mathématiques 5e — lot statistiques, données et probabilités (31/12/2026)
-
-Nouveaux livrables :
-- `docs/pedagogie/mathematiques-5e/DONNEES-STATISTIQUES-PROBABILITES-COURS-EXERCICES.md`
-- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-STATISTIQUES-PROBABILITES-5E.md`
-
-Première rédaction structurée du domaine :
-- 6 leçons statistiques ST-01 à ST-06 ;
-- 5 leçons probabilités PB-01 à PB-05 ;
-- 20 exercices/problèmes corrigés ;
-- 12 automatismes ;
-- 15 QCM corrigés ;
-- une évaluation sur 20 points avec corrigé et barème.
-
-Les frontières 5e/4e sont rappelées dans le recueil et l'audit : moyenne simple uniquement, pas de moyenne pondérée/médiane/étendue, pas d'événements contraires/union/intersection formalisés ni d'expériences à deux étapes en attendus 5e. Les données DP/PR historiques ne sont récupérées que partiellement ; les nouvelles leçons sont des reconstitutions éditoriales.
-
-**Statut :** première rédaction complète du domaine ciblé ; non validée et non publiable. Revue indépendante, harmonisation des IDs, figures et validation qualifiée restent nécessaires. Priorité suivante : finaliser un autre domaine complet en première rédaction, sans attendre la fin de toutes les validations, puis effectuer une passe transversale de corrections.
-
-
-### Mathématiques 5e — lot proportionnalité et dépendances (31/12/2026)
-
-Nouveaux livrables :
-- `docs/pedagogie/mathematiques-5e/PROPORTIONNALITE-FONCTIONS-COURS-EXERCICES.md`
-- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-PROPORTIONNALITE-FONCTIONS-5E.md`
-
-Première rédaction structurée :
-- 7 leçons PF-01 à PF-07 ;
-- 20 exercices/problèmes corrigés ;
-- 12 automatismes ;
-- 15 QCM corrigés ;
-- une évaluation sur 20 points avec corrigé et barème.
-
-Les pourcentages simples restent en 5e ; les augmentations/diminutions par coefficient multiplicateur restent reclassées en 4e. Les nuages de points et dépendances simples sont couverts. Les identifiants PRP doivent être harmonisés avec les archives et les graphiques doivent être produits/contrôlés.
-
-**Statut :** première rédaction, non validée et non publiable. Revue indépendante, contrôle des graphiques, dédoublonnage des IDs et validation qualifiée restent nécessaires.
-
-
-### Mathématiques 5e — fractions et calcul littéral (31/12/2026)
-
-Nouveaux livrables :
-- `docs/pedagogie/mathematiques-5e/FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md`
-- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-FRACTIONS-CALCUL-LITTERAL-5E.md`
-
-Première consolidation :
-- 12 leçons (fractions, puissances simples, expressions littérales et équations simples) ;
-- 24 exercices/problèmes corrigés ;
-- 12 automatismes ;
-- 15 QCM corrigés ;
-- une évaluation sur 20 points avec corrigé et barème.
-
-Les frontières 5e/4e sont rappelées : irréductibilité, multiplication/division des fractions et des relatifs, équations ax+b=c sont hors socle 5e. NC42–45 sont à transférer en pensée informatique. Les textes historiques NC11/16/17 et les leçons relatives reconstituées restent distingués de cette consolidation.
-
-**Statut :** première consolidation éditoriale, non validée et non publiable. Rapprochement historique, harmonisation des IDs, revue indépendante et validation qualifiée restent nécessaires. Prochaine priorité : terminer le bloc pensée informatique et les automatismes/problèmes relatifs, puis consolider l'ensemble du domaine nombres et calculs.
-
-
-### Mathématiques 5e — pensée informatique (31/12/2026)
-
-Nouveaux livrables :
-- `docs/pedagogie/mathematiques-5e/PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md`
-- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-PENSEE-INFORMATIQUE-5E.md`
-
-Première rédaction :
-- 6 leçons PI-01 à PI-06 ;
-- 20 exercices/problèmes corrigés ;
-- 12 automatismes ;
-- 15 QCM ;
-- une évaluation sur 20 points avec corrigé et barème.
-
-Périmètre : séquences, entrées/sorties, formules simples, prédiction, boucles à nombre fixé. Conditions et boucles conditionnelles exclues. NC42–NC45 à transférer ici.
-
-**Statut :** première rédaction, non validée et non publiable. Contrôle du programme, fusion avec PI historiques, harmonisation des IDs et revue indépendante restent nécessaires.
-
-
-### Mathématiques 5e — corrections du lot grandeurs/mesures après M169 (31/12/2026)
-
-Le rapport indépendant M169 a été livré sur la branche documentaire (commit `345a95f979771392f5157406aff53842543d948b`) avec verdict **VALIDABLE APRÈS CORRECTIONS — NON VALIDÉ ET NON PUBLIABLE EN L'ÉTAT**. Le rapport est conservé tel quel.
-
-Le recueil `docs/pedagogie/mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` a reçu les corrections ciblées M169 (commit `aee108a417b9d1d1abb8d30746d65fc3a9a632fc`) : preuve historique GM-04 Q1 clarifiée ; arrondi du disque corrigé ; volume intérieur/contenance clarifiés ; représentation de dénombrement ajoutée ; évaluation refondue à 7 exercices et 20 points avec barème analytique ; données répétées remplacées ; corrections mineures de vocabulaire, distracteurs et explications.
-
-**Statut :** corrections M169 appliquées, mais pas de validation humaine ou de publication. Prochaines actions : audit de contrôle post-correction, création/vérification des figures utiles, harmonisation des identifiants et contrôle des dépendances ES/GEO. Le rapport M169 original ne doit pas être modifié ; le nouvel audit devra constituer un addendum distinct.
-
-
-#### Seconde passe éditoriale M169 — 31/12/2026
-
-Le recueil GM a été affiné dans le commit `33085c048a2ce292db539ea225ed302ceadf5106` : distracteurs moins répétitifs, exemples de cours différenciés des items historiques, banque de problèmes explicitement thématique plutôt que présentée comme progression stricte, et volumes composés rattachés au réinvestissement des formules officielles. L'audit de couverture est synchronisé sur 15 problèmes. Le statut reste **non validé / non publiable** ; figures réelles, audit post-correction et relecture qualifiée restent requis.
-
-
-### Mathématiques 5e — fermeture rédactionnelle du bloc opératoire des relatifs (31/12/2026)
-
-Nouveau livrable : `docs/pedagogie/mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md` — commit `744fa85f4938b40a2517b76aaef258600759e8df`.
-
-Ce lot rédige les quatre leçons NC-18 à NC-21 (soustraction, parenthèses, enchaînements, problèmes), avec 20 questions corrigées, 12 exercices/problèmes, 12 automatismes, 12 QCM et une évaluation corrigée sur 20 points avec barème. Les textes complets NC-11/16/17 restent dans leur fichier historique versionné ; opposé, distance à zéro et comparaison sont des reconstitutions éditoriales distinctes. Les contenus NC-18 à NC-21 sont eux aussi des reconstitutions, car les corps historiques intégraux ne sont pas récupérés ; IDs provisoires.
-
-**Avancement réel :** le bloc des relatifs dispose désormais de matière rédigée pour sens/placement, opposé, distance/valeur absolue, comparaison/rangement, addition, soustraction, sommes avec parenthèses, enchaînements et problèmes. Ce bloc n'est pas encore un corpus final intégré : il reste à arbitrer les IDs, fusionner les fichiers sans perdre la provenance, dédoublonner et faire une revue indépendante/qualifiée.
-
-**Prochaine priorité nombres et calculs :** reprendre le bloc initial NC-01 à NC-10 (opérations, priorités, divisions décimales, multiples/diviseurs, divisibilité, estimation), combler les leçons qui ne sont présentes qu'en révisions ou inventaires, puis finaliser l'intégration des fractions et du calcul littéral déjà rédigés. Maintenir les frontières 5e/4e : pas de multiplication/division des relatifs, pas de simplification irréductible, pas d'équations (ax+b=c).
-
-
-### Mathématiques 5e — socle opérations et calcul (31/12/2026)
-
-Nouveau livrable : `docs/pedagogie/mathematiques-5e/OPERATIONS-CALCULS-DIVISIBILITE-DIVISIONS-DECIMALES.md` — commit de création `827d1e38adfdf81bbdf331196b91d69a294ccd6a`, correction de la QCM R4 `187020d1f3e5f3d77924ce459ee39f6a4ad777e3`.
-
-Dix leçons OPS sémantiques couvrent le choix des opérations, expressions numériques, priorités, enchaînements, vocabulaire, distributivité, multiples/diviseurs, divisibilité 3/9, division décimale et estimation ; s'y ajoutent 10 problèmes, 10 automatismes, 12 QCM et une évaluation de 20 points.
-
-Les codes OPS sont provisoires pour éviter les collisions avec les identifiants NC historiques. OPS-06 devra être fusionnée avec la distributivité du calcul littéral. Le lot est une reconstitution, pas une récupération historique ; non validé, non publiable.
-
-**Suite immédiate :** réaliser un arbitrage unique des identifiants NC historiques et des codes sémantiques pour tout le domaine nombres/calculs ; fusionner les doublons (distributivité, puissances/calcul littéral), puis combler les leçons opérations qui ne sont encore présentes qu'en révisions/inventaires. Maintenir les frontières du programme 5e/4e.
-
-
-### Mathématiques 5e — compléments ciblés fractions, puissances et raisonnement (31/12/2026)
-
-Nouveau livrable : `docs/pedagogie/mathematiques-5e/COMPLEMENTS-FRACTIONS-PUISSANCES-RAISONNEMENT.md` — création `63a9996db5368c4d10ffa4618951061b630ca0bc`, correction `ee67fdf190a3439519d821ed7b8f354c2aeea090`.
-
-Le lot complète F-12/F-13 (calcul mental et décomposition de fractions), les carrés usuels, les expressions avec puissances, la vérification d'égalités/solutions et la production de formules. Il ajoute 16 exercices, 12 automatismes, 12 QCM et une évaluation de 20 points. Codes provisoires et contenus éditoriaux à harmoniser ; non validés, non publiables.
-
-**Étape de consolidation suivante :** audit croisé des fichiers opérations, relatifs, fractions et calcul littéral ; vérifier les doublons, les corrections, les bornes du programme et les évaluations, puis construire un seul référentiel canonique de notions et d'identifiants pour le domaine nombres et calculs.
-
-
-## 12. Construction progressive du catalogue 6e/5e — décision du 31/12/2026
-
-**Décision produit :** ne pas attendre la fin de toutes les matières ou de tous les niveaux pour alimenter l'application. Les contenus sont produits, contrôlés en interne, intégrés par lots et rendus disponibles progressivement en environnement de test/bêta. La revue par des professionnels est organisée lot par lot et doit être achevée avant toute publication publique.
-
-### État documentaire vérifié
-
-- **Mathématiques 6e :** quatre cours complets du lot 02 versionnés (M6-NUM-01, M6-DEC-01, M6-FRA-01, M6-CAL-01), une cartographie de parcours et une banque de questions de lot 02 (24 questions). Ce lot est un brouillon éditorial récupéré, incomplet au regard du programme et non encore intégré au catalogue applicatif.
-- **Mathématiques 5e :** corpus documentaire multi-domaines versionné : nombres/calculs, fractions/calcul littéral, relatifs, géométrie, grandeurs/mesures, statistiques/probabilités, proportionnalité/fonctions et pensée informatique, avec exercices, révisions et évaluations de complétude variable. Les reconstitutions sont explicitement distinguées des textes historiques. Le domaine nombres/calculs nécessite encore l'audit canonique des IDs et doublons.
-- **Application :** le catalogue canonique M165 comporte 56 références historiques (33 en 6e et 23 en Seconde) ; il ne constitue pas un référentiel complet des nouveaux contenus. Le niveau 5e doit être ajouté avec des identifiants stables. M174 exige contribution, revue question par question, preuve de droits, habilitations et publication explicite.
-
-### Ordre de réalisation
-
-1. Copier/versionner dans la branche applicative l'ensemble des sources pédagogiques 6e/5e déjà produites, sans écraser les branches protégées.
-2. Construire un manifeste de migration reliant chaque document, leçon, question et évaluation à son niveau, chapitre, statut éditorial, provenance et futur identifiant canonique.
-3. Auditer et valider en interne chaque lot avant de le transformer en payload enfant ; commencer par les lots déjà les plus complets et réutilisables.
-4. Ajouter les références canoniques de leçons manquantes (notamment 5e) sans modifier les identités historiques existantes.
-5. Produire des contributions M174 conformes à M177/M178, avec droits attestés par le propriétaire ; les soumettre au curateur et conserver les décisions.
-6. Rendre les lots accessibles en environnement de test/bêta après intégration technique et contrôles ; recueillir les retours professionnels sans attendre les autres lots.
-7. N'autoriser la diffusion publique d'un lot qu'après revue professionnelle documentée, contrôle des droits et décision explicite du propriétaire.
-
-### Interdictions de statut
-
-- « Intégré au dépôt » ne signifie pas « visible dans l'application ».
-- « Validé en interne » ne signifie pas « validé par un enseignant ».
-- « Disponible en bêta » ne signifie pas « autorisé au public ».
-- Ne pas déclarer un contenu publié tant qu'une preuve de disponibilité réelle dans l'environnement visé n'existe pas.
-
-## 13. Audit croisé nombres et calculs 5e — 31/12/2026
-
-Le référentiel canonique est versionné dans docs/pedagogie/mathematiques-5e/REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md. Il identifie les collisions d'IDs (NC-01 à NC-04, F-04), les fusions requises (OPS-06/NC33), les reconstitutions et les gaps officiels : placement des relatifs, opérations par 10/100/1000, produits décimaux, division euclidienne, pourcentages 1/10/50 %, factorisation simple, preuve générale par calcul littéral et puissance dans une expression littérale.
-
-Le recueil fractions/calcul littéral a été corrigé sur son décompte : 15 sections (11 fractions + 4 algèbre/puissances), et les révisions NC03/NC05 ont été nettoyées des versions invalides. Le domaine reste en audit interne ; aucun contenu 5e nombres/calculs n'est déclaré validé en interne ou publiable.
-## 14. Compléments de rédaction — nombres et calculs 5e (31/12/2026)
-
-Le fichier COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md ajoute six reconstitutions : OPS-11 (puissances de 10 et produits décimaux), REL-PLACEMENT (droite graduée), F-PCT (1/10/50 %), ALG-FACTORISER, ALG-PREUVE et ALG-POWERS. OPS-07 est étendu à la division euclidienne et à la factorisation simple d'entiers.
-
-Les révisions NC03/NC05 ont été nettoyées ; le bilan du recueil fractions/calcul littéral est corrigé à 15 sections ; les collisions d'IDs sont documentées dans le référentiel canonique. Les nouveaux contenus restent en audit interne, pas encore validés en interne ni professionnellement.
-## 15. Pensée informatique 5e — complément et harmonisation des codes
-
-Le corpus PI est enrichi de PI-PARAMETRES-VALEURS (historique PI06) et PI-CONJECTURE (tableau/algorithme/tableur). L'ancienne section provisoire PI-06 sur les répétitions est renommée PI-REPETITION-FIXE, afin d'éviter une collision d'identifiants. Le bilan est désormais 8 sections, 30 exercices, 12 automatismes, 20 QCM et une évaluation sur 20 points. L'audit interne et le rapprochement NC42–NC45 / PI01–PI08 restent à clôturer.
-## 16. Premier lot M182 de relatifs 5e — 31 décembre 2026
-
-- 11 IDs canoniques NC11–NC21 ajoutés au catalogue applicatif comme entrées éditoriales ; 4 contenus sont préparés dans docs/editorial/batches/MATHS-5E-RELATIFS-LOT01.json (NC11, NC12, NC16, NC17).
-- Le lot comprend 4 leçons, 4 ressources correctives, 24 questions candidates et 3 sources.
-- Le test M182 dédié est ajouté dans backend/test/m182-real-corpus-5e-relatifs.test.js.
-- Droits non confirmés ; 20 bindings de révision manquants ; aucune soumission ni publication. Les 7 autres contenus relatifs restent à migrer.
-- Le catalogue applicatif contient maintenant 68 entrées : 56 historiques inchangées, 12 éditoriales (1 en 6e, 11 en 5e).
-## 17. Second lot M182 de relatifs 5e préparé
-
-Le lot 02 (NC13–NC15 et NC18–NC21) est préparé avec 7 leçons, 7 ressources correctives et 42 questions candidates. Avec le lot 01, le domaine relatif complet est représenté par 11 leçons, 11 ressources et 66 questions. Les fichiers lot02 et son test dédié sont sur la branche documentaire ; synchronisation applicative et CI restent à faire. Droits non confirmés, 55 bindings de révision manquants sur les deux lots, aucune soumission ni publication.
-
-## 18. Support du profil 5e dans le runtime — 31 décembre 2026
-
-- Les 11 IDs canoniques 5e sont présents dans le catalogue applicatif.
-- La liste blanche API et le normaliseur natif acceptent maintenant `5e`.
-- La contrainte SQL historique `profiles.level` est élargie par la migration M181 `20261231160000_m181_5e_profile_level.sql` ; le test L3 crée un profil 5e, vérifie ses 11 entrées et l'isolation inter-familles.
-- Les entrées éditoriales restent au statut `referenced` : elles ne constituent pas encore des quiz autorisés ni du contenu public.
-
-
-## 19. Audit structurel de provenance des lots relatifs M182 — 31 décembre 2026
-
-- Détection de 22 champs `provenance` contenant le texte littéral `undefined` : 8 dans le lot relatif 01 et 14 dans le lot relatif 02.
-- Correction à partir des `sourceIds` réellement attachés aux leçons et ressources, avec les titres exacts des sources ; aucune provenance historique n'a été inventée.
-- Les tests des deux lots vérifient désormais que les champs de provenance ne contiennent plus `undefined` et mentionnent les sources.
-- Le lot 6e ne présentait pas ce défaut.
-- Les corrections et tests sont dans la branche documentaire à cette étape ; synchronisation applicative et CI correspondante restent à effectuer.
-- Cet audit confirme une correction de traçabilité, pas une validation professionnelle des contenus.
-
-
-## 20. Audit interne initial des trois lots M182 6e/5e — 31 décembre 2026
-
-- Rapport ajouté : `docs/pedagogie/AUDIT-INTERNE-M182-LOTS-6E-5E-RELATIFS.md`.
-- Contrôles de structure, unicité des IDs, sourceIds, choix/réponses, liens de remédiation ; vérification manuelle des 79 questions candidates des leçons des trois lots.
-- Anomalie de provenance « undefined » corrigée dans 22 objets des deux lots relatifs et tests renforcés.
-- Résultat : audit interne initial de structure/questions réussi dans le périmètre défini. Cela ne vaut pas revue pédagogique exhaustive, validation professionnelle, confirmation des droits ni autorisation de publication publique.
-- Revue professionnelle désormais possible par lot, sans attendre la fin du corpus complet.
-- Les mises à jour restent à synchroniser dans la branche applicative après la CI en cours sur le précédent commit.
-
-
-## 25. Audit initial opérations et calculs 5e — 31 décembre 2026
-
-- Rapport ajouté : `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md`.
-- Premier contrôle arithmétique et structurel des thèmes OPS-01 à OPS-11 effectué ; aucun défaut de calcul certain relevé dans les éléments contrôlés.
-- Arbitrages avant M182 : fusionner OPS-06/NC33/distributivité du fichier fractions-calcul-littéral ; séparer le vocabulaire OPS-05 de la maîtrise multiples/diviseurs et quotient/reste OPS-07 ; vérifier le rattachement de l'algorithme de calcul numérique à pensée informatique ; intégrer OPS-11 sans doublons.
-- 11 titres canoniques de travail sont proposés après fusion. Les IDs applicatifs ne sont pas encore enregistrés.
-- Statut : premier contrôle interne favorable, consolidation et audit pédagogique exhaustif encore nécessaires ; aucune validation professionnelle, confirmation de droits, soumission ou publication.
-
-
-### Identifiants canoniques proposés pour opérations 5e
-
-Les 11 titres de travail OPS-01 à OPS-11 après fusion OPS-06/NC33 ont été passés dans la fonction applicative `makeLessonId`. Les IDs calculés sont consignés dans le référentiel canonique ; ils restent non enregistrés dans le catalogue tant que les titres et la consolidation n'ont pas été approuvés.
-
-
-## 26. Consolidation effective distributivité et factorisation — 31 décembre 2026
-
-- NC-03 du fichier fractions/calcul littéral est la leçon unique de réduction, distributivité numérique et littérale, factorisation simple par facteur commun ; six QCM, six exercices corrigés et un transfert sont présents.
-- OPS-06 et ALG-FACTORISER sont devenus des renvois historiques vers NC-03 ; aucune leçon/ID distinct ne doit être créé pour NC06/NC33/NC34 historiques.
-- OPS-05 a été recentré sur le vocabulaire des opérations ; OPS-07 porte multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
-- Le référentiel canonique annule l'ancien ID proposé pour OPS-06 et précise les correspondances NC42–NC45 vers PI-01/PI-02/PI-04/PI-05/PI-REPETITION-FIXE.
-- Le rapport `AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md` a été actualisé : premier contrôle arithmétique favorable, consolidations documentaires effectuées ; audit pédagogique exhaustif, validation professionnelle, droits et intégration technique restent en attente.
+- Synchronisation de neuf documents de suivi/audit et de cours depuis la branche documentaire, sans modifier le catalogue runtime ni les lots M182 existants.
+- La leçon NC-03 du corpus fractions/calcul littéral regroupe désormais réduction, distributivité numérique et littérale, factorisation simple, six QCM, six exercices corrigés et un transfert.
+- OPS-06 et ALG-FACTORISER sont des renvois historiques vers NC-03 ; aucun contenu/ID distinct ne doit être importé. OPS-05 est recentré sur le vocabulaire ; OPS-07 porte multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
+- Le référentiel précise les correspondances NC42–NC45 vers PI-01/PI-02/PI-04/PI-05/PI-REPETITION-FIXE.
+- Le premier contrôle arithmétique du bloc OPS est favorable ; audit pédagogique exhaustif, IDs finaux, bindings, droits et revue professionnelle restent en attente. Aucun contenu n'est soumis ou publié.
+- La CI du commit précédent 2bc4260440c7dfbe58b6123732c95a39322fad13 est verte (Progression/runtime et HOME-NATIVE-V1).
