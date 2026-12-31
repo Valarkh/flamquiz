@@ -457,6 +457,8 @@ Dernier lot de consolidation enregistré : PS-30 à PS-32 (propriétés des diag
 
 Lot suivant enregistré : PS-33 à PS-35 (repérage dans un plan, bissectrice, symétrie centrale). Les calculs ont été contrôlés ; la construction géométrique de PS-35 devra être matérialisée dans le support final. Statut rédactionnel, intégration et revue globale restant à faire.
 
+**Priorité active — relecture et versionnement des leçons complètes :** premier lot de trois leçons intégrales versionné (M5-NC-11, M5-NC-16, M5-NC-17) dans `docs/pedagogie/MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md`. Statut : revue éditoriale de cette version effectuée, corroboration indépendante et validation qualifiée non acquises. Comparaison avec les textes historiques encore nécessaire.
+
 Ordre de travail :
 1. Terminer le socle complet de mathématiques 5e avant l'audit croisé 6e/5e.
 2. Rassembler et relire les textes intégraux de chaque leçon, exemple, question, distracteur, correction et transfert.
