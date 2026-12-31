@@ -211,11 +211,13 @@ function catalogueResponse(profileId = PROFILE_A, level = "6e", lessons = LESSON
   return { ok: true, catalogue: { profileId, level, contentAvailability: "referenced", lessons } };
 }
 
-test("catalogue natif : les 56 leçons réelles sont filtrées et validées par niveau et par profil", () => {
+test("catalogue natif : 56 références historiques et ajouts éditoriaux filtrés par niveau/profil", () => {
   const sixth = normalizeCatalogueResponse(catalogueResponse(), PROFILE_A, "6e").catalogue;
   const seconde = normalizeCatalogueResponse(catalogueResponse(PROFILE_B, "Seconde"), PROFILE_B, "Seconde").catalogue;
-  assert.equal(LESSON_CATALOGUE.length, 56);
-  assert.equal(sixth.lessons.length, 33);
+  assert.equal(LESSON_CATALOGUE.length, 57);
+  assert.equal(LESSON_CATALOGUE.filter(lesson => lesson.catalogueType !== "editorial").length, 56);
+  assert.equal(sixth.lessons.length, 34);
+  assert.ok(sixth.lessons.some(lesson => lesson.lessonId === "6e.maths.nombres-et-calculs.nombres-entiers"));
   assert.equal(seconde.lessons.length, 23);
   assert.ok(sixth.lessons.every(lesson => lesson.level === "6e"));
   assert.ok(seconde.lessons.every(lesson => lesson.level === "Seconde"));
@@ -294,7 +296,7 @@ test("catalogue natif : cache défensif, scopé profil/niveau et résistant aux 
   const seconde = normalizeCatalogueResponse(catalogueResponse(PROFILE_A, "Seconde"), PROFILE_A, "Seconde").catalogue;
   assert.equal(writeNativeCatalogueCache(storage, PROFILE_A, sixth, 100), true);
   assert.equal(writeNativeCatalogueCache(storage, PROFILE_A, seconde, 100), true);
-  assert.equal(readNativeCatalogueCache(storage, PROFILE_A, "6e").lessons.length, 33);
+  assert.equal(readNativeCatalogueCache(storage, PROFILE_A, "6e").lessons.length, 34);
   assert.equal(readNativeCatalogueCache(storage, PROFILE_A, "Seconde").lessons.length, 23);
   assert.equal(readNativeCatalogueCache(storage, PROFILE_B, "6e"), null);
   const cached = readNativeCatalogueCache(storage, PROFILE_A, "6e");
