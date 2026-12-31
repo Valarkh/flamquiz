@@ -653,3 +653,12 @@ Le fichier `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-
 - GEO-90 à GEO-98 : reconstitutions éditoriales ; GEO-99/C01, GEO-100/C02, GEO-50/C03 ; GEO-A07 aire du triangle rédigé.
 - GEO-97 enrichie avec la démonstration de la somme des angles. GEO-98 limité aux triangles particuliers conformément au BO.
 - Priorité suivante : consolider solides/représentations, symétries, repérage, puis reprendre les textes GEO-01 à GEO-89 lorsqu'ils peuvent être retrouvés. Ne pas déclarer la géométrie terminée avant couverture complète, fusions appliquées et révisions/évaluations contrôlées.
+
+
+### Production pédagogique — espace et solides 5e (31/12/2026)
+Sur la branche documentaire `docs/methode-production-pedagogique`, création de `docs/pedagogie/mathematiques-5e/LECONS-ESPACE-SOLIDES-PERSPECTIVES-VUES-PATRONS.md` :
+- ES-01 : perspective cavalière (cube, pavé, prisme, cylindre) ;
+- ES-02 : vues de solides et empilements de cubes ;
+- ES-03 : patrons du cube, pavé, prisme et cylindre.
+
+Ce sont des reconstitutions éditoriales nouvelles, non des textes historiques récupérés. Les automatismes (reconnaissance de vues, dénombrement, cube/pavé en perspective, patron du cube) sont distingués des objectifs de construction et de liaison perspective-patron. Les identifiants ES sont provisoires. Figures, comparaison aux contenus historiques GEO-56/62/87/88 et révision GE03, audit des leçons de volumes/conversions GM, revue pédagogique et validation restent à faire. Aucun contenu n'est autorisé à la publication. Le socle mathématiques 5e demeure en cours ; l'audit croisé 6e/5e reste différé.
