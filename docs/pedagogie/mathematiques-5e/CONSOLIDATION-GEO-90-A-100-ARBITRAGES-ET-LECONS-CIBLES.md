@@ -127,3 +127,12 @@ Le rapprochement des textes versionnés confirme que les deux objectifs sont dé
 **Décision anti-doublon :** ne pas créer de nouvelles copies GEO-99 et GEO-100. Conserver les contenus C01 et C02 comme sources éditoriales de travail, et faire de GEO-99/100 des alias de catalogue lors de l'harmonisation des identifiants. C01 (hauteur) et C02 (médiane) restent deux leçons distinctes, regroupables dans un chapitre « Droites remarquables du triangle ».
 
 **Limite :** cette correspondance est éditoriale ; elle ne prouve pas que le texte historique original a été récupéré. Les trois leçons C01–C03 restent des reconstitutions, non validées et non publiables en l'état.
+
+
+## 7. Complément de conformité et de couverture — 31/12/2026
+- GEO-97 a été enrichi d'une démonstration de la somme des angles du triangle, à l'aide d'une parallèle passant par un sommet. La seule application numérique ne suffisait pas à couvrir l'objectif officiel « savoir la démontrer ».
+- GEO-98 a été resserré sur les propriétés des médiatrices/cercle circonscrit dans le cas d'un triangle isocèle, pour ne pas présenter la concurrence générale des médiatrices comme attendu central autonome de 5e. Le cas du triangle rectangle inscrit dans un demi-cercle reste exclu (4e).
+- GEO-A07 « Calculer l'aire d'un triangle » est rédigé dans le fichier GEO-96 à GEO-98 ; le relier à la progression des hauteurs et aux problèmes de figures composées.
+- Nouvel audit de présence documentaire : `AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-100.md`. Il établit que GEO-01 à GEO-45 ne sont actuellement connus que par un inventaire global, et GEO-46 à GEO-89 par des fragments et arbitrages. Aucun audit individuel des textes historiques n'est possible sans leurs corps intégraux.
+- Le BO sépare explicitement automatismes et objectifs d'apprentissage. Garder la symétrie axiale, reconnaissance d'angles et bissectrice, reconnaissance des figures et plusieurs automatismes de solides dans la bonne catégorie ; symétrie centrale, parallélisme par les angles, triangles et parallélogrammes ont leurs objectifs spécifiques.
+- Statut : audit de couverture thématique et documentaire, non validation pédagogique. Lot géométrie toujours non terminé.
