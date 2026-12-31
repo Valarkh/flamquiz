@@ -4,10 +4,11 @@
 // matière, chapitre et titre ne changent pas. Toute évolution du catalogue du jeu impose une revue
 // de ce fichier (les seuils historiques em=10 maths, ef=7 français, ea/ex=33 correspondent au 6e).
 // Source de vérité pour le moteur de progression : seules les tentatives dont le lessonId figure
-// ici alimentent la progression des leçons.
+// ici alimentent la progression des leçons. Les nouvelles leçons éditoriales sont ajoutées sans réécrire les identités historiques.
 
 export const LESSON_CATALOGUE = Object.freeze([
   Object.freeze({"lessonId":"6e.maths.nombres-et-calculs.calcul", "level":"6e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Calcul"}),
+  Object.freeze({"lessonId":"6e.maths.nombres-et-calculs.nombres-entiers", "level":"6e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Nombres entiers"}),
   Object.freeze({"lessonId":"6e.maths.nombres-et-calculs.nombres-decimaux", "level":"6e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Nombres décimaux"}),
   Object.freeze({"lessonId":"6e.maths.nombres-et-calculs.fractions", "level":"6e", "subjectId":"Maths", "chapterId":"Nombres et calculs", "title":"Fractions"}),
   Object.freeze({"lessonId":"6e.maths.geometrie-et-mesures.angles-figures-perimetres-et-aires", "level":"6e", "subjectId":"Maths", "chapterId":"Géométrie et mesures", "title":"Angles, figures, périmètres et aires"}),
