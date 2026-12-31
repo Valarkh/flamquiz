@@ -777,3 +777,8 @@ Le rapport indépendant M169 a été livré sur la branche documentaire (commit 
 Le recueil `docs/pedagogie/mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` a reçu les corrections ciblées M169 (commit `aee108a417b9d1d1abb8d30746d65fc3a9a632fc`) : preuve historique GM-04 Q1 clarifiée ; arrondi du disque corrigé ; volume intérieur/contenance clarifiés ; représentation de dénombrement ajoutée ; évaluation refondue à 7 exercices et 20 points avec barème analytique ; données répétées remplacées ; corrections mineures de vocabulaire, distracteurs et explications.
 
 **Statut :** corrections M169 appliquées, mais pas de validation humaine ou de publication. Prochaines actions : audit de contrôle post-correction, création/vérification des figures utiles, harmonisation des identifiants et contrôle des dépendances ES/GEO. Le rapport M169 original ne doit pas être modifié ; le nouvel audit devra constituer un addendum distinct.
+
+
+#### Seconde passe éditoriale M169 — 31/12/2026
+
+Le recueil GM a été affiné dans le commit `33085c048a2ce292db539ea225ed302ceadf5106` : distracteurs moins répétitifs, exemples de cours différenciés des items historiques, banque de problèmes explicitement thématique plutôt que présentée comme progression stricte, et volumes composés rattachés au réinvestissement des formules officielles. L'audit de couverture est synchronisé sur 15 problèmes. Le statut reste **non validé / non publiable** ; figures réelles, audit post-correction et relecture qualifiée restent requis.
