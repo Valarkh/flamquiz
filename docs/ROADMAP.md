@@ -479,3 +479,12 @@ Un inventaire réel des fichiers de la branche documentaire a été effectué et
 ### Audit complet 6e/5e — correctif d’inventaire du 31/12/2026
 
 Le document `docs/pedagogie/AUDIT-COMPLET-CORPUS-6E-5E.md` devient la référence d’état consolidée. Il réconcilie le dépôt GitHub avec les trois classeurs de la Library ChatGPT. Point de correction : quatre cours 6e et 24 questions existaient dans `FlamQuiz_referentiel_editorial_lot02.xlsx` (Library), mais n’étaient pas versionnés dans GitHub. Le classeur contient également 21 unités d’attendus et 17 parcours de cours ; ce sont des plans, pas 21/17 leçons intégrales. Le dépôt contient en plus une candidate M177 « Solides et volumes » (7 questions proposées, 1 exclue), toujours non validée et non publiée. Pour la 5e, seuls trois cours complets ont été identifiés dans des fichiers dédiés GitHub (NC-11, NC-16, NC-17) ; les autres contenus du registre et des échanges restent à versionner en intégralité. Le rapport détaille les objectifs manquants du programme 6e BO 2025, les corrections du classeur (dont l’explication de M6-DEC-01-Q05), et les règles de comptage. L’ordre convenu est maintenu : terminer le socle 5e, puis reprendre et compléter 6e/5e en audit croisé et ajouter les métadonnées de recherche.
+
+
+### Récupération des travaux issus des conversations — 31/12/2026
+
+Récupération GitHub effectuée sur la branche documentaire : les quatre cours 6e du classeur lot 02 sont désormais enregistrés dans `docs/pedagogie/mathematiques-6e/`, avec la banque de 24 questions et la cartographie complète des 17 parcours, 21 unités d'attendus et cinq séquences transversales. Les cours restent brouillons et ne couvrent pas encore tous les attendus. Les corrections connues M6-DEC-01-Q05 et M6-CAL-01-Q05 sont consignées.
+
+Un dossier `docs/pedagogie/MATHEMATIQUES-5E-RECUPERATION-CONVERSATIONS.md` préserve les données retrouvées dans les échanges : identifiants, lots, problèmes, évaluations, révisions, réponses numériques, erreurs, fusions et reclassements. Ce dossier est un registre de récupération, pas un corpus de cours intégraux. Le suivi 5e le référence. Les textes complets absents doivent être retrouvés dans leurs conversations sources ou réécrits avant comptage comme livrables.
+
+**Priorité inchangée :** terminer le socle complet 5e, versionner chaque lot intégral, puis reprendre la couverture 6e et réaliser l'audit croisé 6e/5e avec métadonnées de recherche. Aucun changement à `main` ni à `preserved/`.
