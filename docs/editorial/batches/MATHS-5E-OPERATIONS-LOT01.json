@@ -1728,7 +1728,10 @@
         "exercises": [
           "M5-OPS-07-Q01",
           "M5-OPS-07-Q02",
-          "M5-OPS-07-Q03"
+          "M5-OPS-07-Q03",
+          "M5-OPS-07-Q04",
+          "M5-OPS-07-Q05",
+          "M5-OPS-07-Q06"
         ],
         "revisions": [],
         "evaluation": []
@@ -1863,6 +1866,162 @@
             "M5-OPS-07-Q03-B"
           ],
           "explanation": "Le quotient est 6, le reste 5, qui est strictement inférieur à 6.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-ops-calculs-reconstitues"
+          ],
+          "provenance": "Question issue de la reconstitution éditoriale associée ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-ops-multiples-division-euclidienne-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-OPS-07-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-OPS-07-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-ops-multiples-division-euclidienne",
+          "competencyId": "competency-m5-ops-multiples-division-euclidienne",
+          "prompt": "7 est-il un diviseur de 50 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-OPS-07-Q04-A",
+              "text": "Oui, car 50=7×7+1"
+            },
+            {
+              "choiceId": "M5-OPS-07-Q04-B",
+              "text": "Non, car le reste est 1"
+            },
+            {
+              "choiceId": "M5-OPS-07-Q04-C",
+              "text": "Oui, car 7×8=56"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-OPS-07-Q04-B"
+          ],
+          "explanation": "50=7×7+1 : le reste n'est pas nul, donc 7 ne divise pas 50.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-ops-calculs-reconstitues"
+          ],
+          "provenance": "Question issue de la reconstitution éditoriale associée ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-ops-multiples-division-euclidienne-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-OPS-07-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-OPS-07-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-ops-multiples-division-euclidienne",
+          "competencyId": "competency-m5-ops-multiples-division-euclidienne",
+          "prompt": "Citer trois multiples de 8 parmi ces propositions.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-OPS-07-Q05-A",
+              "text": "8, 16, 24"
+            },
+            {
+              "choiceId": "M5-OPS-07-Q05-B",
+              "text": "8, 18, 24"
+            },
+            {
+              "choiceId": "M5-OPS-07-Q05-C",
+              "text": "8, 16, 26"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-OPS-07-Q05-A"
+          ],
+          "explanation": "8=8×1, 16=8×2 et 24=8×3 : les trois sont des multiples de 8.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-ops-calculs-reconstitues"
+          ],
+          "provenance": "Question issue de la reconstitution éditoriale associée ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-ops-multiples-division-euclidienne-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-OPS-07-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-OPS-07-Q06",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-ops-multiples-division-euclidienne",
+          "competencyId": "competency-m5-ops-multiples-division-euclidienne",
+          "prompt": "Quelle décomposition de 21 utilise deux facteurs entiers différents de 1 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-OPS-07-Q06-A",
+              "text": "21=1×21"
+            },
+            {
+              "choiceId": "M5-OPS-07-Q06-B",
+              "text": "21=3×7"
+            },
+            {
+              "choiceId": "M5-OPS-07-Q06-C",
+              "text": "21=2×10"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-OPS-07-Q06-B"
+          ],
+          "explanation": "3 et 7 sont des entiers différents de 1 et 3×7=21.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -2968,7 +3127,9 @@
         "exercises": [
           "M5-OPS-11-Q01",
           "M5-OPS-11-Q02",
-          "M5-OPS-11-Q03"
+          "M5-OPS-11-Q03",
+          "M5-OPS-11-Q04",
+          "M5-OPS-11-Q05"
         ],
         "revisions": [],
         "evaluation": []
@@ -3103,6 +3264,110 @@
             "M5-OPS-11-Q03-C"
           ],
           "explanation": "40×3/100=120/100=1,2.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-ops11-complement"
+          ],
+          "provenance": "Question issue de la reconstitution éditoriale associée ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-ops-puissances-10-produits-decimaux-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-OPS-11-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-OPS-11-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-ops-puissances-10-produits-decimaux",
+          "competencyId": "competency-m5-ops-puissances-10-produits-decimaux",
+          "prompt": "0,6×7 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-OPS-11-Q04-A",
+              "text": "0,42"
+            },
+            {
+              "choiceId": "M5-OPS-11-Q04-B",
+              "text": "4,2"
+            },
+            {
+              "choiceId": "M5-OPS-11-Q04-C",
+              "text": "42"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-OPS-11-Q04-B"
+          ],
+          "explanation": "0,6 représente six dixièmes ; sept fois six dixièmes font 42 dixièmes, soit 4,2.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-ops11-complement"
+          ],
+          "provenance": "Question issue de la reconstitution éditoriale associée ; réponse et correction contrôlées dans le premier audit interne, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon et répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-ops-puissances-10-produits-decimaux-remediation",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "M5-OPS-11-REM-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "M5-OPS-11-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-ops-puissances-10-produits-decimaux",
+          "competencyId": "competency-m5-ops-puissances-10-produits-decimaux",
+          "prompt": "0,048×1 000 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "M5-OPS-11-Q05-A",
+              "text": "0,48"
+            },
+            {
+              "choiceId": "M5-OPS-11-Q05-B",
+              "text": "4,8"
+            },
+            {
+              "choiceId": "M5-OPS-11-Q05-C",
+              "text": "48"
+            }
+          ],
+          "correctChoiceIds": [
+            "M5-OPS-11-Q05-C"
+          ],
+          "explanation": "Multiplier par 1 000 décale la valeur de chaque chiffre de trois rangs vers la gauche : 0,048 devient 48.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
