@@ -668,8 +668,8 @@ Fichier candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
 
 - Fichier : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`.
 - 16 leçons canoniques : F-01 à F-11, NC-01 à NC-04 et ALG-PREUVE.
-- 16 ressources correctives ; 76 questions de leçon + 16 questions correctives = 92.
-- 317 choix ; 32 contentIds, 92 questionIds et 317 choiceIds uniques.
+- 16 ressources correctives ; 134 questions de leçon + 16 questions correctives = 150.
+- 530 choix ; 32 contentIds, 150 questionIds et 530 choiceIds uniques.
 - Contrôle structurel local favorable : une seule bonne réponse par question, sourceIds déclarés, liens correctifs résolus, aucun « undefined » de provenance.
 - Les 16 IDs sont calculés avec `makeLessonId` et inscrits dans le référentiel canonique ; catalogue applicatif et test d'import dédiés à ajouter.
-- Test d'import M182 et tests backend/runtime : 54/54 réussis. Statut : brouillon ; droits non confirmés ; 76 bindings correctifs manquants ; revue professionnelle en attente ; aucune soumission/publication.
+- Test d'import M182 et tests backend/runtime : 54/54 réussis. Statut : brouillon ; droits non confirmés ; 134 bindings correctifs manquants ; revue professionnelle en attente ; aucune soumission/publication.
