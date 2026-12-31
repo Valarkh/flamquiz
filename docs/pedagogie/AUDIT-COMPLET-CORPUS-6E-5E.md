@@ -237,3 +237,10 @@ Depuis la rédaction de cet audit, les quatre cours rédigés du lot 02 et les 2
 La cartographie récupérée contient les 17 parcours de cours, 21 unités d'attendus et cinq séquences transversales. Les quatre cours sont désormais versionnés, mais restent des brouillons et leur couverture est partielle. La banque de questions conserve les 24 items et leurs transferts ; M6-DEC-01-Q05 a reçu une correction d'explication, et M6-CAL-01-Q05 doit être reformulée car la réponse source était déjà correcte malgré un énoncé demandant de corriger l'erreur.
 
 Pour la 5e, un registre de récupération conversationnelle a été créé : `docs/pedagogie/MATHEMATIQUES-5E-RECUPERATION-CONVERSATIONS.md`. Il conserve les identifiants, données, résultats de problèmes, révisions et corrections retrouvés dans le contexte disponible. Il ne remplace pas les textes intégraux manquants. Les trois leçons NC-11/16/17 restent les seuls cours 5e intégraux confirmés dans GitHub à ce stade.
+
+
+### Complément de récupération 5e — révisions et contrôles
+
+Les cinq révisions de nombres et calculs NC01–NC05 ont maintenant été récupérées dans `docs/pedagogie/mathematiques-5e/REVISION-NOMBRES-CALCULS-NC01-NC05.md`, avec leurs cinq questions, choix, réponses, explications et transferts. Deux défauts ont été consignés/corrigés dans la version de travail : NC03 Q3 proposait deux réponses équivalentes (5/10 et 1/2), et le transfert NC05 conduisait à une équation (ax+b=c) de 4e ; il est conservé comme source historique et remplacé par un calcul de périmètre avec dimensions connues.
+
+Un relevé complémentaire `RECUPERATION-REVISION-ET-GEO-PARTIELLE.md` préserve les éléments récupérés des révisions GE01–GE03, DP01, PR01, PF01, PI01 et des drafts GEO-C01/C02/C03/GEO-81. Les textes/distracteurs non restitués ne sont pas inventés et ne sont pas comptés comme fichiers intégraux. Les textes complets des révisions restantes et des drafts géométriques doivent encore être récupérés depuis leur conversation source ou réécrits.
