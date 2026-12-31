@@ -321,11 +321,11 @@ Réponse : **B**. 1/2 = 3/6 et 1/3 = 2/6, donc 5/6.
 
 **Q2.** 2/5 + 1/10 =
 - A. 3/15
-- B. 5/10
+- B. 6/10
 - C. 3/10
 - D. 1/2
 
-Réponse : **D**. 2/5 = 4/10 ; 4/10 + 1/10 = 5/10 = 1/2. Les deux écritures B et D représentent la même valeur : pour éviter deux réponses correctes, la question doit être corrigée en remplaçant B par 6/10. Version validée du QCM : A 3/15, B 6/10, C 3/10, D 1/2 ; réponse D.
+Réponse : **D**. 2/5 = 4/10 ; 4/10 + 1/10 = 5/10 = 1/2.
 
 ## F-10 — Soustraire des fractions
 
