@@ -119,9 +119,9 @@ Pour chaque leçon ou lot, le professionnel peut consigner :
 
 ## 7. Preuves de versionnement applicatif — 31 décembre 2026
 
-Les trois candidats M182 listés ci-dessus et leurs tests sont synchronisés dans la branche `integration/progression-hardening-m171-20261229`, commit `acd501b9cce7c461773086ed10278a25e040c703`. Les workflows associés à ce commit sont verts : progression/runtime run `53016046445` et HOME-NATIVE-V1 run `53016046529`. Cela établit le versionnement et la réussite des contrôles automatisés exécutés, pas une validation pédagogique professionnelle, une confirmation de droits ou une autorisation de publication publique.
+Les cinq candidats M182 (6e lot 02, 5e relatifs lots 01/02, 5e opérations lot 01, 5e fractions/calcul littéral lot 01) et leurs tests sont versionnés dans `integration/progression-hardening-m171-20261229`. Le code et les lots ont passé le workflow HOME-NATIVE-V1 run `53045101755` au commit `66e448efe17fdb8afffa82446259c5627bc8cbe8` : backend/runtime 54/54, application L1, Chromium L2, L3 réels, backend/application intégrés et suites M166/M169/M174/M175/M177/M178/M180. Le commit de synchronisation documentaire `4e8858c6dbd0ce51ee0fc38ea5316126d169f003` actualise ensuite les registres et la roadmap ; les workflows de ce commit documentaire sont à relancer/consigner séparément. Cela établit le versionnement et la réussite des contrôles automatisés du code examiné, pas une validation pédagogique professionnelle, une confirmation de droits ou une autorisation de publication publique.
 
-La revue peut donc commencer dès maintenant sur les trois lots, sans attendre la fin du corpus 5e. La fiche de décision doit citer la version exacte du lot et le commit examiné.
+La revue peut donc commencer dès maintenant sur les cinq lots, sans attendre la fin du corpus 5e. La fiche de décision doit citer le fichier et le commit exacts examinés.
 
 ### Correction de provenance M182 — 31/12/2026
 
