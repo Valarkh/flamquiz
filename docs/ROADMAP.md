@@ -539,3 +539,18 @@ PF01 : questions, choix, réponses et transfert retrouvés ; explications histor
 - PS-28 : cour et parcours carré ; périmètres, aires, angles et tours recalculés ; inclusion du carré dans la cour explicitée pour justifier l'aire restante.
 - PS-29 : tableau de fréquences, moyenne simple et transfert recalculés.
 - Les contenus sont reconstitués à partir des traces retrouvées ; les formulations absentes ne sont pas présentées comme verbatim. Pas de validation pédagogique ou publication.
+
+
+### Récupération PS-30 à PS-35 — 31/12/2026
+- Archive : `docs/pedagogie/mathematiques-5e/PROBLEMES-PS30-PS35-RECUPERATION.md`.
+- PS-30 : énoncé central retrouvé sur les diagonales qui se coupent en leur milieu ; conclusion parallélogramme seulement.
+- PS-31 : deux parallèles et sécante, angle aigu 57°, résultats 57°/123° ; figure nécessaire pour désambiguïser.
+- PS-32 : urne 3 rouges/9 bleues, remise, 30 tirages dont 8 rouges ; théorique 25 %, observé ≈26,7 % ; transfert 12/50 =24 %.
+- PS-33 : rectangle A(1;2), B(6;2), C(6;5), D(1;5), échelle 10 m/unité, périmètre 160 m ; transfert à 5 m/unité : 80 m.
+- PS-34 : bissectrices 86°→43°, 124°→62°, supplémentaire de 70°→110° ; transfert 138°→69°.
+- PS-35 : symétrie centrale, O milieu de [AA′] et [BB′], conservation longueurs/alignement ; énoncé et questions complets à retrouver.
+- Les détails manquants ne sont pas inventés ; ces archives ne valent pas validation pédagogique.
+
+### Exercices de maîtrise EM-01 à EM-05 — récupération en attente
+- Les traces historiques donnent les thèmes (divisibilité ; durées ; angles/parallélisme ; médiatrice/cercle circonscrit ; graphique de proportionnalité/cycliste) et indiquent l'existence de cinq questions avec corrigé compact pour chacun.
+- Les énoncés, questions et corrigés exacts n'ont pas été restitués dans la recherche exploitable de cette reprise. Aucun fichier de contenu n'est créé à partir de simples intitulés. Pas de transfert séparé attesté.
