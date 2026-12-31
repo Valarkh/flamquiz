@@ -469,3 +469,8 @@ Ordre de travail :
 7. Après clôture du socle 5e seulement, effectuer l'audit croisé 6e/5e et ajouter les métadonnées de recherche.
 
 **Règle de conservation :** tout nouveau lot doit être inscrit dans le registre détaillé et reflété ici. Une production rédigée dans une conversation n'est pas considérée comme intégrée au référentiel applicatif, ni comme validée, tant que les artefacts et preuves correspondants n'existent pas.
+
+
+### Audit documentaire du corpus pédagogique — 31/12/2026
+
+Un inventaire réel des fichiers de la branche documentaire a été effectué et versionné dans `docs/pedagogie/ETAT-CORPUS-PEDAGOGIQUE.md`. Constat central : le registre 5e contient un inventaire et des résumés, mais pas les textes intégraux de la majorité des contenus. À ce jour, trois leçons intégrales 5e seulement sont dans un fichier de cours dédié (NC-11, NC-16, NC-17). Les autres identifiants, problèmes, révisions et évaluations doivent être repris/récupérés et versionnés en fichiers complets. M175/M177 sont des dossiers candidats de revue sur une leçon de mathématiques 6e « Solides et volumes », non une matière 6e complète et non validée. La suite du chantier doit prioriser la constitution des fichiers intégraux par domaine, puis le recueil de problèmes/évaluations et la matrice de couverture. Les métadonnées de recherche restent différées à l'audit croisé 6e/5e.
