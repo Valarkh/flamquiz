@@ -311,3 +311,13 @@ Fichier : [REVISION-STATISTIQUES-PROBABILITES-DP01-PR01-RECUPERATION.md](mathema
 - **M5-REV-PR01** : cinq questions, choix et réponses retrouvés ; explication historique de Q5 retrouvée ; consigne du transfert retrouvée. Les explications historiques Q1–Q4 et le corrigé historique du transfert manquent. Les compléments pédagogiques ajoutés sont identifiés comme nouveaux.
 
 Ces deux révisions sont des récupérations partielles/complétées, non des textes historiques intégraux certifiés. Relecture pédagogique requise.
+
+
+## 17. Révisions proportionnalité et pensée informatique — PF01 et PI01
+
+Fichier : [REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md](mathematiques-5e/REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md)
+
+- **M5-REV-PF01** : cinq questions, choix et réponses retrouvés ; indication historique de prix unitaire pour Q1 ; transfert retrouvé. Les autres explications et la solution historique du transfert manquent. Un complément de correction distinct a été ajouté.
+- **M5-REV-PI01** : cinq questions, choix, réponses et transfert retrouvés. Les explications historiques détaillées et la solution historique du transfert manquent. Un complément de correction distinct a été ajouté.
+
+Ces révisions ne sont pas déclarées intégralement récupérées au sens de leurs corrigés historiques. Relecture pédagogique requise.
