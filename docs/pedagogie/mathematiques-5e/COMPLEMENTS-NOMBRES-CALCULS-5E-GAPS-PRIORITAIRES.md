@@ -317,10 +317,12 @@ L'évaluation d'une expression littérale contenant un carré ou un cube après 
 
 ---
 
-# Contrôle éditorial du lot
+# Contrôle éditorial du lot — état après fusion
 
-- Les contenus couvrent six lacunes identifiées dans le référentiel canonique : opérations décimales et puissances de 10, placement des relatifs, pourcentages usuels, factorisation simple, preuve générale et puissance dans une expression littérale.
-- Les exemples et les calculs des questions ont été recalculés pendant la rédaction.
-- **Contrôle de rédaction :** ALG-POWERS Q5 a été nettoyée ; une seule bonne réponse subsiste (A).
-- Les codes OPS-11, REL-PLACEMENT, F-PCT, ALG-FACTORISER, ALG-PREUVE et ALG-POWERS sont provisoires et seront remplacés par des IDs canoniques sémantiques.
-- Statut : rédigé, audit interne en cours ; non validé par un professionnel, non publiable publiquement.
+- OPS-11 est intégré au lot M182 opérations 5e ; REL-PLACEMENT au corpus M182 nombres relatifs.
+- F-PCT est fusionné dans F-07 ; ALG-FACTORISER dans NC-03 ; ALG-POWERS dans NC-02.
+- ALG-PREUVE demeure une leçon autonome et est incluse dans le lot M182 fractions/calcul littéral.
+- Les codes OPS-11, REL-PLACEMENT, F-PCT, ALG-FACTORISER et ALG-POWERS ne produisent pas de leçons ou d'IDs distincts ; ce sont des références de provenance vers les contenus canoniques.
+- Les calculs des exemples et questions des compléments ont été recalculés lors de la rédaction. Cela ne remplace pas l'audit pédagogique exhaustif ni la revue professionnelle.
+- Le lot M182 fractions/calcul littéral comprend 16 leçons, 16 ressources correctives et 92 questions ; le lot M182 opérations 5e comprend 10 leçons et 45 questions.
+- Statut : reconstitutions éditoriales et renvois consolidés ; droits non confirmés, bindings correctifs en attente, non validés professionnellement, non publiables.
