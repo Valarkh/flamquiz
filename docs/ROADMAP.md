@@ -17,7 +17,7 @@ Cette roadmap distingue les fonctionnalités livrées, les intégrations en cour
 | Persistance et progression | Base serveur et parcours majeurs testés | Compléter les tests de restauration, conflits, multi-appareils et audit P9 global. |
 | Hors ligne | Plusieurs parcours validés | Compléter les scénarios appareils réels, cache, reprise et révocation. |
 | Génération IA | Chaîne de production M178 livrée et testée sur fournisseur simulé | Raccorder le parcours enfant aux révisions ; mesurer un fournisseur réel, ses coûts et sa qualité ; supervision et contrôle opérationnel. |
-| Catalogue pédagogique | Navigation intégrée, registre global partagé et curation M174/M178 renforcée | Finaliser les habilitations et le parcours opérationnel curateur ; examiner sources et droits ; publier uniquement après validation question par question ; aucun contenu réel n'est actuellement autorisé. |
+| Catalogue pédagogique | Navigation intégrée, registre global partagé et curation M174/M178 renforcée ; recherche élève ajoutée à la roadmap (non implémentée) | Finaliser les habilitations et le parcours opérationnel curateur ; examiner sources et droits ; publier uniquement après validation question par question ; concevoir et intégrer la recherche indexée cours/révisions ; aucun contenu réel n'est actuellement autorisé. |
 | Accueil enfant natif | Première intégration livrée | Terminer le parcours de bout en bout et raccorder les fonctionnalités restantes. |
 | Espace parental | Fondations partielles | Construire et intégrer le véritable espace parent. |
 | Cycle famille et appareils | Fondations partielles | Terminer récupération, révocation, export, suppression, sauvegarde et restauration sur appareils représentatifs. |
@@ -201,6 +201,49 @@ Travaux livrés :
 - Préserver l'isolation stricte des quiz personnels, documents, résultats, tentatives, snapshots et caches par famille/profil ; le contenu officiel seul est partagé globalement.
 - Ne pas déclencher de génération IA ni consommer de quota en consultant le catalogue.
 
+#### Recherche élève dans le catalogue (exigence produit ajoutée le 31 décembre 2026)
+
+**État : décision produit enregistrée dans la roadmap ; conception détaillée et implémentation non commencées.**
+
+Objectif : permettre à un élève de retrouver directement un cours ou une révision ciblée, même lorsque le catalogue contient plusieurs centaines ou milliers de contenus, sans devoir parcourir manuellement toutes les matières et tous les chapitres.
+
+Fonctionnement attendu :
+- Ajouter un champ de recherche accessible depuis l'espace catalogue enfant.
+- Rechercher au minimum dans les titres, notions, chapitres, compétences, mots-clés et synonymes éditoriaux.
+- Tolérer les différences simples de formulation, accents et fautes de frappe courantes ; classer les résultats par pertinence sans masquer les correspondances exactes.
+- Proposer des suggestions pendant la saisie et des résultats immédiatement compréhensibles : titre, matière, niveau, chapitre et type de contenu.
+- Prévoir des filtres simples : matière, niveau et type de contenu (cours, révision, puis exercices lorsque ces contenus seront disponibles).
+- Présélectionner le niveau du profil enfant ; ne montrer d'autres niveaux que dans un parcours de navigation volontaire et contrôlé.
+- Permettre l'ouverture directe du contenu depuis le résultat.
+- Conserver en parallèle la navigation classique matière → chapitre → leçon, utile lorsque l'élève ne connaît pas le nom de la notion recherchée.
+- Prévoir les états de recherche vide, sans résultat, chargement, erreur, hors ligne et reprise ; proposer des termes proches en cas d'absence de résultat.
+- Garantir une interface concise, tactile, lisible et adaptée aux élèves du collège et du lycée.
+
+Index et modèle éditorial :
+- Enrichir le contrat de métadonnées des contenus avec des champs indexables : `title`, `subjectId`, `gradeId`, `chapterId`, `notionIds`, `keywords`, `synonyms`, `competencyIds`, `contentType`, `contentId`, `contentVersion`.
+- Construire et mettre à jour l'index lors de la préparation, validation et publication des contenus, et non à chaque recherche.
+- Utiliser un moteur de recherche local/serveur adapté au volume réel ; conserver une copie d'index cohérente avec les contenus déjà disponibles hors ligne, sans présenter comme accessibles les contenus non autorisés ou non téléchargés.
+- Réutiliser les identifiants canoniques et versions immuables du catalogue ; réindexer à chaque nouvelle version et retirer de l'index les contenus révoqués ou non publiés.
+- La recherche et les suggestions doivent fonctionner sans appel à une IA générative, sans génération de contenu et sans consommation de quota par recherche.
+
+Critères d'acceptation :
+- Un élève retrouve un cours par son titre, une notion, un synonyme ou un mot-clé.
+- Les filtres matière/niveau/type fonctionnent et le niveau du profil est présélectionné.
+- Les résultats distinguent clairement cours et révisions et ouvrent la bonne version autorisée.
+- Les contenus non publiés, révoqués ou hors périmètre d'accès ne sont jamais révélés par la recherche.
+- Les résultats restent cohérents avec les contenus disponibles hors ligne.
+- Les tests couvrent accents, fautes simples, synonymes, requêtes sans résultat, filtres, pagination/volume, révocation, changement de version, profils/niveaux et absence d'appel IA.
+- La navigation hiérarchique actuelle reste disponible en complément.
+
+Dépendances et ordre :
+1. Ajouter les métadonnées de recherche au référentiel éditorial dès la création de chaque leçon.
+2. Définir le contrat d'index et la stratégie de recherche avec le catalogue partagé et les versions immuables.
+3. Concevoir l'écran enfant et ses états avec le parcours catalogue.
+4. Implémenter l'indexation et la recherche, puis tests de sécurité, pertinence et hors ligne.
+5. Intégrer la recherche dans le parcours enfant avant la revue UI/UX globale, afin que le design final couvre réellement cette fonctionnalité.
+
+Cette exigence ne constitue pas une fonctionnalité livrée : aucune recherche élève n'est déclarée implémentée à ce stade.
+
 Limites actuelles :
 - Les tables officielles sont vides ; aucun contenu existant n'est autorisé ni approuvé.
 - La validation automatisée vérifie la structure des preuves déclarées, pas la véracité des sources ni leur indépendance effective ; l'attestation de droits est tracée mais non vérifiée juridiquement.
@@ -218,6 +261,7 @@ Limites actuelles :
 - Résultats, corrections, explications et progression.
 - Difficulté adaptative et répétition espacée.
 - Identification des notions à revoir.
+- Recherche directe de cours et de révisions dans le catalogue, avec filtres et index éditorial préparé en amont.
 - Validation pédagogique graduée, question par question : contrôle humain obligatoire pour les contenus sensibles, ambigus, complexes, contradictoires ou insuffisamment corroborés ; validation automatisée possible pour les faits simples uniquement avec sources pertinentes, fiables et réellement indépendantes, traçabilité et contrôle des réponses comme des explications.
 - Historique versionné sans altération des résultats anciens.
 
