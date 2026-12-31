@@ -446,3 +446,12 @@ La confrontation au BO n°10 du 5 mars 2026 confirme explicitement en 5e : carac
 Arbitrages GEO-90–100 : GEO-90 à 93 sont regroupés en une progression de famille (parallélogramme, rectangle, losange, carré) ; GEO-94 reste une méthode de construction ; GEO-95 aire du parallélogramme ; GEO-96 construction de triangles ; GEO-97 somme des angles ; GEO-98 est borné aux propriétés 5e des médiatrices/cercle circonscrit pour triangles particuliers et exclut le cas du triangle rectangle inscrit dans un demi-cercle, qui relève de la 4e ; GEO-99 fusionne avec C01 ; GEO-100 fusionne avec C02. GEO-50/C03, GEO-48/83/84 et GEO-79/85 sont rapprochés sans fusionner hauteur et médiane.
 
 Statut : cartographie et arbitrages réalisés ; rédactions GEO-90 à GEO-98, fusion effective des contenus et validation pédagogique restent à faire. La cartographie n'est pas une récupération des textes historiques.
+
+
+## 28. Reconstitutions éditoriales GEO-90 à GEO-95 livrées
+
+Nouveau fichier : `mathematiques-5e/LECONS-GEO-90-A-95-RECONSTITUTIONS-EDITORIALES.md`. Il contient six leçons structurées : GEO-90 parallélogramme et caractérisations ; GEO-91 rectangle ; GEO-92 losange ; GEO-93 carré et hiérarchie des quadrilatères ; GEO-94 construction du parallélogramme ; GEO-95 aire du parallélogramme.
+
+Chaque leçon comporte objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, trois QCM corrigés, transfert corrigé et critère de maîtrise. Le fichier précise que ce sont de nouvelles reconstitutions éditoriales et non les textes historiques retrouvés. Les identifiants sont provisoires et la fusion canonique reste à faire.
+
+Points de contrôle intégrés : ne pas conclure rectangle/losange/carré à partir d'une propriété isolée sans les hypothèses nécessaires ; un carré est à la fois rectangle et losange ; pour l'aire du parallélogramme, utiliser la hauteur perpendiculaire correspondant à la base, non le côté oblique ; convertir les unités avant calcul. Validation des figures, contrôle pédagogique indépendant et harmonisation du catalogue restent nécessaires.
