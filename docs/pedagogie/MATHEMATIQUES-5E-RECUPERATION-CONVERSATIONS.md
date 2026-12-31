@@ -486,3 +486,8 @@ Points de contrôle intégrés : ne pas conclure rectangle/losange/carré à par
 ### Complément de récupération — opérations sur nombres relatifs NC-18 à NC-21 (31/12/2026)
 
 Le registre conversationnel atteste les thèmes et l'existence de contenus rédigés pour NC-18 (soustraction), NC-19 (simplifier des sommes avec parenthèses), NC-20 (enchaîner additions/soustractions) et NC-21 (problèmes avec relatifs). Les textes historiques intégraux ne sont pas établis comme récupérés dans le dépôt. Le fichier `mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md` contient donc une **reconstitution éditoriale complète**, avec leçons, exercices, automatismes, révision et évaluation ; ne pas la présenter comme transcription historique.
+
+
+### Complément de récupération — inventaire opérations/calcul NC-01 à NC-10 (31/12/2026)
+
+Le fichier `mathematiques-5e/OPERATIONS-CALCULS-DIVISIBILITE-DIVISIONS-DECIMALES.md` produit dix leçons OPS-01 à OPS-10 à partir des thèmes connus de l'inventaire NC-01 à NC-10. Il s'agit de reconstitutions éditoriales et non de récupération exacte des textes historiques. La correspondance OPS/NC reste à arbitrer. OPS-06 distributivité recoupe NC-06 et la distributivité du calcul littéral ; fusion obligatoire avant canonisation.
