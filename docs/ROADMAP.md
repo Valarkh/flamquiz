@@ -906,3 +906,12 @@ Le lot 02 (NC13–NC15 et NC18–NC21) est préparé avec 7 leçons, 7 ressource
 ### Identifiants canoniques proposés pour opérations 5e
 
 Les 11 titres de travail OPS-01 à OPS-11 après fusion OPS-06/NC33 ont été passés dans la fonction applicative `makeLessonId`. Les IDs calculés sont consignés dans le référentiel canonique ; ils restent non enregistrés dans le catalogue tant que les titres et la consolidation n'ont pas été approuvés.
+
+
+## 26. Consolidation effective distributivité et factorisation — 31 décembre 2026
+
+- NC-03 du fichier fractions/calcul littéral est la leçon unique de réduction, distributivité numérique et littérale, factorisation simple par facteur commun ; six QCM, six exercices corrigés et un transfert sont présents.
+- OPS-06 et ALG-FACTORISER sont devenus des renvois historiques vers NC-03 ; aucune leçon/ID distinct ne doit être créé pour NC06/NC33/NC34 historiques.
+- OPS-05 a été recentré sur le vocabulaire des opérations ; OPS-07 porte multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
+- Le référentiel canonique annule l'ancien ID proposé pour OPS-06 et précise les correspondances NC42–NC45 vers PI-01/PI-02/PI-04/PI-05/PI-REPETITION-FIXE.
+- Le rapport `AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md` a été actualisé : premier contrôle arithmétique favorable, consolidations documentaires effectuées ; audit pédagogique exhaustif, validation professionnelle, droits et intégration technique restent en attente.
