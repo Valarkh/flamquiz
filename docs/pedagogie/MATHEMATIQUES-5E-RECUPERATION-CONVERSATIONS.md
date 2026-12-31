@@ -435,3 +435,14 @@ Une nouvelle recherche de contexte du 31/12/2026 confirme que les textes intégr
 Pour ne pas bloquer le travail, une nouvelle version complète a été produite et explicitement étiquetée **reconstitution éditoriale**, sans prétendre qu'il s'agit du texte historique : `mathematiques-5e/LECONS-GEOMETRIE-C01-C03-RECONSTITUTION-EDITORIALE.md`. Elle comprend cours, objectifs, prérequis, exemple résolu, méthode, erreurs fréquentes, trois QCM corrigés et transfert par leçon. Contrôles programme, figures, harmonisation GEO et validation pédagogique restent à faire.
 
 GEO-90 à GEO-100 : les recherches retrouvées ne restituent pas les textes intégraux ; seules des mentions de thèmes et des décisions de fusion sont disponibles. Ne pas les marquer comme récupérés intégralement.
+
+
+## 27. Consolidation GEO-90 à GEO-100 et confrontation au BO 2026
+
+Une consolidation dédiée a été créée : `mathematiques-5e/CONSOLIDATION-GEO-90-A-100-ARBITRAGES-ET-LECONS-CIBLES.md`. Elle distingue les sujets attestés dans l'inventaire des textes historiques intégraux, qui restent non récupérés. Elle propose une progression de consolidation pour les quadrilatères, constructions, aires, triangles, médiatrices/cercle circonscrit, hauteurs et médianes.
+
+La confrontation au BO n°10 du 5 mars 2026 confirme explicitement en 5e : caractériser le parallélisme par les angles alternes-internes/correspondants ; démontrer la somme des angles du triangle ; construire des triangles à partir de données partielles ; travailler médiatrices/cercle circonscrit dans le cas de triangles particuliers ; calculer l'aire du triangle ; définir/tracer les hauteurs et connaître leur concours ; définir/tracer les médianes et démontrer l'égalité des deux aires ; définir/construire les parallélogrammes et leurs cas particuliers ; utiliser les propriétés caractéristiques des côtés/diagonales ; calculer l'aire du parallélogramme et de figures complexes.
+
+Arbitrages GEO-90–100 : GEO-90 à 93 sont regroupés en une progression de famille (parallélogramme, rectangle, losange, carré) ; GEO-94 reste une méthode de construction ; GEO-95 aire du parallélogramme ; GEO-96 construction de triangles ; GEO-97 somme des angles ; GEO-98 est borné aux propriétés 5e des médiatrices/cercle circonscrit pour triangles particuliers et exclut le cas du triangle rectangle inscrit dans un demi-cercle, qui relève de la 4e ; GEO-99 fusionne avec C01 ; GEO-100 fusionne avec C02. GEO-50/C03, GEO-48/83/84 et GEO-79/85 sont rapprochés sans fusionner hauteur et médiane.
+
+Statut : cartographie et arbitrages réalisés ; rédactions GEO-90 à GEO-98, fusion effective des contenus et validation pédagogique restent à faire. La cartographie n'est pas une récupération des textes historiques.
