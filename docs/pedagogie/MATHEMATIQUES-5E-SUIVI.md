@@ -287,3 +287,17 @@ Chaque leçon comprend objectifs, cours, exemples résolus, méthode, erreurs fr
 
 Le dossier `MATHEMATIQUES-5E-RECUPERATION-CONVERSATIONS.md` rassemble les identifiants, lots, corrections, fusions et reclassements récupérables dans les échanges : NC-01 à NC-45 et compléments, fractions F01–F13, probabilités PR, proportionnalité/fonctions PRP, pensée informatique PI, données DP, géométrie GEO-46 à GEO-100 et compléments, grandeurs GM, révisions, problèmes PS et évaluations EV-A09 à EV-A16. Il distingue explicitement les textes intégraux versionnés des contenus seulement inventoriés/résumés. Ne pas compter ce registre de récupération comme un recueil de cours intégral.
 
+
+
+## 15. Leçons relatives reconstituées — lot complémentaire
+
+Fichier : [LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md](mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md)
+
+Trois nouvelles leçons complètes ont été rédigées pour combler les lacunes du corpus versionné :
+- L-REL-OPPOSE — Comprendre l'opposé d'un nombre relatif ;
+- L-REL-DISTANCE — Comprendre la distance à zéro et la valeur absolue ;
+- L-REL-COMPARER — Comparer et ranger des nombres relatifs décimaux.
+
+Chaque leçon comprend objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, cinq QCM à réponse unique avec corrections, transfert corrigé et critère de maîtrise.
+
+**Provenance et statut :** nouvelles rédactions de remplacement, et non récupération verbatim des anciennes conversations. Les identifiants NC-13 à NC-15 divergent entre le registre GitHub et certaines traces de conversation ; les identifiants sémantiques restent provisoires jusqu'à arbitrage. Brouillons complets, non corroborés indépendamment, non validés par un enseignant et non publiables en l'état.
