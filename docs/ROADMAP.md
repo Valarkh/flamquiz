@@ -882,3 +882,13 @@ Le lot 02 (NC13–NC15 et NC18–NC21) est préparé avec 7 leçons, 7 ressource
 - Le lot 6e ne présentait pas ce défaut.
 - Les corrections et tests sont dans la branche documentaire à cette étape ; synchronisation applicative et CI correspondante restent à effectuer.
 - Cet audit confirme une correction de traçabilité, pas une validation professionnelle des contenus.
+
+
+## 20. Audit interne initial des trois lots M182 6e/5e — 31 décembre 2026
+
+- Rapport ajouté : `docs/pedagogie/AUDIT-INTERNE-M182-LOTS-6E-5E-RELATIFS.md`.
+- Contrôles de structure, unicité des IDs, sourceIds, choix/réponses, liens de remédiation ; vérification manuelle des 79 questions candidates des leçons des trois lots.
+- Anomalie de provenance « undefined » corrigée dans 22 objets des deux lots relatifs et tests renforcés.
+- Résultat : audit interne initial de structure/questions réussi dans le périmètre défini. Cela ne vaut pas revue pédagogique exhaustive, validation professionnelle, confirmation des droits ni autorisation de publication publique.
+- Revue professionnelle désormais possible par lot, sans attendre la fin du corpus complet.
+- Les mises à jour restent à synchroniser dans la branche applicative après la CI en cours sur le précédent commit.
