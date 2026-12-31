@@ -100,3 +100,25 @@ Nouveau fichier : `COMPLEMENTS-FRACTIONS-PUISSANCES-RAISONNEMENT.md` — créati
 Le lot ajoute F-12 (calcul mental de fractions usuelles), F-13 (décomposition/recomposition), NC-C05 (carrés usuels de 0 à 12), NC-C06 (expressions avec carrés/cubes), NC-C07 (tester une égalité, vérifier une solution et utiliser un contre-exemple) et NC-C08 (construire une formule simple). Il comporte 16 exercices, 12 automatismes, 12 QCM et une évaluation complémentaire sur 20 points.
 
 Les codes sont provisoires. Les notions sont des compléments éditoriaux à confronter à l'inventaire NC25–NC41 et aux archives ; ils ne sont pas des textes historiques récupérés. Les calculs ont été revus à la rédaction ; le document reste non validé indépendamment/qualitativement et non publiable.
+
+## Addendum — référentiel canonique croisé nombres et calculs 5e (31/12/2026)
+
+Nouveau référentiel : [REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md](REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md).
+
+Constats bloquants :
+- Les codes OPS-01 à OPS-10 sont des reconstitutions sémantiques des thèmes historiques NC01 à NC10 ; OPS-06 recoupe la distributivité littérale NC33/NC-03 et doit être intégré dans une progression unique.
+- Les codes NC-01 à NC-04 du fichier FRACTIONS-CALCUL-LITTERAL ne sont pas les historiques NC01 à NC04 : ils désignent puissances et calcul littéral (NC25–NC38). Ils ne doivent pas être importés comme IDs canoniques.
+- Le code F-04 actuel désigne la fraction d'une quantité, alors que l'historique F04 désigne la simplification irréductible, reclassée en 4e. Les codes F du fichier sont donc à résoudre par sémantique.
+- Le fichier principal comporte 15 sections de leçon (11 fractions + 4 calcul littéral/puissances), et non 12 ; son bilan a été corrigé.
+- NC12 (placement sur droite graduée) n'a pas encore de leçon dédiée complète.
+- Le socle opérations doit expliciter multiplication/division par 10/100/1000, produits décimaux simples et division euclidienne quotient/reste.
+- Le calcul littéral 5e doit encore recevoir une factorisation simple par distributivité et une démonstration générale par calcul littéral ; NC-C07 ne suffit pas à couvrir la preuve générale.
+- Le calcul d'une expression littérale contenant une puissance simple doit être ajouté.
+- Le cours de fractions/pourcentages doit expliciter la prise de 1 %, 10 % et 50 % d'une quantité.
+
+Corrections effectuées dans cette passe :
+- M5-REV-NC03 Q3 : retrait de la version source à deux réponses équivalentes ; seule la version corrigée (4/10, 5/10, 6/10) reste active.
+- M5-REV-NC05 : retrait du transfert source qui mène à 2x+8=26 (4e) ; remplacement par un calcul numérique de périmètre adapté à la 5e.
+- Le bilan du recueil fractions/calcul littéral indique désormais 15 sections et signale les collisions d'IDs.
+
+Statut : audit interne croisé en cours. Aucun lot nombres/calculs 5e n'est encore déclaré validé en interne ou publiable.
