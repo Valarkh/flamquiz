@@ -124,7 +124,7 @@ jobs:
       - name: Real L3 regression suites
         run: |
           set -o pipefail
-          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m172.test.js tests/l3/m173.test.js tests/l3/m174.test.js tests/l3/m175.test.js tests/l3/m176.test.js tests/l3/m177.test.js tests/l3/m178.test.js tests/l3/m178-catalogue.test.js tests/l3/m179.test.js tests/l3/m180.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/l3.tap
+          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m172.test.js tests/l3/m173.test.js tests/l3/m174.test.js tests/l3/m175.test.js tests/l3/m176.test.js tests/l3/m177.test.js tests/l3/m178.test.js tests/l3/m178-catalogue.test.js tests/l3/m179.test.js tests/l3/m180.test.js tests/l3/m181.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/l3.tap
       - name: Integrated backend and application
         working-directory: backend
         env:
@@ -136,16 +136,20 @@ jobs:
           AI_BASE_URL: http://127.0.0.1:43330/v1/chat/completions
           AI_RUNTIME_PROVIDER: unconfigured
         run: |
-          node --input-type=module -e "import {generateKeyPairSync} from 'node:crypto'; import {writeFileSync} from 'node:fs'; const {privateKey}=generateKeyPairSync('ed25519'); writeFileSync('/tmp/home-native-m180-key', privateKey.export({format:'der',type:'pkcs8'}).toString('base64url'), {mode:0o600});"
-          export REVISION_OFFLINE_PRIVATE_KEY="$(cat /tmp/home-native-m180-key)"
+          node --input-type=module -e "import {generateKeyPairSync,createHash} from 'node:crypto'; import {writeFileSync} from 'node:fs'; const pair=generateKeyPairSync('ed25519'); const privateKey=pair.privateKey.export({format:'der',type:'pkcs8'}).toString('base64url'); const publicKey=pair.publicKey.export({format:'der',type:'spki'}).toString('base64url'); const keyId=createHash('sha256').update(Buffer.from(publicKey,'base64url')).digest('hex'); const entry={keyId,publicKey,status:'active',activatedAt:new Date(0).toISOString(),retiredAt:null,acceptUntil:null,revokedAt:null}; const server={contractVersion:1,keyringVersion:1,activeKeyId:keyId,keys:[{...entry,privateKey}]}; const pub={contractVersion:1,keyringVersion:1,activeKeyId:keyId,keys:[entry]}; writeFileSync('/tmp/home-native-m181-server-keyring.json',JSON.stringify(server),{mode:0o600}); writeFileSync('/tmp/home-native-m181-public-keyring.json',JSON.stringify(pub),{mode:0o600});"
+          export REVISION_OFFLINE_KEYRING="$(cat /tmp/home-native-m181-server-keyring.json)"
           export REVISION_OFFLINE_TTL_MS=3600000
-          export REVISION_OFFLINE_PUBLIC_KEY="$(node --input-type=module -e "import {createPrivateKey,createPublicKey} from 'node:crypto'; import {readFileSync} from 'node:fs'; const key=createPrivateKey({key:Buffer.from(readFileSync('/tmp/home-native-m180-key','utf8'),'base64url'),format:'der',type:'pkcs8'}); console.log(Buffer.from(createPublicKey(key).export({format:'der',type:'spki'})).toString('base64url'));")"
-          echo "REVISION_OFFLINE_PUBLIC_KEY=$REVISION_OFFLINE_PUBLIC_KEY" >> "$GITHUB_ENV"
           node src/server.js > /tmp/home-native-ci-backend.log 2>&1 &
           echo $! > /tmp/home-native-ci-backend.pid
+          unset REVISION_OFFLINE_KEYRING REVISION_OFFLINE_PRIVATE_KEY REVISION_OFFLINE_PUBLIC_KEY
+          export REVISION_OFFLINE_PUBLIC_KEYRING="$(cat /tmp/home-native-m181-public-keyring.json)"
+          echo "REVISION_OFFLINE_PUBLIC_KEYRING=$REVISION_OFFLINE_PUBLIC_KEYRING" >> "$GITHUB_ENV"
           cd ../runtime-app
           node scripts/write-runtime-config.mjs > /tmp/home-native-ci-runtime-config.log 2>&1
           npm run build > /tmp/home-native-ci-build-integrated.log 2>&1
+          private_canary="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; const keyring=JSON.parse(readFileSync('/tmp/home-native-m181-server-keyring.json','utf8')); process.stdout.write(keyring.keys[0].privateKey);")"
+          if grep -R -F -q "$private_canary" public/runtime-config.json dist; then echo 'Private revision key leaked into public build'; exit 1; fi
+          unset private_canary
           node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/home-native-ci-vite.log 2>&1 &
           echo $! > /tmp/home-native-ci-vite.pid
           for attempt in $(seq 1 40); do
@@ -174,7 +178,7 @@ jobs:
           done
           npx supabase stack stop --workdir ${{ github.workspace }}/backend --stack home-native-ci > /tmp/home-native-ci-stack-stop.log 2>&1 || true
           npx supabase stack destroy --workdir ${{ github.workspace }}/backend --stack home-native-ci --yes > /tmp/home-native-ci-stack-destroy.log 2>&1 || true
-          rm -f ../runtime-app/public/runtime-config.json supabase/supabase.lock supabase/.supabase.lock.lease .supabase.lock.lease /tmp/home-native-m180-key
+          rm -f ../runtime-app/public/runtime-config.json supabase/supabase.lock supabase/.supabase.lock.lease .supabase.lock.lease /tmp/home-native-m180-key /tmp/home-native-m181-server-keyring.json /tmp/home-native-m181-public-keyring.json
           rm -rf /tmp/flamquiz-home-native-ci-home
       - uses: actions/upload-artifact@v4
         if: always()

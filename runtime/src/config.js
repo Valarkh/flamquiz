@@ -1,6 +1,8 @@
+import { parseRevisionKeyring } from "./revision-keyring.js";
+
 const SECRET_KEYS = new Set([
   "service_role", "service_role_key", "serviceRoleKey",
-  "secret", "secret_key", "api_secret", "private_key"
+  "secret", "secret_key", "api_secret", "private_key", "privateKey"
 ]);
 
 function isPlainObject(value) {
@@ -55,13 +57,18 @@ export function parseRuntimeConfig(input) {
   assert(["unconfigured", "server"].includes(provider), "AI provider must be selected and implemented server-side");
   let revisionResources = null;
   if (input.revisionResources !== undefined) {
-    assert(isPlainObject(input.revisionResources) && typeof input.revisionResources.publicKey === "string"
-      && /^[A-Za-z0-9_-]+$/.test(input.revisionResources.publicKey)
-      && Object.keys(input.revisionResources).length === 1, "invalid revision resources public configuration");
-    const publicKey = input.revisionResources.publicKey;
-    const decoded = atob(publicKey.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - publicKey.length % 4) % 4));
-    assert(decoded.length > 0 && decoded.length <= 4096, "invalid revision resources public key");
-    revisionResources = Object.freeze({ publicKey });
+    assert(isPlainObject(input.revisionResources) && Object.keys(input.revisionResources).length === 1,
+      "invalid revision resources public configuration");
+    if (Object.hasOwn(input.revisionResources, "publicKey")) {
+      const publicKey = input.revisionResources.publicKey;
+      assert(typeof publicKey === "string" && /^[A-Za-z0-9_-]+$/.test(publicKey), "invalid revision resources public configuration");
+      const decoded = atob(publicKey.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - publicKey.length % 4) % 4));
+      assert(decoded.length > 0 && decoded.length <= 4096, "invalid revision resources public key");
+      revisionResources = Object.freeze({ publicKey });
+    } else {
+      assert(Object.hasOwn(input.revisionResources, "keyring"), "invalid revision resources public configuration");
+      revisionResources = Object.freeze({ keyring: Object.freeze(parseRevisionKeyring(input.revisionResources.keyring)) });
+    }
   }
   return Object.freeze({
     schemaVersion: 1,

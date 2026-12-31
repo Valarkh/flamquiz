@@ -1,5 +1,6 @@
 import { isValidRevisionResourceRequest, revisionResourceRequestKey } from "../../runtime/src/revision-contract.js";
 import { isValidQuizForStart } from "../../runtime/src/session-protocol.js";
+import { revisionKeyringGrantKey } from "../../runtime/src/revision-keyring.js";
 
 export const REVISION_CACHE_PREFIX = "flamquiz.revision-resources.";
 export const REVISION_PENDING_PREFIX = "flamquiz.revision-pending.";
@@ -105,4 +106,52 @@ export function clearPendingRevision(storage, profileId) {
   } catch {
     return false;
   }
+}
+
+function revisionCacheKeys(storage) {
+  if (!storage || typeof storage.key !== "function" || !Number.isInteger(storage.length)) return [];
+  const keys = [];
+  for (let index = 0; index < storage.length; index += 1) {
+    const key = storage.key(index);
+    if (typeof key === "string" && key.startsWith(REVISION_CACHE_PREFIX)) keys.push(key);
+  }
+  return keys;
+}
+
+export function revalidateRevisionCaches(storage, keyring, now = new Date()) {
+  const nowDate = now instanceof Date ? now : new Date(now);
+  if (!Number.isFinite(nowDate.getTime())) return 0;
+  let removed = 0;
+  for (const key of revisionCacheKeys(storage)) {
+    try {
+      const envelope = JSON.parse(storage.getItem(key) || "null");
+      if (!isRecord(envelope) || envelope.version !== 1 || !isRecord(envelope.entries)
+        || key !== REVISION_CACHE_PREFIX + envelope.profileId) {
+        storage.removeItem(key);
+        removed += 1;
+        continue;
+      }
+      for (const [requestKey, entry] of Object.entries(envelope.entries)) {
+        const grant = entry?.resolution?.offlineAuthorization?.payload;
+        const selected = revisionKeyringGrantKey(keyring, grant, nowDate);
+        const expiresAt = typeof grant?.expiresAt === "string" ? new Date(grant.expiresAt) : null;
+        if (!selected.ok || !expiresAt || !Number.isFinite(expiresAt.getTime()) || expiresAt <= nowDate) {
+          delete envelope.entries[requestKey];
+          removed += 1;
+        }
+      }
+      storage.setItem(key, JSON.stringify(envelope));
+    } catch {
+      try { storage.removeItem(key); removed += 1; } catch {}
+    }
+  }
+  return removed;
+}
+
+export function purgeCachedRevisionResolutions(storage) {
+  let removed = 0;
+  for (const key of revisionCacheKeys(storage)) {
+    try { storage.removeItem(key); removed += 1; } catch {}
+  }
+  return removed;
 }

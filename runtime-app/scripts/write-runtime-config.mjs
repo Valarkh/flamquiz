@@ -3,9 +3,10 @@
 // Ne contient QUE des valeurs publiques loopback : jamais de service_role, DATABASE_URL
 // ou PIN_PEPPER (ces secrets restent dans l'environnement des processus Node backend/setup).
 import { writeFileSync } from 'node:fs';
-import { createPrivateKey, createPublicKey } from 'node:crypto';
+import { createHash, createPrivateKey, createPublicKey } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseRevisionKeyring } from '../../runtime/src/revision-keyring.js';
 
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -48,15 +49,35 @@ if (anonKey.startsWith('eyJ')) {
 // les parcours intégrés IA définissent AI_RUNTIME_PROVIDER=server dans le workflow.
 const aiProvider = envValue('AI_RUNTIME_PROVIDER') === 'server' ? 'server' : 'unconfigured';
 const revisionPrivateKey = envValue('REVISION_OFFLINE_PRIVATE_KEY');
+const revisionServerKeyring = envValue('REVISION_OFFLINE_KEYRING');
+const revisionPublicKeyringRaw = envValue('REVISION_OFFLINE_PUBLIC_KEYRING');
 let revisionPublicKey = envValue('REVISION_OFFLINE_PUBLIC_KEY') || null;
-if (revisionPrivateKey) {
+let revisionKeyring = null;
+if (revisionPublicKeyringRaw) {
+  if (revisionPrivateKey || revisionServerKeyring || revisionPublicKey) {
+    throw new Error('public keyring build must not receive legacy or private revision keys');
+  }
+  try {
+    revisionKeyring = parseRevisionKeyring(JSON.parse(revisionPublicKeyringRaw));
+    for (const entry of revisionKeyring.keys) {
+      const key = createPublicKey({ key: Buffer.from(entry.publicKey, 'base64url'), format: 'der', type: 'spki' });
+      if (key.asymmetricKeyType !== 'ed25519') throw new Error('revision public key must be Ed25519');
+      const bytes = key.export({ format: 'der', type: 'spki' });
+      const keyId = createHash('sha256').update(bytes).digest('hex');
+      if (keyId !== entry.keyId) throw new Error('revision keyring key id mismatch');
+    }
+  } catch {
+    throw new Error('invalid revision public keyring');
+  }
+}
+if (revisionPrivateKey && !revisionKeyring) {
   const privateKey = createPrivateKey({ key: Buffer.from(revisionPrivateKey, 'base64url'), format: 'der', type: 'pkcs8' });
   if (privateKey.asymmetricKeyType !== 'ed25519') throw new Error('revision offline key must be Ed25519');
   const derivedPublicKey = Buffer.from(createPublicKey(privateKey).export({ format: 'der', type: 'spki' })).toString('base64url');
   if (revisionPublicKey && revisionPublicKey !== derivedPublicKey) throw new Error('revision offline public and private keys differ');
   revisionPublicKey = derivedPublicKey;
 }
-if (revisionPublicKey) {
+if (revisionPublicKey && !revisionKeyring) {
   const publicKey = createPublicKey({ key: Buffer.from(revisionPublicKey, 'base64url'), format: 'der', type: 'spki' });
   if (publicKey.asymmetricKeyType !== 'ed25519') throw new Error('revision offline key must be Ed25519');
   revisionPublicKey = Buffer.from(publicKey.export({ format: 'der', type: 'spki' })).toString('base64url');
@@ -66,7 +87,8 @@ const config = {
   api: { baseUrl: apiBaseUrl },
   supabase: { url: supabaseUrl, anonKey },
   ai: { provider: aiProvider },
-  ...(revisionPublicKey ? { revisionResources: { publicKey: revisionPublicKey } } : {})
+  ...(revisionKeyring ? { revisionResources: { keyring: revisionKeyring } }
+    : revisionPublicKey ? { revisionResources: { publicKey: revisionPublicKey } } : {})
 };
 
 const target = resolve(appDir, 'public', 'runtime-config.json');

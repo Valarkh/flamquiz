@@ -1,4 +1,4 @@
-import { createApiClient } from "./api-client.js";
+import { createApiClient, RuntimeApiError } from "./api-client.js";
 import { createSupabaseAuth } from "./supabase-auth.js";
 
 function assert(condition, message) {
@@ -23,6 +23,30 @@ export function createFlamQuizRuntime({
     getDeviceId: async () => deviceStorage.get(),
     fetchImpl
   });
+
+  async function getRevisionKeyring() {
+    let response;
+    try {
+      response = await fetchImpl(new URL("revision-keyring", config.api.baseUrl + "/"), {
+        method: "GET",
+        headers: { accept: "application/json" },
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "error"
+      });
+    } catch (error) {
+      if (error?.name === "AbortError") throw error;
+      throw new RuntimeApiError(0, "NETWORK_UNAVAILABLE", "The revision keyring could not be reached", true);
+    }
+    let payload = {};
+    try { payload = await response.json(); } catch {}
+    if (response.status === 404 && payload?.code === "REVISION_KEYRING_NOT_CONFIGURED") return null;
+    if (!response.ok || payload?.ok === false) {
+      throw new RuntimeApiError(response.status, payload?.code, payload?.message, payload?.retryable === true);
+    }
+    if (!payload?.keyring) throw new RuntimeApiError(response.status, "REVISION_KEYRING_INVALID", "Invalid revision keyring response");
+    return payload.keyring;
+  }
 
   async function requireSession() {
     const session = await auth.getSession();
@@ -279,6 +303,7 @@ export function createFlamQuizRuntime({
       await ensureDevice();
       return api.request("/profiles/" + encodeURIComponent(profileId) + "/pin/device");
     },
+    getRevisionKeyring,
     async resolveRevisionResource(profileId, request) {
       await requireSession();
       await ensureDevice();

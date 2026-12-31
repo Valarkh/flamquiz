@@ -6,6 +6,7 @@ import {
   isOfficialRevisionSource,
   revisionResolutionBundle
 } from "./revision-contract.js";
+import { assertRevisionKeyring, revisionKeyringGrantKey } from "./revision-keyring.js";
 
 const SHA256 = /^[a-f0-9]{64}$/;
 const IDENTIFIER = /^[A-Za-z0-9._:-]{1,128}$/;
@@ -170,6 +171,7 @@ function matchesGrant(resolution, grant, hashes) {
 export async function verifyRevisionResolution(resolution, {
   profileId,
   publicKey = null,
+  keyring = null,
   now = new Date(),
   cryptoPort = globalThis.crypto,
   requireAuthorization = true
@@ -206,6 +208,15 @@ export async function verifyRevisionResolution(resolution, {
     if (duration <= 0 || duration > MAX_REVISION_OFFLINE_GRANT_MS) return invalid("grant_duration");
     if (issuedAt.getTime() > nowDate.getTime() + 60000) return invalid("grant_not_yet_valid");
     if (expiresAt.getTime() <= nowDate.getTime()) return { status: "expired", reason: "grant_expired", resolution: null };
+    let selectedKeyringVersion = null;
+    if (keyring !== null) {
+      if (typeof publicKey === "string" && publicKey) return invalid("keyring_conflict");
+      const parsedKeyring = await assertRevisionKeyring(keyring, { cryptoPort });
+      const selected = revisionKeyringGrantKey(parsedKeyring, grant, nowDate);
+      if (!selected.ok) return { status: selected.status, reason: selected.reason, resolution: null };
+      publicKey = selected.publicKey;
+      selectedKeyringVersion = selected.keyringVersion;
+    }
     if (typeof publicKey !== "string" || !publicKey) return invalid("public_key_missing");
     const publicBytes = decodeBase64Url(publicKey);
     const keyId = hex(await digestBytes(publicBytes, cryptoPort));
@@ -216,7 +227,14 @@ export async function verifyRevisionResolution(resolution, {
       { name: "Ed25519" }, key, signature, new TextEncoder().encode(canonicalize(grant))
     );
     if (!verified) return invalid("signature_invalid");
-    return { status: "valid", reason: "signed", resolution, offline: true, expiresAt: grant.expiresAt };
+    return {
+      status: "valid",
+      reason: "signed",
+      resolution,
+      offline: true,
+      expiresAt: grant.expiresAt,
+      ...(selectedKeyringVersion === null ? {} : { keyringVersion: selectedKeyringVersion, keyId: grant.keyId })
+    };
   } catch {
     return invalid("verification_error");
   }

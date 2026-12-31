@@ -15,6 +15,11 @@ const quotaLimit = quotaLimitRaw === undefined || quotaLimitRaw === '' ? null : 
 if (quotaLimit !== null && (!Number.isSafeInteger(quotaLimit) || quotaLimit <= 0)) throw new Error('AI_QUOTA_LIMIT is invalid');
 const maxConcurrentRaw = Number(process.env.AI_MAX_CONCURRENT || '1');
 if (!Number.isSafeInteger(maxConcurrentRaw) || maxConcurrentRaw <= 0) throw new Error('AI_MAX_CONCURRENT is invalid');
+let revisionOfflineKeyring = null;
+if (process.env.REVISION_OFFLINE_KEYRING) {
+  try { revisionOfflineKeyring = JSON.parse(process.env.REVISION_OFFLINE_KEYRING); }
+  catch { throw new Error('REVISION_OFFLINE_KEYRING must be valid JSON'); }
+}
 const { server, reconcileAiGenerations } = createApp({
   sql,
   supabaseUrl: process.env.SUPABASE_URL,
@@ -23,6 +28,7 @@ const { server, reconcileAiGenerations } = createApp({
   rewardTimeZone: process.env.REWARD_TIME_ZONE || 'Europe/Paris',
   pinPepper: process.env.PIN_PEPPER || '',
   revisionOfflinePrivateKey: process.env.REVISION_OFFLINE_PRIVATE_KEY || null,
+  revisionOfflineKeyring,
   revisionOfflineTtlMs: process.env.REVISION_OFFLINE_TTL_MS === undefined || process.env.REVISION_OFFLINE_TTL_MS === ''
     ? undefined : Number(process.env.REVISION_OFFLINE_TTL_MS),
   aiConfig: {

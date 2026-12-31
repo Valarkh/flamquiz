@@ -16,6 +16,7 @@ import {
   readCachedRevisionResolution, writeCachedRevisionResolution, removeCachedRevisionResolution,
   readPendingRevision, writePendingRevision, clearPendingRevision
 } from "./revision-cache.js";
+import { createRevisionKeyringController } from "./revision-keyring-controller.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -26,7 +27,7 @@ const state = {
   sessionListener: null, lastSessionSaveJson: "",
   sessionClearPromise: null, sessionClearError: null, profileFlowGeneration: 0,
   access: null, conversionIntentId: null, native: null, curatorCleanup: null,
-  revisionPublicKey: null
+  revisionKeyrings: null
 };
 
 const CONVERSION_INTENT_KEY = "flamquiz.guest-conversion-intent.v1";
@@ -818,6 +819,7 @@ function revisionErrorMessage(error) {
     return "La source ou la ressource préparée n’est plus disponible ou autorisée. Aucun contenu n’est ouvert et ton résultat précédent reste intact.";
   }
   if (error?.code === "REVISION_OFFLINE_GRANT_EXPIRED") return "L’autorisation de cette copie locale est expirée. Reconnecte-toi pour la revalider ; aucune génération IA ne sera lancée.";
+  if (error?.code === "REVISION_KEYRING_DISABLED") return "La clé de sécurité locale n’est plus autorisée. Reconnecte-toi pour synchroniser une configuration récente ; aucune copie hors ligne ne sera ouverte.";
   if (["REVISION_OFFLINE_GRANT_REQUIRED", "REVISION_OFFLINE_GRANT_INVALID"].includes(error?.code)) {
     return "Cette copie locale ne possède pas d’autorisation signée valide. Elle ne sera pas ouverte ; aucune génération IA ne la remplacera.";
   }
@@ -1147,7 +1149,7 @@ function revisionGrantError(result) {
 async function verifyPreparedResolution(resolution, profileId, requireAuthorization) {
   const verification = await verifyRevisionResolution(resolution, {
     profileId,
-    publicKey: state.revisionPublicKey,
+    ...state.revisionKeyrings.verificationOptions(),
     requireAuthorization
   });
   if (verification.status !== "valid") throw revisionGrantError(verification);
@@ -1162,6 +1164,10 @@ async function resolvePreparedRevision(native, request, { offline = false } = {}
     const verification = await verifyPreparedResolution(cached, profileId, true);
     return { resolution: cached, verification, fromCache: true, duplicate: false };
   };
+  if (!offline) {
+    await state.revisionKeyrings.synchronize();
+    state.revisionKeyrings.verificationOptions();
+  }
   if (offline) return await readVerifiedCache();
   try {
     const result = await state.runtime.resolveRevisionResource(profileId, request);
@@ -1876,7 +1882,7 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     status("Ce profil n’est pas disponible.", "error");
     return;
   }
-  if (state.revisionPublicKey && "serviceWorker" in navigator) {
+  if (state.revisionKeyrings?.enabled && "serviceWorker" in navigator) {
     try { await navigator.serviceWorker.register("/legacy/revision-legacy-sw.js", { scope: "/legacy/" }); } catch {}
   }
   if (generation !== state.profileFlowGeneration) return;
@@ -2433,12 +2439,19 @@ async function signOut() {
 async function boot() {
   try {
     const config = await loadRuntimeConfig();
-    state.revisionPublicKey = config.revisionResources?.publicKey || null;
     state.runtime = createFlamQuizRuntime({
       config,
       createSupabaseClient: createClient,
       deviceStorage: createBrowserDeviceStorage()
     });
+    state.revisionKeyrings = createRevisionKeyringController({
+      storage: localStorage,
+      fetchKeyring: () => state.runtime.getRevisionKeyring(),
+      legacyPublicKey: config.revisionResources?.publicKey || null,
+      staticKeyring: config.revisionResources?.keyring || null
+    });
+    await state.revisionKeyrings.initialize();
+    window.addEventListener("online", () => { void state.revisionKeyrings?.synchronize(); });
     state.runtime.auth.onChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" && session) {
         renderPasswordReset();

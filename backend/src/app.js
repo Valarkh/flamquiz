@@ -18,7 +18,7 @@ import { createRevisionOfflineSigner } from './revision-offline.js';
 // M165.1 — liste blanche des niveaux de profil (miroir de la contrainte SQL profiles.level).
 const PROFILE_LEVELS = new Set(['6e', 'Seconde']);
 
-export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride, pinPepper = '', reauthParent = null, revisionOfflinePrivateKey = null, revisionOfflineTtlMs = undefined, revisionOfflineSigner = null, revisionNow = () => new Date() }) {
+export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride, pinPepper = '', reauthParent = null, revisionOfflinePrivateKey = null, revisionOfflineKeyring = null, revisionOfflineTtlMs = undefined, revisionOfflineSigner = null, revisionNow = () => new Date() }) {
   const authenticator = createAuthenticator({
     sql,
     supabaseUrl,
@@ -38,6 +38,7 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
   });
   const revisionSigner = revisionOfflineSigner || createRevisionOfflineSigner({
     privateKey: revisionOfflinePrivateKey,
+    keyring: revisionOfflineKeyring,
     ttlMs: revisionOfflineTtlMs,
     now: revisionNow
   });
@@ -82,6 +83,13 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
     try {
       if (method === 'GET' && path === '/health') {
         return sendJson(res, 200, { ok: true, service: 'flamquiz-m159-reconstruction', metrics });
+      }
+
+      if (method === 'GET' && path === '/revision-keyring') {
+        if (!revisionSigner?.publicKeyring) {
+          return sendJson(res, 404, { ok: false, code: 'REVISION_KEYRING_NOT_CONFIGURED', message: 'revision keyring is not configured' });
+        }
+        return sendJson(res, 200, { ok: true, keyring: revisionSigner.publicKeyring });
       }
 
       if (method === 'POST' && path === '/devices/enroll') {

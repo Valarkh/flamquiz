@@ -4,10 +4,12 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, existsSync, copyFileSync 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { generateKeyPairSync } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const sourceScript = fileURLToPath(new URL('../../scripts/write-runtime-config.mjs', import.meta.url));
+const sourceKeyring = fileURLToPath(new URL('../../../runtime/src/revision-keyring.js', import.meta.url));
+const sourceContract = fileURLToPath(new URL('../../../runtime/src/revision-contract.js', import.meta.url));
 const baseEnv = () => {
   const env = { ...process.env };
   for (const key of [
@@ -15,7 +17,8 @@ const baseEnv = () => {
     'SUPABASE_PUBLISHABLE_KEY', 'ANON_KEY', 'PUBLISHABLE_KEY',
     'AI_RUNTIME_PROVIDER', 'DATABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY',
     'SERVICE_ROLE_KEY', 'SECRET_KEY', 'PIN_PEPPER',
-    'REVISION_OFFLINE_PRIVATE_KEY', 'REVISION_OFFLINE_PUBLIC_KEY'
+    'REVISION_OFFLINE_PRIVATE_KEY', 'REVISION_OFFLINE_PUBLIC_KEY',
+    'REVISION_OFFLINE_KEYRING', 'REVISION_OFFLINE_PUBLIC_KEYRING'
   ]) delete env[key];
   return env;
 };
@@ -25,10 +28,14 @@ function runGenerator(overrides = {}) {
   const appDir = join(root, 'runtime-app');
   const scriptsDir = join(appDir, 'scripts');
   const publicDir = join(appDir, 'public');
+  const runtimeDir = join(root, 'runtime', 'src');
   mkdirSync(scriptsDir, { recursive: true });
   mkdirSync(publicDir, { recursive: true });
+  mkdirSync(runtimeDir, { recursive: true });
   const script = join(scriptsDir, 'write-runtime-config.mjs');
   copyFileSync(sourceScript, script);
+  copyFileSync(sourceKeyring, join(runtimeDir, 'revision-keyring.js'));
+  copyFileSync(sourceContract, join(runtimeDir, 'revision-contract.js'));
   const env = baseEnv();
   for (const [key, value] of Object.entries(overrides)) {
     if (value === undefined) delete env[key];
@@ -47,9 +54,28 @@ const valid = {
 
 function revisionKeys() {
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const encodedPublicKey = publicKey.export({ format: 'der', type: 'spki' }).toString('base64url');
   return {
     privateKey: privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64url'),
-    publicKey: publicKey.export({ format: 'der', type: 'spki' }).toString('base64url')
+    publicKey: encodedPublicKey,
+    keyId: createHash('sha256').update(Buffer.from(encodedPublicKey, 'base64url')).digest('hex')
+  };
+}
+
+function publicKeyring(keys) {
+  return {
+    contractVersion: 1,
+    keyringVersion: 1,
+    activeKeyId: keys.keyId,
+    keys: [{
+      keyId: keys.keyId,
+      publicKey: keys.publicKey,
+      status: 'active',
+      activatedAt: '2026-12-31T00:00:00.000Z',
+      retiredAt: null,
+      acceptUntil: null,
+      revokedAt: null
+    }]
   };
 }
 
@@ -213,4 +239,44 @@ test('accepts a matching key pair and rejects mismatched revision keys', () => {
     assert.match(mismatched.result.stderr, /public and private keys differ/);
     assert.equal(mismatched.config, null);
   } finally { rmSync(mismatched.root, { recursive: true, force: true }); }
+});
+
+test('writes a validated public keyring without any private key', () => {
+  const keys = revisionKeys();
+  const keyring = publicKeyring(keys);
+  const run = runGenerator({ ...valid, REVISION_OFFLINE_PUBLIC_KEYRING: JSON.stringify(keyring) });
+  try {
+    assert.equal(run.result.status, 0, run.result.stderr);
+    assert.deepEqual(run.config.revisionResources, { keyring });
+    assert.equal(JSON.stringify(run.config).includes(keys.privateKey), false);
+  } finally { rmSync(run.root, { recursive: true, force: true }); }
+});
+
+test('rejects private inputs and private fields in public keyring builds', () => {
+  const keys = revisionKeys();
+  const keyring = publicKeyring(keys);
+  const privateEnvironment = runGenerator({
+    ...valid,
+    REVISION_OFFLINE_PUBLIC_KEYRING: JSON.stringify(keyring),
+    REVISION_OFFLINE_KEYRING: JSON.stringify({ private: true })
+  });
+  try {
+    assert.notEqual(privateEnvironment.result.status, 0);
+    assert.match(privateEnvironment.result.stderr, /public keyring build must not receive/);
+    assert.equal(privateEnvironment.config, null);
+  } finally { rmSync(privateEnvironment.root, { recursive: true, force: true }); }
+  const privateField = runGenerator({
+    ...valid,
+    REVISION_OFFLINE_PUBLIC_KEYRING: JSON.stringify({
+      ...keyring,
+      keys: [{ ...keyring.keys[0], privateKey: keys.privateKey }]
+    })
+  });
+  try {
+    assert.notEqual(privateField.result.status, 0);
+    assert.match(privateField.result.stderr, /invalid revision public keyring/);
+    assert.equal(privateField.config, null);
+    assert.equal(privateField.result.stdout.includes(keys.privateKey), false);
+    assert.equal(privateField.result.stderr.includes(keys.privateKey), false);
+  } finally { rmSync(privateField.root, { recursive: true, force: true }); }
 });

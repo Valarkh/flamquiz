@@ -25,19 +25,23 @@ const APP_ORIGIN = (envValue("APP_ORIGIN") || "http://127.0.0.1:4173").replace(/
 const PROVIDER_PORT = Number(envValue("AI_PROVIDER_SIM_PORT") || 43330);
 const PRIVATE_KEY = envValue("REVISION_OFFLINE_PRIVATE_KEY");
 const PUBLIC_KEY = envValue("REVISION_OFFLINE_PUBLIC_KEY");
+const PUBLIC_KEYRING_RAW = envValue("REVISION_OFFLINE_PUBLIC_KEYRING");
 const CAPTURE_DIR = process.env.HOME_NATIVE_ARTIFACT_DIR
   ? resolve(process.env.HOME_NATIVE_ARTIFACT_DIR, "m180-captures")
   : "/tmp/flamquiz-m180-captures";
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
 const PUBLIC_FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
 
-assert.ok(SUPABASE_URL && SERVICE_KEY && ANON_KEY && DATABASE_URL && (PRIVATE_KEY || PUBLIC_KEY), "environnement E2E M180 incomplet");
+assert.ok(SUPABASE_URL && SERVICE_KEY && ANON_KEY && DATABASE_URL && (PRIVATE_KEY || PUBLIC_KEY || PUBLIC_KEYRING_RAW), "environnement E2E M180 incomplet");
 for (const [name, value] of Object.entries({ SUPABASE_URL, DATABASE_URL, API_BASE_URL, APP_ORIGIN })) {
   assert.ok(/127\.0\.0\.1|localhost|::1/.test(value), `${name} doit être loopback`);
 }
-const publicKey = PUBLIC_KEY || Buffer.from(createPublicKey(
-  createPrivateKey({ key: Buffer.from(PRIVATE_KEY, "base64url"), format: "der", type: "pkcs8" })
-).export({ format: "der", type: "spki" })).toString("base64url");
+const publicKeyring = PUBLIC_KEYRING_RAW ? JSON.parse(PUBLIC_KEYRING_RAW) : null;
+const publicKey = PUBLIC_KEY || (publicKeyring
+  ? publicKeyring.keys.find(entry => entry.keyId === publicKeyring.activeKeyId).publicKey
+  : Buffer.from(createPublicKey(
+      createPrivateKey({ key: Buffer.from(PRIVATE_KEY, "base64url"), format: "der", type: "pkcs8" })
+    ).export({ format: "der", type: "spki" })).toString("base64url"));
 mkdirSync(CAPTURE_DIR, { recursive: true });
 
 const state = {
@@ -542,7 +546,9 @@ test("M180 — révision préproduite réelle sans IA dans le parcours enfant", 
   await t.test("la configuration Chromium est sans IA et aucun contenu réel ni appel externe n'a été utilisé", async () => {
     const config = await (await fetch(APP_ORIGIN + "/runtime-config.json")).json();
     assert.equal(config.ai.provider, "unconfigured");
-    assert.equal(config.revisionResources.publicKey, publicKey);
+    if (publicKeyring) assert.deepEqual(config.revisionResources, { keyring: publicKeyring });
+    else assert.equal(config.revisionResources.publicKey, publicKey);
+    if (PRIVATE_KEY) assert.equal(JSON.stringify(config).includes(PRIVATE_KEY), false);
     const candidate = JSON.parse(await readFile(new URL("../../../reports/m177/solides-volumes.m177.candidate.json", import.meta.url), "utf8"));
     assert.equal((await state.sql`select 1 from flamquiz.catalogue_submissions where editorial_key = ${candidate.editorialKey}`).length, 0);
     for (const current of state.contexts) {

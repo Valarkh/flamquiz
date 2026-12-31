@@ -18,3 +18,7 @@ export {
   revisionResourceRequestKey, revisionResolutionBundle
 } from "./revision-contract.js";
 export { hashRevisionValue, verifyRevisionResolution } from "./revision-offline.js";
+export {
+  REVISION_KEYRING_CONTRACT_VERSION, REVISION_KEYRING_STATUSES,
+  parseRevisionKeyring, publicRevisionKeyring, assertRevisionKeyring, revisionKeyringGrantKey
+} from "./revision-keyring.js";
