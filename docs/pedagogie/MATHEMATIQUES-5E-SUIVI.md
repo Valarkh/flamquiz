@@ -350,3 +350,15 @@ Référence : [AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-100.md](mathematiques-5e/AUDI
 - GEO-97 : démonstration de la somme des angles ajoutée.
 - GEO-98 : périmètre borné aux triangles particuliers, conformément au BO 5e.
 - Statut : géométrie non terminée, non validée, non publiable. Les révisions GE01–GE03 et l'évaluation de géométrie restent à contrôler.
+
+
+### Mathématiques 5e — espace et solides : ES-01 à ES-03 (31/12/2026)
+Nouveau fichier : `docs/pedagogie/mathematiques-5e/LECONS-ESPACE-SOLIDES-PERSPECTIVES-VUES-PATRONS.md`.
+
+- ES-01 : perspective cavalière — lecture et construction de cubes, pavés droits, prismes droits et cylindres ; arêtes visibles/cachées ; limites des longueurs dessinées.
+- ES-02 : vues de dessus/face/côté et dénombrement d'empilements de cubes ; cas d'ambiguïté où les vues ne suffisent pas à déterminer un empilement unique.
+- ES-03 : patrons du cube, pavé droit, prisme droit et cylindre ; correspondance des faces et contrôle par pliage.
+- Nature : reconstitutions éditoriales nouvelles, pas récupération historique ; identifiants provisoires, sans attribution GEO canonique.
+- Couverture : automatismes de vues/empilements/reconnaissance perspective et patron du cube ; objectifs de construction de perspectives et liens perspectives-patrons.
+- À faire : créer et vérifier les figures, enrichir les tâches visuelles, comparer aux sources GEO-56/62/87/88 et GE03, auditer les leçons GM existantes pour volumes/conversions/aire du disque/cylindre, puis harmoniser les IDs.
+- Statut : rédigé, non revu intégralement, non validé, non publiable. Le socle géométrie/espace 5e reste ouvert.
