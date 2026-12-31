@@ -1,0 +1,168 @@
+# Référentiel canonique — nombres et calculs — mathématiques 5e
+
+- Date de l'audit : 31 décembre 2026.
+- Programme applicable : arrêté MENE2602912A du 18 février 2026, BO n°10 du 5 mars 2026 ; application en 5e à la rentrée 2026-2027.
+- Statut : référentiel de rapprochement et d'arbitrage ; les IDs proposés ci-dessous ne sont pas encore enregistrés dans le catalogue applicatif.
+- Objectif : préserver les textes récupérés, éviter les doublons, résoudre les collisions d'identifiants et préparer des lots M182 cohérents.
+
+## 1. Règle de canonicalisation
+
+Les codes historiques NC/F sont des repères de corpus, pas des identifiants applicatifs fiables. Plusieurs fichiers ont réutilisé les mêmes numéros pour des notions différentes. L'application doit employer des IDs déterministes dérivés de (niveau, matière, chapitre, titre), par exemple :
+
+`5e.maths.nombres-et-calculs.<slug-du-titre>`
+
+Les IDs définitifs seront produits par `makeLessonId` à partir du titre canonique approuvé. Les codes historiques et provisoires resteront dans les champs de provenance et de correspondance, jamais comme source unique de vérité.
+
+Chaque ligne doit distinguer :
+- **historique exact récupéré** : corps d'origine retrouvé et vérifié ;
+- **attesté en conversation** : sujet/ID attesté, corps historique non récupéré ;
+- **reconstitution éditoriale** : contenu réécrit à partir de l'inventaire ou d'un résumé ;
+- **consolidation éditoriale** : fusion ou réorganisation de contenus disponibles ;
+- **gap** : attendu officiel sans leçon complète identifiée.
+
+## 2. Référentiel officiel applicable en 5e
+
+Le BO 2026 organise les nombres et calculs de 5e en opérations, nombres relatifs, nombres rationnels, puissances et calcul littéral/algébrique.
+
+Attendus 5e utilisés pour l'audit :
+- **Opérations** : choisir et effectuer les opérations, diviser par un nombre décimal, enchaîner des opérations, traduire une situation en expression, nommer les calculs, respecter les priorités, utiliser la distributivité simple numérique, les multiples/diviseurs, les critères par 3 et 9, et un algorithme de calcul numérique. Automatismes : quotient/reste euclidien, produits décimaux simples, multiplication/division par 10, 100, 1 000.
+- **Nombres relatifs** : définir relatifs/opposé/valeur absolue ; représenter des grandeurs ; lire et placer une abscisse ; comparer/ranger ; additionner un ou plusieurs relatifs ; soustraire ; parenthèses et simplification des sommes ; enchaînements ; problèmes.
+- **Nombres rationnels** : interpréter les fractions comme nombres/quotients/opérateurs ; comparer ; additionner et soustraire des fractions de dénominateurs quelconques ; problèmes ; automatismes de fractions usuelles, fractions égales, décomposition d'une fraction supérieure à 1 en entier + fraction, fraction d'une quantité, 1 %, 10 %, 50 % et écritures multiples d'un même nombre.
+- **Puissances** : carré et cube ; carrés de 0 à 12 ; cube de 10 ; écrire un nombre sous forme de puissance 2 ou 3 ; calculer des expressions numériques et littérales contenant des puissances simples.
+- **Calcul littéral** : produire des formules ; substitution ; tester une égalité avec variable ; distinguer somme/produit ; distributivité simple pour développer et factoriser ; réduire ax+b ; démontrer une propriété générale par calcul littéral ; utiliser un contre-exemple ; conjecturer avec langage algorithmique/tableur ; inconnue ; équations ax=c et x+b=c.
+
+### Limites de niveau confirmées
+
+À maintenir hors du socle obligatoire de 5e :
+- simplifier une fraction jusqu'à une forme irréductible ;
+- multiplier/diviser des fractions ;
+- multiplier/diviser des nombres relatifs ;
+- résoudre ax+b=c.
+
+Ces notions apparaissent dans le programme de 4e. En revanche, la factorisation simple par distributivité, la preuve d'une propriété générale et le contre-exemple appartiennent bien aux attendus de 5e : ils ne doivent pas être écartés comme contenus de 4e.
+
+## 3. Correspondance canonique — opérations NC01 à NC10
+
+Les thèmes historiques NC01–NC10 sont attestés dans l'inventaire, mais leurs corps historiques complets ne sont pas tous récupérés. Le fichier OPS-01 à OPS-10 est une reconstitution éditoriale et doit alimenter les leçons canoniques après fusion.
+
+| Référence historique | Source actuelle | Titre canonique proposé | État / action |
+|---|---|---|---|
+| NC01 | OPS-01 | Choisir l'opération adaptée à un problème | Reconstitution ; contrôler les situations et distracteurs |
+| NC02 | OPS-02 | Traduire un problème en expression numérique | Reconstitution ; conserver les parenthèses et la traduction inverse |
+| NC03 | OPS-03 | Respecter les priorités opératoires | Reconstitution ; contrôler calculs et exemples |
+| NC04 | OPS-04 | Enchaîner plusieurs opérations | Reconstitution ; contrôler les expressions et les priorités |
+| NC05 | OPS-05 | Nommer les opérations et distinguer termes/facteurs | Reconstitution ; aligner avec le vocabulaire officiel |
+| NC06 | OPS-06 + NC-03 du fichier fractions/littéral | Utiliser la distributivité simple | Fusion obligatoire ; ne pas créer deux leçons redondantes |
+| NC07 | OPS-07 | Reconnaître multiples et diviseurs | Reconstitution ; compléter avec factorisation d'entiers et division euclidienne quotient/reste |
+| NC08 | OPS-08 | Utiliser les critères de divisibilité par 3 et 9 | Reconstitution ; contrôler les exemples |
+| NC09 | OPS-09 | Diviser un nombre décimal par un nombre décimal | Reconstitution ; contrôler les transformations équivalentes |
+| NC10 | OPS-10 | Estimer et contrôler la vraisemblance d'un résultat | Reconstitution ; conserver l'estimation distincte du résultat exact |
+
+**Gaps à combler dans le lot opérations :**
+1. Ajouter explicitement les automatismes de multiplication/division par 10, 100 et 1 000.
+2. Ajouter des produits décimaux simples (ex. 0,6 × 7 ; 40 × 0,03).
+3. Développer la division euclidienne quotient/reste dans le cours, pas seulement dans un QCM.
+4. Intégrer un algorithme simple de calcul numérique ou créer le renvoi explicite vers la progression de pensée informatique.
+5. Contrôler que les critères 2/5/10 sont traités comme acquis antérieurs et que les critères 3/9 sont enseignés en 5e.
+
+## 4. Correspondance canonique — nombres relatifs NC11 à NC21
+
+| Référence historique | Source actuelle | Titre canonique proposé | État / action |
+|---|---|---|---|
+| NC11 | MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md | Comprendre les nombres relatifs | Corps complet disponible ; provenance exacte historique à confirmer |
+| NC12 | M5-NC-11 + L-REL-COMPARER | Repérer et placer un nombre relatif sur une droite graduée | **Gap de leçon dédiée** ; le programme exige lecture d'abscisse et placement. À rédiger ou à isoler explicitement |
+| NC13 | LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md | Comparer et ranger des nombres relatifs décimaux | Reconstitution ; QCM et transfert présents |
+| NC14 | même fichier | Déterminer l'opposé d'un nombre relatif | Reconstitution ; QCM et transfert présents |
+| NC15 | même fichier | Comprendre la distance à zéro et la valeur absolue | Reconstitution ; QCM et transfert présents |
+| NC16 | MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md | Additionner deux relatifs de même signe | Corps complet disponible ; recalculs initiaux effectués |
+| NC17 | même fichier | Additionner deux relatifs de signes différents | Corps complet disponible ; recalculs initiaux effectués |
+| NC18 | NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md | Soustraire deux nombres relatifs | Reconstitution ; questions corrigées |
+| NC19 | même fichier | Simplifier une somme avec parenthèses | Reconstitution ; questions corrigées |
+| NC20 | même fichier | Enchaîner additions et soustractions de relatifs | Reconstitution ; vérifier l'ordre et les priorités |
+| NC21 | même fichier | Résoudre des problèmes avec des relatifs | Reconstitution ; banque de problèmes et évaluation |
+
+Les codes L-REL-* sont des identifiants sémantiques provisoires. Ne pas les remplacer silencieusement par NC12–NC15 tant que le rapprochement avec les traces historiques n'est pas clos. La leçon NC12 doit être explicitement couverte avant de déclarer le domaine complet.
+
+## 5. Correspondance canonique — fractions F01 à F13
+
+**Collision majeure :** le code F-04 du fichier principal désigne aujourd'hui « Calculer une fraction d'une quantité », alors que l'inventaire historique F04 désigne « Simplifier une fraction », notion reclassée en 4e. Le code F-04 du fichier ne doit donc pas être traité comme l'ID historique F04. De même, F-12/F-13 du fichier de compléments ne correspondent pas automatiquement aux codes historiques F12/F13.
+
+| Référence historique | Source actuelle | Titre canonique proposé | État / action |
+|---|---|---|---|
+| F01 | FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md, F-01 | Comprendre une fraction comme quotient et comme nombre | Consolidation ; QCM et exemple présents |
+| F02 | même fichier, F-02 | Placer une fraction sur une droite graduée | Consolidation ; vérifier le placement au-delà de 1 |
+| F03 | même fichier, F-03 | Reconnaître et produire des fractions équivalentes | Consolidation ; ne pas enseigner l'irréductibilité |
+| F04 | aucun cours 5e requis | Simplifier une fraction jusqu'à l'irréductibilité | **4e** ; ne pas importer comme attendu 5e |
+| F05 | même fichier, F-04 | Calculer une fraction d'une quantité | Renommer le code provisoire ; le contenu est sémantiquement F05 |
+| F06 | même fichier, F-05 | Comparer des fractions | Renommer le code provisoire ; contrôler les comparaisons de dénominateurs différents |
+| F07 | même fichier, F-06 | Encadrer une fraction par deux entiers consécutifs | Renommer le code provisoire ; le cas entier exact est correctement distingué |
+| F08 + F09 | même fichier, F-07 | Relier fractions, écritures décimales et pourcentages | Fusion éditoriale ; vérifier les écritures exactes/périodiques et ajouter 1 %, 10 %, 50 % d'une quantité |
+| F10 | même fichier, F-08 et F-09 | Additionner des fractions de même ou de différents dénominateurs | Deux étapes de progression ; corrections de dénominateur commun à conserver |
+| F11 | même fichier, F-10 | Soustraire des fractions | Renommer le code provisoire ; QCM et méthode présents |
+| F12 | même fichier, F-11 | Résoudre des problèmes avec des fractions | Renommer le code provisoire ; contrôler total/utilisé/reste/quantité inconnue |
+| F13 | COMPLEMENTS..., F-12 | Calcul mental avec les fractions usuelles | Correspondance probable avec l'ancien automatisme F13 ; vérifier la trace historique |
+| Extension | COMPLEMENTS..., F-13 | Décomposer et recomposer des fractions pour calculer | Complément éditorial ; à conserver si la progression le justifie, sans l'étiqueter F13 historique |
+
+Le fichier principal contient 11 leçons de fractions (F-01 à F-11) et 4 leçons de puissances/calcul littéral (NC-01 à NC-04), soit **15 sections de leçon**, et non 12. Le nombre indiqué dans son bilan doit être corrigé.
+
+## 6. Correspondance canonique — puissances et calcul littéral NC25 à NC41
+
+Les codes NC-01 à NC-04 du fichier FRACTIONS-CALCUL-LITTERAL sont en collision avec les historiques NC01 à NC04 des opérations. Ils ne doivent jamais être utilisés comme IDs canoniques. Les correspondances suivantes sont sémantiques :
+
+| Référence historique | Source actuelle | Titre canonique proposé | État / action |
+|---|---|---|---|
+| NC25 + NC27 | fichier fractions/littéral, NC-01 | Comprendre le carré et le cube d'un nombre | Consolider avec NC-C05 ; ne pas compter deux leçons |
+| NC26 | COMPLEMENTS..., NC-C05 | Connaître les carrés de 0 à 12 | Automatismes à intégrer dans le cours/sa révision, pas une leçon dupliquée |
+| NC28 | COMPLEMENTS..., NC-C06 | Calculer des expressions contenant des puissances simples | Ajouter le calcul d'expressions littérales avec puissance simple |
+| NC29 + NC30 | fichier fractions/littéral, NC-02 | Utiliser une lettre et calculer par substitution | Contenu disponible ; contrôler statut de la lettre et exemples |
+| NC31 + NC32 | fichier fractions/littéral, NC-03 | Réduire une expression littérale de la forme ax+b | Contenu disponible ; clarifier sommes/produits et termes de même nature |
+| NC33 | fichier fractions/littéral, NC-03 + OPS-06 | Développer par distributivité simple | Fusion obligatoire avec OPS-06 ; ajouter la factorisation simple par distributivité |
+| NC34 | aucun cours complet identifié | Factoriser une expression simple | **Gap** ; attendu 5e par distributivité simple, ne pas reclasser automatiquement en 4e |
+| NC35 + NC36 | COMPLEMENTS..., NC-C07 | Tester une égalité et vérifier une solution | Contenu partiel ; relier aux formes d'équations simples |
+| NC37 + NC38 | fichier fractions/littéral, NC-04 | Résoudre x+b=c et ax=c par opérations inverses | Contenu disponible ; rester strictement dans ces formes |
+| NC39 | aucun cours complet identifié | Démontrer une propriété générale par calcul littéral | **Gap** ; NC-C07 ne fait pas encore une démonstration générale complète |
+| NC40 | COMPLEMENTS..., NC-C07 | Réfuter une affirmation par un contre-exemple | Contenu partiel ; garder un exemple valide et distinguer preuve/contre-exemple |
+| NC41 | COMPLEMENTS..., NC-C08 | Produire une formule simple et l'utiliser | Contenu disponible ; vérifier les grandeurs, unités et substitutions |
+
+### Gaps calcul littéral à produire
+
+- Une démonstration complète d'une propriété générale par calcul littéral (par exemple somme de trois entiers consécutifs divisible par 3), avec raisonnement et explication.
+- Une leçon claire sur la factorisation simple par distributivité, avec lien inverse du développement.
+- Une activité sur la nature d'une expression (somme ou produit) et la réduction de termes.
+- Une expression littérale contenant une puissance simple évaluée par substitution.
+- Une révision qui distingue explicitement exemple, conjecture, preuve et contre-exemple.
+
+## 7. Transfert NC42 à NC45 vers pensée informatique
+
+Les thèmes NC42–NC45 sont attestés dans l'inventaire nombres/calculs, mais doivent être déplacés vers le domaine de pensée informatique (PI), sans perdre les liens pédagogiques :
+- garder les tâches de séquence simple, entrée/sortie, prédiction d'un résultat et boucle simple non conditionnelle en 5e ;
+- ne pas introduire prématurément les conditions, variables manipulées indépendamment et boucles conditionnelles reclassées aux niveaux ultérieurs ;
+- relier les algorithmes de calcul aux opérations et aux conjectures littérales, sans dupliquer les leçons de calcul.
+
+## 8. Révisions et évaluations : points de contrôle
+
+- M5-REV-NC03 Q3 contient encore une version source avec deux réponses équivalentes (5/10 et 1/2), puis une version de remplacement proposée. **Seule la version de remplacement** (4/10, 5/10, 6/10 ; réponse 5/10) peut être conservée dans un futur lot M182 ; la version source doit rester dans l'archive de provenance, non dans le payload.
+- M5-REV-NC05 comporte un transfert source menant à 2x+8=26, forme hors du socle 5e. Utiliser uniquement le remplacement numérique proposé (rectangle 9 cm × 4 cm, périmètre 26 cm).
+- Les évaluations de synthèse doivent être reliées aux IDs canoniques et ne pas compter deux fois une même notion fusionnée.
+- Chaque question doit avoir une seule bonne réponse, une explication exacte, un niveau de difficulté adapté et une ressource corrective liée pour l'import M182.
+
+## 9. État de validation par lot
+
+| Lot documentaire | État exact au 31/12/2026 | Prochaine action |
+|---|---|---|
+| Nombres relatifs NC11/16/17 | Rédigé ; contrôle éditorial et calculs initiaux présents ; exactitude historique non démontrée | Comparaison historique et audit interne croisé |
+| Relatifs reconstitués NC12–15 | Rédigés ; identifiants sémantiques provisoires | Ajouter/valider le placement NC12, résoudre IDs |
+| Relatifs NC18–21 | Reconstitutions rédigées ; contrôle arithmétique initial | Audit indépendant interne des questions et évaluations |
+| OPS01–10 | Reconstitutions rédigées ; calculs initiaux contrôlés | Ajouter gaps, fusion NC06/NC33, audit croisé |
+| Fractions F01–F11 + calcul littéral NC25–41 | Consolidation rédigée ; collision F04/NC01–04 et doublons | Corriger IDs, compléter gaps, audit |
+| Compléments F12–13 / NC-C05–08 | Compléments rédigés ; QCM NC-C06 et évaluation corrigés | Harmoniser, fusionner automatismes, audit |
+| Révisions NC01–05 | Récupérées ; NC03 Q3 et NC05 transfert source à exclure | Nettoyer le payload, audit des cinq révisions |
+
+Aucun de ces lots ne doit être qualifié « validé en interne » avant la clôture des gaps et la réussite des contrôles listés. La revue professionnelle reste un statut distinct, planifiable lot par lot après validation interne.
+
+## 10. Sources officielles
+
+- BO n°10 du 5 mars 2026, arrêté MENE2602912A : https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A
+- PDF officiel du Bulletin officiel n°10 : https://www.education.gouv.fr/sites/default/files/document/Bulletin%20officiel%20n%C2%B0%2010%20du%205%20mars%202026-480833.pdf
+- Entrée en vigueur : 5e à la rentrée 2026-2027 ; 4e à la rentrée 2027-2028 ; 3e à la rentrée 2028-2029.
+
