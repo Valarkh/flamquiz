@@ -2,7 +2,7 @@
 
 - Date de l'audit : 31 décembre 2026.
 - Programme applicable : arrêté MENE2602912A du 18 février 2026, BO n°10 du 5 mars 2026 ; application en 5e à la rentrée 2026-2027.
-- Statut : référentiel de rapprochement et d'arbitrage ; les IDs proposés ci-dessous ne sont pas encore enregistrés dans le catalogue applicatif.
+- Statut : référentiel de rapprochement et d'arbitrage ; les 11 IDs canoniques du domaine nombres relatifs sont maintenant enregistrés dans le catalogue applicatif comme entrées éditoriales. Les autres domaines restent à canonicaliser.
 - Objectif : préserver les textes récupérés, éviter les doublons, résoudre les collisions d'identifiants et préparer des lots M182 cohérents.
 
 ## 1. Règle de canonicalisation
@@ -11,7 +11,7 @@ Les codes historiques NC/F sont des repères de corpus, pas des identifiants app
 
 `5e.maths.nombres-et-calculs.<slug-du-titre>`
 
-Les IDs définitifs seront produits par `makeLessonId` à partir du titre canonique approuvé. Les codes historiques et provisoires resteront dans les champs de provenance et de correspondance, jamais comme source unique de vérité.
+Les IDs définitifs sont produits par `makeLessonId` à partir du titre canonique approuvé. Les 11 titres du domaine relatifs sont déjà enregistrés ; les titres des autres domaines restent à arbitrer. Les codes historiques et provisoires resteront dans les champs de provenance et de correspondance, jamais comme source unique de vérité.
 
 Chaque ligne doit distinguer :
 - **historique exact récupéré** : corps d'origine retrouvé et vérifié ;
@@ -66,21 +66,21 @@ Les thèmes historiques NC01–NC10 sont attestés dans l'inventaire, mais leurs
 
 ## 4. Correspondance canonique — nombres relatifs NC11 à NC21
 
-| Référence historique | Source actuelle | Titre canonique proposé | État / action |
-|---|---|---|---|
-| NC11 | MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md | Comprendre les nombres relatifs | Corps complet disponible ; provenance exacte historique à confirmer |
-| NC12 | COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md, REL-PLACEMENT | Lire et placer un nombre relatif sur une droite graduée | Reconstitution rédigée ; audit interne à effectuer |
-| NC13 | LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md | Comparer et ranger des nombres relatifs décimaux | Reconstitution ; QCM et transfert présents |
-| NC14 | même fichier | Déterminer l'opposé d'un nombre relatif | Reconstitution ; QCM et transfert présents |
-| NC15 | même fichier | Comprendre la distance à zéro et la valeur absolue | Reconstitution ; QCM et transfert présents |
-| NC16 | MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md | Additionner deux relatifs de même signe | Corps complet disponible ; recalculs initiaux effectués |
-| NC17 | même fichier | Additionner deux relatifs de signes différents | Corps complet disponible ; recalculs initiaux effectués |
-| NC18 | NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md | Soustraire deux nombres relatifs | Reconstitution ; questions corrigées |
-| NC19 | même fichier | Simplifier une somme avec parenthèses | Reconstitution ; questions corrigées |
-| NC20 | même fichier | Enchaîner additions et soustractions de relatifs | Reconstitution ; vérifier l'ordre et les priorités |
-| NC21 | même fichier | Résoudre des problèmes avec des relatifs | Reconstitution ; banque de problèmes et évaluation |
+| Référence historique | Source actuelle | Titre canonique | ID applicatif enregistré | État / action |
+|---|---|---|---|---|
+| NC11 | MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md | Comprendre les nombres relatifs | `5e.maths.nombres-et-calculs.comprendre-les-nombres-relatifs` | Entrée éditoriale ; M182 lot 01 ; corps historique exact non démontré |
+| NC12 | COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md, REL-PLACEMENT | Lire et placer un nombre relatif sur une droite graduée | `5e.maths.nombres-et-calculs.lire-et-placer-un-nombre-relatif-sur-une-droite-graduee` | Entrée éditoriale ; M182 lot 01 ; reconstitution à auditer |
+| NC13 | LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md | Comparer et ranger des nombres relatifs décimaux | `5e.maths.nombres-et-calculs.comparer-et-ranger-des-nombres-relatifs-decimaux` | Entrée éditoriale ; M182 à préparer au lot suivant |
+| NC14 | même fichier | Déterminer l'opposé d'un nombre relatif | `5e.maths.nombres-et-calculs.determiner-l-oppose-d-un-nombre-relatif` | Entrée éditoriale ; M182 à préparer au lot suivant |
+| NC15 | même fichier | Comprendre la distance à zéro et la valeur absolue | `5e.maths.nombres-et-calculs.comprendre-la-distance-a-zero-et-la-valeur-absolue` | Entrée éditoriale ; M182 à préparer au lot suivant |
+| NC16 | MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md | Additionner deux nombres relatifs décimaux de même signe | `5e.maths.nombres-et-calculs.additionner-deux-nombres-relatifs-decimaux-de-meme-signe` | Entrée éditoriale ; M182 lot 01 ; calculs initiaux contrôlés |
+| NC17 | même fichier | Additionner deux nombres relatifs décimaux de signes différents | `5e.maths.nombres-et-calculs.additionner-deux-nombres-relatifs-decimaux-de-signes-differents` | Entrée éditoriale ; M182 lot 01 ; calculs initiaux contrôlés |
+| NC18 | NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md | Soustraire deux nombres relatifs | `5e.maths.nombres-et-calculs.soustraire-deux-nombres-relatifs` | Entrée éditoriale ; M182 à préparer au lot suivant |
+| NC19 | même fichier | Simplifier une somme de nombres relatifs avec des parenthèses | `5e.maths.nombres-et-calculs.simplifier-une-somme-de-nombres-relatifs-avec-des-parentheses` | Entrée éditoriale ; M182 à préparer au lot suivant |
+| NC20 | même fichier | Enchaîner additions et soustractions de nombres relatifs | `5e.maths.nombres-et-calculs.enchainer-additions-et-soustractions-de-nombres-relatifs` | Entrée éditoriale ; M182 à préparer au lot suivant |
+| NC21 | même fichier | Résoudre des problèmes avec des nombres relatifs | `5e.maths.nombres-et-calculs.resoudre-des-problemes-avec-des-nombres-relatifs` | Entrée éditoriale ; M182 à préparer au lot suivant |
 
-Les codes L-REL-* sont des identifiants sémantiques provisoires. Ne pas les remplacer silencieusement par NC12–NC15 tant que le rapprochement avec les traces historiques n'est pas clos. La leçon NC12 doit être explicitement couverte avant de déclarer le domaine complet.
+Les codes L-REL-* et les codes de travail NC restent des références de provenance. Les 11 IDs applicatifs ci-dessus sont les identifiants canoniques enregistrés ; les contenus NC13–15 et NC18–21 restent à migrer dans M182.
 
 ## 5. Correspondance canonique — fractions F01 à F13
 
@@ -151,8 +151,8 @@ La correspondance exacte de chaque NC42–NC45 avec les exercices historiques re
 | Lot documentaire | État exact au 31/12/2026 | Prochaine action |
 |---|---|---|
 | Nombres relatifs NC11/16/17 | Rédigé ; contrôle éditorial et calculs initiaux présents ; exactitude historique non démontrée | Comparaison historique et audit interne croisé |
-| Relatifs reconstitués NC12–15 | Reconstitutions rédigées ; placement NC12 ajouté dans le complément | Audit interne des coordonnées, graduations et QCM |
-| Relatifs NC18–21 | Reconstitutions rédigées ; contrôle arithmétique initial | Audit interne croisé des questions et évaluations |
+| Relatifs NC11/12/16/17 | 4 IDs canoniques enregistrés ; M182 lot 01 préparé (4 leçons, 4 ressources, 24 questions) ; droits non confirmés, 20 bindings de révision manquants | CI HOME-NATIVE, audit interne croisé et liaison des ressources avant M174 |
+| Relatifs NC13–15/18–21 | 7 IDs canoniques enregistrés ; contenus rédigés ou reconstitués, pas encore migrés dans M182 | Préparer le lot M182 suivant et auditer les QCM/évaluations |
 | OPS01–11 | Reconstitutions rédigées ; OPS-07 complété (division euclidienne) et OPS-11 ajouté | Audit interne, fusion NC06/NC33, renvoi algorithmique |
 | Fractions F01–F13 + calcul littéral NC25–41 | Consolidation et compléments rédigés ; collision F04/NC01–04 documentée | Harmoniser IDs, contrôler pourcentages et fusions |
 | Compléments F12–13 / NC-C05–08 + NC34/NC39/puissances | Compléments rédigés ; factorisation, preuve générale et puissance littérale ajoutées | Audit interne des raisonnements et QCM |
