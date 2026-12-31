@@ -782,3 +782,14 @@ Le recueil `docs/pedagogie/mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXE
 #### Seconde passe éditoriale M169 — 31/12/2026
 
 Le recueil GM a été affiné dans le commit `33085c048a2ce292db539ea225ed302ceadf5106` : distracteurs moins répétitifs, exemples de cours différenciés des items historiques, banque de problèmes explicitement thématique plutôt que présentée comme progression stricte, et volumes composés rattachés au réinvestissement des formules officielles. L'audit de couverture est synchronisé sur 15 problèmes. Le statut reste **non validé / non publiable** ; figures réelles, audit post-correction et relecture qualifiée restent requis.
+
+
+### Mathématiques 5e — fermeture rédactionnelle du bloc opératoire des relatifs (31/12/2026)
+
+Nouveau livrable : `docs/pedagogie/mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md` — commit `744fa85f4938b40a2517b76aaef258600759e8df`.
+
+Ce lot rédige les quatre leçons NC-18 à NC-21 (soustraction, parenthèses, enchaînements, problèmes), avec 20 questions corrigées, 12 exercices/problèmes, 12 automatismes, 12 QCM et une évaluation corrigée sur 20 points avec barème. Les textes complets NC-11/16/17 restent dans leur fichier historique versionné ; opposé, distance à zéro et comparaison sont des reconstitutions éditoriales distinctes. Les contenus NC-18 à NC-21 sont eux aussi des reconstitutions, car les corps historiques intégraux ne sont pas récupérés ; IDs provisoires.
+
+**Avancement réel :** le bloc des relatifs dispose désormais de matière rédigée pour sens/placement, opposé, distance/valeur absolue, comparaison/rangement, addition, soustraction, sommes avec parenthèses, enchaînements et problèmes. Ce bloc n'est pas encore un corpus final intégré : il reste à arbitrer les IDs, fusionner les fichiers sans perdre la provenance, dédoublonner et faire une revue indépendante/qualifiée.
+
+**Prochaine priorité nombres et calculs :** reprendre le bloc initial NC-01 à NC-10 (opérations, priorités, divisions décimales, multiples/diviseurs, divisibilité, estimation), combler les leçons qui ne sont présentes qu'en révisions ou inventaires, puis finaliser l'intégration des fractions et du calcul littéral déjà rédigés. Maintenir les frontières 5e/4e : pas de multiplication/division des relatifs, pas de simplification irréductible, pas d'équations (ax+b=c).
