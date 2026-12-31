@@ -516,3 +516,10 @@ Chaque leçon contient le cours, les objectifs, prérequis, un exemple résolu, 
 Fichier : `docs/pedagogie/mathematiques-5e/REVISION-STATISTIQUES-PROBABILITES-DP01-PR01-RECUPERATION.md`.
 
 DP01 : questions, choix, réponses et transfert récupérés ; explications détaillées et solution historique du transfert manquantes. PR01 : questions, choix, réponses, explication de Q5 et transfert récupérés ; explications Q1–Q4 et solution historique du transfert manquantes. Les corrections nouvellement rédigées sont isolées de la récupération. Statut : récupérations partielles à relire, pas de validation ni publication.
+
+
+### Révisions 5e PF01 et PI01 récupérées
+
+Fichier : `docs/pedagogie/mathematiques-5e/REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md`.
+
+PF01 : questions, choix, réponses et transfert retrouvés ; explications historiques détaillées et solution historique du transfert manquantes. PI01 : questions, choix, réponses et transfert retrouvés ; corrigé historique développé et solution du transfert manquants. Des compléments nouvellement rédigés sont clairement séparés de la récupération. Statut : à relire, non validé, non publié.
