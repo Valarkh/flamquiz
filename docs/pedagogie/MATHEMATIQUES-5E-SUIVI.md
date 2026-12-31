@@ -619,3 +619,34 @@ Le catalogue applicatif contient 11 IDs 5e. Le niveau 5e a été ajouté à la l
 ### Correction de provenance M182 — 31/12/2026
 
 L'audit structurel des trois lots M182 a détecté des champs de provenance contenant littéralement « undefined » dans les lots relatifs 01 et 02 (8 objets du lot 01, 14 du lot 02). Les identifiants de source existaient, mais le libellé généré était défectueux. Les 22 champs ont été reconstruits à partir des sourceIds réellement attachés aux leçons/ressources, avec les titres exacts des sources ; les deux tests d'import vérifient désormais l'absence de « undefined » et la présence de « Sources de provenance ». Le lot 6e n'avait pas ce défaut. Cela corrige la traçabilité affichée, sans modifier les contenus mathématiques.
+
+## 21. Audit initial opérations et calculs 5e — 31/12/2026
+
+Rapport : `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md`.
+
+- OPS-01 à OPS-11 relus ; premier contrôle arithmétique et structurel effectué ; aucun défaut de calcul certain relevé dans les éléments contrôlés.
+- Fusion obligatoire : OPS-06 + NC33 + cours de distributivité du fichier fractions/calcul littéral.
+- OPS-05 conserve le vocabulaire des opérations ; OPS-07 porte multiples/diviseurs, division euclidienne quotient/reste et factorisation simple.
+- Le renvoi vers l'attendu « algorithme de calcul numérique » doit être vérifié dans le corpus de pensée informatique.
+- OPS-11 doit être intégré aux automatismes sans dupliquer les cours.
+- 11 titres canoniques de travail sont proposés après fusion ; IDs applicatifs non encore enregistrés.
+- Statut : premier contrôle interne favorable, mais consolidation des doublons, audit pédagogique exhaustif, canonicalisation et intégration M182 restent à faire. Revue professionnelle, droits et bindings en attente. Aucun contenu n'est soumis ou publié.
+
+
+### IDs opérations calculés avec makeLessonId — proposition à valider
+
+Le référentiel canonique contient maintenant les 11 IDs déterministes proposés pour OPS-01 à OPS-11 après fusion OPS-06/NC33. Ils ont été calculés avec la fonction réelle `makeLessonId`, et non fabriqués à partir d'une convention approximative. Ils ne sont pas encore enregistrés dans le catalogue applicatif ; les titres et la fusion doivent être arbitrés avant l'intégration.
+
+
+## 22. Consolidation effective du bloc opérations/distributivité — 31/12/2026
+
+- NC-03 du fichier fractions/calcul littéral est désormais la leçon unique de réduction, distributivité numérique et littérale, factorisation simple par facteur commun ; six exercices corrigés et un transfert ont été intégrés.
+- OPS-06 et ALG-FACTORISER sont des renvois historiques vers NC-03 ; aucun ID ni import distinct ne doit être créé pour eux. NC06/NC33/NC34 historiques sont reliés à cette leçon, sans confusion avec NC03 historique (priorités opératoires).
+- OPS-05 a été recentré sur le vocabulaire ; OPS-07 porte multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
+- Rapport mis à jour : `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md`.
+- Premier contrôle arithmétique favorable ; consolidation documentaire effectuée. Le rapprochement algorithme/PI-04, les automatismes, la canonicalisation finale, l'audit pédagogique exhaustif et la revue professionnelle restent en attente. Aucun contenu n'est soumis ou publié.
+
+
+### Correspondance algorithmique — mise à jour 31/12/2026
+
+NC42–NC45 sont maintenant rapprochés de PI-01/PI-02/PI-04/PI-05 et PI-REPETITION-FIXE : séquencer, traduire une formule en instructions, prévoir un résultat et répéter un nombre fixé de fois. La couverture de chaque exercice doit encore être vérifiée dans l'audit croisé ; aucune leçon OPS supplémentaire n'est à créer.

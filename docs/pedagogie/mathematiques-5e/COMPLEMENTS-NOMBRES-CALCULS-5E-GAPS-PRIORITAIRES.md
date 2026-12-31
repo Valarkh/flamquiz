@@ -295,113 +295,17 @@ L'élève calcule 1 %, 10 % et 50 % d'une quantité en choisissant la division a
 
 ---
 
-# ALG-FACTORISER — Factoriser une expression simple par distributivité
+# ALG-FACTORISER — Correspondance fusionnée dans NC-03
 
-## Objectifs
-- Reconnaître un facteur commun dans une somme ou une différence.
-- Utiliser la distributivité dans les deux sens.
-- Factoriser des expressions très simples.
-- Vérifier une factorisation par développement.
+Ce code historique/provisoire ne constitue plus une leçon autonome. Son contenu de cours, ses exemples de factorisation et ses exercices sont intégrés dans **NC-03 — Réduire une expression simple et utiliser la distributivité** du fichier `FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md`.
 
-## Prérequis
-- Reconnaître un produit et une somme.
-- Développer une expression du type k(a+b) ou k(a−b).
-- Réduire des termes semblables.
+Arbitrage anti-doublon :
+- ne pas créer d'ID canonique distinct pour ALG-FACTORISER ;
+- ne pas importer ce bloc comme leçon séparée ;
+- conserver la progression unique : réduire des termes semblables, développer par distributivité simple, factoriser par facteur commun, puis vérifier par développement ;
+- les cas restent simples ; double distributivité et identités remarquables exclues.
 
-## Cours
-La distributivité permet de développer :
-\[
-k(a+b)=ka+kb
-\]
-et
-\[
-k(a-b)=ka-kb.
-\]
-
-Avant de transformer une expression, on identifie sa nature : 3x+2 est une somme (l'opération principale est l'addition) ; 5(x+2) est un produit (l'opération principale est la multiplication).
-
-La factorisation est le chemin inverse : on repère un facteur commun et on le met devant une parenthèse.
-- \(3x+6=3\times x+3\times2=3(x+2)\) ;
-- \(5a-10=5\times a-5\times2=5(a-2)\).
-
-Pour vérifier, on redéveloppe l'expression factorisée et on retrouve l'expression de départ.
-
-En 5e, on se limite à des cas simples où le facteur commun est évident. On n'introduit pas la double distributivité ni les identités remarquables.
-
-## Méthode
-1. Chercher un nombre ou une lettre présent dans chaque terme.
-2. Vérifier que ce facteur divise ou multiplie chaque terme.
-3. Écrire le facteur commun devant une parenthèse.
-4. Écrire dans la parenthèse ce qui reste après division de chaque terme par le facteur commun.
-5. Développer pour contrôler.
-
-## Exemples résolus
-- \(4x+12=4(x+3)\), car \(4x=4\times x\) et \(12=4\times3\).
-- \(6y-18=6(y-3)\).
-- \(2(a+5)=2a+10\) est le développement correspondant.
-
-## Erreurs fréquentes
-- Ne factoriser qu'un seul terme.
-- Oublier le signe dans la parenthèse.
-- Écrire \(3x+6=3(x+6)\) : le second terme doit aussi être divisé par 3.
-- Confondre factoriser et réduire.
-
-## Questions corrigées
-**Q1.** Quelle factorisation est correcte pour \(3x+12\) ?
-- A. \(3(x+4)\)
-- B. \(3(x+12)\)
-- C. \(x(3+12)\)
-
-**Réponse : A.** \(3(x+4)=3x+12\).
-
-**Q2.** \(5a-10\) se factorise en :
-- A. \(5(a-2)\)
-- B. \(5(a-10)\)
-- C. \(a(5-10)\)
-
-**Réponse : A.** \(5(a-2)=5a-10\).
-
-**Q3.** Développer \(2(x+5)\) donne :
-- A. \(2x+5\)
-- B. \(2x+10\)
-- C. \(x+10\)
-
-**Réponse : B.** Le facteur 2 multiplie les deux termes.
-
-**Q4.** Quelle expression est égale à \(7y+21\) ?
-- A. \(7(y+3)\)
-- B. \(7(y+21)\)
-- C. \(y(7+21)\)
-
-**Réponse : A.** \(7(y+3)=7y+21\).
-
-**Q5.** Quelle égalité est correcte ?
-- A. \(4x-8=4(x-2)\)
-- B. \(4x-8=4(x-8)\)
-- C. \(4x-8=x(4-8)\)
-
-**Réponse : A.** En développant \(4(x-2)\), on retrouve \(4x-8\).
-
-**Q6.** Quelle expression est un produit ?
-- A. 3x+2
-- B. 5(x+2)
-- C. x−7
-
-**Réponse : B.** L'opération principale de 5(x+2) est la multiplication par 5 ; les deux autres expressions sont des sommes ou différences.
-
-## Exercices corrigés
-1. Factoriser \(2x+8\). **Correction :** \(2(x+4)\).
-2. Factoriser \(5a+15\). **Correction :** \(5(a+3)\).
-3. Factoriser \(3y-12\). **Correction :** \(3(y-4)\).
-4. Développer \(6(x+2)\). **Correction :** \(6x+12\).
-5. Développer \(4(a-3)\). **Correction :** \(4a-12\).
-6. Vérifier que \(7(t+1)=7t+7\). **Correction :** développement des deux termes.
-
-## Transfert corrigé
-Un rectangle a une largeur x et une longueur x+3. Son périmètre s'écrit \(2x+2(x+3)\). On peut développer en \(4x+6\). La factorisation n'est pas nécessaire ici ; l'exemple sert à reconnaître le rôle de la distributivité dans une expression de périmètre. Aucun problème ne conduit à résoudre une équation de forme ax+b=c.
-
-## Critère de maîtrise
-L'élève reconnaît un facteur commun, factorise une expression simple et vérifie le résultat en développant.
+Le transfert du rectangle et les six exercices de factorisation/développement sont désormais dans NC-03. Les références historiques NC34, OPS-06, NC33 et ALG-FACTORISER pointent vers cette seule leçon fusionnée.
 
 ---
 
