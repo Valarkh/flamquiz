@@ -491,3 +491,15 @@ Le registre conversationnel atteste les thèmes et l'existence de contenus rédi
 ### Complément de récupération — inventaire opérations/calcul NC-01 à NC-10 (31/12/2026)
 
 Le fichier `mathematiques-5e/OPERATIONS-CALCULS-DIVISIBILITE-DIVISIONS-DECIMALES.md` produit dix leçons OPS-01 à OPS-10 à partir des thèmes connus de l'inventaire NC-01 à NC-10. Il s'agit de reconstitutions éditoriales et non de récupération exacte des textes historiques. La correspondance OPS/NC reste à arbitrer. OPS-06 distributivité recoupe NC-06 et la distributivité du calcul littéral ; fusion obligatoire avant canonisation.
+
+
+### Décision de production et de diffusion progressive — 31/12/2026
+
+L'utilisateur demande que tous les contenus 6e/5e déjà produits soient intégrés progressivement à l'application, sans attendre la fin de tous les domaines. La méthode est désormais :
+1. audit et validation internes par lot ;
+2. intégration au dépôt applicatif avec provenance et identifiants canoniques ;
+3. contribution au catalogue M174 et disponibilité en environnement de test/bêta lorsque le circuit technique le permet ;
+4. revue professionnelle par lot ;
+5. publication publique uniquement après revue professionnelle documentée, droits confirmés et autorisation explicite.
+
+La validation interne n'est pas une validation par un enseignant. L'intégration documentaire n'est pas une disponibilité dans l'application. La disponibilité en bêta n'est pas une publication publique. Les statuts détaillés sont définis dans docs/METHODE-PRODUCTION-PEDAGOGIQUE.md et docs/ROADMAP.md.
