@@ -494,3 +494,13 @@ Aucune modification de main, fusion, PR ou déploiement n'a été effectué dans
 - Maintenir une distinction explicite entre : rédigé, audit interne effectué, prêt pour revue professionnelle, validé par un professionnel, droits confirmés, autorisé, disponible en bêta privée et publié au public.
 
 Aucune modification de `main`, fusion, PR ou déploiement n'a été effectuée.
+
+
+## 17. Correction de provenance et audit interne M182 — 31 décembre 2026
+
+- Le contrôle CI du commit précédent `0055692d02ff55a33378fc1b706d8767794f2699` est terminé avec succès : Progression/runtime run `53036480869` et HOME-NATIVE-V1 run `53036480904`.
+- Synchronisation des dernières corrections depuis la branche documentaire : les deux lots relatifs 5e M182, leurs deux tests renforcés, le suivi 5e, le registre de récupération, le registre de revue professionnelle, le référentiel canonique nombres/calculs 5e, le rapport d'audit interne initial et le complément OPS-11 corrigé.
+- L'audit M182 couvre trois lots (6e lot 02, 5e relatifs lots 01 et 02), soit 15 leçons, 15 ressources correctives, 79 questions de leçon et 15 questions correctives. Les 79 questions de leçon ont fait l'objet d'une vérification manuelle des réponses et corrections dans le périmètre défini par le rapport.
+- Une anomalie de traçabilité a été corrigée : 22 champs de provenance des lots relatifs 5e contenaient « undefined » (8 dans le lot 01, 14 dans le lot 02). Les libellés sont reconstruits à partir des sourceIds réellement attachés ; les tests refusent désormais ces libellés défectueux.
+- Cette synchronisation et les tests automatisés ne constituent pas une validation professionnelle exhaustive. Les lots restent en brouillon, droits non confirmés, bindings correctifs en attente, non soumis et non publiés.
+- La branche `main` reste inchangée ; aucune fusion, PR ou déploiement n'est effectué.
