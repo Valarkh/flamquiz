@@ -1,7 +1,7 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
 > **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 31 décembre 2026.  
-> **Branche de suivi :** `integration/progression-hardening-m171-20261229`. HEAD de suivi vérifié : `4f5b5b5137b8fce52e5349be5507051aa4dde2ad` (M178). Dernier SHA exact validé par les deux workflows CI : `4f5b5b5137b8fce52e5349be5507051aa4dde2ad`. M178 est une livraison applicative de production pédagogique et de mesures ; elle ne vaut ni validation pédagogique des contenus ni conformité globale.  
+> **Branche de suivi :** `integration/progression-hardening-m171-20261229`. HEAD de suivi documentaire vérifié : `127cea06c8923dd233c5eb54d1046b396c02b330` (liaison ROADMAP/DECISIONS après M178). Dernier SHA applicatif exact validé par les deux workflows CI : `4f5b5b5137b8fce52e5349be5507051aa4dde2ad` (M178). M178 est une livraison applicative de production pédagogique et de mesures ; elle ne vaut ni validation pédagogique des contenus ni conformité globale.  
 > **CI M178 :** HOME-NATIVE [52950819574](https://github.com/Valarkh/flamquiz/actions/runs/52950819574) et Progression/runtime [52950819584](https://github.com/Valarkh/flamquiz/actions/runs/52950819584), toutes deux réussies sur le HEAD exact. `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147`. La conformité P9 globale reste ouverte.  
 > **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
