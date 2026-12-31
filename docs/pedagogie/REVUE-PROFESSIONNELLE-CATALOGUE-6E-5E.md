@@ -26,9 +26,9 @@ La validation professionnelle doit identifier le lot, les fichiers et le commit 
 
 | Lot | Niveau / domaine | Contenu disponible | État actuel | Revue professionnelle possible |
 |---|---|---|---|---|
-| M6-MATHS-LOT02 | 6e — nombres et calculs | 4 leçons, 4 ressources correctives, 28 questions candidates | Migré vers M182 ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
-| M5-REL-LOT01 | 5e — nombres relatifs | 4 leçons, 4 ressources correctives, 24 questions candidates | M182 préparé ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
-| M5-REL-LOT02 | 5e — nombres relatifs | 7 leçons, 7 ressources correctives, 42 questions candidates | M182 préparé ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
+| M6-MATHS-LOT02 | 6e — nombres et calculs | 4 leçons, 4 ressources correctives, 28 questions candidates | M182 versionné dans la branche applicative ; CI d'import verte ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
+| M5-REL-LOT01 | 5e — nombres relatifs | 4 leçons, 4 ressources correctives, 24 questions candidates | M182 versionné dans la branche applicative ; CI d'import verte ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
+| M5-REL-LOT02 | 5e — nombres relatifs | 7 leçons, 7 ressources correctives, 42 questions candidates | M182 versionné dans la branche applicative ; CI d'import verte ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
 | M5-OPS | 5e — opérations | 11 thèmes OPS, dont division euclidienne et produits décimaux | Reconstitutions rédigées ; audit interne en cours | Oui, en distinguant les reconstitutions |
 | M5-FRACTIONS-ALG | 5e — fractions, puissances, calcul littéral | Cours, exercices, révisions et compléments ; collisions d'IDs documentées | Consolidation et audit en cours | Oui, après consultation du référentiel canonique |
 | M5-PI | 5e — pensée informatique | 8 sections, 30 exercices, 12 automatismes, 20 QCM de révision, évaluation | Corpus enrichi ; audit interne et rapprochement historique en cours | Oui |
@@ -101,3 +101,10 @@ Pour chaque leçon ou lot, le professionnel peut consigner :
 - Une validation doit être datée et attribuée à un professionnel ; à défaut, le statut reste « revue professionnelle en attente ».
 - La publication publique demeure bloquée tant que les validations internes, professionnelles, les droits et les contrôles techniques requis ne sont pas réunis.
 
+
+
+## 7. Preuves de versionnement applicatif — 31 décembre 2026
+
+Les trois candidats M182 listés ci-dessus et leurs tests sont synchronisés dans la branche `integration/progression-hardening-m171-20261229`, commit `acd501b9cce7c461773086ed10278a25e040c703`. Les workflows associés à ce commit sont verts : progression/runtime run `53016046445` et HOME-NATIVE-V1 run `53016046529`. Cela établit le versionnement et la réussite des contrôles automatisés exécutés, pas une validation pédagogique professionnelle, une confirmation de droits ou une autorisation de publication publique.
+
+La revue peut donc commencer dès maintenant sur les trois lots, sans attendre la fin du corpus 5e. La fiche de décision doit citer la version exacte du lot et le commit examiné.
