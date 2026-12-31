@@ -89,7 +89,7 @@ Réponse : **B**. (4+6)×3=30.
 - C. 22
 - D. 42
 
-Réponse : **C**. 4×3+6=18 ? Correction : 12+6=18. La réponse correcte est **B**. Les distracteurs sont A=30, B=18, C=22, D=42.
+Réponse : **B**. 4×3+6=18.
 
 ## PI-03 — Identifier entrées, traitements et sorties
 
