@@ -650,3 +650,15 @@ Le référentiel canonique contient maintenant les 11 IDs déterministes propos�
 ### Correspondance algorithmique — mise à jour 31/12/2026
 
 NC42–NC45 sont maintenant rapprochés de PI-01/PI-02/PI-04/PI-05 et PI-REPETITION-FIXE : séquencer, traduire une formule en instructions, prévoir un résultat et répéter un nombre fixé de fois. La couverture de chaque exercice doit encore être vérifiée dans l'audit croisé ; aucune leçon OPS supplémentaire n'est à créer.
+
+
+## 23. Premier lot M182 opérations 5e — 31/12/2026
+
+Fichier candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
+
+- 10 leçons : OPS-01 à OPS-05 et OPS-07 à OPS-11 ; la distributivité OPS-06 est fusionnée dans NC-03 et n'est pas importée séparément.
+- 10 ressources correctives.
+- 30 questions de leçon + 10 questions correctives = 40 questions candidates.
+- Vérification structurelle locale : 20 contenus, 120 choix uniques, 40 prompts uniques, provenance et liens correctifs cohérents ; une seule bonne réponse par question.
+- Test d'import automatisé et catalogue applicatif : en attente.
+- Statut : brouillon, droits non confirmés, 30 bindings correctifs manquants, aucune soumission/publication. Revue professionnelle possible sur les textes, en distinguant les reconstitutions.
