@@ -462,3 +462,19 @@ Production :
 Les frontières de niveau sont explicitées : pas de réduction systématique à l'irréductible, pas de multiplication/division de fractions, pas de multiplication/division de relatifs, pas d'équation ax+b=c. Les textes historiques NC11/16/17 et les reconstitutions sur les relatifs restent des sources distinctes et ne sont pas déclarés récupérés dans ce nouveau recueil. NC42–45 doivent être transférés vers la pensée informatique.
 
 Statut : consolidation éditoriale de première rédaction, non validée et non publiable. Rapprochement des identifiants, fusion des doublons, vérification exhaustive et validation qualifiée restent à faire.
+
+
+## 14. Lot complet de première rédaction — pensée informatique (31/12/2026)
+
+Livrables :
+- `mathematiques-5e/PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md`
+- `mathematiques-5e/AUDIT-COUVERTURE-PENSEE-INFORMATIQUE-5E.md`
+
+Production :
+- 6 leçons PI-01 à PI-06 : algorithme, séquences, entrées/sorties, traduction de formules, prédiction et répétitions simples à nombre fixé.
+- 20 exercices/problèmes corrigés.
+- 12 automatismes.
+- 15 QCM corrigés.
+- 1 évaluation sur 20 points avec corrigé et barème.
+
+NC42–NC45 doivent être fusionnés/transférés dans PI ; les conditions et boucles conditionnelles sont exclues du socle visé. Statut : première rédaction complète du domaine ciblé, non validée et non publiable. Rapprochement historique, contrôle indépendant, harmonisation des IDs et validation qualifiée restent à faire.
