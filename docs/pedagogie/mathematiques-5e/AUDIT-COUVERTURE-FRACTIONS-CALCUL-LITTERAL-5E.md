@@ -91,3 +91,12 @@ Le lot contient dix leçons sémantiques OPS-01 à OPS-10 : choisir une opérati
 **Précaution d'identifiants :** le document utilise OPS-01 à OPS-10 et ne réattribue pas les anciens NC-01 à NC-10. Les codes canoniques devront être arbitrés à partir des sources historiques. OPS-06 recoupe la distributivité déjà rédigée dans le calcul littéral : fusion/référence croisée obligatoire avant intégration finale.
 
 **Provenance et statut :** reconstitution éditoriale à partir de l'inventaire, non transcription historique. Première rédaction et contrôle arithmétique interne ; non validée indépendamment ou par un enseignant, non publiable.
+
+
+## Addendum — compléments ciblés fractions, puissances et raisonnement (31/12/2026)
+
+Nouveau fichier : `COMPLEMENTS-FRACTIONS-PUISSANCES-RAISONNEMENT.md` — création `63a9996db5368c4d10ffa4618951061b630ca0bc`, correction de l'évaluation et du QCM `ee67fdf190a3439519d821ed7b8f354c2aeea090`.
+
+Le lot ajoute F-12 (calcul mental de fractions usuelles), F-13 (décomposition/recomposition), NC-C05 (carrés usuels de 0 à 12), NC-C06 (expressions avec carrés/cubes), NC-C07 (tester une égalité, vérifier une solution et utiliser un contre-exemple) et NC-C08 (construire une formule simple). Il comporte 16 exercices, 12 automatismes, 12 QCM et une évaluation complémentaire sur 20 points.
+
+Les codes sont provisoires. Les notions sont des compléments éditoriaux à confronter à l'inventaire NC25–NC41 et aux archives ; ils ne sont pas des textes historiques récupérés. Les calculs ont été revus à la rédaction ; le document reste non validé indépendamment/qualitativement et non publiable.
