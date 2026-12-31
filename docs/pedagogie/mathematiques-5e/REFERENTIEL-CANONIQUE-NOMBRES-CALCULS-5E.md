@@ -210,7 +210,7 @@ Les identifiants ci-dessous reproduisent la fonction réelle `makeLessonId` de `
 | OPS-11 | Multiplier et diviser par 10, 100 et 1 000 et calculer des produits décimaux simples | `5e.maths.nombres-et-calculs.multiplier-et-diviser-par-10-100-et-1-000-et-calculer-des-produits-decimaux-simples` |
 | NC-03 fusionnée | Réduire une expression simple et utiliser la distributivité | `5e.maths.nombres-et-calculs.reduire-une-expression-simple-et-utiliser-la-distributivite` |
 
-**Arbitrage :** OPS-06 n'a pas d'ID propre. NC-03 est conservée comme leçon unique de distributivité/factorisation ; les dix autres thèmes OPS forment dix leçons autonomes. Aucun de ces onze IDs n'est encore enregistré dans le catalogue applicatif à la date de cette proposition.
+**Arbitrage :** OPS-06 n'a pas d'ID propre. NC-03 est conservée comme leçon unique de distributivité/factorisation ; les dix autres thèmes OPS forment dix leçons autonomes. Les dix IDs OPS sont enregistrés dans le catalogue applicatif et couverts par le test M182 dédié. L'ID de NC-03 fusionnée reste distinct et sera enregistré avec le lot calcul littéral.
  
 ### Mise à jour anti-doublon — distributivité et vocabulaire (31/12/2026)
 
@@ -221,7 +221,7 @@ La consolidation documentaire est effectuée :
 - OPS-05 traite le vocabulaire des opérations ; OPS-07 traite multiples/diviseurs, division euclidienne, quotient/reste et factorisation simple d'entiers.
 - Les codes historiques NC06, NC33 et NC34 ainsi que le code provisoire OPS-06 sont des références de provenance vers la même leçon NC-03. Attention à la distinction typographique entre NC03 historique (priorités opératoires) et NC-03 du fichier littéral (distributivité).
 
-Les 11 IDs déterministes calculés précédemment pour OPS-01 à OPS-11 doivent être revus avant toute création de lot : l'ID proposé pour OPS-06 est annulé, et l'ID canonique de NC-03 doit être calculé à partir du titre fusionné approuvé. Il ne faut donc pas enregistrer 11 IDs pour le bloc OPS : il comporte 10 leçons autonomes après fusion OPS-06 dans NC-03.
+Les dix IDs déterministes du lot OPS-01 à OPS-05 et OPS-07 à OPS-11 sont désormais figés dans le lot M182 et enregistrés dans le catalogue applicatif. OPS-06 n'a aucun ID autonome. L'ID canonique de NC-03 fusionnée est distinct et sera porté par le futur lot calcul littéral.
 
 
 ### Correspondance algorithmique précisée — NC42 à NC45 (31/12/2026)
@@ -233,3 +233,8 @@ Le rapprochement de travail est désormais explicite, sans créer de nouvelles l
 - NC45 (répétition simple) → PI-REPETITION-FIXE.
 
 L'attendu d'algorithme de calcul numérique est couvert par la lecture/exécution d'une séquence, la traduction d'une formule en instructions et la prédiction du résultat. Le lien doit être confirmé dans l'audit pédagogique croisé des exercices PI, mais il n'y a pas lieu de créer une leçon OPS supplémentaire qui répéterait PI-02/PI-04/PI-05.
+
+
+### État du lot M182 opérations après enrichissement — 31/12/2026
+
+Le fichier `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json` contient 10 leçons, 10 ressources correctives, 35 questions de leçon et 10 questions correctives. Les questions OPS-07-Q04 à Q06 et OPS-11-Q04 à Q05 ont été ajoutées pour ne pas perdre des attendus présents dans les sources. Les dix IDs canoniques ont été enregistrés dans `backend/src/lesson-catalogue.js` sur la branche applicative. Le test d'import dédié est ajouté ; son résultat CI est encore en cours de vérification. Les droits restent non confirmés et 35 bindings correctifs sont manquants.
