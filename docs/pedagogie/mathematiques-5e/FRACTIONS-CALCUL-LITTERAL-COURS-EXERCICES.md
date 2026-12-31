@@ -539,6 +539,21 @@ Réponse : **A**. En développant, \(3(x+4)=3x+12\).
 
 Réponse : **A**. Le développement donne \(5a-10\).
 
+
+### Exercices corrigés
+1. Factoriser \(2x+8\). **Correction :** \(2(x+4)\).
+2. Factoriser \(5a+15\). **Correction :** \(5(a+3)\).
+3. Factoriser \(3y-12\). **Correction :** \(3(y-4)\).
+4. Développer \(6(x+2)\). **Correction :** \(6x+12\).
+5. Développer \(4(a-3)\). **Correction :** \(4a-12\).
+6. Vérifier que \(7(t+1)=7t+7\). **Correction :** le développement donne bien \(7t+7\).
+
+### Transfert corrigé
+Un rectangle a une largeur x et une longueur x+3. Son périmètre s'écrit \(2x+2(x+3)\). En développant, on obtient \(2x+2x+6=4x+6\). Le résultat exprime le périmètre en fonction de x.
+
+### Critère de maîtrise
+L'élève réduit des termes de même nature, développe une expression numérique ou littérale simple, factorise par facteur commun dans un cas accessible et vérifie une transformation par développement. La double distributivité et les identités remarquables ne sont pas attendues.
+
 ## NC-04 — Comprendre une égalité et résoudre des équations simples
 
 ### Objectifs
