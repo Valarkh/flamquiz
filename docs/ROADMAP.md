@@ -750,3 +750,21 @@ Première consolidation :
 Les frontières 5e/4e sont rappelées : irréductibilité, multiplication/division des fractions et des relatifs, équations ax+b=c sont hors socle 5e. NC42–45 sont à transférer en pensée informatique. Les textes historiques NC11/16/17 et les leçons relatives reconstituées restent distingués de cette consolidation.
 
 **Statut :** première consolidation éditoriale, non validée et non publiable. Rapprochement historique, harmonisation des IDs, revue indépendante et validation qualifiée restent nécessaires. Prochaine priorité : terminer le bloc pensée informatique et les automatismes/problèmes relatifs, puis consolider l'ensemble du domaine nombres et calculs.
+
+
+### Mathématiques 5e — pensée informatique (31/12/2026)
+
+Nouveaux livrables :
+- `docs/pedagogie/mathematiques-5e/PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-PENSEE-INFORMATIQUE-5E.md`
+
+Première rédaction :
+- 6 leçons PI-01 à PI-06 ;
+- 20 exercices/problèmes corrigés ;
+- 12 automatismes ;
+- 15 QCM ;
+- une évaluation sur 20 points avec corrigé et barème.
+
+Périmètre : séquences, entrées/sorties, formules simples, prédiction, boucles à nombre fixé. Conditions et boucles conditionnelles exclues. NC42–NC45 à transférer ici.
+
+**Statut :** première rédaction, non validée et non publiable. Contrôle du programme, fusion avec PI historiques, harmonisation des IDs et revue indépendante restent nécessaires.
