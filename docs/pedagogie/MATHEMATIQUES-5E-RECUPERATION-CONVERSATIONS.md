@@ -415,3 +415,14 @@ Les recherches de contexte des 31/12/2026 vers 13:44–13:52 UTC confirment uniq
 Une recherche de contexte ciblée confirme que le sujet intégral n'est pas restitué. Elle apporte toutefois : répartition proposée (nombres/calculs25, géométrie25, statistiques/probabilités15, proportionnalité/fonctions20, pensée informatique5, problèmes transversaux10), explicitement à confronter aux vrais exercices ; fragments de l'exercice15 (moyenne simple/effectifs/fréquences), de l'exercice17 (expérience simple/équiprobabilité/fréquence observée), de l'exercice20 (séquence/boucle fixe), corrections de périmètre PS-06 et PS-09 ; transfert M5-FIN-01 « Organiser une sortie scolaire » : 25 élèves, transport8€/élève, musée5€/élève, budget350€, coûts200€ et125€, total325€, reste25€, option supplémentaire2€/élève non finançable ; variante28 élèves : total364€, dépassement14€.
 
 Archive détaillée : `mathematiques-5e/EVALUATION-FINALE-20-EXERCICES-RECUPERATION-PARTIELLE.md`. Une série de 12 questions complémentaires est explicitement un complément, pas un remplacement du sujet de 20 exercices. Le barème par exercice, le sujet intégral et les corrigés complets restent non récupérés.
+
+
+## 25. Géométrie — complément Q5–Q8, leçons C01–C03 et décisions de fusion
+
+Clarification : aucune source retrouvée ne restitue une évaluation autonome de géométrie à 15 questions. Les quatre items précisément identifiés sont Q5 à Q8 d'un complément distinct de 12 questions : Q5 angles alternes-internes 68° → 68° (B) ; Q6 triangle 48° et 67° → troisième angle 65° (B) ; Q7 définition de hauteur passant par un sommet et perpendiculaire au côté opposé/prolongement (A) ; Q8 prisme droit aire de base18 cm² × hauteur7 cm →126 cm³ (C). Distracteurs et formulations intégrales non restitués ; conformité du volume de prisme à vérifier avant réemploi.
+
+Les traces attestent l'existence des leçons complètes M5-GEO-C01 hauteurs/orthocentre, C02 médianes/aires égales et C03 parallélisme/angles, chacune avec cours, exemple résolu, trois QCM corrigés, erreur fréquente et transfert ; leur texte intégral doit être réinséré depuis la source conversationnelle. Les compléments A09–A11 sont seulement mentionnés, sans contenu exact récupéré.
+
+Décisions de consolidation à appliquer : GEO-48/83/84 hauteurs-médianes ; GEO-64/65 symétrie centrale ; GEO-62/87 vues de solides ; GEO-73/89 à comparer ; GEO-79/85 médiatrices/cercle circonscrit ; GEO-59/88 restent séparés (disque/patron cylindre) ; GEO-67 repérage conservé et GEO-68 translation reclassée 4e ; GEO-69/71 limiter aux propriétés du niveau ; GEO-90–100 comparer et fusionner les répétitions ; GEO-46 approfondissement ; GEO-98 propriété du triangle rectangle inscrit dans un demi-cercle retirée du socle 5e ; GEO-70 périmètre à intégrer aux problèmes si redondant.
+
+Archive détaillée : `mathematiques-5e/GEOMETRIE-COMPLEMENT-QUESTIONS-ET-FUSIONS-RECUPERATION.md`. Le lot géométrie reste à consolider et n'est pas déclaré terminé.
