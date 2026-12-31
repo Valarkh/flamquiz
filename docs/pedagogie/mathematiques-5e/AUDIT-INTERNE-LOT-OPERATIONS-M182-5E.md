@@ -74,3 +74,15 @@ Correction effectuée dans `MATHS-5E-FRACTIONS-LITTERAL-LOT01.json` :
 - test de non-régression renforcé pour vérifier les éléments attendus du cours et l'absence de texte parasite dans l'explication.
 
 Ce correctif ne modifie ni le nombre de leçons ni le nombre de questions. Il est synchronisé entre la branche documentaire et la branche applicative. La CI applicative doit être relancée/confirmée sur le HEAD intégrant ce correctif avant de déclarer cette correction techniquement vérifiée.
+
+
+## 7. Limite de complétude du payload — à traiter dans le lot suivant
+
+Le fichier source OPS contient aussi une banque de 10 problèmes, 10 automatismes, 12 QCM et une évaluation de synthèse sur 20 points. Le lot JSON actuel contient 35 questions de leçon et 10 questions correctives, mais ne transpose pas encore intégralement ces banques et l'évaluation dans les structures éditoriales applicatives.
+
+En conséquence :
+- le lot M182 actuel est un premier lot structuré de leçons et de questions de contrôle, pas une migration exhaustive de tous les exercices/révisions/évaluations du document source ;
+- les banques et l'évaluation restent consultables dans le document pédagogique, mais leur structuration complète dans les payloads M182 doit être réalisée avant de considérer le domaine comme intégralement migré ;
+- le statut de complétude pédagogique du domaine opérations reste ouvert, même si les 45 questions déjà structurées ont passé le premier contrôle.
+
+Cette limite est explicitement inscrite pour éviter de confondre présence du document source, intégration partielle au JSON, et disponibilité effective dans l'application.
