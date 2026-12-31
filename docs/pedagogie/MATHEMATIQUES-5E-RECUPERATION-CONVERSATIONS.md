@@ -387,3 +387,10 @@ Les données, questions/résultats récupérés et calculs vérifiés sont mis e
 ## 20. Problèmes PS-30 à PS-35 — récupération
 
 Les formulations centrales, données et résultats retrouvés sont consignés dans `mathematiques-5e/PROBLEMES-PS30-PS35-RECUPERATION.md`. PS-30 et PS-31 disposent d'un énoncé central et de questions/résultats connus ; PS-32 à PS-34 disposent des données et résultats principaux ; PS-35 conserve les propriétés récupérées mais pas le texte intégral des consignes. Figures, distracteurs et corrigés développés restent à récupérer ou à rédiger comme nouvelles versions. Aucun problème n'est validé ou publiable.
+
+
+## 21. Exercices de maîtrise EM-01 à EM-05 — source intégrale identifiée, corps non récupéré
+
+Une recherche de contexte antérieur identifie une trace du 31/12/2026 vers 13:23 UTC (c0/c1/c2) signalant que les cinq exercices sont complets dans la conversation : un énoncé de cinq questions et un corrigé par exercice. Aucun choix de réponses ni figure distincte n'est signalé. Les transferts sont référencés dans la grille de compétences : EM-01 nombres/calculs ; EM-02 grandeurs/conversions ; EM-03 géométrie ; EM-04 géométrie ; EM-05 données/statistiques et proportionnalité/fonctions.
+
+La recherche n'a toutefois restitué que ce résumé, et non le corps des messages originaux ; une recherche ciblant les messages sources n'a pas retrouvé la conversation. Les textes intégraux sont attestés dans l'historique mais non récupérés dans le dépôt. Ne pas les réécrire en prétendant les restaurer. Thèmes confirmés : EM-01 divisibilité ; EM-02 durées ; EM-03 angles/parallélisme ; EM-04 médiatrice/cercle circonscrit ; EM-05 graphique de proportionnalité/cycliste.
