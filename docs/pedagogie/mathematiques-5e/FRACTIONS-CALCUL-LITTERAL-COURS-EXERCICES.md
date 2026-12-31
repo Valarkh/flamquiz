@@ -452,37 +452,92 @@ Réponse : **B**.
 
 Réponse : **A**. 4 × 3 + 1 = 13.
 
-## NC-03 — Réduire une expression simple et utiliser la distributivité
+## NC-03 — Réduire une expression simple et utiliser la distributivité (leçon fusionnée)
 
 ### Objectifs
-- Regrouper des termes de même nature.
-- Comprendre la distributivité de la multiplication sur l'addition.
-- Développer une expression très simple.
+- Regrouper des termes de même nature dans une expression simple.
+- Développer une expression numérique ou littérale par distributivité simple.
+- Reconnaître un facteur commun et factoriser dans des cas simples.
+- Vérifier une transformation en développant ou en remplaçant la lettre par une valeur.
+
+### Prérequis
+- Connaître les priorités opératoires et les parenthèses.
+- Comprendre la multiplication comme produit.
+- Utiliser une lettre pour représenter un nombre.
+- Distinguer une somme, une différence et un produit.
 
 ### Cours
-On peut additionner des termes qui contiennent la même partie littérale : 3x + 2x = 5x. En revanche, 3x et 2 ne sont pas des termes de même nature.
+**Réduire une expression.** On peut additionner ou soustraire des termes de même nature : \(3x+2x=5x\). En revanche, \(3x\) et 2 ne sont pas des termes de même nature. Ainsi :
+\[
+5a+2+3a+4=8a+6.
+\]
 
-La distributivité permet d'écrire a(b+c) = ab + ac. Exemple : 3(x+4) = 3x + 12. On peut vérifier avec une valeur de x.
+**Développer par distributivité.** Un facteur placé devant une parenthèse multiplie chacun des termes de cette parenthèse :
+\[
+k(a+b)=ka+kb,\qquad k(a-b)=ka-kb.
+\]
+Cela fonctionne pour les calculs numériques comme pour les expressions littérales :
+- \(7(20+3)=7\times20+7\times3=140+21=161\) ;
+- \(3(x+4)=3x+12\) ;
+- \(9\times18=9(20-2)=180-18=162\).
+
+**Factoriser par facteur commun.** C'est le chemin inverse : on repère un facteur commun à tous les termes et on le place devant une parenthèse :
+- \(3x+6=3(x+2)\) ;
+- \(5a-10=5(a-2)\).
+Pour vérifier, on redéveloppe l'expression factorisée et on retrouve l'expression de départ.
+
+En 5e, on se limite à des cas simples où le facteur commun est évident. On n'introduit ni double distributivité ni identités remarquables.
+
+### Méthode
+1. Pour réduire, repérer les termes de même nature et regrouper uniquement ceux-là.
+2. Pour développer, multiplier le facteur par chacun des termes de la parenthèse.
+3. Pour factoriser, repérer le facteur commun puis écrire dans la parenthèse ce qui reste après division de chaque terme par ce facteur.
+4. Vérifier en redéveloppant ou en testant une valeur simple de la lettre.
 
 ### Exemple résolu
-Réduire 5a + 2 + 3a + 4. On regroupe les termes en a et les nombres : 5a + 3a = 8a ; 2 + 4 = 6. Résultat : 8a + 6.
+Réduire puis factoriser une expression simple :
+\[
+5a+2+3a+4=8a+6=2(4a+3).
+\]
+Vérification : \(2(4a+3)=8a+6\). Le facteur 2 est commun aux deux termes.
 
 ### Questions corrigées
-**Q1.** 4x + 3x =
+**Q1.** \(4x+3x\) =
 - A. 7
 - B. 7x
 - C. 12x
 - D. 7x²
 
-Réponse : **B**.
+Réponse : **B**. On additionne les coefficients des termes en x.
 
-**Q2.** 2(x+5) =
-- A. 2x + 5
-- B. 2x + 10
-- C. x + 10
-- D. 7x
+**Q2.** \(2(x+5)\) =
+- A. \(2x+5\)
+- B. \(2x+10\)
+- C. \(x+10\)
+- D. \(7x\)
 
 Réponse : **B**. Le facteur 2 multiplie chacun des deux termes.
+
+**Q3.** \(7(20+3)\) vaut :
+- A. 161
+- B. 143
+- C. 140
+
+Réponse : **A**. \(140+21=161\).
+
+**Q4.** \(3x+12\) se factorise en :
+- A. \(3(x+4)\)
+- B. \(3(x+12)\)
+- C. \(x(3+12)\)
+
+Réponse : **A**. En développant, \(3(x+4)=3x+12\).
+
+**Q5.** Quelle expression est égale à \(5a-10\) ?
+- A. \(5(a-2)\)
+- B. \(5(a-10)\)
+- C. \(a(5-10)\)
+
+Réponse : **A**. Le développement donne \(5a-10\).
 
 ## NC-04 — Comprendre une égalité et résoudre des équations simples
 
