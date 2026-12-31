@@ -660,5 +660,5 @@ Fichier candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
 - 10 ressources correctives.
 - 35 questions de leçon + 10 questions correctives = 45 questions candidates. Les 3 questions supplémentaires OPS-07 et les 2 questions OPS-11 complètent les thèmes laissés de côté dans la première sélection.
 - Vérification structurelle : 20 contenus, 135 choix uniques, 45 prompts uniques, provenance et liens correctifs cohérents ; une seule bonne réponse par question.
-- Les 10 IDs canoniques sont enregistrés dans le catalogue applicatif ; le test d'import dédié est présent et la CI de validation est en cours.
+- Les 10 IDs canoniques sont enregistrés dans le catalogue applicatif ; les 53 tests backend/runtime de la CI passent, dont le test d'import dédié et les trois lots M182.
 - Statut : brouillon, droits non confirmés, 35 bindings correctifs manquants, aucune soumission/publication. Revue professionnelle possible sur les textes, en distinguant les reconstitutions.
