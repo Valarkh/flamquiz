@@ -8,10 +8,10 @@
 
 ## 1. Couverture produite
 
-- 6 leçons : algorithme/instructions, séquences, entrées/sorties, traduction de formules, prédiction d'un résultat, répétitions simples à nombre fixé.
-- 20 exercices/problèmes corrigés.
+- 8 leçons : algorithme/instructions, séquences, entrées/sorties, traduction de formules, prédiction, paramètres/valeurs, répétitions simples à nombre fixé, formulation de conjectures.
+- 30 exercices/problèmes corrigés.
 - 12 automatismes.
-- 15 QCM corrigés.
+- 20 QCM corrigés.
 - 1 évaluation de synthèse sur 20 points avec corrigé et barème.
 
 ## 2. Correspondance avec l'inventaire historique
@@ -22,14 +22,15 @@ Le lot reprend les notions de PI01 à PI08 et PI-A01 à PI-A05 :
 - PI03 : entrées et sorties ;
 - PI04 / PI-A03 : traduire une formule en instructions ;
 - PI05 / PI-A04 : prévoir un résultat ;
-- PI06 : paramètres et valeurs ;
-- PI07–PI08 / PI-A05 : répétitions fixes et tracés simples.
+- PI06 : paramètres et valeurs, maintenant couvert par PI-PARAMETRES-VALEURS ;
+- PI07–PI08 / PI-A05 : répétitions fixes et tracés simples, maintenant regroupés sous PI-REPETITION-FIXE ;
+- Conjectures à partir d'un algorithme ou d'un tableur : nouveau contenu PI-CONJECTURE, relié au calcul littéral ALG-PREUVE.
 
 NC42 à NC45 sont à transférer ici pour éviter une double appartenance. Les textes historiques complets ne sont pas tous récupérés dans ce nouveau document ; il s'agit d'une reconstitution éditoriale.
 
 ## 3. Frontières de niveau
 
-Le lot se limite aux séquences, entrées/sorties, formules simples, prédiction de résultats et boucles à nombre fixé. Il exclut explicitement les conditions, boucles conditionnelles et structures avancées. Cette frontière doit être contrôlée avec le texte intégral du programme et les exercices d'origine avant validation.
+Le lot se limite aux séquences, entrées/sorties, paramètres simples, formules, prédiction de résultats, répétitions à nombre fixé et conjectures à partir de tableaux/algorithmes. Il exclut explicitement les conditions, boucles conditionnelles et structures avancées. Cette frontière doit être contrôlée avec le texte intégral du programme et les exercices d'origine avant validation.
 
 ## 4. Contrôles ponctuels et points de vigilance
 
@@ -41,7 +42,7 @@ Le lot se limite aux séquences, entrées/sorties, formules simples, prédiction
 
 ## 5. Contrôles restant avant validation
 
-1. Rapprocher PI01–PI08, PI-A01–A05 et NC42–NC45 avec les sources historiques disponibles.
+1. Rapprocher PI01–PI08, PI-A01–A05 et NC42–NC45 avec les sources historiques disponibles ; l'ancienne section provisoire PI-06 sur les répétitions a été renommée pour éviter la collision avec l'historique PI06 paramètres/valeurs.
 2. Vérifier indépendamment chaque résultat et chaque distracteur.
 3. Vérifier les attentes exactes du programme 2026 pour les boucles et la notion de paramètre.
 4. Harmoniser les identifiants canoniques et les liens de progression.
@@ -49,4 +50,4 @@ Le lot se limite aux séquences, entrées/sorties, formules simples, prédiction
 
 ## 6. Conclusion
 
-Le domaine dispose d'une première base structurée couvrant les notions recensées. Il ne doit pas être marqué « validé » ou « publiable » avant les contrôles ci-dessus.
+Le domaine dispose maintenant de 8 sections de cours et d'un contenu dédié aux conjectures, avec 30 exercices, 20 QCM et une évaluation sur 20 points. Il reste en audit interne : ne pas le marquer « validé » ou « publiable » avant les contrôles ci-dessus.
