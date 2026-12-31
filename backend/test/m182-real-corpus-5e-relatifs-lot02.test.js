@@ -19,4 +19,6 @@ test("M182 — le deuxième lot de relatifs 5e compile sans soumission ni public
   assert.equal(compiled.publication.aiCalls, 0);
   const chain = compiled.candidates.find(candidate => candidate.contentId === "m5-rel-enchainements");
   assert.equal(chain.payload.lessonId, "5e.maths.nombres-et-calculs.enchainer-additions-et-soustractions-de-nombres-relatifs");
+  const priorityQuestion = chain.payload.questions.find(question => question.questionId === "NC-20-Q04");
+  assert.equal(priorityQuestion.q, "2+3×4 vaut :");
 });
