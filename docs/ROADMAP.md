@@ -714,3 +714,21 @@ Première rédaction structurée du domaine :
 Les frontières 5e/4e sont rappelées dans le recueil et l'audit : moyenne simple uniquement, pas de moyenne pondérée/médiane/étendue, pas d'événements contraires/union/intersection formalisés ni d'expériences à deux étapes en attendus 5e. Les données DP/PR historiques ne sont récupérées que partiellement ; les nouvelles leçons sont des reconstitutions éditoriales.
 
 **Statut :** première rédaction complète du domaine ciblé ; non validée et non publiable. Revue indépendante, harmonisation des IDs, figures et validation qualifiée restent nécessaires. Priorité suivante : finaliser un autre domaine complet en première rédaction, sans attendre la fin de toutes les validations, puis effectuer une passe transversale de corrections.
+
+
+### Mathématiques 5e — lot proportionnalité et dépendances (31/12/2026)
+
+Nouveaux livrables :
+- `docs/pedagogie/mathematiques-5e/PROPORTIONNALITE-FONCTIONS-COURS-EXERCICES.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-PROPORTIONNALITE-FONCTIONS-5E.md`
+
+Première rédaction structurée :
+- 7 leçons PF-01 à PF-07 ;
+- 20 exercices/problèmes corrigés ;
+- 12 automatismes ;
+- 15 QCM corrigés ;
+- une évaluation sur 20 points avec corrigé et barème.
+
+Les pourcentages simples restent en 5e ; les augmentations/diminutions par coefficient multiplicateur restent reclassées en 4e. Les nuages de points et dépendances simples sont couverts. Les identifiants PRP doivent être harmonisés avec les archives et les graphiques doivent être produits/contrôlés.
+
+**Statut :** première rédaction, non validée et non publiable. Revue indépendante, contrôle des graphiques, dédoublonnage des IDs et validation qualifiée restent nécessaires.
