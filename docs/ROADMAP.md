@@ -335,6 +335,44 @@ Critères de sortie :
 - Retours de bêta analysés et corrections prioritaires effectuées.
 - Autorisation explicite du propriétaire.
 
+## PLAN IMMÉDIAT — 5 CHANTIERS À RÉSOUDRE UN PAR UN
+
+> **Ordre de travail prioritaire.** Nous allons traiter ces cinq chantiers successivement, sans passer au suivant tant que le précédent n'a pas atteint ses critères de sortie et que son état n'a pas été vérifié. Le design doit accompagner les fonctionnalités réelles, jamais les remplacer. La refonte UI/UX intervient donc en cinquième et dernier chantier de cette séquence.
+
+1. **CHANTIER 1 — TERMINER LE PARCOURS ENFANT**
+   - Finaliser le parcours réel de bout en bout : accueil → profil → catalogue ou quiz personnel → activité → correction et explications → résultat → progression.
+   - Traiter les états chargement, erreur, absence de contenu, hors ligne, interruption et reprise.
+   - Ne présenter aucun contenu fictif ou non validé comme officiel.
+   - **Sortie attendue :** un enfant peut réellement apprendre ou réviser, terminer une activité et retrouver une progression cohérente.
+
+2. **CHANTIER 2 — TERMINER LE CATALOGUE PÉDAGOGIQUE ET SA CURATION**
+   - Rendre opérationnels les rôles, habilitations, soumissions, revues et publications.
+   - Vérifier les sources, leur indépendance, les explications, les programmes et les droits des contenus.
+   - Faire examiner les questions une par une ; conserver les statuts en attente tant qu'aucune validation requise n'est acquise.
+   - **Sortie attendue :** les premières leçons réelles sont traçables, correctement validées et publiables dans le catalogue partagé, sans mélanger les données privées des familles.
+
+3. **CHANTIER 3 — TERMINER L'ESPACE PARENTAL**
+   - Achever la connexion adulte et la gestion de la famille et des profils.
+   - Donner accès aux résultats, à l'activité et aux paramètres parentaux prévus, sans permettre de modifier les réponses ou résultats de l'enfant.
+   - Finaliser les parcours de sécurité, dont le PIN et les confirmations adaptées.
+   - **Sortie attendue :** un parent peut gérer les paramètres autorisés et consulter les informations attendues de sa famille.
+
+4. **CHANTIER 4 — TERMINER LE CYCLE FAMILLE, APPAREILS ET CONTINUITÉ**
+   - Achever l'ajout et la récupération sur un nouvel appareil, la synchronisation et la révocation.
+   - Démontrer export, suppression, sauvegarde indépendante et restauration.
+   - Vérifier les conflits, les interruptions, les réseaux instables et la continuité hors ligne sur des appareils représentatifs.
+   - **Sortie attendue :** les données familiales sont récupérables, isolées, sauvegardées et restaurables ; les limites restantes sont documentées et arbitrées.
+
+5. **CHANTIER 5 — REFONTE UI/UX ET ADAPTATION DE LA PLANCHE ESTHÉTIQUE**
+   - Partir des fonctionnalités et écrans réellement terminés dans les chantiers 1 à 4.
+   - Comparer chaque écran existant à la planche esthétique fournie et présenter les adaptations visuelles nécessaires.
+   - Revoir identité, composants, navigation, responsive, accessibilité, illustrations et animations ; ne rien considérer comme artistiquement validé sans le choix explicite du propriétaire.
+   - **Sortie attendue :** une expérience cohérente, professionnelle et adaptée au collège/lycée, qui rend les fonctionnalités plus claires et agréables sans en masquer les limites ni se substituer à elles.
+
+**Règle de progression :** un chantier à la fois. Pour chacun : état initial vérifié → travail ciblé → tests et preuves sur le SHA final → bilan des risques et critères de sortie → mise à jour de la roadmap → chantier suivant. Aucun lancement public n'est autorisé par l'achèvement de ces cinq chantiers à lui seul : les contrôles de bêta, sécurité, conformité et distribution restent obligatoires, ainsi que l'accord explicite du propriétaire.
+
+---
+
 ## 12. Ordre opérationnel des prochains lots
 
 L'ordre de réalisation suit les chapitres de cette roadmap. Le design est volontairement placé au **chapitre 6**, après la finalisation des parcours fonctionnels, de l'espace parental et du cycle famille/appareils.
