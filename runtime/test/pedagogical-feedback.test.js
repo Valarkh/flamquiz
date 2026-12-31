@@ -59,13 +59,17 @@ test("les réponses invalides sont refusées sans mutation de la question", () =
   assert.deepEqual(question, before);
 });
 
-test("le contrôle de transfert est distinct et ne révèle pas sa réponse", () => {
+test("le contrôle de transfert sépare strictement l'énoncé affichable des données de correction", () => {
   const transfer = getNearTransferCheck(question);
-  assert.equal(transfer.id, "volume-transfer-01");
-  assert.notEqual(transfer.q, question.q);
-  assert.equal(transfer.answer, 0);
-  assert.equal(transfer.why, "Le nombre de cubes unité est identique : le volume est donc égal.");
-  assert.equal(Object.hasOwn(transfer, "feedbackByChoice"), false);
+  assert.equal(transfer.prompt.id, "volume-transfer-01");
+  assert.notEqual(transfer.prompt.q, question.q);
+  assert.deepEqual(transfer.prompt.choices, question.transferCheck.choices);
+  assert.equal(Object.hasOwn(transfer.prompt, "answer"), false);
+  assert.equal(Object.hasOwn(transfer.prompt, "why"), false);
+  assert.equal(transfer.evaluation.answer, 0);
+  assert.equal(transfer.evaluation.explanation, question.transferCheck.why);
+  assert.equal(Object.isFrozen(transfer.prompt), true);
+  assert.equal(Object.isFrozen(transfer.prompt.choices), true);
 });
 
 test("un contrôle de transfert identique ou mal formé est écarté", () => {
@@ -74,10 +78,13 @@ test("un contrôle de transfert identique ou mal formé est écarté", () => {
   assert.equal(getNearTransferCheck({ ...question, transferCheck: { ...question.transferCheck, choices: [...question.choices] } }), null);
 });
 
-test("le contrôle différé doit changer le contexte et reste sans planification implicite", () => {
+test("le contrôle différé sépare aussi le prompt et la correction sans planification implicite", () => {
   const delayed = getDelayedCheck(question);
-  assert.equal(delayed.id, "volume-delayed-01");
-  assert.notEqual(delayed.q, question.q);
-  assert.equal(delayed.answer, 1);
+  assert.equal(delayed.prompt.id, "volume-delayed-01");
+  assert.notEqual(delayed.prompt.q, question.q);
+  assert.equal(Object.hasOwn(delayed.prompt, "answer"), false);
+  assert.equal(Object.hasOwn(delayed.prompt, "why"), false);
+  assert.equal(delayed.evaluation.answer, 1);
+  assert.equal(delayed.evaluation.explanation, question.delayedCheck.why);
   assert.equal(getDelayedCheck({ ...question, delayedCheck: { ...question } }), null);
 });
