@@ -222,3 +222,18 @@ Un identifiant dans un registre, une question dans le HTML historique, une candi
 ## 10. Périmètre Git
 
 Ce rapport est ajouté à la branche documentaire uniquement. Il ne modifie ni `main`, ni `preserved/`, ne crée aucune PR et ne déploie rien.
+
+
+## Mise à jour après récupération des conversations et du classeur — 31/12/2026
+
+Depuis la rédaction de cet audit, les quatre cours rédigés du lot 02 et les 24 questions ont été récupérés depuis le classeur Library et enregistrés dans GitHub :
+- `docs/pedagogie/mathematiques-6e/M6-NUM-01.md`
+- `docs/pedagogie/mathematiques-6e/M6-DEC-01.md`
+- `docs/pedagogie/mathematiques-6e/M6-FRA-01.md`
+- `docs/pedagogie/mathematiques-6e/M6-CAL-01.md`
+- `docs/pedagogie/mathematiques-6e/BANQUE-QUESTIONS-LOT02.md`
+- `docs/pedagogie/mathematiques-6e/CARTOGRAPHIE-ET-PARCOURS-LOT02.md`
+
+La cartographie récupérée contient les 17 parcours de cours, 21 unités d'attendus et cinq séquences transversales. Les quatre cours sont désormais versionnés, mais restent des brouillons et leur couverture est partielle. La banque de questions conserve les 24 items et leurs transferts ; M6-DEC-01-Q05 a reçu une correction d'explication, et M6-CAL-01-Q05 doit être reformulée car la réponse source était déjà correcte malgré un énoncé demandant de corriger l'erreur.
+
+Pour la 5e, un registre de récupération conversationnelle a été créé : `docs/pedagogie/MATHEMATIQUES-5E-RECUPERATION-CONVERSATIONS.md`. Il conserve les identifiants, données, résultats de problèmes, révisions et corrections retrouvés dans le contexte disponible. Il ne remplace pas les textes intégraux manquants. Les trois leçons NC-11/16/17 restent les seuls cours 5e intégraux confirmés dans GitHub à ce stade.
