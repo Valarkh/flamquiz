@@ -1,0 +1,102 @@
+# Revue professionnelle progressive — catalogue pédagogique Flam’Quiz (6e et 5e)
+
+- Version du registre : 31 décembre 2026.
+- Objet : permettre aux enseignants et professionnels de relire le catalogue par lots, au fur et à mesure de sa construction.
+- Principe : **il n'est pas nécessaire d'attendre la fin de toutes les matières ou de tous les niveaux pour commencer les revues professionnelles.**
+- Statut : registre de préparation ; aucune validation professionnelle n'est présumée.
+
+## 1. Circuit de validation retenu
+
+Chaque lot suit deux étapes distinctes :
+
+1. **Validation interne Flam’Quiz** : conformité au programme, exactitude des contenus et calculs, niveau de difficulté, qualité des explications, unicité des réponses, cohérence des corrections, identifiants, provenance et intégration technique.
+2. **Revue professionnelle** : lecture par un enseignant ou professionnel compétent, remarques documentées, corrections, puis validation explicite du lot et de sa version.
+
+Statuts à utiliser :
+- Rédigé
+- Audit interne en cours
+- Validé en interne
+- En revue professionnelle
+- Validé par un professionnel
+- Publiable / public
+
+La validation professionnelle doit identifier le lot, les fichiers et le commit examinés. Une validation d'un lot ne valide pas automatiquement les autres lots de la matière.
+
+## 2. Lots immédiatement accessibles à la revue
+
+| Lot | Niveau / domaine | Contenu disponible | État actuel | Revue professionnelle possible |
+|---|---|---|---|---|
+| M6-MATHS-LOT02 | 6e — nombres et calculs | 4 leçons, 4 ressources correctives, 28 questions candidates | Migré vers M182 ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
+| M5-REL-LOT01 | 5e — nombres relatifs | 4 leçons, 4 ressources correctives, 24 questions candidates | M182 préparé ; brouillon ; droits et bindings en attente | Oui, sur les textes versionnés |
+| M5-REL-RESTE | 5e — nombres relatifs | 7 autres leçons : comparaison, opposé, distance à zéro, soustraction, parenthèses, enchaînements, problèmes | IDs canoniques enregistrés ; migration M182 à préparer | Oui, sur les documents sources |
+| M5-OPS | 5e — opérations | 11 thèmes OPS, dont division euclidienne et produits décimaux | Reconstitutions rédigées ; audit interne en cours | Oui, en distinguant les reconstitutions |
+| M5-FRACTIONS-ALG | 5e — fractions, puissances, calcul littéral | Cours, exercices, révisions et compléments ; collisions d'IDs documentées | Consolidation et audit en cours | Oui, après consultation du référentiel canonique |
+| M5-PI | 5e — pensée informatique | 8 sections, 30 exercices, 12 automatismes, 20 QCM de révision, évaluation | Corpus enrichi ; audit interne et rapprochement historique en cours | Oui |
+
+Les lots M182 sont des candidats techniques. Ils ne sont ni soumis ni publiés. Les textes sources peuvent néanmoins être transmis à des professionnels pour une première lecture.
+
+## 3. Liens vers les dossiers de revue
+
+### 6e — mathématiques, lot 02
+- [Cours M6-NUM-01 — grands nombres](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-6e/M6-NUM-01.md)
+- [Cours M6-DEC-01 — nombres décimaux](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-6e/M6-DEC-01.md)
+- [Cours M6-FRA-01 — fractions](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-6e/M6-FRA-01.md)
+- [Cours M6-CAL-01 — calcul décimal](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-6e/M6-CAL-01.md)
+- [Banque de questions du lot 02](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-6e/BANQUE-QUESTIONS-LOT02.md)
+- [Candidat M182 du lot 02](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/editorial/batches/MATHS-6E-LOT02.json)
+
+### 5e — nombres relatifs, lot 01
+- [Leçons NC11, NC16 et NC17](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md)
+- [Placement sur une droite graduée](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md)
+- [Référentiel canonique nombres et calculs 5e](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md)
+- [Candidat M182 du lot relatif 01](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/editorial/batches/MATHS-5E-RELATIFS-LOT01.json)
+
+### 5e — corpus complémentaire
+- [Leçons relatives reconstituées](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md)
+- [Soustraction, parenthèses, enchaînements et problèmes](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md)
+- [Opérations, calculs, divisibilité et divisions décimales](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/OPERATIONS-CALCULS-DIVISIBILITE-DIVISIONS-DECIMALES.md)
+- [Fractions, calcul littéral et exercices](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md)
+- [Compléments fractions et puissances](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/COMPLEMENTS-FRACTIONS-PUISSANCES-RAISONNEMENT.md)
+- [Compléments prioritaires pour fermer les gaps officiels](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md)
+- [Pensée informatique et algorithmes](https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md)
+
+## 4. Grille de relecture professionnelle
+
+Pour chaque leçon ou lot, le professionnel peut consigner :
+
+| Critère | Questions de contrôle | Décision |
+|---|---|---|
+| Programme | Les attendus sont-ils conformes au niveau et à la version du programme ? | À compléter par le relecteur |
+| Exactitude | Définitions, méthodes, exemples et calculs sont-ils exacts ? | À compléter |
+| Progression | Les prérequis sont-ils maîtrisés et l'ordre des notions adapté ? | À compléter |
+| Niveau | Le vocabulaire et la difficulté conviennent-ils à des élèves du niveau annoncé ? | À compléter |
+| Compréhension | Les explications permettent-elles à un élève d'apprendre sans aide extérieure ? | À compléter |
+| Exercices | Les questions couvrent-elles les objectifs et évitent-elles les pièges ambigus ? | À compléter |
+| Corrections | Chaque bonne réponse est-elle unique et chaque explication correcte ? | À compléter |
+| Évaluation | Le barème, les critères et les compétences évaluées sont-ils cohérents ? | À compléter |
+| Accessibilité | Les formulations sont-elles claires, inclusives et lisibles ? | À compléter |
+| Réutilisation | Le contenu peut-il être utilisé en autonomie, en révision et en remédiation ? | À compléter |
+
+## 5. Fiche de décision à remplir pour chaque lot
+
+- Lot et niveau :
+- Fichiers et commit exacts examinés :
+- Nom du professionnel :
+- Fonction / domaine d'expertise :
+- Date de relecture :
+- Décision : accepté / accepté sous réserve / à corriger / refusé
+- Corrections obligatoires :
+- Améliorations recommandées :
+- Version à relire après corrections :
+- Validation finale explicite :
+- Date de validation finale :
+
+## 6. Règles de traçabilité
+
+- Ne jamais écraser une source historique par une reconstitution.
+- Conserver les codes historiques dans la provenance et utiliser les IDs applicatifs canoniques pour l'application.
+- Toute correction doit produire une nouvelle version identifiable.
+- Une remarque professionnelle doit être rattachée à un fichier, un passage, une question ou un identifiant précis.
+- Une validation doit être datée et attribuée à un professionnel ; à défaut, le statut reste « revue professionnelle en attente ».
+- La publication publique demeure bloquée tant que les validations internes, professionnelles, les droits et les contrôles techniques requis ne sont pas réunis.
+
