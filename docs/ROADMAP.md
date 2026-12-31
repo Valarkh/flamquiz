@@ -509,3 +509,10 @@ Fichier créé sur la branche documentaire : `docs/pedagogie/mathematiques-5e/LE
 - Comparaison et rangement de nombres relatifs décimaux.
 
 Chaque leçon contient le cours, les objectifs, prérequis, un exemple résolu, une méthode, les erreurs fréquentes, cinq QCM corrigés, un transfert corrigé et un critère de maîtrise. Ce sont des **nouvelles rédactions de remplacement**, pas des transcriptions récupérées. Elles portent des identifiants sémantiques provisoires car les traces de conversation et le registre GitHub divergent sur l'attribution de NC-13/14/15. Arbitrage d'identifiants, revue indépendante et validation pédagogique restent à faire. Ne pas les compter comme contenus canoniques ou publiables.
+
+
+### Révisions 5e DP01 et PR01 récupérées partiellement
+
+Fichier : `docs/pedagogie/mathematiques-5e/REVISION-STATISTIQUES-PROBABILITES-DP01-PR01-RECUPERATION.md`.
+
+DP01 : questions, choix, réponses et transfert récupérés ; explications détaillées et solution historique du transfert manquantes. PR01 : questions, choix, réponses, explication de Q5 et transfert récupérés ; explications Q1–Q4 et solution historique du transfert manquantes. Les corrections nouvellement rédigées sont isolées de la récupération. Statut : récupérations partielles à relire, pas de validation ni publication.
