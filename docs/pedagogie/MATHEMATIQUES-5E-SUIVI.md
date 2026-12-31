@@ -267,3 +267,17 @@ Pour la symétrie centrale de centre O, O est le milieu de [AA'], [BB'] et [CC']
 - PS-34 : les calculs 86/2 = 43, 124/2 = 62, 180 − 70 = 110 et 138/2 = 69 sont exacts.
 - PS-35 : les propriétés énoncées sont celles de la symétrie centrale ; la construction effective doit être ajoutée dans le support géométrique final.
 - Statut : compléments rédactionnels, à contrôler et intégrer ; aucune validation qualifiée n'est revendiquée.
+
+
+## 14. Premiers textes intégraux versionnés — nombres relatifs
+
+Fichier de leçons : [MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md](MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md)
+
+Leçons rédigées en version complète dans ce fichier :
+- M5-NC-11 — Comprendre les nombres relatifs.
+- M5-NC-16 — Additionner deux nombres relatifs décimaux de même signe.
+- M5-NC-17 — Additionner deux nombres relatifs décimaux de signes différents.
+
+Chaque leçon comprend objectifs, cours, exemples résolus, méthode, erreurs fréquentes, cinq questions corrigées, transfert et critère de maîtrise.
+
+**Statut :** revu éditorialement dans cette version ; pas de corroboration indépendante ni validation qualifiée. Ces versions doivent être comparées aux textes historiques avant de décider si elles les remplacent ou les enrichissent. Le contrôle arithmétique des exemples et questions est consigné dans le fichier de leçons.
