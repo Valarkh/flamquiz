@@ -343,14 +343,7 @@ Un cube est le produit de trois facteurs identiques : \(4^3=4\times4\times4=64\)
 
 **Réponse : A.** \(8+9=17\).
 
-**Q5.** Quelle expression vaut 20 ?
-- A. \(2+3^2\)
-- B. \(2\times3^2\)
-- C. \((2+3)^2\)
-
-**Réponse : aucune des trois.** A vaut 11, B vaut 18, C vaut 25. Cette question est un exercice de détection d'erreur : elle ne doit pas être utilisée comme QCM à réponse unique. La consigne correcte est « Choisir l'expression qui se rapproche le plus de 20 » seulement si un tel objectif est explicitement assumé ; sinon, remplacer par une question à réponse unique.
-
-**Version de remplacement validée pour ce document :** Quelle expression vaut 18 ?
+**Q5.** Quelle expression vaut 18 ?
 - A. \(2+3^2\)
 - B. \(2\times3^2\)
 - C. \((2+3)^2\)
@@ -674,7 +667,7 @@ L'élève produit une expression qui traduit correctement une relation, sait rem
 1. Tester \(x=6\) dans \(x+8=14\). (2 pts)
 2. Tester \(x=4\) dans \(5x=25\). (2 pts)
 
-**Correction :** les deux valeurs conviennent : \(6+8=14\) et \(5\times4=20\), donc attention : la seconde ne convient pas, car 20 ≠ 25. Attribution : 2 pts si chaque conclusion et calcul sont corrects.
+**Correction :** pour la première égalité, \(6+8=14\) : la valeur convient. Pour la seconde, \(5\times4=20\ne25\) : la valeur ne convient pas. Attribution : 2 pts par vérification correctement calculée et conclue.
 
 ## Exercice 4 — Produire une formule (4 points)
 
