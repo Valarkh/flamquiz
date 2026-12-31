@@ -139,3 +139,12 @@ Trois reconstitutions éditoriales nouvelles, sans identifiant GEO canonique :
 Le lot reprend les automatismes de reconnaissance des vues, de dénombrement, de reconnaissance du cube/pavé en perspective et du patron du cube, puis développe les objectifs de construction des perspectives et de mise en relation avec les patrons. Il ne couvre pas encore les calculs de volumes, les conversions volume/capacité, l'aire du disque ni le volume du cylindre : ceux-ci doivent être audités dans les documents de grandeurs et mesures existants avant toute nouvelle rédaction.
 
 **Statut :** première rédaction complète disponible ; figures non intégrées, exercices visuels à produire, contrôle de cohérence avec GM01–GM07 et GE03 à faire ; non validé et non publiable. Les identifiants ES-01 à ES-03 sont provisoires et ne doivent pas être fusionnés à GEO-62/87 avant comparaison des tâches historiques.
+
+
+## 11. Addendum — calculs de volumes et mesures associés aux solides (31/12/2026)
+
+Le fichier `../mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` complète désormais les calculs qui n'étaient pas encore rédigés lors de l'addendum ES-01 à ES-03 : volumes du cube, du pavé droit et du prisme droit ; conversions volume/capacité ; aire du disque ; volume du cylindre ; assemblages de solides. Il contient également GM-01 à GM-08, 12 problèmes corrigés, 12 QCM de révision et une évaluation sur 20 points.
+
+L'audit spécifique est `AUDIT-GRANDEURS-MESURES-5E.md`. Les questions GE03 historiquement récupérées sont distinguées des nouvelles reconstitutions. Les identifiants GM01–GM07 sont attestés dans le suivi, mais leurs textes intégraux n'ont pas été retrouvés dans le dépôt inspecté.
+
+**Correction de l'addendum 10 :** la phrase indiquant que les calculs de volumes, les conversions volume/capacité, l'aire du disque et le volume du cylindre n'étaient pas couverts est désormais dépassée. Ces thèmes ont une première rédaction dédiée ; ils restent à illustrer, relire indépendamment et valider. Le lot géométrie/espace et grandeurs/mesures demeure non terminé, non validé et non publiable.
