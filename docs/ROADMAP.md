@@ -519,8 +519,8 @@ Aucune modification de `main`, fusion, PR ou déploiement n'a été effectuée.
 
 ## 19. Lot M182 fractions et calcul littéral 5e — 31 décembre 2026
 
-- Candidat synchronisé : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json` — 16 leçons, 16 ressources correctives, 76 questions de leçon et 16 questions correctives (92 questions, 317 choix).
+- Candidat synchronisé : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json` — 16 leçons, 16 ressources correctives, 134 questions de leçon et 16 questions correctives (150 questions, 530 choix).
 - Les 16 IDs canoniques sont enregistrés dans le catalogue backend. Le catalogue comprend désormais 37 leçons 5e et 94 leçons au total.
 - Le test `backend/test/m182-real-corpus-5e-fractions-litteral.test.js` vérifie compilation, IDs, 32 candidats, 92 questions, unicité des IDs, provenance, bindings manquants et absence de soumission/publication.
-- Le workflow backend inclut ce test avec les autres lots M182 ; le résultat de la nouvelle CI reste à vérifier.
-- Statut : brouillon, droits non confirmés, 76 bindings correctifs manquants, revue professionnelle en attente, aucune soumission ni publication.
+- Le workflow backend inclut ce test avec les autres lots M182 ; la version initiale à 76 questions a passé 54/54 tests backend/runtime, et la version enrichie à 134 questions doit repasser la CI.
+- Statut : brouillon, droits non confirmés, 134 bindings correctifs manquants, revue professionnelle en attente, aucune soumission ni publication.

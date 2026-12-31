@@ -569,7 +569,7 @@ Fichier candidat : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
 Fichier candidat : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`.
 
 - 16 leçons : F-01 à F-11, NC-01 à NC-04 et ALG-PREUVE.
-- 16 ressources correctives, 76 questions de leçon, 16 questions correctives.
+- 16 ressources correctives, 134 questions de leçon, 16 questions correctives (150 au total).
 - F-12/F-13/F-PCT et NC-C05 à NC-C08/ALG-POWERS/ALG-FACTORISER sont des renvois vers les leçons principales fusionnées, sans IDs distincts.
 - Contrôle structurel local favorable ; test d'import, catalogue applicatif et bindings en attente.
 - Les contenus sont des reconstitutions éditoriales et ne doivent pas être présentés comme des transcriptions historiques.

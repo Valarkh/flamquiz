@@ -21,10 +21,10 @@ test("M182 — le lot fractions/calcul littéral 5e compile avec 16 leçons et r
     sources: 4,
     lessons: 16,
     resources: 16,
-    questions: 92,
+    questions: 150,
     submissionReady: 0
   });
-  assert.equal(compiled.report.missingBindings.length, 76);
+  assert.equal(compiled.report.missingBindings.length, 134);
   assert.ok(compiled.candidates.every(candidate => candidate.submissionReady === false));
   assert.ok(compiled.candidates.every(candidate =>
     candidate.blockingReasons.some(reason => reason.code === "RIGHTS_NOT_CONFIRMED")
@@ -40,9 +40,9 @@ test("M182 — le lot fractions/calcul littéral 5e compile avec 16 leçons et r
   ));
 
   const allQuestions = allContent.flatMap(item => item.questions);
-  assert.equal(allQuestions.length, 92);
-  assert.equal(new Set(allQuestions.map(question => question.questionId)).size, 92);
-  assert.equal(new Set(allQuestions.flatMap(question => question.choices.map(choice => choice.choiceId))).size, 317);
+  assert.equal(allQuestions.length, 150);
+  assert.equal(new Set(allQuestions.map(question => question.questionId)).size, 150);
+  assert.equal(new Set(allQuestions.flatMap(question => question.choices.map(choice => choice.choiceId))).size, 530);
   assert.ok(allQuestions.every(question =>
     question.correctChoiceIds.length === 1 &&
     question.choices.some(choice => choice.choiceId === question.correctChoiceIds[0])
