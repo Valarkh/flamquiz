@@ -519,3 +519,8 @@ Les révisions NC03/NC05 ont été nettoyées ; les versions sources hors niveau
 ### Pensée informatique 5e — complément du 31/12/2026
 
 Le fichier PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md a été enrichi avec PI-PARAMETRES-VALEURS et PI-CONJECTURE ; la section de répétition provisoirement nommée PI-06 est désormais PI-REPETITION-FIXE pour éviter la collision avec le code historique PI06 (paramètres/valeurs). Le corpus compte 8 sections, 30 exercices et 20 QCM. Le rapprochement détaillé NC42–NC45 / PI01–PI08 reste à faire.
+### Premier lot M182 relatifs 5e — 31/12/2026
+
+Les 11 IDs canoniques NC11–NC21 sont enregistrés dans le catalogue applicatif. Le lot 01 M182 comprend NC11, NC12, NC16 et NC17 : 4 leçons, 4 ressources correctives, 24 questions candidates et 3 sources. Les 7 autres contenus relatifs sont prévus dans le lot suivant.
+
+État technique : brouillon, droits non confirmés, 20 bindings de révision manquants, aucune soumission/publication. La CI HOME-NATIVE doit terminer son contrôle sur le commit applicatif courant avant toute affirmation de réussite globale.
