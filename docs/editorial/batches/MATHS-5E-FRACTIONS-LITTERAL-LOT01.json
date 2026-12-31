@@ -18,7 +18,7 @@
       "publisher": "Flam’Quiz — corpus pédagogique",
       "url": "https://github.com/Valarkh/flamquiz/blob/docs/methode-production-pedagogique/docs/pedagogie/mathematiques-5e/FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md",
       "consultedAt": "2026-12-31T21:00:00.000Z",
-      "sourceType": "editorial-reconstruction",
+      "sourceType": "editorial",
       "independenceGroup": "flamquiz-editorial-5e",
       "provenance": "Reconstitution et consolidation éditoriale versionnée ; ne constitue pas une transcription historique exacte."
     },
@@ -28,7 +28,7 @@
       "publisher": "Flam’Quiz — corpus pédagogique",
       "url": "https://github.com/Valarkh/flamquiz/blob/docs/methode-production-pedagogique/docs/pedagogie/mathematiques-5e/COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md",
       "consultedAt": "2026-12-31T21:00:00.000Z",
-      "sourceType": "editorial-reconstruction",
+      "sourceType": "editorial",
       "independenceGroup": "flamquiz-editorial-5e",
       "provenance": "Reconstitution éditoriale du thème ALG-PREUVE ; pas de corps historique complet récupéré."
     },
@@ -38,7 +38,7 @@
       "publisher": "Éduscol — Ministère de l’Éducation nationale",
       "url": "https://eduscol.education.gouv.fr/media/126080/download?attachment=",
       "consultedAt": "2026-12-31T21:00:00.000Z",
-      "sourceType": "official-resource",
+      "sourceType": "domain",
       "independenceGroup": "eduscol-cycle4-implementation",
       "provenance": "Ressource institutionnelle d'accompagnement du programme, notamment les attendus de démonstration générale et de contre-exemple."
     }
@@ -613,7 +613,7 @@
         {
           "competencyId": "competency-m5-frac-03-equivalentes",
           "notionId": "notion-m5-frac-03-equivalentes",
-          "title": "Comprendre qu'une même quantité peut avoir plusieurs écritures fractionnaires. ; Produire une fraction équivalente par multiplication du numérateur et du dénominateur par un même nombre non nul. ; Utiliser des fractions équivalentes pour comparer ou calculer.",
+          "title": "Comprendre qu'une même quantité peut avoir plusieurs écritures fractionnaires.",
           "officialExpectationIds": [
             "expectation-m5-frac-03-equivalentes"
           ]
@@ -4699,7 +4699,7 @@
         {
           "competencyId": "competency-m5-alg-03-distributivite",
           "notionId": "notion-m5-alg-03-distributivite",
-          "title": "Regrouper des termes de même nature dans une expression simple. ; Développer une expression numérique ou littérale par distributivité simple. ; Reconnaître un facteur commun et factoriser dans des cas simples. ; Vérifier une transformation en développant ou en remplaçant la lettre par une valeur.",
+          "title": "Regrouper des termes de même nature dans une expression simple.",
           "officialExpectationIds": [
             "expectation-m5-alg-03-distributivite"
           ]
@@ -6695,7 +6695,7 @@
         {
           "competencyId": "competency-m5-frac-03-equivalentes",
           "notionId": "notion-m5-frac-03-equivalentes",
-          "title": "Comprendre qu'une même quantité peut avoir plusieurs écritures fractionnaires. ; Produire une fraction équivalente par multiplication du numérateur et du dénominateur par un même nombre non nul. ; Utiliser des fractions équivalentes pour comparer ou calculer.",
+          "title": "Comprendre qu'une même quantité peut avoir plusieurs écritures fractionnaires.",
           "officialExpectationIds": [
             "expectation-m5-frac-03-equivalentes"
           ]
@@ -8580,7 +8580,7 @@
         {
           "competencyId": "competency-m5-alg-03-distributivite",
           "notionId": "notion-m5-alg-03-distributivite",
-          "title": "Regrouper des termes de même nature dans une expression simple. ; Développer une expression numérique ou littérale par distributivité simple. ; Reconnaître un facteur commun et factoriser dans des cas simples. ; Vérifier une transformation en développant ou en remplaçant la lettre par une valeur.",
+          "title": "Regrouper des termes de même nature dans une expression simple.",
           "officialExpectationIds": [
             "expectation-m5-alg-03-distributivite"
           ]
