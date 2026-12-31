@@ -110,17 +110,36 @@ Une fois toute la matière rédigée, reprendre l'ensemble du catalogue, et non 
 - Ne jamais présenter une revue par IA comme une validation par un enseignant.
 - Signaler explicitement l'absence de validation pédagogique qualifiée lorsqu'elle n'a pas eu lieu.
 
-## 7. Statuts de validation à employer
+## 7. Statuts de production, de validation et de diffusion
 
-Utiliser des statuts explicites, sans les confondre :
+La production ne doit pas rester bloquée jusqu'à la relecture professionnelle de l'ensemble du catalogue. Chaque lot avance dès qu'il a passé les contrôles internes prévus. Les statuts ci-dessous sont distincts et ne doivent jamais être fusionnés en une mention vague « validé ».
 
-- **Brouillon éditorial** : contenu rédigé, non encore contre-vérifié.
-- **Revue assistée par IA effectuée** : contrôles et corrections documentés, sans garantie de validation humaine qualifiée.
-- **Corroboration indépendante effectuée** : vérification par des sources ou contrôles indépendants identifiés.
-- **Validation pédagogique qualifiée** : uniquement si une personne qualifiée a réellement effectué cette validation.
-- **Prêt pour intégration** : contenu contrôlé et structuré, en attente d'intégration technique ou documentaire.
-- **Intégré** : fichier ou catalogue effectivement mis à jour, avec chemin, version ou commit vérifiable.
-- **Publié** : contenu effectivement autorisé et rendu disponible dans le produit.
+### 7.1 Statut éditorial et qualité
+
+- **À rédiger** : attendu identifié, contenu intégral absent.
+- **Rédigé — contrôle en attente** : première version disponible, pas encore contrôlée.
+- **Audit interne en cours** : vérification du programme, de l'exactitude, des réponses, des distracteurs, des explications, du niveau, des doublons et des droits.
+- **Validé en interne** : grille interne entièrement satisfaite et preuves de contrôle consignées. Cela ne signifie pas qu'un enseignant l'a validé.
+- **Revue professionnelle en attente** : lot prêt à être transmis à un enseignant ou professionnel identifié.
+- **Validé par un professionnel** : revue réellement effectuée par une personne qualifiée, avec identité/qualité, date, périmètre et observations consignés.
+- **À corriger** : anomalie détectée ; le contenu ne peut pas avancer avant correction et nouvelle vérification.
+
+### 7.2 Statut technique et diffusion
+
+- **Prêt à intégrer** : contenu interne validé, structuré au contrat du catalogue et avec provenance/droits documentés.
+- **Intégré au dépôt** : contenu versionné dans la branche applicative, chemin et commit vérifiables.
+- **Disponible en environnement de test/bêta** : le parcours enfant peut réellement le consulter dans l'environnement explicitement désigné.
+- **Autorisé pour publication publique** : revue professionnelle et contrôles réglementaires/éditoriaux requis terminés, droits confirmés et autorisation propriétaire explicite.
+- **Public** : effectivement déployé et rendu disponible au public.
+
+### 7.3 Règles de passage
+
+- Une revue assistée par IA ou un audit interne ne doit jamais être présenté comme une validation professionnelle.
+- Un contenu peut être **validé en interne**, puis intégré au dépôt et proposé en bêta privée pendant que sa revue professionnelle est planifiée.
+- L'intégration au dépôt ne vaut pas disponibilité dans l'application ; la disponibilité en bêta ne vaut pas publication publique.
+- La publication publique reste bloquée jusqu'à la validation professionnelle et à l'autorisation explicite.
+- Les décisions du curateur M174, les statuts de contribution et les autorisations serveur sont des états techniques distincts des statuts éditoriaux ci-dessus. Ne pas contourner le circuit M174 ni fabriquer une validation de curateur.
+- Chaque changement de statut doit pointer vers une preuve : rapport d'audit, correction, commit, test d'intégration, fiche de revue professionnelle ou décision de publication.
 
 ## 8. Critère de déclaration « matière terminée »
 
