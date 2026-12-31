@@ -59,18 +59,17 @@ Les thèmes historiques NC01–NC10 sont attestés dans l'inventaire, mais leurs
 | NC10 | OPS-10 | Estimer et contrôler la vraisemblance d'un résultat | Reconstitution ; conserver l'estimation distincte du résultat exact |
 
 **Gaps à combler dans le lot opérations :**
-1. Ajouter explicitement les automatismes de multiplication/division par 10, 100 et 1 000.
-2. Ajouter des produits décimaux simples (ex. 0,6 × 7 ; 40 × 0,03).
-3. Développer la division euclidienne quotient/reste dans le cours, pas seulement dans un QCM.
-4. Intégrer un algorithme simple de calcul numérique ou créer le renvoi explicite vers la progression de pensée informatique.
-5. Contrôler que les critères 2/5/10 sont traités comme acquis antérieurs et que les critères 3/9 sont enseignés en 5e.
+1. OPS-07 a été complété avec quotient/reste euclidien, condition 0≤r<b et factorisation simple d'entiers.
+2. OPS-11 apporte multiplication/division par 10/100/1 000 et produits décimaux simples.
+3. Le lien vers un algorithme de calcul numérique reste à confirmer dans le domaine pensée informatique.
+4. Contrôler que les critères 2/5/10 sont traités comme acquis antérieurs et que les critères 3/9 sont enseignés en 5e.
 
 ## 4. Correspondance canonique — nombres relatifs NC11 à NC21
 
 | Référence historique | Source actuelle | Titre canonique proposé | État / action |
 |---|---|---|---|
 | NC11 | MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md | Comprendre les nombres relatifs | Corps complet disponible ; provenance exacte historique à confirmer |
-| NC12 | M5-NC-11 + L-REL-COMPARER | Repérer et placer un nombre relatif sur une droite graduée | **Gap de leçon dédiée** ; le programme exige lecture d'abscisse et placement. À rédiger ou à isoler explicitement |
+| NC12 | COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md, REL-PLACEMENT | Lire et placer un nombre relatif sur une droite graduée | Reconstitution rédigée ; audit interne à effectuer |
 | NC13 | LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md | Comparer et ranger des nombres relatifs décimaux | Reconstitution ; QCM et transfert présents |
 | NC14 | même fichier | Déterminer l'opposé d'un nombre relatif | Reconstitution ; QCM et transfert présents |
 | NC15 | même fichier | Comprendre la distance à zéro et la valeur absolue | Reconstitution ; QCM et transfert présents |
@@ -96,7 +95,7 @@ Les codes L-REL-* sont des identifiants sémantiques provisoires. Ne pas les rem
 | F05 | même fichier, F-04 | Calculer une fraction d'une quantité | Renommer le code provisoire ; le contenu est sémantiquement F05 |
 | F06 | même fichier, F-05 | Comparer des fractions | Renommer le code provisoire ; contrôler les comparaisons de dénominateurs différents |
 | F07 | même fichier, F-06 | Encadrer une fraction par deux entiers consécutifs | Renommer le code provisoire ; le cas entier exact est correctement distingué |
-| F08 + F09 | même fichier, F-07 | Relier fractions, écritures décimales et pourcentages | Fusion éditoriale ; vérifier les écritures exactes/périodiques et ajouter 1 %, 10 %, 50 % d'une quantité |
+| F08 + F09 | fichier principal, F-07 + COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md, F-PCT | Relier fractions, écritures décimales et pourcentages ; calculer 1 %, 10 % et 50 % d'une quantité | Fusion éditoriale ; automatismes de pourcentage rédigés, audit interne à effectuer |
 | F10 | même fichier, F-08 et F-09 | Additionner des fractions de même ou de différents dénominateurs | Deux étapes de progression ; corrections de dénominateur commun à conserver |
 | F11 | même fichier, F-10 | Soustraire des fractions | Renommer le code provisoire ; QCM et méthode présents |
 | F12 | même fichier, F-11 | Résoudre des problèmes avec des fractions | Renommer le code provisoire ; contrôler total/utilisé/reste/quantité inconnue |
@@ -113,24 +112,21 @@ Les codes NC-01 à NC-04 du fichier FRACTIONS-CALCUL-LITTERAL sont en collision 
 |---|---|---|---|
 | NC25 + NC27 | fichier fractions/littéral, NC-01 | Comprendre le carré et le cube d'un nombre | Consolider avec NC-C05 ; ne pas compter deux leçons |
 | NC26 | COMPLEMENTS..., NC-C05 | Connaître les carrés de 0 à 12 | Automatismes à intégrer dans le cours/sa révision, pas une leçon dupliquée |
-| NC28 | COMPLEMENTS..., NC-C06 | Calculer des expressions contenant des puissances simples | Ajouter le calcul d'expressions littérales avec puissance simple |
+| NC28 | COMPLEMENTS..., NC-C06 + COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md, ALG-POWERS | Calculer des expressions numériques et littérales contenant des puissances simples | Reconstitution rédigée ; audit interne à effectuer |
 | NC29 + NC30 | fichier fractions/littéral, NC-02 | Utiliser une lettre et calculer par substitution | Contenu disponible ; contrôler statut de la lettre et exemples |
 | NC31 + NC32 | fichier fractions/littéral, NC-03 | Réduire une expression littérale de la forme ax+b | Contenu disponible ; clarifier sommes/produits et termes de même nature |
 | NC33 | fichier fractions/littéral, NC-03 + OPS-06 | Développer par distributivité simple | Fusion obligatoire avec OPS-06 ; ajouter la factorisation simple par distributivité |
-| NC34 | aucun cours complet identifié | Factoriser une expression simple | **Gap** ; attendu 5e par distributivité simple, ne pas reclasser automatiquement en 4e |
+| NC34 | COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md, ALG-FACTORISER | Factoriser une expression simple par distributivité | Reconstitution rédigée ; audit interne à effectuer |
 | NC35 + NC36 | COMPLEMENTS..., NC-C07 | Tester une égalité et vérifier une solution | Contenu partiel ; relier aux formes d'équations simples |
 | NC37 + NC38 | fichier fractions/littéral, NC-04 | Résoudre x+b=c et ax=c par opérations inverses | Contenu disponible ; rester strictement dans ces formes |
-| NC39 | aucun cours complet identifié | Démontrer une propriété générale par calcul littéral | **Gap** ; NC-C07 ne fait pas encore une démonstration générale complète |
+| NC39 | COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md, ALG-PREUVE | Démontrer une propriété générale par calcul littéral | Reconstitution rédigée ; audit interne à effectuer |
 | NC40 | COMPLEMENTS..., NC-C07 | Réfuter une affirmation par un contre-exemple | Contenu partiel ; garder un exemple valide et distinguer preuve/contre-exemple |
 | NC41 | COMPLEMENTS..., NC-C08 | Produire une formule simple et l'utiliser | Contenu disponible ; vérifier les grandeurs, unités et substitutions |
 
 ### Gaps calcul littéral à produire
 
-- Une démonstration complète d'une propriété générale par calcul littéral (par exemple somme de trois entiers consécutifs divisible par 3), avec raisonnement et explication.
-- Une leçon claire sur la factorisation simple par distributivité, avec lien inverse du développement.
-- Une activité sur la nature d'une expression (somme ou produit) et la réduction de termes.
-- Une expression littérale contenant une puissance simple évaluée par substitution.
-- Une révision qui distingue explicitement exemple, conjecture, preuve et contre-exemple.
+- Une activité sur la nature d'une expression (somme ou produit) et la réduction de termes doit être explicitement intégrée au cours de calcul littéral.
+- Une révision doit distinguer explicitement exemple, conjecture, preuve et contre-exemple.
 
 ## 7. Transfert NC42 à NC45 vers pensée informatique
 
@@ -151,14 +147,14 @@ Les thèmes NC42–NC45 sont attestés dans l'inventaire nombres/calculs, mais d
 | Lot documentaire | État exact au 31/12/2026 | Prochaine action |
 |---|---|---|
 | Nombres relatifs NC11/16/17 | Rédigé ; contrôle éditorial et calculs initiaux présents ; exactitude historique non démontrée | Comparaison historique et audit interne croisé |
-| Relatifs reconstitués NC12–15 | Rédigés ; identifiants sémantiques provisoires | Ajouter/valider le placement NC12, résoudre IDs |
-| Relatifs NC18–21 | Reconstitutions rédigées ; contrôle arithmétique initial | Audit indépendant interne des questions et évaluations |
-| OPS01–10 | Reconstitutions rédigées ; calculs initiaux contrôlés | Ajouter gaps, fusion NC06/NC33, audit croisé |
-| Fractions F01–F11 + calcul littéral NC25–41 | Consolidation rédigée ; collision F04/NC01–04 et doublons | Corriger IDs, compléter gaps, audit |
-| Compléments F12–13 / NC-C05–08 | Compléments rédigés ; QCM NC-C06 et évaluation corrigés | Harmoniser, fusionner automatismes, audit |
-| Révisions NC01–05 | Récupérées ; NC03 Q3 et NC05 transfert source à exclure | Nettoyer le payload, audit des cinq révisions |
+| Relatifs reconstitués NC12–15 | Reconstitutions rédigées ; placement NC12 ajouté dans le complément | Audit interne des coordonnées, graduations et QCM |
+| Relatifs NC18–21 | Reconstitutions rédigées ; contrôle arithmétique initial | Audit interne croisé des questions et évaluations |
+| OPS01–11 | Reconstitutions rédigées ; OPS-07 complété (division euclidienne) et OPS-11 ajouté | Audit interne, fusion NC06/NC33, renvoi algorithmique |
+| Fractions F01–F13 + calcul littéral NC25–41 | Consolidation et compléments rédigés ; collision F04/NC01–04 documentée | Harmoniser IDs, contrôler pourcentages et fusions |
+| Compléments F12–13 / NC-C05–08 + NC34/NC39/puissances | Compléments rédigés ; factorisation, preuve générale et puissance littérale ajoutées | Audit interne des raisonnements et QCM |
+| Révisions NC01–05 | Récupérées ; NC03 Q3 et NC05 transfert nettoyés dans la version active | Audit final des cinq révisions et payload |
 
-Aucun de ces lots ne doit être qualifié « validé en interne » avant la clôture des gaps et la réussite des contrôles listés. La revue professionnelle reste un statut distinct, planifiable lot par lot après validation interne.
+Les compléments de rédaction ferment plusieurs gaps, mais aucun de ces lots ne doit être qualifié « validé en interne » avant la réussite des contrôles listés et l'harmonisation des IDs. La revue professionnelle reste un statut distinct, planifiable lot par lot après validation interne.
 
 ## 10. Sources officielles
 
