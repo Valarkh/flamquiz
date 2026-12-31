@@ -115,3 +115,15 @@ Le fichier LECONS-GEOMETRIE-C01-C03-RECONSTITUTION-EDITORIALE.md constitue une n
 - Bulletin officiel n°10 du 5 mars 2026, arrêté MENE2602912A : https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A
 - Annexe 2 — programme de mathématiques du cycle 4 : https://www.education.gouv.fr/sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20pour%20le%20cycle%204-480716.pdf
 - Ressources d'accompagnement Éduscol, décembre 2026 : https://eduscol.education.gouv.fr/5736/ressources-d-accompagnement-du-programme-de-mathematiques-au-cycle-4
+
+
+## 5. Mise à jour de statut — GEO-99 et GEO-100 (31/12/2026)
+
+Le rapprochement des textes versionnés confirme que les deux objectifs sont déjà couverts par des leçons complètes reconstituées :
+- **GEO-99 → M5-GEO-C01** : « Construire une hauteur dans un triangle et repérer l'orthocentre ». Leçon existante dans `LECONS-GEOMETRIE-C01-C03-RECONSTITUTION-EDITORIALE.md`. Elle traite la définition, les trois hauteurs, le prolongement des côtés pour les triangles obtus, la position de l'orthocentre, un exemple, une méthode, trois QCM et un transfert.
+- **GEO-100 → M5-GEO-C02** : « Démontrer qu'une médiane partage un triangle en deux aires égales ». Même fichier. Elle traite la définition/construction de la médiane, les bases égales, la hauteur commune, la justification des aires égales, trois QCM et un transfert.
+- **GEO-50 → M5-GEO-C03** : caractériser le parallélisme par les angles ; leçon déjà rédigée dans le même fichier.
+
+**Décision anti-doublon :** ne pas créer de nouvelles copies GEO-99 et GEO-100. Conserver les contenus C01 et C02 comme sources éditoriales de travail, et faire de GEO-99/100 des alias de catalogue lors de l'harmonisation des identifiants. C01 (hauteur) et C02 (médiane) restent deux leçons distinctes, regroupables dans un chapitre « Droites remarquables du triangle ».
+
+**Limite :** cette correspondance est éditoriale ; elle ne prouve pas que le texte historique original a été récupéré. Les trois leçons C01–C03 restent des reconstitutions, non validées et non publiables en l'état.
