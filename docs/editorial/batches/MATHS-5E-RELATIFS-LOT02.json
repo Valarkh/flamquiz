@@ -2519,7 +2519,7 @@
           "questionVersion": "v1",
           "notionId": "notion-m5-rel-enchainements",
           "competencyId": "competency-m5-rel-enchainements",
-          "prompt": "2−3×(−4) vaut :",
+          "prompt": "2+3×4 vaut :",
           "answerType": "single-choice",
           "choices": [
             {
@@ -2542,7 +2542,7 @@
           "correctChoiceIds": [
             "NC-20-Q04-A"
           ],
-          "explanation": "On calcule d'abord 3×(−4)=−12, puis 2−(−12)=14.",
+          "explanation": "On calcule d'abord 3×4=12, puis 2+12=14. La multiplication est prioritaire.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
