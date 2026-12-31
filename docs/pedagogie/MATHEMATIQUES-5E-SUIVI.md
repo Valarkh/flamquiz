@@ -444,3 +444,21 @@ Audit : `mathematiques-5e/AUDIT-COUVERTURE-PROPORTIONNALITE-FONCTIONS-5E.md`.
 - PRP-13/A01 et PRP-17/A02 rapprochés dans les leçons dédiées ; les identifiants canoniques restent à harmoniser.
 
 Nature : première rédaction complète du domaine ciblé, reconstitution éditoriale ; textes historiques PRP non intégralement récupérés. Revue indépendante, vérification des graphiques, harmonisation des IDs et validation qualifiée restent à faire. Non validé, non publiable.
+
+
+## 13. Lot de consolidation — fractions et calcul littéral (31/12/2026)
+
+Livrables :
+- `mathematiques-5e/FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md`
+- `mathematiques-5e/AUDIT-COUVERTURE-FRACTIONS-CALCUL-LITTERAL-5E.md`
+
+Production :
+- 12 leçons : 8 sur les fractions ; 4 sur puissances simples et calcul littéral/équations.
+- 24 exercices/problèmes corrigés.
+- 12 automatismes.
+- 15 QCM corrigés.
+- 1 évaluation sur 20 points avec corrigé et barème.
+
+Les frontières de niveau sont explicitées : pas de réduction systématique à l'irréductible, pas de multiplication/division de fractions, pas de multiplication/division de relatifs, pas d'équation ax+b=c. Les textes historiques NC11/16/17 et les reconstitutions sur les relatifs restent des sources distinctes et ne sont pas déclarés récupérés dans ce nouveau recueil. NC42–45 doivent être transférés vers la pensée informatique.
+
+Statut : consolidation éditoriale de première rédaction, non validée et non publiable. Rapprochement des identifiants, fusion des doublons, vérification exhaustive et validation qualifiée restent à faire.
