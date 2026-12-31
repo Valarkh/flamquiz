@@ -684,3 +684,14 @@ Statut : première rédaction complète du périmètre, non validée et non publ
 
 #### Extension du lot grandeurs/mesures 5e — GM-ET et automatismes (31/12/2026)
 Le recueil `GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` comprend désormais 15 problèmes corrigés, 10 automatismes, 12 QCM de révision et une évaluation sur 20 points. PS-GM-13 à PS-GM-15 reconstituent à partir des données historiques partielles GM-ET01 (carton), GM-ET02 (piscine cylindrique) et GM-ET03 (cube). Les données et résultats sont conservés ; les formulations intégrales historiques ne sont pas retrouvées. Les automatismes ajoutés sont nouveaux, sans prétendre récupérer GM-A01–A10. Le statut reste non validé et non publiable.
+
+
+### Mathématiques 5e — repérage, symétrie centrale et automatismes de géométrie (31/12/2026)
+
+Nouveau fichier versionné : `docs/pedagogie/mathematiques-5e/REPERAGE-SYMETRIE-CENTRALE-ANGLES-AUTOMATISMES.md`.
+- RSP-01 : repérage sur droite graduée et dans un repère orthogonal.
+- RSP-02 : demi-tour/symétrie centrale, constructions et propriétés de conservation.
+- RSP-03 : automatismes de vocabulaire des angles, bissectrice et symétrie axiale.
+- Banque : 8 exercices/problèmes corrigés, 10 automatismes, 12 QCM corrigés et une évaluation sur 20 points.
+
+Ce lot couvre en première rédaction les attendus de repérage, de symétrie centrale et les automatismes de géométrie du programme 5e 2026-2027. La translation reste reclassée en 4e. Ce sont de nouvelles reconstitutions, pas des récupérations historiques. Les figures, l'harmonisation avec GEO-64/65/67 et GE01, la revue indépendante et la validation pédagogique restent à faire. Aucun contenu n'est autorisé à la publication.
