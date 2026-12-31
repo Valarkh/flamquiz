@@ -190,3 +190,22 @@ Décisions de consolidation :
 - générer et enregistrer les IDs canoniques avant toute préparation M182.
 
 La proposition produit 11 thèmes canoniques après fusion de la distributivité. Les contenus restent des reconstitutions éditoriales, non validées professionnellement. Audit de couverture/progression exhaustif, droits, bindings et validations restent à effectuer.
+
+
+### Identifiants déterministes calculés — proposition non encore enregistrée
+
+Les titres proposés ci-dessus ont été passés dans la fonction applicative `makeLessonId` (slugify NFD, minuscules, caractères non alphanumériques remplacés par des tirets). Les résultats ci-dessous respectent la limite de 128 caractères. Ils restent des propositions jusqu'à validation des titres et ajout explicite au catalogue applicatif.
+
+| Titre canonique proposé | ID calculé |
+|---|---|
+| Choisir l'opération adaptée à un problème | `5e.maths.nombres-et-calculs.choisir-l-operation-adaptee-a-un-probleme` |
+| Traduire un problème en expression numérique | `5e.maths.nombres-et-calculs.traduire-un-probleme-en-expression-numerique` |
+| Respecter les priorités opératoires | `5e.maths.nombres-et-calculs.respecter-les-priorites-operatoires` |
+| Enchaîner plusieurs opérations | `5e.maths.nombres-et-calculs.enchainer-plusieurs-operations` |
+| Nommer les opérations et distinguer termes et facteurs | `5e.maths.nombres-et-calculs.nommer-les-operations-et-distinguer-termes-et-facteurs` |
+| Développer et factoriser par distributivité simple | `5e.maths.nombres-et-calculs.developper-et-factoriser-par-distributivite-simple` |
+| Reconnaître multiples, diviseurs et division euclidienne | `5e.maths.nombres-et-calculs.reconnaitre-multiples-diviseurs-et-division-euclidienne` |
+| Utiliser les critères de divisibilité par 3 et 9 | `5e.maths.nombres-et-calculs.utiliser-les-criteres-de-divisibilite-par-3-et-9` |
+| Diviser un nombre décimal par un nombre décimal | `5e.maths.nombres-et-calculs.diviser-un-nombre-decimal-par-un-nombre-decimal` |
+| Estimer et contrôler la vraisemblance d'un résultat | `5e.maths.nombres-et-calculs.estimer-et-controler-la-vraisemblance-d-un-resultat` |
+| Multiplier et diviser par 10, 100 et 1 000 et calculer des produits décimaux simples | `5e.maths.nombres-et-calculs.multiplier-et-diviser-par-10-100-et-1-000-et-calculer-des-produits-decimaux-simples` |
