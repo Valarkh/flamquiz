@@ -281,3 +281,9 @@ Leçons rédigées en version complète dans ce fichier :
 Chaque leçon comprend objectifs, cours, exemples résolus, méthode, erreurs fréquentes, cinq questions corrigées, transfert et critère de maîtrise.
 
 **Statut :** revu éditorialement dans cette version ; pas de corroboration indépendante ni validation qualifiée. Ces versions doivent être comparées aux textes historiques avant de décider si elles les remplacent ou les enrichissent. Le contrôle arithmétique des exemples et questions est consigné dans le fichier de leçons.
+
+
+## Récupération conversationnelle consolidée — 31/12/2026
+
+Le dossier `MATHEMATIQUES-5E-RECUPERATION-CONVERSATIONS.md` rassemble les identifiants, lots, corrections, fusions et reclassements récupérables dans les échanges : NC-01 à NC-45 et compléments, fractions F01–F13, probabilités PR, proportionnalité/fonctions PRP, pensée informatique PI, données DP, géométrie GEO-46 à GEO-100 et compléments, grandeurs GM, révisions, problèmes PS et évaluations EV-A09 à EV-A16. Il distingue explicitement les textes intégraux versionnés des contenus seulement inventoriés/résumés. Ne pas compter ce registre de récupération comme un recueil de cours intégral.
+
