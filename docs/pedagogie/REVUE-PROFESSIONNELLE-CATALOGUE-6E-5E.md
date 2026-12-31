@@ -108,3 +108,7 @@ Pour chaque leçon ou lot, le professionnel peut consigner :
 Les trois candidats M182 listés ci-dessus et leurs tests sont synchronisés dans la branche `integration/progression-hardening-m171-20261229`, commit `acd501b9cce7c461773086ed10278a25e040c703`. Les workflows associés à ce commit sont verts : progression/runtime run `53016046445` et HOME-NATIVE-V1 run `53016046529`. Cela établit le versionnement et la réussite des contrôles automatisés exécutés, pas une validation pédagogique professionnelle, une confirmation de droits ou une autorisation de publication publique.
 
 La revue peut donc commencer dès maintenant sur les trois lots, sans attendre la fin du corpus 5e. La fiche de décision doit citer la version exacte du lot et le commit examiné.
+
+### Correction de provenance M182 — 31/12/2026
+
+L'audit structurel des trois lots M182 a détecté des champs de provenance contenant littéralement « undefined » dans les lots relatifs 01 et 02 (8 objets du lot 01, 14 du lot 02). Les identifiants de source existaient, mais le libellé généré était défectueux. Les 22 champs ont été reconstruits à partir des sourceIds réellement attachés aux leçons/ressources, avec les titres exacts des sources ; les deux tests d'import vérifient désormais l'absence de « undefined » et la présence de « Sources de provenance ». Le lot 6e n'avait pas ce défaut. Cela corrige la traçabilité affichée, sans modifier les contenus mathématiques.
