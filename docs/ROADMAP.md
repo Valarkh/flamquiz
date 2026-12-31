@@ -865,3 +865,10 @@ Le corpus PI est enrichi de PI-PARAMETRES-VALEURS (historique PI06) et PI-CONJEC
 ## 17. Second lot M182 de relatifs 5e préparé
 
 Le lot 02 (NC13–NC15 et NC18–NC21) est préparé avec 7 leçons, 7 ressources correctives et 42 questions candidates. Avec le lot 01, le domaine relatif complet est représenté par 11 leçons, 11 ressources et 66 questions. Les fichiers lot02 et son test dédié sont sur la branche documentaire ; synchronisation applicative et CI restent à faire. Droits non confirmés, 55 bindings de révision manquants sur les deux lots, aucune soumission ni publication.
+
+## 18. Support du profil 5e dans le runtime — 31 décembre 2026
+
+- Les 11 IDs canoniques 5e sont présents dans le catalogue applicatif.
+- La liste blanche API et le normaliseur natif acceptent maintenant `5e`.
+- La contrainte SQL historique `profiles.level` est élargie par la migration M181 `20261231160000_m181_5e_profile_level.sql` ; le test L3 crée un profil 5e, vérifie ses 11 entrées et l'isolation inter-familles.
+- Les entrées éditoriales restent au statut `referenced` : elles ne constituent pas encore des quiz autorisés ni du contenu public.
