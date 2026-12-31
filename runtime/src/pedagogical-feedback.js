@@ -21,14 +21,22 @@ function conciseExplanation(value) {
     : null;
 }
 
-function cloneQuestion(question) {
-  return {
+function splitCheckQuestion(question) {
+  const prompt = Object.freeze({
+    ...(question.id ? { id: question.id } : {}),
     q: question.q,
-    choices: [...question.choices],
+    choices: Object.freeze([...question.choices])
+  });
+  const evaluation = Object.freeze({
     answer: question.answer,
-    why: question.why,
-    ...(question.id ? { id: question.id } : {})
-  };
+    explanation: question.why,
+    feedbackByChoice: isRecord(question.feedbackByChoice)
+      ? Object.freeze({ ...question.feedbackByChoice })
+      : Object.freeze({})
+  });
+  // Contrat : transmettre uniquement prompt au composant enfant.
+  // evaluation reste réservé au moteur de correction, après la réponse.
+  return Object.freeze({ prompt, evaluation });
 }
 
 /**
@@ -65,8 +73,9 @@ export function resolveAnswerFeedback(question, selectedIndex) {
 }
 
 /**
- * Valide et retourne une vérification de transfert distincte de la question initiale.
- * Elle doit être présentée après le feedback, sans afficher sa réponse avant la tentative.
+ * Valide une vérification de transfert distincte.
+ * Retourne prompt (affichable) et evaluation (réservée au moteur) séparément.
+ * Le composant enfant ne doit recevoir que prompt, jamais l'objet complet.
  */
 export function getNearTransferCheck(question) {
   if (!validQuestion(question)) throw new TypeError("invalid pedagogical question");
@@ -78,12 +87,12 @@ export function getNearTransferCheck(question) {
     && transfer.choices.every((choice, index) => choice.trim().toLocaleLowerCase("fr-FR")
       === question.choices[index].trim().toLocaleLowerCase("fr-FR"));
   if (sameChoices) return null;
-  return Object.freeze(cloneQuestion(transfer));
+  return splitCheckQuestion(transfer);
 }
 
 /**
- * Vérifie qu'une question différée peut réactiver la même notion dans un contexte distinct.
- * La décision de calendrier appartient au moteur de parcours ; ce helper ne planifie rien.
+ * Vérifie qu'une question différée réactive la notion dans un contexte distinct.
+ * La décision de calendrier appartient au moteur ; aucune planification n'est faite ici.
  */
 export function getDelayedCheck(question) {
   if (!validQuestion(question)) throw new TypeError("invalid pedagogical question");
@@ -91,5 +100,5 @@ export function getDelayedCheck(question) {
   if (!validQuestion(delayed)) return null;
   if (delayed.id && question.id && delayed.id === question.id) return null;
   if (delayed.q.trim().toLocaleLowerCase("fr-FR") === question.q.trim().toLocaleLowerCase("fr-FR")) return null;
-  return Object.freeze(cloneQuestion(delayed));
+  return splitCheckQuestion(delayed);
 }
