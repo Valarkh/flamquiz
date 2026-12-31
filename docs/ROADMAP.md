@@ -453,6 +453,8 @@ L'ordre peut être réajusté si un défaut de sécurité, de données ou un blo
 
 Le registre détaillé des contenus, corrections, fusions, reclassements et contrôles restants est maintenu dans [docs/pedagogie/MATHEMATIQUES-5E-SUIVI.md](pedagogie/MATHEMATIQUES-5E-SUIVI.md).
 
+Dernier lot de consolidation enregistré : PS-30 à PS-32 (propriétés des diagonales, angles et parallélisme, probabilité théorique/fréquence observée), avec correction de PS-28 et vérification arithmétique de PS-29. Ces éléments restent au statut rédactionnel, en attente de relecture intégrale et corroboration.
+
 Ordre de travail :
 1. Terminer le socle complet de mathématiques 5e avant l'audit croisé 6e/5e.
 2. Rassembler et relire les textes intégraux de chaque leçon, exemple, question, distracteur, correction et transfert.
