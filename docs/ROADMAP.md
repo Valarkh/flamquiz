@@ -804,3 +804,12 @@ Dix leçons OPS sémantiques couvrent le choix des opérations, expressions num�
 Les codes OPS sont provisoires pour éviter les collisions avec les identifiants NC historiques. OPS-06 devra être fusionnée avec la distributivité du calcul littéral. Le lot est une reconstitution, pas une récupération historique ; non validé, non publiable.
 
 **Suite immédiate :** réaliser un arbitrage unique des identifiants NC historiques et des codes sémantiques pour tout le domaine nombres/calculs ; fusionner les doublons (distributivité, puissances/calcul littéral), puis combler les leçons opérations qui ne sont encore présentes qu'en révisions/inventaires. Maintenir les frontières du programme 5e/4e.
+
+
+### Mathématiques 5e — compléments ciblés fractions, puissances et raisonnement (31/12/2026)
+
+Nouveau livrable : `docs/pedagogie/mathematiques-5e/COMPLEMENTS-FRACTIONS-PUISSANCES-RAISONNEMENT.md` — création `63a9996db5368c4d10ffa4618951061b630ca0bc`, correction `ee67fdf190a3439519d821ed7b8f354c2aeea090`.
+
+Le lot complète F-12/F-13 (calcul mental et décomposition de fractions), les carrés usuels, les expressions avec puissances, la vérification d'égalités/solutions et la production de formules. Il ajoute 16 exercices, 12 automatismes, 12 QCM et une évaluation de 20 points. Codes provisoires et contenus éditoriaux à harmoniser ; non validés, non publiables.
+
+**Étape de consolidation suivante :** audit croisé des fichiers opérations, relatifs, fractions et calcul littéral ; vérifier les doublons, les corrections, les bornes du programme et les évaluations, puis construire un seul référentiel canonique de notions et d'identifiants pour le domaine nombres et calculs.
