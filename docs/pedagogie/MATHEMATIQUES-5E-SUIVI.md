@@ -587,3 +587,8 @@ Nouveau fichier : docs/pedagogie/mathematiques-5e/COMPLEMENTS-NOMBRES-CALCULS-5E
 Les corrections de révisions NC03 Q3 et NC05 sont intégrées dans la version active. ALG-POWERS Q5 a été nettoyée pour ne conserver qu'une réponse correcte. Le référentiel canonique est actualisé.
 
 Statut : contenus rédigés et contrôles ponctuels de calcul effectués ; audit interne croisé toujours en cours. Les IDs sont provisoires. Ne pas importer avant harmonisation et revue du lot complet.
+## 22. Pensée informatique 5e — paramètres et conjectures (31/12/2026)
+
+Le corpus de pensée informatique est passé à 8 sections de cours, 30 exercices, 12 automatismes, 20 QCM et une évaluation sur 20 points. Deux sections ont été ajoutées : PI-PARAMETRES-VALEURS (correspondance historique PI06) et PI-CONJECTURE (attendu de conjecture par algorithme/tableur). L'ancienne section provisoire PI-06 sur les répétitions est renommée PI-REPETITION-FIXE afin de ne pas confondre avec l'historique PI06.
+
+Statut : contenu rédigé, audit interne en cours ; rapprochement exact NC42–NC45 et PI01–PI08 toujours à terminer.
