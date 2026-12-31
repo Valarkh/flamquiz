@@ -518,7 +518,7 @@
           "correctChoiceIds": [
             "F02-Q02-C"
           ],
-          "explanation": "La bonne réponse est C ; reprendre la méthode présentée dans le cours.",
+          "explanation": "Une unité est partagée en six intervalles de même longueur pour obtenir des sixièmes.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -3195,7 +3195,7 @@
           "correctChoiceIds": [
             "F10-Q01-A"
           ],
-          "explanation": "La bonne réponse est A ; reprendre la méthode présentée dans le cours.",
+          "explanation": "Les dénominateurs sont identiques : on soustrait les numérateurs et on conserve 9, donc 7/9−2/9=5/9.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -4184,7 +4184,7 @@
           "correctChoiceIds": [
             "NC02-Q01-B"
           ],
-          "explanation": "La bonne réponse est B ; reprendre la méthode présentée dans le cours.",
+          "explanation": "« Le triple » signifie multiplier x par 3, puis on ajoute 5.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
