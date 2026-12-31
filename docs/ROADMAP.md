@@ -674,3 +674,7 @@ Le lot couvre conversions de longueurs/aires utiles aux problèmes, volume/unit�
 Récupération : GE03 conserve cinq questions et un transfert ; GM01–GM07 ne sont présents dans le dépôt que comme identifiants/résumés, leurs textes intégraux n'ont pas été retrouvés. Les nouveaux cours et exercices sont donc qualifiés de reconstitutions éditoriales.
 
 Statut : première rédaction complète du périmètre, non validée et non publiable. À faire : figures, revue indépendante, contrôle complet des distracteurs, comparaison aux textes historiques GM si retrouvés, dédoublonnage et attribution des IDs canoniques. Ne pas lancer l'audit croisé 6e/5e avant la clôture du socle 5e.
+
+
+#### Extension du lot grandeurs/mesures 5e — GM-ET et automatismes (31/12/2026)
+Le recueil `GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` comprend désormais 15 problèmes corrigés, 10 automatismes, 12 QCM de révision et une évaluation sur 20 points. PS-GM-13 à PS-GM-15 reconstituent à partir des données historiques partielles GM-ET01 (carton), GM-ET02 (piscine cylindrique) et GM-ET03 (cube). Les données et résultats sont conservés ; les formulations intégrales historiques ne sont pas retrouvées. Les automatismes ajoutés sont nouveaux, sans prétendre récupérer GM-A01–A10. Le statut reste non validé et non publiable.
