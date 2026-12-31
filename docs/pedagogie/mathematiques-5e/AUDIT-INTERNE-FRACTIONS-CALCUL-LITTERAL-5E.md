@@ -92,8 +92,8 @@ Le contrôle ci-dessus ne vaut pas audit pédagogique exhaustif de tous les exer
 - Arbitrages de fusion : appliqués dans les textes source ; les anciens codes complémentaires sont des renvois et ne produisent pas d'IDs distincts.
 - Premier contrôle arithmétique des compléments : favorable dans le périmètre vérifié.
 - Audit pédagogique exhaustif des 16 leçons consolidées, prérequis, progressions, évaluations et transferts : à effectuer.
-- IDs canoniques : à générer par `makeLessonId` à partir des 16 titres exacts après consolidation.
-- Lot M182 : à construire après mise à jour des textes et vérification des titres/IDs.
+- IDs canoniques : calculés avec `makeLessonId` et enregistrés dans le lot M182 ; ajout au catalogue applicatif et tests CI à effectuer.
+- Lot M182 : créé ; compilation automatisée, test d'import et revue des bindings encore à effectuer.
 - Revue professionnelle : en attente.
 - Droits : à confirmer.
 - Bindings des ressources correctives : à construire et tester.
@@ -105,3 +105,19 @@ Le contrôle ci-dessus ne vaut pas audit pédagogique exhaustif de tous les exer
 
 - Programme : https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A
 - Exemples de mise en œuvre Éduscol (calcul littéral et algébrique) : https://eduscol.education.gouv.fr/media/126080/download?attachment=
+
+
+## 8. Premier lot M182 fractions/calcul littéral — 31/12/2026
+
+Fichier créé : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`.
+
+- 16 leçons canoniques : F-01 à F-11, NC-01 à NC-04 et ALG-PREUVE.
+- 16 ressources correctives associées.
+- 76 questions de leçon et 16 questions correctives, soit 92 questions.
+- 317 choix ; 32 contentIds, 92 questionIds et 317 choiceIds uniques.
+- Contrôle structurel du JSON : toutes les questions ont une seule bonne réponse présente parmi les choix ; toutes les sources sont déclarées ; tous les liens de remédiation pointent vers une ressource et une question existantes ; aucun champ de provenance ne contient « undefined ».
+- Les 16 IDs de leçon sont calculés par la fonction réelle `makeLessonId` avec niveau 5e, matière Maths et chapitre Nombres et calculs.
+- Les questions reprennent les QCM corrigés des leçons consolidées ; les ressources correctives réutilisent une question d'entrée de chaque leçon comme rappel ciblé. Cette réutilisation devra être examinée en revue pédagogique.
+- Statut : brouillon ; droits non confirmés ; 76 bindings correctifs manquants ; test de compilation/import et intégration au catalogue applicatif en attente ; aucune soumission/publication.
+
+Le contrôle structurel local est favorable mais ne vaut pas validation pédagogique exhaustive. Les calculs et explications restent soumis à une revue de fond et à la revue professionnelle.
