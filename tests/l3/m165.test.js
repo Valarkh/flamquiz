@@ -370,14 +370,14 @@ test('L3 catalogue natif : niveau serveur, leçons canoniques et autorisation in
   assert.equal(catalogueC.catalogue.profileId, profileCId);
   assert.equal(catalogueC.catalogue.level, '5e');
   assert.equal(catalogueC.catalogue.contentAvailability, 'referenced');
-  assert.equal(catalogueC.catalogue.lessons.length, 21);
+  assert.equal(catalogueC.catalogue.lessons.length, 37);
   assert.ok(catalogueC.catalogue.lessons.every(lesson => lesson.level === '5e' && lesson.lessonId.startsWith('5e.')));
   assert.ok([...catalogueA.catalogue.lessons, ...catalogueB.catalogue.lessons, ...catalogueC.catalogue.lessons].every(lesson => (
     typeof lesson.lessonId === 'string' && typeof lesson.subjectId === 'string'
     && typeof lesson.chapterId === 'string' && typeof lesson.title === 'string'
     && !('questions' in lesson) && !('content' in lesson)
   )));
-  assert.equal(new Set([...catalogueA.catalogue.lessons, ...catalogueB.catalogue.lessons, ...catalogueC.catalogue.lessons].map(lesson => lesson.lessonId)).size, 78);
+  assert.equal(new Set([...catalogueA.catalogue.lessons, ...catalogueB.catalogue.lessons, ...catalogueC.catalogue.lessons].map(lesson => lesson.lessonId)).size, 94);
   assert.equal(requests.some(url => url.includes('/ai/')), false, 'aucun appel IA ou quota pendant la consultation');
 
   const otherEmail = `m165-catalogue-other-${suffix}@example.test`;
