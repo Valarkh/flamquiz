@@ -1,0 +1,567 @@
+# Suivi de production pédagogique — Mathématiques 5e
+
+> **Statut au 31 décembre 2026 :** production rédactionnelle avancée, consolidation en cours. Ce document est un registre de suivi, pas une validation pédagogique finale.
+>
+> **Programme de référence :** programme de mathématiques du cycle 4, Bulletin officiel n°10 du 5 mars 2026 (arrêté du 18 février 2026), applicable en 5e à la rentrée 2026-2027.
+>
+> **Ordre validé :** terminer le socle 5e avant l'audit croisé 6e/5e et l'ajout systématique des métadonnées de recherche.
+
+## 1. Règles de statut
+
+- **Rédigé dans les échanges :** un contenu a été produit en conversation ; cela ne prouve pas qu'il existe dans un fichier versionné.
+- **À contrôler :** le texte intégral, les réponses, les distracteurs et les corrections n'ont pas encore été relus intégralement.
+- **À corriger :** une anomalie est identifiée.
+- **À fusionner :** doublon ou chevauchement avec un autre contenu.
+- **À reclasser :** notion à déplacer vers un autre niveau ou à présenter comme approfondissement.
+- **Revu éditorialement :** texte complet contrôlé.
+- **Corroboré / validé / publiable :** statuts distincts, qui exigent des preuves propres. Aucun contenu de ce registre ne doit être réputé qualifié ou publié sur la seule base de sa rédaction conversationnelle.
+
+## 2. Programme officiel et frontières de niveau
+
+### 5e — contenus à couvrir
+
+- Nombres et calculs : opérations, priorités, division décimale, divisibilité, relatifs (addition/soustraction), fractions (addition/soustraction, comparaison, encadrement, fraction d'une quantité), carrés/cubes, calcul littéral simple, distributivité, équations (x+b=c) et (ax=c), raisonnement et contre-exemples.
+- Espace et géométrie : repérage, solides, patrons et perspective, symétrie axiale en automatisme, symétrie centrale/demi-tour, angles, parallélisme, triangles, médiatrices, hauteurs, médianes, parallélogrammes et cas particuliers.
+- Grandeurs et mesures : aires, volumes, conversions, disque, cube, pavé, prisme droit, cylindre, capacités.
+- Données et probabilités : effectifs, fréquences, tableaux, diagrammes, graphiques, moyenne simple, expériences aléatoires et équiprobabilité.
+- Proportionnalité et fonctions : coefficient, tableaux, linéarité, pourcentages simples, nuages de points, dépendances et formules simples.
+- Pensée informatique : séquences, entrées/sorties, lecture d'une donnée saisie, prévision de résultat et boucle inconditionnelle simple.
+
+### Reclassements hors socle obligatoire de 5e
+
+- Simplification de fractions : 4e ; mise sous forme irréductible : 3e.
+- Multiplication/division des fractions et des nombres relatifs : 4e.
+- Équations de forme (ax+b=c) : 4e.
+- Translation : 4e.
+- Moyenne pondérée, médiane et étendue : 4e.
+- Événement contraire, réunion/intersection, expériences à deux épreuves et fluctuation/comparaison avancée de distributions : 4e.
+- Augmentation/diminution avec coefficient multiplicateur : 4e.
+- Propriété du triangle rectangle inscrit dans un demi-cercle et centre de son cercle circonscrit : 4e.
+- Inégalité triangulaire : approfondissement, pas attendu central à imposer en 5e.
+- Variables manipulées de façon avancée, conditions et boucles conditionnelles : hors du périmètre 5e retenu.
+
+## 3. Inventaire de production existant dans les échanges
+
+### Nombres et calculs
+
+- NC-01 à NC-21 : opérations, divisibilité et nombres relatifs.
+- NC-F01 à NC-F13 : fractions et nombres rationnels.
+- NC-25 à NC-45 : puissances, calcul littéral, équations, raisonnement et algorithmes.
+- Compléments A07 à A09 : écriture mixte d'une fraction, expression littérale contenant un carré, production de formule.
+- Automatismes A01 à A06 : divisibilité, division euclidienne, calcul décimal, produits, écritures équivalentes et pourcentages simples.
+
+**Corrections / fusions recensées :**
+- F04 « Simplifier une fraction » à reclasser hors des attendus 5e.
+- F13 : corriger la coquille « Le tiers de ninety ? » en « Le tiers de 90 ? ».
+- F07 : distinguer encadrement strict et fraction égale à un entier.
+- F08 : distinguer écriture décimale exacte et approximation.
+- NC-28 Q5 : deux réponses étaient exactes ; remplacer par un QCM à réponse unique.
+- NC-30 Q5 : corriger la contradiction entre la lettre annoncée et le calcul.
+- Fusionner NC-06 et NC-33 sur la distributivité.
+- Reclasser NC-42 à NC-45 dans pensée informatique et fusionner avec les PI correspondants.
+- Contrôler que factorisation et démonstrations restent au niveau de complexité attendu.
+
+### Géométrie et grandeurs
+
+- Corpus GEO-01 à GEO-100 et compléments A01 à A08.
+- Contenus de grandeurs/mesures GM01 à GM07, automatismes GM-A01 à A10 et exercices GM-ET01 à GM-ET03.
+- Révisions GE01 à GE03 et évaluation de géométrie de 15 questions.
+
+**Corrections / fusions recensées :**
+- GEO-64/65 : fusion symétrie centrale.
+- GEO-62/87 : fusion vues de solides et empilements.
+- GEO-73/89 : fusion à examiner.
+- GEO-48/83/84 : harmoniser médianes et hauteurs.
+- GEO-79/85 : harmoniser médiatrices et cercle circonscrit.
+- GEO-59/88 : séparer aire du disque et patron du cylindre.
+- GEO-68 : translation à reclasser en 4e.
+- GEO-98 : retirer la propriété spécifique du triangle rectangle inscrit dans un demi-cercle du socle 5e.
+- GEO-46 : conserver l'inégalité triangulaire en approfondissement.
+- GEO-70 : intégrer le problème de périmètre dans les problèmes transversaux si redondant.
+- Vérifier les patrons, la perspective et les conversions de volumes au niveau des attendus officiels.
+
+### Statistiques et probabilités
+
+- DP-01 à DP-20, compléments DP-A01 à A03.
+- PR-01 à PR-10, compléments PR-A01 à A07.
+- Révisions DP01 et PR01.
+
+**Corrections / reclassements :**
+- DP : garder effectifs, fréquences, représentations, interprétation et moyenne simple.
+- Médiane, étendue et moyenne pondérée : 4e.
+- PR-09/10 sur expériences à deux étapes : 4e.
+- PR-A02 à A05 : formalismes avancés et comparaisons de distributions à reclasser en 4e.
+- PR-A06/A07 : conserver comme automatismes de 5e.
+- Contrôler les totaux d'effectifs, les fréquences, les angles des diagrammes et les arrondis.
+
+### Proportionnalité et fonctions
+
+- PRP-01 à PRP-17, compléments PRP-A01 à A06.
+- Révision PF01.
+
+**Corrections / fusions :**
+- PRP-09 : séparer pourcentage simple (5e) et augmentation/diminution par coefficient multiplicateur (4e).
+- Fusionner PRP-13 avec PRP-A01 sur les nuages de points.
+- Fusionner PRP-17 avec PRP-A02 sur les formules simples de dépendance.
+- Intégrer PRP-A03 aux pourcentages, A04 aux problèmes à plusieurs étapes, A05 à la non-proportionnalité et A06 au passage formule/tableau.
+
+### Pensée informatique
+
+- PI-01 à PI-08, compléments PI-A01 à A05.
+- Révision PI01.
+- Reclasser et fusionner NC-42 à NC-45 avec les PI correspondants.
+- Vérifier que les boucles sont à répétition fixée et que les exercices ne glissent pas vers des conditions ou variables avancées.
+
+## 4. Problèmes de synthèse
+
+- PS-01 à PS-20 : corpus déjà rédigé dans les échanges, à contrôler dans leur intégralité.
+- PS-21 à PS-29 : compléments rédigés dans les échanges :
+  - PS-21 sortie scolaire : budget, quantités, fractions et pourcentages.
+  - PS-22 jardin : périmètre, aires, clôture et formule.
+  - PS-23 consommation d'eau : tableau, moyenne simple, pourcentage et conversions.
+  - PS-24 boîtes : volume, capacité et surface de carton ; préciser que les 0,8 m² comprennent rabats et chutes.
+  - PS-25 tournoi : effectifs, fréquences, probabilité ; préciser que le tirage d'un participant est équiprobable.
+  - PS-26 programme de calcul : substitution, expression et distributivité ; ne pas demander de résoudre (5x+8=43) en 5e.
+  - PS-27 commande de fournitures : calculs décimaux, budget et pourcentage.
+  - PS-28 parcours dans la cour : périmètre, aire, angles et distance.
+  - PS-29 enquête sur les livres : effectifs, fréquence, moyenne simple et diagramme.
+- EM-01 à EM-05 : exercices de maîtrise, à contrôler.
+- EV-A09 à EV-A16 : compléments d'évaluation à contrôler.
+
+## 5. Révisions et évaluation finale
+
+Révisions recensées :
+- NC01 à NC05 ;
+- GE01 à GE03 ;
+- DP01, PR01, PF01, PI01.
+
+Évaluation finale existante : 20 exercices / 100 points, corrigé détaillé. Répartition proposée à vérifier sur les exercices réels :
+- Nombres et calculs : 25 points.
+- Géométrie : 25 points.
+- Statistiques/probabilités : 15 points.
+- Proportionnalité/fonctions : 20 points.
+- Pensée informatique : 5 points.
+- Problèmes transversaux : 10 points.
+
+Complément de contrôle rédigé dans les échanges : 12 questions, avec correction de la première question de relatifs après recalcul. Ne pas compter ce complément comme intégré à l'évaluation finale avant arbitrage éditorial.
+
+## 6. Compléments d'automatismes rédigés
+
+- AUT-01 : divisibilité et multiples.
+- AUT-02 : division euclidienne.
+- AUT-03 : calcul mental décimal.
+- AUT-04 : fractions usuelles.
+- AUT-05 : ordres de grandeur et contrôle de résultat.
+- Un test interactif de six questions a été rédigé dans la conversation.
+
+Ces fiches doivent être rapprochées des automatismes NC-A01 à A06 et fusionnées si elles répètent les mêmes compétences.
+
+## 7. Contrôles restant obligatoires
+
+1. Rassembler les textes intégraux des anciennes leçons ; les seuls inventaires et résumés ne suffisent pas à certifier leur correction.
+2. Relire chaque cours, exemple, question, distracteur, réponse, explication et transfert.
+3. Vérifier la couverture ligne à ligne du programme officiel 2026 applicable en 5e.
+4. Appliquer les reclassements 4e/3e et distinguer attendus obligatoires et approfondissements.
+5. Fusionner les doublons, préserver les identifiants canoniques et documenter les correspondances.
+6. Contrôler les calculs indépendamment, notamment les QCM à réponse unique.
+7. Vérifier progression, prérequis, difficulté, vocabulaire et absence de notions hors niveau.
+8. Faire une corroboration indépendante des contenus factuels et des sources.
+9. Distinguer revue éditoriale assistée, corroboration indépendante, validation qualifiée et autorisation de publication.
+10. Consolider l'évaluation finale et ses barèmes après contrôle des contenus.
+11. Intégrer les contenus corrigés au référentiel éditorial versionné.
+12. Une fois le socle 5e clôturé, lancer l'audit croisé 6e/5e et ajouter les métadonnées de recherche.
+
+## 8. Métadonnées de recherche — différées à l'audit croisé 6e/5e
+
+Champs à intégrer alors : titre, matière, niveau, chapitre, notions, mots-clés, synonymes, compétences, type de contenu, identifiant/version et statut de publication. Ne pas interrompre la finalisation du socle 5e pour indexer maintenant.
+
+## 9. État de clôture
+
+| Étape | Statut |
+|---|---|
+| Cartographie officielle et frontières de niveau | Réalisée comme base de travail, à confronter à la relecture finale |
+| Production rédactionnelle des domaines | Très avancée dans les échanges |
+| Problèmes et révisions | Produits en partie, à contrôler |
+| Relecture intégrale du corpus | À faire |
+| Fusions et reclassements effectifs | À faire |
+| Corroboration indépendante | À faire |
+| Validation qualifiée | Non acquise |
+| Intégration complète au référentiel éditorial | Non acquise |
+| Métadonnées de recherche 6e/5e | Phase ultérieure |
+
+**Règle de mise à jour :** après chaque lot, ajouter les nouveaux contenus, corrections et décisions ici et dans la roadmap. Ne jamais transformer une production en conversation en fichier livré, une correction proposée en correction appliquée, ni une revue IA en validation qualifiée sans preuve correspondante.
+
+
+## 10. Lot complémentaire — problèmes de raisonnement PS-30 à PS-32
+
+### PS-30 — Propriétés des diagonales d'un quadrilatère
+
+Un quadrilatère ABCD a ses diagonales [AC] et [BD] qui se coupent en leur milieu O. On sait que AO = OC et BO = OD.
+
+- Conclusion : ABCD est un parallélogramme, car ses diagonales se coupent en leur milieu.
+- On ne peut pas conclure qu'il s'agit d'un rectangle ou d'un carré avec cette seule information.
+- Variante de transfert : ajouter une information sur l'égalité des diagonales pour étudier un rectangle dans le cadre des propriétés effectivement travaillées.
+
+**Point de vigilance :** ne pas confondre propriété caractéristique du parallélogramme et propriétés supplémentaires des rectangles/losanges.
+
+### PS-31 — Angles et parallélisme
+
+Deux droites parallèles sont coupées par une sécante. Un angle aigu mesure 57°.
+
+- L'angle alterne-interne correspondant mesure 57°.
+- Un angle adjacent supplémentaire mesure 123°, car 180° − 57° = 123°.
+- Un angle opposé par le sommet mesure 57°.
+
+**Point de vigilance :** préciser la position des angles sur le schéma de chaque question ; les seules mesures sans figure peuvent laisser plusieurs interprétations.
+
+### PS-32 — Probabilité théorique et fréquence observée
+
+Une urne contient 3 boules rouges et 9 boules bleues. On tire une boule au hasard, on la remet dans l'urne, puis on répète l'expérience 30 fois. On observe 8 boules rouges.
+
+- Probabilité théorique d'obtenir rouge : 3/12 = 1/4 = 25 %.
+- Fréquence observée : 8/30 ≈ 0,267, soit environ 26,7 %.
+- La fréquence observée est proche de la probabilité théorique, sans devoir lui être exactement égale.
+
+**Point de vigilance :** la remise de la boule doit être explicitement indiquée pour que la composition de l'urne reste constante à chaque tirage. Ne pas demander une étude de fluctuation statistique avancée.
+
+## 11. Corrections complémentaires et contrôles croisés
+
+- PS-28 : ajouter explicitement que le parcours carré est entièrement situé dans la cour ; la soustraction 640 − 36 représente alors la surface restante hors du parcours.
+- PS-29 : les effectifs totalisent bien 20 et le nombre total de livres est 39 ; la moyenne simple vaut 39/20 = 1,95.
+- Complément de 12 questions : la question sur la température doit conserver B (0,9 °C) comme bonne réponse ; l'ancien choix A (−1,1 °C) était erroné. Le registre conserve la trace de cette correction pour éviter qu'elle soit réintroduite.
+- Les PS-30 à PS-32 sont des problèmes de consolidation rédigés ; ils ne sont pas encore fusionnés dans le référentiel applicatif ni qualifiés par une validation pédagogique indépendante.
+
+
+## 12. Lot complémentaire — problèmes de géométrie PS-33 à PS-35
+
+### PS-33 — Repérage dans un plan
+
+Points A(1 ; 2), B(6 ; 2), C(6 ; 5), D(1 ; 5). Une unité représente 10 mètres.
+
+- Abscisse de C : 6 ; ordonnée de D : 5.
+- AB = 5 unités, soit 50 m ; BC = 3 unités, soit 30 m.
+- ABCD est un rectangle ; son périmètre réel vaut 2 × (50 + 30) = 160 m.
+- Transfert : avec 5 m par unité, le périmètre vaut 80 m.
+
+**Précision pédagogique :** le calcul des longueurs repose ici sur des côtés horizontaux/verticaux du repère, et non sur la formule de distance entre deux points quelconques.
+
+### PS-34 — Bissectrice
+
+- Un angle de 86° est partagé en deux angles de 43°.
+- Un angle de 124° est partagé en deux angles de 62°.
+- Deux angles adjacents formant un angle plat, dont l'un mesure 70°, ont pour autre mesure 110°.
+- Transfert : la moitié de 138° vaut 69°.
+
+**Précision pédagogique :** distinguer la propriété de la bissectrice de la relation d'angles supplémentaires ; les deux raisonnements ne doivent pas être confondus.
+
+### PS-35 — Symétrie centrale
+
+Pour la symétrie centrale de centre O, O est le milieu de [AA'], [BB'] et [CC'] pour les points et leurs images. La transformation conserve les longueurs et l'alignement ; elle correspond à un demi-tour.
+
+- Si AB = 4,5 cm, alors A'B' = 4,5 cm.
+- Prévoir une figure de construction pour que l'élève place effectivement les images, plutôt que de limiter l'exercice à des réponses verbales.
+
+## 13. Contrôle du lot PS-33 à PS-35
+
+- PS-33 : les coordonnées définissent un rectangle de 5 × 3 unités ; périmètre 16 unités, soit 160 m à 10 m par unité.
+- PS-34 : les calculs 86/2 = 43, 124/2 = 62, 180 − 70 = 110 et 138/2 = 69 sont exacts.
+- PS-35 : les propriétés énoncées sont celles de la symétrie centrale ; la construction effective doit être ajoutée dans le support géométrique final.
+- Statut : compléments rédactionnels, à contrôler et intégrer ; aucune validation qualifiée n'est revendiquée.
+
+
+## 14. Premiers textes intégraux versionnés — nombres relatifs
+
+Fichier de leçons : [MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md](MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md)
+
+Leçons rédigées en version complète dans ce fichier :
+- M5-NC-11 — Comprendre les nombres relatifs.
+- M5-NC-16 — Additionner deux nombres relatifs décimaux de même signe.
+- M5-NC-17 — Additionner deux nombres relatifs décimaux de signes différents.
+
+Chaque leçon comprend objectifs, cours, exemples résolus, méthode, erreurs fréquentes, cinq questions corrigées, transfert et critère de maîtrise.
+
+**Statut :** revu éditorialement dans cette version ; pas de corroboration indépendante ni validation qualifiée. Ces versions doivent être comparées aux textes historiques avant de décider si elles les remplacent ou les enrichissent. Le contrôle arithmétique des exemples et questions est consigné dans le fichier de leçons.
+
+
+## Récupération conversationnelle consolidée — 31/12/2026
+
+Le dossier `MATHEMATIQUES-5E-RECUPERATION-CONVERSATIONS.md` rassemble les identifiants, lots, corrections, fusions et reclassements récupérables dans les échanges : NC-01 à NC-45 et compléments, fractions F01–F13, probabilités PR, proportionnalité/fonctions PRP, pensée informatique PI, données DP, géométrie GEO-46 à GEO-100 et compléments, grandeurs GM, révisions, problèmes PS et évaluations EV-A09 à EV-A16. Il distingue explicitement les textes intégraux versionnés des contenus seulement inventoriés/résumés. Ne pas compter ce registre de récupération comme un recueil de cours intégral.
+
+
+
+## 15. Leçons relatives reconstituées — lot complémentaire
+
+Fichier : [LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md](mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md)
+
+Trois nouvelles leçons complètes ont été rédigées pour combler les lacunes du corpus versionné :
+- L-REL-OPPOSE — Comprendre l'opposé d'un nombre relatif ;
+- L-REL-DISTANCE — Comprendre la distance à zéro et la valeur absolue ;
+- L-REL-COMPARER — Comparer et ranger des nombres relatifs décimaux.
+
+Chaque leçon comprend objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, cinq QCM à réponse unique avec corrections, transfert corrigé et critère de maîtrise.
+
+**Provenance et statut :** nouvelles rédactions de remplacement, et non récupération verbatim des anciennes conversations. Les identifiants NC-13 à NC-15 divergent entre le registre GitHub et certaines traces de conversation ; les identifiants sémantiques restent provisoires jusqu'à arbitrage. Brouillons complets, non corroborés indépendamment, non validés par un enseignant et non publiables en l'état.
+
+
+## 16. Révisions statistiques et probabilités — DP01 et PR01
+
+Fichier : [REVISION-STATISTIQUES-PROBABILITES-DP01-PR01-RECUPERATION.md](mathematiques-5e/REVISION-STATISTIQUES-PROBABILITES-DP01-PR01-RECUPERATION.md)
+
+- **M5-REV-DP01** : cinq questions, choix et réponses retrouvés ; transfert retrouvé. Les explications historiques détaillées et le corrigé historique du transfert manquent. Un corrigé de transfert nouvellement rédigé est clairement séparé.
+- **M5-REV-PR01** : cinq questions, choix et réponses retrouvés ; explication historique de Q5 retrouvée ; consigne du transfert retrouvée. Les explications historiques Q1–Q4 et le corrigé historique du transfert manquent. Les compléments pédagogiques ajoutés sont identifiés comme nouveaux.
+
+Ces deux révisions sont des récupérations partielles/complétées, non des textes historiques intégraux certifiés. Relecture pédagogique requise.
+
+
+## 17. Révisions proportionnalité et pensée informatique — PF01 et PI01
+
+Fichier : [REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md](mathematiques-5e/REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md)
+
+- **M5-REV-PF01** : cinq questions, choix et réponses retrouvés ; indication historique de prix unitaire pour Q1 ; transfert retrouvé. Les autres explications et la solution historique du transfert manquent. Un complément de correction distinct a été ajouté.
+- **M5-REV-PI01** : cinq questions, choix, réponses et transfert retrouvés. Les explications historiques détaillées et la solution historique du transfert manquent. Un complément de correction distinct a été ajouté.
+
+Ces révisions ne sont pas déclarées intégralement récupérées au sens de leurs corrigés historiques. Relecture pédagogique requise.
+
+
+## 18. Géométrie GEO-90 à GEO-100 — consolidation sans doublons
+
+Références des leçons reconstituées :
+- [GEO-90 à GEO-95 — parallélogrammes, constructions et aire](mathematiques-5e/LECONS-GEO-90-A-95-RECONSTITUTIONS-EDITORIALES.md)
+- [GEO-96 à GEO-98 — constructions de triangles, angles, médiatrices et cercle circonscrit](mathematiques-5e/LECONS-GEO-96-A-98-RECONSTITUTIONS-EDITORIALES.md)
+- [C01 à C03 — hauteurs/orthocentre, médianes/aires égales, parallélisme/angles](mathematiques-5e/LECONS-GEOMETRIE-C01-C03-RECONSTITUTION-EDITORIALE.md)
+
+Arbitrage anti-doublon :
+- GEO-99 est couvert par C01 (hauteurs et orthocentre) ;
+- GEO-100 est couvert par C02 (médiane et égalité des aires) ;
+- GEO-50 est couvert par C03 (parallélisme caractérisé par les angles).
+Ne pas créer de copies GEO-99/100 : conserver C01/C02 et attribuer des alias de catalogue au moment de l'harmonisation globale. Hauteur et médiane restent deux leçons distinctes.
+
+Ces fichiers sont des reconstitutions éditoriales, non des textes historiques récupérés. Ils restent à contrôler et ne sont pas publiables en l'état.
+
+
+## 19. Audit de couverture géométrie GEO-01 à GEO-100
+
+Référence : [AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-100.md](mathematiques-5e/AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-100.md)
+
+- GEO-01 à GEO-45 : inventaire global dans les traces ; détail individuel et textes intégraux non retrouvés.
+- GEO-46 à GEO-89 : fragments et arbitrages partiels ; fusions proposées non démontrées sur textes sources pour la plupart.
+- GEO-90 à GEO-98 : reconstitutions éditoriales versionnées ; GEO-99/C01, GEO-100/C02, GEO-50/C03.
+- GEO-A07 : reconstitution éditoriale de l'aire du triangle.
+- GEO-97 : démonstration de la somme des angles ajoutée.
+- GEO-98 : périmètre borné aux triangles particuliers, conformément au BO 5e.
+- Statut : géométrie non terminée, non validée, non publiable. Les révisions GE01–GE03 et l'évaluation de géométrie restent à contrôler.
+
+
+### Mathématiques 5e — espace et solides : ES-01 à ES-03 (31/12/2026)
+Nouveau fichier : `docs/pedagogie/mathematiques-5e/LECONS-ESPACE-SOLIDES-PERSPECTIVES-VUES-PATRONS.md`.
+
+- ES-01 : perspective cavalière — lecture et construction de cubes, pavés droits, prismes droits et cylindres ; arêtes visibles/cachées ; limites des longueurs dessinées.
+- ES-02 : vues de dessus/face/côté et dénombrement d'empilements de cubes ; cas d'ambiguïté où les vues ne suffisent pas à déterminer un empilement unique.
+- ES-03 : patrons du cube, pavé droit, prisme droit et cylindre ; correspondance des faces et contrôle par pliage.
+- Nature : reconstitutions éditoriales nouvelles, pas récupération historique ; identifiants provisoires, sans attribution GEO canonique.
+- Couverture : automatismes de vues/empilements/reconnaissance perspective et patron du cube ; objectifs de construction de perspectives et liens perspectives-patrons.
+- À faire : créer et vérifier les figures, enrichir les tâches visuelles, comparer aux sources GEO-56/62/87/88 et GE03, auditer les leçons GM existantes pour volumes/conversions/aire du disque/cylindre, puis harmoniser les IDs.
+- Statut : rédigé, non revu intégralement, non validé, non publiable. Le socle géométrie/espace 5e reste ouvert.
+
+
+## 20. Grandeurs, mesures et volumes — lot complet de première rédaction (31/12/2026)
+
+Audit : [AUDIT-GRANDEURS-MESURES-5E.md](mathematiques-5e/AUDIT-GRANDEURS-MESURES-5E.md)
+Contenu : [GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md](mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md)
+
+### Récupération historique
+- Les identifiants GM01–GM07, GM-A01–A10 et GM-ET01–ET03 étaient attestés dans le registre, mais les textes intégraux historiques GM n'ont pas été retrouvés dans les fichiers du dépôt inspectés.
+- GE03 conserve cinq QCM précis et un transfert cylindrique. Ils sont marqués dans le nouveau fichier comme récupération historique partielle, sans reconstituer artificiellement les formulations manquantes.
+
+### Nouveau lot rédigé
+- GM-01 : conversions de longueurs et d'aires en contexte.
+- GM-02 : volume, unité cubique, dénombrement d'assemblages.
+- GM-03 : volume du cube et du pavé droit.
+- GM-04 : volume du prisme droit.
+- GM-05 : conversions volume/capacité.
+- GM-06 : aire du disque.
+- GM-07 : volume du cylindre de révolution.
+- GM-08 : volumes composés et stratégie.
+- 12 problèmes corrigés, 12 QCM de révision, une évaluation de synthèse sur 20 points avec corrigé et barème.
+
+### Articulation
+- L'aire du triangle reste dans GEO-A07 ; l'aire du parallélogramme reste dans GEO-95 ; perspectives/vues/patrons restent dans ES-01 à ES-03. Aucun doublon volontaire n'est créé.
+- Les objectifs volumes cube/pavé/prisme, conversions volume/capacité, aire du disque et volume du cylindre sont bien dans le programme officiel 5e 2026-2027.
+
+### Statut et suite
+- Première rédaction complète du périmètre : oui.
+- Textes historiques GM intégraux récupérés : non.
+- Figures, seconde revue indépendante, vérification exhaustive des distracteurs, rapprochement GM01–GM07 et harmonisation des identifiants : à faire.
+- Domaine : rédigé en première version, non validé, non publiable. Le socle mathématiques 5e reste ouvert.
+
+
+### Complément au lot GM — problèmes GM-ET et automatismes (31/12/2026)
+Le fichier `GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` a été enrichi :
+- PS-GM-13 reconstitue GM-ET01 : carton 40 × 30 × 25 cm = 30 000 cm³ = 30 dm³ = 30 L ;
+- PS-GM-14 reconstitue GM-ET02 : piscine cylindrique diamètre 4 m, hauteur d'eau 1,2 m = 4,8π m³ ≈ 15,072 m³ = 15 072 L ;
+- PS-GM-15 reconstitue GM-ET03 : cube d'arête 50 cm = 125 000 cm³ = 125 dm³ = 125 L.
+Les résultats étaient historiquement attestés, mais pas les énoncés complets : les trois formulations restent qualifiées de reconstitutions. Dix automatismes nouveaux ont aussi été ajoutés ; ils ne sont pas présentés comme la récupération des GM-A01–A10.
+
+Bilan actuel du fichier : 8 leçons, 15 problèmes corrigés, 10 automatismes, 12 QCM de révision, 1 évaluation sur 20 points avec corrigé. Statut inchangé : première rédaction, non validée, non publiable.
+
+
+### Nouveau lot — repérage, symétrie centrale et automatismes de géométrie (31/12/2026)
+
+Fichier : `mathematiques-5e/REPERAGE-SYMETRIE-CENTRALE-ANGLES-AUTOMATISMES.md`.
+- RSP-01 : lecture et placement d'abscisses sur une droite graduée et de coordonnées dans un repère orthogonal.
+- RSP-02 : définition, construction et propriétés de la symétrie centrale/demi-tour.
+- RSP-03 : automatismes sur les angles usuels, angles supplémentaires et opposés par le sommet, bissectrice et symétrie axiale.
+- Banque associée : 8 exercices/problèmes corrigés, 10 automatismes, 12 QCM avec explications et évaluation de synthèse sur 20 points avec corrigé.
+
+Conformité de périmètre : repérage, symétrie centrale et automatismes axiaux/angles figurent explicitement dans le BO 2026 applicable en 5e à la rentrée 2026-2027. La translation reste hors de ce recueil car son objectif d'apprentissage relève de la 4e.
+
+Nature : nouvelle reconstitution éditoriale, non récupération historique. Identifiants provisoires ; figures, comparaison aux archives GEO-64/65/67 et GE01, contrôle des constructions, revue indépendante et validation qualifiée restent à faire. Statut non validé, non publiable.
+
+
+## 11. Lot complet de première rédaction — statistiques et probabilités (31/12/2026)
+
+Fichier : `mathematiques-5e/DONNEES-STATISTIQUES-PROBABILITES-COURS-EXERCICES.md`.
+Audit : `mathematiques-5e/AUDIT-COUVERTURE-STATISTIQUES-PROBABILITES-5E.md`.
+
+- Statistiques : ST-01 à ST-06 (tableaux/effectifs, fréquences, diagrammes, lecture critique, moyenne simple, problèmes).
+- Probabilités : PB-01 à PB-05 (expérience, issues/événements, équiprobabilité, probabilités simples, fréquence observée).
+- Production associée : 20 exercices/problèmes corrigés, 12 automatismes, 15 QCM corrigés, évaluation de synthèse 20 points avec corrigé/barème.
+- Données historiques DP15–20 et PR01/DP01 reprises sans prétendre récupérer les textes intégraux absents.
+- Frontières 5e/4e explicitement appliquées : pas de moyenne pondérée, médiane, étendue, événement contraire/union/intersection formalisés ni expériences à deux étapes comme attendus de 5e.
+- Correction éditoriale : le calcul de moyenne sur série regroupée explicite la liste développée pour ne pas transformer la moyenne pondérée en objectif implicite.
+
+Nature : première rédaction complète du domaine ciblé, reconstitution éditoriale sauf éléments historiques explicitement attestés. Audit documentaire réalisé ; revue indépendante, harmonisation DP/PR, contrôle final des distracteurs et validation pédagogique restent à faire. Non validé, non publiable.
+
+
+## 12. Lot complet de première rédaction — proportionnalité et dépendances (31/12/2026)
+
+Fichier : `mathematiques-5e/PROPORTIONNALITE-FONCTIONS-COURS-EXERCICES.md`.
+Audit : `mathematiques-5e/AUDIT-COUVERTURE-PROPORTIONNALITE-FONCTIONS-5E.md`.
+
+- PF-01 à PF-07 : reconnaître la proportionnalité, coefficient/tableau, passage à l'unité, pourcentages simples, graphique proportionnel, non-proportionnalité, nuages de points et dépendances/formules simples.
+- Production associée : 20 exercices/problèmes corrigés, 12 automatismes, 15 QCM, évaluation de synthèse 20 points avec corrigé et barème.
+- Reclassement appliqué : pourcentage simple conservé en 5e ; augmentation/diminution par coefficient multiplicateur exclue du socle et réservée à 4e.
+- PRP-13/A01 et PRP-17/A02 rapprochés dans les leçons dédiées ; les identifiants canoniques restent à harmoniser.
+
+Nature : première rédaction complète du domaine ciblé, reconstitution éditoriale ; textes historiques PRP non intégralement récupérés. Revue indépendante, vérification des graphiques, harmonisation des IDs et validation qualifiée restent à faire. Non validé, non publiable.
+
+
+## 13. Lot de consolidation — fractions et calcul littéral (31/12/2026)
+
+Livrables :
+- `mathematiques-5e/FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md`
+- `mathematiques-5e/AUDIT-COUVERTURE-FRACTIONS-CALCUL-LITTERAL-5E.md`
+
+Production :
+- 12 leçons : 8 sur les fractions ; 4 sur puissances simples et calcul littéral/équations.
+- 24 exercices/problèmes corrigés.
+- 12 automatismes.
+- 15 QCM corrigés.
+- 1 évaluation sur 20 points avec corrigé et barème.
+
+Les frontières de niveau sont explicitées : pas de réduction systématique à l'irréductible, pas de multiplication/division de fractions, pas de multiplication/division de relatifs, pas d'équation ax+b=c. Les textes historiques NC11/16/17 et les reconstitutions sur les relatifs restent des sources distinctes et ne sont pas déclarés récupérés dans ce nouveau recueil. NC42–45 doivent être transférés vers la pensée informatique.
+
+Statut : consolidation éditoriale de première rédaction, non validée et non publiable. Rapprochement des identifiants, fusion des doublons, vérification exhaustive et validation qualifiée restent à faire.
+
+
+## 14. Lot complet de première rédaction — pensée informatique (31/12/2026)
+
+Livrables :
+- `mathematiques-5e/PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md`
+- `mathematiques-5e/AUDIT-COUVERTURE-PENSEE-INFORMATIQUE-5E.md`
+
+Production :
+- 6 leçons PI-01 à PI-06 : algorithme, séquences, entrées/sorties, traduction de formules, prédiction et répétitions simples à nombre fixé.
+- 20 exercices/problèmes corrigés.
+- 12 automatismes.
+- 15 QCM corrigés.
+- 1 évaluation sur 20 points avec corrigé et barème.
+
+NC42–NC45 doivent être fusionnés/transférés dans PI ; les conditions et boucles conditionnelles sont exclues du socle visé. Statut : première rédaction complète du domaine ciblé, non validée et non publiable. Rapprochement historique, contrôle indépendant, harmonisation des IDs et validation qualifiée restent à faire.
+
+
+## 15. Corrections M169 — grandeurs, mesures et volumes (31/12/2026)
+
+- Rapport indépendant conservé sans modification : `mathematiques-5e/AUDIT-INDEPENDANT-GRANDEURS-MESURES-5E-M169.md` (commit de livraison M169 `345a95f979771392f5157406aff53842543d948b`).
+- Recueil corrigé : `mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` (commit `aee108a417b9d1d1abb8d30746d65fc3a9a632fc`).
+- Les 9 anomalies IMPORTANTES sont traitées dans le recueil : traçabilité GM-04 Q1, arrondi GM-06, volumes intérieurs, tâche de dénombrement représenté, contenu et barème analytique de l'évaluation, couverture GM-02/GM-08 et données indépendantes.
+- Corrections mineures associées : vocabulaire des cubes unités/rangées, distracteurs, doublon A8/R6, explication R10, arrondis, distinction volume extérieur/contenance, ordre non strict de la banque et traçabilité PS-GM-13 à 15.
+- L'évaluation comporte désormais 7 exercices et conserve exactement 20 points ; elle vérifie conversions de longueur/aire/volume/capacité, cube/pavé, prisme, disque, cylindre, dénombrement et volume composé.
+
+**Statut :** première version corrigée après audit indépendant, mais **non validée pédagogiquement et non publiable**. À faire : revue indépendante post-correction, figures vérifiées, harmonisation des IDs et rapprochement historique si les sources intégrales deviennent disponibles. Ne pas confondre corrections M169 appliquées et validation finale.
+
+
+### Complément de corrections mineures M169 (31/12/2026)
+
+Le recueil GM a reçu une seconde passe éditoriale dans le commit `33085c048a2ce292db539ea225ed302ceadf5106` :
+- distracteurs de plusieurs QCM GM-04, GM-07 et R4/R5 diversifiés pour éviter les répétitions d'erreurs d'unités ;
+- exemples GM-04 et GM-07 différenciés des questions historiques GE03 reprises plus loin ;
+- banque de problèmes renommée comme banque thématique, sans annoncer une progression linéaire non respectée ;
+- volumes composés explicitement présentés comme réinvestissement et non comme attendu autonome ;
+- vocabulaire des dimensions intérieures et des contenances précisé dans les problèmes.
+
+Le recueil compte toujours 8 leçons, 15 problèmes, 10 automatismes, 12 QCM de révision et une évaluation de 20 points. **Statut inchangé : corrigé après M169, mais non validé pédagogiquement et non publiable.**
+
+
+## 16. Nombres relatifs — fermeture du bloc opératoire (31/12/2026)
+
+Nouveau fichier : `mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md` — commit `744fa85f4938b40a2517b76aaef258600759e8df`.
+
+- NC-18 : soustraire deux nombres relatifs.
+- NC-19 : simplifier une somme avec parenthèses.
+- NC-20 : enchaîner additions et soustractions en respectant les priorités.
+- NC-21 : résoudre des problèmes de relatifs (position, variation, écart).
+- Lot : 4 leçons, 20 questions de compréhension, 12 exercices/problèmes, 12 automatismes, 12 QCM, évaluation corrigée de 20 points et barème analytique.
+- Les contenus NC-11/16/17 restent dans `MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md`. Opposé, distance à zéro et comparaison restent dans `LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md`.
+- Les identifiants NC-18 à NC-21 sont provisoires. Les thèmes sont attestés dans le registre conversationnel, mais les nouveaux corps sont des reconstitutions et non des textes historiques retrouvés.
+
+**État du bloc relatifs :** les notions rédigées couvrent maintenant sens/placement (NC-11), opposé, distance/valeur absolue, comparaison/rangement, addition (NC-16/17), soustraction, sommes avec parenthèses, enchaînements et problèmes. Le bloc reste à fusionner, dédoublonner, numéroter canoniquement et faire relire indépendamment. Il n'est pas validé ni publiable.
+
+
+## 17. Socle opérations et calcul — reconstitution NC-01 à NC-10 (31/12/2026)
+
+Nouveau fichier : `mathematiques-5e/OPERATIONS-CALCULS-DIVISIBILITE-DIVISIONS-DECIMALES.md` — commit initial `827d1e38adfdf81bbdf331196b91d69a294ccd6a`, correction QCM R4 `187020d1f3e5f3d77924ce459ee39f6a4ad777e3`.
+
+- 10 leçons sémantiques OPS-01 à OPS-10 : choix des opérations, expression numérique, priorités, enchaînements, vocabulaire, distributivité, multiples/diviseurs, divisibilité 3/9, division décimale par décimale, estimation.
+- 10 problèmes corrigés, 10 automatismes, 12 QCM, évaluation corrigée de 20 points et barème analytique.
+- Identifiants OPS provisoires pour ne pas écraser les NC-01 à NC-10 historiques ; arbitrage et correspondance à établir.
+- OPS-06 recoupe la distributivité du calcul littéral : ne pas compter deux leçons canoniques pour la même notion.
+
+**État du bloc opérations/calcul :** première couverture rédactionnelle désormais disponible, mais les textes historiques ne sont pas reconstitués mot à mot, les identifiants restent à arbitrer et une revue indépendante/qualifiée manque. Non validé, non publiable.
+
+
+## 18. Compléments fractions, puissances et raisonnement (31/12/2026)
+
+Nouveau livrable : `mathematiques-5e/COMPLEMENTS-FRACTIONS-PUISSANCES-RAISONNEMENT.md` — création `63a9996db5368c4d10ffa4618951061b630ca0bc`, correction `ee67fdf190a3439519d821ed7b8f354c2aeea090`.
+
+- F-12 : calcul mental de fractions usuelles et fractions d'une quantité.
+- F-13 : décomposer/recomposer, compléter une unité.
+- NC-C05 : carrés usuels de 0 à 12.
+- NC-C06 : expressions avec carrés/cubes et priorités.
+- NC-C07 : tester une égalité, vérifier une solution, contre-exemple.
+- NC-C08 : construire une formule simple à partir d'une situation.
+- Production : 16 exercices, 12 automatismes, 12 QCM, évaluation complémentaire corrigée sur 20 points.
+
+Codes provisoires, à arbitrer avec F01–F13 et NC25–NC41. Le fichier complète le recueil principal sans remplacer ses 11 leçons F ni ses 4 leçons NC. Première rédaction, non validée indépendamment ou par un enseignant, non publiable.
+
+
+## 19. Décision de diffusion progressive et statuts — 31/12/2026
+
+Décision produit : ne pas attendre la relecture professionnelle de l'intégralité du catalogue. Chaque lot doit être contrôlé en interne, intégré progressivement au dépôt applicatif et proposé en environnement de test/bêta dès qu'il est prêt. La revue professionnelle se fait ensuite lot par lot et reste obligatoire avant publication publique.
+
+Statuts à appliquer à chaque leçon et à chaque lot :
+- **Rédigé — contrôle en attente**
+- **Audit interne en cours**
+- **Validé en interne**
+- **Revue professionnelle en attente**
+- **Validé par un professionnel**
+- **À corriger**
+- **Prêt à intégrer**
+- **Intégré au dépôt**
+- **Disponible en environnement de test/bêta**
+- **Autorisé pour publication publique**
+- **Public**
+
+Les statuts éditoriaux, les statuts techniques et les statuts de curation M174 sont indépendants. Une leçon validée en interne peut avancer vers la bêta privée sans attendre les autres leçons, mais aucune revue IA/interne ne doit être qualifiée de validation enseignante. Chaque passage doit être prouvé par un audit, une correction, un commit, un test, une fiche de revue professionnelle ou une décision de publication.
+
+Le registre ne doit plus utiliser « non publiable » comme synonyme de « pas encore relu par un enseignant » : préciser plutôt le niveau de validation réellement atteint et le canal autorisé (travail interne, bêta privée, public). La publication publique demeure bloquée tant que la revue professionnelle et les contrôles de droits ne sont pas documentés.
