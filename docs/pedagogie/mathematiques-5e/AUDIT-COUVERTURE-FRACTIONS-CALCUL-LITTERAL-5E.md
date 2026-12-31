@@ -139,4 +139,8 @@ Points restant à contrôler : nature d'une expression (somme/produit) explicite
 
 Le catalogue applicatif contient désormais les 11 IDs sémantiques relatifs NC11–NC21. Le lot M182 01 (NC11, NC12, NC16, NC17) est versionné dans docs/editorial/batches/MATHS-5E-RELATIFS-LOT01.json : 4 leçons, 4 ressources correctives, 24 questions, 3 sources. Le test dédié est ajouté dans backend/test/m182-real-corpus-5e-relatifs.test.js.
 
-Ce lot reste brouillon : 20 bindings de révision manquants, droits non confirmés, aucune soumission ni publication. Les 7 autres leçons relatives ont des IDs canoniques mais ne sont pas encore migrées dans M182.
+Ce lot reste brouillon : 20 bindings de révision manquants, droits non confirmés, aucune soumission ni publication. Les 7 autres leçons relatives sont maintenant préparées dans le lot M182 02 ; synchronisation applicative et CI restent à effectuer.
+
+## Addendum — lot M182 relatif 02 (31/12/2026)
+
+Le lot 02 couvre NC13–NC15 et NC18–NC21 : 7 leçons, 7 ressources correctives et 42 questions candidates. Avec le lot 01, les 11 leçons relatives NC11–NC21 sont préparées dans deux lots, pour 11 ressources et 66 questions candidates. Les 55 questions des leçons attendent des bindings de révision ; droits non confirmés ; aucune soumission ni publication. Le lot 02 et son test dédié restent à synchroniser dans la branche applicative.
