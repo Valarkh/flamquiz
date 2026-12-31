@@ -393,3 +393,13 @@ Contenu : [GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md](mathematiques-5e/GRAND
 - Textes historiques GM intégraux récupérés : non.
 - Figures, seconde revue indépendante, vérification exhaustive des distracteurs, rapprochement GM01–GM07 et harmonisation des identifiants : à faire.
 - Domaine : rédigé en première version, non validé, non publiable. Le socle mathématiques 5e reste ouvert.
+
+
+### Complément au lot GM — problèmes GM-ET et automatismes (31/12/2026)
+Le fichier `GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md` a été enrichi :
+- PS-GM-13 reconstitue GM-ET01 : carton 40 × 30 × 25 cm = 30 000 cm³ = 30 dm³ = 30 L ;
+- PS-GM-14 reconstitue GM-ET02 : piscine cylindrique diamètre 4 m, hauteur d'eau 1,2 m = 4,8π m³ ≈ 15,072 m³ = 15 072 L ;
+- PS-GM-15 reconstitue GM-ET03 : cube d'arête 50 cm = 125 000 cm³ = 125 dm³ = 125 L.
+Les résultats étaient historiquement attestés, mais pas les énoncés complets : les trois formulations restent qualifiées de reconstitutions. Dix automatismes nouveaux ont aussi été ajoutés ; ils ne sont pas présentés comme la récupération des GM-A01–A10.
+
+Bilan actuel du fichier : 8 leçons, 15 problèmes corrigés, 10 automatismes, 12 QCM de révision, 1 évaluation sur 20 points avec corrigé. Statut inchangé : première rédaction, non validée, non publiable.
