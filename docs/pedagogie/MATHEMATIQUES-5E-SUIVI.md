@@ -631,3 +631,8 @@ Rapport : `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.m
 - OPS-11 doit être intégré aux automatismes sans dupliquer les cours.
 - 11 titres canoniques de travail sont proposés après fusion ; IDs applicatifs non encore enregistrés.
 - Statut : premier contrôle interne favorable, mais consolidation des doublons, audit pédagogique exhaustif, canonicalisation et intégration M182 restent à faire. Revue professionnelle, droits et bindings en attente. Aucun contenu n'est soumis ou publié.
+
+
+### IDs opérations calculés avec makeLessonId — proposition à valider
+
+Le référentiel canonique contient maintenant les 11 IDs déterministes proposés pour OPS-01 à OPS-11 après fusion OPS-06/NC33. Ils ont été calculés avec la fonction réelle `makeLessonId`, et non fabriqués à partir d'une convention approximative. Ils ne sont pas encore enregistrés dans le catalogue applicatif ; les titres et la fusion doivent être arbitrés avant l'intégration.
