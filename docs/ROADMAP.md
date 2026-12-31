@@ -644,3 +644,12 @@ Chaque leçon comprend cours, exemple, méthode, erreurs fréquentes, trois QCM 
 - GEO-99 : réutilise M5-GEO-C01 (hauteurs/orthocentre) ; GEO-100 : réutilise M5-GEO-C02 (médiane/aires égales). Ne pas créer de copies ; prévoir les alias au catalogue.
 - GEO-50 réutilise M5-GEO-C03 (parallélisme/angles).
 - C01–C03 et GEO-90–98 sont des reconstitutions, non des récupérations historiques. Le lot reste non validé : figures, contrôle complet du programme, arbitrage final des identifiants, revue indépendante et validation pédagogique sont requis.
+
+
+### Mathématiques 5e — audit géométrie GEO-01 à GEO-100 (31/12/2026)
+Le fichier `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-100.md` devient le document de référence pour la couverture du domaine.
+- GEO-01 à GEO-45 : inventaire global seulement ; les détails par ID et les textes intégraux ne sont pas retrouvés dans le dépôt.
+- GEO-46 à GEO-89 : récupération fragmentaire ; décisions de fusion documentées mais non démontrées sur les textes originaux pour la plupart.
+- GEO-90 à GEO-98 : reconstitutions éditoriales ; GEO-99/C01, GEO-100/C02, GEO-50/C03 ; GEO-A07 aire du triangle rédigé.
+- GEO-97 enrichie avec la démonstration de la somme des angles. GEO-98 limité aux triangles particuliers conformément au BO.
+- Priorité suivante : consolider solides/représentations, symétries, repérage, puis reprendre les textes GEO-01 à GEO-89 lorsqu'ils peuvent être retrouvés. Ne pas déclarer la géométrie terminée avant couverture complète, fusions appliquées et révisions/évaluations contrôlées.
