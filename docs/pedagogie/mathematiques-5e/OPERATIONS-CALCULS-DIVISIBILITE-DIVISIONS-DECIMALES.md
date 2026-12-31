@@ -367,7 +367,7 @@ Présenter une estimation comme une égalité exacte ou ne jamais vérifier la c
 - A. Oui
 - B. Non
 
-**Réponse : B.** Le reste doit être strictement inférieur à 8 ; ici 7 est inférieur à 8, mais \(8\times7+7=63\), donc en réalité l'égalité convient. **Réponse corrigée : A.** L'égalité est valide : quotient 7, reste 7, et \(7<8\).
+**Réponse : A.** L'égalité est exacte et le reste 7 est strictement inférieur au diviseur 8 : quotient 7, reste 7.
 
 **R5.** 54 est :
 - A. un multiple de 6
