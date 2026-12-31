@@ -104,3 +104,17 @@ Le premier audit arithmétique demeure favorable. En revanche, la canonicalisati
 ### Rattachement de l'algorithme de calcul numérique — 31/12/2026
 
 Le référentiel associe désormais NC42 à PI-01/PI-02, NC43 à PI-04, NC44 à PI-05 et NC45 à PI-REPETITION-FIXE. Cette correspondance est cohérente au niveau des thèmes ; l'audit croisé des exercices et de la couverture exacte de l'attendu officiel reste requis.
+
+
+## 8. Premier lot M182 opérations 5e préparé — 31/12/2026
+
+Fichier : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json`.
+
+- 10 leçons autonomes : OPS-01 à OPS-05, OPS-07 à OPS-11 ; OPS-06 est fusionnée dans NC-03 et n'est pas importée séparément.
+- 10 ressources correctives, une par leçon.
+- 30 questions de leçon et 10 questions correctives, soit 40 questions candidates.
+- Contrôle structurel local du JSON : 20 contentIds uniques, 120 choiceIds uniques, 40 prompts uniques, sourceIds présents, une seule bonne réponse par question et liens de remédiation résolus.
+- Provenance « undefined » absente des 20 contenus.
+- Les contrôles arithmétiques des 30 QCM ont été effectués à la rédaction ; le test d'import automatisé avec le catalogue applicatif reste à exécuter.
+
+Statut : lot en brouillon. Droits non confirmés ; 30 bindings correctifs manquants ; aucune soumission ni publication. Le lot est accessible à une première revue professionnelle, mais ne doit pas être qualifié de validé professionnellement ni de pédagogiquement exhaustif.
