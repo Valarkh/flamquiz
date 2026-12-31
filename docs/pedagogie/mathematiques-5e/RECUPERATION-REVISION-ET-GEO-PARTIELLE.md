@@ -23,7 +23,7 @@ Cinq réponses correctes et leur raisonnement ont été retrouvés :
 2. Angles opposés par le sommet : même mesure (réponse A).
 3. Angles alternes-internes : égaux si les droites sont parallèles (réponse A).
 4. Triangle avec angles 45° et 65° : troisième angle 70° (réponse B), car (180-45-65=70).
-5. Supplémentaire d'un angle de 35° : 145° (la somme vaut 180° ; la lettre B est retenue dans le texte source).
+5. Un item sur un angle de 35° et son supplémentaire : le contexte récupéré indique seulement que la somme vaut 180° et que la réponse source était B. L'énoncé exact et la valeur demandée ne sont pas restitués ; ne pas déduire que la question demandait la mesure du supplémentaire.
 Transfert : deux droites coupées par une sécante ont des angles correspondants de 73° ; justifier le parallélisme en citant la propriété.
 
 Les libellés complets et distracteurs exacts ne sont pas tous restitués dans le contexte actuel ; ne pas les reconstituer arbitrairement.
