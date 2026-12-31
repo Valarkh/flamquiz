@@ -408,3 +408,10 @@ Aucun barème détaillé n'est attesté. Aucun transfert séparé n'est attesté
 Les recherches de contexte des 31/12/2026 vers 13:44–13:52 UTC confirment uniquement l'existence de la série EV-A01–A16 et son statut historique « à contrôler et harmoniser » ; aucun texte individuel A01–A08, question, réponse, correction, barème ou transfert n'est restitué. Une recherche sémantique supplémentaire dans la bibliothèque sur les identifiants et les termes d'évaluation 5e / 20 exercices / 100 points a renvoyé les classeurs éditoriaux initiaux et lot 02 ainsi qu'un audit technique, mais aucun sujet A01–A08. L'absence de résultat ne prouve pas l'absence de tout fichier, seulement qu'aucune source pertinente n'a été localisée.
 
 État détaillé : `mathematiques-5e/EVALUATIONS-EV-A01-A08-ETAT-RECUPERATION.md`. Ne pas inventer les thèmes ou contenus ; toute nouvelle rédaction ultérieure devra être explicitement étiquetée comme nouvelle version éditoriale.
+
+
+## 24. Évaluation finale de 20 exercices / 100 points — fragments supplémentaires récupérés
+
+Une recherche de contexte ciblée confirme que le sujet intégral n'est pas restitué. Elle apporte toutefois : répartition proposée (nombres/calculs25, géométrie25, statistiques/probabilités15, proportionnalité/fonctions20, pensée informatique5, problèmes transversaux10), explicitement à confronter aux vrais exercices ; fragments de l'exercice15 (moyenne simple/effectifs/fréquences), de l'exercice17 (expérience simple/équiprobabilité/fréquence observée), de l'exercice20 (séquence/boucle fixe), corrections de périmètre PS-06 et PS-09 ; transfert M5-FIN-01 « Organiser une sortie scolaire » : 25 élèves, transport8€/élève, musée5€/élève, budget350€, coûts200€ et125€, total325€, reste25€, option supplémentaire2€/élève non finançable ; variante28 élèves : total364€, dépassement14€.
+
+Archive détaillée : `mathematiques-5e/EVALUATION-FINALE-20-EXERCICES-RECUPERATION-PARTIELLE.md`. Une série de 12 questions complémentaires est explicitement un complément, pas un remplacement du sujet de 20 exercices. Le barème par exercice, le sujet intégral et les corrigés complets restent non récupérés.
