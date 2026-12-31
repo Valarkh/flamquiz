@@ -431,3 +431,16 @@ Audit : `mathematiques-5e/AUDIT-COUVERTURE-STATISTIQUES-PROBABILITES-5E.md`.
 - Correction éditoriale : le calcul de moyenne sur série regroupée explicite la liste développée pour ne pas transformer la moyenne pondérée en objectif implicite.
 
 Nature : première rédaction complète du domaine ciblé, reconstitution éditoriale sauf éléments historiques explicitement attestés. Audit documentaire réalisé ; revue indépendante, harmonisation DP/PR, contrôle final des distracteurs et validation pédagogique restent à faire. Non validé, non publiable.
+
+
+## 12. Lot complet de première rédaction — proportionnalité et dépendances (31/12/2026)
+
+Fichier : `mathematiques-5e/PROPORTIONNALITE-FONCTIONS-COURS-EXERCICES.md`.
+Audit : `mathematiques-5e/AUDIT-COUVERTURE-PROPORTIONNALITE-FONCTIONS-5E.md`.
+
+- PF-01 à PF-07 : reconnaître la proportionnalité, coefficient/tableau, passage à l'unité, pourcentages simples, graphique proportionnel, non-proportionnalité, nuages de points et dépendances/formules simples.
+- Production associée : 20 exercices/problèmes corrigés, 12 automatismes, 15 QCM, évaluation de synthèse 20 points avec corrigé et barème.
+- Reclassement appliqué : pourcentage simple conservé en 5e ; augmentation/diminution par coefficient multiplicateur exclue du socle et réservée à 4e.
+- PRP-13/A01 et PRP-17/A02 rapprochés dans les leçons dédiées ; les identifiants canoniques restent à harmoniser.
+
+Nature : première rédaction complète du domaine ciblé, reconstitution éditoriale ; textes historiques PRP non intégralement récupérés. Revue indépendante, vérification des graphiques, harmonisation des IDs et validation qualifiée restent à faire. Non validé, non publiable.
