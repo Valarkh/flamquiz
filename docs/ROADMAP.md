@@ -449,15 +449,21 @@ L'ordre peut être réajusté si un défaut de sécurité, de données ou un blo
 
 ## 14. Production pédagogique — Mathématiques 5e (suivi versionné)
 
-**État au 31 décembre 2026 :** production rédactionnelle avancée dans les échanges ; consolidation et relecture intégrale non terminées. Aucun contenu n'est déclaré validé pédagogiquement, qualifié ou publiable par cette seule inscription.
+**État actualisé au 31 décembre 2026 :** le corpus 5e est désormais structuré en plusieurs recueils intégraux ou reconstitués, mais reste en phase de consolidation. Aucun contenu n'est déclaré validé pédagogiquement, qualifié ou publiable. Le nombre de textes complets versionnés a progressé au-delà du premier lot NC-11/16/17 ; les anciens constats d'inventaire qui ne comptaient que ces trois leçons sont historiques et ne décrivent plus seuls l'état courant.
 
 Le registre détaillé des contenus, corrections, fusions, reclassements et contrôles restants est maintenu dans [docs/pedagogie/MATHEMATIQUES-5E-SUIVI.md](pedagogie/MATHEMATIQUES-5E-SUIVI.md).
 
-Dernier lot de consolidation enregistré : PS-30 à PS-32 (propriétés des diagonales, angles et parallélisme, probabilité théorique/fréquence observée), avec correction de PS-28 et vérification arithmétique de PS-29. Ces éléments restent au statut rédactionnel, en attente de relecture intégrale et corroboration.
+**Lots versionnés et état de rédaction :**
+- Nombres relatifs : NC-11, NC-16 et NC-17 en leçons complètes ; plusieurs reconstitutions de notions relatives complémentaires ; révisions NC01–NC05.
+- Géométrie : C01–C03 et GEO-90–GEO-98 en reconstitutions éditoriales ; GEO-99/100 couverts par C01/C02 ; GEO-A07 aire du triangle. L'audit GEO-01 à GEO-100 identifie les fragments, fusions et manques. Le domaine reste incomplet : GEO-01–89 à reprendre, identifiants/fusions à harmoniser, figures, révisions et évaluations à contrôler.
+- Espace et solides : ES-01 à ES-03 rédigées (perspectives, vues/empilements, patrons), avec figures et comparaison aux sources historiques à faire.
+- Grandeurs, mesures et volumes : GM-01 à GM-08, 15 problèmes corrigés, 10 automatismes, 12 QCM et une évaluation sur 20 points avec corrigé. Trois problèmes GM-ET sont reconstitués à partir de données historiques partielles. Première rédaction complète du périmètre, non validée.
+- Autres domaines : nombres/calculs, fractions, proportionnalité/fonctions, statistiques/probabilités et pensée informatique disposent de contenus, inventaires ou récupérations de qualité variable ; les reclassements officiels, corrections, dédoublonnages et contrôles complets restent à réconcilier dans les recueils de référence.
+- Problèmes et évaluations transversales : plusieurs fragments et résultats sont récupérés, mais les sujets complets et corrigés historiques manquent encore, notamment l'évaluation finale de 20 exercices/100 points.
 
-Lot suivant enregistré : PS-33 à PS-35 (repérage dans un plan, bissectrice, symétrie centrale). Les calculs ont été contrôlés ; la construction géométrique de PS-35 devra être matérialisée dans le support final. Statut rédactionnel, intégration et revue globale restant à faire.
+**Priorité active :** terminer le socle complet de mathématiques 5e avant tout audit croisé 6e/5e. Le prochain contrôle indépendant porte sur le lot grandeurs/mesures/volumes (mission Vibe M169), sans modification des fichiers sources. En parallèle, préparer la consolidation géométrie/espace et les figures, sans concurrencer Vibe sur les mêmes fichiers.
 
-**Priorité active — relecture et versionnement des leçons complètes :** premier lot de trois leçons intégrales versionné (M5-NC-11, M5-NC-16, M5-NC-17) dans `docs/pedagogie/MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md`. Statut : revue éditoriale de cette version effectuée, corroboration indépendante et validation qualifiée non acquises. Comparaison avec les textes historiques encore nécessaire.
+Ordre de clôture : (1) revue indépendante des lots rédigés ; (2) corrections bloquantes/importantes ; (3) harmonisation des IDs, fusions et frontières 5e/4e ; (4) figures et constructions ; (5) contrôle exhaustif des problèmes, révisions et évaluations ; (6) matrice de couverture finale et validation qualifiée. L'audit croisé 6e/5e et les métadonnées de recherche restent différés jusqu'à cette clôture.
 
 Ordre de travail :
 1. Terminer le socle complet de mathématiques 5e avant l'audit croisé 6e/5e.
