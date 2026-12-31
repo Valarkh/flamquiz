@@ -1,0 +1,335 @@
+# Récupération des travaux mathématiques 5e issus des conversations
+
+- Date de récupération : 31/12/2026
+- Source : historique et résumés des conversations Flam’Quiz disponibles dans le contexte de travail.
+- Statut : inventaire de récupération et registre de contenu ; les passages décrits comme « résumé », « questions », « transfert » ou « corrigé » ne sont pas des textes de leçon complets tant que le texte intégral n'est pas réinséré et contrôlé.
+- Référence de programme : nouveau programme de mathématiques du cycle 4, BO n°10 du 5 mars 2026, arrêté MENE2602912A ; application en 5e à la rentrée 2026-2027.
+- Ordre de travail : finaliser le socle complet 5e avant audit croisé 6e/5e et métadonnées de recherche.
+
+## 1. Contenus 5e déjà intégralement versionnés dans GitHub
+
+Fichier `MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md` :
+- M5-NC-11 — Comprendre les nombres relatifs.
+- M5-NC-16 — Additionner deux nombres relatifs décimaux de même signe.
+- M5-NC-17 — Additionner deux nombres relatifs décimaux de signes différents.
+
+Ce sont les trois leçons intégrales confirmées dans l'audit documentaire. Les autres identifiants ci-dessous sont des contenus rédigés ou décrits dans les conversations, mais leur version intégrale doit encore être récupérée et enregistrée.
+
+## 2. Nombres et calculs — identifiants récupérés
+
+### Opérations et nombres relatifs
+- M5-NC-01 — Choisir la bonne opération dans un problème.
+- M5-NC-02 — Traduire un problème par une expression numérique.
+- M5-NC-03 — Comprendre les priorités opératoires.
+- M5-NC-04 — Enchaîner plusieurs opérations.
+- M5-NC-05 — Nommer les éléments d'une opération.
+- M5-NC-06 — Utiliser la distributivité simple.
+- M5-NC-07 — Comprendre les multiples et les diviseurs.
+- M5-NC-08 — Utiliser les critères de divisibilité par 3 et par 9.
+- M5-NC-09 — Diviser un nombre décimal par un nombre décimal.
+- M5-NC-10 — Contrôler un résultat avec un ordre de grandeur.
+- M5-NC-11 — Comprendre les nombres relatifs (GitHub).
+- M5-NC-12 — Repérer et placer des nombres relatifs sur une droite graduée.
+- M5-NC-13 — Comparer et ranger les nombres relatifs décimaux.
+- M5-NC-14 — Comprendre l'opposé d'un nombre.
+- M5-NC-15 — Comprendre la valeur absolue.
+- M5-NC-16 — Additionner deux nombres relatifs décimaux de même signe (GitHub).
+- M5-NC-17 — Additionner deux nombres relatifs décimaux de signes différents (GitHub).
+- M5-NC-18 — Soustraire un nombre relatif.
+- M5-NC-19 — Simplifier l'écriture des sommes avec parenthèses.
+- M5-NC-20 — Enchaîner additions et soustractions de relatifs.
+- M5-NC-21 — Résoudre des problèmes avec nombres relatifs.
+
+### Fractions et nombres rationnels
+- M5-NC-F01 — Comprendre une fraction comme quotient.
+- F02 — Placer une fraction sur une droite graduée.
+- F03 — Reconnaître des fractions égales.
+- F04 — Simplifier une fraction : à reclasser hors des attendus obligatoires de 5e (simplification en 4e ; forme irréductible en 3e).
+- F05 — Calculer une fraction d'une quantité.
+- F06 — Comparer des fractions.
+- F07 — Encadrer une fraction par deux entiers consécutifs.
+- F08 — Passer d'une fraction à une écriture décimale.
+- F09 — Relier fractions et pourcentages.
+- F10 — Additionner et soustraire des fractions de même dénominateur.
+- F11 — Additionner et soustraire des fractions de dénominateurs différents.
+- F12 — Résoudre des problèmes avec des fractions.
+- F13 — Mobiliser les fractions usuelles en calcul mental.
+- M5-NC-A07 — Écrire une fraction sous la forme entier + fraction : 17/5 = 3 + 2/5 ; exemples 11/4, 17/3, 22/5, 9/2, 19/6.
+
+Corrections et vigilances :
+- F13 Q3 : coquille « Le tiers de ninety ? » à corriger en « Le tiers de 90 ? », réponse 30.
+- F07 : distinguer encadrement strict et fraction égale à un entier.
+- F08 : distinguer écriture décimale exacte et approximation.
+- F11 : dénominateurs communs accessibles.
+- F12 : varier partie utilisée, partie restante et quantité totale à retrouver.
+- Ne pas exiger de simplification/irréductibilité en 5e.
+
+### Puissances, calcul littéral et algèbre
+- M5-NC-25 — Comprendre le carré d'un nombre.
+- M5-NC-26 — Connaître les carrés des entiers de 0 à 12.
+- M5-NC-27 — Comprendre le cube d'un nombre.
+- M5-NC-28 — Utiliser les puissances dans des expressions simples.
+- M5-NC-29 — Comprendre une lettre qui représente un nombre.
+- M5-NC-30 — Calculer la valeur d'une expression littérale.
+- M5-NC-31 — Distinguer une somme et un produit littéral.
+- M5-NC-32 — Réduire une expression de la forme ax+b.
+- M5-NC-33 — Utiliser la distributivité simple.
+- M5-NC-34 — Factoriser une expression simple.
+- M5-NC-35 — Vérifier une égalité pour une valeur donnée.
+- M5-NC-36 — Comprendre une équation comme une égalité à résoudre.
+- M5-NC-37 — Résoudre une équation de la forme x+b=c.
+- M5-NC-38 — Résoudre une équation de la forme ax=c.
+- M5-NC-39 — Démontrer une propriété à l'aide d'une expression littérale.
+- M5-NC-40 — Utiliser un contre-exemple pour réfuter une affirmation.
+- M5-NC-41 — Comprendre une formule et l'utiliser dans un problème.
+- M5-NC-42 — Décrire une suite d'instructions pour calculer.
+- M5-NC-43 — Traduire une formule en instructions de calcul.
+- M5-NC-44 — Prévoir le résultat d'un algorithme de calcul.
+- M5-NC-45 — Comprendre une boucle de répétition simple.
+- M5-NC-A08 — Calculer une expression littérale contenant un carré.
+- M5-NC-A09 — Produire une formule à partir d'une situation.
+
+Corrections :
+- NC-28 Q5 : deux réponses proposées (A et B) valent 30 ; reformuler en QCM à réponse unique.
+- NC-30 Q5 : résultat correct 10, réponse A ; l'explication doit cesser de désigner B.
+- NC-33 recouvre la distributivité déjà traitée en NC-06 : fusionner et éviter les doublons.
+- NC-34 factorisation simple : garder seulement si les expressions restent dans le niveau 5e et après contrôle du programme.
+- NC-42 à NC-45 relèvent de la pensée informatique ; reclasser/fusionner avec PI-04/05/07.
+- NC-39/40 : contrôler la formulation exacte des attendus.
+- NC-45 : boucle de répétition inconditionnelle simple confirmée comme attendue 5e.
+- L'équation ax+b=c est 4e, pas 5e. Les formes x+b=c et ax=c restent dans les objectifs de 5e.
+
+### Automatismes nombres et calcul
+- M5-NC-A01 — Divisibilité par 2, 5 et 10.
+- M5-NC-A02 — Quotient et reste d'une division euclidienne.
+- M5-NC-A03 — Multiplication/division par 10, 100, 1 000.
+- M5-NC-A04 — Produits décimaux simples.
+- M5-NC-A05 — Écritures équivalentes.
+- M5-NC-A06 — 1 %, 10 %, 50 %.
+
+## 3. Probabilités — identifiants récupérés
+
+- M5-PR-01 — Vocabulaire des probabilités.
+- PR-02 — Issues possibles.
+- PR-03 — Équiprobabilité.
+- PR-04 — Calculer une probabilité en situation équiprobable.
+- PR-05 — Expérience avec une urne.
+- PR-06 — Comparer des probabilités.
+- PR-07 — Fréquence observée.
+- PR-08 — Distinguer probabilité théorique et fréquence.
+- PR-09 — Tableau de dénombrement des résultats.
+- PR-10 — Probabilité à l'aide d'un tableau.
+- PR-A01 — Décrire un événement avec des issues.
+- PR-A02 — Événement complémentaire.
+- PR-A03 — Réunion et intersection.
+- PR-A04 — Expérience à deux épreuves.
+- PR-A05 — Comparer des distributions/fréquences.
+- PR-A06 — Événements très improbables (automatismes 5e : loto, dix fois 1 sur un dé).
+- PR-A07 — Différentes écritures d'une probabilité.
+
+Reclassements :
+- PR-09/PR-10 lorsque le tableau porte sur deux étapes et PR-A02 à PR-A05 relèvent des notions de 4e ; ne pas les présenter comme attendus 5e.
+- PR-08 est un enrichissement facultatif seulement : ne pas le transformer en comparaison avancée des distributions.
+- PR-A01 doit rester sur le vocabulaire simple 5e, sans formalisme ensembliste avancé.
+
+## 4. Proportionnalité et fonctions — identifiants récupérés
+
+- M5-PRP-01 — Reconnaître une situation de proportionnalité.
+- PRP-02 — Coefficient de proportionnalité.
+- PRP-03 — Linéarité multiplicative.
+- PRP-04 — Linéarité additive.
+- PRP-05 — Retour à l'unité.
+- PRP-06 — Tableau de proportionnalité.
+- PRP-07 — Pourcentages comme proportions.
+- PRP-08 — Calculer une proportion en pourcentage.
+- PRP-09 — Augmentation/diminution en pourcentage.
+- PRP-10 — Échelles.
+- PRP-11 — Non-proportionnalité.
+- PRP-12 — Graphique proportionnel.
+- PRP-13 — Nuage de points.
+- PRP-14 — Notion « en fonction de ».
+- PRP-15 — Tableau de valeurs depuis une formule.
+- PRP-16 — Graphique depuis une formule.
+- PRP-17 — Formule proportionnelle/non proportionnelle.
+- PRP-A01 — Lire/interpréter un nuage de points (fusion avec PRP-13).
+- PRP-A02 — Produire une formule simple de dépendance (fusion avec PRP-17).
+- PRP-A03 — Calculer un pourcentage d'une quantité (10 %, 50 %, 25 %, 20 %, etc.).
+- PRP-A04 — Problème de proportionnalité à plusieurs étapes.
+- PRP-A05 — Repérer une situation non proportionnelle.
+- PRP-A06 — Passer d'une formule à un tableau.
+
+Corrections :
+- PRP-09 doit être scindée : pourcentage simple d'une quantité = 5e ; augmentation/diminution par coefficient multiplicateur = 4e.
+- Nuage de points : attendu explicite 5e, à conserver.
+- Les fonctions 5e restent une introduction aux dépendances, tableaux, graphiques et formules simples.
+
+## 5. Pensée informatique — identifiants récupérés
+
+- M5-PI-01 — Algorithme.
+- PI-02 — Séquencement des instructions.
+- PI-03 — Entrées/sorties.
+- PI-04 — Traduire une formule en instructions.
+- PI-05 — Prévoir un résultat.
+- PI-06 — Paramètres.
+- PI-07 — Boucle inconditionnelle simple.
+- PI-08 — Boucle pour figure géométrique.
+- PI-A01 — Identifier entrées, instructions et sorties.
+- PI-A02 — Séquencer.
+- PI-A03 — Représenter une formule.
+- PI-A04 — Prévoir un résultat.
+- PI-A05 — Boucle à répétition fixée.
+
+NC-42 à NC-45 doivent être fusionnées/reclassées ici. En 5e, la variable informatique est limitée à la lecture d'une donnée saisie ; pas de conditions, de variables manipulées autonomement ni de boucles conditionnelles (4e/3e).
+
+## 6. Statistiques / données — identifiants récupérés
+
+- DP-01 à DP-15 : corpus inventorié dans le registre ; les textes détaillés ne sont pas tous présents dans le contexte récupéré ici et doivent être retrouvés dans les conversations ou réécrits si indisponibles.
+- DP-16 — Tableau effectifs/fréquences : groupe de 30 élèves, vélo 12, bus 8, marche 10 ; fréquences 0,4 ; 8/30 ≈ 0,267 ; 10/30 ≈ 0,333.
+- DP-17 — Choisir une représentation : sports préférés, lecture 4, sport 8, jeux 5, musique 3 sur 20. Une question « activité représentant un quart » était invalide car aucune catégorie ne faisait 25 % ; corrigée pour demander 40 %, réponse « sport ».
+- DP-18 — Critiquer une représentation : football 16, natation 8, basket 10, autre 6 sur 40 ; travail diagrammes barres/circulaire.
+- DP-19 — Interpréter et critiquer un graphique : axe vertical commençant à 45, unité manquante, diagramme circulaire à 120 %, graduations irrégulières.
+- DP-20 — Tableur : données 2,4,3,5,1,3 ; total 18 ; moyenne 3 ; deux élèves avec 3 livres ; fréquence 2/6 = 1/3 ≈ 33,3 %.
+- DP-A01 — Construire/interpréter un tableau d'effectifs.
+- DP-A02 — Choisir diagramme en barres/circulaire/cartésien.
+- DP-A03 — Construire un diagramme circulaire avec effectifs simples ; exemple d'angles 144°, 108°, 72°, 36°.
+
+Limites :
+- 5e : collecter/organiser ; effectifs/fréquences ; tableaux ; diagrammes barres/circulaires ; graphiques cartésiens ; choix et critique ; moyenne simple.
+- Moyenne pondérée, médiane et étendue = 4e. Vérifier DP-01 à DP-15 pour s'assurer qu'ils ne les imposent pas.
+
+## 7. Espace et géométrie — identifiants récupérés
+
+- GEO-01 à GEO-45 : corpus décrit et travaillé dans les conversations ; détail intégral à récupérer si disponible.
+- GEO-46 à GEO-89 : plusieurs lots produits ; corrections et fusions ci-dessous.
+- GEO-90 — Définir un parallélogramme et comprendre ses propriétés.
+- GEO-91 — Rectangle.
+- GEO-92 — Losange.
+- GEO-93 — Carré.
+- GEO-94 — Construire un parallélogramme.
+- GEO-95 — Aire du parallélogramme.
+- GEO-96 — Construire un triangle à partir de données partielles.
+- GEO-97 — Démontrer la somme des angles d'un triangle (correction de Q2 : 90° + 30° implique 60°).
+- GEO-98 — Construire le cercle circonscrit d'un triangle particulier : ne pas intégrer la propriété du triangle rectangle inscrit dans un demi-cercle, qui est 4e.
+- GEO-99 — Construire les hauteurs et repérer l'orthocentre.
+- GEO-100 — Construire les médianes et comprendre l'égalité des aires.
+
+Compléments :
+- GEO-A01 — Angles particuliers.
+- GEO-A02 — Bissectrice.
+- GEO-A03 — Somme des angles d'un triangle.
+- GEO-A04 — Hauteur et orthocentre.
+- GEO-A05 — Médiane et égalité des aires.
+- GEO-A06 — Médiatrices et cercle circonscrit dans les cas de triangles particuliers.
+- GEO-A07 — Aire d'un triangle.
+- GEO-A08 — Construction d'un triangle à partir de données partielles.
+
+Fusions/reclassements et contrôles :
+- GEO-46 inégalité triangulaire : approfondissement facultatif, pas attendu obligatoire 5e.
+- GEO-49 transfert : angle 72°, autre angle double ; x + 2x + 72 = 180, x = 36 (cohérent).
+- GEO-50 parallélisme par angles correspondants/alternes-internes : attendu.
+- GEO-56 patron du cube : à vérifier.
+- GEO-58 prisme droit à base parallélogramme : admissible.
+- GEO-61 conversion volume : facteur 1 000 par échelon ; 1 dm³ = 1 L ; 1 cm³ = 1 mL.
+- GEO-64/65 symétrie centrale : fusionner.
+- GEO-66 symétrie axiale : conserver dans les automatismes 5e.
+- GEO-67 repérage orthogonal : attendu.
+- GEO-68 translation : reclasser en 4e.
+- GEO-69/71 démonstration/réciproque : limiter aux propriétés étudiées.
+- GEO-70 périmètre : exercice transversal, pas une notion nouvelle.
+- GEO-73/GEO-89 : fusionner.
+- GEO-48/GEO-83/84 : progression médiane/hauteur à fusionner.
+- GEO-79/GEO-85 : médiatrice/cercle circonscrit à fusionner.
+- GEO-62/GEO-87 : vues de solides et empilements à fusionner.
+- GEO-59/GEO-88 : séparer aire du disque et patron du cylindre.
+- GEO-98 : reclasser tout élément sur le triangle rectangle inscrit dans un demi-cercle en 4e.
+
+## 8. Grandeurs et mesures — contenus récupérés
+
+- M5-GEO-GM01 — Convertir longueurs et aires (facteurs 10 et 100).
+- GM02 — Unités de volume (facteur 1 000).
+- GM03 — Volume du cube et du pavé droit.
+- GM04 — Volume du prisme droit.
+- GM05 — Aire du disque : A = πr².
+- GM06 — Volume du cylindre : V = πr²h.
+- GM07 — Volume/capacité : 1 dm³ = 1 L ; 1 cm³ = 1 mL ; 1 m³ = 1 000 L.
+- GM-A01 à GM-A10 : automatismes conversions, volumes, aires, capacités.
+- GM-ET01 — Carton 40 × 30 × 25 cm = 30 000 cm³ = 30 dm³.
+- GM-ET02 — Bassin circulaire de diamètre 4 m, profondeur 1,2 m : 4,8π m³ ≈ 15,072 m³ = 15 072 L.
+- GM-ET03 — Boîte cube d'arête 50 cm : 125 000 cm³ = 125 dm³ = 125 L.
+- Ces contenus complètent GEO et doivent être fusionnés en évitant les doublons.
+
+## 9. Révisions récupérées
+
+- M5-REV-NC01 — Opérations et priorités (5 questions + transfert).
+- NC02 — Relatifs (5 questions + transfert).
+- NC03 — Fractions (5 questions + transfert).
+- NC04 — Puissances (5 questions + transfert).
+- NC05 — Calcul littéral/équations (5 questions + transfert).
+- M5-REV-GE01 — Angles et parallélisme (5 questions + transfert).
+- GE02 — Triangles et droites remarquables (5 questions + transfert).
+- GE03 — Solides et volumes (5 questions + transfert).
+- M5-REV-DP01 — Statistiques (5 questions + transfert).
+- M5-REV-PR01 — Probabilités (5 questions + transfert).
+- M5-REV-PF01 — Proportionnalité et fonctions (5 questions + transfert).
+- M5-REV-PI01 — Pensée informatique (5 questions + transfert).
+
+## 10. Problèmes, évaluations et automatismes récupérés
+
+### Problèmes PS-01 à PS-20
+- PS-01 à PS-10 : dix problèmes de synthèse rédigés et corrigés ; détails de contrôle conservés ci-dessous pour les cas corrigés.
+- PS-01 : partager 50 € entre 28 élèves ; 1,78 €/élève si le budget ne doit pas être dépassé ; reste 0,16 €. L'énoncé doit expliciter la contrainte budgétaire.
+- PS-06 : médiane/étendue retirées (hors programme 5e) et remplacées par effectifs, fréquences et moyenne simple.
+- PS-09 : remplacer 5x − 7 = 18 (forme ax+b=c, 4e) par 5x = 35, solution 7.
+- PS-11 — Sortie de 28 élèves : transport 7,50 €/élève = 210 € ; musée 4,50 €/élève = 126 € ; total 336 €, reste 14 € sur 350 € ; activité supplémentaire 2 €/élève coûte 56 €, dépassement 42 €.
+- PS-12 — 108 livres pour 9 associations : 12 chacune ; classe B 42/108 ≈ 0,389 ; ne pas exiger 7/18 irréductible en 5e.
+- PS-13 — Eau : total 1 600 L ; moyenne 400 L ; maximum 450, minimum 350 ; réduction de 10 % sur 420 L = 378 L.
+- PS-14 — Jardin rectangle 18 × 12 : périmètre 60 m, aire 216 m² ; triangle 6 × 4 / 2 = 12 m² ; reste 204 m² ; échelle 1/200 : 9 × 6 cm.
+- PS-15 — Course : distances 1,2 ; 1,5 ; 1,4 ; 1,8 ; 1,1 ; 1,4 km ; total 8,4 km ; moyenne 1,4 ; quatre élèves ont au moins 1,4 km ; diagramme en barres.
+- PS-21 à PS-23 : sortie, jardin, consommation d'eau (récurrences à vérifier avec PS-11 à PS-15).
+- PS-24 à PS-26 : boîtes de rangement, tournoi, programme de calcul ; PS-26 corrigé : remplacer 5x + 8 = 43 par 5x = 35.
+- PS-27 à PS-29 : fournitures, parcours de cour, enquête livres.
+- PS-30 : diagonales d'un quadrilatère se coupent en leur milieu ⇒ parallélogramme ; pas forcément rectangle/carré.
+- PS-31 : angles parallèles/sécante : angle aigu 57°, alterne-interne 57°, adjacent 123°, opposé par le sommet 57° ; une figure est nécessaire pour préciser les positions.
+- PS-32 : urne 3 rouges/9 bleues, remise, 30 tirages, 8 rouges ; probabilité théorique 25 %, fréquence observée 26,7 % ; rappeler la remise, ne pas introduire analyse avancée de fluctuation.
+- PS-33 : repérage A(1;2), B(6;2), C(6;5), D(1;5), côtés 50 m/30 m, rectangle périmètre 160 m à 10 m/unité ; transfert 80 m à 5 m/unité.
+- PS-34 : bissectrice 86° → 43°, 124° → 62°, supplémentaire de 70° → 110°, transfert 138° → 69°.
+- PS-35 : symétrie centrale, O milieu des segments points/images, conserve longueurs et alignement, demi-tour ; construction à matérialiser dans le support.
+
+### Évaluation finale et exercices de maîtrise
+- Évaluation finale transversale : 20 exercices / 100 points, corrigé détaillé. La répartition de points proposée est éditoriale, pas une validation finale.
+- Répartition proposée : nombres/calculs 25 ; géométrie 25 ; statistiques/probabilités 15 ; proportionnalité/fonctions 20 ; informatique 5 ; problèmes transversaux 10.
+- Exercice 15 : médiane/étendue remplacées car 4e.
+- Exercice 17 : probabilité sur une expérience simple, équiprobabilité, fréquence observée.
+- Exercice 20 : boucle inconditionnelle, pas conditionnelle.
+- Évaluation de géométrie : 15 questions, rédigée dans une conversation, version intégrale à récupérer si disponible.
+- EM-01 à EM-05 : exercices de maîtrise.
+
+### Compléments d'évaluation EV-A09 à EV-A16
+- EV-A09 — Températures : résultat final 0,9 °C ; une ancienne réponse −1,1 °C a été corrigée.
+- EV-A10 — Fractions sur 48 kg : 3/8 = 18 kg ; 1/4 = 12 kg ; total 30 kg ; reste 18 kg.
+- EV-A11 — Programme 4x + 7 : la résolution 4x + 7 = 27 est hors niveau ; remplacer par substitution, valeur de x pour que l'expression vaille 15 : x = 2.
+- EV-A12 — Parallélogramme : diagonales 8 et 6 se coupant en leur milieu ; demi-diagonales 4 et 3 ; on ne peut pas conclure que c'est un rectangle.
+- EV-A13 — Livres : 5 élèves, 2,4,3,5,6 livres ; total 20 ; moyenne 4 ; trois élèves ont au moins 4 ; diagramme en barres.
+- EV-A14 — 6 objets utilisent 450 g ; 75 g par objet ; 10 objets = 750 g ; 14 = 1 050 g.
+- EV-A15 — Boîte 40 × 25 × 20 cm = 20 000 cm³ = 20 dm³ = 20 L.
+- EV-A16 — Boucle 4 répétitions, avance 3, tourne 90° ; distance 12 ; rotation 360° ; carré de côté 3.
+
+## 11. Autres corrections de conformité au programme 5e
+
+- Simplification des fractions : 4e ; forme irréductible : 3e.
+- Équation ax+b=c : 4e ; en 5e conserver x+b=c et ax=c.
+- Multiplication/division de fractions et multiplication/division des relatifs : 4e.
+- Translation : 4e.
+- Cercle circonscrit au triangle rectangle / propriété du triangle rectangle inscrit dans un demi-cercle : 4e.
+- Moyenne pondérée, médiane, étendue : 4e ; moyenne simple en 5e.
+- Événement contraire, réunion/intersection, deux épreuves probabilistes : 4e.
+- Augmentation/diminution par coefficient multiplicateur : 4e ; calcul d'un pourcentage simple d'une quantité : 5e.
+- Variable informatique en 5e : lecture d'une donnée saisie ; pas de conditions, variables manipulées autonomement ni boucles conditionnelles.
+- Symétrie axiale : automatisme 5e ; symétrie centrale/demi-tour : objectif 5e.
+- Nuage de points, fonctions comme dépendances simples/tableaux/graphiques/formules : 5e.
+
+## 12. État de récupération et suite
+
+Ce fichier préserve tout ce qui est explicitement récupérable dans le contexte conversationnel disponible. Il s'agit d'un inventaire détaillé et de données de correction, **pas** de la réintégration de tous les textes intégraux. Pour les leçons, problèmes et évaluations dont le texte complet n'est pas présent ici, il faudra les retrouver dans les conversations sources ou les réécrire en conservant les identifiants et les corrections ci-dessus. Ne jamais présenter ce registre comme un recueil de cours complet.
+
+Prochaine séquence : continuer la récupération et la rédaction du socle 5e, en commençant par les leçons relatives encore absentes du fichier dédié, puis les autres domaines ; créer des fichiers intégraux par lot ; mettre à jour le suivi et la roadmap après chaque lot. L'audit croisé 6e/5e et les métadonnées de recherche restent postérieurs à l'achèvement du socle 5e.
