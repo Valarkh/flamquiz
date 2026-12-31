@@ -852,3 +852,6 @@ Le recueil fractions/calcul littéral a été corrigé sur son décompte : 15 se
 Le fichier COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md ajoute six reconstitutions : OPS-11 (puissances de 10 et produits décimaux), REL-PLACEMENT (droite graduée), F-PCT (1/10/50 %), ALG-FACTORISER, ALG-PREUVE et ALG-POWERS. OPS-07 est étendu à la division euclidienne et à la factorisation simple d'entiers.
 
 Les révisions NC03/NC05 ont été nettoyées ; le bilan du recueil fractions/calcul littéral est corrigé à 15 sections ; les collisions d'IDs sont documentées dans le référentiel canonique. Les nouveaux contenus restent en audit interne, pas encore validés en interne ni professionnellement.
+## 15. Pensée informatique 5e — complément et harmonisation des codes
+
+Le corpus PI est enrichi de PI-PARAMETRES-VALEURS (historique PI06) et PI-CONJECTURE (tableau/algorithme/tableur). L'ancienne section provisoire PI-06 sur les répétitions est renommée PI-REPETITION-FIXE, afin d'éviter une collision d'identifiants. Le bilan est désormais 8 sections, 30 exercices, 12 automatismes, 20 QCM et une évaluation sur 20 points. L'audit interne et le rapprochement NC42–NC45 / PI01–PI08 restent à clôturer.
