@@ -416,3 +416,18 @@ Fichier : `mathematiques-5e/REPERAGE-SYMETRIE-CENTRALE-ANGLES-AUTOMATISMES.md`.
 Conformité de périmètre : repérage, symétrie centrale et automatismes axiaux/angles figurent explicitement dans le BO 2026 applicable en 5e à la rentrée 2026-2027. La translation reste hors de ce recueil car son objectif d'apprentissage relève de la 4e.
 
 Nature : nouvelle reconstitution éditoriale, non récupération historique. Identifiants provisoires ; figures, comparaison aux archives GEO-64/65/67 et GE01, contrôle des constructions, revue indépendante et validation qualifiée restent à faire. Statut non validé, non publiable.
+
+
+## 11. Lot complet de première rédaction — statistiques et probabilités (31/12/2026)
+
+Fichier : `mathematiques-5e/DONNEES-STATISTIQUES-PROBABILITES-COURS-EXERCICES.md`.
+Audit : `mathematiques-5e/AUDIT-COUVERTURE-STATISTIQUES-PROBABILITES-5E.md`.
+
+- Statistiques : ST-01 à ST-06 (tableaux/effectifs, fréquences, diagrammes, lecture critique, moyenne simple, problèmes).
+- Probabilités : PB-01 à PB-05 (expérience, issues/événements, équiprobabilité, probabilités simples, fréquence observée).
+- Production associée : 20 exercices/problèmes corrigés, 12 automatismes, 15 QCM corrigés, évaluation de synthèse 20 points avec corrigé/barème.
+- Données historiques DP15–20 et PR01/DP01 reprises sans prétendre récupérer les textes intégraux absents.
+- Frontières 5e/4e explicitement appliquées : pas de moyenne pondérée, médiane, étendue, événement contraire/union/intersection formalisés ni expériences à deux étapes comme attendus de 5e.
+- Correction éditoriale : le calcul de moyenne sur série regroupée explicite la liste développée pour ne pas transformer la moyenne pondérée en objectif implicite.
+
+Nature : première rédaction complète du domaine ciblé, reconstitution éditoriale sauf éléments historiques explicitement attestés. Audit documentaire réalisé ; revue indépendante, harmonisation DP/PR, contrôle final des distracteurs et validation pédagogique restent à faire. Non validé, non publiable.
