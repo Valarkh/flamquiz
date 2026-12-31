@@ -168,3 +168,8 @@ Les compléments de rédaction ferment plusieurs gaps, mais aucun de ces lots ne
 - PDF officiel du Bulletin officiel n°10 : https://www.education.gouv.fr/sites/default/files/document/Bulletin%20officiel%20n%C2%B0%2010%20du%205%20mars%202026-480833.pdf
 - Entrée en vigueur : 5e à la rentrée 2026-2027 ; 4e à la rentrée 2027-2028 ; 3e à la rentrée 2028-2029.
 
+
+
+### Contrôle de frontière de programme — NC20 (31/12/2026)
+
+Le programme officiel distingue clairement les attendus de 5e et de 4e : en 5e, les objectifs sur les relatifs portent sur l'addition et la soustraction ; la multiplication et la division de deux nombres relatifs sont explicitement placées en 4e (BO 2026, annexe mathématiques, lignes 2061–2074 et 2142–2153 dans la version accessible). En conséquence, une première version du QCM NC20-Q04, d'un exercice d'enchaînement, d'un automatisme et d'un item d'évaluation utilisait une multiplication avec un facteur négatif. Ces quatre occurrences ont été corrigées pour conserver des produits entre nombres positifs tout en évaluant la priorité opératoire. Une recherche sur les quatre fichiers relatifs sources ne retrouve plus de multiplication d'un nombre relatif négatif. Le contrôle arithmétique et la conformité de niveau restent à revalider dans la passe croisée ; revue professionnelle toujours en attente.
