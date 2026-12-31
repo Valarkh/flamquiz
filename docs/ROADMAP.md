@@ -732,3 +732,21 @@ Première rédaction structurée :
 Les pourcentages simples restent en 5e ; les augmentations/diminutions par coefficient multiplicateur restent reclassées en 4e. Les nuages de points et dépendances simples sont couverts. Les identifiants PRP doivent être harmonisés avec les archives et les graphiques doivent être produits/contrôlés.
 
 **Statut :** première rédaction, non validée et non publiable. Revue indépendante, contrôle des graphiques, dédoublonnage des IDs et validation qualifiée restent nécessaires.
+
+
+### Mathématiques 5e — fractions et calcul littéral (31/12/2026)
+
+Nouveaux livrables :
+- `docs/pedagogie/mathematiques-5e/FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-FRACTIONS-CALCUL-LITTERAL-5E.md`
+
+Première consolidation :
+- 12 leçons (fractions, puissances simples, expressions littérales et équations simples) ;
+- 24 exercices/problèmes corrigés ;
+- 12 automatismes ;
+- 15 QCM corrigés ;
+- une évaluation sur 20 points avec corrigé et barème.
+
+Les frontières 5e/4e sont rappelées : irréductibilité, multiplication/division des fractions et des relatifs, équations ax+b=c sont hors socle 5e. NC42–45 sont à transférer en pensée informatique. Les textes historiques NC11/16/17 et les leçons relatives reconstituées restent distingués de cette consolidation.
+
+**Statut :** première consolidation éditoriale, non validée et non publiable. Rapprochement historique, harmonisation des IDs, revue indépendante et validation qualifiée restent nécessaires. Prochaine priorité : terminer le bloc pensée informatique et les automatismes/problèmes relatifs, puis consolider l'ensemble du domaine nombres et calculs.
