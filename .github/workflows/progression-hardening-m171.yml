@@ -32,6 +32,12 @@ jobs:
           test/reward-calculation-boundaries.test.js
           test/m176-reward-policy.test.js
           test/lesson-catalogue-integrity.test.js
+          test/m182-catalogue-contract.test.js
+          test/m182-import-cli.test.js
+          test/m182-real-corpus-5e-operations.test.js
+          test/m182-real-corpus-5e-relatifs.test.js
+          test/m182-real-corpus-5e-relatifs-lot02.test.js
+          test/m182-real-corpus-6e.test.js
 
   runtime-config:
     runs-on: ubuntu-latest
