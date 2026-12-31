@@ -847,3 +847,8 @@ Le lot complète F-12/F-13 (calcul mental et décomposition de fractions), les c
 Le référentiel canonique est versionné dans docs/pedagogie/mathematiques-5e/REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md. Il identifie les collisions d'IDs (NC-01 à NC-04, F-04), les fusions requises (OPS-06/NC33), les reconstitutions et les gaps officiels : placement des relatifs, opérations par 10/100/1000, produits décimaux, division euclidienne, pourcentages 1/10/50 %, factorisation simple, preuve générale par calcul littéral et puissance dans une expression littérale.
 
 Le recueil fractions/calcul littéral a été corrigé sur son décompte : 15 sections (11 fractions + 4 algèbre/puissances), et les révisions NC03/NC05 ont été nettoyées des versions invalides. Le domaine reste en audit interne ; aucun contenu 5e nombres/calculs n'est déclaré validé en interne ou publiable.
+## 14. Compléments de rédaction — nombres et calculs 5e (31/12/2026)
+
+Le fichier COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md ajoute six reconstitutions : OPS-11 (puissances de 10 et produits décimaux), REL-PLACEMENT (droite graduée), F-PCT (1/10/50 %), ALG-FACTORISER, ALG-PREUVE et ALG-POWERS. OPS-07 est étendu à la division euclidienne et à la factorisation simple d'entiers.
+
+Les révisions NC03/NC05 ont été nettoyées ; le bilan du recueil fractions/calcul littéral est corrigé à 15 sections ; les collisions d'IDs sont documentées dans le référentiel canonique. Les nouveaux contenus restent en audit interne, pas encore validés en interne ni professionnellement.
