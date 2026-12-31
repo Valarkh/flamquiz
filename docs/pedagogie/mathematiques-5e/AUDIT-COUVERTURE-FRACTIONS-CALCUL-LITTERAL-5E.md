@@ -122,3 +122,16 @@ Corrections effectuées dans cette passe :
 - Le bilan du recueil fractions/calcul littéral indique désormais 15 sections et signale les collisions d'IDs.
 
 Statut : audit interne croisé en cours. Aucun lot nombres/calculs 5e n'est encore déclaré validé en interne ou publiable.
+## Addendum — compléments de rédaction des gaps prioritaires (31/12/2026)
+
+Nouveau lot : COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md. Il apporte six reconstitutions sémantiques : OPS-11 (produits décimaux et ×/÷ par 10, 100, 1 000), REL-PLACEMENT (abscisses relatives), F-PCT (1 %, 10 %, 50 % d'une quantité), ALG-FACTORISER (factorisation simple), ALG-PREUVE (preuve générale par calcul littéral) et ALG-POWERS (expression littérale avec puissance simple).
+
+OPS-07 a également été étendu : quotient/reste euclidien avec condition 0≤r<b et factorisation simple d'entiers par les tables. Les contrôles ponctuels des nouveaux exemples et réponses ont été effectués à la rédaction ; le lot reste en audit interne et n'est pas encore déclaré validé en interne.
+
+Nettoyages effectués :
+- M5-REV-NC03 Q3 : seule la version à réponse unique 4/10, 5/10, 6/10 reste active ; la version source à deux réponses équivalentes est conservée comme provenance, hors payload.
+- M5-REV-NC05 : le transfert source menant à ax+b=c est exclu ; le problème numérique de périmètre est la version active 5e.
+- ALG-POWERS Q5 : correction finale unique, réponse A ; aucune auto-correction contradictoire ne subsiste.
+- Le référentiel canonique a été mis à jour pour refléter les compléments, sans attribuer encore les IDs applicatifs définitifs.
+
+Points restant à contrôler : nature d'une expression (somme/produit) explicitement intégrée au cours ; liens avec pensée informatique pour les conjectures ; cohérence de la fusion OPS-06/NC33 ; harmonisation finale des codes et audit complet des exercices/évaluations.
