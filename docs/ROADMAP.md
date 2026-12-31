@@ -841,3 +841,9 @@ Le lot complète F-12/F-13 (calcul mental et décomposition de fractions), les c
 - « Validé en interne » ne signifie pas « validé par un enseignant ».
 - « Disponible en bêta » ne signifie pas « autorisé au public ».
 - Ne pas déclarer un contenu publié tant qu'une preuve de disponibilité réelle dans l'environnement visé n'existe pas.
+
+## 13. Audit croisé nombres et calculs 5e — 31/12/2026
+
+Le référentiel canonique est versionné dans docs/pedagogie/mathematiques-5e/REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md. Il identifie les collisions d'IDs (NC-01 à NC-04, F-04), les fusions requises (OPS-06/NC33), les reconstitutions et les gaps officiels : placement des relatifs, opérations par 10/100/1000, produits décimaux, division euclidienne, pourcentages 1/10/50 %, factorisation simple, preuve générale par calcul littéral et puissance dans une expression littérale.
+
+Le recueil fractions/calcul littéral a été corrigé sur son décompte : 15 sections (11 fractions + 4 algèbre/puissances), et les révisions NC03/NC05 ont été nettoyées des versions invalides. Le domaine reste en audit interne ; aucun contenu 5e nombres/calculs n'est déclaré validé en interne ou publiable.
