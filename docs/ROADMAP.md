@@ -508,9 +508,10 @@ Aucune modification de `main`, fusion, PR ou déploiement n'a été effectuée.
 
 ## 18. Consolidation pédagogique du bloc opérations 5e — 31 décembre 2026
 
-- Synchronisation de neuf documents de suivi/audit et de cours depuis la branche documentaire, sans modifier le catalogue runtime ni les lots M182 existants.
-- La leçon NC-03 du corpus fractions/calcul littéral regroupe désormais réduction, distributivité numérique et littérale, factorisation simple, six QCM, six exercices corrigés et un transfert.
-- OPS-06 et ALG-FACTORISER sont des renvois historiques vers NC-03 ; aucun contenu/ID distinct ne doit être importé. OPS-05 est recentré sur le vocabulaire ; OPS-07 porte multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
-- Le référentiel précise les correspondances NC42–NC45 vers PI-01/PI-02/PI-04/PI-05/PI-REPETITION-FIXE.
-- Le premier contrôle arithmétique du bloc OPS est favorable ; audit pédagogique exhaustif, IDs finaux, bindings, droits et revue professionnelle restent en attente. Aucun contenu n'est soumis ou publié.
-- La CI du commit précédent 2bc4260440c7dfbe58b6123732c95a39322fad13 est verte (Progression/runtime et HOME-NATIVE-V1).
+- Consolidation documentaire réalisée : NC-03 réunit réduction, distributivité numérique et littérale, factorisation simple, six questions, six exercices corrigés et un transfert. OPS-06 et ALG-FACTORISER sont des renvois, sans ID distinct. OPS-05 est recentré sur le vocabulaire ; OPS-07 porte multiples/diviseurs, quotient/reste euclidien et factorisation simple d'entiers.
+- Les correspondances NC42–NC45 vers PI-01/PI-02/PI-04/PI-05/PI-REPETITION-FIXE sont documentées ; la couverture exacte des exercices reste à confirmer dans l'audit pédagogique croisé.
+- La source OPS comporte 35 questions de leçon après fusion (OPS-01 à OPS-05, OPS-07 à OPS-11). Le lot M182 OPS importe les 35 questions et ajoute 10 questions correctives, soit 45 questions.
+- Le lot comprend 10 leçons autonomes et 10 ressources correctives. Les IDs sont déterministes et enregistrés dans le catalogue runtime par la mise à jour suivante.
+- Le test `backend/test/m182-real-corpus-5e-operations.test.js` vérifie compilation, IDs, 20 candidats, 45 questions, unicité des IDs, provenance, bindings manquants et absence de soumission/publication.
+- Statut : premier contrôle arithmétique favorable ; audit pédagogique exhaustif, revue professionnelle, droits et bindings restent en attente. Aucun contenu n'est soumis ou publié.
+- La CI précédente sur le commit `596bd8c6a150885250b8823de0f936d9a84b1709` était verte ; la mise à jour courante déclenche une nouvelle CI.
