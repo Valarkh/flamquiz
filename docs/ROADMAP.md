@@ -610,3 +610,11 @@ PF01 : questions, choix, réponses et transfert retrouvés ; explications histor
 - Chaque leçon comporte objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, trois QCM corrigés, transfert et critère de maîtrise.
 - À faire : contrôler le programme 5e 2026-2027, produire/vérifier les figures, vérifier propriété/réciproque, harmoniser les IDs et fusions GEO, faire valider pédagogiquement.
 - GEO-90 à GEO-100 : texte intégral non récupéré ; seules les mentions de thèmes et décisions de fusion sont disponibles. Ne pas déclarer ce lot terminé.
+
+
+### Mathématiques 5e — consolidation GEO-90 à GEO-100 (31/12/2026)
+- Nouveau document : `docs/pedagogie/mathematiques-5e/CONSOLIDATION-GEO-90-A-100-ARBITRAGES-ET-LECONS-CIBLES.md`.
+- Cartographie GEO-90 à GEO-100 et proposition de progression : famille des parallélogrammes et cas particuliers ; constructions ; aire ; triangles ; somme des angles ; médiatrices/cercle circonscrit ; hauteurs ; médianes.
+- BO 2026 confronté : parallélogrammes, propriétés caractéristiques, aire, angles, triangles, constructions, médiatrices/cercle circonscrit, hauteurs et médianes explicitement présents en 5e.
+- GEO-99 fusion cible avec C01 ; GEO-100 avec C02 ; GEO-50 avec C03 ; hauteur et médiane restent deux notions distinctes. GEO-98 exclut le cas du triangle rectangle inscrit dans un demi-cercle (4e).
+- Textes historiques GEO-90 à GEO-100 non récupérés. Reconstitutions GEO-90 à GEO-98, fusions effectives, figures et validation pédagogique restent à produire.
