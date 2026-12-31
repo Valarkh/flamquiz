@@ -543,3 +543,25 @@ Nouveau livrable : `mathematiques-5e/COMPLEMENTS-FRACTIONS-PUISSANCES-RAISONNEME
 - Production : 16 exercices, 12 automatismes, 12 QCM, évaluation complémentaire corrigée sur 20 points.
 
 Codes provisoires, à arbitrer avec F01–F13 et NC25–NC41. Le fichier complète le recueil principal sans remplacer ses 11 leçons F ni ses 4 leçons NC. Première rédaction, non validée indépendamment ou par un enseignant, non publiable.
+
+
+## 19. Décision de diffusion progressive et statuts — 31/12/2026
+
+Décision produit : ne pas attendre la relecture professionnelle de l'intégralité du catalogue. Chaque lot doit être contrôlé en interne, intégré progressivement au dépôt applicatif et proposé en environnement de test/bêta dès qu'il est prêt. La revue professionnelle se fait ensuite lot par lot et reste obligatoire avant publication publique.
+
+Statuts à appliquer à chaque leçon et à chaque lot :
+- **Rédigé — contrôle en attente**
+- **Audit interne en cours**
+- **Validé en interne**
+- **Revue professionnelle en attente**
+- **Validé par un professionnel**
+- **À corriger**
+- **Prêt à intégrer**
+- **Intégré au dépôt**
+- **Disponible en environnement de test/bêta**
+- **Autorisé pour publication publique**
+- **Public**
+
+Les statuts éditoriaux, les statuts techniques et les statuts de curation M174 sont indépendants. Une leçon validée en interne peut avancer vers la bêta privée sans attendre les autres leçons, mais aucune revue IA/interne ne doit être qualifiée de validation enseignante. Chaque passage doit être prouvé par un audit, une correction, un commit, un test, une fiche de revue professionnelle ou une décision de publication.
+
+Le registre ne doit plus utiliser « non publiable » comme synonyme de « pas encore relu par un enseignant » : préciser plutôt le niveau de validation réellement atteint et le canal autorisé (travail interne, bêta privée, public). La publication publique demeure bloquée tant que la revue professionnelle et les contrôles de droits ne sont pas documentés.
