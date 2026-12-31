@@ -333,3 +333,9 @@ Fusions/reclassements et contrôles :
 Ce fichier préserve tout ce qui est explicitement récupérable dans le contexte conversationnel disponible. Il s'agit d'un inventaire détaillé et de données de correction, **pas** de la réintégration de tous les textes intégraux. Pour les leçons, problèmes et évaluations dont le texte complet n'est pas présent ici, il faudra les retrouver dans les conversations sources ou les réécrire en conservant les identifiants et les corrections ci-dessus. Ne jamais présenter ce registre comme un recueil de cours complet.
 
 Prochaine séquence : continuer la récupération et la rédaction du socle 5e, en commençant par les leçons relatives encore absentes du fichier dédié, puis les autres domaines ; créer des fichiers intégraux par lot ; mettre à jour le suivi et la roadmap après chaque lot. L'audit croisé 6e/5e et les métadonnées de recherche restent postérieurs à l'achèvement du socle 5e.
+
+
+## Complément — récupération effective des révisions NC01 à NC05
+
+Les textes récupérés de M5-REV-NC01 à NC05 ont été enregistrés dans `mathematiques-5e/REVISION-NOMBRES-CALCULS-NC01-NC05.md`. Le lot est constitué de cinq QCM par révision et de transferts corrigés. Contrôles ajoutés : NC03 Q3 avait deux réponses correctes (5/10 et 1/2) ; le transfert NC05 utilisait une équation (ax+b=c), hors attendu 5e, conservée comme trace historique et remplacée par un calcul de périmètre avec les deux dimensions connues.
+
