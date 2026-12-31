@@ -498,3 +498,14 @@ Le lot `M5-REV-NC01` à `NC05` a été transféré dans `docs/pedagogie/mathemat
 ### Complément de récupération des révisions de géométrie — 31/12/2026
 
 Le fichier `docs/pedagogie/mathematiques-5e/REVISION-GEOMETRIE-GE01-GE03-RECUPERATION.md` conserve les éléments exacts restitués pour GE01 (angles/parallélisme), GE02 (triangles et droites remarquables) et GE03 (solides/volumes). Les énoncés/distracteurs non récupérés restent explicitement manquants ; GE03 est soumis à un contrôle de conformité de niveau avant réutilisation.
+
+
+### Lot complémentaire 5e — trois leçons relatives reconstituées
+
+Fichier créé sur la branche documentaire : `docs/pedagogie/mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md`.
+
+- Opposé d'un nombre relatif ;
+- Distance à zéro et valeur absolue ;
+- Comparaison et rangement de nombres relatifs décimaux.
+
+Chaque leçon contient le cours, les objectifs, prérequis, un exemple résolu, une méthode, les erreurs fréquentes, cinq QCM corrigés, un transfert corrigé et un critère de maîtrise. Ce sont des **nouvelles rédactions de remplacement**, pas des transcriptions récupérées. Elles portent des identifiants sémantiques provisoires car les traces de conversation et le registre GitHub divergent sur l'attribution de NC-13/14/15. Arbitrage d'identifiants, revue indépendante et validation pédagogique restent à faire. Ne pas les compter comme contenus canoniques ou publiables.
