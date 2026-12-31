@@ -244,3 +244,15 @@ Pour la 5e, un registre de récupération conversationnelle a été créé : `do
 Les cinq révisions de nombres et calculs NC01–NC05 ont maintenant été récupérées dans `docs/pedagogie/mathematiques-5e/REVISION-NOMBRES-CALCULS-NC01-NC05.md`, avec leurs cinq questions, choix, réponses, explications et transferts. Deux défauts ont été consignés/corrigés dans la version de travail : NC03 Q3 proposait deux réponses équivalentes (5/10 et 1/2), et le transfert NC05 conduisait à une équation (ax+b=c) de 4e ; il est conservé comme source historique et remplacé par un calcul de périmètre avec dimensions connues.
 
 Un relevé complémentaire `RECUPERATION-REVISION-ET-GEO-PARTIELLE.md` préserve les éléments récupérés des révisions GE01–GE03, DP01, PR01, PF01, PI01 et des drafts GEO-C01/C02/C03/GEO-81. Les textes/distracteurs non restitués ne sont pas inventés et ne sont pas comptés comme fichiers intégraux. Les textes complets des révisions restantes et des drafts géométriques doivent encore être récupérés depuis leur conversation source ou réécrits.
+
+
+## Mise à jour — leçons relatives 5e reconstituées
+
+Un nouveau fichier a été créé sur la branche documentaire :
+`docs/pedagogie/mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md`
+
+Il contient trois leçons complètes nouvellement rédigées (opposé, distance à zéro/valeur absolue, comparaison/rangement), avec cours, méthodes, exemples, erreurs fréquentes, cinq QCM corrigés et un transfert corrigé par leçon.
+
+Ce lot augmente le nombre de leçons 5e intégrales versionnées, mais il ne s'agit pas d'une récupération verbatim des conversations. Les identifiants numériques NC-13/14/15 sont contradictoires entre les sources : les leçons conservent donc des identifiants sémantiques provisoires. Aucune fusion avec le registre canonique ni import/publication n'est autorisé sur la seule base de ce lot.
+
+**Comptage documentaire actualisé :** trois leçons historiques déjà versionnées (NC-11, NC-16, NC-17) et trois leçons de remplacement nouvellement rédigées (opposé, distance à zéro/valeur absolue, comparaison/rangement). Toutes restent à contrôler dans la progression complète ; les nouvelles rédactions ne sont ni corroborées indépendamment ni validées par un enseignant.
