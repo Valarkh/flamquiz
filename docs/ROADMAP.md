@@ -940,8 +940,8 @@ Les 11 titres de travail OPS-01 à OPS-11 après fusion OPS-06/NC33 ont été pa
 
 - Candidat : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`.
 - 16 leçons canoniques : F-01 à F-11, NC-01 à NC-04 et ALG-PREUVE ; 16 ressources correctives.
-- 76 questions de leçon et 16 questions correctives, soit 92 questions ; 317 choix uniques.
+- 134 questions de leçon et 16 questions correctives, soit 150 questions ; 530 choix uniques.
 - F-12/F-13/F-PCT et NC-C05 à NC-C08/ALG-POWERS/ALG-FACTORISER sont fusionnés dans les leçons principales et transformés en renvois anti-doublons.
 - 16 IDs calculés avec `makeLessonId`, enregistrés dans le lot et le référentiel canonique ; catalogue applicatif et test d'import à intégrer.
 - Contrôle structurel local favorable : IDs uniques, sources déclarées, réponses uniques valides, liens correctifs résolus, aucune provenance « undefined ».
-- Statut : brouillon, droits non confirmés, 76 bindings correctifs manquants, test de compilation/import et revue professionnelle en attente. Aucun contenu n'est soumis ou publié.
+- Statut : brouillon, droits non confirmés, 134 bindings correctifs manquants, test de compilation/import et revue professionnelle en attente. Aucun contenu n'est soumis ou publié.
