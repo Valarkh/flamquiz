@@ -30,6 +30,7 @@ jobs:
           test/progression-reward-boundaries.test.js
           test/progression-streak-invariants.test.js
           test/reward-calculation-boundaries.test.js
+          test/m176-reward-policy.test.js
           test/lesson-catalogue-integrity.test.js
 
   runtime-config:

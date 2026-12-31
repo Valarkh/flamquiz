@@ -203,7 +203,7 @@ test('L3 progression certifiée : lessonId immuable, moteur alimenté serveur, p
   assert.equal(progression2.metrics.explored, 1, 'les compteurs leçons ne bougent pas');
   assert.equal(progression2.lessons.find(item => item.lessonId === LESSON_ID).currentBest, 8, 'la leçon connue est inchangée');
 
-  // 5. Quiz photo semé en SQL (contour documenté M163) : badges photo réels (q1, p1).
+  // 5. Quiz photo semé en SQL (contour documenté M163) : aucune nouvelle récompense de volume ou de score.
   const photoQuestions = trainingQuestions(2).map(question => ({ ...question, points: 1 }));
   await sql`
     insert into flamquiz.quiz_versions(
@@ -225,8 +225,9 @@ test('L3 progression certifiée : lessonId immuable, moteur alimenté serveur, p
   const progression3 = snapshot3.snapshot.data.progression;
   assert.equal(progression3.metrics.quiz, 1);
   assert.equal(progression3.metrics.perfect, 1);
-  assert.ok(progression3.badges.includes('q1'), 'badge q1 certifié serveur');
-  assert.ok(progression3.badges.includes('p1'), 'badge p1 certifié serveur');
+  assert.ok(!progression3.eligibleBadges.includes('q1'), 'aucun nouveau badge q1 pour le volume');
+  assert.ok(!progression3.eligibleBadges.includes('p1'), 'aucun nouveau badge p1 pour un score parfait');
+  assert.deepEqual(progression3.badges, [], 'aucun badge automatique après le quiz photo');
   assert.equal(progression3.metrics.stars, photoResult.outcome.stars, 'étoiles = récompenses serveur');
   assert.equal(snapshot3.snapshot.data.projection.starsTotal, photoResult.outcome.stars, 'starsTotal historique cohérent');
 
@@ -313,8 +314,8 @@ test('L3 A01 : même operation_id dans deux profils d’une famille reste strict
   assert.equal(sharedHistoryB[0].attemptId, 'a01-attempt-bob');
   assert.equal(snapshotA.snapshot.data.progression.metrics.quiz, 1, 'Alice : aucun doublon de progression');
   assert.equal(snapshotB.snapshot.data.progression.metrics.quiz, 1, 'Bob : aucun doublon de progression');
-  assert.equal(snapshotA.snapshot.data.progression.metrics.stars, 2, 'Alice : récompenses non dupliquées');
-  assert.equal(snapshotB.snapshot.data.progression.metrics.stars, 2, 'Bob : récompenses non dupliquées');
+  assert.equal(snapshotA.snapshot.data.progression.metrics.stars, 0, 'Alice : aucune étoile automatique dupliquée');
+  assert.equal(snapshotB.snapshot.data.progression.metrics.stars, 0, 'Bob : aucune étoile automatique dupliquée');
 
   const operations = await sql`
     select profile_id, operation_id, revision

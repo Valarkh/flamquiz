@@ -719,7 +719,7 @@ function nativeProjectionPanel(native) {
     : native.projectionSource === "cache" ? "Dernière progression connue sur cet appareil :" : "Progression indisponible :";
   return `<section class="panel native-progression" data-progression-certified data-source="${escapeText(native.projectionSource)}">
     <div class="native-section-heading"><h2>Ma progression</h2><span class="pill">${sourceLabel}</span></div>
-    <p>${sourceDescription} <strong data-progression-badges>${view ? `${view.badgeCount} / 19 badges` : "—"}</strong> · <span data-progression-stars>${view ? `${view.stars} étoiles` : "—"}</span> · <span data-progression-flame>${view ? `flamme ${view.currentStreak}` : "—"}</span></p>
+    <p>${sourceDescription} <strong data-progression-badges>${view ? `${view.badgeCount} / 19 badges acquis` : "—"}</strong> · <span data-progression-stars>${view ? `${view.stars} étoiles historiques` : "—"}</span></p>
     <p class="small" data-progression-lessons>${view ? `${view.explored} leçons explorées, ${view.mastered} maîtrisées (meilleurs scores courants)` : "Progression indisponible"}</p>
     <p class="small muted" data-projection-state>${escapeText(nativeSourceText(native.projectionSource, "progression"))}</p>
   </section>`;
@@ -943,7 +943,7 @@ function renderNativeContent() {
     const view = native.projection?.view;
     content.innerHTML = `<section class="native-view-heading"><h1>Ma progression</h1><p class="muted">Valeurs reçues du serveur ou dernière copie locale sur cet appareil.</p></section>
       ${notice}${nativeProjectionPanel(native)}
-      <section class="panel native-details"><h2>Repères</h2><p>Quiz terminés : <strong>${view?.quiz ?? "—"}</strong></p><p>Jours d’activité : <strong>${view?.days ?? "—"}</strong></p><p>Série quotidienne : <strong>${view ? `${view.currentStreak} jour${view.currentStreak > 1 ? "s" : ""}` : "—"}</strong></p></section>`;
+      <section class="panel native-details"><h2>Repères</h2><p>Quiz terminés : <strong>${view?.quiz ?? "—"}</strong></p><p>Jours d’activité : <strong>${view?.days ?? "—"}</strong></p></section>`;
   } else if (native.view === "catalogue") {
     content.innerHTML = `<section class="native-view-heading"><h1>Catalogue</h1><p class="muted" data-catalogue-source>${escapeText(nativeCatalogueSourceText(native.catalogueSource))}</p></section>
       ${notice}

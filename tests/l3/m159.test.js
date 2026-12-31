@@ -386,7 +386,7 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     assert.equal(first.json.duplicate, false);
     assert.equal(first.json.snapshot.source, 'server');
     assert.equal(first.json.outcome.percent, 100);
-    assert.equal(first.json.outcome.stars, 2);
+    assert.equal(first.json.outcome.stars, 0);
     assert.equal(first.json.receipt.revision, 1);
     const firstReward = await sql`
       select quiz_id, reward_day, stars, record_bonus, new_record
@@ -395,7 +395,7 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     `;
     assert.equal(firstReward[0].quiz_id, 'quiz-a');
     assert.ok(firstReward[0].reward_day);
-    assert.equal(firstReward[0].stars, 2);
+    assert.equal(firstReward[0].stars, 0);
     assert.equal(firstReward[0].record_bonus, false);
     assert.equal(firstReward[0].new_record, false);
     const firstHistoryEntry = first.json.snapshot.data.history.find(entry => entry.attemptId === 'attempt-1');
@@ -415,13 +415,13 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     const authoritativeDocuments = await api(base, `/profiles/${profileA}/documents`, parentA.session, deviceA);
     const authoritativeStars = authoritativeDocuments.json.documents.find(document => document.id === 'etoiles');
     const authoritativeQuiz = authoritativeDocuments.json.documents.find(document => document.id === 'quiz-a');
-    assert.equal(authoritativeStars.payload.total, 2, 'client must not override server star total');
+    assert.equal(authoritativeStars.payload.total, 0, 'client must not override server star total');
     assert.equal(authoritativeQuiz.payload.best, 4, 'client must not override server best quiz score');
     const authoritativeAttempt = authoritativeStars.payload.log.find(entry => entry.a === 'attempt-1');
     assert.ok(authoritativeAttempt);
     assert.equal(authoritativeAttempt.ok, 4, 'client must not override server earned points');
     assert.equal(authoritativeAttempt.n, 4);
-    assert.equal(authoritativeAttempt.s, 2, 'client must not override server reward');
+    assert.equal(authoritativeAttempt.s, 0, 'client must not override server reward');
     assert.equal(authoritativeAttempt.u, 0);
     assert.equal(authoritativeAttempt.ti, 'Fractions');
     assert.equal(authoritativeAttempt.m, 'Maths');
@@ -472,7 +472,7 @@ test('M159 L3: real local Auth/Postgres isolation, transactions, CAS and revocat
     );
     assert.equal(rebased.status, 200, JSON.stringify(rebased.json));
     assert.equal(rebased.json.receipt.revision, 3);
-    assert.equal(rebased.json.outcome.stars, 0, 'same quiz must not award twice on the same reward day');
+    assert.equal(rebased.json.outcome.stars, 0, 'no automatic star, including after rebase');
 
     const concurrentBodies = [
       completion('op-concurrent-a', 'attempt-concurrent-a', 'quiz-a', 3),

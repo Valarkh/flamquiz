@@ -51,8 +51,8 @@ test("photo counters exclude training, revision and bonus attempts", () => {
   assert.equal(projection.metrics.up, 1);
   assert.equal(projection.metrics.stars, 1);
   assert.equal(projection.metrics.rev, 1);
-  assert.ok(projection.badges.includes("q1"));
-  assert.ok(projection.badges.includes("r1"));
+  assert.deepEqual(projection.eligibleBadges, []);
+  assert.deepEqual(projection.badges, []);
 });
 
 test("Paris day boundaries are used consistently for daily revisions and photo days", () => {
@@ -66,7 +66,8 @@ test("Paris day boundaries are used consistently for daily revisions and photo d
   });
   assert.equal(projection.metrics.days, 1);
   assert.equal(projection.metrics.rev, 1);
-  assert.equal(projection.flame.currentStreak, 1);
+  assert.equal(projection.flame.currentStreak, 0);
+  assert.equal(projection.flame.lostDays, 0);
   assert.equal(projection.flame.activeToday, true);
 });
 
@@ -123,14 +124,16 @@ test("lesson badges follow the selected basis: e3 after resets (current vs ever)
   ];
   const current = buildProgressionProjection({ attempts, lessonCatalogue: threeLessons, now: "2026-03-02T13:00:00Z" });
   assert.equal(current.metrics.explored, 1, "historique : seules les leçons au meilleur score courant >= 4 comptent");
+  assert.ok(!current.eligibleBadges.includes("e3"));
   assert.ok(!current.badges.includes("e3"));
   const ever = buildProgressionProjection({ attempts, lessonCatalogue: threeLessons, now: "2026-03-02T13:00:00Z", badgeBasis: "ever" });
   assert.equal(ever.metrics.explored, 3);
-  assert.ok(ever.badges.includes("e3"));
+  assert.ok(ever.eligibleBadges.includes("e3"));
+  assert.ok(!ever.badges.includes("e3"), "un éligible n'est pas présenté comme acquis");
   assert.throws(() => buildProgressionProjection({ attempts: [], lessonCatalogue: threeLessons, badgeBasis: "autre" }), /badgeBasis/);
 });
 
-test("a qualifying bonus restores missed flame days but does not count as a photo quiz", () => {
+test("a bonus neither restores a series nor counts as a photo quiz", () => {
   const projection = buildProgressionProjection({
     attempts: [
       attempt({ attemptId: "day1", createdAt: "2026-01-01T12:00:00Z", stars: 0 }),
@@ -140,8 +143,9 @@ test("a qualifying bonus restores missed flame days but does not count as a phot
     lessonCatalogue: catalogue,
     now: "2026-01-05T13:00:00Z"
   });
-  assert.equal(projection.flame.currentStreak, 3);
+  assert.equal(projection.flame.currentStreak, 0);
   assert.equal(projection.flame.lostDays, 0);
+  assert.equal(projection.flame.lastActivityDay, "2026-01-05");
   assert.equal(projection.metrics.quiz, 2);
 });
 

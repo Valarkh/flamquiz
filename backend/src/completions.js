@@ -67,13 +67,7 @@ export function calculateRewardStars({
   assert(Number.isSafeInteger(earnedPoints) && earnedPoints >= 0, 400, 'INVALID_REWARD_INPUT', 'earnedPoints is invalid');
   assert(previousBestEarnedPoints === null || (Number.isSafeInteger(previousBestEarnedPoints) && previousBestEarnedPoints >= 0), 400, 'INVALID_REWARD_INPUT', 'previous best score is invalid');
   const newRecord = !bonus && previousBestEarnedPoints !== null && earnedPoints > previousBestEarnedPoints;
-  if (bonus || dailyRewardAlreadyGranted) return { stars: 0, recordBonus: false, newRecord };
-  const recordBonus = newRecord;
-  return {
-    stars: 1 + (percent >= 75 ? 1 : 0) + (recordBonus ? 1 : 0),
-    recordBonus,
-    newRecord
-  };
+  return { stars: 0, recordBonus: false, newRecord };
 }
 
 async function currentSnapshot(tx, familyId, profileId) {
@@ -397,6 +391,9 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
         });
         outcome.stars = reward.stars;
         outcome.newRecord = reward.newRecord;
+        const progressionBeforeCompletion = (await buildProfileRows(
+          tx, principal.familyId, principal.profileId
+        )).progression;
 
         if (rebasing) {
           const updated = await tx`
@@ -450,14 +447,11 @@ export async function completeQuiz(sql, principal, input, { failAfterReceipt = f
           projection: rowsBeforeProjection.projection
         };
         const projection = rebuildProjection(projectionState);
-        // M165.1 — acquisition PERMANENTE des badges éligibles (base current), dans la même
-        // transaction que la complétion. Un badge acquis n'est jamais retiré, même si la
-        // progression courante repasse sous le seuil ; rien n'est attribué rétroactivement
-        // sur la seule base du meilleur score de tous les temps.
         const progressionRows = rowsBeforeProjection.progression;
         const alreadyAcquired = new Set(progressionRows.acquiredBadges);
+        const previouslyEligible = new Set(progressionBeforeCompletion.eligibleBadges);
         for (const badgeId of progressionRows.eligibleBadges) {
-          if (alreadyAcquired.has(badgeId)) continue;
+          if (alreadyAcquired.has(badgeId) || previouslyEligible.has(badgeId)) continue;
           await tx`
             insert into flamquiz.profile_badges(family_id, profile_id, badge_id, attempt_id)
             values (${principal.familyId}, ${principal.profileId}, ${badgeId}, ${operation.attemptId})

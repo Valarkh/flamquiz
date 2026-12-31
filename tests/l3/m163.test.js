@@ -156,7 +156,7 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
     ]
   };
 
-  // Tentative A : 1 bonne réponse sur 2 → 50 %, 1 étoile de participation, pas de record (premier score).
+  // Tentative A : 1 bonne réponse sur 2 → 50 %, aucune étoile automatique, pas de record (premier score).
   const resultA = await compat.completeQuiz(quiz, [1, 1]);
   assert.equal(resultA.remoteStatus, 'confirmed', JSON.stringify(resultA.sync ?? resultA.syncError));
   assert.equal(resultA.localDurable, true, 'enregistrement local durable');
@@ -164,7 +164,7 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
   assert.equal(resultA.outcome.percent, 50);
   assert.equal(resultA.outcome.earnedPoints, 1);
   assert.equal(resultA.outcome.maxScore, 2);
-  assert.equal(resultA.outcome.stars, 1);
+  assert.equal(resultA.outcome.stars, 0);
   assert.equal(resultA.outcome.newRecord, false, 'un premier score ne bat aucun record');
 
   // Preuves PostgreSQL réelles : tentative, reçu durable, reward event.
@@ -183,13 +183,13 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
     select stars, new_record from flamquiz.reward_events
     where family_id = ${familyId} and profile_id = ${profileId} and attempt_id = ${resultA.attemptId}`;
   assert.equal(rewardsA.length, 1);
-  assert.equal(Number(rewardsA[0].stars), 1);
+  assert.equal(Number(rewardsA[0].stars), 0);
 
   // Projection lue par le jeu historique (format m153) : starsTotal = somme des étoiles.
   const snapshot = await runtime1.getProfileSnapshot(profileId, 'm153');
   assert.ok(snapshot.snapshot.data.history.some(entry => entry.attemptId === resultA.attemptId));
   assert.ok(snapshot.snapshot.data.rewardEvents.some(entry => entry.attemptId === resultA.attemptId));
-  assert.equal(Number(snapshot.snapshot.data.projection.starsTotal), 1);
+  assert.equal(Number(snapshot.snapshot.data.projection.starsTotal), 0);
 
   // Idempotence : le même POST rejoué ne crée ni tentative ni reward supplémentaires.
   assert.ok(recordedCompletions.length >= 1, 'POST de complétion capturé');
@@ -202,11 +202,9 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
 
   // Tentative B depuis un SECOND appareil simulé (nouveau store local) : 100 %.
   // Le meilleur score précédent (1 point) est battu → newRecord vrai côté serveur.
-  // Mais la récompense quotidienne de ce quiz a déjà été accordée (tentative A) :
-  // aucune étoile supplémentaire (règle métier, cf. backend/test/rewards.test.js).
-  // Le cas « record un jour ultérieur → 3 étoiles » est couvert en L1 unitaire ;
-  // il n'est pas simulé ici car flamquiz.reward_events est immuable (trigger vérifié en CI :
-  // toute tentative d'UPDATE est refusée) — protection conservée, pas de contournement.
+  // Le record reste une donnée historique, sans étoile ni bonus de record.
+  // flamquiz.reward_events est immuable (trigger vérifié en CI : toute tentative d'UPDATE
+  // est refusée) — protection conservée, pas de contournement.
   const localStore2 = createLocalStore();
   const compat2 = createClaudeCompatibility({ runtime: runtime1, familyId, profileId, createLocalStore: () => localStore2 });
   const resultB = await compat2.completeQuiz(quiz, [1, 0]);
@@ -215,7 +213,7 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
   assert.equal(resultB.outcome.earnedPoints, 2);
   assert.equal(resultB.outcome.maxScore, 2);
   assert.equal(resultB.outcome.newRecord, true, 'le score précédent est battu, détecté par le serveur');
-  assert.equal(resultB.outcome.stars, 0, 'récompense quotidienne déjà accordée pour ce quiz');
+  assert.equal(resultB.outcome.stars, 0, 'aucune étoile automatique pour un nouveau record');
   const rewardsB = await sql`
     select stars, record_bonus, new_record from flamquiz.reward_events
     where family_id = ${familyId} and profile_id = ${profileId} and attempt_id = ${resultB.attemptId}`;
@@ -224,7 +222,7 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
   assert.equal(rewardsB[0].record_bonus, false);
   assert.equal(rewardsB[0].new_record, true);
   const snapshotB = await runtime1.getProfileSnapshot(profileId, 'm153');
-  assert.equal(Number(snapshotB.snapshot.data.projection.starsTotal), 1, 'aucun cumul d’étoiles le même jour');
+  assert.equal(Number(snapshotB.snapshot.data.projection.starsTotal), 0, 'aucun cumul d’étoiles automatiques');
 
   // Perte réseau : complétion enregistrée localement, en attente, aucune écriture serveur.
   const offlineRuntime = makeRuntime({
@@ -237,6 +235,7 @@ test('L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, re
   assert.equal(offlineResult.remoteStatus, 'pending');
   assert.equal(offlineResult.syncError, 'NETWORK_UNAVAILABLE');
   assert.equal(offlineResult.localDurable, true);
+  assert.equal(offlineResult.outcome, null, 'aucun résultat ni récompense pending présenté comme confirmé');
   const attemptsDuringOutage = await sql`
     select count(*)::int as n from flamquiz.attempts
     where family_id = ${familyId} and profile_id = ${profileId}`;

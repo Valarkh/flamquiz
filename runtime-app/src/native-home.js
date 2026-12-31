@@ -1,4 +1,5 @@
 import { isValidQuizForStart, isValidSessionState } from "../../runtime/src/session-protocol.js";
+import { BADGE_IDS, PEDAGOGICAL_BADGE_THRESHOLDS } from "../../runtime/src/reward-policy.js";
 import { buildCatalogueTree } from "./catalogue-roadmap-primitives.js";
 
 export const CERTIFIED_PROGRESSION_PREFIX = "flamquiz.certified-progression.";
@@ -25,7 +26,6 @@ function validTimestamp(value) {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
-const BADGE_IDS = ["q1","q10","q50","j5","j30","p1","p10","u1","u10","s25","s100","r1","r10","r30","e3","em","ef","ea","ex"];
 const METRIC_KEYS = ["quiz","days","perfect","up","stars","rev","explored","maths","fr","mastered"];
 const PROGRESSION_KEYS = ["schemaVersion","timeZone","asOfDay","badgeBasis","metrics","eligibleBadges","acquiredBadges","currentProgress","badges","flame","revisionDays","personalization","lessons"];
 function hasKeys(value, keys) {
@@ -64,7 +64,7 @@ export function validateCertifiedProgression(progression) {
   if (!hasKeys(flame, flameKeys) || !nonNegativeInteger(flame.currentStreak) || !nonNegativeInteger(flame.lostDays)
     || (flame.lastActivityDay !== null && !validDay(flame.lastActivityDay)) || typeof flame.activeToday !== "boolean"
     || (flame.lastActivityDay === null && flame.activeToday)
-    || (flame.activeToday && (flame.lastActivityDay !== progression.asOfDay || flame.currentStreak < 1))) return null;
+    || (flame.activeToday && flame.lastActivityDay !== progression.asOfDay)) return null;
 
   if (!Array.isArray(progression.revisionDays) || progression.revisionDays.some((day,i) =>
     !validDay(day) || (i > 0 && progression.revisionDays[i-1] >= day)) || m.rev !== progression.revisionDays.length) return null;
@@ -73,13 +73,11 @@ export function validateCertifiedProgression(progression) {
     || !nonNegativeInteger(progression.personalization.colorRevisionTier) || progression.personalization.colorRevisionTier > 4) return null;
 
   if (!validBadges(progression.eligibleBadges) || !validBadges(progression.acquiredBadges) || !validBadges(progression.badges)) return null;
-  const eligible = new Set(progression.eligibleBadges), acquired = new Set(progression.acquiredBadges);
-  const expectedBadges = BADGE_IDS.filter(id => eligible.has(id) || acquired.has(id));
+  const acquired = new Set(progression.acquiredBadges);
+  const expectedBadges = BADGE_IDS.filter(id => acquired.has(id));
   if (progression.badges.join(",") !== expectedBadges.join(",")) return null;
-  const thresholds = [["q1","quiz",1],["q10","quiz",10],["q50","quiz",50],["j5","days",5],["j30","days",30],
-    ["p1","perfect",1],["p10","perfect",10],["u1","up",1],["u10","up",10],["s25","stars",25],["s100","stars",100],
-    ["r1","rev",1],["r10","rev",10],["r30","rev",30],["e3","explored",3],["em","maths",10],["ef","fr",7],["ea","explored",33],["ex","mastered",33]];
-  if (progression.eligibleBadges.join(",") !== thresholds.filter(([,key,n]) => m[key] >= n).map(([id]) => id).join(",")) return null;
+  const expectedEligible = PEDAGOGICAL_BADGE_THRESHOLDS.filter(([, key, threshold]) => m[key] >= threshold).map(([id]) => id);
+  if (progression.eligibleBadges.join(",") !== expectedEligible.join(",")) return null;
 
   if (!Array.isArray(progression.lessons)) return null;
   const lessonKeys = ["lessonId","subjectId","chapterId","title","currentBest","everBest","attempts","lastAttemptAt","explored","mastered"];
@@ -110,7 +108,7 @@ export function validateCertifiedProgression(progression) {
   return {
     progression: clone(progression),
     view: { stars: m.stars, badges: [...progression.badges], badgeCount: progression.badges.length,
-      currentStreak: flame.currentStreak, explored: current.explored, mastered: current.mastered, quiz: m.quiz, days: m.days }
+      explored: current.explored, mastered: current.mastered, quiz: m.quiz, days: m.days }
   };
 }
 export function readCertifiedProjection(storage, profileId) {

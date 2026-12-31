@@ -329,6 +329,45 @@ async function seedFixture(runtime, profileId, familyId, fixture) {
   await runtime.putProfileDocument(profileId, fixture.document.id, fixture.document, 0);
 }
 
+async function seedAliceHistoricalReward() {
+  const quizId = 'quiz-m166-alice-history';
+  await state.sql`
+    insert into flamquiz.quiz_versions(
+      family_id, profile_id, quiz_id, quiz_version, title, subject, level, quiz_type,
+      chapter_id, questions, reward
+    ) values (
+      ${state.familyA}, ${state.aliceId}, ${quizId}, 'v1', 'FIXTURE HISTORIQUE M166 — NE PAS PUBLIER',
+      'Maths', '6e', 'photo', 'maths-m166', ${state.sql.json(QUIZ_ALICE.serverQuestions)}::jsonb,
+      ${state.sql.json({ bonus: false, thresholds: [] })}::jsonb
+    )`;
+  await state.sql`
+    insert into flamquiz.operations(
+      family_id, profile_id, operation_id, attempt_id, payload_hash, operation_fingerprint, status, revision
+    ) values (
+      ${state.familyA}, ${state.aliceId}, 'op-m166-historical', 'attempt-m166-historical',
+      ${'a'.repeat(64)}, ${'b'.repeat(64)}, 'applied', 1
+    )`;
+  await state.sql`
+    insert into flamquiz.attempts(
+      family_id, profile_id, attempt_id, operation_id, quiz_id, quiz_version, payload_hash, outcome, status, created_at
+    ) values (
+      ${state.familyA}, ${state.aliceId}, 'attempt-m166-historical', 'op-m166-historical', ${quizId}, 'v1',
+      ${'a'.repeat(64)},
+      ${state.sql.json({ chapterId: 'maths-m166', percent: 0, earnedPoints: 0, maxScore: 3, newRecord: false, stars: 2 })}::jsonb,
+      'completed', now() - interval '30 days'
+    )`;
+  await state.sql`
+    insert into flamquiz.reward_events(
+      family_id, profile_id, attempt_id, quiz_id, reward_day, stars, record_bonus, new_record, created_at
+    ) values (
+      ${state.familyA}, ${state.aliceId}, 'attempt-m166-historical', ${quizId},
+      (now() - interval '30 days')::date, 2, false, false, now() - interval '30 days'
+    )`;
+  await state.sql`
+    insert into flamquiz.profile_badges(family_id, profile_id, badge_id, attempt_id, acquired_at)
+    values (${state.familyA}, ${state.aliceId}, 'q1', 'attempt-m166-historical', now() - interval '30 days')`;
+}
+
 test.before(async () => {
   state.sql = createDatabase(DATABASE_URL);
   state.browser = await chromium.launch({ headless: true });
@@ -388,6 +427,7 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
   await seedFixture(state.nodeA, state.aliceId, state.familyA, QUIZ_ALICE);
   await seedFixture(state.nodeA, state.bobId, state.familyA, QUIZ_BOB_OFFLINE);
   await seedFixture(state.nodeA, state.bobId, state.familyA, QUIZ_BOB_IDEM);
+  await seedAliceHistoricalReward();
   state.quizVersionAlice = QUIZ_ALICE.quizVersion;
   state.quizVersionBobOffline = QUIZ_BOB_OFFLINE.quizVersion;
   state.quizVersionBobIdem = QUIZ_BOB_IDEM.quizVersion;
@@ -475,7 +515,7 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
     select stars, quiz_id from flamquiz.reward_events
     where profile_id = ${state.aliceId} and attempt_id = ${attempt.attempt_id}`;
   assert.equal(rewards.length, 1, 'un seul événement de récompense');
-  assert.equal(Number(rewards[0].stars), 2, '100 % au premier essai : 1 + 1 (>= 75 %) + 0 (pas de record précédent)');
+  assert.equal(Number(rewards[0].stars), 0, 'aucune nouvelle étoile automatique pour le quiz réel');
 
   const operations = await state.sql`
     select status from flamquiz.operations
@@ -486,7 +526,7 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
   const badges = await state.sql`
     select badge_id from flamquiz.profile_badges
     where profile_id = ${state.aliceId} order by badge_id`;
-  assert.ok(badges.some(b => b.badge_id === 'q1'), 'badge q1 (1er quiz) acquis et persisté');
+  assert.ok(badges.some(b => b.badge_id === 'q1'), 'badge historique q1 conservé, sans nouvelle attribution');
 
   const aggregates = await state.sql`
     select revision, projection from flamquiz.profile_aggregates
@@ -494,7 +534,7 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
   const projection = aggregates[0].projection;
   assert.ok(projection.completedQuizIds.includes(QUIZ_ALICE.document.id), 'completedQuizIds intact');
   assert.equal(Number(projection.bestPercentByQuiz[QUIZ_ALICE.document.id]), 100, 'bestPercentByQuiz intact');
-  assert.equal(Number(projection.starsTotal), 2, 'starsTotal intact');
+  assert.equal(Number(projection.starsTotal), 2, 'deux étoiles historiques préservées, aucune nouvelle étoile');
   assert.ok(Number(aggregates[0].revision) >= 1, 'révision profil incrémentée');
 
   // 6. Projection certifiée réellement affichée dans l'interface (réouverture du profil).
@@ -502,8 +542,8 @@ test('M166 E2E-1 : parcours parental réel, quiz fixture, reprise après recharg
   await openChildSpace(page, state.aliceId);
   const panel = page.locator('[data-progression-certified]');
   await page.locator('[data-progression-certified][data-source="fresh"]').waitFor({ state: 'visible', timeout: 40000 });
-  assert.match(await panel.locator('[data-progression-stars]').textContent(), /2 étoiles/);
-  assert.match(await panel.locator('[data-progression-badges]').textContent(), /[1-9]\d* \/ 19 badges/);
+  assert.match(await panel.locator('[data-progression-stars]').textContent(), /2 étoiles historiques/);
+  assert.match(await panel.locator('[data-progression-badges]').textContent(), /[1-9]\d* \/ 19 badges acquis/);
   assertCleanBrowser(app1);
 
   // Déterminisme inter-tests (course observée en CI, run M168 52390595238) : la fin de quiz
@@ -580,9 +620,9 @@ test('M166 E2E-3 : second appareil (second contexte Chromium réel) synchronisé
   // restent permanents et l'historique 6e est conservé (vérifié en SQL ci-dessous).
   const panel = page.locator('[data-progression-certified]');
   await page.locator('[data-progression-certified][data-source="fresh"]').waitFor({ state: 'visible', timeout: 40000 });
-  assert.match(await panel.locator('[data-progression-stars]').textContent(), /0 étoiles/,
+  assert.match(await panel.locator('[data-progression-stars]').textContent(), /0 étoiles historiques/,
     'compteurs du niveau courant (Seconde) isolés de ceux de 6e');
-  assert.match(await panel.locator('[data-progression-badges]').textContent(), /[1-9]\d* \/ 19 badges/,
+  assert.match(await panel.locator('[data-progression-badges]').textContent(), /[1-9]\d* \/ 19 badges acquis/,
     'badges acquis conservés définitivement après changement de niveau');
   const frame = await gameFrame(page, app2);
   const synchronizedQuiz = frame.nativePage.locator('[data-native-quiz]', { hasText: QUIZ_ALICE.document.title });

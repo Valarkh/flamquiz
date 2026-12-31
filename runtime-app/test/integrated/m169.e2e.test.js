@@ -449,7 +449,7 @@ test('M169 — résilience réelle d’un quiz hors ligne (P0 mid-quiz, P1 compl
     const rewards = await state.sql`
       select stars from flamquiz.reward_events where profile_id = ${aliceId} and attempt_id = ${attempts[0].attempt_id}`;
     assert.equal(rewards.length, 1, 'une seule attribution de récompense');
-    assert.equal(Number(rewards[0].stars), 2, '100 % au premier essai : 1 + 1 (>= 75 %) + 0 (pas de record précédent)');
+    assert.equal(Number(rewards[0].stars), 0, 'aucune nouvelle étoile automatique après reprise');
 
     // 7. Rechargement final : une session terminée ne ressuscite pas. On attend d'abord la
     //    synchronisation du marqueur cleared (déterminisme inter-tests, cf. correctif M168).
@@ -512,7 +512,8 @@ test('M169 — résilience réelle d’un quiz hors ligne (P0 mid-quiz, P1 compl
     assert.equal(Number(synced[0].outcome.earnedPoints), 2, '2/2 certifié serveur');
     const rewards = await state.sql`
       select stars from flamquiz.reward_events where profile_id = ${bobId} and attempt_id = ${synced[0].attempt_id}`;
-    assert.equal(rewards.length, 1, 'une seule attribution de récompense après reconnexion');
+    assert.equal(rewards.length, 1, 'un seul événement de récompense après reconnexion');
+    assert.equal(Number(rewards[0].stars), 0, 'aucune étoile automatique après synchronisation hors ligne');
     await waitForSql('session distante cleared après resynchronisation',
       () => sessionDocument(bobId), row => row && row.payload && row.payload.status === 'cleared', 60000);
     assertCleanBrowser(app1);

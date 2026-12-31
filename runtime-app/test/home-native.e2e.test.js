@@ -128,10 +128,10 @@ function progression(profileId) {
       fr: explored.filter(lesson => lesson.subjectId === "Français").length,
       mastered: mastered.length
     },
-    eligibleBadges: bob ? ["q1"] : ["q1", "p1"],
-    acquiredBadges: [],
+    eligibleBadges: [],
+    acquiredBadges: bob ? ["q1"] : ["q1", "p1"],
     badges: bob ? ["q1"] : ["q1", "p1"],
-    flame: { currentStreak: bob ? 1 : 4, lostDays: 0, activeToday: true, lastActivityDay: "2026-12-29" },
+    flame: { currentStreak: 0, lostDays: 0, activeToday: true, lastActivityDay: "2026-12-29" },
     currentProgress: {
       explored: lessons.filter(lesson => lesson.currentBest >= 4).length,
       maths: lessons.filter(lesson => lesson.currentBest >= 4 && lesson.subjectId === "Maths").length,
@@ -306,9 +306,10 @@ test("HOME-NATIVE-V1 L2 : accueil réel, profil, progression certifiée, quiz et
   await openNativeHome(page);
   assert.equal(await page.locator("iframe.game-frame").count(), 0, "aucune iframe sur l’accueil natif");
   assert.match(await page.locator("[data-native-profile]").textContent(), /Alice · Niveau 6e/);
-  assert.equal(await page.locator("[data-progression-badges]").textContent(), "2 / 19 badges");
-  assert.equal(await page.locator("[data-progression-stars]").textContent(), "7 étoiles");
-  assert.equal(await page.locator("[data-progression-flame]").textContent(), "flamme 4");
+  assert.equal(await page.locator("[data-progression-badges]").textContent(), "2 / 19 badges acquis");
+  assert.equal(await page.locator("[data-progression-stars]").textContent(), "7 étoiles historiques");
+  assert.equal(await page.locator("[data-progression-flame]").count(), 0);
+  assert.doesNotMatch(await page.locator("[data-native-content]").textContent(), /Série quotidienne|flamme 4/);
   assert.doesNotMatch(await page.locator("[data-native-content]").textContent(), /999|forged/);
   await page.locator("[data-native-nav=quizzes]").click();
   await page.locator("[data-quiz-id=quiz-42]").waitFor();
@@ -605,7 +606,7 @@ test("HOME-NATIVE-V1 L2 : rechargement avec API indisponible, copie locale expli
   await page.reload();
   await page.locator("#child-picker").waitFor();
   await openNativeHome(page, PROFILE_A, "cache");
-  assert.equal(await page.locator("[data-progression-stars]").textContent(), "7 étoiles");
+  assert.equal(await page.locator("[data-progression-stars]").textContent(), "7 étoiles historiques");
   assert.match(await page.locator("[data-projection-state]").textContent(), /copie locale.*pas revalidée hors ligne/);
   assert.doesNotMatch(await page.locator("[data-native-content]").textContent(), /999|forged/);
   await page.locator("[data-native-nav=quizzes]").click();
@@ -623,7 +624,7 @@ test("HOME-NATIVE-V1 L2 : changement de profil sans fuite de quiz ou de progress
   await page.locator("[data-screen=profile-picker]").waitFor();
   await openNativeHome(page, PROFILE_B);
   assert.match(await page.locator("[data-native-profile]").textContent(), /Bob · Niveau Seconde/);
-  assert.equal(await page.locator("[data-progression-stars]").textContent(), "3 étoiles");
+  assert.equal(await page.locator("[data-progression-stars]").textContent(), "3 étoiles historiques");
   assert.equal(await page.locator("[data-quiz-id=quiz-42]").count(), 0);
   await page.locator("[data-native-nav=quizzes]").click();
   await page.locator("[data-quiz-id=quiz-bob]").waitFor();
@@ -819,7 +820,7 @@ test("HOME-NATIVE-V1 L2 : une ouverture de profil lente ne remplace pas le profi
   await page.waitForTimeout(100);
 
   assert.match(await page.locator("[data-native-profile]").textContent(), /Bob · Niveau Seconde/);
-  assert.equal(await page.locator("[data-progression-stars]").textContent(), "3 étoiles");
+  assert.equal(await page.locator("[data-progression-stars]").textContent(), "3 étoiles historiques");
   assert.deepEqual(pageErrors, []);
 });
 

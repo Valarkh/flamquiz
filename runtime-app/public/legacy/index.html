@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <script>if(/SamsungBrowser\//.test(navigator.userAgent))document.documentElement.classList.add("samsung-browser")</script>
 <title>Flam’Quiz</title>
-<meta name="claude:search" content="Application de révision en français : on photographie une leçon et un quiz à choix multiples est créé, avec explications, score et étoiles et badges à collectionner. Les quiz sont gardés pour les refaire. Alternative simple aux applis de fiches et quiz scolaires.">
+<meta name="claude:search" content="Application de révision en français : on photographie une leçon et un quiz à choix multiples est créé, avec explications et score. Les quiz sont gardés pour les refaire. Alternative simple aux applis de fiches et quiz scolaires.">
 <meta name="color-scheme" content="only dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -548,31 +548,6 @@ const persistence={db:null,scope:null,ready:false,error:'',restoreErrors:0,flush
 const LEVELS=[['CM1','CM1'],['CM2','CM2'],['6e','6e'],['5e','5e'],['4e','4e'],['3e','3e'],['Seconde','Seconde']];
 let saveWarningShown=false,conflictWarningShown=false,quizInvalides=0,quizWarningShown=false;
 
-// ===== SYSTÈME DE COMBO/STREAK =====
-const combo = { current: 0, best: 0, lastCorrect: null };
-function updateCombo(isCorrect) {
-  if (isCorrect) {
-    combo.current++;
-    combo.best = Math.max(combo.best, combo.current);
-    if (combo.best > (stars.bestCombo || 0)) { stars.bestCombo = combo.best; watchStore(saveStars()); }
-  } else { combo.current = 0; }
-  return combo.current;
-}
-function showComboAnimation(count) {
-  if (count < 3) return;
-  const el = document.createElement('div');
-  el.innerHTML = '<div style="font-size:3rem;font-weight:900;line-height:1">' + count + '</div><div style="font-size:1.2rem;font-weight:700">en série !</div><div style="font-size:2rem">🔥</div>';
-  el.style.cssText = 'position:fixed;top:20%;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:white;padding:1rem 2rem;border-radius:20px;text-align:center;z-index:1000;box-shadow:0 10px 30px rgba(255,107,107,.4);animation:comboPop .6s cubic-bezier(.68,-.55,.265,1.55);pointer-events:none';
-  if (!document.getElementById('combo-styles')) {
-    const style = document.createElement('style');
-    style.id = 'combo-styles';
-    style.textContent = '@keyframes comboPop{0%{transform:translateX(-50%) scale(0) rotate(-180deg);opacity:0}50%{transform:translateX(-50%) scale(1.2) rotate(10deg)}100%{transform:translateX(-50%) scale(1) rotate(0);opacity:1}}';
-    document.head.appendChild(style);
-  }
-  document.body.appendChild(el);
-  setTimeout(() => { el.style.animation = 'comboPop .3s reverse'; setTimeout(() => el.remove(), 300); }, 2000);
-}
-
 function saveStars(){return store(stars)}
 function watchStore(promise,successMessage=''){
   const id=promise?.storeId;
@@ -617,6 +592,7 @@ const BADGES=[
   ['s25','⭐','Collection d’étoiles','Gagner 25 étoiles','stars',25],['s100','🌟','Ciel étoilé','Gagner 100 étoiles','stars',100],
   ['r1','🔁','Mémoire en éveil','Faire 1 révision du jour','rev',1],['r10','🧠','Super mémoire','Faire 10 révisions du jour','rev',10],['r30','👑','Maître des révisions','Faire 30 révisions du jour','rev',30],
   ['e3','🧭','Curieux','Réussir 3 leçons d’entraînement','explored',3],['em','🔢','As des maths','Réussir les 10 leçons de maths','maths',10],['ef','📖','Plume d’or','Réussir les 7 leçons de français','fr',7],['ea','🎓','Tour complet','Réussir les 33 leçons','explored',33],['ex','🏅','Expert','Avoir 6 sur 8 dans les 33 leçons','mastered',33]];
+const PEDAGOGICAL_BADGE_IDS=['e3','em','ef','ea','ex'];
 function explored(){
   // M165.1 — projection certifiée serveur d'abord ; repli local uniquement hors ligne sans projection.
   const certified=certifiedProgression();
@@ -629,18 +605,15 @@ function stats(){
   if(certified&&certified.metrics)return {quiz:certified.metrics.quiz,days:certified.metrics.days,perfect:certified.metrics.perfect,up:certified.metrics.up,stars:certified.metrics.stars,rev:certified.metrics.rev,...explored()};
   const l=stars.log.filter(r=>r.pending!==true&&(!r.quizType||r.quizType==='photo'));return {quiz:l.length,days:new Set(l.map(r=>new Date(r.t).toDateString())).size,perfect:l.filter(r=>r.ok===r.n).length,up:l.filter(r=>r.u).length,stars:stars.total,rev:stars.rev||0,...explored()};
 }
-function unlock(){
-  // M165.1 — plus aucune acquisition locale de badges : la projection certifiée serveur fait foi
-  // (acquis persistants ∪ éligibles courants). Sans projection synchronisée, on n'attribue rien :
-  // une récompense locale en attente n'est jamais présentée comme certifiée.
+function acquiredBadges(){
   const certified=certifiedProgression();
-  if(certified&&Array.isArray(certified.badges))stars.badges=[...certified.badges];
-  return [];
+  return certified&&Array.isArray(certified.acquiredBadges)?certified.acquiredBadges.filter(id=>BADGES.some(b=>b[0]===id)):[];
 }
+function unlock(){return []}
 function badges(){
-  const fresh=unlock();if(fresh.length)watchStore(saveStars());const s=stats();
+  const fresh=unlock();if(fresh.length)watchStore(saveStars());const s=stats(),acquired=acquiredBadges();
   clear('Mes badges',0,'Profil',1);
-  el('p','Badges collectés : '+stars.badges.length+' sur '+BADGES.length);
+  el('p','Badges acquis certifiés : '+acquired.length+' sur '+BADGES.length);
   // M165.1 — fraîcheur de la projection et opérations en attente, sans jamais présenter
   // une récompense locale en attente comme certifiée.
   const certifiedNow=certifiedProgression();
@@ -648,35 +621,20 @@ function badges(){
     el('p','Projection certifiée serveur'+(certifiedProgressionAt?' — dernière synchronisation : '+new Date(certifiedProgressionAt).toLocaleString():'')+'.',{className:'pcomp'});
     const pendingCount=syncCounts().pending+syncCounts().localPending;
     if(pendingCount>0)el('p',pendingCount+' opération(s) en attente de confirmation serveur : les récompenses correspondantes ne sont pas encore certifiées.',{className:'pcomp'});
-  }else el('p','Aucune projection certifiée synchronisée : les valeurs affichées sont locales et non certifiées.',{className:'pcomp'});
+  }else el('p','Aucune projection certifiée synchronisée : les anciennes valeurs locales sont conservées, mais aucun badge local n’est présenté comme acquis.',{className:'pcomp'});
   const grid=el('div','',{className:'grid'});
   BADGES.forEach(([id,icon,name,how,k,goal])=>{
-    const got=stars.badges.includes(id),card=document.createElement('div');card.className=got?'card':'card lock';
+    const got=acquired.includes(id),pedagogical=PEDAGOGICAL_BADGE_IDS.includes(id),localOnly=!certifiedNow&&(stars.badges||[]).includes(id),card=document.createElement('div');card.className=got?'card':'card lock';card.dataset.badgeId=id;
     const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;card.append(e);return e};
-    {const im=add('img','');im.src=IMG[id];im.alt=''}add('b',name);add('div',how);
-    if(got)add('div','✅ Gagné');else{const p=add('progress','');p.max=goal;p.value=Math.min(s[k],goal);add('div',p.value+' / '+goal)}
+    {const im=add('img','');im.src=IMG[id];im.alt=''}add('b',name);add('div',pedagogical?how:'Ancien badge — aucune nouvelle attribution');
+    if(got)add('div','✅ Acquis certifié — conservé');
+    else if(localOnly)add('div','Valeur locale historique — non certifiée');
+    else if(pedagogical){const p=add('progress','');p.max=goal;p.value=Math.min(s[k],goal);add('div',p.value+' / '+goal)}
     grid.append(card);
   });
   button('Retour à l’accueil',()=>home(),'go');
 }
 function dayNum(){const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5}
-function flame(){
-  const f=stars.flame||{n:0,last:0,lost:0},gap=dayNum()-f.last,n=Math.max(0,f.n-Math.max(0,gap-1));
-  return {n,lost:f.lost+f.n-n,done:gap===0};
-}
-function feed(recover){
-  const f=flame();
-  stars.flame={n:f.n+(f.done?0:1)+(recover?f.lost:0),lost:recover?0:f.lost,last:dayNum()};
-}
-function showFlame(){
-  const f=flame(),step=[1,3,7,14,30].filter(x=>f.n>=x).length;
-  const icon=el('div','',{className:'flame'});
-  icon.innerHTML=flameArt(step);
-  icon.firstChild.style.width='min('+(42+step*11)+'vw,'+(11+step*3)+'rem)';
-  icon.setAttribute('role','img');icon.ariaLabel='Niveau de flamme : '+f.n;
-  announce(f.done);
-  if(f.lost&&quizDisponibles())button('Quiz bonus : récupérer ma flamme (+'+f.lost+')',()=>bonusFlame(),'go');
-}
 const AVATARS=[['🙂',0],['🐱',1],['🦊',3],['🐸',7],['🐼',14],['🐉',30]];
 const COLORS=[['Classique','',0],['Vert','#1f7a4d',2],['Violet','#6b3fb5',5],['Rose','#b5306a',10],['Orange','#a84c00',20]];
 function applyColor(){
@@ -686,15 +644,11 @@ function applyColor(){
 }
 function mix(mode='classe'){return listeQuiz(mode).filter(estQuizValide).flatMap(q=>q.questions).sort(()=>Math.random()-.5).slice(0,5)}
 function quizDisponibles(mode='classe'){return listeQuiz(mode).some(estQuizValide)}
-function bonusFlame(mode='classe'){
-  const questions=mix(mode);
-  return questions.length?play({title:'Quiz bonus',bonus:true,best:null,questions}):false;
-}
 function custom(){
-  const r=stars.rev||0;applyColor();if(stars.news){stars.news=false;watchStore(saveStars())}
-  clear('Personnaliser',0,'Profil',1);el('p','Révisions du jour faites : '+r);
+  const r=stars.rev||0;applyColor();
+  clear('Personnaliser',0,'Profil',1);el('p','Tes choix déjà débloqués sont conservés. Les révisions ne débloquent plus de nouveauté.');
   let grid;const section=t=>{el('h2',t);grid=el('div','',{className:'grid'})};
-  const choice=(label,goal,chosen,pick)=>{const b=button(label+'\n'+(chosen?'✓ Choisi':r>=goal?'Choisir':'🔒 '+goal+' révision'+(goal>1?'s':'')),()=>{pick();watchStore(saveStars());custom()},chosen?'tile chosen':'tile');b.disabled=r<goal;grid.append(b)};
+  const choice=(label,goal,chosen,pick)=>{const available=r>=goal,b=button(label+'\n'+(chosen?'✓ Choisi':available?'Choisir':'🔒 Indisponible'),()=>{pick();watchStore(saveStars());custom()},chosen?'tile chosen':'tile');b.disabled=!available;grid.append(b)};
   section('Mon avatar');AVATARS.forEach(([a,g])=>choice(a,g,a===(stars.avatar||'🙂'),()=>stars.avatar=a));
   section('Couleur du menu');COLORS.forEach(([n,c,g])=>choice(n,g,c===(stars.color||''),()=>stars.color=c));
   button('Retour à l’accueil',()=>home(),'go');
@@ -705,14 +659,12 @@ function notify(lines){
   const t=document.createElement('button');t.className='toast';t.setAttribute('aria-live','polite');
   t.textContent=lines.join('\n')+'\n(toucher pour fermer)';t.onclick=()=>t.remove();document.body.append(t);
 }
-function announce(done){
-  const s=stats(),words={quiz:'quiz',days:'jour(s) de révision',perfect:'quiz sans faute',up:'record(s) à battre',stars:'étoile(s)',rev:'révision(s) du jour',explored:'leçon(s) d’entraînement',maths:'leçon(s) de maths',fr:'leçon(s) de français',mastered:'leçon(s) à maîtriser'};
-  const goals=BADGES.filter(b=>!(stars.badges||[]).includes(b[0])&&b[5]>s[b[4]]).map(([,icon,name,,k,g])=>({left:g-s[k],rank:g-s[k]+(k==='perfect'||k==='up'?2:0),text:words[k]+' pour le badge '+icon+' '+name}));
-  const add=(goal,what)=>{if(goal>s.rev)goals.push({left:goal-s.rev,rank:goal-s.rev,text:words.rev+' pour débloquer '+what})};
-  AVATARS.forEach(([a,g])=>add(g,'l’avatar '+a));COLORS.forEach(([n,,g])=>add(g,'le menu '+n.toLowerCase()));
+function announce(){
+  const s=stats(),acquired=acquiredBadges(),words={explored:'leçon(s) d’entraînement',maths:'leçon(s) de maths',fr:'leçon(s) de français',mastered:'leçon(s) à maîtriser'};
+  const goals=BADGES.filter(b=>PEDAGOGICAL_BADGE_IDS.includes(b[0])&&!acquired.includes(b[0])&&b[5]>s[b[4]]).map(([,icon,name,,k,g])=>({left:g-s[k],rank:g-s[k],text:words[k]+' pour le badge '+icon+' '+name}));
   const next=goals.sort((a,b)=>a.rank-b.rank)[0];
   const stale=TH().find(t=>age(t[2])>=30);
-  el('p',(done?'Bravo pour aujourd’hui ! ':'')+(stale?'⏰ « '+stale[2]+' » n’a pas été revu depuis longtemps. Va vérifier dans Entraînement libre !':next?'🎯 Encore '+next.left+' '+next.text+' !':'🏆 Tout est débloqué, quel parcours !'),{className:'annonce'});
+  el('p',stale?'⏰ « '+stale[2]+' » est à revoir dans Entraînement libre, à ton rythme.':next?'🎯 Prochain repère pédagogique : '+next.left+' '+next.text+'.':certifiedProgression()?'🏆 Tes acquis certifiés sont conservés. Continue à ton rythme !':'🏆 Continue à ton rythme !',{className:'annonce'});
 }
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),shuffle=a=>[...a].sort(()=>Math.random()-.5),fmt=v=>String(v).replace('.',',');
 function qcm(q,good,wrong,why){const c=shuffle([good,...wrong]);return {q,choices:c.map(String),answer:c.indexOf(good),why}}
@@ -1474,22 +1426,8 @@ function results(){
   const unclassed=unclassedResults();if(unclassed)el('p',unclassed+' ancien(s) résultat(s) sans classe reconnue sont conservés. Demande à un adulte pour vérifier leur classe.',{className:'pcomp'});
   const bg=el('canvas','',{className:'bgprog'});bg.width=360;bg.height=640;bg.setAttribute('aria-hidden','true');
   {const g=bg.getContext('2d');g.fillStyle='#04122f';g.fillRect(0,0,360,640);[[60,90,190,'rgba(40,100,230,.30)'],[320,250,210,'rgba(50,110,235,.20)'],[80,430,220,'rgba(30,85,200,.18)'],[300,600,230,'rgba(35,95,210,.16)'],[180,330,120,'rgba(70,130,255,.10)']].forEach(([x,y,r,c])=>{const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(46,120,255,0)');g.fillStyle=rg;g.fillRect(0,0,360,640)})}
-  const lvl=Math.floor(stars.total/10)+1,into=stars.total%10,names=['Apprenti Savoir','Petit explorateur','Curieux malin','Expert en herbe','Maître des leçons','Légende du savoir'];
   const top=box('ptop'),t=el('h1','Ma progression'),av=document.createElement('div');av.className='pavatar';av.append(avatarCanvas(stars.avatar));top.append(t,av);
-  const card=el('canvas','',{className:'plevel'});card.width=1000;card.height=430;card.setAttribute('role','img');card.setAttribute('aria-label','Niveau '+lvl+', '+into+' étoiles sur 10 pour le niveau suivant');
-  const paintCard=ms=>{const g=card.getContext('2d'),k=.5+.5*Math.sin(ms/500);g.clearRect(0,0,1000,430);
-    const gr=g.createLinearGradient(0,100,1000,430);gr.addColorStop(0,'#2b66dd');gr.addColorStop(1,'#1a3fa6');g.beginPath();g.roundRect(0,100,1000,330,64);g.fillStyle=gr;g.fill();
-    g.textAlign='left';g.fillStyle='#fff';g.font='900 86px '+FN;g.fillText('Niveau '+lvl,50,225);g.font='600 50px '+FN;g.fillStyle='#d3e3ff';g.fillText(names[Math.min(lvl-1,names.length-1)],50,295);
-    g.beginPath();g.roundRect(50,340,520,64,32);g.fillStyle='rgba(10,25,85,.55)';g.fill();g.beginPath();g.roundRect(50,340,Math.max(64,520*into/10),64,32);g.fillStyle='#ffc928';g.fill();
-    g.textAlign='center';g.fillStyle=into>=6?'#14214f':'#fff';g.font='800 38px '+FN;g.fillText(into+' / 10 étoiles',310,385);
-    const cx=800,cy=215+Math.sin(ms/700)*6;g.save();g.beginPath();g.roundRect(0,100,1000,330,64);g.clip();const bl=g.createRadialGradient(cx,cy,20,cx,cy,320);bl.addColorStop(0,'rgba(140,190,255,.42)');bl.addColorStop(1,'rgba(140,190,255,0)');g.fillStyle=bl;g.fillRect(0,100,1000,330);g.restore();const halo=g.createRadialGradient(cx,cy,40,cx,cy,190);halo.addColorStop(0,'rgba(255,214,90,'+(.40+.25*k)+')');halo.addColorStop(1,'rgba(255,180,40,0)');g.fillStyle=halo;g.beginPath();g.arc(cx,cy,190,0,7);g.fill();
-    g.fillStyle='#e0488a';g.beginPath();g.moveTo(cx-70,cy+90);g.lineTo(cx-112,cy+200);g.lineTo(cx-52,cy+176);g.lineTo(cx-20,cy+100);g.fill();g.beginPath();g.moveTo(cx+70,cy+90);g.lineTo(cx+112,cy+200);g.lineTo(cx+52,cy+176);g.lineTo(cx+20,cy+100);g.fill();
-    g.beginPath();for(let q=0;q<24;q++){const r=q%2?118:128,a=q*Math.PI/12;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}g.closePath();g.fillStyle='#ffb21a';g.fill();
-    g.beginPath();g.arc(cx,cy,100,0,7);g.fillStyle='#ffd44d';g.fill();g.beginPath();g.arc(cx,cy,78,0,7);g.strokeStyle='#ffe58a';g.lineWidth=6;g.stroke();
-    g.beginPath();for(let q=0;q<10;q++){const r=q%2?32:70,a=q*Math.PI/5-Math.PI/2;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}g.closePath();g.fillStyle='#fff6d0';g.fill();
-    [[cx-150,cy-100,22,0],[cx+155,cy-60,16,2],[cx+120,cy+110,12,4]].forEach(([x,y,r,ph])=>{const s=.5+.5*Math.sin(ms/350+ph);g.save();g.translate(x,y);g.scale(s,s);g.beginPath();for(let q=0;q<8;q++){const rr=q%2?r*.3:r,a=q*Math.PI/4-Math.PI/2;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();g.fillStyle='#fff3b0';g.fill();g.restore()})};
-  paintCard(0);document.fonts?.load('900 86px Nunito').then(()=>paintCard(0));
-  if(!calm()){const loop=ms=>{if(!card.isConnected)return;paintCard(ms);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+  el('p',explored().explored+' leçons explorées · '+explored().mastered+' leçons maîtrisées · '+stars.total+' étoiles historiques conservées',{className:'pcomp'});
   if(!log.length&&!TH().some(t=>stars.done?.[t[2]]!==undefined)){
     el('p','Ton aventure en '+currentLevel()+' commence ici ! Termine un premier quiz et tes progrès apparaîtront.',{className:'pcomp'});
     button('Choisir une leçon',()=>matieres(),'go');navbar('Progression');return;
@@ -1504,7 +1442,7 @@ function results(){
     return c};
   const wrap2=(g,text,max)=>{const out=[];let l='';text.split(' ').forEach(w=>{const q=l?l+' '+w:w;if(l&&g.measureText(q).width>max){out.push(l);l=w}else l=q});out.push(l);return out};
   const tiles=box('pstats');
-  [['check',String(sum2('ok')),'bonnes réponses',['rgba(40,150,150,.55)','rgba(20,90,110,.55)']],['flame',String(flame().n),'jours d’affilée',['rgba(70,120,230,.28)','rgba(25,55,140,.40)']],['cup',String(explored().mastered),'leçons maîtrisées',['rgba(70,120,230,.28)','rgba(25,55,140,.40)']],['quiz',String(log.length),'quiz terminés',['rgba(70,120,230,.28)','rgba(25,55,140,.40)']]].forEach(([k,v,l,col])=>{
+  [['check',String(sum2('ok')),'bonnes réponses',['rgba(40,150,150,.55)','rgba(20,90,110,.55)']],['cup',String(explored().explored),'leçons explorées',['rgba(70,120,230,.28)','rgba(25,55,140,.40)']],['cup',String(explored().mastered),'leçons maîtrisées',['rgba(70,120,230,.28)','rgba(25,55,140,.40)']],['quiz',String(log.length),'quiz terminés',['rgba(70,120,230,.28)','rgba(25,55,140,.40)']]].forEach(([k,v,l,col])=>{
     if(+v<2)l=l.replace(/s(?= |$)/g,'');
     const c=document.createElement('canvas');c.width=230;c.height=340;c.className='ptile';c.setAttribute('role','img');c.setAttribute('aria-label',v+' '+l);
     const draw=()=>{const g=c.getContext('2d');g.clearRect(0,0,230,340);const rect=()=>{g.beginPath();g.roundRect(2,2,226,336,44)};const tg=g.createLinearGradient(0,0,70,340);tg.addColorStop(0,col[0]);tg.addColorStop(1,col[1]);rect();g.fillStyle=tg;g.fill();rect();g.lineWidth=3;g.strokeStyle='rgba(170,205,255,.14)';g.stroke();
@@ -1569,7 +1507,7 @@ function history(mode='jours',off=0){
   });
   el('p','Vert : bonnes réponses. Hachuré : erreurs. Le pourcentage indique la réussite.');
   const all=cols.flatMap(c=>c.l);
-  el('p',all.length?'Quiz terminés : '+all.length+'. Étoiles gagnées : '+sum(all,'s')+'.':'Aucun quiz terminé sur cette période.');
+  el('p',all.length?'Quiz terminés : '+all.length+'. Étoiles historiques : '+sum(all,'s')+'.':'Aucun quiz terminé sur cette période.');
   button('Retour à l’accueil',()=>home(),'go');
 }
 function el(tag,text,props){const e=document.createElement(tag);if(text)e.textContent=text;Object.assign(e,props||{});app.append(e);return e}
@@ -1610,14 +1548,11 @@ function subjects(){
   const upd=()=>{place();left.hidden=row.scrollLeft<6;right.hidden=row.scrollLeft+row.clientWidth>=row.scrollWidth-6};
   left.hidden=true;row.addEventListener('scroll',upd,{passive:true});requestAnimationFrame(upd);setTimeout(upd,300);setTimeout(upd,1200);addEventListener('resize',upd);
 }
-const daily=(mode='classe')=>{const questions=mix(mode);return questions.length?play({title:'Révision du jour',bonus:true,rev:true,best:null,questions}):false};
+const daily=(mode='classe')=>{const questions=mix(mode);return questions.length?play({title:'Révision libre',bonus:true,rev:true,best:null,questions}):false};
 function challenges(){
-  clear('Défis du jour',0,'Révisions',1);pic('win','masc');announce(flame().done);
-  if(stars.rev&&stars.revLast===dayNum())el('p','✅ Révision du jour faite.');
-  else if(quizDisponibles())button('🔁 Révision du jour (5 questions)',()=>daily(),'go');
-  else el('p',quizDisponibles('generales')?'Aucun quiz scolaire pour cette classe. Tes révisions générales restent disponibles.':'Crée un premier quiz pour débloquer la révision du jour.');
-  const f=flame();
-  if(f.lost&&quizDisponibles())button('Quiz bonus : récupérer ma flamme (+'+f.lost+')',()=>bonusFlame(),'go');
+  clear('Révisions libres',0,'Révisions',1);pic('win','masc');announce();
+  if(quizDisponibles())button('🔁 Révision libre (5 questions)',()=>daily(),'go');
+  else el('p',quizDisponibles('generales')?'Aucun quiz scolaire pour cette classe. Tes révisions générales restent disponibles.':'Crée un premier quiz pour commencer à réviser.');
   button('📘 Entraînement libre',levels);navbar('Révisions');
 }
 const dateOf=q=>new Date(+String(q.id).slice(1)).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
@@ -1669,12 +1604,9 @@ function reviews(tab){
   tab=typeof tab==='string'?tab:'recents';
   const mode=tab==='generales'?'generales':'classe';
   clear('Mes révisions',0,'Révisions');app.classList.add('revues');
-  const done=stars.rev&&stars.revLast===dayNum(),f=flame();
-  el('h2','Défi du jour',{className:'ph2'});
-  if(done)el('p','✅ Révision du jour faite, bravo !',{className:'pcomp'});
-  else if(quizDisponibles(mode))button('🔁 Révision du jour · 5 questions',()=>daily(mode),'go');
-  else el('p',mode==='generales'?'Aucune révision générale disponible pour le défi du jour.':quizDisponibles('generales')?'Aucun quiz scolaire pour cette classe. Ouvre l’onglet Révisions générales.':'Crée ton premier quiz pour débloquer la révision du jour.',{className:'pcomp'});
-  if(f.lost&&quizDisponibles(mode))button('Quiz bonus : récupérer ma flamme (+'+f.lost+')',()=>bonusFlame(mode),'go');
+  el('h2','Révision libre',{className:'ph2'});
+  if(quizDisponibles(mode))button('🔁 Révision libre · 5 questions',()=>daily(mode),'go');
+  else el('p',mode==='generales'?'Aucune révision générale disponible.':quizDisponibles('generales')?'Aucun quiz scolaire pour cette classe. Ouvre l’onglet Révisions générales.':'Crée ton premier quiz pour commencer à réviser.',{className:'pcomp'});
   suggest(mode);
   el('h2','Mes quiz',{className:'ph2'});
   const scolaire=listeQuiz('classe'),generaux=listeQuiz('generales');
@@ -1851,20 +1783,6 @@ function flammeVivante(svg,quiz){
   if(!quiz){boucle(()=>gaze((Math.random()-.5)*1.4,(Math.random()-.5)*.8),1400,2800);
     if(!flSalue){flSalue=true;setTimeout(salue,1500)}}
 }
-function serieAnim(sc,serieEl,n){
-  const vue=stars.serieVue;
-  if(vue==null||n<=vue){if(vue!==n){stars.serieVue=n;if(loaded)watchStore(saveStars())}return}
-  stars.serieVue=n;if(loaded)watchStore(saveStars());
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  serieEl.textContent=String(vue);
-  setTimeout(()=>{
-    if(!sc.isConnected)return;
-    const ic=sc.querySelector('#serie-icone'),on=sc.querySelector('#serie-onde');
-    ic.animate([{transform:'scale(1) rotate(0deg)'},{transform:'scale(1.55) rotate(-8deg)',offset:.35},{transform:'scale(.95) rotate(4deg)',offset:.7},{transform:'scale(1) rotate(0deg)'}],{duration:900,easing:'cubic-bezier(.2,.7,.3,1)'});
-    on.animate([{opacity:.9,transform:'scale(.6)'},{opacity:0,transform:'scale(2.4)'}],{duration:900,easing:'ease-out'});
-    let k=vue;const pas=()=>{if(!sc.isConnected){serieEl.textContent=String(n);return}k++;serieEl.textContent=String(k);if(k<n)setTimeout(pas,320)};setTimeout(pas,280);
-  },900);
-}
 var NATIVE_HOST=new URLSearchParams(location.search).get('native')==='1'&&window.parent!==window;
 var nativeQuizActive=false;
 function home(msg){
@@ -1883,8 +1801,8 @@ function home(msg){
   const g=document.createElement('img');g.src=IMG.gear;g.alt='';gear.append(g);top.append(pic('logo',''),title,gear);
   if(msg)el('p',msg);
   showSyncSummary();showQuizWarning();
-  const f=flame(),scene=box('scene');
-  const sc=flammeScene(f.done?'Bravo pour aujourd’hui !':'Prêt à progresser aujourd’hui ?'),serieEl=el('strong',String(f.n),{className:'serie',title:'Série'});scene.append(sc,serieEl);serieAnim(sc,serieEl,f.n);
+  const scene=box('scene');
+  const sc=flammeScene('Prêt à progresser à ton rythme ?');scene.append(sc);
   // Fond de scene (ciel, etoiles, sapins) separe en un layer z-index -2 :
   // l'avion (-2, DOM apres) passe DEVANT ce ciel mais DERRIERE la mascotte (-1).
   const bg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -1923,8 +1841,8 @@ function home(msg){
   const tiles=box('tuiles');
   [['revise','Mes révisions','Continuer à apprendre',reviews],['progress','Ma progression','Voir mes succès',()=>results()]].forEach(([k,n,s,fn])=>{const bt=button('',fn);faceCard(bt,k,n,s);tiles.append(bt)});
   const info=(icon,t,s,fn,bar)=>{const b=button('',fn,'carte2'),a=document.createElement('b'),sm=document.createElement('small');a.textContent=icon+' '+t;sm.textContent=s;b.append(a,sm);if(bar!==undefined){b.append(barCanvas(bar,10))}return b};
-  const fl=flame(),lvl=Math.floor(stars.total/10)+1,personal=listeQuiz(),last=personal.find(q=>q.id===stars.lastQuiz);
-  info(fl.done?'✅':'🎯','Objectif du jour',(fl.done?'Bravo, 1 quiz terminé aujourd’hui !':'Fais 1 quiz aujourd’hui pour garder ta flamme.')+'\nNiveau '+lvl+' · '+stars.total%10+' / 10 étoiles',()=>reviews(),stars.total%10);
+  const personal=listeQuiz(),last=personal.find(q=>q.id===stars.lastQuiz);
+  info('🎯','Ma progression',explored().explored+' leçons explorées · '+explored().mastered+' maîtrisées',()=>results());
   const todo=personal[0]&&personal[0].best==null?personal[0]:null;
   if(todo||last)el('h2','Mes derniers quiz');
   if(todo)info('▶️','Nouveau quiz',todo.title+' · à faire',()=>play(todo)).style.borderColor='var(--cyan)';
@@ -2542,7 +2460,7 @@ function play(quiz,reprise){
   (function ask(){
     const x=quiz.questions[i],total=quiz.questions.length;
     app.textContent='';app.className='quiz';scrollTo(0,0);
-    const top=box('qtop'),chip=el('strong','⭐ '+stars.total),stop=button('',pause,'rond');stop.setAttribute('aria-label','Pause');stop.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#fff"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#fff"/></svg>';top.append(chip,stop);
+    const top=box('qtop'),stop=button('',pause,'rond');stop.setAttribute('aria-label','Pause');stop.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#fff"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#fff"/></svg>';top.append(stop);
     const line=box('qbar');line.append(barCanvas(i+1,total),el('strong',(i+1)+' / '+total));
     const flq=flammeTete();app.append(flq);
     if(i>0)setTimeout(()=>{if(flq.isConnected&&flq._fl){flq._fl.gaze(0,.7);setTimeout(()=>flq.isConnected&&flq._fl.gaze(0,0),1300)}},260);
@@ -2580,8 +2498,7 @@ function play(quiz,reprise){
     };
     x.choices.forEach((c,n)=>{const b=document.createElement('button');b.className='hit';b.setAttribute('aria-label',c);b.onclick=()=>{
       if(picked>=0)return;picked=n;answers[i]=n;const isCorrect=(n===x.answer);if(isCorrect)score++;hits.forEach(h2=>h2.disabled=true);
-      const comboCount=updateCombo(isCorrect);playSound(isCorrect?'correct':'wrong');
-      if(isCorrect&&comboCount>=3)showComboAnimation(comboCount);
+      playSound(isCorrect?'correct':'wrong');
       if(flq._fl)flq._fl.reaction(isCorrect);
       if(isCorrect&&elMains){const md=elMains.querySelector('.main-d');if(md){md.classList.remove('salut');void md.offsetWidth;md.classList.add('salut');setTimeout(()=>md.classList.remove('salut'),1200)}}
       showNext();signal()};
@@ -2597,7 +2514,7 @@ function play(quiz,reprise){
     // indépendant des questions générées ; jamais deviné par le serveur à partir du titre.
     if(quiz.train&&!quiz.lessonId){const entry=TH().find(t=>t[2]===quiz.title);if(entry){quiz.lessonId=makeLessonId(currentLevel(),entry[0],entry[1],entry[2]);quiz.subject=entry[0];quiz.chapitre=entry[1]}}
     // M165.1 — nouveaux badges = différence de la projection CERTIFIÉE avant/après complétion.
-    const badgesBefore=new Set((certifiedProgression()?.badges)||[]);
+    const hadCertifiedProgression=!!certifiedProgression(),badgesBefore=new Set(acquiredBadges());
     let completion=null,completionError=null,won=0;
     try{
       if(!window.claude||typeof window.claude.completeQuiz!=='function')throw new Error('Service de fin de quiz indisponible');
@@ -2610,15 +2527,14 @@ function play(quiz,reprise){
     const serverStars=completion?.snapshot?.data?.projection?.starsTotal;
     if(Number.isFinite(serverStars)&&serverStars>=0)stars.total=serverStars;
     const recordBonus=completion?.outcome?.newRecord?1:0;
-    const rec={t:Date.now(),s:won,ok:score,n:quiz.questions.length,u:recordBonus,quizType:quiz.train?'training':quiz.rev?'revision':quiz.bonus?'bonus':'photo',c:quiz.level||(quiz.id?'':currentLevel()),p:PROFIL,ti:String(quiz.title||'').slice(0,40)},rid=quiz.id||(quiz.train?'lecon:'+quiz.title:''),sj=quiz.id?quiz.subject:quiz.train?TH().find(t=>t[2]===quiz.title)?.[0]:'';if(rid)rec.i=rid;if(quiz.id&&quiz.chapitre)rec.ch=String(quiz.chapitre).slice(0,40);if(sj)rec.m=sj;if(completion?.localDurable){rec.a=completion.attemptId;rec.o=completion.operationId;rec.pending=completion.remoteStatus!=='confirmed'}let L=[...stars.log,...(completion?.localDurable?[rec]:[])].slice(-1500);while(L.length>200&&JSON.stringify(L).length>200000)L=L.slice(50);stars.log=L;let gift=false;if(quiz.rev&&stars.revLast!==dayNum()){stars.rev=(stars.rev||0)+1;stars.revLast=dayNum();gift=[...AVATARS.map(a=>a[1]),...COLORS.map(c=>c[2])].includes(stars.rev);if(gift)stars.news=true}if(quiz.train){const t=quiz.title;stars.done={...stars.done,[t]:age(t)>=30?score:Math.max(score,stars.done?.[t]||0)};stars.seen={...stars.seen,[t]:Date.now()}}feed(quiz.bonus&&!quiz.rev&&!quiz.train&&score*2>=quiz.questions.length);if(quiz.id)stars.lastQuiz=quiz.id;if(completion?.snapshot?.data?.progression)setCertifiedProgression(completion.snapshot.data.progression);unlock();const fresh=(certifiedProgression()?.badges||[]).filter(id=>!badgesBefore.has(id)).map(id=>BADGES.find(b=>b[0]===id)).filter(Boolean);
+    const rec={t:Date.now(),s:won,ok:score,n:quiz.questions.length,u:recordBonus,quizType:quiz.train?'training':quiz.rev?'revision':quiz.bonus?'bonus':'photo',c:quiz.level||(quiz.id?'':currentLevel()),p:PROFIL,ti:String(quiz.title||'').slice(0,40)},rid=quiz.id||(quiz.train?'lecon:'+quiz.title:''),sj=quiz.id?quiz.subject:quiz.train?TH().find(t=>t[2]===quiz.title)?.[0]:'';if(rid)rec.i=rid;if(quiz.id&&quiz.chapitre)rec.ch=String(quiz.chapitre).slice(0,40);if(sj)rec.m=sj;if(completion?.localDurable){rec.a=completion.attemptId;rec.o=completion.operationId;rec.pending=completion.remoteStatus!=='confirmed'}let L=[...stars.log,...(completion?.localDurable?[rec]:[])].slice(-1500);while(L.length>200&&JSON.stringify(L).length>200000)L=L.slice(50);stars.log=L;if(quiz.train){const t=quiz.title;stars.done={...stars.done,[t]:age(t)>=30?score:Math.max(score,stars.done?.[t]||0)};stars.seen={...stars.seen,[t]:Date.now()}}if(quiz.id)stars.lastQuiz=quiz.id;if(completion?.snapshot?.data?.progression)setCertifiedProgression(completion.snapshot.data.progression);unlock();const fresh=hadCertifiedProgression?(certifiedProgression()?.acquiredBadges||[]).filter(id=>!badgesBefore.has(id)).map(id=>BADGES.find(b=>b[0]===id)).filter(Boolean):[];
     const starsSaved=await saveStars();
     let quizSaved=true;
     if(!quiz.bonus&&!estQuizOfficielCatalogue(quiz)){quiz.best=Math.max(score,quiz.best||0);quizSaved=await store(quiz)}
     const saveOk=starsSaved&&quizSaved;
     app.textContent='';app.className='quiz fin';scrollTo(0,0);
-    const total=quiz.questions.length,ratio=score/total,lesson=quiz.train||quiz.rev||quiz.bonus;
+    const total=quiz.questions.length,ratio=score/total;
     const news=saveOk?fresh.map(b=>b[1]+' Nouveau badge : '+b[2]):[];
-    if(gift&&saveOk){AVATARS.filter(a=>a[1]===stars.rev).forEach(a=>news.push('🎁 Nouvel avatar : '+a[0]));COLORS.filter(c=>c[2]===stars.rev).forEach(c=>news.push('🎁 Nouvelle couleur de menu : '+c[0]))}
     if(!saveOk)news.push(storeStatusMessage(starsSaved?quiz.id:'etoiles'));
     if(completion?.remoteStatus==='pending')news.push('Résultat enregistré sur cet appareil, en attente de synchronisation.');
     if(completion?.remoteStatus==='conflict')news.push('Résultat conservé, mais un conflit de synchronisation doit être vérifié par un adulte.');
@@ -2627,24 +2543,16 @@ function play(quiz,reprise){
     notify(news);
     const cf=el('canvas','',{className:'confetti'});cf.width=360;cf.height=640;cf.setAttribute('aria-hidden','true');
     animConfetti(cf);
-    const star='M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.8l-6.4 3.6L7 14.3 1.7 9.3l7.2-.9z';
-    if(!lesson){const row=box('etoiles');[1,3,2].forEach((n,k)=>{const lit=won>=(k===1?3:k===0?1:2);row.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+star+'" fill="'+(lit?'#ffd02e':'#34477a')+'"'+(lit?' style="filter:drop-shadow(0 0 3px #ffb020)"':'')+'/></svg>')});row.setAttribute('role','img');row.setAttribute('aria-label',won+' étoile(s) gagnée(s)');
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)[...row.querySelectorAll('svg')].forEach((sv,k)=>{if(sv.querySelector('path').getAttribute('fill')==='#ffd02e'){sv.style.opacity=0;setTimeout(()=>{if(!sv.isConnected)return;sv.style.opacity='';sv.animate([{transform:'scale(.2) rotate(-40deg)',opacity:0},{transform:'scale(1.35) rotate(8deg)',opacity:1,offset:.55},{transform:'scale(1) rotate(0deg)',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'})},650+k*300)}})}
     neonTitle(ratio>=.75?'Super travail !':ratio>=.5?'Bien joué !':'Courage, tu progresses !');
     el('p','Tu as obtenu :',{className:'finsub'});el('p',score+' / '+total,{className:'finscore'});
     const sc=box('scenefin');sc.append(fondFin(),art('victory','victoire'));
-    const msg=quiz.train?(ratio>=.75?'Félicitations, tu maîtrises cette leçon !':ratio>=.5?'Bien joué ! Encore un essai pour la maîtriser ?':'Pas grave, on la revoit ensemble. Courage !'):quiz.rev?(ratio>=.5?'Révision du jour terminée, bravo !':'Révision terminée, bel effort !'):quiz.bonus?(score*2>=total?'Flamme récupérée, bravo !':'Il faut la moitié de bonnes réponses pour récupérer la flamme. Réessaie !'):'';
+    const msg=quiz.train?(ratio>=.75?'Félicitations, tu maîtrises cette leçon !':ratio>=.5?'Bien joué ! Continue à ton rythme.':'Pas grave, on la revoit ensemble. Courage !'):quiz.rev?'Révision libre terminée, bel effort !':quiz.bonus?'Quiz bonus terminé. Continue à ton rythme !':ratio>=.75?'Super travail !':ratio>=.5?'Bien joué !':'Courage, tu progresses !';
     const cv=el('canvas','',{className:'fincard'}),F2='Nunito,system-ui,sans-serif',paint=()=>{
-      const m=document.createElement('canvas').getContext('2d');m.font='900 50px '+F2;const lines=[];let l='';if(msg)msg.split(' ').forEach(wd=>{const t=l?l+' '+wd:wd;if(l&&m.measureText(t).width>580){lines.push(l);l=wd}else l=t});if(msg)lines.push(l);
-      cv.width=700;cv.height=msg?Math.max(260,150+lines.length*62):(won?330:380);const shown=won?Math.min(won,wonVu):0;const g=cv.getContext('2d');
-      g.beginPath();g.roundRect(0,0,700,cv.height,70);g.fillStyle='#fbfbff';g.fill();g.fillStyle='#14214f';g.textAlign='center';
-      if(msg){g.font='900 50px '+F2;lines.forEach((t,k)=>g.fillText(t,350,cv.height/2-(lines.length-1)*31+k*62+17))}
-      else{g.font='800 46px '+F2;g.fillText('Tes points',350,95);g.font='900 120px '+F2;g.fillText('+'+shown,410,235);
-        const p=new Path2D(star);g.save();g.translate(150,130);g.scale(7,7);g.fillStyle='#ffc800';g.fill(p);g.restore();
-        if(!won){g.font='700 36px '+F2;g.fillText('Étoiles déjà gagnées aujourd’hui',350,320)}}
-      cv.setAttribute('role','img');cv.setAttribute('aria-label',msg||('Tes points : +'+won));
+      const m=document.createElement('canvas').getContext('2d');m.font='900 50px '+F2;const lines=[];let l='';for(const wd of msg.split(' ')){const t=l?l+' '+wd:wd;if(l&&m.measureText(t).width>580){lines.push(l);l=wd}else l=t}if(l)lines.push(l);
+      cv.width=700;cv.height=Math.max(260,150+lines.length*62);const g=cv.getContext('2d');
+      g.beginPath();g.roundRect(0,0,700,cv.height,70);g.fillStyle='#fbfbff';g.fill();g.fillStyle='#14214f';g.textAlign='center';g.font='900 50px '+F2;lines.forEach((t,k)=>g.fillText(t,350,cv.height/2-(lines.length-1)*31+k*62+17));
+      cv.setAttribute('role','img');cv.setAttribute('aria-label',msg);
     };
-    let wonVu=won;if(won&&!matchMedia('(prefers-reduced-motion: reduce)').matches){wonVu=0;for(let k=1;k<=won;k++)setTimeout(()=>{wonVu=k;if(cv.isConnected)paint()},900+k*330)}
     paint();document.fonts?.load('900 50px Nunito').then(paint);
     pill('Voir mes détails','blue',()=>results());pill('Recommencer','outline',()=>play(quiz));button('Retour à l’accueil',()=>home(),'lien');
   }
@@ -3063,7 +2971,6 @@ function setCertifiedProgression(progression){
   if(!progression||typeof progression!=='object')return;
   certifiedProgressionCache=progression;
   certifiedProgressionAt=Date.now();
-  if(Array.isArray(progression.badges))stars.badges=[...progression.badges];
   try{localStorage.setItem('flamquiz.certified-progression.'+PROFIL,JSON.stringify({at:certifiedProgressionAt,progression}))}catch(e){}
 }
 const SESSION_V=1;

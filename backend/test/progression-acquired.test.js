@@ -87,7 +87,8 @@ test("L1 acquired : les badges inconnus ou dupliqués sont ignorés, ordre catal
     now: "2026-01-01T13:00:00Z"
   });
   assert.deepEqual(projection.acquiredBadges, ["q1", "p1"].sort((a, b) => BADGE_IDS.indexOf(a) - BADGE_IDS.indexOf(b)));
-  assert.ok(projection.badges.includes("p1"), "éligible courant (sans faute)");
+  assert.ok(projection.badges.includes("p1"), "acquis historique conservé");
+  assert.deepEqual(projection.eligibleBadges, []);
   assert.ok(!projection.badges.includes("inconnu"));
   assert.deepEqual(projection.badges, [...projection.badges].sort((a, b) => BADGE_IDS.indexOf(a) - BADGE_IDS.indexOf(b)), "ordre BADGE_IDS");
 });

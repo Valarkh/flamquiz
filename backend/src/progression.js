@@ -1,3 +1,5 @@
+import { BADGE_IDS, PEDAGOGICAL_BADGE_THRESHOLDS } from "../../runtime/src/reward-policy.js";
+
 /**
  * Server-side pedagogical projection.
  *
@@ -10,13 +12,6 @@
  * lesson progress (photo quizzes must not be assigned to a lesson by title).
  */
 
-const BADGE_IDS = Object.freeze([
-  "q1", "q10", "q50", "j5", "j30", "p1", "p10", "u1", "u10",
-  "s25", "s100", "r1", "r10", "r30", "e3", "em", "ef", "ea", "ex"
-]);
-
-const AVATAR_REVISION_THRESHOLDS = Object.freeze([0, 1, 3, 7, 14, 30]);
-const COLOR_REVISION_THRESHOLDS = Object.freeze([0, 2, 5, 10, 20]);
 const DEFAULT_TIME_ZONE = "Europe/Paris";
 const DAY_MS = 86_400_000;
 
@@ -93,8 +88,7 @@ function normalizeAttempt(input, timeZone) {
     earnedPoints,
     maxScore,
     stars: Number.isSafeInteger(input.stars) && input.stars >= 0 ? input.stars : 0,
-    newRecord: input.newRecord === true,
-    recoveryBonus: quizType === "bonus" && earnedPoints * 2 >= maxScore
+    newRecord: input.newRecord === true
   };
 }
 
@@ -133,33 +127,13 @@ function buildLessonProgress(attempts, catalogue) {
   });
 }
 
-function buildFlame(attempts, nowDay) {
-  let streak = 0;
-  let lostDays = 0;
-  let lastDay = null;
-
-  for (const attempt of attempts) {
-    const day = attempt.day;
-    const gap = lastDay === null ? 1 : dayNumber(day) - dayNumber(lastDay);
-    const done = gap === 0;
-    const current = Math.max(0, streak - Math.max(0, gap - 1));
-    const lost = lostDays + streak - current;
-    streak = current + (done ? 0 : 1) + (attempt.recoveryBonus ? lost : 0);
-    lostDays = attempt.recoveryBonus ? 0 : lost;
-    lastDay = day;
-  }
-
-  if (lastDay === null) {
-    return { currentStreak: 0, lostDays: 0, lastActivityDay: null, activeToday: false };
-  }
-
-  const gap = dayNumber(nowDay) - dayNumber(lastDay);
-  const currentStreak = Math.max(0, streak - Math.max(0, gap - 1));
+function buildActivityMarker(attempts, nowDay) {
+  const lastActivityDay = attempts.length > 0 ? attempts[attempts.length - 1].day : null;
   return {
-    currentStreak,
-    lostDays: lostDays + streak - currentStreak,
-    lastActivityDay: lastDay,
-    activeToday: gap === 0
+    currentStreak: 0,
+    lostDays: 0,
+    lastActivityDay,
+    activeToday: lastActivityDay === nowDay
   };
 }
 
@@ -181,7 +155,7 @@ function buildFlame(attempts, nowDay) {
  * @param {Array<string>} [input.acquiredBadges] Badge ids permanently acquired server-side
  *   (flamquiz.profile_badges). M165.1 arbitration: an acquired badge is NEVER withdrawn,
  *   even when the current progression resets; no badge is granted retroactively from
- *   everBest alone. Projected badges = acquired (persistent) ∪ currently eligible.
+ *   everBest alone.
  */
 export function buildProgressionProjection({
   attempts,
@@ -223,7 +197,7 @@ export function buildProgressionProjection({
   const currentlyMastered = lessons.filter(lesson => lesson.currentBest >= 6);
   const maths = explored.filter(lesson => lesson.subjectId === "Maths").length;
   const french = explored.filter(lesson => lesson.subjectId === "Français").length;
-  const flame = buildFlame(normalized, nowDay);
+  const flame = buildActivityMarker(normalized, nowDay);
 
   const metrics = {
     quiz: photo.length,
@@ -237,21 +211,11 @@ export function buildProgressionProjection({
     fr: french,
     mastered: mastered.length
   };
-  const thresholds = [
-    ["q1", "quiz", 1], ["q10", "quiz", 10], ["q50", "quiz", 50],
-    ["j5", "days", 5], ["j30", "days", 30],
-    ["p1", "perfect", 1], ["p10", "perfect", 10],
-    ["u1", "up", 1], ["u10", "up", 10],
-    ["s25", "stars", 25], ["s100", "stars", 100],
-    ["r1", "rev", 1], ["r10", "rev", 10], ["r30", "rev", 30],
-    ["e3", "explored", 3], ["em", "maths", 10], ["ef", "fr", 7],
-    ["ea", "explored", 33], ["ex", "mastered", 33]
-  ];
-  const eligibleBadges = thresholds.filter(([, metric, threshold]) => metrics[metric] >= threshold)
+  const eligibleBadges = PEDAGOGICAL_BADGE_THRESHOLDS
+    .filter(([, metric, threshold]) => metrics[metric] >= threshold)
     .map(([id]) => id);
-  // M165.1 — badges projetés : acquis persistants (permanents) ∪ éligibles courants.
-  // L Acquisition est persistée à chaque complétion (completions.js), dans la même transaction.
-  const badges = BADGE_IDS.filter(id => acquired.has(id) || eligibleBadges.includes(id));
+  const persistentBadges = BADGE_IDS.filter(id => acquired.has(id));
+  const badges = [...persistentBadges];
 
   return {
     schemaVersion: 1,
@@ -260,7 +224,7 @@ export function buildProgressionProjection({
     badgeBasis,
     metrics,
     eligibleBadges,
-    acquiredBadges: BADGE_IDS.filter(id => acquired.has(id)),
+    acquiredBadges: persistentBadges,
     currentProgress: {
       explored: currentlyExplored.length,
       maths: currentlyExplored.filter(lesson => lesson.subjectId === "Maths").length,
@@ -270,10 +234,7 @@ export function buildProgressionProjection({
     badges,
     flame,
     revisionDays,
-    personalization: {
-      avatarRevisionTier: AVATAR_REVISION_THRESHOLDS.filter(value => metrics.rev >= value).length - 1,
-      colorRevisionTier: COLOR_REVISION_THRESHOLDS.filter(value => metrics.rev >= value).length - 1
-    },
+    personalization: { avatarRevisionTier: 0, colorRevisionTier: 0 },
     lessons
   };
 }

@@ -35,10 +35,10 @@ function serverProgression() {
     asOfDay: '2026-12-28',
     badgeBasis: 'current',
     metrics: { quiz: 3, days: 2, perfect: 1, up: 0, stars: 7, rev: 0, explored: 2, maths: 1, fr: 1, mastered: 1 },
-    eligibleBadges: ['q1', 'p1'],
-    acquiredBadges: [],
+    eligibleBadges: [],
+    acquiredBadges: ['q1', 'p1'],
     badges: ['q1', 'p1'],
-    flame: { currentStreak: 4, lostDays: 0, lastActivityDay: '2026-12-28', activeToday: true },
+    flame: { currentStreak: 0, lostDays: 0, lastActivityDay: '2026-12-28', activeToday: true },
     currentProgress: { explored: 2, maths: 1, fr: 1, mastered: 1 },
     revisionDays: [],
     personalization: { avatarRevisionTier: 0, colorRevisionTier: 0 },
@@ -168,9 +168,10 @@ test('L2 panneau de progression : valeurs certifiées serveur, jamais les valeur
   await loginAndOpenAlice(page);
   const panel = page.locator('[data-progression-certified]');
   await panel.waitFor({ state: 'visible', timeout: 15000 });
-  assert.equal(await panel.locator('[data-progression-badges]').textContent(), '2 / 19 badges', 'badges serveur (pas les 3 badges locaux forgés)');
-  assert.equal(await panel.locator('[data-progression-stars]').textContent(), '7 étoiles', 'étoiles serveur (pas les 999 locales)');
-  assert.equal(await panel.locator('[data-progression-flame]').textContent(), 'flamme 4');
+  assert.equal(await panel.locator('[data-progression-badges]').textContent(), '2 / 19 badges acquis', 'badges historiques serveur (pas les 3 badges locaux forgés)');
+  assert.equal(await panel.locator('[data-progression-stars]').textContent(), '7 étoiles historiques', 'étoiles serveur (pas les 999 locales)');
+  assert.equal(await panel.locator('[data-progression-flame]').count(), 0);
+  assert.doesNotMatch(await panel.textContent(), /Série quotidienne|flamme 4/);
   assert.match(await panel.locator('[data-progression-lessons]').textContent(), /2 leçons explorées, 1 maîtrisées/);
   assert.deepEqual(pageErrors, []);
 });

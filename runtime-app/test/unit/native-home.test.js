@@ -41,10 +41,10 @@ function progression() {
     asOfDay: "2026-12-29",
     badgeBasis: "current",
     metrics: { quiz: 3, days: 2, perfect: 0, up: 0, stars: 7, rev: 0, explored: 1, maths: 1, fr: 0, mastered: 1 },
-    eligibleBadges: ["q1"],
+    eligibleBadges: [],
     acquiredBadges: ["p1"],
-    badges: ["q1", "p1"],
-    flame: { currentStreak: 4, lostDays: 0, activeToday: true, lastActivityDay: "2026-12-29" },
+    badges: ["p1"],
+    flame: { currentStreak: 0, lostDays: 0, activeToday: true, lastActivityDay: "2026-12-29" },
     currentProgress: { explored: 1, maths: 1, fr: 0, mastered: 1 },
     revisionDays: [],
     personalization: { avatarRevisionTier: 0, colorRevisionTier: 0 },
@@ -79,9 +79,8 @@ test("progression native : validation défensive et valeurs certifiées", () => 
   const validated = validateCertifiedProgression(progression());
   assert.deepEqual(validated.view, {
     stars: 7,
-    badges: ["q1", "p1"],
-    badgeCount: 2,
-    currentStreak: 4,
+    badges: ["p1"],
+    badgeCount: 1,
     explored: 1,
     mastered: 1,
     quiz: 3,
@@ -98,11 +97,41 @@ test("progression native : validation défensive et valeurs certifiées", () => 
     { ...progression(), metrics: { ...progression().metrics, maths: -1 } },
     { ...progression(), flame: { ...progression().flame, lastActivityDay: "not-a-date" } },
     { ...progression(), badges: ["unknown-badge"] },
+    { ...progression(), badges: ["e3"] },
+    { ...progression(), eligibleBadges: ["q1"] },
     { ...progression(), lessons: [{ ...progression().lessons[0], attempts: -1 }] },
     { ...progression(), personalization: { avatarRevisionTier: 99, colorRevisionTier: 0 } },
     { ...progression(), unexpected: true }
   ];
   for (const value of invalid) assert.equal(validateCertifiedProgression(value), null);
+});
+
+test("progression native hors ligne : un badge pédagogique éligible n'est pas acquis", () => {
+  const base = progression();
+  const lessons = ["a", "b", "c"].map(id => ({
+    ...base.lessons[0],
+    lessonId: "lesson-" + id,
+    currentBest: 4,
+    everBest: 4,
+    explored: true,
+    mastered: false
+  }));
+  const eligible = {
+    ...base,
+    metrics: { ...base.metrics, explored: 3, maths: 3, mastered: 0 },
+    currentProgress: { explored: 3, maths: 3, fr: 0, mastered: 0 },
+    eligibleBadges: ["e3"],
+    acquiredBadges: [],
+    badges: [],
+    lessons
+  };
+  const validated = validateCertifiedProgression(eligible);
+  assert.deepEqual(validated.view.badges, []);
+  assert.equal(validated.view.badgeCount, 0);
+  assert.deepEqual(validated.progression.eligibleBadges, ["e3"]);
+  assert.equal(Object.hasOwn(validated.view, "currentStreak"), false);
+  assert.equal(validateCertifiedProgression({ ...eligible, badges: ["e3"] }), null);
+  assert.equal(validateCertifiedProgression({ ...eligible, acquiredBadges: ["e3"], badges: ["e3"], eligibleBadges: [] }), null);
 });
 
 test("progression native : cache certifié, fraîcheur et refus de remplacement périmé", () => {

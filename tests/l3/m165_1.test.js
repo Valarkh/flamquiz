@@ -176,7 +176,7 @@ test('L3 M165.1 : badges acquis permanents, niveau serveur, anti-falsification, 
   await runtimeRec.signIn(email1, PARENT_PASSWORD);
   const compat = createClaudeCompatibility({ runtime: runtimeRec, familyId, profileId, createLocalStore: () => createLocalStore() });
 
-  // 1. Quiz photo semé SQL (contour documenté) puis complétion réelle : badge q1 acquis en transaction.
+  // 1. Badge q1 historique semé explicitement, puis complétion réelle : il est conservé sans nouvelle attribution.
   await sql`
     insert into flamquiz.quiz_versions(
       family_id, profile_id, quiz_id, quiz_version, title, subject, level, quiz_type, chapter_id, questions, reward
@@ -184,6 +184,9 @@ test('L3 M165.1 : badges acquis permanents, niveau serveur, anti-falsification, 
       ${familyId}, ${profileId}, 'photo-m1651', 'v1', 'Photo M165.1', 'Maths', '6e', 'photo', 'maths',
       ${sql.json(serverQuestions(2))}::jsonb, ${sql.json({ bonus: false, thresholds: [] })}::jsonb
     )`;
+  await sql`
+    insert into flamquiz.profile_badges(family_id, profile_id, badge_id, acquired_at)
+    values (${familyId}, ${profileId}, 'q1', now() - interval '30 days')`;
   const photoResult = await compat.completeQuiz({
     quizId: 'photo-m1651', quizVersion: 'v1', title: 'Photo M165.1', subject: 'Maths', level: '6e', chapitre: 'maths',
     questions: [
@@ -193,7 +196,7 @@ test('L3 M165.1 : badges acquis permanents, niveau serveur, anti-falsification, 
   }, [0, 0]);
   assert.equal(photoResult.remoteStatus, 'confirmed');
   const acquiredAfterPhoto = await sql`select badge_id from flamquiz.profile_badges where family_id = ${familyId} and profile_id = ${profileId}`;
-  assert.ok(acquiredAfterPhoto.some(row => row.badge_id === 'q1'), 'q1 acquis et persisté en transaction de complétion');
+  assert.deepEqual(acquiredAfterPhoto.map(row => row.badge_id), ['q1'], 'q1 historique conservé, aucun nouveau badge photo');
 
   // 2. Idempotence : rejeu du POST -> duplicate, aucune récompense ni badge en double.
   const rewardsBefore = await sql`select count(*)::int as n from flamquiz.reward_events where family_id = ${familyId} and profile_id = ${profileId}`;

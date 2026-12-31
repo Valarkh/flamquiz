@@ -14,8 +14,10 @@ function rows({ withProgression = true } = {}) {
       schemaVersion: 1,
       badgeBasis: "current",
       metrics: { quiz: 1, days: 1, perfect: 0, up: 0, stars: 2, rev: 0, explored: 0, maths: 0, fr: 0, mastered: 0 },
+      eligibleBadges: [],
+      acquiredBadges: ["q1"],
       badges: ["q1"],
-      flame: { currentStreak: 1, lostDays: 0, lastActivityDay: "2026-12-28", activeToday: true },
+      flame: { currentStreak: 0, lostDays: 0, lastActivityDay: "2026-12-28", activeToday: true },
       currentProgress: { explored: 0, maths: 0, fr: 0, mastered: 0 },
       lessons: []
     } : undefined,

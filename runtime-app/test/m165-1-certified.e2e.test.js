@@ -23,22 +23,25 @@ function makeWorld() {
         { id: 'quiz-42', revision: 1, payload: { id: 'quiz-42', quizId: 'quiz-42', quizVersion: 'v1', title: 'Quiz démo', subject: 'Maths', level: '6e', best: null, questions: [{ q: 'Combien font 2+2 ?', choices: ['3', '4', '5'], answer: 1, why: '2+2=4.', tip: 'Compte.' }] } }
       ]
     },
-    levelCalls: []
+    levelCalls: [],
+    progression: serverProgression()
   };
 }
 
 function serverProgression() {
   return {
     schemaVersion: 1,
+    timeZone: 'Europe/Paris',
+    asOfDay: '2026-12-29',
     badgeBasis: 'current',
-    metrics: { quiz: 3, days: 2, perfect: 1, up: 1, stars: 7, rev: 1, explored: 2, maths: 1, fr: 1, mastered: 1 },
-    eligibleBadges: ['q1', 'p1'],
+    metrics: { quiz: 3, days: 2, perfect: 1, up: 1, stars: 7, rev: 1, explored: 0, maths: 0, fr: 0, mastered: 0 },
+    eligibleBadges: [],
     acquiredBadges: ['q1', 'p1'],
     badges: ['q1', 'p1'],
-    flame: { currentStreak: 4, lostDays: 0, lastActivityDay: '2026-12-28', activeToday: true },
-    currentProgress: { explored: 2, maths: 1, fr: 1, mastered: 1 },
+    flame: { currentStreak: 0, lostDays: 0, lastActivityDay: '2026-12-29', activeToday: true },
+    currentProgress: { explored: 0, maths: 0, fr: 0, mastered: 0 },
     revisionDays: ['2026-12-27'],
-    personalization: { avatarRevisionTier: 1, colorRevisionTier: 0 },
+    personalization: { avatarRevisionTier: 0, colorRevisionTier: 0 },
     lessons: []
   };
 }
@@ -88,7 +91,7 @@ async function openApp(t, world) {
               familyId: FAMILY_ID, profileId,
               history: [], rewardEvents: [], conflicts: [],
               projection: { completedQuizIds: [], bestPercentByQuiz: {}, chapterAverages: {}, starsTotal: 7 },
-              progression: serverProgression()
+              progression: world.progression
             }
           }
         })
@@ -170,7 +173,7 @@ test('L2 écran badges du jeu : projection certifiée serveur, pas les badges lo
   await waitForCondition(() => game.evaluate(() => (certifiedProgression()?.badges || []).length === 2));
 
   const text = await game.evaluate(() => { badges(); return document.querySelector('#app').innerText; });
-  assert.match(text, /Badges collectés : 2 sur 19/, 'badges certifiés serveur (pas les 3 locaux forgés)');
+  assert.match(text, /Badges acquis certifiés : 2 sur 19/, 'badges certifiés serveur (pas les 3 locaux forgés)');
   assert.match(text, /Projection certifiée serveur/, 'note de certification affichée');
   assert.doesNotMatch(text, /non certifiées/);
   const stats = await game.evaluate(() => stats());
@@ -193,7 +196,7 @@ test('L2 opérations en attente signalées distinctement des récompenses certif
   const text = await game.evaluate(() => { badges(); return document.querySelector('#app').innerText; });
   assert.match(text, /en attente de confirmation serveur/, 'opération pending signalée');
   assert.match(text, /ne sont pas encore certifiées/, 'récompense pending non présentée comme certifiée');
-  assert.match(text, /Badges collectés : 2 sur 19/, 'badges affichés = dernière projection certifiée');
+  assert.match(text, /Badges acquis certifiés : 2 sur 19/, 'badges affichés = dernière projection certifiée');
   await game.evaluate(() => { localOperations.delete('pending-test'); });
   assert.deepEqual(pageErrors, []);
 });
@@ -212,8 +215,75 @@ test('L2 hors ligne : dernière projection certifiée synchronisée affichée ap
   await page.locator('#child-picker').waitFor();
   const gameOffline = await openAlice(page);
   const text = await gameOffline.evaluate(() => { badges(); return document.querySelector('#app').innerText; });
-  assert.match(text, /Badges collectés : 2 sur 19/, 'dernière projection certifiée restaurée depuis le cache local');
+  assert.match(text, /Badges acquis certifiés : 2 sur 19/, 'dernière projection certifiée restaurée depuis le cache local');
   assert.match(text, /Projection certifiée serveur/, 'provenance certifiée toujours indiquées');
+  assert.deepEqual(pageErrors, []);
+});
+
+function eligiblePedagogicalProgression() {
+  const projection = serverProgression();
+  projection.metrics = { ...projection.metrics, explored: 3, maths: 3, mastered: 0 };
+  projection.currentProgress = { explored: 3, maths: 3, fr: 0, mastered: 0 };
+  projection.eligibleBadges = ['e3'];
+  projection.lessons = ['a', 'b', 'c'].map(id => ({
+    lessonId: `6e.maths.fixture.${id}`,
+    subjectId: 'Maths',
+    chapterId: 'fixture',
+    title: `Fixture ${id}`,
+    currentBest: 4,
+    everBest: 4,
+    attempts: 1,
+    lastAttemptAt: '2026-12-29T10:00:00.000Z',
+    explored: true,
+    mastered: false
+  }));
+  return projection;
+}
+
+test('L2 M176 hors ligne : un badge pédagogique éligible reste distinct des badges acquis', async t => {
+  const world = makeWorld();
+  world.progression = eligiblePedagogicalProgression();
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+  let game = await openAlice(page);
+  await waitForCondition(() => game.evaluate(() => certifiedProgression()?.eligibleBadges?.includes('e3') === true));
+
+  let text = await game.evaluate(() => { badges(); return document.querySelector('#app').innerText; });
+  assert.match(text, /Badges acquis certifiés : 2 sur 19/);
+  const eligibleCard = await game.evaluate(() => document.querySelector('[data-badge-id="e3"]').innerText);
+  assert.match(eligibleCard, /3 \/ 3/);
+  assert.doesNotMatch(eligibleCard, /Acquis certifié/);
+  const historicalCard = await game.evaluate(() => document.querySelector('[data-badge-id="q1"]').innerText);
+  assert.match(historicalCard, /Acquis certifié — conservé/);
+
+  await page.route('**/profiles/*/snapshot**', route => route.abort('failed'));
+  await page.route('**/profiles/*/documents**', route => route.abort('failed'));
+  await page.reload();
+  await page.locator('#child-picker').waitFor();
+  game = await openAlice(page);
+  await waitForCondition(() => game.evaluate(() => certifiedProgression()?.eligibleBadges?.includes('e3') === true));
+  text = await game.evaluate(() => { badges(); return document.querySelector('#app').innerText; });
+  assert.match(text, /Badges acquis certifiés : 2 sur 19/);
+  assert.match(text, /Projection certifiée serveur/);
+  const offlineEligibleCard = await game.evaluate(() => document.querySelector('[data-badge-id="e3"]').innerText);
+  assert.doesNotMatch(offlineEligibleCard, /Acquis certifié/);
+  assert.deepEqual(pageErrors, []);
+});
+
+test('L2 M176 sans projection : les anciennes valeurs locales ne sont jamais présentées comme acquises', async t => {
+  const world = makeWorld();
+  world.progression = null;
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+  const game = await openAlice(page);
+  const text = await game.evaluate(() => { stars.badges = ['q1', 'q10', 'q50']; badges(); return document.querySelector('#app').innerText; });
+  assert.match(text, /Badges acquis certifiés : 0 sur 19/);
+  assert.match(text, /aucun badge local n’est présenté comme acquis/);
+  assert.doesNotMatch(text, /✅ Acquis/);
+  for (const badgeId of ['q1', 'q10', 'q50']) {
+    const card = await game.evaluate(id => document.querySelector(`[data-badge-id="${id}"]`).innerText, badgeId);
+    assert.match(card, /Valeur locale historique — non certifiée/);
+  }
   assert.deepEqual(pageErrors, []);
 });
 

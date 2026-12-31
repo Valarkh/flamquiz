@@ -10,12 +10,12 @@ function attempt(attemptId, createdAt, overrides = {}) {
 
 test("Paris spring DST transition follows local calendar days, not 24-hour durations", () => {
   const p = buildProgressionProjection({ attempts: [attempt("before", "2026-03-29T00:30:00Z"), attempt("after", "2026-03-29T22:30:00Z")], lessonCatalogue: catalogue, now: "2026-03-29T23:00:00Z" });
-  assert.equal(p.metrics.days, 2); assert.equal(p.flame.currentStreak, 2); assert.equal(p.flame.lastActivityDay, "2026-03-30");
+  assert.equal(p.metrics.days, 2); assert.equal(p.flame.currentStreak, 0); assert.equal(p.flame.lostDays, 0); assert.equal(p.flame.lastActivityDay, "2026-03-30");
 });
 
 test("Paris autumn DST transition follows local calendar days, not 24-hour durations", () => {
   const p = buildProgressionProjection({ attempts: [attempt("before", "2026-10-24T22:30:00Z"), attempt("after", "2026-10-25T23:30:00Z")], lessonCatalogue: catalogue, now: "2026-10-25T23:45:00Z" });
-  assert.equal(p.metrics.days, 2); assert.equal(p.flame.currentStreak, 2); assert.equal(p.flame.lastActivityDay, "2026-10-26");
+  assert.equal(p.metrics.days, 2); assert.equal(p.flame.currentStreak, 0); assert.equal(p.flame.lostDays, 0); assert.equal(p.flame.lastActivityDay, "2026-10-26");
 });
 
 test("configured timezone, not host timezone, defines pedagogical days", () => {
@@ -23,7 +23,8 @@ test("configured timezone, not host timezone, defines pedagogical days", () => {
   const paris = buildProgressionProjection({ attempts, lessonCatalogue: catalogue, now: "2026-03-29T23:00:00Z" });
   const utc = buildProgressionProjection({ attempts, lessonCatalogue: catalogue, timeZone: "UTC", now: "2026-03-29T23:00:00Z" });
   assert.equal(paris.metrics.days, 2); assert.equal(utc.metrics.days, 1);
-  assert.equal(paris.flame.currentStreak, 2); assert.equal(utc.flame.currentStreak, 1);
+  assert.equal(paris.flame.lastActivityDay, "2026-03-30"); assert.equal(utc.flame.lastActivityDay, "2026-03-29");
+  assert.equal(paris.flame.currentStreak, 0); assert.equal(utc.flame.currentStreak, 0);
 });
 
 test("invalid IANA timezones fail explicitly", () => {
@@ -32,12 +33,12 @@ test("invalid IANA timezones fail explicitly", () => {
 
 test("the repeated autumn hour remains one pedagogical day", () => {
   const p = buildProgressionProjection({ attempts: [attempt("first", "2026-10-25T00:30:00Z"), attempt("second", "2026-10-25T01:30:00Z")], lessonCatalogue: catalogue, now: "2026-10-25T02:00:00Z" });
-  assert.equal(p.metrics.days, 1); assert.equal(p.flame.currentStreak, 1); assert.equal(p.flame.lastActivityDay, "2026-10-25");
+  assert.equal(p.metrics.days, 1); assert.equal(p.flame.currentStreak, 0); assert.equal(p.flame.lastActivityDay, "2026-10-25");
 });
 
-test("multiple attempts on one local day do not inflate the flame streak", () => {
+test("multiple attempts on one local day do not create a series", () => {
   const p = buildProgressionProjection({ attempts: [attempt("morning", "2026-04-10T07:00:00Z"), attempt("afternoon", "2026-04-10T16:00:00Z"), attempt("evening", "2026-04-10T20:00:00Z")], lessonCatalogue: catalogue, now: "2026-04-10T21:00:00Z" });
-  assert.equal(p.metrics.days, 1); assert.equal(p.flame.currentStreak, 1);
+  assert.equal(p.metrics.days, 1); assert.equal(p.flame.currentStreak, 0); assert.equal(p.flame.lostDays, 0);
 });
 
 test("lesson current best keeps its score at 29 local days and resets at exactly 30", () => {
