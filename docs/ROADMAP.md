@@ -17,7 +17,7 @@ Cette roadmap distingue les fonctionnalités livrées, les intégrations en cour
 | Persistance et progression | Base serveur et parcours majeurs testés | Compléter les tests de restauration, conflits, multi-appareils et audit P9 global. |
 | Hors ligne | Parcours existants et révisions M180 à autorisation signée, bornée à 24 h ; contrat de rotation M181 implémenté et testé localement | Tester la rotation avec des secrets et appareils réels, exercer les procédures administrateur et documenter la fenêtre résiduelle entre synchronisations. |
 | Génération IA | Production M178 et révision enfant M179 livrées ; le nouveau parcours enfant M180 utilise des ressources préproduites sans IA | Fournir des ressources réelles autorisées ; mesurer les autres générations sur fournisseur réel, leurs coûts et leur qualité ; supervision et contrôle opérationnel. |
-| Catalogue pédagogique | Navigation, registre global, curation M174/M178 et import M182 outillés ; 47 documents pédagogiques 6e/5e migrés dans la branche applicative ; premier lot M182 6e structuré (4 leçons, 4 ressources correctives, 28 questions) | Rejouer la CI après ajustement des assertions historiques ; poursuivre l'audit interne ; ajouter les IDs canoniques 5e après harmonisation ; obtenir l'attestation de droits du propriétaire, les bindings de ressources et les revues M174 indépendantes ; ouvrir les lots en bêta au fur et à mesure ; revue professionnelle avant toute diffusion publique. |
+| Catalogue pédagogique | Navigation, registre global, curation M174/M178 et import M182 outillés ; 49 fichiers pédagogiques/méthode synchronisés dans la branche applicative ; premier lot M182 6e structuré (4 leçons, 4 ressources correctives, 28 questions) ; référentiel canonique nombres/calculs 5e et compléments de rédaction présents | Rejouer/terminer la CI après ajout de la première référence 6e ; poursuivre l'audit interne ; créer les IDs canoniques 5e et le premier lot M182 5e ; obtenir l'attestation de droits du propriétaire, les bindings de ressources et les revues M174 indépendantes ; revue professionnelle avant toute diffusion publique. |
 | Accueil enfant natif | Parcours natif et révisions préproduites M180 testés avec fixtures synthétiques | Raccorder des contenus réels validés et terminer les fonctionnalités restantes ; ne pas assimiler les fixtures à une leçon officielle. |
 | Espace parental | Fondations partielles | Construire et intégrer le véritable espace parent. |
 | Cycle famille et appareils | Fondations partielles | Terminer récupération, révocation, export, suppression, sauvegarde et restauration sur appareils représentatifs. |
@@ -451,3 +451,14 @@ Le catalogue doit être alimenté par lots. La relecture professionnelle est org
 5. Organiser la revue professionnelle par lot et ne permettre la publication publique qu'après validation documentée, droits confirmés et autorisation explicite.
 
 Aucune modification de main, fusion, PR ou déploiement n'a été effectué dans cette livraison.
+
+
+## 15. Synchronisation du corpus 6e/5e et compléments éditoriaux — 31 décembre 2026
+
+- Commit e6ffd696766139f35b891d3917a4ee01f4d928f5 : synchronisation de 49 fichiers de méthode et de pédagogie depuis la branche documentaire. Les 10 différences comprennent les nouveaux référentiels/compléments et les corrections des contenus existants. Le document docs/ROADMAP.md de la branche applicative reste spécifique à cette branche et n'a pas été écrasé par la roadmap documentaire.
+- Mathématiques 5e : ajout du référentiel canonique nombres/calculs ; résolution documentée des collisions NC-01 à NC-04 et F-04 ; 6 compléments de rédaction (OPS-11, REL-PLACEMENT, F-PCT, ALG-FACTORISER, ALG-PREUVE, ALG-POWERS) ; OPS-07 complété avec division euclidienne ; révisions NC03/NC05 nettoyées.
+- Pensée informatique 5e : 8 sections de cours, 30 exercices, 12 automatismes, 20 QCM de révision et une évaluation sur 20 points ; ajout des paramètres/valeurs et des conjectures par algorithme/tableur ; collision historique PI06/provisoire PI-06 traitée par renommage sémantique.
+- Les contenus 5e sont désormais versionnés dans la branche applicative mais ne disposent pas encore d'un lot M182 ni d'IDs canoniques applicatifs. Le domaine relatif est le prochain lot à canonicaliser après audit interne croisé.
+- Le lot M182 6e reste en brouillon avec droits non confirmés et ressources correctives non liées par bindings ; aucune soumission ni publication publique n'a eu lieu.
+- Les corrections de tests sur la conservation des 56 identités historiques et l'ajout de la première entrée éditoriale 6e sont en cours de validation CI. Le test de compilation M182 du lot 6e a réussi ; ne pas revendiquer une CI globale verte avant la fin du workflow HOME-NATIVE.
+
