@@ -117,6 +117,13 @@ Si deux angles sont connus, on calcule le troisième en soustrayant leur somme �
 
 Cette propriété s'applique à tous les triangles : quelconques, isocèles, équilatéraux, rectangles ou obtusangles.
 
+### Démonstration de la somme des angles
+Dans un triangle ABC, on trace par A la droite parallèle à (BC). Les angles alternes-internes formés avec les côtés [AB] et [AC] permettent de retrouver, sur cette droite, deux angles égaux respectivement aux angles B et C. Ces deux angles, avec l'angle A, forment un angle plat. Leur somme vaut donc 180° :
+\[
+\widehat{A}+\widehat{B}+\widehat{C}=180^\circ.
+\]
+La démonstration mobilise la propriété des angles et le parallélisme ; elle ne repose pas sur la seule mesure d'un dessin.
+
 Conséquences utiles :
 - Dans un triangle équilatéral, les trois angles sont égaux : chacun mesure 60°.
 - Dans un triangle rectangle, un angle mesure 90° ; les deux autres ont donc une somme de 90°.
@@ -181,13 +188,13 @@ L'élève sait mobiliser la somme de 180° dans tout triangle, calculer un angle
 
 ---
 
-# GEO-98 — Médiatrices et cercle circonscrit à un triangle
+# GEO-98 — Médiatrices et cercle circonscrit dans des triangles particuliers
 
 ## Objectifs
-- Construire la médiatrice d'un segment.
+- Reconnaître et construire la médiatrice d'un segment.
 - Utiliser l'égalité des distances à ses extrémités.
-- Déterminer le centre du cercle passant par les trois sommets d'un triangle.
-- Construire le cercle circonscrit dans les cas étudiés.
+- Exploiter les propriétés de médiatrices et du cercle circonscrit dans des triangles particuliers, notamment isocèles.
+- Construire le cercle circonscrit dans les configurations étudiées.
 
 ## Prérequis
 - Construire un cercle au compas.
@@ -196,43 +203,38 @@ L'élève sait mobiliser la somme de 180° dans tout triangle, calculer un angle
 - Savoir qu'un point d'un cercle est à la même distance de son centre que tous les autres points du cercle.
 
 ## Cours
-La **médiatrice** d'un segment est la droite perpendiculaire à ce segment qui passe par son milieu.
+La **médiatrice** d'un segment [AB] est la droite perpendiculaire à (AB) qui passe par le milieu de [AB].
 
-Tout point situé sur la médiatrice d'un segment [AB] est à égale distance de A et de B. Réciproquement, tout point équidistant de A et de B appartient à la médiatrice de [AB].
+Tout point situé sur la médiatrice de [AB] est à égale distance de A et de B. Réciproquement, tout point équidistant de A et de B appartient à cette médiatrice.
 
-Dans un triangle ABC, le point d'intersection des médiatrices des côtés est équidistant des trois sommets :
-OA = OB = OC.
+Dans un **triangle isocèle en A** (AB = AC), le sommet A appartient à la médiatrice de [BC] : en effet, A est à égale distance de B et de C. L'axe de symétrie du triangle isocèle est donc la médiatrice de sa base [BC]. Cette observation permet de repérer des propriétés du cercle circonscrit dans cette configuration particulière.
 
-Ce point O est le **centre du cercle circonscrit** au triangle ABC. Le cercle de centre O et de rayon OA passe alors par A, B et C.
+Pour construire le cercle circonscrit à un triangle isocèle, on peut construire les médiatrices de deux côtés, repérer leur intersection O, puis utiliser OA comme rayon. Comme O appartient à la médiatrice de [AB], OA = OB ; comme O appartient à celle de [AC], OA = OC. Le cercle de centre O et de rayon OA passe donc par les trois sommets.
 
-Les trois médiatrices d'un triangle sont concourantes : elles passent par un même point.
-
-**Attention au périmètre du cours :** on utilise ici la construction et la propriété générale des médiatrices. On ne traite pas la propriété particulière du triangle rectangle inscrit dans un demi-cercle ni la caractérisation du centre du cercle circonscrit par le milieu de l'hypoténuse, qui sont à réserver au niveau ultérieur indiqué dans le référentiel.
+**Limite de niveau :** cette leçon travaille les propriétés des médiatrices et du cercle circonscrit dans des triangles particuliers, conformément au périmètre 5e. Elle ne présente pas comme attendu général à démontrer la concurrence des trois médiatrices pour tout triangle et n'aborde pas la propriété du triangle rectangle inscrit dans un demi-cercle ni le fait que le centre du cercle circonscrit serait le milieu de l'hypoténuse : ces résultats sont réservés au niveau ultérieur indiqué dans le référentiel.
 
 ## Exemple résolu
-Construire le cercle circonscrit au triangle ABC.
+Le triangle ABC est isocèle en A : AB = AC = 5 cm et BC = 6 cm. On veut construire son cercle circonscrit.
 
-1. Construire la médiatrice de [AB].
-2. Construire la médiatrice de [AC].
+1. Construire le triangle isocèle ABC à partir de sa base [BC] et des deux longueurs égales.
+2. Construire la médiatrice de [AB] et celle de [AC].
 3. Nommer O leur point d'intersection.
-4. Tracer le cercle de centre O et de rayon OA.
-5. Vérifier que B et C appartiennent aussi au cercle : OA = OB = OC.
-
-La troisième médiatrice passe également par O ; elle peut servir de vérification.
+4. Comme O appartient à la médiatrice de [AB], OA = OB. Comme O appartient à la médiatrice de [AC], OA = OC.
+5. Tracer le cercle de centre O et de rayon OA : il passe par A, B et C.
 
 ## Méthode
-1. Choisir deux côtés du triangle.
-2. Construire précisément leurs médiatrices.
-3. Repérer leur point d'intersection O.
-4. Tracer le cercle de centre O passant par un sommet.
-5. Vérifier le passage par les deux autres sommets.
+1. Identifier la particularité du triangle et les longueurs égales indiquées par le codage.
+2. Repérer la médiatrice associée au côté opposé au sommet principal d'un triangle isocèle.
+3. Construire les médiatrices nécessaires dans la configuration étudiée.
+4. Justifier les égalités de distances à partir de la propriété de la médiatrice.
+5. Tracer le cercle avec le compas et vérifier le passage par les sommets.
 
 ## Erreurs fréquentes
 - Tracer une perpendiculaire qui ne passe pas par le milieu du segment.
 - Confondre médiatrice et bissectrice.
-- Prendre un sommet du triangle comme centre sans justification.
-- Choisir un rayon différent de OA.
-- Déduire une propriété propre au triangle rectangle qui n'est pas étudiée dans cette leçon.
+- Confondre l'axe de symétrie d'un triangle isocèle avec une hauteur sans vérifier les conditions.
+- Affirmer une propriété générale sans préciser les hypothèses du triangle étudié.
+- Utiliser la propriété du triangle rectangle inscrit dans un demi-cercle, hors du périmètre de cette leçon.
 
 ## QCM corrigés
 
@@ -243,29 +245,114 @@ La troisième médiatrice passe également par O ; elle peut servir de vérifica
 
 **Réponse : B.** Elle est perpendiculaire au segment et passe par son milieu.
 
-**Q2.** Si O appartient à la médiatrice de [AB], alors :
+**Q2.** Dans un triangle ABC isocèle en A, on sait que AB = AC. Que peut-on affirmer au sujet de A ?
+- A. A appartient à la médiatrice de [BC] ;
+- B. A est le milieu de [BC] ;
+- C. A appartient forcément au cercle de centre B et de rayon AC.
+
+**Réponse : A.** A est équidistant de B et de C ; il appartient donc à la médiatrice de [BC].
+
+**Q3.** Si O appartient à la médiatrice de [AB], alors :
 - A. OA = OB ;
-- B. OA est toujours nul ;
-- C. O est forcément le milieu de [AB].
+- B. O est le milieu de [AB] ;
+- C. AB = 0.
 
 **Réponse : A.** Tout point de la médiatrice est équidistant des extrémités du segment.
 
-**Q3.** Le centre du cercle circonscrit à ABC est :
-- A. l'intersection de deux hauteurs ;
-- B. l'intersection de deux médiatrices de côtés ;
-- C. toujours un sommet du triangle.
-
-**Réponse : B.** Les médiatrices se coupent au point équidistant des trois sommets.
-
 ## Transfert corrigé
-Dans un triangle DEF, O appartient à la médiatrice de [DE] et à celle de [DF]. On sait que OD = 5 cm.
+Le triangle DEF est isocèle en D et DE = DF. Le point O appartient à la médiatrice de [EF] et l'on sait aussi que O appartient à la médiatrice de [DE]. On donne OD = 4 cm.
 
-Comme O appartient à la médiatrice de [DE], OD = OE. Comme O appartient à celle de [DF], OD = OF. Donc OD = OE = OF = 5 cm.
-
-Le cercle de centre O et de rayon 5 cm passe par D, E et F : c'est le cercle circonscrit au triangle DEF.
+Comme O appartient à la médiatrice de [EF], OE = OF. Comme O appartient à la médiatrice de [DE], OD = OE. Donc OD = OE = OF = 4 cm. Le cercle de centre O et de rayon 4 cm passe par D, E et F.
 
 ## Critère de maîtrise
-L'élève sait construire une médiatrice, justifier une égalité de distances et construire le cercle circonscrit à un triangle en utilisant deux médiatrices, sans mobiliser de propriété hors programme.
+L'élève sait construire une médiatrice, justifier une égalité de distances et exploiter ces propriétés dans une configuration particulière étudiée, en énonçant les hypothèses utilisées.
+
+---
+---
+
+## GEO-A07 — Calculer l'aire d'un triangle
+
+### Objectifs
+- Calculer l'aire d'un triangle à partir d'une base et de la hauteur correspondante.
+- Identifier la hauteur perpendiculaire à la base choisie.
+- Choisir une unité d'aire cohérente et résoudre un problème simple.
+
+### Prérequis
+- Connaître l'aire du rectangle.
+- Reconnaître une perpendicularité.
+- Identifier la base et la hauteur d'un triangle.
+- Convertir des unités d'aire usuelles lorsque nécessaire.
+
+### Cours
+L'aire d'un triangle est égale à la moitié du produit d'une base par la hauteur correspondante :
+
+\[
+\mathcal A=\frac{b\times h}{2}.
+\]
+
+La hauteur correspondante est la distance perpendiculaire entre le sommet opposé et la droite qui porte la base. Elle peut être située à l'intérieur ou à l'extérieur du triangle ; dans un triangle obtus, il peut être nécessaire de prolonger le côté choisi comme base.
+
+On peut comprendre la formule en associant deux triangles identiques pour former un parallélogramme de base b et de hauteur h. L'aire du triangle est alors la moitié de celle du parallélogramme.
+
+L'unité est une unité d'aire : cm², m², etc. Les longueurs b et h doivent être exprimées dans la même unité avant le calcul.
+
+### Exemple résolu
+Un triangle a une base de 8 cm et la hauteur correspondante mesure 5 cm.
+
+\[
+\mathcal A=\frac{8\times5}{2}=20\text{ cm}^2.
+\]
+
+Son aire est de **20 cm²**.
+
+### Méthode
+1. Choisir la base indiquée ou la plus pratique.
+2. Repérer la hauteur perpendiculaire à cette base.
+3. Vérifier que base et hauteur sont exprimées dans la même unité.
+4. Multiplier base par hauteur.
+5. Diviser le résultat par 2 et écrire l'unité d'aire.
+
+### Erreurs fréquentes
+- Utiliser un côté oblique comme hauteur.
+- Oublier de diviser par 2.
+- Associer une hauteur à une autre base.
+- Mélanger des centimètres et des mètres sans conversion.
+- Écrire cm au lieu de cm².
+
+### QCM corrigés
+
+**Q1.** Un triangle a une base de 10 cm et la hauteur correspondante de 4 cm. Son aire vaut :
+- A. 40 cm² ;
+- B. 20 cm² ;
+- C. 14 cm².
+
+**Réponse : B.** (10 × 4) ÷ 2 = 20 cm².
+
+**Q2.** La hauteur relative à une base est :
+- A. toujours un côté du triangle ;
+- B. un segment perpendiculaire à la droite portant la base et reliant le sommet opposé à cette droite ;
+- C. une diagonale.
+
+**Réponse : B.** La perpendicularité est indispensable ; le pied peut être sur le prolongement de la base.
+
+**Q3.** Une base mesure 0,6 m et sa hauteur correspondante 30 cm. Quelle est l'aire ?
+- A. 0,09 m² ;
+- B. 9 m² ;
+- C. 0,9 m².
+
+**Réponse : A.** 30 cm = 0,3 m ; aire = (0,6 × 0,3) ÷ 2 = 0,09 m².
+
+### Transfert corrigé
+Un panneau triangulaire a une base de 1,2 m et une hauteur correspondante de 75 cm. Calculer son aire.
+
+75 cm = 0,75 m.
+\[
+\mathcal A=\frac{1,2\times0,75}{2}=0,45\text{ m}^2.
+\]
+L'aire du panneau est **0,45 m²**.
+
+### Critère de maîtrise
+L'élève sait associer une base à sa hauteur perpendiculaire, effectuer la conversion préalable si nécessaire et calculer l'aire avec l'unité correcte.
 
 ---
 
