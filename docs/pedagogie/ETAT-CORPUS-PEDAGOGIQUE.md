@@ -1,5 +1,7 @@
 # État réel du corpus pédagogique GitHub — audit documentaire
 
+> **Complément d’inventaire :** ce document décrit le dépôt GitHub uniquement. Un audit plus large a ensuite retrouvé les classeurs 6e `FlamQuiz_referentiel_editorial_initial.xlsx` et `FlamQuiz_referentiel_editorial_lot02.xlsx` dans la Library ChatGPT. Le lot 02 contient quatre cours rédigés et 24 questions, non versionnés dans GitHub. Voir le rapport consolidé `AUDIT-COMPLET-CORPUS-6E-5E.md` pour l’inventaire réconcilié, les lacunes du programme et les corrections détectées.
+
 Date de l'audit : 31 décembre 2026  
 Branche inspectée : `docs/methode-production-pedagogique`  
 HEAD inspecté : `21e5137c5bf10049105559d843074e8d5417a5c6`  
