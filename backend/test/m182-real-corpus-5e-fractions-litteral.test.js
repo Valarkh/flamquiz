@@ -68,4 +68,14 @@ test("M182 — le lot fractions/calcul littéral 5e compile avec 16 leçons et r
   }
 
   assert.ok(batch.lessons.some(lesson => lesson.contentId === "m5-alg-05-preuve-generale"));
+  const distributivity = batch.lessons.find(lesson => lesson.contentId === "m5-alg-03-distributivite");
+  assert.ok(distributivity);
+  assert.ok(distributivity.structure.course[0].body.includes("### Exercices corrigés"));
+  assert.ok(distributivity.structure.course[0].body.includes("### Transfert corrigé"));
+  assert.ok(distributivity.structure.course[0].body.includes("2,5x+1,2x=3,7x"));
+  const distributivityQuestion = distributivity.questions.find(question => question.questionId === "NC03-Q06");
+  assert.equal(
+    distributivityQuestion.explanation,
+    "L'opération principale est la multiplication par 5 ; les autres expressions sont une somme ou une différence."
+  );
 });
