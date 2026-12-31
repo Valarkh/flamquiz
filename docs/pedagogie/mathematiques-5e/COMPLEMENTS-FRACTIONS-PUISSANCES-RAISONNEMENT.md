@@ -238,13 +238,11 @@ Un élève affirme : « Pour tout entier \(n\), \(n^2=3n\). »
 
 ---
 
-# Contrôles de cohérence et limites
+# Contrôles de cohérence et limites — état après fusion
 
 - Les calculs des exemples, exercices, automatismes, QCM et de l'évaluation ont été recalculés pendant la rédaction.
-- Les codes F-12, F-13 et NC-C05 à NC-C08 sont des repères éditoriaux provisoires, pas des identifiants canoniques.
-- Le QCM NC-C06 Q5 a été reformulé après détection d'une question initiale sans bonne réponse ; seule la version de remplacement doit être utilisée.
-- La correction de l'exercice 3 de l'évaluation distingue explicitement la première égalité vraie de la seconde fausse.
-- La leçon NC-C07 illustre la différence entre vérification par substitution, contre-exemple et preuve générale ; elle ne prétend pas constituer un cours complet de démonstration formelle.
-- Aucun contenu de multiplication/division de fractions, de simplification irréductible, de multiplication/division de relatifs ou d'équation \(ax+b=c\) n'est introduit.
-- Ces compléments ne remplacent pas la fusion canonique du recueil principal et des archives.
-- Statut final de ce fichier : première rédaction complémentaire, non validée indépendamment ou par un enseignant, non publiable.
+- F-12 est fusionné dans F-04 ; F-13 dans F-08 ; NC-C05 et NC-C06 dans NC-01 ; NC-C07 est réparti entre NC-04 et ALG-PREUVE ; NC-C08 est fusionné dans NC-02.
+- Ces repères complémentaires ne produisent pas d'identifiants ni de leçons autonomes. Le contenu actif se trouve dans `FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md`.
+- Les calculs restent dans le périmètre : aucune multiplication/division de fractions, simplification irréductible systématique, multiplication/division de relatifs ou équation \(ax+b=c\) n'est introduite.
+- Le lot M182 fractions/calcul littéral comprend 16 leçons canoniques (F-01 à F-11, NC-01 à NC-04, ALG-PREUVE), 16 ressources correctives et 92 questions. Test d'import, catalogue et bindings restent à valider.
+- Statut de ce fichier : source complémentaire reclassée en renvois de provenance ; non validée professionnellement, non publiable séparément.
