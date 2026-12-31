@@ -372,3 +372,8 @@ Les éléments retrouvés des révisions de proportionnalité/fonctions et de pe
 - PI01 : cinq énoncés, choix, réponses et consigne de transfert retrouvés. Aucun corrigé historique développé ni solution historique du transfert n'a été restitué.
 
 Les solutions et explications proposées maintenant sont isolées dans des sections de compléments éditoriaux ; elles ne sont pas présentées comme du texte historique.
+
+
+## 18. Problèmes PS-21 à PS-25 — récupération partielle
+
+Les données et résultats numériques retrouvés pour PS-21, PS-22, PS-24 et PS-25, ainsi que les seuls domaines connus pour PS-23, sont consignés dans `mathematiques-5e/PROBLEMES-PS21-PS25-RECUPERATION-PARTIELLE.md`. Ce fichier sépare les faits récupérés des formulations, questions, distracteurs et corrigés historiques manquants. Aucun de ces problèmes n'est déclaré intégralement récupéré ou prêt à publier.
