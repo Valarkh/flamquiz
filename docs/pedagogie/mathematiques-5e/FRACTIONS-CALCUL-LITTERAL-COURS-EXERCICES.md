@@ -840,6 +840,13 @@ Les coefficients peuvent être décimaux. On regroupe uniquement les termes de m
 
 Réponse : **A**. On additionne les coefficients : \(2,5+1,2=3,7\).
 
+**Q8.** Réduire \(2,5x+1,2x+0,8\) :
+- A. \(3,7x+0,8\)
+- B. \(3,7x\)
+- C. \(3,3x+0,8\)
+
+Réponse : **A**. On regroupe les termes en \(x\) : \(2,5x+1,2x=3,7x\), puis on conserve le terme constant \(0,8\).
+
 ## NC-04 — Comprendre une égalité et résoudre des équations simples
 
 ### Objectifs
@@ -925,6 +932,13 @@ Réponse : **B**. On multiplie les deux membres par 3 : \(x=3\).
 - C. impossible
 
 Réponse : **A**. \(2\times0=0\).
+
+**Q10.** La solution de \(x/2=0\) est :
+- A. 0
+- B. 2
+- C. impossible
+
+Réponse : **A**. Le seul nombre dont la moitié vaut zéro est zéro.
 
 ---
 
