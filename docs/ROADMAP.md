@@ -522,5 +522,5 @@ Aucune modification de `main`, fusion, PR ou déploiement n'a été effectuée.
 - Candidat synchronisé : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json` — 16 leçons, 16 ressources correctives, 134 questions de leçon et 16 questions correctives (150 questions, 530 choix).
 - Les 16 IDs canoniques sont enregistrés dans le catalogue backend. Le catalogue comprend désormais 37 leçons 5e et 94 leçons au total.
 - Le test `backend/test/m182-real-corpus-5e-fractions-litteral.test.js` vérifie compilation, IDs, 32 candidats, 92 questions, unicité des IDs, provenance, bindings manquants et absence de soumission/publication.
-- Le workflow backend inclut ce test avec les autres lots M182 ; la version initiale à 76 questions a passé 54/54 tests backend/runtime, et la version enrichie à 134 questions doit repasser la CI.
+- Le workflow backend inclut ce test avec les autres lots M182 ; la version enrichie à 134 questions de leçon passe 54/54 tests backend/runtime. Le workflow HOME-NATIVE-V1 run `53045101755` est entièrement vert sur ce commit : L1, Chromium L2, L3 réels, backend/application intégrés et suites M166/M169/M174/M175/M177/M178/M180.
 - Statut : brouillon, droits non confirmés, 134 bindings correctifs manquants, revue professionnelle en attente, aucune soumission ni publication.
