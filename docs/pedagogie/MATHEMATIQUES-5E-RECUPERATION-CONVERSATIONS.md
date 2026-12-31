@@ -527,3 +527,6 @@ Les 11 IDs canoniques NC11–NC21 sont enregistrés dans le catalogue applicatif
 ### Second lot M182 relatifs 5e — 31/12/2026
 
 Le lot 02 ajoute les sept autres leçons NC13–NC15 et NC18–NC21, avec 7 ressources correctives et 42 questions candidates. Avec le lot 01, les 11 leçons relatives sont préparées dans deux lots M182, totalisant 66 questions. Le lot 02 et son test sont versionnés sur la branche documentaire ; synchronisation sur la branche applicative et CI restent à effectuer. Les deux lots restent en brouillon, droits non confirmés, bindings non liés, aucune soumission/publication.
+### Correction de frontière NC20 — 31/12/2026
+
+Le contrôle du BO 2026 a confirmé que la 5e travaille l'addition et la soustraction des nombres relatifs ; la multiplication et la division de relatifs sont des objectifs de 4e. Quatre occurrences de multiplications avec facteur négatif dans NC20 (QCM, exercice, automatisme, évaluation) ont été corrigées. Le lot M182 relatif 02 et son test ont été mis à jour.
