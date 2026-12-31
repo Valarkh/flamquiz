@@ -62,3 +62,15 @@ Le lot demeure au statut `draft`. La présence dans GitHub ou le catalogue techn
 ## 5. Test automatisé
 
 Le test `backend/test/m182-real-corpus-5e-operations.test.js` vérifie la compilation sans soumission/publication, les volumes, l'unicité des identifiants, les réponses, les sources, les liaisons de remédiation, les droits non confirmés et un ensemble de calculs représentatifs. Le résultat CI sera consigné après synchronisation dans la branche applicative.
+
+
+## 6. Contrôle croisé du payload NC-03 — 1er janvier 2027
+
+Le contrôle croisé du lot opérations avec le lot fractions/calcul littéral a révélé un défaut de structuration dans le payload JSON de NC-03 : le texte des exercices, du transfert et du critère de maîtrise était accidentellement inclus dans l'explication de la question NC03-Q06, et le corps du cours ne reprenait pas encore l'ensemble des éléments consolidés.
+
+Correction effectuée dans `MATHS-5E-FRACTIONS-LITTERAL-LOT01.json` :
+- cours, réduction avec coefficients décimaux, six exercices corrigés, transfert et critère de maîtrise replacés dans le corps du cours ;
+- explication de NC03-Q06 limitée à la justification de la réponse ;
+- test de non-régression renforcé pour vérifier les éléments attendus du cours et l'absence de texte parasite dans l'explication.
+
+Ce correctif ne modifie ni le nombre de leçons ni le nombre de questions. Il est synchronisé entre la branche documentaire et la branche applicative. La CI applicative doit être relancée/confirmée sur le HEAD intégrant ce correctif avant de déclarer cette correction techniquement vérifiée.
