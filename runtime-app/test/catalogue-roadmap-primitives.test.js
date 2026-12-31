@@ -209,19 +209,19 @@ test("accepts only a complete certified progression and preserves unavailable as
   assert.ok(unavailable.lessons.every(lesson => lesson.status === "unavailable" && lesson.attempts === 0));
 });
 
-test("keeps the complete 68-lesson progression certified in filtered views", () => {
+test("keeps the complete 78-lesson progression certified in filtered views", () => {
   const snapshot = progressionFor(LESSON_CATALOGUE);
   const full = buildCatalogueNavigationModel(LESSON_CATALOGUE, snapshot);
   assert.equal(full.progressionSource, "certified");
-  assert.equal(full.counts.total, 68);
+  assert.equal(full.counts.total, 78);
   const sixth = buildCatalogueNavigationModel(LESSON_CATALOGUE, snapshot, { level: "6e" });
   assert.equal(sixth.progressionSource, "certified");
   assert.equal(sixth.lessonCount, 34);
   assert.equal(sixth.counts.total, 34);
   const fifth = buildCatalogueNavigationModel(LESSON_CATALOGUE, snapshot, { level: "5e" });
   assert.equal(fifth.progressionSource, "certified");
-  assert.equal(fifth.lessonCount, 11);
-  assert.equal(fifth.counts.total, 11);
+  assert.equal(fifth.lessonCount, 21);
+  assert.equal(fifth.counts.total, 21);
   assert.ok(sixth.lessons.every(lesson => lesson.status === "notStarted"));
   const seconde = buildCatalogueNavigationModel(LESSON_CATALOGUE, snapshot, { level: "Seconde" });
   assert.equal(seconde.progressionSource, "certified");
