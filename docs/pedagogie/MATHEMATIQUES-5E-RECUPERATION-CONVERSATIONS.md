@@ -574,3 +574,14 @@ Fichier candidat : `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.jso
 - Contrôle structurel local favorable ; test d'import, catalogue applicatif et bindings en attente.
 - Les contenus sont des reconstitutions éditoriales et ne doivent pas être présentés comme des transcriptions historiques.
 - Statut : brouillon, droits non confirmés, aucun envoi en revue, aucune soumission et aucune publication.
+
+
+## 10. Consolidation préparatoire géométrie, espace et grandeurs — 31/12/2026
+
+- Audit : `mathematiques-5e/AUDIT-INTERNE-GEOMETRIE-ESPACE-GRANDEURS-5E.md`.
+- 26 leçons canoniques de travail cartographiées : GEO-90 à GEO-98, GEO-A07, C01-C03, RSP-01/02, ES-01/02/03 et GM-01 à GM-08.
+- RSP-03 est un pack d'automatismes, pas une leçon ; GEO-50/C03, GEO-99/C01, GEO-100/C02 et les autres chevauchements sont fusionnés/aliasés.
+- Les corps historiques GEO-01 à GEO-89 ne sont pas retrouvés intégralement ; les contenus existants sont des reconstitutions éditoriales, sauf questions GE03 explicitement récupérées partiellement.
+- GM-01 à GM-08 : audit indépendant M169 et corrections appliquées ; aucune validation professionnelle par un enseignant n'est revendiquée.
+- Les 26 IDs calculés sont dans le référentiel canonique, mais ne sont pas encore enregistrés dans le catalogue applicatif.
+- Statut : lot M182 à construire après audit détaillé des questions géométrie/espace ; médias nécessaires, bindings, droits et revue professionnelle restent en attente.
