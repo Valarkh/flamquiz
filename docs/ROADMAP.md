@@ -862,3 +862,6 @@ Le corpus PI est enrichi de PI-PARAMETRES-VALEURS (historique PI06) et PI-CONJEC
 - Le test M182 dédié est ajouté dans backend/test/m182-real-corpus-5e-relatifs.test.js.
 - Droits non confirmés ; 20 bindings de révision manquants ; aucune soumission ni publication. Les 7 autres contenus relatifs restent à migrer.
 - Le catalogue applicatif contient maintenant 68 entrées : 56 historiques inchangées, 12 éditoriales (1 en 6e, 11 en 5e).
+## 17. Second lot M182 de relatifs 5e préparé
+
+Le lot 02 (NC13–NC15 et NC18–NC21) est préparé avec 7 leçons, 7 ressources correctives et 42 questions candidates. Avec le lot 01, le domaine relatif complet est représenté par 11 leçons, 11 ressources et 66 questions. Les fichiers lot02 et son test dédié sont sur la branche documentaire ; synchronisation applicative et CI restent à faire. Droits non confirmés, 55 bindings de révision manquants sur les deux lots, aucune soumission ni publication.
