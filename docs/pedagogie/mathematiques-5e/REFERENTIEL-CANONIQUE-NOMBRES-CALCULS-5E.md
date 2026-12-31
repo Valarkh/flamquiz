@@ -177,3 +177,16 @@ Le programme officiel distingue clairement les attendus de 5e et de 4e : en 5e, 
 ### Correction de provenance M182 — 31/12/2026
 
 L'audit structurel des trois lots M182 a détecté des champs de provenance contenant littéralement « undefined » dans les lots relatifs 01 et 02 (8 objets du lot 01, 14 du lot 02). Les identifiants de source existaient, mais le libellé généré était défectueux. Les 22 champs ont été reconstruits à partir des sourceIds réellement attachés aux leçons/ressources, avec les titres exacts des sources ; les deux tests d'import vérifient désormais l'absence de « undefined » et la présence de « Sources de provenance ». Le lot 6e n'avait pas ce défaut. Cela corrige la traçabilité affichée, sans modifier les contenus mathématiques.
+
+## 11. Audit initial du bloc opérations OPS-01 à OPS-11 — 31/12/2026
+
+Le rapport `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md` documente un premier contrôle mathématique et structurel des onze thèmes provisoires. Aucun défaut arithmétique certain n'a été relevé dans les exemples et corrections contrôlés.
+
+Décisions de consolidation :
+- fusionner OPS-06 avec NC33 et le cours de distributivité du fichier fractions/calcul littéral ; la leçon canonique couvre développement numérique/littéral et factorisation simple par distributivité ;
+- garder OPS-05 pour le vocabulaire des opérations et OPS-07 pour multiples/diviseurs, quotient/reste euclidien et factorisation simple, sans répéter le même cours ;
+- rattacher l'attendu « algorithme de calcul numérique » au corpus de pensée informatique après vérification de correspondance ;
+- intégrer les automatismes OPS-11 sans dupliquer les cours ;
+- générer et enregistrer les IDs canoniques avant toute préparation M182.
+
+La proposition produit 11 thèmes canoniques après fusion de la distributivité. Les contenus restent des reconstitutions éditoriales, non validées professionnellement. Audit de couverture/progression exhaustif, droits, bindings et validations restent à effectuer.
