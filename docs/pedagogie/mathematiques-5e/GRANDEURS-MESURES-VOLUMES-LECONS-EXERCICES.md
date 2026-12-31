@@ -4,7 +4,7 @@
 - Programme de référence : BO n°10 du 5 mars 2026, arrêté MENE2602912A, application en 5e à la rentrée 2026-2027.
 - Nature : **reconstitution éditoriale nouvelle**, construite à partir du programme officiel et des traces de récupération disponibles.
 - Identifiants : GM provisoires ; aucune attribution canonique définitive avant l'audit croisé du registre.
-- Statut : premier lot complet de travail, à relire et valider ; non publiable en l'état.
+- Statut : première rédaction corrigée à la suite de l'audit indépendant M169 ; revue de contrôle des corrections documentaires effectuée, mais validation pédagogique humaine et autorisation de publication toujours absentes.
 - Périmètre : mesures de longueur/aire utiles aux problèmes, volumes du cube, du pavé droit et du prisme droit, unités de volume et de capacité, aire du disque et volume du cylindre, assemblages de solides, problèmes et évaluation.
 - Hors périmètre : formules d'aires latérales/totales des solides, aire de la sphère, volume de la pyramide ou du cône, théorèmes de Pythagore/Thalès.
 
@@ -164,7 +164,7 @@ Le volume mesure l'espace occupé par un solide. Une unité de volume est un cub
 
 Un cube de 1 cm d'arête a un volume de 1 cm³.
 
-Pour déterminer le volume d'un solide composé de cubes identiques, on compte les cubes sans en oublier et sans compter deux fois le même cube.
+Pour déterminer le volume d'un solide composé de cubes unités (ou de cubes dont le volume unitaire est connu), on compte les cubes sans en oublier et sans compter deux fois le même cube.
 
 ## 2. Dénombrement organisé
 
@@ -193,20 +193,33 @@ On peut également compléter mentalement un pavé englobant puis retirer les cu
 ## 4. Exemple résolu
 
 Un empilement comporte :
-- une première couche de 5 colonnes de 4 cubes, soit 20 cubes ;
+- une première couche de 5 rangées de 4 cubes, soit 20 cubes ;
 - une deuxième couche identique, soit 20 cubes ;
 - une troisième couche composée de 10 cubes.
 
 Total : 20 + 20 + 10 = **50 cubes unités**, donc 50 cm³ si chaque cube vaut 1 cm³.
 
-## 5. Erreurs fréquentes
+## 5. Lecture d'une représentation en vue de dessus
+
+Le tableau indique, pour chaque case d'une base 2 × 2, la hauteur de la colonne de cubes unités. Les cubes d'une même colonne sont empilés ; certains ne seraient donc pas tous visibles sur une vue en perspective.
+
+| | Colonne 1 | Colonne 2 |
+|---|---:|---:|
+| Rangée 1 | 2 cubes | 1 cube |
+| Rangée 2 | 1 cube | 1 cube |
+
+**Question :** combien de cubes unités composent l'empilement ?
+
+**Correction :** 2 + 1 + 1 + 1 = **5 cubes unités**. La colonne de hauteur 2 contient un cube inférieur et un cube supérieur ; il ne faut pas compter seulement les cubes du dessus.
+
+## 6. Erreurs fréquentes
 
 - Compter uniquement les cubes visibles.
 - Oublier les cubes cachés à l'arrière ou au-dessous.
 - Confondre le nombre de cubes d'une couche et le nombre total.
 - Additionner les dimensions au lieu de multiplier les nombres de cubes par rangée, rangées et couches.
 
-## 6. Questions corrigées
+## 7. Questions corrigées
 
 **Q1.** Un cube de 1 cm d'arête a pour volume :
 - A. 1 cm ;
@@ -229,7 +242,7 @@ Réponse : **B**. 6 × 4 = 24.
 
 Réponse : **B**. 3 × 12 = 36.
 
-## 7. Transfert
+## 8. Transfert
 
 Un bloc rectangulaire est formé de 7 cubes en longueur, 2 en largeur et 3 en hauteur. Chaque cube a une arête de 1 cm. Déterminer le volume.
 
@@ -337,14 +350,14 @@ Réponse : **B**. 96 ÷ (8 × 4) = 3 cm.
 
 ## 9. Transfert
 
-Un aquarium parallélépipédique mesure 60 cm de long, 30 cm de large et 40 cm de haut. Calculer son volume en cm³ puis en dm³.
+Un aquarium parallélépipédique a les dimensions intérieures suivantes : 60 cm de long, 30 cm de large et 40 cm de haut. Calculer sa contenance géométrique théorique en cm³ puis en dm³.
 
 Correction :
 - V = 60 × 30 × 40 = 72 000 cm³ ;
 - 1 dm³ = 1 000 cm³ ;
 - 72 000 cm³ = 72 dm³.
 
-Le volume intérieur géométrique est 72 dm³, soit 72 L. En pratique, on ne le remplit pas nécessairement jusqu'au bord.
+La contenance géométrique théorique est 72 dm³, soit 72 L. En pratique, le volume réellement versé peut être inférieur si l'aquarium n'est pas rempli jusqu'au bord.
 
 ---
 
@@ -427,12 +440,12 @@ h=120\div20=6\;\mathrm{cm}
 
 ## 8. Questions corrigées
 
-**Q1.** Un prisme a une aire de base de 18 cm² et une hauteur de 7 cm. Son volume est :
+**Q1.** (Reconstitution à partir de données et d'un résultat historiques partiels : aire de base 18 cm², hauteur 7 cm, volume 126 cm³ ; la formulation et les choix ci-dessous sont nouveaux.) Un prisme a une aire de base de 18 cm² et une hauteur de 7 cm. Son volume est :
 - A. 25 cm³ ;
 - B. 126 cm³ ;
 - C. 126 cm².
 
-Réponse : **B**. 18 × 7 = 126 cm³. *(Question historique du complément de 12 questions, conservée.)*
+Réponse : **B**. 18 × 7 = 126 cm³. *(Seules les données et le résultat sont historiquement attestés ; l'item actuel est une reconstitution.)*
 
 **Q2.** Un prisme a un volume de 120 cm³ et une aire de base de 20 cm². Sa hauteur vaut :
 - A. 4 cm ;
@@ -646,12 +659,12 @@ A=\pi\times5^2=25\pi\;\mathrm{cm}^2\approx78,5\;\mathrm{cm}^2
 
 ## 7. Questions corrigées
 
-**Q1.** Un disque de rayon 2 cm a pour aire :
-- A. 4π cm² ;
-- B. 2π cm² ;
-- C. 8π cm².
+**Q1.** Un disque de rayon 3 cm a pour aire :
+- A. 6π cm² ;
+- B. 9π cm² ;
+- C. 12π cm².
 
-Réponse : **A**. π × 2² = 4π cm².
+Réponse : **B**. π × 3² = 9π cm² ; 6π correspondrait à la formule de circonférence π × 2r, et 12π à une erreur de calcul du carré.
 
 **Q2.** Un disque a un diamètre de 8 cm. Son rayon est :
 - A. 8 cm ;
@@ -663,18 +676,21 @@ Réponse : **B**. Le rayon est la moitié du diamètre.
 **Q3.** Quelle formule donne l'aire d'un disque de rayon r ?
 - A. 2πr ;
 - B. πr² ;
-- C. πd.
+- C. πr.
 
-Réponse : **B**. 2πr est la formule de la longueur du cercle.
+Réponse : **B**. 2πr est la formule de la longueur du cercle ; πr oublie le carré du rayon.
 
 ## 8. Transfert
 
-Un massif circulaire a un diamètre de 6 m. Calculer son aire exacte puis approchée au centième.
+Un massif circulaire a un diamètre de 6 m. Calculer son aire exacte puis arrondir la valeur exacte au centième.
 
 Correction :
 - rayon = 3 m ;
 - A = π × 3² = 9π m² ;
-- A ≈ 9 × 3,14 = 28,26 m².
+- avec π = 3,14 : A ≈ 28,26 m² ;
+- avec la valeur exacte de π : 9π ≈ 28,2743 m², soit **28,27 m²** au centième.
+
+La réponse attendue à la consigne est donc **28,27 m²**. 28,26 m² correspond au calcul approché utilisant π = 3,14.
 
 ---
 
@@ -749,7 +765,7 @@ Comme 1 dm³ = 1 L :
 V=72\pi\;\mathrm L\approx226,08\;\mathrm L
 ]
 
-Avec une approximation plus précise de π, on obtient environ 226,2 L. *(Transfert historique conservé ; la valeur dépend de l'arrondi choisi pour π.)*
+Avec une valeur plus précise de π, on obtient environ 226,19 L, soit 226,2 L au dixième.. *(Transfert historique conservé ; la valeur dépend de l'arrondi choisi pour π.)*
 
 ## 7. Erreurs fréquentes
 
@@ -792,7 +808,7 @@ Correction :
 - V ≈ 192 × 3,14 = 602,88 cm³ ;
 - soit environ 603 mL puisque 1 cm³ = 1 mL.
 
-La contenance réelle peut être légèrement inférieure si l'objet possède des parois épaisses ou des formes intérieures.
+On suppose que la cavité intérieure est un cylindre régulier et sans obstacle. Les dimensions indiquées sont déjà les dimensions intérieures : l'épaisseur des parois n'est donc pas à retrancher une seconde fois.
 
 ---
 
@@ -894,7 +910,7 @@ Correction :
 
 # Partie B — Banque de problèmes progressifs corrigés
 
-Les problèmes suivants sont des créations nouvelles. Ils ne sont pas des énoncés historiques récupérés. Les corrections détaillent les calculs et les unités.
+Les problèmes PS-GM-01 à PS-GM-12 sont des créations nouvelles. PS-GM-13 à PS-GM-15 sont des reconstitutions à partir de données et résultats historiques partiels ; leurs énoncés intégraux ne sont pas récupérés. Les corrections détaillent les calculs et les unités.
 
 ## PS-GM-01 — La boîte de rangement
 
@@ -945,8 +961,10 @@ Un massif de jardin circulaire a un diamètre de 5 m. Calculer son aire au centi
 **Correction**
 - Rayon = 2,5 m.
 - A = π × 2,5² = 6,25π m².
-- A ≈ 6,25 × 3,14 = 19,625 m².
-- Au centième : environ 19,63 m².
+- Avec π = 3,14 : A ≈ 6,25 × 3,14 = 19,625 m², soit **19,63 m²** au centième.
+- Avec π exact : 6,25π ≈ 19,63495 m², soit également **19,63 m²** au centième.
+
+Les deux méthodes donnent ici le même arrondi final.
 
 ## PS-GM-06 — Les unités à ne pas confondre
 
@@ -984,16 +1002,17 @@ Réponse : environ 9,42 L.
 
 ## PS-GM-09 — Deux emballages
 
-Emballage A : pavé droit de 20 × 15 × 10 cm.
-Emballage B : cylindre de rayon 7 cm et de hauteur 10 cm.
-Comparer leurs volumes, avec π ≈ 3,14.
+Deux solides géométriques idéalisés ont les dimensions extérieures suivantes :
+- A : pavé droit de 20 × 15 × 10 cm ;
+- B : cylindre de rayon extérieur 7 cm et de hauteur extérieure 10 cm.
+Comparer leurs volumes géométriques, avec π ≈ 3,14.
 
 **Correction**
 - A : 20 × 15 × 10 = 3 000 cm³.
 - B : π × 7² × 10 = 490π ≈ 1 538,6 cm³.
 - Différence : 3 000 − 1 538,6 = 1 461,4 cm³.
 
-L'emballage A a le plus grand volume. Cette comparaison porte sur les volumes géométriques intérieurs idéalisés, sans tenir compte de l'épaisseur des parois.
+Le solide A a le plus grand volume géométrique extérieur. Cette comparaison ne permet pas de conclure sur la contenance intérieure des emballages, qui dépendrait de l'épaisseur des parois.
 
 ## PS-GM-10 — Un solide assemblé
 
@@ -1022,7 +1041,7 @@ Réponse : 12 cm.
 
 ## PS-GM-12 — Un réservoir partiellement rempli
 
-Un réservoir cylindrique a un rayon de 2 dm et une hauteur totale de 10 dm. Il est rempli jusqu'à une hauteur de 7 dm. Calculer le volume d'eau en litres.
+Un réservoir cylindrique a un rayon intérieur de 2 dm et une hauteur intérieure totale de 10 dm. L'eau atteint une hauteur intérieure de 7 dm. Calculer le volume d'eau en litres.
 
 **Correction**
 - Volume d'eau : π × 2² × 7 = 28π dm³.
@@ -1097,8 +1116,8 @@ Réponse : **24 cm³**.
 **A7.** Un prisme a une aire de base de 12 cm² et une hauteur de 5 cm. Donner son volume.  
 Réponse : **60 cm³**.
 
-**A8.** Donner l'aire exacte d'un disque de rayon 3 cm.  
-Réponse : **9π cm²**.
+**A8.** Donner l'aire exacte d'un disque de rayon 4 cm.  
+Réponse : **16π cm²**.
 
 **A9.** Donner le volume exact d'un cylindre de rayon 2 cm et de hauteur 3 cm.  
 Réponse : **12π cm³**.
@@ -1148,11 +1167,11 @@ Réponse : **B**. 14 × 5 = 70 cm³.
 - C. 3π cm².
 Réponse : **B**. π × 3² = 9π.
 
-**R7.** Un cylindre de rayon 2 cm et de hauteur 4 cm a pour volume :
+**R7.** Un cylindre de diamètre 4 cm et de hauteur 4 cm a pour volume :
 - A. 8π cm³ ;
 - B. 16π cm³ ;
-- C. 32π cm³.
-Réponse : **B**. π × 2² × 4 = 16π cm³.
+- C. 64π cm³.
+Réponse : **B**. Le rayon vaut 2 cm ; π × 2² × 4 = 16π cm³. 64π correspondrait à l'erreur consistant à utiliser le diamètre comme rayon.
 
 **R8.** 750 cm³ correspondent à :
 - A. 750 mL ;
@@ -1170,7 +1189,7 @@ Réponse : **A**. Le rayon vaut la moitié du diamètre.
 - A. périmètre de base × hauteur ;
 - B. aire de base × hauteur ;
 - C. aire de base + hauteur.
-Réponse : **B**.
+Réponse : **B**. Le volume d'un prisme droit est l'aire de sa base multipliée par sa hauteur ; le périmètre et l'addition ne conviennent pas.
 
 **R11.** 0,25 m³ valent :
 - A. 25 L ;
@@ -1188,29 +1207,29 @@ Réponse : **A**. 360 ÷ 60 = 6 cm.
 
 # Partie D — Évaluation de synthèse (20 points)
 
-Durée indicative : 35 à 45 minutes. Calculatrice autorisée si l'enseignant le décide. Utiliser π ≈ 3,14 pour les valeurs approchées. Chaque résultat doit comporter son unité.
+Durée indicative : 40 à 50 minutes. Calculatrice autorisée si l'enseignant le décide. Utiliser π ≈ 3,14 pour les valeurs approchées. Chaque résultat doit comporter son unité.
 
 ## Exercice 1 — Conversions (4 points)
 
-1. Convertir 3,7 m² en dm². (1 pt)
-2. Convertir 2,4 m³ en dm³. (1 pt)
-3. Convertir 2,4 m³ en litres. (1 pt)
+1. Convertir 3,7 m en cm. (1 pt)
+2. Convertir 3,7 m² en dm². (1 pt)
+3. Convertir 2,4 m³ en dm³. (1 pt)
 4. Convertir 850 cm³ en mL. (1 pt)
 
 **Correction**
-1. 370 dm².
-2. 2 400 dm³.
-3. 2 400 L.
+1. 370 cm.
+2. 370 dm².
+3. 2 400 dm³.
 4. 850 mL.
 
-## Exercice 2 — Cube et pavé (4 points)
+## Exercice 2 — Cube et pavé (3 points)
 
-1. Calculer le volume d'un cube d'arête 6 cm. (2 pts)
-2. Un pavé mesure 12 cm × 5 cm × 4 cm. Calculer son volume. (2 pts)
+1. Calculer le volume d'un cube d'arête 6 cm. (1,5 pt)
+2. Un pavé mesure 11 cm × 4 cm × 3 cm. Calculer son volume. (1,5 pt)
 
 **Correction**
 1. 6³ = 216 cm³.
-2. 12 × 5 × 4 = 240 cm³.
+2. 11 × 4 × 3 = 132 cm³.
 
 ## Exercice 3 — Prisme droit (3 points)
 
@@ -1220,7 +1239,7 @@ La base d'un prisme droit est un triangle de base 10 cm et de hauteur 6 cm. La h
 - Aire de base = (10 × 6) ÷ 2 = 30 cm².
 - Volume = 30 × 9 = 270 cm³.
 
-## Exercice 4 — Aire du disque (3 points)
+## Exercice 4 — Aire du disque (2 points)
 
 Un disque a un diamètre de 12 cm. Calculer son aire exacte puis une valeur approchée.
 
@@ -1229,7 +1248,7 @@ Un disque a un diamètre de 12 cm. Calculer son aire exacte puis une valeur appr
 - Aire = 36π cm².
 - Aire ≈ 36 × 3,14 = 113,04 cm².
 
-## Exercice 5 — Volume du cylindre (3 points)
+## Exercice 5 — Volume du cylindre (2 points)
 
 Un cylindre a un rayon de 3 cm et une hauteur de 8 cm. Calculer son volume exact puis approché.
 
@@ -1237,30 +1256,43 @@ Un cylindre a un rayon de 3 cm et une hauteur de 8 cm. Calculer son volume exact
 - V = π × 3² × 8 = 72π cm³.
 - V ≈ 72 × 3,14 = 226,08 cm³.
 
-## Exercice 6 — Problème de contenance (3 points)
+## Exercice 6 — Problème de contenance (2 points)
 
-Un réservoir rectangulaire mesure 1,5 m de long, 0,8 m de large et 0,5 m de hauteur. Il est rempli aux trois quarts. Calculer la quantité d'eau en litres.
+Un réservoir parallélépipédique a les dimensions intérieures suivantes : 1,5 m de long, 0,8 m de large et 0,5 m de hauteur. Il est rempli aux trois quarts. Calculer la quantité d'eau en litres.
 
 **Correction**
-- Volume total = 1,5 × 0,8 × 0,5 = 0,6 m³.
+- Volume intérieur total = 1,5 × 0,8 × 0,5 = 0,6 m³.
 - Volume rempli = 0,6 × 3/4 = 0,45 m³.
 - 0,45 m³ = 450 L.
 
 Réponse : 450 L.
 
-## Barème et compétences
+## Exercice 7 — Dénombrement et volume composé (4 points)
 
-| Compétence | Points |
-|---|---:|
-| Convertir longueurs d'aire, volumes et capacités | 4 |
-| Calculer le volume d'un cube et d'un pavé | 4 |
-| Calculer le volume d'un prisme droit | 3 |
-| Calculer l'aire d'un disque | 3 |
-| Calculer le volume d'un cylindre | 3 |
-| Résoudre un problème de contenance | 3 |
-| **Total** | **20** |
+1. Un assemblage est formé de quatre colonnes de cubes unités disposées sur une base 2 × 2. Leurs hauteurs respectives, rangée par rangée, sont 2 et 1 pour la première rangée, puis 1 et 1 pour la seconde. Combien de cubes unités contient-il ? (2 pts)
+2. Un solide est constitué de deux pavés sans chevauchement : A mesure 8 × 4 × 3 cm et B mesure 5 × 4 × 2 cm. Calculer le volume total. (2 pts)
 
----
+**Correction**
+1. 2 + 1 + 1 + 1 = 5 cubes unités.
+2. V_A = 8 × 4 × 3 = 96 cm³ ; V_B = 5 × 4 × 2 = 40 cm³ ; V_total = 136 cm³.
+
+## Barème analytique et compétences
+
+| Exercice | Critères | Points |
+|---|---|---:|
+| Ex1.1 | Facteur de conversion et résultat avec unité | 1 |
+| Ex1.2 | Facteur 100 et résultat avec unité | 1 |
+| Ex1.3 | Facteur 1 000 et résultat avec unité | 1 |
+| Ex1.4 | Équivalence cm³/mL et résultat | 1 |
+| Ex2.1 | Formule du cube et calcul | 1,5 |
+| Ex2.2 | Produit des trois dimensions et unité cubique | 1,5 |
+| Ex3 | Aire de base (1), multiplication par la hauteur (1), résultat avec unité (1) | 3 |
+| Ex4 | Rayon (0,5), expression exacte (0,75), approximation (0,75) | 2 |
+| Ex5 | Aire de base (0,5), expression exacte (0,75), approximation (0,75) | 2 |
+| Ex6 | Volume total (0,75), fraction remplie (0,75), conversion en litres (0,5) | 2 |
+| Ex7.1 | Lecture des hauteurs (1), total exact (1) | 2 |
+| Ex7.2 | Volumes partiels (1), somme et unité (1) | 2 |
+| **Total** | | **20** |
 
 # Partie E — Contrôle éditorial et statut
 
@@ -1275,7 +1307,7 @@ Réponse : 450 L.
 - PS-GM-04 : 160π dm³ ≈ 502,4 L avec π = 3,14.
 - PS-GM-08 : 3 000π cm³ ≈ 9 420 cm³ ≈ 9,42 L.
 - PS-GM-12 : 28π dm³ ≈ 87,92 L avec π = 3,14.
-- Évaluation : les six exercices totalisent 20 points.
+- Évaluation corrigée : les sept exercices totalisent 20 points ; le barème analytique détaille les critères de réussite.
 
 ## Contrôle de niveau
 
@@ -1292,4 +1324,4 @@ Les contenus sont alignés sur les objectifs explicitement présents dans le pro
 7. Attribuer des identifiants canoniques après dédoublonnage du registre.
 8. Définir les métadonnées de recherche seulement lors de l'audit croisé 6e/5e, conformément à la décision de production.
 
-**Statut :** 8 leçons, 24 questions de compréhension (3 par leçon), 15 problèmes corrigés, une série de 10 automatismes, une révision de 12 questions et une évaluation de 20 points sont rédigés. La première rédaction est complète sur le périmètre défini, mais elle n'est pas encore validée pédagogiquement ni autorisée à la publication.
+**Statut après corrections M169 :** 8 leçons, 24 questions de compréhension, 15 problèmes corrigés, 10 automatismes, 12 QCM de révision et une évaluation de 20 points. Les corrections documentaires M169 ont été appliquées : traçabilité, conventions d'arrondi, distinction volume extérieur/contenance intérieure, tâche de dénombrement représenté, barème analytique, couverture de l'évaluation et indépendance des données. Le lot reste une reconstitution éditoriale de travail, non validée pédagogiquement par un enseignant et non autorisée à la publication. Les figures en perspective des solides et l'audit des dépendances ES/GEO restent à traiter.
