@@ -618,3 +618,11 @@ PF01 : questions, choix, réponses et transfert retrouvés ; explications histor
 - BO 2026 confronté : parallélogrammes, propriétés caractéristiques, aire, angles, triangles, constructions, médiatrices/cercle circonscrit, hauteurs et médianes explicitement présents en 5e.
 - GEO-99 fusion cible avec C01 ; GEO-100 avec C02 ; GEO-50 avec C03 ; hauteur et médiane restent deux notions distinctes. GEO-98 exclut le cas du triangle rectangle inscrit dans un demi-cercle (4e).
 - Textes historiques GEO-90 à GEO-100 non récupérés. Reconstitutions GEO-90 à GEO-98, fusions effectives, figures et validation pédagogique restent à produire.
+
+
+### Mathématiques 5e — GEO-90 à GEO-95 rédigées en reconstitution (31/12/2026)
+- Nouveau livrable : `docs/pedagogie/mathematiques-5e/LECONS-GEO-90-A-95-RECONSTITUTIONS-EDITORIALES.md`.
+- Six leçons : parallélogramme, rectangle, losange, carré, construction du parallélogramme, aire du parallélogramme.
+- Chaque leçon : objectifs, prérequis, cours, exemple résolu, méthode, erreurs fréquentes, 3 QCM corrigés, transfert corrigé, critère de maîtrise.
+- Statut : reconstitution éditoriale nouvelle, pas récupération historique. Identifiants encore provisoires. Contrôle des figures, comparaison/fusion avec le catalogue, revue pédagogique et validation restent à faire.
+- GEO-96 à GEO-98 restent à rédiger ; GEO-99/100 sont couverts par C01/C02 reconstituées et doivent être harmonisés avec les entrées historiques.
