@@ -528,3 +528,18 @@ Nouveau fichier : `mathematiques-5e/OPERATIONS-CALCULS-DIVISIBILITE-DIVISIONS-DE
 - OPS-06 recoupe la distributivité du calcul littéral : ne pas compter deux leçons canoniques pour la même notion.
 
 **État du bloc opérations/calcul :** première couverture rédactionnelle désormais disponible, mais les textes historiques ne sont pas reconstitués mot à mot, les identifiants restent à arbitrer et une revue indépendante/qualifiée manque. Non validé, non publiable.
+
+
+## 18. Compléments fractions, puissances et raisonnement (31/12/2026)
+
+Nouveau livrable : `mathematiques-5e/COMPLEMENTS-FRACTIONS-PUISSANCES-RAISONNEMENT.md` — création `63a9996db5368c4d10ffa4618951061b630ca0bc`, correction `ee67fdf190a3439519d821ed7b8f354c2aeea090`.
+
+- F-12 : calcul mental de fractions usuelles et fractions d'une quantité.
+- F-13 : décomposer/recomposer, compléter une unité.
+- NC-C05 : carrés usuels de 0 à 12.
+- NC-C06 : expressions avec carrés/cubes et priorités.
+- NC-C07 : tester une égalité, vérifier une solution, contre-exemple.
+- NC-C08 : construire une formule simple à partir d'une situation.
+- Production : 16 exercices, 12 automatismes, 12 QCM, évaluation complémentaire corrigée sur 20 points.
+
+Codes provisoires, à arbitrer avec F01–F13 et NC25–NC41. Le fichier complète le recueil principal sans remplacer ses 11 leçons F ni ses 4 leçons NC. Première rédaction, non validée indépendamment ou par un enseignant, non publiable.
