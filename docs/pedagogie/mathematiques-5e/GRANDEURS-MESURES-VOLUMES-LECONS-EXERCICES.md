@@ -31,6 +31,8 @@ Le programme 2026 place en 5e :
 - la connaissance et la conversion des unités usuelles de volume et de capacité ;
 - le calcul de l'aire du disque et du volume du cylindre de révolution.
 
+Les volumes composés de GM-08 sont un **réinvestissement en résolution de problèmes** des formules au programme ; ils ne sont pas présentés comme un attendu officiel autonome.
+
 Les leçons de perspective et de patrons ES-01 à ES-03 sont dans un fichier distinct. Le présent lot couvre les calculs et les mesures associés.
 
 ### 0.3 Articulation avec les contenus géométriques déjà rédigés
@@ -420,15 +422,15 @@ La base d'un prisme est un parallélogramme de base 8 cm et de hauteur correspon
 
 Ne pas confondre la hauteur du parallélogramme (qui sert à calculer l'aire de base) et la hauteur du prisme (distance entre les deux bases).
 
-## 6. Retrouver la hauteur
+## 6. Retrouver la hauteur — exemple résolu
 
-Un prisme a un volume de 120 cm³ et une aire de base de 20 cm².
+Un prisme a un volume de 150 cm³ et une aire de base de 25 cm².
 
 [
-h=120\div20=6\;\mathrm{cm}
+h=150\div25=6\;\mathrm{cm}
 ]
 
-**Réponse :** 6 cm. *(Question historique GE03 conservée.)*
+**Réponse :** 6 cm. Cet exemple est distinct de la question historique GE03 reprise dans les questions corrigées.
 
 ## 7. Erreurs fréquentes
 
@@ -443,7 +445,7 @@ h=120\div20=6\;\mathrm{cm}
 **Q1.** (Reconstitution à partir de données et d'un résultat historiques partiels : aire de base 18 cm², hauteur 7 cm, volume 126 cm³ ; la formulation et les choix ci-dessous sont nouveaux.) Un prisme a une aire de base de 18 cm² et une hauteur de 7 cm. Son volume est :
 - A. 25 cm³ ;
 - B. 126 cm³ ;
-- C. 126 cm².
+- C. 144 cm³.
 
 Réponse : **B**. 18 × 7 = 126 cm³. *(Seules les données et le résultat sont historiquement attestés ; l'item actuel est une reconstitution.)*
 
@@ -457,9 +459,9 @@ Réponse : **B**. 120 ÷ 20 = 6 cm. *(Question historique GE03 conservée.)*
 **Q3.** Une base a une aire de 15 cm² et le prisme une hauteur de 8 cm. Le volume est :
 - A. 23 cm³ ;
 - B. 120 cm³ ;
-- C. 120 cm².
+- C. 112 cm³.
 
-Réponse : **B**. 15 × 8 = 120 cm³.
+Réponse : **B**. 15 × 8 = 120 cm³ ; 112 correspondrait à une erreur de multiplication (14 × 8).
 
 ## 9. Transfert
 
@@ -733,16 +735,16 @@ Cette formule suit le même principe que le volume d'un prisme droit : aire de b
 
 ## 4. Exemple résolu
 
-Un cylindre a un rayon de 2 cm et une hauteur de 5 cm.
+Un cylindre a un rayon de 3 cm et une hauteur de 4 cm.
 
 [
-V=\pi\times2^2\times5=20\pi\;\mathrm{cm}^3
+V=\pi\times3^2\times4=36\pi\;\mathrm{cm}^3
 ]
 
 Avec π ≈ 3,14 :
-V ≈ 62,8 cm³.
+V ≈ 113,04 cm³.
 
-**Réponse :** 20π cm³, soit environ 62,8 cm³. *(Question historique GE03 conservée.)*
+**Réponse :** 36π cm³, soit environ 113,04 cm³. Cet exemple est distinct de la question historique GE03 reprise dans les questions corrigées.
 
 ## 5. Exemple résolu — Diamètre donné
 
@@ -795,9 +797,9 @@ Réponse : **A**. Le rayon est la moitié du diamètre.
 **Q3.** Un cylindre a une aire de base de 12 cm² et une hauteur de 7 cm. Son volume vaut :
 - A. 19 cm³ ;
 - B. 84 cm³ ;
-- C. 84 cm².
+- C. 96 cm³.
 
-Réponse : **B**. 12 × 7 = 84 cm³.
+Réponse : **B**. 12 × 7 = 84 cm³ ; 96 peut provenir d'une multiplication erronée 12 × 8.
 
 ## 9. Transfert
 
@@ -908,7 +910,7 @@ Correction :
 
 ---
 
-# Partie B — Banque de problèmes progressifs corrigés
+# Partie B — Banque de problèmes corrigés (organisation thématique, non progression stricte)
 
 Les problèmes PS-GM-01 à PS-GM-12 sont des créations nouvelles. PS-GM-13 à PS-GM-15 sont des reconstitutions à partir de données et résultats historiques partiels ; leurs énoncés intégraux ne sont pas récupérés. Les corrections détaillent les calculs et les unités.
 
@@ -1152,14 +1154,14 @@ Réponse : **C**. 5³ = 125.
 **R4.** Un pavé de 4 × 3 × 2 cm a un volume de :
 - A. 9 cm³ ;
 - B. 24 cm³ ;
-- C. 24 cm².
-Réponse : **B**. 4 × 3 × 2 = 24 cm³.
+- C. 12 cm³.
+Réponse : **B**. 4 × 3 × 2 = 24 cm³ ; 12 correspond à l'oubli d'une dimension (4 × 3).
 
 **R5.** Un prisme a une aire de base de 14 cm² et une hauteur de 5 cm. Son volume est :
 - A. 19 cm³ ;
 - B. 70 cm³ ;
-- C. 70 cm².
-Réponse : **B**. 14 × 5 = 70 cm³.
+- C. 35 cm³.
+Réponse : **B**. 14 × 5 = 70 cm³ ; 35 correspond à une division par 2 injustifiée.
 
 **R6.** Un disque de rayon 3 cm a pour aire :
 - A. 6π cm² ;
