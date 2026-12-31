@@ -1,0 +1,4407 @@
+{
+  "contractVersion": 1,
+  "batchId": "maths-5e-relatifs-lot02-m182-v1",
+  "sources": [
+    {
+      "sourceId": "src-programme-cycle4-2026",
+      "title": "Programme de mathématiques du cycle 4 — 5e",
+      "publisher": "Ministère de l’Éducation nationale",
+      "url": "https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "official-program",
+      "independenceGroup": "men-programmes-cycle4",
+      "provenance": "Arrêté MENE2602912A du 18 février 2026, BO n°10 du 5 mars 2026 ; application en 5e à la rentrée 2026-2027."
+    },
+    {
+      "sourceId": "src-relatifs-reconstitues",
+      "title": "Leçons de relatifs reconstituées — comparaison, opposé et valeur absolue",
+      "publisher": "Flam’Quiz",
+      "url": "https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "editorial",
+      "provenance": "Reconstitutions éditoriales explicites ; ne sont pas des transcriptions historiques."
+    },
+    {
+      "sourceId": "src-relatifs-operatoires",
+      "title": "Relatifs — soustraction, parenthèses, enchaînements et problèmes",
+      "publisher": "Flam’Quiz",
+      "url": "https://github.com/Valarkh/flamquiz/blob/integration/progression-hardening-m171-20261229/docs/pedagogie/mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md",
+      "consultedAt": "2026-12-31T20:00:00.000Z",
+      "sourceType": "editorial",
+      "provenance": "Reconstitutions éditoriales NC-18 à NC-21 ; calculs contrôlés à la rédaction."
+    }
+  ],
+  "lessons": [
+    {
+      "contentId": "m5-rel-comparer",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-comparer-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.comparer-et-ranger-des-nombres-relatifs-decimaux",
+        "title": "Comparer et ranger des nombres relatifs décimaux"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-comparer",
+          "text": "Comparer deux nombres relatifs décimaux et ranger plusieurs nombres dans l'ordre croissant ou décroissant.",
+          "notionIds": [
+            "notion-m5-rel-comparer"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-comparer",
+          "text": "Comparer deux nombres relatifs décimaux et ranger plusieurs nombres dans l'ordre croissant ou décroissant.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-comparer",
+          "title": "Comparaison et rangement des relatifs",
+          "definition": "Sur une droite graduée, le nombre situé le plus à droite est le plus grand. Entre deux négatifs, le plus proche de zéro est le plus grand.",
+          "competencyIds": [
+            "competency-m5-rel-comparer"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-comparer",
+          "notionId": "notion-m5-rel-comparer",
+          "title": "Comparer deux nombres relatifs décimaux et ranger plusieurs nombres dans l'ordre croissant ou décroissant.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-comparer"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-comparer-course",
+            "notionId": "notion-m5-rel-comparer",
+            "title": "Cours",
+            "body": "Tout nombre positif est supérieur à zéro et à tout nombre négatif. Entre deux positifs, on compare normalement. Entre deux négatifs, le nombre le plus proche de zéro est le plus grand. Pour comparer −3,08 et −3,8, on écrit −3,8=−3,80 : −3,08 est plus grand. Pour ranger, on lit les positions de gauche à droite sur une droite graduée.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-comparer-definition",
+            "notionId": "notion-m5-rel-comparer",
+            "title": "Définition",
+            "body": "Sur une droite graduée, le nombre situé le plus à droite est le plus grand. Entre deux négatifs, le plus proche de zéro est le plus grand.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-comparer-method",
+            "notionId": "notion-m5-rel-comparer",
+            "title": "Méthode",
+            "body": "Comparer les signes ; si les signes diffèrent, le positif est le plus grand. Pour deux négatifs, comparer les distances à zéro en inversant l'ordre.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-comparer-example",
+            "notionId": "notion-m5-rel-comparer",
+            "title": "Exemple résolu",
+            "body": "−3,08 > −3,8 car −3,8=−3,80 et −3,08 est plus proche de zéro.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-comparer-errors",
+            "notionId": "notion-m5-rel-comparer",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas penser que −8 est supérieur à −3 ; ne pas oublier qu'un positif est supérieur à un négatif.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "L-REL-COMPARER-Q01",
+          "L-REL-COMPARER-Q02",
+          "L-REL-COMPARER-Q03",
+          "L-REL-COMPARER-Q04",
+          "L-REL-COMPARER-Q05"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "L-REL-COMPARER-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comparer",
+          "competencyId": "competency-m5-rel-comparer",
+          "prompt": "Quel est le plus grand parmi −7, −2 et −9 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-COMPARER-Q01-A",
+              "text": "−2"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q01-B",
+              "text": "−7"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q01-C",
+              "text": "−9"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q01-D",
+              "text": "Ils sont égaux"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-COMPARER-Q01-A"
+          ],
+          "explanation": "−2 est le plus proche de zéro.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-comparer-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-COMPARER-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-COMPARER-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comparer",
+          "competencyId": "competency-m5-rel-comparer",
+          "prompt": "Quelle comparaison est vraie ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-COMPARER-Q02-A",
+              "text": "−3 > −5"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q02-B",
+              "text": "−3 < −5"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q02-C",
+              "text": "−3 = −5"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q02-D",
+              "text": "−5 > −3"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-COMPARER-Q02-A"
+          ],
+          "explanation": "−3 est à droite de −5.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-comparer-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-COMPARER-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-COMPARER-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comparer",
+          "competencyId": "competency-m5-rel-comparer",
+          "prompt": "Quel est le plus petit : +0,4 ; 0 ; −0,6 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-COMPARER-Q03-A",
+              "text": "−0,6"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q03-B",
+              "text": "+0,4"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q03-C",
+              "text": "0"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q03-D",
+              "text": "Ils sont égaux"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-COMPARER-Q03-A"
+          ],
+          "explanation": "Tout nombre négatif est inférieur à zéro et aux positifs.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-comparer-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-COMPARER-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-COMPARER-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comparer",
+          "competencyId": "competency-m5-rel-comparer",
+          "prompt": "Quelle comparaison est correcte ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-COMPARER-Q04-A",
+              "text": "−3,08 > −3,8"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q04-B",
+              "text": "−3,08 < −3,8"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q04-C",
+              "text": "−3,08 = −3,8"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q04-D",
+              "text": "On ne peut pas comparer"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-COMPARER-Q04-A"
+          ],
+          "explanation": "−3,08 est plus proche de zéro que −3,80.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-comparer-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-COMPARER-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-COMPARER-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comparer",
+          "competencyId": "competency-m5-rel-comparer",
+          "prompt": "Quel rangement est dans l'ordre croissant ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-COMPARER-Q05-A",
+              "text": "−4 ; −1 ; 0 ; +2"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q05-B",
+              "text": "+2 ; 0 ; −1 ; −4"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q05-C",
+              "text": "−1 ; −4 ; +2 ; 0"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-Q05-D",
+              "text": "−4 ; 0 ; −1 ; +2"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-COMPARER-Q05-A"
+          ],
+          "explanation": "L'ordre croissant va du plus petit, à gauche, vers le plus grand.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-comparer-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-COMPARER-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-oppose",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-oppose-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.determiner-l-oppose-d-un-nombre-relatif",
+        "title": "Déterminer l'opposé d'un nombre relatif"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-oppose",
+          "text": "Déterminer l'opposé d'un nombre relatif et utiliser la somme de deux opposés.",
+          "notionIds": [
+            "notion-m5-rel-oppose"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-oppose",
+          "text": "Déterminer l'opposé d'un nombre relatif et utiliser la somme de deux opposés.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-oppose",
+          "title": "Opposé d'un nombre relatif",
+          "definition": "L'opposé d'un nombre relatif est le nombre situé à la même distance de zéro, mais de l'autre côté. Un nombre et son opposé ont une somme nulle.",
+          "competencyIds": [
+            "competency-m5-rel-oppose"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-oppose",
+          "notionId": "notion-m5-rel-oppose",
+          "title": "Déterminer l'opposé d'un nombre relatif et utiliser la somme de deux opposés.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-oppose"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-oppose-course",
+            "notionId": "notion-m5-rel-oppose",
+            "title": "Cours",
+            "body": "L'opposé d'un nombre relatif est le nombre qui se trouve à la même distance de zéro, mais de l'autre côté. L'opposé de +5 est −5 ; celui de −3,7 est +3,7 ; celui de 0 est 0. Deux nombres opposés ont une somme nulle. Prendre l'opposé ne signifie pas rendre le nombre positif : l'opposé de +6 est −6.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-oppose-definition",
+            "notionId": "notion-m5-rel-oppose",
+            "title": "Définition",
+            "body": "L'opposé d'un nombre relatif est le nombre situé à la même distance de zéro, mais de l'autre côté. Un nombre et son opposé ont une somme nulle.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-oppose-method",
+            "notionId": "notion-m5-rel-oppose",
+            "title": "Méthode",
+            "body": "Conserver la distance à zéro et changer le signe ; zéro est son propre opposé. Vérifier en additionnant les deux nombres.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-oppose-example",
+            "notionId": "notion-m5-rel-oppose",
+            "title": "Exemple résolu",
+            "body": "L'opposé de −3,7 est +3,7 et −3,7+(+3,7)=0.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-oppose-errors",
+            "notionId": "notion-m5-rel-oppose",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas conserver le même signe ; zéro est son propre opposé ; ne pas confondre opposé et valeur absolue.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "L-REL-OPPOSE-Q01",
+          "L-REL-OPPOSE-Q02",
+          "L-REL-OPPOSE-Q03",
+          "L-REL-OPPOSE-Q04",
+          "L-REL-OPPOSE-Q05"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "L-REL-OPPOSE-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-oppose",
+          "competencyId": "competency-m5-rel-oppose",
+          "prompt": "Quel est l'opposé de −8 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-OPPOSE-Q01-A",
+              "text": "+8"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q01-B",
+              "text": "−8"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q01-C",
+              "text": "0"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q01-D",
+              "text": "+16"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-OPPOSE-Q01-A"
+          ],
+          "explanation": "L'opposé conserve la distance et change le signe.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-oppose-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-OPPOSE-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-OPPOSE-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-oppose",
+          "competencyId": "competency-m5-rel-oppose",
+          "prompt": "Quel est l'opposé de +3,6 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-OPPOSE-Q02-A",
+              "text": "−3,6"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q02-B",
+              "text": "+3,6"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q02-C",
+              "text": "−36"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q02-D",
+              "text": "+0,36"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-OPPOSE-Q02-A"
+          ],
+          "explanation": "Le signe devient négatif et la distance reste 3,6.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-oppose-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-OPPOSE-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-OPPOSE-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-oppose",
+          "competencyId": "competency-m5-rel-oppose",
+          "prompt": "Quel est l'opposé de 0 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-OPPOSE-Q03-A",
+              "text": "0"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q03-B",
+              "text": "−1"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q03-C",
+              "text": "+1"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q03-D",
+              "text": "Il n'existe pas"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-OPPOSE-Q03-A"
+          ],
+          "explanation": "Zéro est son propre opposé.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-oppose-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-OPPOSE-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-OPPOSE-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-oppose",
+          "competencyId": "competency-m5-rel-oppose",
+          "prompt": "Quelle somme vaut zéro ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-OPPOSE-Q04-A",
+              "text": "(−4,2)+(+4,2)"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q04-B",
+              "text": "(−4,2)+(−4,2)"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q04-C",
+              "text": "(+4,2)+(+4,2)"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-OPPOSE-Q04-A"
+          ],
+          "explanation": "Deux nombres opposés ont une somme nulle.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-oppose-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-OPPOSE-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-OPPOSE-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-oppose",
+          "competencyId": "competency-m5-rel-oppose",
+          "prompt": "Quel nombre est symétrique de −6 par rapport à zéro ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-OPPOSE-Q05-A",
+              "text": "+6"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q05-B",
+              "text": "−12"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q05-C",
+              "text": "−6"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-Q05-D",
+              "text": "+12"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-OPPOSE-Q05-A"
+          ],
+          "explanation": "Le symétrique de −6 par rapport à zéro est +6.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-oppose-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-OPPOSE-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-distance",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-distance-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.comprendre-la-distance-a-zero-et-la-valeur-absolue",
+        "title": "Comprendre la distance à zéro et la valeur absolue"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-distance",
+          "text": "Déterminer la distance à zéro d'un nombre relatif et relier cette distance à sa valeur absolue.",
+          "notionIds": [
+            "notion-m5-rel-distance"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-distance",
+          "text": "Déterminer la distance à zéro d'un nombre relatif et relier cette distance à sa valeur absolue.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-distance",
+          "title": "Distance à zéro et valeur absolue",
+          "definition": "La valeur absolue d'un nombre relatif est sa distance à zéro. Une distance est toujours positive ou nulle.",
+          "competencyIds": [
+            "competency-m5-rel-distance"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-distance",
+          "notionId": "notion-m5-rel-distance",
+          "title": "Déterminer la distance à zéro d'un nombre relatif et relier cette distance à sa valeur absolue.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-distance"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-distance-course",
+            "notionId": "notion-m5-rel-distance",
+            "title": "Cours",
+            "body": "La distance à zéro est la longueur qui sépare le point représentant un nombre de l'origine de la droite graduée. Cette distance ne peut pas être négative : on l'appelle la valeur absolue. |+5|=5 ; |−5|=5 ; |0|=0. Un nombre et son opposé ont la même valeur absolue.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-distance-definition",
+            "notionId": "notion-m5-rel-distance",
+            "title": "Définition",
+            "body": "La valeur absolue d'un nombre relatif est sa distance à zéro. Une distance est toujours positive ou nulle.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-distance-method",
+            "notionId": "notion-m5-rel-distance",
+            "title": "Méthode",
+            "body": "Repérer le point sur la droite graduée, lire la distance à l'origine et écrire cette distance sans signe négatif.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-distance-example",
+            "notionId": "notion-m5-rel-distance",
+            "title": "Exemple résolu",
+            "body": "|−3,5|=3,5 et |+3,5|=3,5.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-distance-errors",
+            "notionId": "notion-m5-rel-distance",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas écrire une valeur absolue négative ; distinguer opposé et valeur absolue.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "L-REL-DISTANCE-Q01",
+          "L-REL-DISTANCE-Q02",
+          "L-REL-DISTANCE-Q03",
+          "L-REL-DISTANCE-Q04",
+          "L-REL-DISTANCE-Q05"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "L-REL-DISTANCE-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-distance",
+          "competencyId": "competency-m5-rel-distance",
+          "prompt": "Quelle est la valeur absolue de −9 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-DISTANCE-Q01-A",
+              "text": "9"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q01-B",
+              "text": "−9"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q01-C",
+              "text": "0"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q01-D",
+              "text": "−18"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-DISTANCE-Q01-A"
+          ],
+          "explanation": "La distance entre −9 et zéro est 9.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-distance-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-DISTANCE-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-DISTANCE-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-distance",
+          "competencyId": "competency-m5-rel-distance",
+          "prompt": "Quelle est la distance à zéro de +2,7 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-DISTANCE-Q02-A",
+              "text": "2,7"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q02-B",
+              "text": "−2,7"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q02-C",
+              "text": "27"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q02-D",
+              "text": "0"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-DISTANCE-Q02-A"
+          ],
+          "explanation": "Le point est à 2,7 unités de zéro.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-distance-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-DISTANCE-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-DISTANCE-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-distance",
+          "competencyId": "competency-m5-rel-distance",
+          "prompt": "Quelle égalité est vraie ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-DISTANCE-Q03-A",
+              "text": "|−6|=6"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q03-B",
+              "text": "|−6|=−6"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q03-C",
+              "text": "|−6|=0"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-DISTANCE-Q03-A"
+          ],
+          "explanation": "Une valeur absolue est une distance, donc elle vaut 6.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-distance-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-DISTANCE-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-DISTANCE-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-distance",
+          "competencyId": "competency-m5-rel-distance",
+          "prompt": "Quels nombres ont la même valeur absolue ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-DISTANCE-Q04-A",
+              "text": "−3 et +3"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q04-B",
+              "text": "−3 et +4"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q04-C",
+              "text": "+3 et +4"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-DISTANCE-Q04-A"
+          ],
+          "explanation": "Les deux nombres sont à trois unités de zéro.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-distance-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-DISTANCE-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "L-REL-DISTANCE-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-distance",
+          "competencyId": "competency-m5-rel-distance",
+          "prompt": "Quelle est la valeur absolue de zéro ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-DISTANCE-Q05-A",
+              "text": "0"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q05-B",
+              "text": "−1"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q05-C",
+              "text": "1"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-Q05-D",
+              "text": "Elle n'existe pas"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-DISTANCE-Q05-A"
+          ],
+          "explanation": "La distance de zéro à lui-même est nulle.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-distance-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "L-REL-DISTANCE-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-soustraction",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-soustraction-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.soustraire-deux-nombres-relatifs",
+        "title": "Soustraire deux nombres relatifs"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-soustraction",
+          "text": "Transformer une soustraction de relatifs en addition de l'opposé et calculer.",
+          "notionIds": [
+            "notion-m5-rel-soustraction"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-soustraction",
+          "text": "Transformer une soustraction de relatifs en addition de l'opposé et calculer.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-soustraction",
+          "title": "Soustraction de nombres relatifs",
+          "definition": "Soustraire un nombre relatif revient à ajouter son opposé : a−b=a+(−b).",
+          "competencyIds": [
+            "competency-m5-rel-soustraction"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-soustraction",
+          "notionId": "notion-m5-rel-soustraction",
+          "title": "Transformer une soustraction de relatifs en addition de l'opposé et calculer.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-soustraction"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-soustraction-course",
+            "notionId": "notion-m5-rel-soustraction",
+            "title": "Cours",
+            "body": "Soustraire un nombre, c'est ajouter son opposé : a−b=a+(−b). Exemples : 7−10=−3 ; (−4)−(+6)=−10 ; (−3)−(−8)=+5 ; 2,5−(−1,7)=4,2.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-soustraction-definition",
+            "notionId": "notion-m5-rel-soustraction",
+            "title": "Définition",
+            "body": "Soustraire un nombre relatif revient à ajouter son opposé : a−b=a+(−b).",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-soustraction-method",
+            "notionId": "notion-m5-rel-soustraction",
+            "title": "Méthode",
+            "body": "Écrire l'opposé du nombre soustrait, remplacer la soustraction par une addition puis appliquer les règles d'addition.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-soustraction-example",
+            "notionId": "notion-m5-rel-soustraction",
+            "title": "Exemple résolu",
+            "body": "−6,4−(−2,9)=−6,4+(+2,9)=−3,5.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-soustraction-errors",
+            "notionId": "notion-m5-rel-soustraction",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas changer le signe du premier nombre ; ne pas oublier de changer le signe du nombre soustrait.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "NC-18-Q01",
+          "NC-18-Q02",
+          "NC-18-Q03",
+          "NC-18-Q04",
+          "NC-18-Q05"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "NC-18-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "8−13 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-18-Q01-A",
+              "text": "−5"
+            },
+            {
+              "choiceId": "NC-18-Q01-B",
+              "text": "+5"
+            },
+            {
+              "choiceId": "NC-18-Q01-C",
+              "text": "−21"
+            },
+            {
+              "choiceId": "NC-18-Q01-D",
+              "text": "+21"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-18-Q01-A"
+          ],
+          "explanation": "8+(−13)=−5.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-18-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "(−5)−(+4) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-18-Q02-A",
+              "text": "−9"
+            },
+            {
+              "choiceId": "NC-18-Q02-B",
+              "text": "−1"
+            },
+            {
+              "choiceId": "NC-18-Q02-C",
+              "text": "+9"
+            },
+            {
+              "choiceId": "NC-18-Q02-D",
+              "text": "+1"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-18-Q02-A"
+          ],
+          "explanation": "(−5)+(−4)=−9.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-18-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "(−7)−(−2) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-18-Q03-A",
+              "text": "−5"
+            },
+            {
+              "choiceId": "NC-18-Q03-B",
+              "text": "−9"
+            },
+            {
+              "choiceId": "NC-18-Q03-C",
+              "text": "+5"
+            },
+            {
+              "choiceId": "NC-18-Q03-D",
+              "text": "+9"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-18-Q03-A"
+          ],
+          "explanation": "(−7)+(+2)=−5.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-18-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "3,6−(−1,8) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-18-Q04-A",
+              "text": "5,4"
+            },
+            {
+              "choiceId": "NC-18-Q04-B",
+              "text": "1,8"
+            },
+            {
+              "choiceId": "NC-18-Q04-C",
+              "text": "−5,4"
+            },
+            {
+              "choiceId": "NC-18-Q04-D",
+              "text": "−1,8"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-18-Q04-A"
+          ],
+          "explanation": "3,6+1,8=5,4.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-18-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Quelle transformation est correcte ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-18-Q05-A",
+              "text": "a−b=a+(−b)"
+            },
+            {
+              "choiceId": "NC-18-Q05-B",
+              "text": "a−b=(−a)+b"
+            },
+            {
+              "choiceId": "NC-18-Q05-C",
+              "text": "a−b=a+b"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-18-Q05-A"
+          ],
+          "explanation": "On ajoute l'opposé du nombre soustrait.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-parentheses",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-parentheses-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.simplifier-une-somme-de-nombres-relatifs-avec-des-parentheses",
+        "title": "Simplifier une somme de nombres relatifs avec des parenthèses"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-parentheses",
+          "text": "Retirer des parenthèses dans une somme de relatifs, conserver les signes et calculer.",
+          "notionIds": [
+            "notion-m5-rel-parentheses"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-parentheses",
+          "text": "Retirer des parenthèses dans une somme de relatifs, conserver les signes et calculer.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-parentheses",
+          "title": "Sommes algébriques et parenthèses",
+          "definition": "Dans une somme, le signe placé devant une parenthèse détermine comment intégrer ses termes ; soustraire un nombre revient à ajouter son opposé.",
+          "competencyIds": [
+            "competency-m5-rel-parentheses"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-parentheses",
+          "notionId": "notion-m5-rel-parentheses",
+          "title": "Retirer des parenthèses dans une somme de relatifs, conserver les signes et calculer.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-parentheses"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-parentheses-course",
+            "notionId": "notion-m5-rel-parentheses",
+            "title": "Cours",
+            "body": "Dans une somme, +( +a ) devient +a ; +(−a) devient −a ; −(+a) devient −a ; −(−a) devient +a. Une fois les parenthèses retirées, on peut regrouper les termes positifs et négatifs puis calculer.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-parentheses-definition",
+            "notionId": "notion-m5-rel-parentheses",
+            "title": "Définition",
+            "body": "Dans une somme, le signe placé devant une parenthèse détermine comment intégrer ses termes ; soustraire un nombre revient à ajouter son opposé.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-parentheses-method",
+            "notionId": "notion-m5-rel-parentheses",
+            "title": "Méthode",
+            "body": "Lire le signe devant chaque parenthèse, retirer les parenthèses sans perdre les signes, puis calculer la somme.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-parentheses-example",
+            "notionId": "notion-m5-rel-parentheses",
+            "title": "Exemple résolu",
+            "body": "7+(−3)−(+5)−(−2)=7−3−5+2=1.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-parentheses-errors",
+            "notionId": "notion-m5-rel-parentheses",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas transformer −(−2) en −2 ; ne pas changer les signes après une parenthèse précédée de +.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "NC-19-Q01",
+          "NC-19-Q02",
+          "NC-19-Q03",
+          "NC-19-Q04",
+          "NC-19-Q05"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "NC-19-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "−(+6) devient :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-19-Q01-A",
+              "text": "−6"
+            },
+            {
+              "choiceId": "NC-19-Q01-B",
+              "text": "+6"
+            },
+            {
+              "choiceId": "NC-19-Q01-C",
+              "text": "0"
+            },
+            {
+              "choiceId": "NC-19-Q01-D",
+              "text": "+12"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-19-Q01-A"
+          ],
+          "explanation": "Le signe moins devant la parenthèse donne l'opposé de +6.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-parentheses-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-19-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-19-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "−(−4) devient :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-19-Q02-A",
+              "text": "+4"
+            },
+            {
+              "choiceId": "NC-19-Q02-B",
+              "text": "−4"
+            },
+            {
+              "choiceId": "NC-19-Q02-C",
+              "text": "−8"
+            },
+            {
+              "choiceId": "NC-19-Q02-D",
+              "text": "0"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-19-Q02-A"
+          ],
+          "explanation": "L'opposé de −4 est +4.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-parentheses-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-19-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-19-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "5+(−2)−(+3) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-19-Q03-A",
+              "text": "0"
+            },
+            {
+              "choiceId": "NC-19-Q03-B",
+              "text": "6"
+            },
+            {
+              "choiceId": "NC-19-Q03-C",
+              "text": "−6"
+            },
+            {
+              "choiceId": "NC-19-Q03-D",
+              "text": "+10"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-19-Q03-A"
+          ],
+          "explanation": "5−2−3=0.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-parentheses-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-19-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-19-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "−3−(−7)+(−2) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-19-Q04-A",
+              "text": "+2"
+            },
+            {
+              "choiceId": "NC-19-Q04-B",
+              "text": "−12"
+            },
+            {
+              "choiceId": "NC-19-Q04-C",
+              "text": "−2"
+            },
+            {
+              "choiceId": "NC-19-Q04-D",
+              "text": "+12"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-19-Q04-A"
+          ],
+          "explanation": "−3+7−2=2.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-parentheses-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-19-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-19-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "4−(−3) est égal à :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-19-Q05-A",
+              "text": "4+3"
+            },
+            {
+              "choiceId": "NC-19-Q05-B",
+              "text": "4−3"
+            },
+            {
+              "choiceId": "NC-19-Q05-C",
+              "text": "−4−3"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-19-Q05-A"
+          ],
+          "explanation": "Soustraire −3, c'est ajouter +3.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-parentheses-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-19-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-enchainements",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-enchainements-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.enchainer-additions-et-soustractions-de-nombres-relatifs",
+        "title": "Enchaîner additions et soustractions de nombres relatifs"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-enchainements",
+          "text": "Calculer des expressions comportant plusieurs additions et soustractions de relatifs en conservant les signes et les priorités.",
+          "notionIds": [
+            "notion-m5-rel-enchainements"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-enchainements",
+          "text": "Calculer des expressions comportant plusieurs additions et soustractions de relatifs en conservant les signes et les priorités.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-enchainements",
+          "title": "Enchaînement d'opérations sur relatifs",
+          "definition": "Une suite d'additions et de soustractions peut être transformée en somme de relatifs ; les multiplications et divisions restent prioritaires.",
+          "competencyIds": [
+            "competency-m5-rel-enchainements"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-enchainements",
+          "notionId": "notion-m5-rel-enchainements",
+          "title": "Calculer des expressions comportant plusieurs additions et soustractions de relatifs en conservant les signes et les priorités.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-enchainements"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-enchainements-course",
+            "notionId": "notion-m5-rel-enchainements",
+            "title": "Cours",
+            "body": "Lorsqu'une expression ne comporte que des additions et soustractions, on peut transformer chaque soustraction en addition de l'opposé puis calculer la somme. S'il y a aussi des multiplications ou divisions, les priorités habituelles s'appliquent : parenthèses, multiplications/divisions, puis additions/soustractions.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-enchainements-definition",
+            "notionId": "notion-m5-rel-enchainements",
+            "title": "Définition",
+            "body": "Une suite d'additions et de soustractions peut être transformée en somme de relatifs ; les multiplications et divisions restent prioritaires.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-enchainements-method",
+            "notionId": "notion-m5-rel-enchainements",
+            "title": "Méthode",
+            "body": "Traiter les parenthèses, transformer chaque soustraction en addition de l'opposé, effectuer les multiplications/divisions prioritaires, puis calculer.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-enchainements-example",
+            "notionId": "notion-m5-rel-enchainements",
+            "title": "Exemple résolu",
+            "body": "−4,5+7,2−3,8−(−1,7)=−4,5+7,2−3,8+1,7=0,6.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-enchainements-errors",
+            "notionId": "notion-m5-rel-enchainements",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas calculer de gauche à droite lorsqu'une multiplication est présente ; ne pas perdre le signe d'un terme.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "NC-20-Q01",
+          "NC-20-Q02",
+          "NC-20-Q03",
+          "NC-20-Q04",
+          "NC-20-Q05"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "NC-20-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "−4+9−3 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-20-Q01-A",
+              "text": "2"
+            },
+            {
+              "choiceId": "NC-20-Q01-B",
+              "text": "−16"
+            },
+            {
+              "choiceId": "NC-20-Q01-C",
+              "text": "8"
+            },
+            {
+              "choiceId": "NC-20-Q01-D",
+              "text": "−2"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-20-Q01-A"
+          ],
+          "explanation": "−4+9=5 puis 5−3=2.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-20-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "6−(−2)−5 vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-20-Q02-A",
+              "text": "3"
+            },
+            {
+              "choiceId": "NC-20-Q02-B",
+              "text": "−1"
+            },
+            {
+              "choiceId": "NC-20-Q02-C",
+              "text": "13"
+            },
+            {
+              "choiceId": "NC-20-Q02-D",
+              "text": "−3"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-20-Q02-A"
+          ],
+          "explanation": "6+2−5=3.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-20-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "−7+3−(−4) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-20-Q03-A",
+              "text": "0"
+            },
+            {
+              "choiceId": "NC-20-Q03-B",
+              "text": "−8"
+            },
+            {
+              "choiceId": "NC-20-Q03-C",
+              "text": "+4"
+            },
+            {
+              "choiceId": "NC-20-Q03-D",
+              "text": "−4"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-20-Q03-A"
+          ],
+          "explanation": "−7+3+4=0.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-20-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "2−3×(−4) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-20-Q04-A",
+              "text": "14"
+            },
+            {
+              "choiceId": "NC-20-Q04-B",
+              "text": "−4"
+            },
+            {
+              "choiceId": "NC-20-Q04-C",
+              "text": "20"
+            },
+            {
+              "choiceId": "NC-20-Q04-D",
+              "text": "−14"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-20-Q04-A"
+          ],
+          "explanation": "On calcule d'abord 3×(−4)=−12, puis 2−(−12)=14.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-20-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "−2,5+1,2−(−0,8) vaut :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-20-Q05-A",
+              "text": "−0,5"
+            },
+            {
+              "choiceId": "NC-20-Q05-B",
+              "text": "−2,1"
+            },
+            {
+              "choiceId": "NC-20-Q05-C",
+              "text": "+0,5"
+            },
+            {
+              "choiceId": "NC-20-Q05-D",
+              "text": "−4,5"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-20-Q05-A"
+          ],
+          "explanation": "−2,5+1,2+0,8=−0,5.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-problemes",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-problemes-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.resoudre-des-problemes-avec-des-nombres-relatifs",
+        "title": "Résoudre des problèmes avec des nombres relatifs"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-problemes",
+          "text": "Traduire des positions, variations et écarts par des nombres relatifs et interpréter le résultat avec son unité.",
+          "notionIds": [
+            "notion-m5-rel-problemes"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-problemes",
+          "text": "Traduire des positions, variations et écarts par des nombres relatifs et interpréter le résultat avec son unité.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-problemes",
+          "title": "Modélisation de situations par des relatifs",
+          "definition": "Un relatif peut représenter une position par rapport à une origine, une variation ou un solde. Il faut définir zéro et le sens des signes.",
+          "competencyIds": [
+            "competency-m5-rel-problemes"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-problemes",
+          "notionId": "notion-m5-rel-problemes",
+          "title": "Traduire des positions, variations et écarts par des nombres relatifs et interpréter le résultat avec son unité.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-problemes"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-problemes-course",
+            "notionId": "notion-m5-rel-problemes",
+            "title": "Cours",
+            "body": "Un nombre relatif peut représenter une position (altitude, étage, température), une variation (hausse, baisse, gain, perte) ou un solde. Il faut définir zéro et le sens des signes. Pour une évolution successive, on additionne les variations signées. Pour un écart entre deux positions, on calcule la différence dans l'ordre demandé puis on interprète la distance.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-problemes-definition",
+            "notionId": "notion-m5-rel-problemes",
+            "title": "Définition",
+            "body": "Un relatif peut représenter une position par rapport à une origine, une variation ou un solde. Il faut définir zéro et le sens des signes.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-problemes-method",
+            "notionId": "notion-m5-rel-problemes",
+            "title": "Méthode",
+            "body": "Identifier la grandeur et l'unité, définir la référence zéro, traduire les hausses/baisses par des nombres signés, écrire une expression, calculer puis interpréter.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-problemes-example",
+            "notionId": "notion-m5-rel-problemes",
+            "title": "Exemple résolu",
+            "body": "Un sous-marin à −35 m descend de 12 m puis remonte de 20 m : −35−12+20=−27 m.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-problemes-errors",
+            "notionId": "notion-m5-rel-problemes",
+            "title": "Erreurs fréquentes",
+            "body": "Confondre température et baisse de température ; inverser le signe d'une hausse ; confondre variation totale et position finale.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [
+          "NC-21-Q01",
+          "NC-21-Q02",
+          "NC-21-Q03",
+          "NC-21-Q04",
+          "NC-21-Q05"
+        ],
+        "revisions": [],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "NC-21-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "La température passe de −4 °C à +3 °C. Son augmentation est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-21-Q01-A",
+              "text": "7 °C"
+            },
+            {
+              "choiceId": "NC-21-Q01-B",
+              "text": "1 °C"
+            },
+            {
+              "choiceId": "NC-21-Q01-C",
+              "text": "−7 °C"
+            },
+            {
+              "choiceId": "NC-21-Q01-D",
+              "text": "−1 °C"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-21-Q01-A"
+          ],
+          "explanation": "3−(−4)=7 °C.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-21-Q02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Un ascenseur au niveau −3 monte de 8 niveaux. Il arrive au niveau :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-21-Q02-A",
+              "text": "+5"
+            },
+            {
+              "choiceId": "NC-21-Q02-B",
+              "text": "−11"
+            },
+            {
+              "choiceId": "NC-21-Q02-C",
+              "text": "+11"
+            },
+            {
+              "choiceId": "NC-21-Q02-D",
+              "text": "−5"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-21-Q02-A"
+          ],
+          "explanation": "−3+8=+5.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-21-Q03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Un compte à +12 € subit un paiement de 17 €. Son solde devient :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-21-Q03-A",
+              "text": "−5 €"
+            },
+            {
+              "choiceId": "NC-21-Q03-B",
+              "text": "+29 €"
+            },
+            {
+              "choiceId": "NC-21-Q03-C",
+              "text": "+5 €"
+            },
+            {
+              "choiceId": "NC-21-Q03-D",
+              "text": "−29 €"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-21-Q03-A"
+          ],
+          "explanation": "12−17=−5 €.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-21-Q04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Un plongeur est à −18 m et un autre à −7 m. Leur écart vertical est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-21-Q04-A",
+              "text": "11 m"
+            },
+            {
+              "choiceId": "NC-21-Q04-B",
+              "text": "25 m"
+            },
+            {
+              "choiceId": "NC-21-Q04-C",
+              "text": "−11 m"
+            },
+            {
+              "choiceId": "NC-21-Q04-D",
+              "text": "−25 m"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-21-Q04-A"
+          ],
+          "explanation": "−7−(−18)=11 m ; un écart est une distance positive.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC-21-Q05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Une température de −1,5 °C baisse de 2,5 °C, puis augmente de 4 °C. La température finale est :",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-21-Q05-A",
+              "text": "0 °C"
+            },
+            {
+              "choiceId": "NC-21-Q05-B",
+              "text": "−8 °C"
+            },
+            {
+              "choiceId": "NC-21-Q05-C",
+              "text": "+5 °C"
+            },
+            {
+              "choiceId": "NC-21-Q05-D",
+              "text": "−1 °C"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-21-Q05-A"
+          ],
+          "explanation": "−1,5−2,5+4=0 °C.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "contentId": "m5-rel-comparer-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-comparer-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.comparer-et-ranger-des-nombres-relatifs-decimaux",
+        "title": "Révision ciblée — Comparer et ranger des nombres relatifs décimaux"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-comparer-revision",
+          "text": "Comparer deux nombres relatifs décimaux et ranger plusieurs nombres dans l'ordre croissant ou décroissant.",
+          "notionIds": [
+            "notion-m5-rel-comparer"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-comparer",
+          "text": "Comparer deux nombres relatifs décimaux et ranger plusieurs nombres dans l'ordre croissant ou décroissant.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-comparer",
+          "title": "Comparaison et rangement des relatifs",
+          "definition": "Sur une droite graduée, le nombre situé le plus à droite est le plus grand. Entre deux négatifs, le plus proche de zéro est le plus grand.",
+          "competencyIds": [
+            "competency-m5-rel-comparer"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-comparer",
+          "notionId": "notion-m5-rel-comparer",
+          "title": "Comparer deux nombres relatifs décimaux et ranger plusieurs nombres dans l'ordre croissant ou décroissant.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-comparer"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-comparer-revision-course",
+            "notionId": "notion-m5-rel-comparer",
+            "title": "Rappel ciblé",
+            "body": "Sur une droite graduée, le nombre situé le plus à droite est le plus grand. Entre deux négatifs, le plus proche de zéro est le plus grand. Comparer les signes ; si les signes diffèrent, le positif est le plus grand. Pour deux négatifs, comparer les distances à zéro en inversant l'ordre.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-comparer-revision-definition",
+            "notionId": "notion-m5-rel-comparer",
+            "title": "Définition",
+            "body": "Sur une droite graduée, le nombre situé le plus à droite est le plus grand. Entre deux négatifs, le plus proche de zéro est le plus grand.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-comparer-revision-method",
+            "notionId": "notion-m5-rel-comparer",
+            "title": "Méthode",
+            "body": "Comparer les signes ; si les signes diffèrent, le positif est le plus grand. Pour deux négatifs, comparer les distances à zéro en inversant l'ordre.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-comparer-revision-example",
+            "notionId": "notion-m5-rel-comparer",
+            "title": "Exemple résolu",
+            "body": "−3,08 > −3,8 car −3,8=−3,80 et −3,08 est plus proche de zéro.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-comparer-revision-errors",
+            "notionId": "notion-m5-rel-comparer",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas penser que −8 est supérieur à −3 ; ne pas oublier qu'un positif est supérieur à un négatif.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "L-REL-COMPARER-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "L-REL-COMPARER-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-comparer",
+          "competencyId": "competency-m5-rel-comparer",
+          "prompt": "Quel est le plus grand nombre : −4,2 ou −4,8 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-COMPARER-REV-Q01-A",
+              "text": "−4,2"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-REV-Q01-B",
+              "text": "−4,8"
+            },
+            {
+              "choiceId": "L-REL-COMPARER-REV-Q01-C",
+              "text": "Ils sont égaux"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-COMPARER-REV-Q01-A"
+          ],
+          "explanation": "−4,2 est plus proche de zéro que −4,8.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-oppose-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-oppose-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.determiner-l-oppose-d-un-nombre-relatif",
+        "title": "Révision ciblée — Déterminer l'opposé d'un nombre relatif"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-oppose-revision",
+          "text": "Déterminer l'opposé d'un nombre relatif et utiliser la somme de deux opposés.",
+          "notionIds": [
+            "notion-m5-rel-oppose"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-oppose",
+          "text": "Déterminer l'opposé d'un nombre relatif et utiliser la somme de deux opposés.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-oppose",
+          "title": "Opposé d'un nombre relatif",
+          "definition": "L'opposé d'un nombre relatif est le nombre situé à la même distance de zéro, mais de l'autre côté. Un nombre et son opposé ont une somme nulle.",
+          "competencyIds": [
+            "competency-m5-rel-oppose"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-oppose",
+          "notionId": "notion-m5-rel-oppose",
+          "title": "Déterminer l'opposé d'un nombre relatif et utiliser la somme de deux opposés.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-oppose"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-oppose-revision-course",
+            "notionId": "notion-m5-rel-oppose",
+            "title": "Rappel ciblé",
+            "body": "L'opposé d'un nombre relatif est le nombre situé à la même distance de zéro, mais de l'autre côté. Un nombre et son opposé ont une somme nulle. Conserver la distance à zéro et changer le signe ; zéro est son propre opposé. Vérifier en additionnant les deux nombres.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-oppose-revision-definition",
+            "notionId": "notion-m5-rel-oppose",
+            "title": "Définition",
+            "body": "L'opposé d'un nombre relatif est le nombre situé à la même distance de zéro, mais de l'autre côté. Un nombre et son opposé ont une somme nulle.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-oppose-revision-method",
+            "notionId": "notion-m5-rel-oppose",
+            "title": "Méthode",
+            "body": "Conserver la distance à zéro et changer le signe ; zéro est son propre opposé. Vérifier en additionnant les deux nombres.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-oppose-revision-example",
+            "notionId": "notion-m5-rel-oppose",
+            "title": "Exemple résolu",
+            "body": "L'opposé de −3,7 est +3,7 et −3,7+(+3,7)=0.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-oppose-revision-errors",
+            "notionId": "notion-m5-rel-oppose",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas conserver le même signe ; zéro est son propre opposé ; ne pas confondre opposé et valeur absolue.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "L-REL-OPPOSE-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "L-REL-OPPOSE-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-oppose",
+          "competencyId": "competency-m5-rel-oppose",
+          "prompt": "Quel est l'opposé de −5,6 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-OPPOSE-REV-Q01-A",
+              "text": "+5,6"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-REV-Q01-B",
+              "text": "−5,6"
+            },
+            {
+              "choiceId": "L-REL-OPPOSE-REV-Q01-C",
+              "text": "0"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-OPPOSE-REV-Q01-A"
+          ],
+          "explanation": "L'opposé conserve la distance à zéro et change le signe.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-distance-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-distance-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.comprendre-la-distance-a-zero-et-la-valeur-absolue",
+        "title": "Révision ciblée — Comprendre la distance à zéro et la valeur absolue"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-distance-revision",
+          "text": "Déterminer la distance à zéro d'un nombre relatif et relier cette distance à sa valeur absolue.",
+          "notionIds": [
+            "notion-m5-rel-distance"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-distance",
+          "text": "Déterminer la distance à zéro d'un nombre relatif et relier cette distance à sa valeur absolue.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-distance",
+          "title": "Distance à zéro et valeur absolue",
+          "definition": "La valeur absolue d'un nombre relatif est sa distance à zéro. Une distance est toujours positive ou nulle.",
+          "competencyIds": [
+            "competency-m5-rel-distance"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-distance",
+          "notionId": "notion-m5-rel-distance",
+          "title": "Déterminer la distance à zéro d'un nombre relatif et relier cette distance à sa valeur absolue.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-distance"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-distance-revision-course",
+            "notionId": "notion-m5-rel-distance",
+            "title": "Rappel ciblé",
+            "body": "La valeur absolue d'un nombre relatif est sa distance à zéro. Une distance est toujours positive ou nulle. Repérer le point sur la droite graduée, lire la distance à l'origine et écrire cette distance sans signe négatif.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-distance-revision-definition",
+            "notionId": "notion-m5-rel-distance",
+            "title": "Définition",
+            "body": "La valeur absolue d'un nombre relatif est sa distance à zéro. Une distance est toujours positive ou nulle.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-distance-revision-method",
+            "notionId": "notion-m5-rel-distance",
+            "title": "Méthode",
+            "body": "Repérer le point sur la droite graduée, lire la distance à l'origine et écrire cette distance sans signe négatif.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-distance-revision-example",
+            "notionId": "notion-m5-rel-distance",
+            "title": "Exemple résolu",
+            "body": "|−3,5|=3,5 et |+3,5|=3,5.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-distance-revision-errors",
+            "notionId": "notion-m5-rel-distance",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas écrire une valeur absolue négative ; distinguer opposé et valeur absolue.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-reconstitues"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "L-REL-DISTANCE-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "L-REL-DISTANCE-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-distance",
+          "competencyId": "competency-m5-rel-distance",
+          "prompt": "Quelle est la distance à zéro de −7,2 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "L-REL-DISTANCE-REV-Q01-A",
+              "text": "7,2"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-REV-Q01-B",
+              "text": "−7,2"
+            },
+            {
+              "choiceId": "L-REL-DISTANCE-REV-Q01-C",
+              "text": "0"
+            }
+          ],
+          "correctChoiceIds": [
+            "L-REL-DISTANCE-REV-Q01-A"
+          ],
+          "explanation": "La distance à zéro est positive ou nulle.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-reconstitues"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-soustraction-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-soustraction-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.soustraire-deux-nombres-relatifs",
+        "title": "Révision ciblée — Soustraire deux nombres relatifs"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-soustraction-revision",
+          "text": "Transformer une soustraction de relatifs en addition de l'opposé et calculer.",
+          "notionIds": [
+            "notion-m5-rel-soustraction"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-soustraction",
+          "text": "Transformer une soustraction de relatifs en addition de l'opposé et calculer.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-soustraction",
+          "title": "Soustraction de nombres relatifs",
+          "definition": "Soustraire un nombre relatif revient à ajouter son opposé : a−b=a+(−b).",
+          "competencyIds": [
+            "competency-m5-rel-soustraction"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-soustraction",
+          "notionId": "notion-m5-rel-soustraction",
+          "title": "Transformer une soustraction de relatifs en addition de l'opposé et calculer.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-soustraction"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-soustraction-revision-course",
+            "notionId": "notion-m5-rel-soustraction",
+            "title": "Rappel ciblé",
+            "body": "Soustraire un nombre relatif revient à ajouter son opposé : a−b=a+(−b). Écrire l'opposé du nombre soustrait, remplacer la soustraction par une addition puis appliquer les règles d'addition.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-soustraction-revision-definition",
+            "notionId": "notion-m5-rel-soustraction",
+            "title": "Définition",
+            "body": "Soustraire un nombre relatif revient à ajouter son opposé : a−b=a+(−b).",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-soustraction-revision-method",
+            "notionId": "notion-m5-rel-soustraction",
+            "title": "Méthode",
+            "body": "Écrire l'opposé du nombre soustrait, remplacer la soustraction par une addition puis appliquer les règles d'addition.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-soustraction-revision-example",
+            "notionId": "notion-m5-rel-soustraction",
+            "title": "Exemple résolu",
+            "body": "−6,4−(−2,9)=−6,4+(+2,9)=−3,5.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-soustraction-revision-errors",
+            "notionId": "notion-m5-rel-soustraction",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas changer le signe du premier nombre ; ne pas oublier de changer le signe du nombre soustrait.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "NC-18-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "NC-18-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer 5−(−3).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-18-REV-Q01-A",
+              "text": "8"
+            },
+            {
+              "choiceId": "NC-18-REV-Q01-B",
+              "text": "2"
+            },
+            {
+              "choiceId": "NC-18-REV-Q01-C",
+              "text": "−8"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-18-REV-Q01-A"
+          ],
+          "explanation": "Soustraire −3 revient à ajouter +3 : 5+3=8.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-parentheses-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-parentheses-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.simplifier-une-somme-de-nombres-relatifs-avec-des-parentheses",
+        "title": "Révision ciblée — Simplifier une somme de nombres relatifs avec des parenthèses"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-parentheses-revision",
+          "text": "Retirer des parenthèses dans une somme de relatifs, conserver les signes et calculer.",
+          "notionIds": [
+            "notion-m5-rel-parentheses"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-parentheses",
+          "text": "Retirer des parenthèses dans une somme de relatifs, conserver les signes et calculer.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-parentheses",
+          "title": "Sommes algébriques et parenthèses",
+          "definition": "Dans une somme, le signe placé devant une parenthèse détermine comment intégrer ses termes ; soustraire un nombre revient à ajouter son opposé.",
+          "competencyIds": [
+            "competency-m5-rel-parentheses"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-parentheses",
+          "notionId": "notion-m5-rel-parentheses",
+          "title": "Retirer des parenthèses dans une somme de relatifs, conserver les signes et calculer.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-parentheses"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-parentheses-revision-course",
+            "notionId": "notion-m5-rel-parentheses",
+            "title": "Rappel ciblé",
+            "body": "Dans une somme, le signe placé devant une parenthèse détermine comment intégrer ses termes ; soustraire un nombre revient à ajouter son opposé. Lire le signe devant chaque parenthèse, retirer les parenthèses sans perdre les signes, puis calculer la somme.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-parentheses-revision-definition",
+            "notionId": "notion-m5-rel-parentheses",
+            "title": "Définition",
+            "body": "Dans une somme, le signe placé devant une parenthèse détermine comment intégrer ses termes ; soustraire un nombre revient à ajouter son opposé.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-parentheses-revision-method",
+            "notionId": "notion-m5-rel-parentheses",
+            "title": "Méthode",
+            "body": "Lire le signe devant chaque parenthèse, retirer les parenthèses sans perdre les signes, puis calculer la somme.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-parentheses-revision-example",
+            "notionId": "notion-m5-rel-parentheses",
+            "title": "Exemple résolu",
+            "body": "7+(−3)−(+5)−(−2)=7−3−5+2=1.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-parentheses-revision-errors",
+            "notionId": "notion-m5-rel-parentheses",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas transformer −(−2) en −2 ; ne pas changer les signes après une parenthèse précédée de +.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "NC-19-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "NC-19-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "Calculer −4−(−2).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-19-REV-Q01-A",
+              "text": "−2"
+            },
+            {
+              "choiceId": "NC-19-REV-Q01-B",
+              "text": "−6"
+            },
+            {
+              "choiceId": "NC-19-REV-Q01-C",
+              "text": "+2"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-19-REV-Q01-A"
+          ],
+          "explanation": "−4−(−2)=−4+2=−2.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-enchainements-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-enchainements-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.enchainer-additions-et-soustractions-de-nombres-relatifs",
+        "title": "Révision ciblée — Enchaîner additions et soustractions de nombres relatifs"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-enchainements-revision",
+          "text": "Calculer des expressions comportant plusieurs additions et soustractions de relatifs en conservant les signes et les priorités.",
+          "notionIds": [
+            "notion-m5-rel-enchainements"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-enchainements",
+          "text": "Calculer des expressions comportant plusieurs additions et soustractions de relatifs en conservant les signes et les priorités.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-enchainements",
+          "title": "Enchaînement d'opérations sur relatifs",
+          "definition": "Une suite d'additions et de soustractions peut être transformée en somme de relatifs ; les multiplications et divisions restent prioritaires.",
+          "competencyIds": [
+            "competency-m5-rel-enchainements"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-enchainements",
+          "notionId": "notion-m5-rel-enchainements",
+          "title": "Calculer des expressions comportant plusieurs additions et soustractions de relatifs en conservant les signes et les priorités.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-enchainements"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-enchainements-revision-course",
+            "notionId": "notion-m5-rel-enchainements",
+            "title": "Rappel ciblé",
+            "body": "Une suite d'additions et de soustractions peut être transformée en somme de relatifs ; les multiplications et divisions restent prioritaires. Traiter les parenthèses, transformer chaque soustraction en addition de l'opposé, effectuer les multiplications/divisions prioritaires, puis calculer.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-enchainements-revision-definition",
+            "notionId": "notion-m5-rel-enchainements",
+            "title": "Définition",
+            "body": "Une suite d'additions et de soustractions peut être transformée en somme de relatifs ; les multiplications et divisions restent prioritaires.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-enchainements-revision-method",
+            "notionId": "notion-m5-rel-enchainements",
+            "title": "Méthode",
+            "body": "Traiter les parenthèses, transformer chaque soustraction en addition de l'opposé, effectuer les multiplications/divisions prioritaires, puis calculer.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-enchainements-revision-example",
+            "notionId": "notion-m5-rel-enchainements",
+            "title": "Exemple résolu",
+            "body": "−4,5+7,2−3,8−(−1,7)=−4,5+7,2−3,8+1,7=0,6.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-enchainements-revision-errors",
+            "notionId": "notion-m5-rel-enchainements",
+            "title": "Erreurs fréquentes",
+            "body": "Ne pas calculer de gauche à droite lorsqu'une multiplication est présente ; ne pas perdre le signe d'un terme.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "NC-20-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "NC-20-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "Calculer 1−(−3)+(−2).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-20-REV-Q01-A",
+              "text": "2"
+            },
+            {
+              "choiceId": "NC-20-REV-Q01-B",
+              "text": "−4"
+            },
+            {
+              "choiceId": "NC-20-REV-Q01-C",
+              "text": "6"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-20-REV-Q01-A"
+          ],
+          "explanation": "1+3−2=2.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    },
+    {
+      "contentId": "m5-rel-problemes-revision",
+      "contentVersion": "v1",
+      "previousVersion": null,
+      "editorialKey": "m5-rel-problemes-revision-editorial-v1",
+      "status": "draft",
+      "pedagogicalNote": "Lot de relatifs 5e préparé pour import M182. Contrôle arithmétique initial effectué ; audit pédagogique croisé et revue professionnelle en attente.",
+      "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
+      "provenance": "Source éditoriale : undefined. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
+      "rights": {
+        "basis": "original",
+        "note": "Droits à confirmer par le propriétaire avant toute soumission M174 ; aucune attestation n'est faite par le compilateur.",
+        "confirmed": false,
+        "confirmedBy": null,
+        "confirmedAt": null
+      },
+      "identity": {
+        "country": "FR",
+        "programId": "BO-2026-MENE2602912A",
+        "programVersion": "2026-cycle4-5e",
+        "subject": "Mathématiques",
+        "subjectId": "Maths",
+        "level": "5e",
+        "domain": "Nombres relatifs",
+        "chapterId": "Nombres et calculs",
+        "lessonId": "5e.maths.nombres-et-calculs.resoudre-des-problemes-avec-des-nombres-relatifs",
+        "title": "Révision ciblée — Résoudre des problèmes avec des nombres relatifs"
+      },
+      "objectives": [
+        {
+          "objectiveId": "objective-m5-rel-problemes-revision",
+          "text": "Traduire des positions, variations et écarts par des nombres relatifs et interpréter le résultat avec son unité.",
+          "notionIds": [
+            "notion-m5-rel-problemes"
+          ],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ]
+        }
+      ],
+      "officialExpectations": [
+        {
+          "expectationId": "expectation-m5-rel-problemes",
+          "text": "Traduire des positions, variations et écarts par des nombres relatifs et interpréter le résultat avec son unité.",
+          "sourceIds": [
+            "src-programme-cycle4-2026"
+          ]
+        }
+      ],
+      "prerequisites": [],
+      "notions": [
+        {
+          "notionId": "notion-m5-rel-problemes",
+          "title": "Modélisation de situations par des relatifs",
+          "definition": "Un relatif peut représenter une position par rapport à une origine, une variation ou un solde. Il faut définir zéro et le sens des signes.",
+          "competencyIds": [
+            "competency-m5-rel-problemes"
+          ]
+        }
+      ],
+      "competencies": [
+        {
+          "competencyId": "competency-m5-rel-problemes",
+          "notionId": "notion-m5-rel-problemes",
+          "title": "Traduire des positions, variations et écarts par des nombres relatifs et interpréter le résultat avec son unité.",
+          "officialExpectationIds": [
+            "expectation-m5-rel-problemes"
+          ]
+        }
+      ],
+      "structure": {
+        "course": [
+          {
+            "blockId": "m5-rel-problemes-revision-course",
+            "notionId": "notion-m5-rel-problemes",
+            "title": "Rappel ciblé",
+            "body": "Un relatif peut représenter une position par rapport à une origine, une variation ou un solde. Il faut définir zéro et le sens des signes. Identifier la grandeur et l'unité, définir la référence zéro, traduire les hausses/baisses par des nombres signés, écrire une expression, calculer puis interpréter.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "definitions": [
+          {
+            "blockId": "m5-rel-problemes-revision-definition",
+            "notionId": "notion-m5-rel-problemes",
+            "title": "Définition",
+            "body": "Un relatif peut représenter une position par rapport à une origine, une variation ou un solde. Il faut définir zéro et le sens des signes.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "methods": [
+          {
+            "blockId": "m5-rel-problemes-revision-method",
+            "notionId": "notion-m5-rel-problemes",
+            "title": "Méthode",
+            "body": "Identifier la grandeur et l'unité, définir la référence zéro, traduire les hausses/baisses par des nombres signés, écrire une expression, calculer puis interpréter.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-rel-problemes-revision-example",
+            "notionId": "notion-m5-rel-problemes",
+            "title": "Exemple résolu",
+            "body": "Un sous-marin à −35 m descend de 12 m puis remonte de 20 m : −35−12+20=−27 m.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "frequentErrors": [
+          {
+            "blockId": "m5-rel-problemes-revision-errors",
+            "notionId": "notion-m5-rel-problemes",
+            "title": "Erreurs fréquentes",
+            "body": "Confondre température et baisse de température ; inverser le signe d'une hausse ; confondre variation totale et position finale.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-relatifs-operatoires"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "advanced": [],
+        "exercises": [],
+        "revisions": [
+          "NC-21-REV-Q01"
+        ],
+        "evaluation": []
+      },
+      "questions": [
+        {
+          "questionId": "NC-21-REV-Q01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Un solde est de −9 € puis reçoit un versement de 12 €. Quel est le nouveau solde ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC-21-REV-Q01-A",
+              "text": "+3 €"
+            },
+            {
+              "choiceId": "NC-21-REV-Q01-B",
+              "text": "−21 €"
+            },
+            {
+              "choiceId": "NC-21-REV-Q01-C",
+              "text": "−3 €"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC-21-REV-Q01-A"
+          ],
+          "explanation": "−9+12=+3 € ; le compte devient créditeur de 3 €.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null
+        }
+      ]
+    }
+  ]
+}
