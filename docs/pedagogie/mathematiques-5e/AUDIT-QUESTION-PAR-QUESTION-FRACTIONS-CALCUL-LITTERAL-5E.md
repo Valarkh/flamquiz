@@ -87,3 +87,19 @@ Cette revue est un contrôle interne par l'auteur du lot. Elle ne remplace pas u
 ## 6. Décision de statut
 
 Le lot a été nettoyé sur des défauts éditoriaux identifiés et ses réponses ont fait l'objet d'un premier contrôle interne. Il reste au statut **draft**. Il n'est ni validé par un enseignant, ni prêt à publier, ni intégré en production. La suite doit porter sur les évaluations, les bindings M180 et la revue indépendante, sans recommencer la rédaction des 16 leçons.
+
+
+## 7. Contrôle complémentaire des ressources correctives
+
+Les 16 ressources correctives ont également été parcourues. Chacune contient une question corrective ciblée, soit 16 questions supplémentaires, distinctes dans leurs identifiants des 134 questions principales. Deux défauts mineurs ont été corrigés :
+- `F10-REM-Q01` conservait le distracteur non défini `5/0` et une explication trop générique ; le distracteur est remplacé par `5/18` et la correction explicite pourquoi le dénominateur est conservé.
+- `NC02-REM-Q01` indiquait seulement la lettre de la bonne réponse ; l'explication précise désormais que « le triple de x » est (3x), puis qu'on ajoute 5.
+
+Contrôle structurel de l'ensemble du lot après ces corrections :
+- 16 leçons et 16 ressources correctives ;
+- 134 questions principales + 16 questions correctives = 150 questions ;
+- 150 identifiants de question uniques et 530 identifiants de choix uniques ;
+- aucune question avec réponse correcte absente des choix, aucun énoncé ou corrigé vide ;
+- toutes les leçons restent au statut `draft`.
+
+Les questions correctives reprennent volontairement une question d'entrée de leur leçon associée pour permettre un rappel ciblé après erreur. Cette répétition entre question principale et ressource corrective n'est pas comptée comme un doublon accidentel ; elle doit néanmoins être confirmée en revue pédagogique. Les deux répétitions internes au lot principal ont, elles, été différenciées.
