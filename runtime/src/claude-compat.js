@@ -418,7 +418,12 @@ export function createClaudeCompatibility({
       if (revisionOf && sourceImages.length > 0) throw new TypeError("revision reuse does not accept images");
       const images = await Promise.all(sourceImages.map(imageBlobToDataUrl));
       const revisionFingerprint = revisionOf ? "\n" + JSON.stringify(revisionOf) : "";
-      const fingerprint = await hashPort.sha256(prompt + "\n" + images.join("\n") + revisionFingerprint);
+      const expectedQuestionCount = options.expectedQuestionCount;
+      if (expectedQuestionCount !== undefined && expectedQuestionCount !== 8) {
+        throw new TypeError("expectedQuestionCount must be 8 for the native photo contract");
+      }
+      const questionContractFingerprint = expectedQuestionCount === undefined ? "" : `\nquestionCount:${expectedQuestionCount}`;
+      const fingerprint = await hashPort.sha256(prompt + "\n" + images.join("\n") + revisionFingerprint + questionContractFingerprint);
       let pending = readPendingGeneration();
       if (pending && pending.fingerprint !== fingerprint) {
         // Never overwrite an intent whose publication or quota outcome is uncertain.
@@ -472,6 +477,7 @@ export function createClaudeCompatibility({
           level: options.level,
           chapterId: options.chapterId,
           ...(revisionOf ? { revisionOf } : {}),
+          ...(expectedQuestionCount === undefined ? {} : { expectedQuestionCount }),
           generationId: pending.generationId,
           signal: options.signal,
           onProgress: options.onText
@@ -511,6 +517,10 @@ export function createClaudeCompatibility({
         || !isValidQuizForStart(quiz)
         || (quiz.profileId && quiz.profileId !== profileId)) {
         throw new M153Error("SERVER_RESPONSE_INVALID", "Generated quiz response is invalid; recovery intent was preserved");
+      }
+      if (expectedQuestionCount !== undefined && quiz?.questions?.length !== expectedQuestionCount) {
+        throw new M153Error("SERVER_RESPONSE_INVALID",
+          "Generated quiz does not satisfy the expected question count; recovery intent was preserved");
       }
       if (revisionOf && !isValidRevisionQuiz(quiz, revisionOf)) {
         throw new M153Error("SERVER_RESPONSE_INVALID", "Generated revision does not match its source or SIMPLE contract; recovery intent was preserved");

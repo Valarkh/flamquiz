@@ -87,6 +87,24 @@ test('M171 L1 — choix équivalents et doublons exacts restent refusés', async
   await assert.rejects(generate(duplicated), error => error.code === 'AI_QUIZ_INVALID');
 });
 
+test('M187 L1 — le contrat natif exige exactement 8 questions sans changer le mode adaptatif', async () => {
+  let request;
+  const exact = generatorFor(quizWith(8), 'openai', value => { request = value; });
+  const result = await exact({ prompt: 'Analyse la leçon', images: [image], expectedQuestionCount: 8 });
+  assert.equal(result.questions.length, 8);
+  assert.match(request.body.messages[0].content, /Produis exactement 8 questions/);
+  await assert.rejects(
+    generatorFor(quizWith(2))({ prompt: 'Analyse la leçon', images: [image], expectedQuestionCount: 8 }),
+    error => error.code === 'AI_QUIZ_INVALID' && error.status === 502
+  );
+  await assert.rejects(
+    generatorFor(quizWith(2))({ prompt: 'Analyse la leçon', images: [image], expectedQuestionCount: 2 }),
+    error => error.code === 'AI_QUESTION_COUNT_INVALID' && error.status === 400
+  );
+  const adaptive = await generate(quizWith(2));
+  assert.equal(adaptive.questions.length, 2);
+});
+
 test('M171 L1 — les instructions OpenAI et Anthropic demandent des questions justifiées sans objectif de huit', async () => {
   for (const provider of ['openai', 'anthropic']) {
     let request;

@@ -164,16 +164,15 @@ async function browserApi(page, path, method = 'GET', body = undefined) {
   }, { base: API_BASE_URL, path, method, body });
 }
 
-async function gameFrame(page, entry) {
-  const frame = page.frameLocator('iframe.game-frame');
+async function nativePhotoHome(page, entry) {
   try {
-    await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
+    await page.locator('[data-photo-creation] [data-photo-input]').waitFor({ timeout: 40000 });
+    assert.equal(await page.locator('iframe.game-frame').count(), 0);
   } catch (error) {
-    const game = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
-    const text = game ? await game.evaluate(() => document.body?.innerText || '').catch(() => '') : '';
-    throw new Error(`game unavailable: ${text.slice(0, 1000)} — ${entry.errors.join('; ')} — ${error.message}`);
+    const text = await page.locator('body').innerText().catch(() => '');
+    throw new Error(`native photo unavailable: ${text.slice(0, 1000)} — ${entry.errors.join('; ')} — ${error.message}`);
   }
-  return frame;
+  return page;
 }
 
 async function makeLessonPng(page, label) {
@@ -204,20 +203,13 @@ async function makeLessonJpegWithExif(page, label) {
   return addExifGps(Buffer.from(dataUrl.split(',')[1], 'base64'));
 }
 
-async function backToGameHome(frame) {
-  const back = frame.getByText('Retour à l’accueil');
-  if (await back.count() && await back.first().isVisible().catch(() => false)) {
-    await back.first().dispatchEvent('click');
-    await frame.getByText('Mes révisions').waitFor({ timeout: 30000 });
-  }
-}
-
-async function createQuizViaUi(frame, image) {
+async function createQuizViaUi(page, image) {
   const file = Buffer.isBuffer(image) ? { name: 'lecon.png', mimeType: 'image/png', buffer: image } : image;
-  await backToGameHome(frame);
-  await frame.locator('input[type=file]').setInputFiles(file);
-  await frame.getByText('Lancer la création').waitFor({ timeout: 20000 });
-  await frame.getByText('Lancer la création').dispatchEvent('click');
+  await page.locator('[data-photo-input]').setInputFiles(file);
+  await page.locator('[data-photo-state="ready"]').waitFor({ timeout: 30000 });
+  const generate = page.locator('[data-photo-generate]');
+  assert.equal(await generate.isEnabled(), true);
+  await generate.click();
 }
 
 async function waitForSql(description, query, predicate, timeoutMs = 40000) {
@@ -279,11 +271,11 @@ test('M170-B2 Chromium+backend réel : solde invité, publication, erreurs et é
 
   await page.locator('#open-guest-game').click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
-  const frame = await gameFrame(page, entry);
+  await nativePhotoHome(page, entry);
   const firstPng = await makeLessonPng(page, 'Leçon B2 UI 1');
   let callsBefore = providerState.calls;
-  await createQuizViaUi(frame, firstPng);
-  await frame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
+  await createQuizViaUi(page, firstPng);
+  await page.locator('[data-photo-result]').getByText('Quiz prêt').waitFor({ timeout: 90000 });
   await page.waitForFunction(() => document.querySelector('[data-ai-quota]')?.textContent.includes('2 / 3 générations disponibles'), undefined, { timeout: 40000 });
   assert.equal(providerState.calls - callsBefore, 1);
   assert.equal(providerState.lastHadImage, true);
@@ -293,8 +285,8 @@ test('M170-B2 Chromium+backend réel : solde invité, publication, erreurs et é
   providerState.behavior = 'unusable';
   const unusablePng = await makeLessonPng(page, 'Leçon B2 UI illisible');
   callsBefore = providerState.calls;
-  await createQuizViaUi(frame, unusablePng);
-  await frame.getByText(/Je n’ai pas pu lire la leçon/).waitFor({ timeout: 90000 });
+  await createQuizViaUi(page, unusablePng);
+  await page.getByText(/Je n’ai pas pu lire la leçon/).waitFor({ timeout: 90000 });
   assert.equal(providerState.calls - callsBefore, 1);
   assert.match(await panel.textContent(), /2 \/ 3 générations disponibles/);
   allocation = await state.sql`select debited_units, reserved_units from flamquiz.guest_ai_allocations where account_id = ${guest.owner_account_id}`;
@@ -302,8 +294,8 @@ test('M170-B2 Chromium+backend réel : solde invité, publication, erreurs et é
 
   providerState.behavior = 'ok';
   const secondPng = await makeLessonPng(page, 'Leçon B2 UI 2');
-  await createQuizViaUi(frame, secondPng);
-  await frame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
+  await createQuizViaUi(page, secondPng);
+  await page.locator('[data-photo-result]').getByText('Quiz prêt').waitFor({ timeout: 90000 });
   await page.waitForFunction(() => document.querySelector('[data-ai-quota]')?.textContent.includes('1 / 3 générations disponibles'), undefined, { timeout: 40000 });
   allocation = await state.sql`select debited_units, reserved_units from flamquiz.guest_ai_allocations where account_id = ${guest.owner_account_id}`;
   assert.deepEqual(allocation[0], { debited_units: 2, reserved_units: 0 });
@@ -356,19 +348,7 @@ test('P9-R2 L3 : assainissement fail-closed, zéro effet SQL sur refus et octets
   const guest = await guestRow(displayName);
   await page.locator('#open-guest-game').click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
-  const frame = await gameFrame(page, entry);
-  const game = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
-  assert.ok(game);
-  await game.evaluate(() => {
-    const originalSample = sample;
-    window.__p9r2SampleCalls = 0;
-    sample = {
-      json(...args) {
-        window.__p9r2SampleCalls += 1;
-        return originalSample.json(...args);
-      }
-    };
-  });
+  await nativePhotoHome(page, entry);
   const aiPosts = [];
   const onRequest = request => {
     if (request.method() === 'POST' && /\/profiles\/[0-9a-f-]+\/ai\/quiz$/.test(new URL(request.url()).pathname)) {
@@ -378,12 +358,10 @@ test('P9-R2 L3 : assainissement fail-closed, zéro effet SQL sur refus et octets
   page.on('request', onRequest);
   t.after(() => page.off('request', onRequest));
   const providerCallsBefore = providerState.calls;
-  const resetEvidence = async () => {
+  const resetEvidence = () => {
     aiPosts.length = 0;
-    await game.evaluate(() => { window.__p9r2SampleCalls = 0; });
   };
   const assertNoGeneration = async () => {
-    assert.equal(await game.evaluate(() => window.__p9r2SampleCalls), 0, 'sample.json must not be called');
     assert.deepEqual(aiPosts, [], 'no generation POST must be emitted');
     assert.equal(providerState.calls, providerCallsBefore, 'no provider call must be emitted');
     const evidence = await state.sql`
@@ -400,45 +378,45 @@ test('P9-R2 L3 : assainissement fail-closed, zéro effet SQL sur refus et octets
     assert.deepEqual(allocation[0], { debited_units: 0, reserved_units: 0 });
   };
   const clearSelectedPhotos = async () => {
-    await backToGameHome(frame);
-    await game.evaluate(() => {
-      for (const photo of enAttente) URL.revokeObjectURL(photo.url);
-      enAttente.length = 0;
-    });
+    while (await page.locator('[data-photo-remove]').count()) {
+      await page.locator('[data-photo-remove]').first().click();
+      await page.waitForTimeout(50);
+    }
   };
   const submitRejected = async files => {
     await clearSelectedPhotos();
-    await frame.locator('input[type=file]').setInputFiles(files);
-    await frame.getByText('Lancer la création').dispatchEvent('click');
+    await page.locator('[data-photo-input]').setInputFiles(files);
+    await page.locator('[data-photo-state="invalid"]').waitFor({ timeout: 30000 });
+    assert.equal(await page.locator('[data-photo-generate]').isDisabled(), true);
+    await page.locator('[data-photo-generate]').dispatchEvent('click');
     try {
-      await frame.getByText(/Une photo n’a pas pu être lue/).waitFor({ timeout: 30000 });
+      await page.getByText(/Une photo n’a pas pu être lue/).waitFor({ timeout: 30000 });
     } catch (error) {
-      const body = await frame.locator('body').innerText();
-      const sampleCalls = await game.evaluate(() => window.__p9r2SampleCalls);
-      throw new Error(`image_rejected not shown: ${body.slice(0, 1000)} — sampleCalls=${sampleCalls} — aiPosts=${aiPosts.length}`);
+      const body = await page.locator('body').innerText();
+      throw new Error(`image_rejected not shown: ${body.slice(0, 1000)} — aiPosts=${aiPosts.length}`);
     }
     await assertNoGeneration();
   };
   const validPng = await makeLessonPng(page, 'Leçon P9-R2 valide');
 
   await resetEvidence();
-  await game.evaluate(() => {
+  await page.evaluate(() => {
     window.__p9r2OriginalToBlob = HTMLCanvasElement.prototype.toBlob;
     HTMLCanvasElement.prototype.toBlob = function (callback) { callback(null); };
   });
   await submitRejected([{ name: 'toblob-null.png', mimeType: 'image/png', buffer: validPng }]);
-  await game.evaluate(() => {
+  await page.evaluate(() => {
     HTMLCanvasElement.prototype.toBlob = window.__p9r2OriginalToBlob;
     delete window.__p9r2OriginalToBlob;
   });
 
   await resetEvidence();
-  await game.evaluate(() => {
+  await page.evaluate(() => {
     window.__p9r2OriginalCreateImageBitmap = window.createImageBitmap;
     window.createImageBitmap = async () => { throw new DOMException('rejected', 'EncodingError'); };
   });
   await submitRejected([{ name: 'decode-failure.png', mimeType: 'image/png', buffer: validPng }]);
-  await game.evaluate(() => {
+  await page.evaluate(() => {
     window.createImageBitmap = window.__p9r2OriginalCreateImageBitmap;
     delete window.__p9r2OriginalCreateImageBitmap;
   });
@@ -454,9 +432,8 @@ test('P9-R2 L3 : assainissement fail-closed, zéro effet SQL sur refus et octets
   assert.equal(original.includes(Buffer.from(GPS_MARKER)), true);
   await resetEvidence();
   await clearSelectedPhotos();
-  await createQuizViaUi(frame, { name: 'exif-gps.jpg', mimeType: 'image/jpeg', buffer: original });
-  await frame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
-  assert.equal(await game.evaluate(() => window.__p9r2SampleCalls), 1);
+  await createQuizViaUi(page, { name: 'exif-gps.jpg', mimeType: 'image/jpeg', buffer: original });
+  await page.locator('[data-photo-result]').getByText('Quiz prêt').waitFor({ timeout: 90000 });
   assert.equal(aiPosts.length, 1);
   assert.equal(providerState.calls, providerCallsBefore + 1);
   assert.equal(providerState.lastImageMetadata.length, 1);
