@@ -136,7 +136,8 @@ async function storageFact(page) {
       hasConversionIntent: localStorage.getItem('flamquiz.guest-conversion-intent.v1') !== null,
       indexedDBCount: databases.length,
       indexedDBNameHashes: await Promise.all(databases.map(database => sha256(database.name || ''))),
-      serviceWorkerCount: registrations.length
+      nonShellServiceWorkerCount: registrations.filter(registration => new URL(registration.scope).pathname !== '/').length,
+      shellServiceWorkerCount: registrations.filter(registration => new URL(registration.scope).pathname === '/').length
     };
   });
 }
@@ -216,6 +217,7 @@ test('P9-R4 Chromium — découverte, identité, restauration et interruption r�
   await page.goto(APP_ORIGIN + '/', { waitUntil: 'domcontentloaded' });
   await page.locator('#guest-start').waitFor({ timeout: 40000 });
   await page.waitForTimeout(750);
+  await page.waitForFunction(() => document.documentElement.dataset.offlineShell === 'ready');
   const discoveryCounts = await databaseCounts();
   evidence.databaseDeltas.discovery = delta(baseline, discoveryCounts);
   assert.deepEqual(evidence.databaseDeltas.discovery, {
@@ -224,10 +226,11 @@ test('P9-R4 Chromium — découverte, identité, restauration et interruption r�
   evidence.storage.discovery = await storageFact(page);
   assert.equal(evidence.storage.discovery.hasAuthSession, false);
   assert.equal(evidence.storage.discovery.hasDeviceId, false);
-  assert.equal(evidence.storage.discovery.serviceWorkerCount, 0);
+  assert.equal(evidence.storage.discovery.nonShellServiceWorkerCount, 0);
+  assert.equal(evidence.storage.discovery.shellServiceWorkerCount, 1);
   const discoveryRequests = phaseRequests(entry, 'discovery');
   assert.ok(discoveryRequests.some(record => record.path === '/runtime-config.json'));
-  assert.ok(discoveryRequests.some(record => record.external && record.origin === 'https://fonts.googleapis.com'));
+  assert.equal(discoveryRequests.some(record => record.external && record.origin === 'https://fonts.googleapis.com'), false);
   assert.equal(discoveryRequests.some(record => record.path.startsWith('/auth/v1/')), false);
   assert.equal(apiRequests(entry, 'discovery').some(record => /^\/(devices|guest|family|profiles|account|sessions)/.test(record.path)), false);
   evidence.phases.discovery = {
