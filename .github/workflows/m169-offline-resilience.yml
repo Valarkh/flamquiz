@@ -19,11 +19,15 @@ jobs:
   l1-l2:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e'
     runs-on: ubuntu-latest
+    env:
+      E2E_ARTIFACT_DIR: /tmp/m169-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Préparer les artefacts L1/L2
+        run: mkdir -p /tmp/m169-artifacts
       - name: Runtime — vérifications et tests unitaires L1 (dont M169 offline→online)
         working-directory: runtime
         run: npm run check && npm test
@@ -51,11 +55,22 @@ jobs:
           exit 1
       - name: Tests L2 Chromium complets (M160→M168 dont M164 session, non-régression)
         working-directory: runtime-app
-        run: npm run test:e2e
+        run: |
+          set -o pipefail
+          npm run test:e2e 2>&1 | tee /tmp/m169-artifacts/chromium-l2.tap
+      - name: Publier les preuves L1/L2
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m169-offline-l1-l2-logs
+          path: /tmp/m169-artifacts/
+          if-no-files-found: ignore
 
   l3-e2e:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e'
     runs-on: ubuntu-latest
+    env:
+      E2E_ARTIFACT_DIR: /tmp/m169-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
