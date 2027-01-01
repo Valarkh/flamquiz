@@ -2470,10 +2470,10 @@ function play(quiz,reprise){
     if(x.interaction){const guide=box('qguide');guide.dataset.interactionKind=x.interaction.kind;guide.setAttribute('role','note');guide.setAttribute('aria-label','Manipulation guidée');guide.textContent='Manipulation guidée : '+x.interaction.instruction;card.append(guide)}
     if(Array.isArray(x.media))for(const media of x.media){const figure=document.createElement('figure');figure.className='qmedia';const img=new Image();img.src='data:'+media.mimeType+';base64,'+media.dataBase64;img.alt=media.alt;img.width=media.width;img.height=media.height;img.dataset.mediaId=media.mediaId;img.dataset.questionVersion=media.questionVersion;figure.append(img);card.append(figure)}
     interaction.append(cv);card.append(interaction);if(i>0)card.classList.add('suite');
-    let picked=answers[i]===null||answers[i]===undefined?-1:answers[i],next=null;
+    let picked=answers[i]===null||answers[i]===undefined?-1:answers[i],next=null,advancing=false;
     const nextLabel=x.hasTransferCheck?'Question de transfert':i+1<total?'Question suivante':'Voir le score';
     const feedbackExplanation=()=>picked>=0&&picked!==x.answer&&x.feedbackByChoice?.[String(picked)]?x.feedbackByChoice[String(picked)]:x.why;
-    const showNext=()=>{if(next)return;next=document.createElement('button');next.className='hit';next.setAttribute('aria-label',nextLabel);const advance=()=>{sessionTransferContinuation=null;i++;i<total?ask():end()};next.onclick=()=>{if(x.hasTransferCheck&&NATIVE_HOST){if(sessionTransferContinuation)return;sessionTransferContinuation={advance,questionIndex:i,questionId:x.questionId,transferId:x.transferCheckId};next.disabled=true;sessionPost('transfer-request',{startId:sessionLastStartId,questionIndex:i,questionId:x.questionId,transferId:x.transferCheckId});return}advance()};interaction.append(next);paint();next.scrollIntoView({block:'nearest'})};
+    const showNext=()=>{if(next)return;next=document.createElement('button');next.className='hit';next.setAttribute('aria-label',nextLabel);const advance=()=>{if(advancing)return;advancing=true;sessionTransferContinuation=null;i++;i<total?ask():end()};next.onclick=()=>{if(x.hasTransferCheck&&NATIVE_HOST){if(sessionTransferContinuation)return;sessionTransferContinuation={advance,questionIndex:i,questionId:x.questionId,transferId:x.transferCheckId};next.disabled=true;sessionPost('transfer-request',{startId:sessionLastStartId,questionIndex:i,questionId:x.questionId,transferId:x.transferCheckId});return}advance()};interaction.append(next);paint();next.scrollIntoView({block:'nearest'})};
     const wrap=(g,text,max)=>{const out=[];let l='';text.split(' ').forEach(w=>{const t=l?l+' '+w:w;if(l&&g.measureText(t).width>max){out.push(l);l=w}else l=t});out.push(l);return out};
     const drawPill=(g,y,fill,stroke)=>{g.beginPath();g.roundRect(40,y,920,132,66);g.fillStyle=fill;g.fill();g.lineWidth=3;g.strokeStyle=stroke;g.stroke()};
     const mark=(g,cx,cy,r,color,ok)=>{g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle=color;g.fill();g.strokeStyle='#fff';g.lineWidth=r/5;g.lineCap=g.lineJoin='round';g.beginPath();
@@ -2562,6 +2562,14 @@ function play(quiz,reprise){
     };
     paint();document.fonts?.load('900 50px Nunito').then(paint);
     pill('Voir mes détails','blue',()=>results());pill('Recommencer','outline',()=>play(quiz));button('Retour à l’accueil',()=>home(),'lien');
+    const corrections=el('details','',{className:'corrections'}),summary=document.createElement('summary');summary.textContent='Revoir les corrections';corrections.append(summary);
+    quiz.questions.forEach((question,index)=>{
+      const item=document.createElement('section'),chosen=answers[index],chosenText=Number.isInteger(chosen)&&question.choices[chosen]!==undefined?question.choices[chosen]:'Sans réponse';
+      const explanation=Number.isInteger(chosen)&&chosen>=0&&chosen!==question.answer&&question.feedbackByChoice?.[String(chosen)]?question.feedbackByChoice[String(chosen)]:question.why;
+      item.className='card correction';
+      const rows=[`${index+1}. ${question.q}`,`Ta réponse : ${chosenText}`,`Bonne réponse : ${question.choices[question.answer]}`,explanation||'',question.tip?`Astuce : ${question.tip}`:''];
+      rows.filter(Boolean).forEach(text=>{const paragraph=document.createElement('p');paragraph.textContent=text;item.append(paragraph)});corrections.append(item);
+    });
   }
 }
 

@@ -3,6 +3,8 @@ name: HOME-NATIVE-V1
 on:
   push:
     branches: [integration/progression-hardening-m171-20261229]
+  pull_request:
+    branches: [integration/progression-hardening-m171-20261229]
   workflow_dispatch:
 
 permissions:

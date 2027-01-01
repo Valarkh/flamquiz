@@ -3,8 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 const ORIGIN = 'http://127.0.0.1:4173';
+const ARTIFACT_DIR = process.env.HOME_NATIVE_ARTIFACT_DIR || '/tmp/m183-artifacts';
 const FAMILY_ID = '11111111-1111-4111-8111-111111111111';
 const PROFILE_A = '22222222-2222-4222-8222-222222222222';
 const PROFILE_B = '44444444-4444-4444-8444-444444444444';
@@ -418,5 +421,51 @@ test('L2 isolation du canal : messages forgés ignorés (source, profil, schéma
   assert.equal(world.putCalls.length, legitimatePuts, `aucun message forgé ne déclenche de sauvegarde: ${JSON.stringify(unexpectedPuts)}`);
   assert.equal(await frame.locator('canvas[aria-label*="2+2"]').count(), 1, 'le quiz légitime reste actif');
   assert.equal(await page.locator('[data-paused-quiz]').count(), 0);
+  assert.deepEqual(pageErrors, []);
+});
+
+test('L2 double activation de Question suivante : une seule question est avancée', async t => {
+  const world = makeWorld();
+  const { page, pageErrors } = await openApp(t, world);
+  await login(page);
+  const frame = await openAliceSpace(page);
+  await startDemoQuiz(page, frame);
+  await frame.locator('button.hit[aria-label="4"]').dispatchEvent('click');
+  await frame.locator('button.hit[aria-label="Question suivante"]').evaluate(button => {
+    button.click();
+    button.click();
+  });
+  await frame.locator('canvas[aria-label*="3+3"], canvas[aria-label*="4+4"]').first().waitFor({ timeout: 5000 });
+  assert.equal(await frame.locator('canvas[aria-label*="3+3"]').count(), 1, 'Q2 reste la question courante');
+  assert.equal(await frame.locator('canvas[aria-label*="4+4"]').count(), 0, 'Q3 ne doit pas être sautée');
+  assert.deepEqual(pageErrors, []);
+});
+
+test('L2 résultat : les corrections restent consultables sans rejouer le quiz', async t => {
+  const world = makeWorld();
+  const { page, pageErrors } = await openApp(t, world);
+  await page.setViewportSize({ width: 360, height: 640 });
+  await login(page);
+  const frame = await openAliceSpace(page);
+  await startDemoQuiz(page, frame);
+  await answerAndNext(frame, '3');
+  await frame.locator('canvas[aria-label*="3+3"]').waitFor();
+  await answerAndNext(frame, '6');
+  await frame.locator('canvas[aria-label*="4+4"]').waitFor();
+  await answerAndNext(frame, '8', 'Voir le score');
+  await frame.getByText('Tu as obtenu :').waitFor({ timeout: 15000 });
+  await frame.getByText('2 / 3').waitFor();
+  const completionsBefore = world.completions;
+  await frame.locator('details.corrections summary').dispatchEvent('click');
+  const corrections = frame.locator('details.corrections');
+  assert.match(await corrections.textContent(), /Combien font 2\+2/);
+  assert.match(await corrections.textContent(), /Ta réponse : 3/);
+  assert.match(await corrections.textContent(), /Bonne réponse : 4/);
+  assert.match(await corrections.textContent(), /2\+2=4/);
+  assert.match(await corrections.textContent(), /Combien font 3\+3/);
+  assert.equal(world.completions, completionsBefore, 'la consultation ne relance aucune complétion');
+  await corrections.scrollIntoViewIfNeeded();
+  mkdirSync(ARTIFACT_DIR, { recursive: true });
+  await page.screenshot({ path: resolve(ARTIFACT_DIR, 'm183-mobile-corrections-360x640.png'), fullPage: true });
   assert.deepEqual(pageErrors, []);
 });
