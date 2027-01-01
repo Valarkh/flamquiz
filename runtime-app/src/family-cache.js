@@ -1,5 +1,5 @@
 import { canonicalize } from "../../prototype-local/m153-quiz-completion/src/canonical.js";
-import { resolveSnapshotApplication } from "../../runtime/src/snapshot-guard.js";
+import { resolveSnapshotApplication, snapshotGuardError } from "../../runtime/src/snapshot-guard.js";
 
 export const FAMILY_CACHE_PREFIX = "flamquiz.family-snapshot.v1.";
 
@@ -111,4 +111,42 @@ export function removeFamilyCache(storage, userId) {
   } catch {
     return false;
   }
+}
+
+export function resolveFamilyRefresh({ snapshot, access, familyFromCache, response, preserveCacheOnStale = false }) {
+  const nextAccess = response.access || { kind: "adult", state: "adult_finalized" };
+  const decision = resolveSnapshotApplication(snapshot, response.snapshot);
+  if (decision.reason === "conflict") {
+    return {
+      decision,
+      snapshot,
+      access: preserveCacheOnStale ? access : nextAccess,
+      familyFromCache: preserveCacheOnStale ? true : familyFromCache,
+      persist: false,
+      error: snapshotGuardError(decision)
+    };
+  }
+  if (decision.apply) {
+    return { decision, snapshot: response.snapshot, access: nextAccess, familyFromCache: false, persist: true, error: null };
+  }
+  if (decision.reason === "identical") {
+    return { decision, snapshot, access: nextAccess, familyFromCache: false, persist: true, error: null };
+  }
+  if (preserveCacheOnStale) {
+    return { decision, snapshot, access, familyFromCache: true, persist: false, error: null };
+  }
+  return { decision, snapshot, access: nextAccess, familyFromCache: false, persist: true, error: null };
+}
+
+export function createFamilyRefreshScheduler(refresh) {
+  if (typeof refresh !== "function") throw new TypeError("family refresh function is required");
+  let pending = null;
+  return function scheduleFamilyRefresh() {
+    if (pending) return pending;
+    const promise = Promise.resolve().then(refresh).finally(() => {
+      if (pending === promise) pending = null;
+    });
+    pending = promise;
+    return promise;
+  };
 }

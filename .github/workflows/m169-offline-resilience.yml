@@ -3,6 +3,9 @@ name: M169 résilience hors ligne — L1/L2/L3 réels et parcours intégrés M16
 on:
   push:
     branches: [feature/m169-offline-resilience-20261229]
+  pull_request:
+    branches: [integration/progression-hardening-m171-20261229]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +17,7 @@ concurrency:
 
 jobs:
   l1-l2:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +33,9 @@ jobs:
       - name: Application — installation et Chromium réel
         working-directory: runtime-app
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Application — tests unitaires L1
+        working-directory: runtime-app
+        run: node --test --test-concurrency=1 test/unit/*.test.js
       - name: Build de l'application
         working-directory: runtime-app
         run: npm run build
@@ -47,6 +54,7 @@ jobs:
         run: npm run test:e2e
 
   l3-e2e:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

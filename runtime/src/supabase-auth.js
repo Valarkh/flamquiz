@@ -15,6 +15,25 @@ function parsedSession(value) {
   }
 }
 
+function findSessionKey(storage) {
+  try {
+    const indexed = storage.getItem(AUTH_STORAGE_KEY);
+    if (indexed && parsedSession(storage.getItem(indexed))) return indexed;
+    if (indexed) storage.removeItem(AUTH_STORAGE_KEY);
+    if (typeof storage.length === "number" && typeof storage.key === "function") {
+      for (let index = 0; index < storage.length; index += 1) {
+        const key = storage.key(index);
+        if (!key || !/^sb-.*-auth-token$/.test(key)) continue;
+        if (parsedSession(storage.getItem(key))) {
+          try { storage.setItem(AUTH_STORAGE_KEY, key); } catch {}
+          return key;
+        }
+      }
+    }
+  } catch {}
+  return null;
+}
+
 export function createBrowserAuthStorage(storage = globalThis.localStorage) {
   if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function"
     || typeof storage.removeItem !== "function") throw new TypeError("persistent auth storage is required");
@@ -34,7 +53,7 @@ export function createBrowserAuthStorage(storage = globalThis.localStorage) {
     },
     getLastSession() {
       try {
-        const key = storage.getItem(AUTH_STORAGE_KEY);
+        const key = findSessionKey(storage);
         return key ? parsedSession(storage.getItem(key)) : null;
       } catch {
         return null;

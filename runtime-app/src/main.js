@@ -7,7 +7,7 @@ import { verifyRevisionResolution } from "../../runtime/src/revision-offline.js"
 import { isValidRevisionResourceRequest, revisionResourceRequestKey } from "../../runtime/src/revision-contract.js";
 import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, startVersionForQuiz } from "../../runtime/src/session-protocol.js";
 import { getNearTransferCheck, resolveAnswerFeedback } from "../../runtime/src/pedagogical-feedback.js";
-import { resolveSnapshotApplication, snapshotGuardError, validateServerSnapshot } from "../../runtime/src/snapshot-guard.js";
+import { resolveSnapshotApplication, validateServerSnapshot } from "../../runtime/src/snapshot-guard.js";
 import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache, normalizeCatalogueResponse, normalizeCatalogueQuizzesResponse, readNativeCatalogueCache, writeNativeCatalogueCache, isOfficialCatalogueQuiz, findAuthorizedOfficialQuiz, restoreAuthorizedOfficialSession } from "./native-home.js";
 import { buildCatalogueNavigationModel, resolveCatalogueLessonQuizzes } from "./catalogue-roadmap-primitives.js";
 import { mountNativeCatalogueNavigation } from "./catalogue-navigation-controller.js";
@@ -17,7 +17,7 @@ import {
   readPendingRevision, writePendingRevision, clearPendingRevision
 } from "./revision-cache.js";
 import { createRevisionKeyringController } from "./revision-keyring-controller.js";
-import { readFamilyCache, writeFamilyCache, removeFamilyCache } from "./family-cache.js";
+import { readFamilyCache, writeFamilyCache, removeFamilyCache, resolveFamilyRefresh, createFamilyRefreshScheduler } from "./family-cache.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -228,24 +228,42 @@ async function profileBaseRevision(profileId) {
   return response.snapshot.revision;
 }
 
-async function refreshFamily({ isCurrent = () => true } = {}) {
+async function refreshFamily({ isCurrent = () => true, preserveCacheOnStale = false } = {}) {
   const generation = state.profileFlowGeneration;
   const current = () => generation === state.profileFlowGeneration && isCurrent();
   const response = await state.runtime.getFamilySnapshot();
   // Aucun état global ne doit être muté si l'écran appelant a été remplacé pendant le réseau.
   if (!current()) return null;
-  state.access = response.access || { kind: "adult", state: "adult_finalized" };
-  // M165.1.1 — un snapshot de famille plus ancien ne remplace jamais un plus récent ;
-  // à révision identique, seul un contenu identique est acceptable (DEC-035).
-  const decision = resolveSnapshotApplication(state.familySnapshot, response.snapshot);
-  if (decision.reason === "conflict") throw snapshotGuardError(decision);
-  if (decision.apply) setFamilySnapshot(response.snapshot);
-  else {
-    state.familyFromCache = false;
-    void persistFamilySnapshot(state.familySnapshot, state.access);
-  }
+  const outcome = resolveFamilyRefresh({
+    snapshot: state.familySnapshot,
+    access: state.access,
+    familyFromCache: state.familyFromCache,
+    response,
+    preserveCacheOnStale
+  });
+  state.access = outcome.access;
+  state.familySnapshot = outcome.snapshot;
+  state.familyFromCache = outcome.familyFromCache;
+  if (outcome.persist) void persistFamilySnapshot(state.familySnapshot, state.access);
+  if (outcome.error) throw outcome.error;
   return state.familySnapshot;
 }
+
+const scheduleFamilyRefresh = createFamilyRefreshScheduler(async () => {
+  if (!state.familyFromCache) return null;
+  const generation = state.profileFlowGeneration;
+  try {
+    return await refreshFamily({
+      preserveCacheOnStale: true,
+      isCurrent: () => generation === state.profileFlowGeneration && state.familyFromCache
+    });
+  } catch (error) {
+    if (generation === state.profileFlowGeneration && !isNetworkFailure(error)) {
+      status(errorMessage(error), "error");
+    }
+    return null;
+  }
+});
 
 function renderAuth(message = "") {
   shell(`${brand()}
@@ -433,8 +451,8 @@ function renderGuestBootstrap() {
         displayName: String(data.get("displayName")),
         level: String(data.get("level"))
       });
-      setFamilySnapshot(result.snapshot);
       state.access = result.access;
+      setFamilySnapshot(result.snapshot);
       renderGuest();
     } catch (error) {
       status(errorMessage(error), "error");
@@ -2539,7 +2557,10 @@ async function boot() {
       staticKeyring: config.revisionResources?.keyring || null
     });
     await state.revisionKeyrings.initialize();
-    window.addEventListener("online", () => { void state.revisionKeyrings?.synchronize(); });
+    window.addEventListener("online", () => {
+      void state.revisionKeyrings?.synchronize();
+      void scheduleFamilyRefresh();
+    });
     state.runtime.auth.onChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" && session) {
         renderPasswordReset();
