@@ -58,10 +58,10 @@ Les thèmes historiques NC01–NC10 sont attestés dans l'inventaire, mais leurs
 | NC09 | OPS-09 | Diviser un nombre décimal par un nombre décimal | Reconstitution ; contrôler les transformations équivalentes |
 | NC10 | OPS-10 | Estimer et contrôler la vraisemblance d'un résultat | Reconstitution ; conserver l'estimation distincte du résultat exact |
 
-**Gaps à combler dans le lot opérations :**
-1. OPS-07 a été complété avec quotient/reste euclidien, condition 0≤r<b et factorisation simple d'entiers.
-2. OPS-11 apporte multiplication/division par 10/100/1 000 et produits décimaux simples.
-3. Le lien vers un algorithme de calcul numérique reste à confirmer dans le domaine pensée informatique.
+**Points de contrôle du lot opérations :**
+1. OPS-07 contient le quotient/reste euclidien, la condition 0≤r<b et la factorisation simple d'entiers.
+2. OPS-11 est intégré dans la leçon canonique existante `multiplier-et-diviser-par-10-100-et-1-000-et-calculer-des-produits-decimaux-simples` du lot M182 ; ne pas créer une 11e leçon OPS.
+3. Le lien avec les algorithmes de calcul numérique est rapproché de PI-02/PI-04/PI-05 ; audit croisé des exercices restant à faire.
 4. Contrôler que les critères 2/5/10 sont traités comme acquis antérieurs et que les critères 3/9 sont enseignés en 5e.
 
 ## 4. Correspondance canonique — nombres relatifs NC11 à NC21
@@ -194,7 +194,7 @@ La proposition produit 11 thèmes canoniques après fusion de la distributivité
 
 ### Identifiants déterministes calculés — proposition recalculée après fusion
 
-Les identifiants ci-dessous reproduisent la fonction réelle `makeLessonId` de `runtime/src/lesson-id.js` (normalisation NFD, minuscules, remplacement des caractères non alphanumériques, assemblage niveau/matière/chapitre/titre). Ils sont tous inférieurs à 128 caractères. Ils restent proposés jusqu'à l'ajout explicite dans le catalogue applicatif.
+Les identifiants ci-dessous reproduisent la fonction réelle `makeLessonId` de `runtime/src/lesson-id.js` (normalisation NFD, minuscules, remplacement des caractères non alphanumériques, assemblage niveau/matière/chapitre/titre). Ils sont tous inférieurs à 128 caractères. Les dix IDs OPS sont désormais enregistrés dans le catalogue applicatif et portés par le lot M182 opérations.
 
 | Leçon autonome | Titre canonique proposé | ID calculé |
 |---|---|---|
@@ -210,7 +210,7 @@ Les identifiants ci-dessous reproduisent la fonction réelle `makeLessonId` de `
 | OPS-11 | Multiplier et diviser par 10, 100 et 1 000 et calculer des produits décimaux simples | `5e.maths.nombres-et-calculs.multiplier-et-diviser-par-10-100-et-1-000-et-calculer-des-produits-decimaux-simples` |
 | NC-03 fusionnée | Réduire une expression simple et utiliser la distributivité | `5e.maths.nombres-et-calculs.reduire-une-expression-simple-et-utiliser-la-distributivite` |
 
-**Arbitrage :** OPS-06 n'a pas d'ID propre. NC-03 est conservée comme leçon unique de distributivité/factorisation ; les dix autres thèmes OPS forment dix leçons autonomes. Les dix IDs OPS sont enregistrés dans le catalogue applicatif et couverts par le test M182 dédié. L'ID de NC-03 fusionnée reste distinct et sera enregistré avec le lot calcul littéral.
+**Arbitrage :** OPS-06 n'a pas d'ID propre. NC-03 est conservée comme leçon unique de distributivité/factorisation ; les dix autres thèmes OPS forment dix leçons autonomes. Les dix IDs OPS sont enregistrés dans le catalogue applicatif et couverts par le test M182 dédié. L'ID de NC-03 fusionnée est distinct et figure dans le lot fractions/calcul littéral.
  
 ### Mise à jour anti-doublon — distributivité et vocabulaire (31/12/2026)
 
@@ -242,7 +242,7 @@ Le fichier `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json` contient 10 l
 
 ## 12. Identifiants canoniques du lot fractions/calcul littéral M182 — 31/12/2026
 
-Les 16 identifiants ci-dessous sont calculés par `makeLessonId("5e", "Maths", "Nombres et calculs", titre)` et enregistrés dans `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`. Ils restent en attente d'enregistrement dans le catalogue applicatif.
+Les 16 identifiants ci-dessous sont calculés par `makeLessonId("5e", "Maths", "Nombres et calculs", titre)` et enregistrés dans `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`. Ils correspondent aux 16 identifiants de leçon fractions/puissances/calcul littéral présents dans les 37 entrées canoniques 5e du catalogue applicatif.
 
 | Code éditorial | Titre canonique | lessonId |
 |---|---|---|
