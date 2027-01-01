@@ -19,200 +19,465 @@ jobs:
   l1-l2:
     runs-on: ubuntu-latest
     env:
-      E2E_ARTIFACT_DIR: /tmp/m169-artifacts
-      HOME_NATIVE_ARTIFACT_DIR: /tmp/m169-artifacts
+      E2E_ARTIFACT_DIR: /tmp/m169-l1-artifacts
+      HOME_NATIVE_ARTIFACT_DIR: /tmp/m169-l1-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Préparer les artefacts L1/L2
-        run: mkdir -p /tmp/m169-artifacts
+      - name: Préparer les répertoires de preuves protégés
+        run: |
+          umask 077
+          rm -rf /tmp/m169-l1-raw /tmp/m169-l1-artifacts /tmp/m169-l1-safe
+          mkdir -p /tmp/m169-l1-raw /tmp/m169-l1-artifacts /tmp/m169-l1-safe
+          chmod 700 /tmp/m169-l1-raw /tmp/m169-l1-artifacts /tmp/m169-l1-safe
       - name: Runtime — vérifications et tests unitaires L1 (dont M169 offline→online)
         working-directory: runtime
-        run: npm run check && npm test
+        run: |
+          npm run check
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m169-l1-raw/runtime-l1.log \
+            --safe /tmp/m169-l1-artifacts/runtime-l1.tap \
+            --metadata /tmp/m169-l1-artifacts/runtime-l1.json \
+            -- npm test
       - name: Backend — installation, vérifications et tests unitaires L1 (non-régression)
         working-directory: backend
-        run: npm ci --no-audit --no-fund && npm run check && npm run test:unit
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          node scripts/ci-command.mjs \
+            --raw /tmp/m169-l1-raw/backend-l1.log \
+            --safe /tmp/m169-l1-artifacts/backend-l1.tap \
+            --metadata /tmp/m169-l1-artifacts/backend-l1.json \
+            -- npm run test:unit
       - name: Application — installation et Chromium réel
         working-directory: runtime-app
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Application — tests unitaires L1
         working-directory: runtime-app
-        run: node --test --test-concurrency=1 test/unit/*.test.js
+        run: |
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m169-l1-raw/app-l1.log \
+            --safe /tmp/m169-l1-artifacts/app-l1.tap \
+            --metadata /tmp/m169-l1-artifacts/app-l1.json \
+            -- node --test --test-concurrency=1 test/unit/*.test.js
       - name: Build de l'application
         working-directory: runtime-app
-        run: npm run build
+        run: |
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m169-l1-raw/build.log \
+            --safe /tmp/m169-l1-artifacts/build.log \
+            --metadata /tmp/m169-l1-artifacts/build.json \
+            -- npm run build
       - name: Démarrage de Vite preview sur 127.0.0.1:4173
         working-directory: runtime-app
         run: |
-          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m169-vite-l2.log 2>&1 &
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m169-l1-raw/vite.log 2>&1 &
+          echo $! > /tmp/m169-l1-vite.pid
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
             sleep 1
           done
-          cat /tmp/m169-vite-l2.log
+          node ../backend/scripts/ci-log-sanitizer.mjs /tmp/m169-l1-raw/vite.log /tmp/m169-l1-artifacts/vite.log
+          cat /tmp/m169-l1-artifacts/vite.log
           exit 1
       - name: Tests L2 Chromium complets (M160→M168 dont M164 session, non-régression)
         working-directory: runtime-app
         run: |
-          set -o pipefail
-          npm run test:e2e 2>&1 | tee /tmp/m169-artifacts/chromium-l2.tap
-      - name: Publier les preuves L1/L2
+          umask 077
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m169-l1-raw/chromium-l2.log \
+            --safe /tmp/m169-l1-artifacts/chromium-l2.tap \
+            --metadata /tmp/m169-l1-artifacts/chromium-l2.json \
+            -- npm run test:e2e
+      - name: Arrêter le preview et assainir les preuves L1/L2
         if: always()
-        uses: actions/upload-artifact@v4
+        working-directory: runtime-app
+        run: |
+          if [ -f /tmp/m169-l1-vite.pid ]; then kill "$(cat /tmp/m169-l1-vite.pid)" 2>/dev/null || true; fi
+          if [ -f /tmp/m169-l1-raw/vite.log ]; then
+            node ../backend/scripts/ci-log-sanitizer.mjs /tmp/m169-l1-raw/vite.log /tmp/m169-l1-artifacts/vite.log
+          fi
+          node ../backend/scripts/ci-log-sanitizer.mjs --directory /tmp/m169-l1-artifacts /tmp/m169-l1-safe
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: m169-offline-l1-l2-logs
-          path: /tmp/m169-artifacts/
-          if-no-files-found: ignore
+          name: m169-offline-l1-l2-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/m169-l1-safe/
+          if-no-files-found: error
 
   l3-e2e:
     runs-on: ubuntu-latest
     env:
-      E2E_ARTIFACT_DIR: /tmp/m169-artifacts
-      HOME_NATIVE_ARTIFACT_DIR: /tmp/m169-artifacts
+      E2E_ARTIFACT_DIR: /tmp/m169-l3-artifacts
+      HOME_NATIVE_ARTIFACT_DIR: /tmp/m169-l3-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Préparer les répertoires de preuves protégés
+        run: |
+          umask 077
+          rm -rf /tmp/m169-l3-raw /tmp/m169-l3-artifacts /tmp/m169-l3-safe
+          mkdir -p /tmp/m169-l3-raw /tmp/m169-l3-artifacts /tmp/m169-l3-safe
+          chmod 700 /tmp/m169-l3-raw /tmp/m169-l3-artifacts /tmp/m169-l3-safe
       - name: Installation backend épinglée
         working-directory: backend
         run: npm ci --no-audit --no-fund
-      - name: Stack Supabase locale (Docker du runner CI)
-        working-directory: backend
-        run: npx supabase start
-      - name: Migrations PostgreSQL réelles
-        working-directory: backend
-        run: npx supabase db reset --local --yes
-      - name: Variables locales loopback (fichier protégé, jamais affichées)
+      - name: Stack Supabase locale avec sortie expurgée
         working-directory: backend
         run: |
+          set +x
+          node scripts/ci-command.mjs \
+            --raw /tmp/m169-l3-raw/supabase-start.log \
+            --safe /tmp/m169-l3-artifacts/supabase-start.log \
+            -- npx supabase start
+      - name: Migrations PostgreSQL réelles avec sortie expurgée
+        working-directory: backend
+        run: |
+          set +x
+          node scripts/ci-command.mjs \
+            --raw /tmp/m169-l3-raw/db-reset.log \
+            --safe /tmp/m169-l3-artifacts/db-reset.log \
+            -- npx supabase db reset --local --yes
+      - name: Variables locales loopback (fichier protégé, sortie publique expurgée)
+        working-directory: backend
+        run: |
+          set +x
           umask 077
-          rm -f /tmp/m169-supabase.raw /tmp/m169-supabase.env /tmp/m169-supabase-status.log
-          if ! npx supabase status -o env > /tmp/m169-supabase.raw 2> /tmp/m169-supabase-status.log; then
-            echo "Supabase status failed; protected output was not published" >&2
-            exit 1
-          fi
+          rm -f /tmp/m169-l3-supabase.raw /tmp/m169-l3-supabase.env
+          node scripts/ci-command.mjs \
+            --raw /tmp/m169-l3-supabase.raw \
+            --safe /tmp/m169-l3-artifacts/supabase-status.log \
+            -- npx supabase status -o env
           while IFS='=' read -r name value; do
             if [[ "$name" =~ ^[A-Z0-9_]+$ ]]; then
               value="${value%\"}"; value="${value#\"}"
               value="${value%\'}"; value="${value#\'}"
               printf '%s=%q\n' "$name" "$value"
             fi
-          done < /tmp/m169-supabase.raw > /tmp/m169-supabase.env
-          chmod 600 /tmp/m169-supabase.env /tmp/m169-supabase-status.log
-          rm -f /tmp/m169-supabase.raw
+          done < /tmp/m169-l3-supabase.raw > /tmp/m169-l3-supabase.env
+          chmod 600 /tmp/m169-l3-supabase.env
+          rm -f /tmp/m169-l3-supabase.raw
       - name: Mapping des alias de variables (fichier protégé)
         run: |
+          set +x
           set -a
-          source /tmp/m169-supabase.env
+          source /tmp/m169-l3-supabase.env
           set +a
           {
             printf 'SUPABASE_URL=%q\n' "${API_URL:-$SUPABASE_URL}"
             printf 'SUPABASE_SERVICE_ROLE_KEY=%q\n' "${SUPABASE_SERVICE_ROLE_KEY:-${SERVICE_ROLE_KEY:-$SECRET_KEY}}"
             printf 'DATABASE_URL=%q\n' "${DATABASE_URL:-$DB_URL}"
+            printf 'SUPABASE_PUBLISHABLE_KEY=%q\n' "${SUPABASE_PUBLISHABLE_KEY:-${PUBLISHABLE_KEY:-${ANON_KEY:-$SUPABASE_ANON_KEY}}}"
             printf 'SUPABASE_ANON_KEY=%q\n' "${SUPABASE_ANON_KEY:-${SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY:-$PUBLISHABLE_KEY}}}"
+            printf 'MAILPIT_URL=%q\n' "${MAILPIT_URL:-http://127.0.0.1:54324}"
             printf 'API_BASE_URL=%q\n' 'http://127.0.0.1:43229'
             printf 'APP_ORIGIN=%q\n' 'http://127.0.0.1:4173'
-          } >> /tmp/m169-supabase.env
+          } >> /tmp/m169-l3-supabase.env
           printf 'Local Supabase variable names (values withheld): '
-          sed -n 's/^\([A-Z0-9_][A-Z0-9_]*\)=.*/\1/p' /tmp/m169-supabase.env | sort -u | tr '\n' ' '
+          sed -n 's/^\([A-Z0-9_][A-Z0-9_]*\)=.*/\1/p' /tmp/m169-l3-supabase.env | sort -u | tr '\n' ' '
           printf '\n'
-      - name: Tests L3 réels de non-régression M160/M163/M164/M165/M165.1/M165.1.1/M168/M184/M190
+      - name: Tests L3 réels M160/M163/M164/M165/M165.1/M165.1.1/M168/M170-B2/M184/M190
         run: |
+          set +x
           set -a
-          source /tmp/m169-supabase.env
+          source /tmp/m169-l3-supabase.env
           set +a
-          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m184.test.js
+          status=0
+          node backend/scripts/ci-command.mjs \
+            --raw /tmp/m169-l3-raw/l3.log \
+            --safe /tmp/m169-l3-artifacts/l3.tap \
+            --metadata /tmp/m169-l3-artifacts/l3.json \
+            -- node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b2.test.js tests/l3/m184.test.js || status=1
+          node backend/scripts/check-m170-coverage.mjs --tap /tmp/m169-l3-artifacts/l3.tap --kind b2-l3 --mode normal || status=1
+          exit "$status"
         env:
           PIN_PEPPER: m169-ci-test-pepper-0123456789
       - name: Installation application et Chromium réel
         working-directory: runtime-app
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
-      - name: Configuration runtime temporaire (URL loopback + clé anon uniquement, IA serveur pour M168)
+      - name: Configuration runtime temporaire avec sortie expurgée
         working-directory: runtime-app
         env:
           AI_RUNTIME_PROVIDER: 'server'
         run: |
+          set +x
           set -a
-          source /tmp/m169-supabase.env
+          source /tmp/m169-l3-supabase.env
           set +a
-          node scripts/write-runtime-config.mjs
-      - name: Build de l'application réelle
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m169-l3-raw/runtime-config.log \
+            --safe /tmp/m169-l3-artifacts/runtime-config.log \
+            -- node scripts/write-runtime-config.mjs
+      - name: Build de l'application réelle avec sortie expurgée
         working-directory: runtime-app
-        run: npm run build
+        run: |
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m169-l3-raw/build.log \
+            --safe /tmp/m169-l3-artifacts/build.log \
+            --metadata /tmp/m169-l3-artifacts/build.json \
+            -- npm run build
       - name: Démarrage du backend HTTP réel sur 127.0.0.1:43229 (fournisseur simulé loopback pour M168)
         working-directory: backend
         env:
           PORT: '43229'
           CORS_ALLOWED_ORIGINS: 'http://127.0.0.1:4173'
           PIN_PEPPER: m169-ci-test-pepper-0123456789
-          # Fournisseur IA SIMULÉ uniquement à sa frontière réseau (requis par la non-régression
-          # M168 rejouée dans ce job) : serveur HTTP local démarré par le test M168 sur 43330.
-          # Clé factice de test, aucun secret réel, aucun appel externe, aucune dépense.
           AI_PROVIDER: 'openai'
           AI_API_KEY: 'ci-test-provider-key-123456'
           AI_MODEL: 'ci-test-vision-model'
           AI_BASE_URL: 'http://127.0.0.1:43330/v1/chat/completions'
         run: |
+          set +x
           set -a
-          source /tmp/m169-supabase.env
+          source /tmp/m169-l3-supabase.env
           set +a
-          node src/server.js > /tmp/m169-backend.log 2>&1 &
-          echo $! > /tmp/m169-backend.pid
+          node src/server.js > /tmp/m169-l3-raw/backend.log 2>&1 &
+          echo $! > /tmp/m169-l3-backend.pid
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:43229/health > /dev/null; then exit 0; fi
             sleep 1
           done
-          cat /tmp/m169-backend.log
+          node scripts/ci-log-sanitizer.mjs /tmp/m169-l3-raw/backend.log /tmp/m169-l3-artifacts/backend.log
+          cat /tmp/m169-l3-artifacts/backend.log
           exit 1
       - name: Démarrage de Vite preview sur 127.0.0.1:4173
         working-directory: runtime-app
         run: |
-          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m169-vite.log 2>&1 &
-          echo $! > /tmp/m169-vite.pid
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m169-l3-raw/vite.log 2>&1 &
+          echo $! > /tmp/m169-l3-vite.pid
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
             sleep 1
           done
-          cat /tmp/m169-vite.log
+          node ../backend/scripts/ci-log-sanitizer.mjs /tmp/m169-l3-raw/vite.log /tmp/m169-l3-artifacts/vite.log
+          cat /tmp/m169-l3-artifacts/vite.log
           exit 1
-      - name: Parcours intégrés M166, M168, quotas M170-B2, M169 hors ligne et M184/M190 multi-appareils
+      - name: Parcours intégrés M166, M168, M170-B1/B2, M169 hors ligne et M184/M190 multi-appareils
         working-directory: runtime-app
         run: |
+          set +x
           set -a
-          source /tmp/m169-supabase.env
+          source /tmp/m169-l3-supabase.env
           set +a
-          set -o pipefail
+          umask 077
           status=0
-          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m166.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m168.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m170b2.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m170b2.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m169.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m184.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m184.tap || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/m169-l3-raw/e2e-m166.log --safe /tmp/m169-l3-artifacts/e2e-m166.tap --metadata /tmp/m169-l3-artifacts/e2e-m166.json -- node --test --test-concurrency=1 test/integrated/m166.e2e.test.js || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/m169-l3-raw/e2e-m168.log --safe /tmp/m169-l3-artifacts/e2e-m168.tap --metadata /tmp/m169-l3-artifacts/e2e-m168.json -- node --test --test-concurrency=1 test/integrated/m168.e2e.test.js || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/m169-l3-raw/e2e-m170b1.log --safe /tmp/m169-l3-artifacts/e2e-m170b1.tap --metadata /tmp/m169-l3-artifacts/e2e-m170b1.json -- node --test --test-concurrency=1 test/integrated/m170b1.e2e.test.js || status=1
+          node ../backend/scripts/check-m170-coverage.mjs --tap /tmp/m169-l3-artifacts/e2e-m170b1.tap --kind b1-e2e --mode normal || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/m169-l3-raw/e2e-m170b2.log --safe /tmp/m169-l3-artifacts/e2e-m170b2.tap --metadata /tmp/m169-l3-artifacts/e2e-m170b2.json -- node --test --test-concurrency=1 test/integrated/m170b2.e2e.test.js || status=1
+          node ../backend/scripts/check-m170-coverage.mjs --tap /tmp/m169-l3-artifacts/e2e-m170b2.tap --kind b2-e2e --mode normal || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/m169-l3-raw/e2e-m169.log --safe /tmp/m169-l3-artifacts/e2e-m169.tap --metadata /tmp/m169-l3-artifacts/e2e-m169.json -- node --test --test-concurrency=1 test/integrated/m169.e2e.test.js || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/m169-l3-raw/e2e-m184.log --safe /tmp/m169-l3-artifacts/e2e-m184-m190.tap --metadata /tmp/m169-l3-artifacts/e2e-m184-m190.json -- node --test --test-concurrency=1 test/integrated/m184.e2e.test.js || status=1
           exit "$status"
-      - name: Nettoyage garanti et artefacts
+      - name: Nettoyage garanti et assainissement des artefacts
         if: always()
         working-directory: backend
         run: |
-          rm -f /tmp/m169-supabase.raw /tmp/m169-supabase.env /tmp/m169-supabase-status.log
-          for pidfile in /tmp/m169-backend.pid /tmp/m169-vite.pid; do
+          set +x
+          if [ -f /tmp/m169-l3-supabase.env ]; then
+            set -a
+            source /tmp/m169-l3-supabase.env
+            set +a
+          fi
+          for pidfile in /tmp/m169-l3-backend.pid /tmp/m169-l3-vite.pid; do
             if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
           done
-          npx supabase stop || true
-          rm -f ../runtime-app/public/runtime-config.json
-          mkdir -p /tmp/m169-artifacts
-          cp /tmp/m169-e2e-m166.tap /tmp/m169-artifacts/e2e-m166.tap 2>/dev/null || true
-          cp /tmp/m169-e2e-m168.tap /tmp/m169-artifacts/e2e-m168.tap 2>/dev/null || true
-          cp /tmp/m169-e2e-m170b2.tap /tmp/m169-artifacts/e2e-m170b2.tap 2>/dev/null || true
-          cp /tmp/m169-e2e-m169.tap /tmp/m169-artifacts/e2e-m169.tap 2>/dev/null || true
-          cp /tmp/m169-e2e-m184.tap /tmp/m169-artifacts/e2e-m184-m190.tap 2>/dev/null || true
-          cp /tmp/m169-backend.log /tmp/m169-artifacts/backend.log 2>/dev/null || true
-          cp /tmp/m169-vite.log /tmp/m169-artifacts/vite.log 2>/dev/null || true
+          node scripts/ci-command.mjs --raw /tmp/m169-l3-raw/supabase-stop.log --safe /tmp/m169-l3-artifacts/supabase-stop.log -- npx supabase stop || true
+          for name in backend vite; do
+            if [ -f "/tmp/m169-l3-raw/$name.log" ]; then
+              node scripts/ci-log-sanitizer.mjs "/tmp/m169-l3-raw/$name.log" "/tmp/m169-l3-artifacts/$name.log"
+            fi
+          done
+          rm -f ../runtime-app/public/runtime-config.json /tmp/m169-l3-supabase.raw /tmp/m169-l3-supabase.env
+          node scripts/ci-log-sanitizer.mjs --directory /tmp/m169-l3-artifacts /tmp/m169-l3-safe
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: m169-offline-logs
-          path: /tmp/m169-artifacts/
-          if-no-files-found: ignore
+          name: m169-offline-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/m169-l3-safe/
+          if-no-files-found: error
+
+  m170b1-autoconfirm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      API_BASE_URL: http://127.0.0.1:43229
+      APP_ORIGIN: http://127.0.0.1:4173
+      PIN_PEPPER: m169-ci-test-pepper-0123456789
+      B1_AUTOCONFIRM: '1'
+      E2E_ARTIFACT_DIR: /tmp/m169-b1-off-artifacts
+      HOME_NATIVE_ARTIFACT_DIR: /tmp/m169-b1-off-artifacts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Préparer les répertoires protégés et sauver la configuration
+        run: |
+          umask 077
+          rm -rf /tmp/m169-b1-off-raw /tmp/m169-b1-off-artifacts /tmp/m169-b1-off-safe
+          mkdir -p /tmp/m169-b1-off-raw /tmp/m169-b1-off-artifacts /tmp/m169-b1-off-safe
+          chmod 700 /tmp/m169-b1-off-raw /tmp/m169-b1-off-artifacts /tmp/m169-b1-off-safe
+          cp backend/supabase/config.jsonc /tmp/m169-b1-off-raw/config.jsonc
+          chmod 600 /tmp/m169-b1-off-raw/config.jsonc
+      - name: Installation backend épinglée
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Configurer temporairement l'autoconfirmation locale
+        working-directory: backend
+        run: node -e "const fs=require('fs');const p='supabase/config.jsonc';const c=JSON.parse(fs.readFileSync(p,'utf8'));c.auth.email.enable_confirmations=false;fs.writeFileSync(p,JSON.stringify(c,null,2)+'\n')"
+      - name: Démarrer la stack autoconfirmation avec sortie expurgée
+        working-directory: backend
+        run: |
+          set +x
+          node scripts/ci-command.mjs \
+            --raw /tmp/m169-b1-off-raw/supabase-start.log \
+            --safe /tmp/m169-b1-off-artifacts/supabase-start.log \
+            -- npx supabase start
+          node scripts/ci-command.mjs \
+            --raw /tmp/m169-b1-off-raw/db-reset.log \
+            --safe /tmp/m169-b1-off-artifacts/db-reset.log \
+            -- npx supabase db reset --local --yes
+      - name: Capturer les variables autoconfirmation dans un fichier protégé
+        working-directory: backend
+        run: |
+          set +x
+          umask 077
+          rm -f /tmp/m169-b1-off-supabase.raw /tmp/m169-b1-off-supabase.env
+          node scripts/ci-command.mjs \
+            --raw /tmp/m169-b1-off-supabase.raw \
+            --safe /tmp/m169-b1-off-artifacts/supabase-status.log \
+            -- npx supabase status -o env
+          while IFS='=' read -r name value; do
+            if [[ "$name" =~ ^[A-Z0-9_]+$ ]]; then
+              value="${value%\"}"; value="${value#\"}"
+              value="${value%\'}"; value="${value#\'}"
+              printf '%s=%q\n' "$name" "$value"
+            fi
+          done < /tmp/m169-b1-off-supabase.raw > /tmp/m169-b1-off-supabase.env
+          chmod 600 /tmp/m169-b1-off-supabase.env
+          rm -f /tmp/m169-b1-off-supabase.raw
+      - name: Mapper les alias autoconfirmation sans afficher les valeurs
+        run: |
+          set +x
+          set -a
+          source /tmp/m169-b1-off-supabase.env
+          set +a
+          {
+            printf 'SUPABASE_URL=%q\n' "${API_URL:-$SUPABASE_URL}"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%q\n' "${SUPABASE_SERVICE_ROLE_KEY:-${SERVICE_ROLE_KEY:-$SECRET_KEY}}"
+            printf 'DATABASE_URL=%q\n' "${DATABASE_URL:-$DB_URL}"
+            printf 'SUPABASE_PUBLISHABLE_KEY=%q\n' "${SUPABASE_PUBLISHABLE_KEY:-${PUBLISHABLE_KEY:-${ANON_KEY:-$SUPABASE_ANON_KEY}}}"
+            printf 'SUPABASE_ANON_KEY=%q\n' "${SUPABASE_ANON_KEY:-${SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY:-$PUBLISHABLE_KEY}}}"
+            printf 'MAILPIT_URL=%q\n' "${MAILPIT_URL:-http://127.0.0.1:54324}"
+            printf 'API_BASE_URL=%q\n' 'http://127.0.0.1:43229'
+            printf 'APP_ORIGIN=%q\n' 'http://127.0.0.1:4173'
+          } >> /tmp/m169-b1-off-supabase.env
+          printf 'Local Supabase variable names (values withheld): '
+          sed -n 's/^\([A-Z0-9_][A-Z0-9_]*\)=.*/\1/p' /tmp/m169-b1-off-supabase.env | sort -u | tr '\n' ' '
+          printf '\n'
+      - name: Installation application et Chromium pour autoconfirmation
+        working-directory: runtime-app
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Démarrer le backend et l'application autoconfirmation
+        working-directory: backend
+        env:
+          PORT: '43229'
+          CORS_ALLOWED_ORIGINS: 'http://127.0.0.1:4173'
+          AI_PROVIDER: ''
+          AI_API_KEY: ''
+          AI_MODEL: ''
+          AI_RUNTIME_PROVIDER: unconfigured
+        run: |
+          set +x
+          set -a
+          source /tmp/m169-b1-off-supabase.env
+          set +a
+          node src/server.js > /tmp/m169-b1-off-raw/backend.log 2>&1 &
+          echo $! > /tmp/m169-b1-off-backend.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:43229/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:43229/health > /dev/null
+          cd ../runtime-app
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m169-b1-off-raw/runtime-config.log \
+            --safe /tmp/m169-b1-off-artifacts/runtime-config.log \
+            -- node scripts/write-runtime-config.mjs
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m169-b1-off-raw/build.log \
+            --safe /tmp/m169-b1-off-artifacts/build.log \
+            --metadata /tmp/m169-b1-off-artifacts/build.json \
+            -- npm run build
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m169-b1-off-raw/vite.log 2>&1 &
+          echo $! > /tmp/m169-b1-off-vite.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          for name in backend vite; do
+            if [ -f "/tmp/m169-b1-off-raw/$name.log" ]; then
+              node ../backend/scripts/ci-log-sanitizer.mjs "/tmp/m169-b1-off-raw/$name.log" "/tmp/m169-b1-off-artifacts/$name.log"
+              cat "/tmp/m169-b1-off-artifacts/$name.log"
+            fi
+          done
+          exit 1
+      - name: Prouver les scénarios L3 et E2E autoconfirmation sans skip artificiel
+        working-directory: backend
+        run: |
+          set +x
+          set -a
+          source /tmp/m169-b1-off-supabase.env
+          set +a
+          umask 077
+          status=0
+          node scripts/ci-command.mjs \
+            --raw /tmp/m169-b1-off-raw/m170b1-l3.log \
+            --safe /tmp/m169-b1-off-artifacts/m170b1-l3.tap \
+            --metadata /tmp/m169-b1-off-artifacts/m170b1-l3.json \
+            -- node --test --test-concurrency=1 ../tests/l3/m170b1.test.js || status=1
+          node scripts/check-m170-coverage.mjs --tap /tmp/m169-b1-off-artifacts/m170b1-l3.tap --kind b1-l3 --mode autoconfirm || status=1
+          cd ../runtime-app
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m169-b1-off-raw/m170b1-e2e.log \
+            --safe /tmp/m169-b1-off-artifacts/m170b1-e2e.tap \
+            --metadata /tmp/m169-b1-off-artifacts/m170b1-e2e.json \
+            -- node --test --test-concurrency=1 test/integrated/m170b1.e2e.test.js || status=1
+          node ../backend/scripts/check-m170-coverage.mjs --tap /tmp/m169-b1-off-artifacts/m170b1-e2e.tap --kind b1-e2e --mode autoconfirm || status=1
+          exit "$status"
+      - name: Nettoyer et assainir les preuves autoconfirmation
+        if: always()
+        working-directory: backend
+        run: |
+          set +x
+          if [ -f /tmp/m169-b1-off-supabase.env ]; then
+            set -a
+            source /tmp/m169-b1-off-supabase.env
+            set +a
+          fi
+          for pidfile in /tmp/m169-b1-off-backend.pid /tmp/m169-b1-off-vite.pid; do
+            if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
+          done
+          node scripts/ci-command.mjs --raw /tmp/m169-b1-off-raw/supabase-stop.log --safe /tmp/m169-b1-off-artifacts/supabase-stop.log -- npx supabase stop || true
+          if [ -f /tmp/m169-b1-off-raw/config.jsonc ]; then
+            cp /tmp/m169-b1-off-raw/config.jsonc supabase/config.jsonc
+          fi
+          for name in backend vite; do
+            if [ -f "/tmp/m169-b1-off-raw/$name.log" ]; then
+              node scripts/ci-log-sanitizer.mjs "/tmp/m169-b1-off-raw/$name.log" "/tmp/m169-b1-off-artifacts/$name.log"
+            fi
+          done
+          rm -f ../runtime-app/public/runtime-config.json /tmp/m169-b1-off-supabase.raw /tmp/m169-b1-off-supabase.env
+          node scripts/ci-log-sanitizer.mjs --directory /tmp/m169-b1-off-artifacts /tmp/m169-b1-off-safe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m169-m170b1-autoconfirm-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/m169-b1-off-safe/
+          if-no-files-found: error

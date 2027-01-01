@@ -21,27 +21,46 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: backend/package-lock.json
+      - name: Prepare protected proof directories
+        run: |
+          umask 077
+          rm -rf /tmp/progression-backend-raw /tmp/progression-backend-artifacts /tmp/progression-backend-safe
+          mkdir -p /tmp/progression-backend-raw /tmp/progression-backend-artifacts /tmp/progression-backend-safe
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci
       - name: Run progression and reward boundary tests
         working-directory: backend
-        run: >-
-          node --test
-          test/progression.test.js
-          test/progression-calendar.test.js
-          test/progression-reward-boundaries.test.js
-          test/progression-streak-invariants.test.js
-          test/reward-calculation-boundaries.test.js
-          test/m176-reward-policy.test.js
-          test/lesson-catalogue-integrity.test.js
-          test/m182-catalogue-contract.test.js
-          test/m182-import-cli.test.js
-          test/m182-real-corpus-5e-operations.test.js
-          test/m182-real-corpus-5e-fractions-litteral.test.js
-          test/m182-real-corpus-5e-relatifs.test.js
-          test/m182-real-corpus-5e-relatifs-lot02.test.js
-          test/m182-real-corpus-6e.test.js
+        run: |
+          node scripts/ci-command.mjs \
+            --raw /tmp/progression-backend-raw/backend-boundaries.log \
+            --safe /tmp/progression-backend-artifacts/backend-boundaries.tap \
+            --metadata /tmp/progression-backend-artifacts/backend-boundaries.json \
+            -- node --test \
+            test/progression.test.js \
+            test/progression-calendar.test.js \
+            test/progression-reward-boundaries.test.js \
+            test/progression-streak-invariants.test.js \
+            test/reward-calculation-boundaries.test.js \
+            test/m176-reward-policy.test.js \
+            test/lesson-catalogue-integrity.test.js \
+            test/m182-catalogue-contract.test.js \
+            test/m182-import-cli.test.js \
+            test/m182-real-corpus-5e-operations.test.js \
+            test/m182-real-corpus-5e-fractions-litteral.test.js \
+            test/m182-real-corpus-5e-relatifs.test.js \
+            test/m182-real-corpus-5e-relatifs-lot02.test.js \
+            test/m182-real-corpus-6e.test.js
+      - name: Sanitize proof artifacts
+        if: always()
+        working-directory: backend
+        run: node scripts/ci-log-sanitizer.mjs --directory /tmp/progression-backend-artifacts /tmp/progression-backend-safe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: progression-backend-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/progression-backend-safe/
+          if-no-files-found: error
 
   runtime-config:
     runs-on: ubuntu-latest
@@ -50,7 +69,31 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Prepare protected proof directories
+        run: |
+          umask 077
+          rm -rf /tmp/progression-runtime-raw /tmp/progression-runtime-artifacts /tmp/progression-runtime-safe
+          mkdir -p /tmp/progression-runtime-raw /tmp/progression-runtime-artifacts /tmp/progression-runtime-safe
       - name: Test runtime config generator
-        run: node --test runtime-app/test/unit/runtime-config-generator.test.js
+        run: |
+          node backend/scripts/ci-command.mjs \
+            --raw /tmp/progression-runtime-raw/runtime-config-generator.log \
+            --safe /tmp/progression-runtime-artifacts/runtime-config-generator.tap \
+            --metadata /tmp/progression-runtime-artifacts/runtime-config-generator.json \
+            -- node --test runtime-app/test/unit/runtime-config-generator.test.js
       - name: Run complete runtime unit suite
-        run: node --test runtime/test/*.test.js
+        run: |
+          node backend/scripts/ci-command.mjs \
+            --raw /tmp/progression-runtime-raw/runtime-l1.log \
+            --safe /tmp/progression-runtime-artifacts/runtime-l1.tap \
+            --metadata /tmp/progression-runtime-artifacts/runtime-l1.json \
+            -- node --test runtime/test/*.test.js
+      - name: Sanitize proof artifacts
+        if: always()
+        run: node backend/scripts/ci-log-sanitizer.mjs --directory /tmp/progression-runtime-artifacts /tmp/progression-runtime-safe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: progression-runtime-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/progression-runtime-safe/
+          if-no-files-found: error

@@ -159,8 +159,9 @@ test.after(async () => {
 });
 
 async function capture(page, name) {
-  mkdirSync('/tmp/m169-artifacts', { recursive: true });
-  await page.screenshot({ path: `/tmp/m169-artifacts/${name}.png`, fullPage: true });
+  const artifactDir = process.env.E2E_ARTIFACT_DIR || process.env.HOME_NATIVE_ARTIFACT_DIR || '/tmp/m169-artifacts';
+  mkdirSync(artifactDir, { recursive: true });
+  await page.screenshot({ path: `${artifactDir}/${name}.png`, fullPage: true });
 }
 
 async function newAppContext(label) {

@@ -31,21 +31,31 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Prepare artifacts
-        run: mkdir -p /tmp/home-native-ci-artifacts
+      - name: Prepare protected proof directories
+        run: |
+          umask 077
+          rm -rf /tmp/home-native-ci-raw /tmp/home-native-ci-artifacts /tmp/home-native-ci-safe
+          mkdir -p /tmp/home-native-ci-raw /tmp/home-native-ci-artifacts /tmp/home-native-ci-safe
+          chmod 700 /tmp/home-native-ci-raw /tmp/home-native-ci-artifacts /tmp/home-native-ci-safe
       - name: Backend L1
         working-directory: backend
         run: |
           npm ci --no-audit --no-fund
           npm run check
-          set -o pipefail
-          npm run test:unit 2>&1 | tee /tmp/home-native-ci-artifacts/backend-l1.tap
+          node scripts/ci-command.mjs \
+            --raw /tmp/home-native-ci-raw/backend-l1.log \
+            --safe /tmp/home-native-ci-artifacts/backend-l1.tap \
+            --metadata /tmp/home-native-ci-artifacts/backend-l1.json \
+            -- npm run test:unit
       - name: Runtime L1
         working-directory: runtime
         run: |
           npm run check
-          set -o pipefail
-          node --test --test-concurrency=1 test/*.test.js ../prototype-local/m153-quiz-completion/test/offline.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/runtime-l1.tap
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/home-native-ci-raw/runtime-l1.log \
+            --safe /tmp/home-native-ci-artifacts/runtime-l1.tap \
+            --metadata /tmp/home-native-ci-artifacts/runtime-l1.json \
+            -- node --test --test-concurrency=1 test/*.test.js ../prototype-local/m153-quiz-completion/test/offline.test.js
       - name: Install application and Chromium
         working-directory: runtime-app
         run: |
@@ -54,14 +64,21 @@ jobs:
       - name: Application unit L1
         working-directory: runtime-app
         run: |
-          set -o pipefail
-          node --test --test-concurrency=1 test/unit/*.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/app-l1.tap
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/home-native-ci-raw/app-l1.log \
+            --safe /tmp/home-native-ci-artifacts/app-l1.tap \
+            --metadata /tmp/home-native-ci-artifacts/app-l1.json \
+            -- node --test --test-concurrency=1 test/unit/*.test.js
       - name: Build and applicable Chromium L2
         working-directory: runtime-app
         run: |
-          set -o pipefail
-          npm run build
-          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/home-native-ci-vite-l2.log 2>&1 &
+          umask 077
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/home-native-ci-raw/build-l2.log \
+            --safe /tmp/home-native-ci-artifacts/build-l2.log \
+            --metadata /tmp/home-native-ci-artifacts/build-l2.json \
+            -- npm run build
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/home-native-ci-raw/vite-l2.log 2>&1 &
           echo $! > /tmp/home-native-ci-vite.pid
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then break; fi
@@ -69,47 +86,38 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4173/ > /dev/null
           files=$(find test -maxdepth 1 -name '*.test.js' ! -name 'p9-r2-photo.e2e.test.js' -print | sort)
-          node --test --test-concurrency=1 $files 2>&1 | tee /tmp/home-native-ci-artifacts/chromium-l2.tap
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/home-native-ci-raw/chromium-l2.log \
+            --safe /tmp/home-native-ci-artifacts/chromium-l2.tap \
+            --metadata /tmp/home-native-ci-artifacts/chromium-l2.json \
+            -- node --test --test-concurrency=1 $files
       - name: Stop L2 preview
         if: always()
+        working-directory: runtime-app
         run: |
           if [ -f /tmp/home-native-ci-vite.pid ]; then kill "$(cat /tmp/home-native-ci-vite.pid)" 2>/dev/null || true; fi
           rm -f /tmp/home-native-ci-vite.pid
+          if [ -f /tmp/home-native-ci-raw/vite-l2.log ]; then
+            node ../backend/scripts/ci-log-sanitizer.mjs /tmp/home-native-ci-raw/vite-l2.log /tmp/home-native-ci-artifacts/vite-l2.log
+          fi
       - name: Disposable native Supabase stack
         working-directory: backend
         run: |
-          show_sanitized_failure() {
-            python - "$1" <<'PY'
-          import re, sys
-          lines = open(sys.argv[1], errors='replace').read().splitlines()
-          def clean(line):
-            line = re.sub(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', '<JWT>', line)
-            line = re.sub(r'sb_(?:secret|publishable)_[A-Za-z0-9_]+', '<KEY>', line)
-            line = re.sub(r'(?i)(Bearer\s+)[^\s]+', r'\1<redacted>', line)
-            line = re.sub(r'(?i)(://)[^/\s:@]+:[^\s@]+@', r'\1<redacted>@', line)
-            line = re.sub(r'postgres(?:ql)?://[^\s]+', '<DB_URL>', line)
-            line = re.sub(r'(?i)\b((?:SUPABASE_[A-Z0-9_]+|[A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASS|DB_URL|DATABASE_URL|API_URL)[A-Z0-9_]*))=.*$', r'\1=<redacted>', line)
-            line = re.sub(r'(?i)("[a-z0-9_]*(?:key|token|secret|password)[a-z0-9_]*"\s*:\s*")[^"]*(")', r'\1<redacted>\2', line)
-            return line
-          for line in lines[-80:]:
-            print(clean(line)[:1500])
-          PY
-          }
-          if ! npx supabase stack start --runtime native --stack home-native-ci --workdir ${{ github.workspace }}/backend --preparation on-demand --eager --yes > /tmp/home-native-ci-stack-start.log 2>&1; then
-            show_sanitized_failure /tmp/home-native-ci-stack-start.log
-            exit 1
-          fi
-          if ! npx supabase db reset --local --no-seed --yes --workdir ${{ github.workspace }}/backend --stack home-native-ci > /tmp/home-native-ci-db-reset.log 2>&1; then
-            show_sanitized_failure /tmp/home-native-ci-db-reset.log
-            exit 1
-          fi
           set +x
           umask 077
-          rm -f /tmp/home-native-supabase.raw /tmp/home-native-supabase.env /tmp/home-native-ci-stack-status.log
-          if ! npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack home-native-ci --output-format text > /tmp/home-native-supabase.raw 2> /tmp/home-native-ci-stack-status.log; then
-            show_sanitized_failure /tmp/home-native-ci-stack-status.log
-            exit 1
-          fi
+          node scripts/ci-command.mjs \
+            --raw /tmp/home-native-ci-raw/stack-start.log \
+            --safe /tmp/home-native-ci-artifacts/stack-start.log \
+            -- npx supabase stack start --runtime native --stack home-native-ci --workdir ${{ github.workspace }}/backend --preparation on-demand --eager --yes
+          node scripts/ci-command.mjs \
+            --raw /tmp/home-native-ci-raw/db-reset.log \
+            --safe /tmp/home-native-ci-artifacts/db-reset.log \
+            -- npx supabase db reset --local --no-seed --yes --workdir ${{ github.workspace }}/backend --stack home-native-ci
+          rm -f /tmp/home-native-supabase.raw /tmp/home-native-supabase.env
+          node scripts/ci-command.mjs \
+            --raw /tmp/home-native-supabase.raw \
+            --safe /tmp/home-native-ci-artifacts/stack-status.log \
+            -- npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack home-native-ci --output-format text
           while IFS='=' read -r name value; do
             if [[ "$name" =~ ^[A-Z0-9_]+$ ]]; then
               value="${value%\"}"; value="${value#\"}"
@@ -117,7 +125,7 @@ jobs:
               printf '%s=%q\n' "$name" "$value"
             fi
           done < /tmp/home-native-supabase.raw > /tmp/home-native-supabase.env
-          chmod 600 /tmp/home-native-supabase.env /tmp/home-native-ci-stack-status.log
+          chmod 600 /tmp/home-native-supabase.env
           rm -f /tmp/home-native-supabase.raw
       - name: Loopback aliases (fichier protégé)
         run: |
@@ -136,14 +144,20 @@ jobs:
           printf 'Local Supabase variable names (values withheld): '
           sed -n 's/^\([A-Z0-9_][A-Z0-9_]*\)=.*/\1/p' /tmp/home-native-supabase.env | sort -u | tr '\n' ' '
           printf '\n'
-      - name: Real L3 regression suites
+      - name: Real L3 regression suites and explicit M170-B1 normal-mode coverage
         run: |
           set +x
           set -a
           source /tmp/home-native-supabase.env
           set +a
-          set -o pipefail
-          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m172.test.js tests/l3/m173.test.js tests/l3/m174.test.js tests/l3/m175.test.js tests/l3/m176.test.js tests/l3/m177.test.js tests/l3/m178.test.js tests/l3/m178-catalogue.test.js tests/l3/m179.test.js tests/l3/m180.test.js tests/l3/m181.test.js tests/l3/m182.test.js tests/l3/m184.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/l3.tap
+          status=0
+          node backend/scripts/ci-command.mjs \
+            --raw /tmp/home-native-ci-raw/l3.log \
+            --safe /tmp/home-native-ci-artifacts/l3.tap \
+            --metadata /tmp/home-native-ci-artifacts/l3.json \
+            -- node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m172.test.js tests/l3/m173.test.js tests/l3/m174.test.js tests/l3/m175.test.js tests/l3/m176.test.js tests/l3/m177.test.js tests/l3/m178.test.js tests/l3/m178-catalogue.test.js tests/l3/m179.test.js tests/l3/m180.test.js tests/l3/m181.test.js tests/l3/m182.test.js tests/l3/m184.test.js || status=1
+          node backend/scripts/check-m170-coverage.mjs --tap /tmp/home-native-ci-artifacts/l3.tap --kind b1-l3 --mode normal || status=1
+          exit "$status"
       - name: Integrated backend and application
         working-directory: backend
         env:
@@ -162,22 +176,35 @@ jobs:
           node --input-type=module -e "import {generateKeyPairSync,createHash} from 'node:crypto'; import {writeFileSync} from 'node:fs'; const pair=generateKeyPairSync('ed25519'); const privateKey=pair.privateKey.export({format:'der',type:'pkcs8'}).toString('base64url'); const publicKey=pair.publicKey.export({format:'der',type:'spki'}).toString('base64url'); const keyId=createHash('sha256').update(Buffer.from(publicKey,'base64url')).digest('hex'); const entry={keyId,publicKey,status:'active',activatedAt:new Date(0).toISOString(),retiredAt:null,acceptUntil:null,revokedAt:null}; const server={contractVersion:1,keyringVersion:1,activeKeyId:keyId,keys:[{...entry,privateKey}]}; const pub={contractVersion:1,keyringVersion:1,activeKeyId:keyId,keys:[entry]}; writeFileSync('/tmp/home-native-m181-server-keyring.json',JSON.stringify(server),{mode:0o600}); writeFileSync('/tmp/home-native-m181-public-keyring.json',JSON.stringify(pub),{mode:0o600});"
           export REVISION_OFFLINE_KEYRING="$(cat /tmp/home-native-m181-server-keyring.json)"
           export REVISION_OFFLINE_TTL_MS=3600000
-          node src/server.js > /tmp/home-native-ci-backend.log 2>&1 &
+          node src/server.js > /tmp/home-native-ci-raw/backend.log 2>&1 &
           echo $! > /tmp/home-native-ci-backend.pid
           unset REVISION_OFFLINE_KEYRING REVISION_OFFLINE_PRIVATE_KEY REVISION_OFFLINE_PUBLIC_KEY
           export REVISION_OFFLINE_PUBLIC_KEYRING="$(cat /tmp/home-native-m181-public-keyring.json)"
           printf 'REVISION_OFFLINE_PUBLIC_KEYRING=%q\n' "$REVISION_OFFLINE_PUBLIC_KEYRING" >> /tmp/home-native-supabase.env
           cd ../runtime-app
-          node scripts/write-runtime-config.mjs > /tmp/home-native-ci-runtime-config.log 2>&1
-          npm run build > /tmp/home-native-ci-build-integrated.log 2>&1
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/home-native-ci-raw/runtime-config.log \
+            --safe /tmp/home-native-ci-artifacts/runtime-config.log \
+            -- node scripts/write-runtime-config.mjs
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/home-native-ci-raw/build-integrated.log \
+            --safe /tmp/home-native-ci-artifacts/build-integrated.log \
+            --metadata /tmp/home-native-ci-artifacts/build-integrated.json \
+            -- npm run build
           private_canary="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; const keyring=JSON.parse(readFileSync('/tmp/home-native-m181-server-keyring.json','utf8')); process.stdout.write(keyring.keys[0].privateKey);")"
           if grep -R -F -q "$private_canary" public/runtime-config.json dist; then echo 'Private revision key leaked into public build'; exit 1; fi
           unset private_canary
-          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/home-native-ci-vite.log 2>&1 &
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/home-native-ci-raw/vite.log 2>&1 &
           echo $! > /tmp/home-native-ci-vite.pid
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:43229/health > /dev/null && curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
             sleep 1
+          done
+          for name in backend vite; do
+            if [ -f "/tmp/home-native-ci-raw/$name.log" ]; then
+              node ../backend/scripts/ci-log-sanitizer.mjs "/tmp/home-native-ci-raw/$name.log" "/tmp/home-native-ci-artifacts/$name.log"
+              cat "/tmp/home-native-ci-artifacts/$name.log"
+            fi
           done
           exit 1
       - name: Integrated M166, M169, M174, M175, M177, child path, M178, M180 and M184
@@ -187,19 +214,19 @@ jobs:
           set -a
           source /tmp/home-native-supabase.env
           set +a
-          set -o pipefail
+          umask 077
           status=0
-          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m166.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m169.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m174-curator.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m174.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m175.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m175.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m177.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m177.tap || status=1
-          node --test --test-concurrency=1 test/integrated/child-path.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-child-path.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m178.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m178.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m180.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m180.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m184.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m184.tap || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/home-native-ci-raw/integrated-m166.log --safe /tmp/home-native-ci-artifacts/integrated-m166.tap --metadata /tmp/home-native-ci-artifacts/integrated-m166.json -- node --test --test-concurrency=1 test/integrated/m166.e2e.test.js || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/home-native-ci-raw/integrated-m169.log --safe /tmp/home-native-ci-artifacts/integrated-m169.tap --metadata /tmp/home-native-ci-artifacts/integrated-m169.json -- node --test --test-concurrency=1 test/integrated/m169.e2e.test.js || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/home-native-ci-raw/integrated-m174.log --safe /tmp/home-native-ci-artifacts/integrated-m174.tap --metadata /tmp/home-native-ci-artifacts/integrated-m174.json -- node --test --test-concurrency=1 test/integrated/m174-curator.e2e.test.js || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/home-native-ci-raw/integrated-m175.log --safe /tmp/home-native-ci-artifacts/integrated-m175.tap --metadata /tmp/home-native-ci-artifacts/integrated-m175.json -- node --test --test-concurrency=1 test/integrated/m175.e2e.test.js || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/home-native-ci-raw/integrated-m177.log --safe /tmp/home-native-ci-artifacts/integrated-m177.tap --metadata /tmp/home-native-ci-artifacts/integrated-m177.json -- node --test --test-concurrency=1 test/integrated/m177.e2e.test.js || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/home-native-ci-raw/integrated-child-path.log --safe /tmp/home-native-ci-artifacts/integrated-child-path.tap --metadata /tmp/home-native-ci-artifacts/integrated-child-path.json -- node --test --test-concurrency=1 test/integrated/child-path.e2e.test.js || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/home-native-ci-raw/integrated-m178.log --safe /tmp/home-native-ci-artifacts/integrated-m178.tap --metadata /tmp/home-native-ci-artifacts/integrated-m178.json -- node --test --test-concurrency=1 test/integrated/m178.e2e.test.js || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/home-native-ci-raw/integrated-m180.log --safe /tmp/home-native-ci-artifacts/integrated-m180.tap --metadata /tmp/home-native-ci-artifacts/integrated-m180.json -- node --test --test-concurrency=1 test/integrated/m180.e2e.test.js || status=1
+          node ../backend/scripts/ci-command.mjs --raw /tmp/home-native-ci-raw/integrated-m184.log --safe /tmp/home-native-ci-artifacts/integrated-m184.tap --metadata /tmp/home-native-ci-artifacts/integrated-m184.json -- node --test --test-concurrency=1 test/integrated/m184.e2e.test.js || status=1
           exit "$status"
-      - name: Cleanup and collect proof
+      - name: Cleanup and collect sanitized proof
         if: always()
         working-directory: backend
         run: |
@@ -209,17 +236,22 @@ jobs:
             source /tmp/home-native-supabase.env
             set +a
           fi
-          rm -f /tmp/home-native-supabase.raw /tmp/home-native-supabase.env /tmp/home-native-ci-stack-status.log
           for pidfile in /tmp/home-native-ci-backend.pid /tmp/home-native-ci-vite.pid; do
             if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
           done
-          npx supabase stack stop --workdir ${{ github.workspace }}/backend --stack home-native-ci > /tmp/home-native-ci-stack-stop.log 2>&1 || true
-          npx supabase stack destroy --workdir ${{ github.workspace }}/backend --stack home-native-ci --yes > /tmp/home-native-ci-stack-destroy.log 2>&1 || true
-          rm -f ../runtime-app/public/runtime-config.json supabase/supabase.lock supabase/.supabase.lock.lease .supabase.lock.lease /tmp/home-native-m180-key /tmp/home-native-m181-server-keyring.json /tmp/home-native-m181-public-keyring.json
+          node scripts/ci-command.mjs --raw /tmp/home-native-ci-raw/stack-stop.log --safe /tmp/home-native-ci-artifacts/stack-stop.log -- npx supabase stack stop --workdir ${{ github.workspace }}/backend --stack home-native-ci || true
+          node scripts/ci-command.mjs --raw /tmp/home-native-ci-raw/stack-destroy.log --safe /tmp/home-native-ci-artifacts/stack-destroy.log -- npx supabase stack destroy --workdir ${{ github.workspace }}/backend --stack home-native-ci --yes || true
+          for name in backend vite; do
+            if [ -f "/tmp/home-native-ci-raw/$name.log" ]; then
+              node scripts/ci-log-sanitizer.mjs "/tmp/home-native-ci-raw/$name.log" "/tmp/home-native-ci-artifacts/$name.log"
+            fi
+          done
+          rm -f ../runtime-app/public/runtime-config.json supabase/supabase.lock supabase/.supabase.lock.lease .supabase.lock.lease /tmp/home-native-m180-key /tmp/home-native-m181-server-keyring.json /tmp/home-native-m181-public-keyring.json /tmp/home-native-supabase.raw /tmp/home-native-supabase.env
+          node scripts/ci-log-sanitizer.mjs --directory /tmp/home-native-ci-artifacts /tmp/home-native-ci-safe
           rm -rf /tmp/flamquiz-home-native-ci-home
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: home-native-v1-proof
-          path: /tmp/home-native-ci-artifacts/
-          if-no-files-found: ignore
+          name: home-native-v1-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/home-native-ci-safe/
+          if-no-files-found: error
