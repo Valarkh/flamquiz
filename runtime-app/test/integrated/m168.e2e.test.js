@@ -16,7 +16,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
 import http from 'node:http';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { createDatabase } from '../../../backend/src/db.js';
 import { parseRuntimeConfig, createFlamQuizRuntime } from '../../../runtime/src/index.js';
@@ -49,6 +51,17 @@ for (const [name, value] of [['SUPABASE_URL', SUPABASE_URL], ['DATABASE_URL', DA
 
 const PUBLIC_FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com']);
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
+
+function diagnosticUrl(value) {
+  try {
+    const url = new URL(value);
+    url.search = '';
+    url.hash = '';
+    return url.href;
+  } catch {
+    return 'URL invalide';
+  }
+}
 
 async function authAdmin(path, body) {
   const response = await fetch(SUPABASE_URL + '/auth/v1' + path, {
@@ -173,9 +186,15 @@ async function newAppContext(label) {
   const violations = [];
   const pageErrors = [];
   const consoleErrors = [];
+  const httpErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('console', message => {
     if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 600));
+  });
+  page.on('response', response => {
+    if (response.status() >= 400) {
+      httpErrors.push(`${response.status()} ${response.request().method()} ${diagnosticUrl(response.url())}`);
+    }
   });
   page.on('request', request => {
     try {
@@ -184,7 +203,7 @@ async function newAppContext(label) {
     } catch { /* URL non analysable ignorée */ }
   });
   await page.route(url => PUBLIC_FONT_HOSTS.has(new URL(url).hostname), route => route.abort());
-  const entry = { label, context, page, violations, pageErrors, consoleErrors };
+  const entry = { label, context, page, violations, pageErrors, consoleErrors, httpErrors };
   state.contexts.push(entry);
   return entry;
 }
@@ -221,6 +240,30 @@ async function openChildSpace(page, profileId) {
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 30000 });
 }
 
+async function gameFrameFailureDiagnostics(page, entry, error) {
+  const artifactDir = process.env.E2E_ARTIFACT_DIR || '/tmp/m168-artifacts';
+  mkdirSync(artifactDir, { recursive: true });
+  const stem = (entry?.label || 'm168').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+  const screenshot = join(artifactDir, `m168-${stem}-game-frame-failure.png`);
+  await page.screenshot({ path: screenshot, fullPage: true }).catch(() => {});
+  const worker = await page.evaluate(() => ({
+    controlled: Boolean(navigator.serviceWorker?.controller),
+    controller: navigator.serviceWorker?.controller?.scriptURL || null
+  })).catch(() => null);
+  if (worker?.controller) worker.controller = diagnosticUrl(worker.controller);
+  return {
+    cause: error.message,
+    pageErrors: entry?.pageErrors || [],
+    consoleErrors: entry?.consoleErrors || [],
+    httpErrors: entry?.httpErrors || [],
+    frames: page.frames().map(frame => diagnosticUrl(frame.url())),
+    bodyText: await page.evaluate(() => (document.body?.innerText || '').slice(0, 3000)).catch(() => 'lecture impossible'),
+    serviceWorker: worker,
+    providerCalls: providerState.calls,
+    screenshot
+  };
+}
+
 async function gameFrame(page, entry) {
   const frame = page.frameLocator('iframe.game-frame');
   try {
@@ -234,9 +277,8 @@ async function gameFrame(page, entry) {
     }
     await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
   } catch (error) {
-    const game = page.frames().find(f => f.url().includes('/legacy/index.html'));
-    const bodyText = game ? await game.evaluate(() => (document.body?.innerText || '').slice(0, 3000)).catch(e => 'lecture impossible: ' + e.message) : 'N/A';
-    throw new Error(`jeu non affiché — texte=${JSON.stringify(bodyText)} — pageErrors=${JSON.stringify(entry?.pageErrors || [])} — consoleErrors=${JSON.stringify(entry?.consoleErrors || [])} — cause=${error.message}`);
+    const diagnostics = await gameFrameFailureDiagnostics(page, entry, error);
+    throw new Error(`jeu non affiché — ${JSON.stringify(diagnostics)}`);
   }
   return frame;
 }
@@ -256,6 +298,7 @@ async function makeLessonPng(page) {
 }
 
 async function createQuizViaUi(frame, page, pngBuffer) {
+  assert.ok(frame, 'iframe photo legacy non initialisée — échec en cascade du scénario précédent');
   await backToGameHome(frame);
   await frame.locator('input[type=file]').setInputFiles({ name: 'lecon.png', mimeType: 'image/png', buffer: pngBuffer });
   await frame.getByText('Lancer la création').waitFor({ timeout: 20000 });
@@ -475,4 +518,5 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
       providerState.questionCount = 8;
     }
   });
+  t.diagnostic(`appels fournisseur HTTP observés: ${providerState.calls}; quiz créé: ${state.quizId || 'aucun'}`);
 });

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const ORIGIN = 'http://127.0.0.1:4173';
@@ -138,6 +140,40 @@ test('L2 module réel Chromium : JPEG, PNG, dimensions et suppression EXIF/GPS',
   });
 });
 
+function diagnosticUrl(value) {
+  try {
+    const url = new URL(value);
+    url.search = '';
+    url.hash = '';
+    return url.href;
+  } catch {
+    return 'URL invalide';
+  }
+}
+
+async function openFailureDiagnostics(t, page, details, error) {
+  const artifactDir = process.env.E2E_ARTIFACT_DIR || '/tmp/p9r2-artifacts';
+  mkdirSync(artifactDir, { recursive: true });
+  const stem = t.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 80) || 'open-legacy-flow';
+  const screenshot = join(artifactDir, `${stem}.png`);
+  await page.screenshot({ path: screenshot, fullPage: true }).catch(() => {});
+  const worker = await page.evaluate(() => ({
+    controlled: Boolean(navigator.serviceWorker?.controller),
+    controller: navigator.serviceWorker?.controller?.scriptURL || null
+  })).catch(() => null);
+  if (worker?.controller) worker.controller = diagnosticUrl(worker.controller);
+  return {
+    cause: error.message,
+    pageErrors: details.pageErrors,
+    aiPosts: details.aiPosts.map(diagnosticUrl),
+    httpErrors: details.httpErrors,
+    frames: page.frames().map(frame => diagnosticUrl(frame.url())),
+    bodyText: await page.evaluate(() => (document.body?.innerText || '').slice(0, 3000)).catch(() => 'lecture impossible'),
+    serviceWorker: worker,
+    screenshot
+  };
+}
+
 async function openLegacyFlow(t, initScript = null) {
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
@@ -146,7 +182,14 @@ async function openLegacyFlow(t, initScript = null) {
   if (initScript) await page.addInitScript(initScript);
   const aiPosts = [];
   const pageErrors = [];
+  const httpErrors = [];
+  const details = { aiPosts, pageErrors, httpErrors };
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('response', response => {
+    if (response.status() >= 400) {
+      httpErrors.push(`${response.status()} ${response.request().method()} ${diagnosticUrl(response.url())}`);
+    }
+  });
   page.on('request', request => {
     if (request.method() === 'POST' && /\/profiles\/[0-9a-f-]+\/ai\/quiz$/.test(new URL(request.url()).pathname)) {
       aiPosts.push(request.url());
@@ -217,7 +260,12 @@ async function openLegacyFlow(t, initScript = null) {
   await page.getByRole('button', { name: 'Ouvrir Flam’Quiz' }).click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 30000 });
   const frame = page.frameLocator('iframe.game-frame');
-  await frame.locator('input[type=file]').waitFor({ timeout: 30000 });
+  try {
+    await frame.locator('input[type=file]').waitFor({ timeout: 30000 });
+  } catch (error) {
+    const diagnostics = await openFailureDiagnostics(t, page, details, error);
+    throw new Error(`iframe photo legacy indisponible — ${JSON.stringify(diagnostics)}`);
+  }
   const game = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
   assert.ok(game);
   await game.evaluate(() => {

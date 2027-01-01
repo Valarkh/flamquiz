@@ -2,11 +2,27 @@ name: M169 résilience hors ligne — L1/L2/L3 réels et parcours intégrés M16
 
 on:
   push:
-    branches: [feature/m169-offline-resilience-20261229]
+    branches: [feature/m169-offline-resilience-20261229, vibe/m185-offline-c4823e, vibe/m185-a-ci-e2e-47ef92]
   pull_request:
-    branches: [integration/progression-hardening-m171-20261229]
+    branches: [integration/progression-hardening-m171-20261229, vibe/m185-offline-c4823e]
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Suite complète par défaut ou rejeu diagnostique explicite
+        required: true
+        default: full
+        type: choice
+        options:
+          - full
+          - l2-photo-toblob
+          - l2-photo-bitmap
+          - l2-photo-multiple
+          - l2-photo-file
+          - l2-m185-navigation
+          - m168
+          - m169
+          - integrated-full
 
 permissions:
   contents: read
@@ -17,13 +33,19 @@ concurrency:
 
 jobs:
   l1-l2:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e'
+    if: >-
+      (github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e' || github.event.pull_request.head.ref == 'vibe/m185-a-ci-e2e-47ef92')
+      && (github.event_name != 'workflow_dispatch' || inputs.suite == 'full' || startsWith(inputs.suite, 'l2-'))
     runs-on: ubuntu-latest
+    env:
+      E2E_ARTIFACT_DIR: /tmp/m169-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Préparer les artefacts L1/L2
+        run: mkdir -p /tmp/m169-artifacts
       - name: Runtime — vérifications et tests unitaires L1 (dont M169 offline→online)
         working-directory: runtime
         run: npm run check && npm test
@@ -49,13 +71,53 @@ jobs:
           done
           cat /tmp/m169-vite-l2.log
           exit 1
-      - name: Tests L2 Chromium complets (M160→M168 dont M164 session, non-régression)
+      - name: Tests L2 Chromium — suite complète ou rejeu diagnostique explicite
         working-directory: runtime-app
-        run: npm run test:e2e
+        env:
+          SUITE: ${{ inputs.suite || 'full' }}
+        run: |
+          set -o pipefail
+          {
+            case "$SUITE" in
+              full)
+                npm run test:e2e
+                ;;
+              l2-photo-toblob)
+                node --test --test-concurrency=1 --test-name-pattern='L2 toBlob null' test/p9-r2-photo.e2e.test.js
+                ;;
+              l2-photo-bitmap)
+                node --test --test-concurrency=1 --test-name-pattern='L2 échec createImageBitmap' test/p9-r2-photo.e2e.test.js
+                ;;
+              l2-photo-multiple)
+                node --test --test-concurrency=1 --test-name-pattern='L2 plusieurs photos' test/p9-r2-photo.e2e.test.js
+                ;;
+              l2-photo-file)
+                node --test --test-concurrency=1 test/p9-r2-photo.e2e.test.js
+                ;;
+              l2-m185-navigation)
+                node --test --test-concurrency=1 --test-name-pattern='M185 — une navigation pendant' test/runtime-app.e2e.test.js
+                ;;
+              *)
+                echo "Sélection L2 invalide: $SUITE" >&2
+                exit 2
+                ;;
+            esac
+          } 2>&1 | tee /tmp/m169-artifacts/chromium-l2.tap
+      - name: Publier les preuves L1/L2
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m169-offline-l1-l2-logs
+          path: /tmp/m169-artifacts/
+          if-no-files-found: ignore
 
   l3-e2e:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e'
+    if: >-
+      (github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e' || github.event.pull_request.head.ref == 'vibe/m185-a-ci-e2e-47ef92')
+      && (github.event_name != 'workflow_dispatch' || inputs.suite == 'full' || inputs.suite == 'integrated-full' || inputs.suite == 'm168' || inputs.suite == 'm169')
     runs-on: ubuntu-latest
+    env:
+      E2E_ARTIFACT_DIR: /tmp/m169-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -137,15 +199,31 @@ jobs:
           done
           cat /tmp/m169-vite.log
           exit 1
-      - name: Parcours intégrés M166 (non-régression), M168 (non-régression IA) puis M169 (offline réel)
+      - name: Parcours intégrés — suite complète ou rejeu diagnostique explicite
         working-directory: runtime-app
+        env:
+          SUITE: ${{ inputs.suite || 'full' }}
         run: |
           set -o pipefail
-          status=0
-          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m166.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m168.tap || status=1
-          node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m169.tap || status=1
-          exit "$status"
+          case "$SUITE" in
+            full|integrated-full)
+              status=0
+              node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m166.tap || status=1
+              node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m168.tap || status=1
+              node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m169.tap || status=1
+              exit "$status"
+              ;;
+            m168)
+              node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m168.tap
+              ;;
+            m169)
+              node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m169.tap
+              ;;
+            *)
+              echo "Sélection intégrée invalide: $SUITE" >&2
+              exit 2
+              ;;
+          esac
       - name: Nettoyage garanti et artefacts
         if: always()
         working-directory: backend
