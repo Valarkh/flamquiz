@@ -1,5 +1,5 @@
 // M165 — Catalogue figé des leçons du jeu historique, extrait de BANK (runtime-app/public/legacy/index.html)
-// le 2026-12-28 par introspection Chromium réelle : 6e = 33 leçons, Seconde = 23 leçons (56 au total).
+// État de la branche d'intégration au 2027-01-01 : 6e = 34 entrées, 5e Maths = 37 entrées, Seconde = 23 entrées (94 au total).
 // Les lessonId sont des slugs déterministes (runtime/src/lesson-id.js) : stables tant que niveau,
 // matière, chapitre et titre ne changent pas. Toute évolution du catalogue du jeu impose une revue
 // de ce fichier (les seuils historiques em=10 maths, ef=7 français, ea/ex=33 correspondent au 6e).
