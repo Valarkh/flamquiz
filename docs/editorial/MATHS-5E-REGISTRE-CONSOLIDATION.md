@@ -251,3 +251,17 @@ Le document source et son évaluation de synthèse sur 20 points restent conserv
 Le rapport détaillé est `docs/pedagogie/mathematiques-5e/AUDIT-QUESTION-PAR-QUESTION-RELATIFS-5E.md`. Les réponses ont fait l'objet d'une première vérification arithmétique interne sans erreur attendue identifiée ; revue indépendante, validation enseignant, droits et bindings restent en attente.
 
 Le corpus 5e compte désormais **260 questions principales et 37 questions correctives** dans les quatre lots M182. Le besoin de bindings M180 est donc de **260 en 5e** ; avec les 24 questions 6e, le besoin total constaté est de **284 bindings**. Aucun identifiant de publication n'est inventé.
+
+
+## 10. Rapprochement des trois lots Word retrouvés dans la Library — 1er janvier 2027
+
+Trois documents Word de mathématiques 5e ont été retrouvés et lus intégralement. Ils contiennent 8 identifiants provisoires, 80 exercices, 8 mini-évaluations et 5 automatismes. Leur présence ne signifie pas que ces contenus manquent au dépôt : plusieurs périmètres sont déjà couverts par des sources GitHub plus développées.
+
+La matrice détaillée est `docs/editorial/MATHS-5E-MATRICE-RAPPROCHEMENT-SOURCES-WORD-ET-DEPOT.md`.
+
+Décisions :
+- M5-REP-01 est rapproché de RSP-01 ; M5-SYM-01 de RSP-02 ; M5-ESP-01 de ES-01 à ES-03 ; M5-GM-SOL-01 de GM-03 à GM-07. Aucun de ces quatre identifiants provisoires n'est activé comme nouvelle leçon.
+- M5-STAT-01 est rapproché de ST-01 à ST-06 ; M5-PROB-01 de PB-01 à PB-05 ; M5-PROP-01 de PF-01 à PF-07. La phrase du document Word selon laquelle aucune leçon existante n'aurait été trouvée sur ces trois blocs est obsolète au regard des sources GitHub retrouvées. Aucun de ces trois identifiants provisoires n'est activé.
+- M5-EG-ANG-REC-01 est fusionné dans la leçon existante M5-GEO-C03 : propriétés directes et réciproques des angles correspondants et alternes-internes explicitées ; 14 exercices, 5 automatismes et une mini-évaluation sur 10 ajoutés à la banque de la leçon. Aucun nouvel identifiant de leçon n'est créé.
+
+Les deux premiers documents Word restent des banques candidates à comparer exercice par exercice avant ajout. Les sources existantes sont plus complètes ; ne pas réimporter les leçons en bloc. Les schémas de géométrie restent à produire, et aucune validation enseignant n'est acquise.
