@@ -39,7 +39,7 @@ Le catalogue contient 11 identifiants canoniques de mathématiques 6e. Leur pré
 
 - `docs/pedagogie/mathematiques-6e/BANQUE-QUESTIONS-LOT02.md` : 24 questions, six par cours, avec réponse, distracteurs, correction et transfert.
 - `docs/editorial/batches/MATHS-6E-LOT02.json` : lot M182 `maths-6e-lot02-m182-v1`, 4 leçons, 24 questions, 6 sources déclarées.
-- Statut du lot : `draft`. Les droits sont explicitement non confirmés ; revue professionnelle en attente. L’existence d’un payload conforme au contrat ne vaut ni validation pédagogique ni publication.
+- Statut du lot : `draft`. Les droits sont explicitement non confirmés ; revue professionnelle en attente. Un contrôle structurel automatisé des 24 questions confirme des identifiants uniques, des énoncés/explications présents et une seule bonne réponse reliée à un choix existant ; aucun défaut structurel n'a été détecté dans ces contrôles. Les quatre leçons disposent d'un bloc de cours, d'une définition, d'une méthode et d'un exemple, mais aucune ne comporte encore de révision ni d'évaluation structurée. Ce contrôle ne valide pas les calculs, les distracteurs, la didactique ni la conformité exhaustive au programme. L’existence d’un payload conforme au contrat ne vaut ni validation pédagogique ni publication.
 
 ### 2.3 Cartographie
 
