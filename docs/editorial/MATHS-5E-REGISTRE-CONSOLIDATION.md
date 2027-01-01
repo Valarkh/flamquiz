@@ -1,0 +1,118 @@
+# Mathématiques 5e — registre de consolidation éditoriale
+
+- Date de consolidation : 2027-01-01
+- Branche de travail : `docs/maths-5e-consolidation-20270101`
+- Base : `integration/progression-hardening-m171-20261229`
+- Programme de référence : arrêté du 18 février 2026, BO n°10 du 5 mars 2026, annexe 2 ; application en 5e à la rentrée 2026-2027.
+- Statut général : **consolidation en cours — aucun contenu n'est déclaré validé pour publication**.
+
+Ce registre devient le point d'entrée de suivi pour les travaux de mathématiques de 5e. Il ne remplace ni les contenus complets ni les contrôles pédagogiques. Il distingue les identités canoniques présentes dans le dépôt, les documents de travail retrouvés et les contrôles encore nécessaires.
+
+## 1. Constat technique vérifié
+
+À la base de cette branche, `backend/src/lesson-catalogue.js` contient 94 entrées :
+- 34 entrées de 6e ;
+- 37 entrées de mathématiques 5e ;
+- 23 entrées de seconde.
+
+Les 37 entrées 5e sont toutes classées dans le chapitre canonique **Nombres et calculs**. Elles constituent des identités de catalogue, pas à elles seules la preuve que le cours complet, les exercices, les corrigés et les évaluations correspondants sont présents, exacts et prêts à publier.
+
+### 1.1 Inventaire des 37 identifiants canoniques 5e
+
+#### Nombres relatifs — 11 identifiants
+
+1. `5e.maths.nombres-et-calculs.comprendre-les-nombres-relatifs`
+2. `5e.maths.nombres-et-calculs.lire-et-placer-un-nombre-relatif-sur-une-droite-graduee`
+3. `5e.maths.nombres-et-calculs.comparer-et-ranger-des-nombres-relatifs-decimaux`
+4. `5e.maths.nombres-et-calculs.determiner-l-oppose-d-un-nombre-relatif`
+5. `5e.maths.nombres-et-calculs.comprendre-la-distance-a-zero-et-la-valeur-absolue`
+6. `5e.maths.nombres-et-calculs.additionner-deux-nombres-relatifs-decimaux-de-meme-signe`
+7. `5e.maths.nombres-et-calculs.additionner-deux-nombres-relatifs-decimaux-de-signes-differents`
+8. `5e.maths.nombres-et-calculs.soustraire-deux-nombres-relatifs`
+9. `5e.maths.nombres-et-calculs.simplifier-une-somme-de-nombres-relatifs-avec-des-parentheses`
+10. `5e.maths.nombres-et-calculs.enchainer-additions-et-soustractions-de-nombres-relatifs`
+11. `5e.maths.nombres-et-calculs.resoudre-des-problemes-avec-des-nombres-relatifs`
+
+#### Opérations et calcul numérique — 10 identifiants
+
+1. `5e.maths.nombres-et-calculs.choisir-l-operation-adaptee-a-un-probleme`
+2. `5e.maths.nombres-et-calculs.traduire-un-probleme-en-expression-numerique`
+3. `5e.maths.nombres-et-calculs.respecter-les-priorites-operatoires`
+4. `5e.maths.nombres-et-calculs.enchainer-plusieurs-operations`
+5. `5e.maths.nombres-et-calculs.nommer-les-operations-et-distinguer-termes-et-facteurs`
+6. `5e.maths.nombres-et-calculs.reconnaitre-multiples-diviseurs-et-division-euclidienne`
+7. `5e.maths.nombres-et-calculs.utiliser-les-criteres-de-divisibilite-par-3-et-9`
+8. `5e.maths.nombres-et-calculs.diviser-un-nombre-decimal-par-un-nombre-decimal`
+9. `5e.maths.nombres-et-calculs.estimer-et-controler-la-vraisemblance-d-un-resultat`
+10. `5e.maths.nombres-et-calculs.multiplier-et-diviser-par-10-100-et-1-000-et-calculer-des-produits-decimaux-simples`
+
+#### Fractions et nombres rationnels — 11 identifiants
+
+1. `5e.maths.nombres-et-calculs.comprendre-une-fraction-comme-quotient-et-comme-nombre`
+2. `5e.maths.nombres-et-calculs.placer-une-fraction-sur-une-droite-graduee`
+3. `5e.maths.nombres-et-calculs.reconnaitre-des-fractions-equivalentes`
+4. `5e.maths.nombres-et-calculs.calculer-une-fraction-d-une-quantite`
+5. `5e.maths.nombres-et-calculs.comparer-des-fractions`
+6. `5e.maths.nombres-et-calculs.encadrer-une-fraction-par-deux-entiers-consecutifs`
+7. `5e.maths.nombres-et-calculs.relier-fractions-decimaux-et-pourcentages`
+8. `5e.maths.nombres-et-calculs.additionner-des-fractions-de-meme-denominateur`
+9. `5e.maths.nombres-et-calculs.additionner-des-fractions-de-denominateurs-differents`
+10. `5e.maths.nombres-et-calculs.soustraire-des-fractions`
+11. `5e.maths.nombres-et-calculs.resoudre-des-problemes-avec-des-fractions`
+
+#### Puissances — 1 identifiant
+
+1. `5e.maths.nombres-et-calculs.comprendre-les-puissances-simples-carre-et-cube`
+
+#### Calcul littéral et égalités — 4 identifiants
+
+1. `5e.maths.nombres-et-calculs.utiliser-une-lettre-pour-representer-un-nombre`
+2. `5e.maths.nombres-et-calculs.reduire-une-expression-simple-et-utiliser-la-distributivite`
+3. `5e.maths.nombres-et-calculs.comprendre-une-egalite-et-resoudre-des-equations-simples`
+4. `5e.maths.nombres-et-calculs.demontrer-une-propriete-generale-par-calcul-litteral`
+
+## 2. Documents de travail retrouvés
+
+Les trois documents ci-dessous sont conservés comme sources de travail. Ils ne sont pas encore des contenus canoniques importés.
+
+| Document | Périmètre | Volume déclaré dans le document | État |
+|---|---|---:|---|
+| `FlamQuiz_Maths_5e_Lot_complementaire_Reperage_Espace_Symetrie.docx` | Repérage, représentation de l'espace, symétrie centrale, volumes/capacités/cylindre | 4 leçons, 34 exercices, 4 mini-évaluations | Rédigé, contrôle interne ; figures à produire et dédoublonnage à faire |
+| `FlamQuiz_Maths_5e_Lot_Statistiques_Probabilites_Proportionnalite.docx` | Statistiques, probabilités, proportionnalité et premières dépendances | 3 leçons, 32 exercices, 3 mini-évaluations | Rédigé, calculs contrôlés en interne ; supports graphiques et couverture fonctions à compléter |
+| `FlamQuiz_Maths_5e_Complement_Angles_Parallelisme_Reciproques.docx` | Angles alternes-internes/correspondants, propriétés directes et réciproques | 14 exercices, 5 automatismes, 1 mini-évaluation | Rédigé, contrôle interne ; à rattacher au chapitre Angles sans créer de doublon |
+
+Volume de ces trois livrables : 80 exercices ou questions d'entraînement, 8 mini-évaluations et 5 automatismes. Ce total ne représente pas le volume complet du corpus de 5e.
+
+## 3. Règles de consolidation
+
+1. **Ne pas recréer les 37 leçons déjà identifiées dans le catalogue.** Récupérer et contrôler leurs sources complètes avant de produire un remplacement.
+2. **Ne pas transformer un identifiant catalogue en preuve de complétude.** Pour chaque identifiant, vérifier cours, notions, exemples, méthodes, exercices, réponses, corrections, révisions et évaluation.
+3. **Rattacher les documents complémentaires aux chapitres canoniques** après comparaison de leur périmètre et de leurs notions.
+4. **Préserver les sources initiales.** Toute fusion ou correction doit être versionnée ; aucune suppression irréversible d'un contenu source.
+5. **Ne pas attribuer de nouveaux identifiants canoniques sans vérification** des collisions et de la progression.
+6. **Ne pas publier** sur la seule base d'un contrôle IA. Les états « rédigé », « contrôlé en interne », « relu indépendamment », « validé par un enseignant » et « publiable » restent distincts.
+7. **Ne pas modifier le catalogue runtime** dans le cadre du seul rangement éditorial. Toute activation/import réel suit le contrat M182/M174 et ses contrôles.
+
+## 4. Couverture à traiter après Nombres et calculs
+
+| Domaine du programme | Sous-ensembles | Situation constatée | Action |
+|---|---|---|---|
+| Nombres et calculs | Opérations, relatifs, rationnels, puissances, calcul littéral | 37 identifiants canoniques présents ; sources complètes à rapprocher | Audit des contenus réels et des exercices, sans recréation aveugle |
+| Espace et géométrie | Repérage, espace, transformations, angles, triangles, parallélogrammes | Compléments de repérage/espace/symétrie et angles retrouvés | Dédupliquer, compléter triangles/parallélogrammes et ajouter les figures nécessaires |
+| Données et probabilités | Statistiques, probabilités | Un lot de travail retrouvé | Vérifier les attendus et les supports visuels |
+| Proportionnalité et fonctions | Proportionnalité, fonctions | Un lot de travail retrouvé, premières dépendances abordées | Vérifier que les attendus sur fonctions sont couverts sans extension prématurée |
+| Pensée informatique | Instructions, algorithmes, tests et correction | Aucun livrable 5e identifié dans les trois documents retrouvés | Cartographier précisément puis produire le manque |
+
+## 5. Contrôles encore obligatoires
+
+- Comparaison ligne à ligne avec le programme officiel de mathématiques du cycle 4, arrêté du 18 février 2026, BO n°10 du 5 mars 2026.
+- Contrôle de niveau : ne pas importer par anticipation des notions prévues en 4e ou 3e.
+- Vérification de tous les calculs, réponses et barèmes.
+- Détection des questions équivalentes et des répétitions de compétence.
+- Qualité des distracteurs et équilibre des réponses dans le format natif.
+- Ajout des figures, tableaux, graphiques et schémas réellement nécessaires.
+- Relecture indépendante puis validation qualifiée par un enseignant avant publication.
+
+## 6. Limites de ce registre
+
+Ce registre est un état de consolidation documentaire établi à partir du catalogue présent dans la branche de base et des trois documents de travail retrouvés dans la bibliothèque. Il ne certifie pas l'exhaustivité de toutes les archives de conversations, ni la qualité pédagogique finale de chaque leçon. Les contenus complets des 37 identifiants canoniques doivent être inspectés séparément avant tout bilan de complétude.
