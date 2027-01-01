@@ -134,3 +134,82 @@ Source lue intégralement : `FlamQuiz_Maths_5e_Lot_Statistiques_Probabilites_Pro
 
 **Conclusion de rapprochement :** 32 exercices et 3 mini-évaluations ont été classés par compétence et rattachés aux banques GitHub existantes. Aucun ne justifie de créer une nouvelle leçon. Les exercices Word ne sont pas déclarés comme 32 doublons textuels exacts : ce sont principalement des variantes de données et de contexte sur des compétences déjà couvertes. Trois candidats de statistiques (fréquence complémentaire, détection d'un total erroné, catégorie résiduelle) et quelques variantes de remédiation en probabilités peuvent être conservés en réserve, sous réserve d'une comparaison finale au niveau des énoncés et des questions natives. Aucun ajout n'est effectué dans les lots M182 à cette étape.
 
+
+
+## 8. Comparaison item par item — document Word repérage / espace / symétrie / volumes
+
+Source lue intégralement : `FlamQuiz_Maths_5e_Lot_complementaire_Reperage_Espace_Symetrie.docx` (14 pages). Comparaison avec RSP-01/RSP-02 et la banque d'entraînement de `REPERAGE-SYMETRIE-CENTRALE-ANGLES-AUTOMATISMES.md`, ES-01 à ES-03 et leurs questions de `LECONS-ESPACE-SOLIDES-PERSPECTIVES-VUES-PATRONS.md`, ainsi que GM-02 à GM-08 et la banque PS-GM de `GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md`.
+
+### 8.1 Repérage — 8 exercices Word
+
+| Word | Objet | Correspondance GitHub existante | Décision |
+|---|---|---|---|
+| REP-01 | Nommer les axes et l'origine | RSP-01, cours et questions de vocabulaire | Même notion ; pas d'ajout nécessaire. |
+| REP-02 | Lire les coordonnées d'un point décrit par ses déplacements | RSP-01, exercices 1 et questions corrigées | Même compétence. |
+| REP-03 | Respecter l'ordre abscisse/ordonnée | RSP-01, exercice 8 et questions sur l'ordre des coordonnées | Même compétence ; contexte différent. |
+| REP-04 | Convertir un nombre de carreaux en abscisse selon l'échelle | RSP-01, exercice 3 « Échelle différente » | Même compétence ; données différentes. |
+| REP-05 | Décrire le placement d'un point | RSP-01, exercice 2 « Placer un point » | Même compétence. |
+| REP-06 | Distinguer deux couples de coordonnées permutés | RSP-01, exercice 8 « Comparer deux constructions » | Même compétence. |
+| REP-07 | Interpréter des coordonnées sur un plan avec échelle métrique | RSP-01, transfert et exercices contextualisés | Même compétence ; variante de contexte. |
+| REP-08 | Corriger une inversion d'abscisse et d'ordonnée | RSP-01, erreurs fréquentes et questions corrigées | Même erreur ciblée ; pas de nouvelle notion. |
+
+**Bilan repérage :** les 8 exercices sont couverts par RSP-01. Aucun exercice ne justifie une nouvelle leçon ; les variantes de contexte peuvent rester en réserve si une diversification est souhaitée.
+
+### 8.2 Espace et solides — 8 exercices Word
+
+| Word | Objet | Correspondance GitHub existante | Décision |
+|---|---|---|---|
+| ESP-01 | Reconnaître un cylindre à ses deux bases circulaires | ES-01 et ES-03, vocabulaire du cylindre et perspective/patron | Même reconnaissance du solide. |
+| ESP-02 | Connaître faces, arêtes et sommets du cube | ES-01, description du cube | Même compétence ; vérifier que la banque native comporte le dénombrement explicite. |
+| ESP-03 | Identifier les faces latérales rectangulaires d'un prisme droit | ES-01/ES-03 | Même propriété. |
+| ESP-04 | Connaître le nombre de carrés d'un patron de cube | ES-03, patrons du cube | Même compétence ; le document GitHub ajoute la validité de la disposition au pliage. |
+| ESP-05 | Déterminer les six rectangles du patron d'un pavé 5×3×2 | ES-03, patron du pavé droit | Même compétence ; données différentes. |
+| ESP-06 | Comprendre qu'une vue de dessus ne donne pas toujours les hauteurs | ES-02, limite explicite des vues et ambiguïtés | Même compétence. |
+| ESP-07 | Additionner les hauteurs de quatre colonnes de cubes | ES-02, dénombrement organisé d'empilements | Même compétence ; valeurs différentes. |
+| ESP-08 | Détecter un patron incomplet de cinq rectangles | ES-03, vérifier le nombre et la disposition des faces | Même contrôle de validité. |
+
+**Bilan espace :** les 8 exercices recouvrent ES-01 à ES-03. Les figures réelles restent nécessaires pour enseigner et contrôler les perspectives, vues et patrons ; le doublon de contenu ne supprime pas ce besoin visuel.
+
+### 8.3 Symétrie centrale — 8 exercices Word
+
+| Word | Objet | Correspondance GitHub existante | Décision |
+|---|---|---|---|
+| SYM-01 | Associer la symétrie centrale à une rotation de 180° | RSP-02, définition du demi-tour | Même définition. |
+| SYM-02 | Identifier le centre comme milieu de [AA'] | RSP-02, définition et propriétés | Même propriété. |
+| SYM-03 | Utiliser OA = OA' | RSP-02, construction d'une image de point | Même propriété. |
+| SYM-04 | Calculer AA' à partir de OA | RSP-02, exercices et transfert de construction | Même raisonnement. |
+| SYM-05 | Vérifier l'alignement A, O, A' | RSP-02, définition et questions corrigées | Même propriété. |
+| SYM-06 | Utiliser la conservation des longueurs | RSP-02, propriétés et exercice 5 de la banque | Même compétence. |
+| SYM-07 | Conserver les longueurs des côtés d'un triangle image | RSP-02, conservation des longueurs et figures | Même compétence ; variation de données. |
+| SYM-08 | Distinguer symétrie axiale et centrale | RSP-02 et RSP-03, transformations | Même distinction. |
+
+**Bilan symétrie :** les 8 exercices sont couverts par RSP-02 et les automatismes associés. Pas de nouvel ID ni d'ajout en bloc.
+
+### 8.4 Volumes, capacités et cylindre — 10 exercices Word
+
+| Word | Objet | Correspondance GitHub existante | Décision |
+|---|---|---|---|
+| GM-SOL-01 | Volume d'un cube d'arête 4 cm | GM-03, questions sur le volume du cube (dont l'item historique 4×4×4) | Compétence déjà présente ; exemple numérique également repris dans la source GitHub. |
+| GM-SOL-02 | Volume intérieur d'un pavé droit | GM-03 et problèmes PS-GM-01/02 | Même calcul ; contexte d'aquarium différent. |
+| GM-SOL-03 | Volume d'un prisme droit à partir de l'aire de base | GM-04 et problèmes PS-GM-03 | Même formule et même compétence. |
+| GM-SOL-04 | Aire exacte et approchée d'un disque | GM-06 | Même compétence ; contrôler l'arrondi demandé. |
+| GM-SOL-05 | Volume exact et approché d'un cylindre | GM-07 et PS-GM-04/08 | Même formule ; données différentes. |
+| GM-SOL-06 | Passer du diamètre au rayon | GM-06/GM-07, questions sur rayon et diamètre | Même compétence. |
+| GM-SOL-07 | Convertir dm³ en litres et cm³ | GM-05, conversions volume/capacité | Même compétence. |
+| GM-SOL-08 | Convertir mL en cm³ et litres | GM-05, équivalences 1 mL = 1 cm³ et 1 L = 1 dm³ | Même compétence. |
+| GM-SOL-09 | Corriger l'oubli du carré dans la formule du cylindre | GM-07, erreurs fréquentes et contrôle de formule | Même erreur ciblée. |
+| GM-SOL-10 | Déduire une capacité en litres à partir des dimensions intérieures | GM-05/GM-07/GM-08 et problèmes PS-GM-04/07/08 | Même chaîne volume-conversion-capacité ; contexte différent. |
+
+**Bilan volumes :** les 10 exercices sont couverts par GM-03 à GM-08 et les problèmes PS-GM. Aucun nouvel enseignement ne doit être créé à partir de ce lot. Les valeurs numériques peuvent servir de variantes seulement si elles apportent un niveau de difficulté ou un contexte non déjà représenté.
+
+### 8.5 Mini-évaluations Word — quatre évaluations sur 10
+
+| Évaluation | Correspondance GitHub existante | Décision |
+|---|---|---|
+| Repérage | RSP-01 et évaluation RSP de synthèse sur 20 points | Même périmètre ; conserver comme source de variantes, ne pas créer une seconde évaluation avant comparaison des items. |
+| Espace | ES-01 à ES-03, questions et transferts | Même périmètre ; une évaluation structurée complète reste à vérifier dans la source ES. |
+| Symétrie centrale | RSP-02 et évaluation RSP de synthèse | Même périmètre ; pas de nouvel ID. |
+| Volumes/capacités | GM-03 à GM-07 et évaluation GM de synthèse sur 20 points | Même périmètre ; ne pas importer en doublon. |
+
+**Conclusion de rapprochement :** les 34 exercices Word sont rattachés à des leçons et banques GitHub déjà existantes. Aucun nouvel ID de leçon n'est justifié et aucun exercice n'est ajouté dans M182 à cette étape. Il s'agit de recouvrements de compétences et de méthodes ; les énoncés ne sont pas tous textuellement identiques. Les documents Word restent conservés comme sources de variantes. Les supports visuels manquants (repères, perspectives, vues, patrons, configurations de symétrie) constituent un chantier distinct de la déduplication des énoncés.
+
