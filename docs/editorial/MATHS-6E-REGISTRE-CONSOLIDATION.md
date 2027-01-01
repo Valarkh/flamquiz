@@ -41,6 +41,15 @@ Le catalogue contient 11 identifiants canoniques de mathématiques 6e. Leur pré
 - `docs/editorial/batches/MATHS-6E-LOT02.json` : lot M182 `maths-6e-lot02-m182-v1`, 4 leçons, 24 questions, 6 sources déclarées.
 - Statut du lot : `draft`. Les droits sont explicitement non confirmés ; revue professionnelle en attente. Un contrôle structurel automatisé des 24 questions confirme des identifiants uniques, des énoncés/explications présents et une seule bonne réponse reliée à un choix existant ; aucun défaut structurel n'a été détecté dans ces contrôles. Les quatre leçons disposent d'un bloc de cours, d'une définition, d'une méthode et d'un exemple, mais aucune ne comporte encore de révision ni d'évaluation structurée. Ce contrôle ne valide pas les calculs, les distracteurs, la didactique ni la conformité exhaustive au programme. L’existence d’un payload conforme au contrat ne vaut ni validation pédagogique ni publication.
 
+### 2.3 Contrôle éditorial et corrections de cohérence effectués
+
+- Lecture des quatre cours et des 24 questions de la banque Markdown ; recalcul des résultats et vérification des explications numériques principales. Aucun autre résultat mathématique faux n'a été identifié dans ces 24 items lors de ce passage, mais la revue didactique complète reste ouverte.
+- M6-CAL-01-Q05 : la banque Markdown a été corrigée pour correspondre au payload M182. L'item demande maintenant si le résultat de Sami est correct ; la réponse « Oui : 2,40 + 0,56 = 2,96 » est cohérente.
+- Les 24 liens de révision du JSON M182 contenaient des extraits de méthode tronqués en fin de phrase. Ils ont été remplacés par des consignes courtes et complètes, adaptées à chacun des quatre cours. Les identifiants, réponses et corrections des questions sont conservés.
+- M6-DEC-01-Q05 conserve la correction mathématique déjà appliquée dans le payload et est maintenant alignée dans la banque Markdown.
+
+Ces corrections sont des harmonisations de source et de consignes de remédiation. Elles ne changent pas les statuts draft et ne constituent pas une validation professionnelle.
+
 ### 2.3 Cartographie
 
 - `docs/pedagogie/mathematiques-6e/CARTOGRAPHIE-ET-PARCOURS-LOT02.md` : 17 parcours de cours et 21 unités d’attendus détaillés.
@@ -56,11 +65,11 @@ Le catalogue contient 11 identifiants canoniques de mathématiques 6e. Leur pré
 
 | Élément | Constat | Traitement |
 |---|---|---|
-| M6-DEC-01-Q05 | La version initiale du classeur expliquait à tort que les dixièmes étaient égaux. | L’explication du payload M182 a déjà été corrigée : `3,8 = 3,80`, puis `4/10 < 8/10`. La banque Markdown doit être harmonisée avec cette formulation sans ambiguïté. |
+| M6-DEC-01-Q05 | La version initiale du classeur expliquait à tort que les dixièmes étaient égaux. | L’explication du payload M182 a déjà été corrigée : `3,8 = 3,80`, puis `4/10 < 8/10`. La correction est maintenant harmonisée dans le payload M182 et la banque Markdown : 3,8 = 3,80, puis 4/10 < 8/10. |
 | M6-NUM-01 | Arrondis, ordre/intercalation systématiques, liens décimaux/fractions/pourcentages et automatismes insuffisants. | À compléter après contrôle du programme. |
-| M6-DEC-01 | Arrondis, encadrement/intercalation et multiplications/divisions par puissances de 10 ou par 0,1/0,01/0,001 insuffisamment couverts. | À compléter. |
+| M6-DEC-01 | Arrondis, encadrement/intercalation et multiplications/divisions par puissances de 10 ou par 0,1/0,01/0,001 insuffisamment couverts. | L'énoncé Markdown de Q05 est harmonisé avec le payload JSON ; compléter les notions de division et les situations-problèmes. |
 | M6-FRA-01 | Sens quotient, fraction opérateur, opérations dans les cas attendus, comparaison/ordre et problèmes insuffisants. | À compléter. |
-| M6-CAL-01 | Divisions décimales et euclidiennes, problèmes et automatismes incomplets. | À compléter. |
+| M6-CAL-01 | Divisions décimales et euclidiennes, problèmes et automatismes incomplets. Q05 est une vérification de calcul (2,4 + 0,56 = 2,96), pas une erreur à corriger. | À compléter. |
 | Géométrie | Médiatrice, bissectrice, angles, triangles, symétrie axiale, constructions et raisonnement à distinguer précisément. | Construire une matrice attendus/contenus avant rédaction. |
 | Grandeurs et mesures | Longueurs, périmètres, aires, volumes, temps/durées et conversions à contrôler séparément. | Couverture à produire et auditer. |
 | Données/probabilités | Enquête, tableaux, représentations, probabilités simples et fréquence/probabilité à relier au BO. | Couverture à produire et auditer. |
@@ -82,7 +91,7 @@ Le catalogue contient 11 identifiants canoniques de mathématiques 6e. Leur pré
 
 ## 5. Priorités de travail
 
-1. Harmoniser et contrôler les 24 questions du lot 02, en commençant par les anomalies déjà signalées.
+1. Poursuivre la revue didactique des 24 questions du lot 02 ; les incohérences M6-DEC-01-Q05 et M6-CAL-01-Q05 et les 24 liens de révision tronqués ont été corrigés/harmonisés.
 2. Compléter les quatre cours existants à partir des attendus manquants, sans multiplier les leçons redondantes.
 3. Construire les cours manquants du programme à partir de la cartographie et des 11 identifiants canoniques.
 4. Réconcilier M175/M177 avec le cours « Solides et volumes » sans double comptage.
