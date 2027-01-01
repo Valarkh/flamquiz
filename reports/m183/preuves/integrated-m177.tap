@@ -1,0 +1,65 @@
+TAP version 13
+# Subtest: M177 — média, feedback et transfert dans le vrai parcours enfant synthétique
+    # Subtest: le START et le média sont intègres, sans corrigé de transfert dans l’iframe
+    ok 1 - le START et le média sont intègres, sans corrigé de transfert dans l’iframe
+      ---
+      duration_ms: 1475.775722
+      type: 'test'
+      ...
+    # Subtest: une erreur garde la première réponse, cible le feedback et révèle la bonne réponse
+    ok 2 - une erreur garde la première réponse, cible le feedback et révèle la bonne réponse
+      ---
+      duration_ms: 346.261471
+      type: 'test'
+      ...
+    # Subtest: une interruption puis une reprise ne fuient pas le corrigé et ne changent pas la réponse initiale
+    ok 3 - une interruption puis une reprise ne fuient pas le corrigé et ne changent pas la réponse initiale
+      ---
+      duration_ms: 789.930555
+      type: 'test'
+      ...
+    # Subtest: le transfert n’est pas noté et le premier résultat est persisté sans mutation de l’autre famille
+    ok 4 - le transfert n’est pas noté et le premier résultat est persisté sans mutation de l’autre famille
+      ---
+      duration_ms: 675.225344
+      type: 'test'
+      ...
+    # Subtest: une seconde réussite ne réécrit pas le premier résultat
+    ok 5 - une seconde réussite ne réécrit pas le premier résultat
+      ---
+      duration_ms: 1051.567385
+      type: 'test'
+      ...
+    # Subtest: hors ligne aucun nouveau quiz officiel ni média n’est affiché sans autorisation fraîche
+    ok 6 - hors ligne aucun nouveau quiz officiel ni média n’est affiché sans autorisation fraîche
+      ---
+      duration_ms: 502.041721
+      type: 'test'
+      ...
+    # Subtest: la révocation retire le média et le quiz mais conserve les deux tentatives
+    ok 7 - la révocation retire le média et le quiz mais conserve les deux tentatives
+      ---
+      duration_ms: 479.829022
+      type: 'test'
+      ...
+    # Subtest: aucun appel IA, aucune requête externe et aucune erreur applicative
+    ok 8 - aucun appel IA, aucune requête externe et aucune erreur applicative
+      ---
+      duration_ms: 1.65341
+      type: 'test'
+      ...
+    1..8
+ok 1 - M177 — média, feedback et transfert dans le vrai parcours enfant synthétique
+  ---
+  duration_ms: 6032.691312
+  type: 'test'
+  ...
+1..1
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6570.860654

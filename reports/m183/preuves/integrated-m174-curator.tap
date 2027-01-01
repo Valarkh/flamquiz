@@ -1,0 +1,53 @@
+TAP version 13
+# Subtest: M174 — parcours curateur Chromium réel, publication et administration
+    # Subtest: un utilisateur ordinaire voit un refus explicite sans données
+    ok 1 - un utilisateur ordinaire voit un refus explicite sans données
+      ---
+      duration_ms: 703.156292
+      type: 'test'
+      ...
+    # Subtest: le contributeur soumet sans publication automatique ni formulaire de revue
+    ok 2 - le contributeur soumet sans publication automatique ni formulaire de revue
+      ---
+      duration_ms: 1136.058902
+      type: 'test'
+      ...
+    # Subtest: le validateur indépendant relit, publie partiellement, partage puis révoque
+    ok 3 - le validateur indépendant relit, publie partiellement, partage puis révoque
+      ---
+      duration_ms: 2270.364979
+      type: 'test'
+      ...
+    # Subtest: une erreur réseau est affichée sans présenter de contenu comme officiel
+    ok 4 - une erreur réseau est affichée sans présenter de contenu comme officiel
+      ---
+      duration_ms: 286.436288
+      type: 'test'
+      ...
+    # Subtest: l’administrateur gère les habilitations et consulte l’audit réel
+    ok 5 - l’administrateur gère les habilitations et consulte l’audit réel
+      ---
+      duration_ms: 1263.677344
+      type: 'test'
+      ...
+    # Subtest: aucun appel IA, aucune erreur de page et aucune requête externe
+    ok 6 - aucun appel IA, aucune erreur de page et aucune requête externe
+      ---
+      duration_ms: 1.289106
+      type: 'test'
+      ...
+    1..6
+ok 1 - M174 — parcours curateur Chromium réel, publication et administration
+  ---
+  duration_ms: 6643.074471
+  type: 'test'
+  ...
+1..1
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7181.96364
