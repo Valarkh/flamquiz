@@ -1,0 +1,93 @@
+# Registre de consolidation — Mathématiques 6e
+
+- Date de consolidation : 1er janvier 2027
+- Référence de programme : programme de mathématiques du cycle 3, BOENJS du 17 avril 2025, applicable en 6e depuis la rentrée 2025-2026.
+- Branche de travail : `docs/maths-5e-consolidation-20270101`
+- Statut global : **inventaire récupéré et structuré ; audit détaillé en cours ; aucun contenu déclaré validé pour publication**.
+- Périmètre : dépôt GitHub et classeurs éditoriaux retrouvés dans la Library ChatGPT. Ce registre ne prétend pas inventorier exhaustivement tous les échanges historiques.
+
+## 1. Identités canoniques 6e Maths dans le catalogue applicatif
+
+Le catalogue contient 11 identifiants canoniques de mathématiques 6e. Leur présence garantit une identité de suivi, pas l’existence d’un cours complet ni l’activation effective de chaque contenu dans l’application.
+
+| Identifiant canonique | Titre catalogue | État du contenu retrouvé |
+|---|---|---|
+| `6e.maths.nombres-et-calculs.calcul` | Calcul | Cours M6-CAL-01 récupéré ; portée plus étroite que le titre catalogue |
+| `6e.maths.nombres-et-calculs.nombres-entiers` | Nombres entiers | Cours M6-NUM-01 récupéré |
+| `6e.maths.nombres-et-calculs.nombres-decimaux` | Nombres décimaux | Cours M6-DEC-01 récupéré |
+| `6e.maths.nombres-et-calculs.fractions` | Fractions | Cours M6-FRA-01 récupéré |
+| `6e.maths.nombres-et-calculs.division-et-reste` | Division et reste | Parcours cartographié ; cours complet non retrouvé dans le lot 02 |
+| `6e.maths.geometrie-et-mesures.angles-figures-perimetres-et-aires` | Angles, figures, périmètres et aires | Parcours cartographiés ; aucun cours intégral de ce périmètre retrouvé dans le lot 02 |
+| `6e.maths.geometrie-et-mesures.symetrie-axiale` | Symétrie axiale | Attendus à distinguer des automatismes de cycle 3 ; cours intégral non retrouvé dans le lot 02 |
+| `6e.maths.geometrie-et-mesures.solides-et-volumes` | Solides et volumes | Dossiers candidats M175/M177 ; pas de cours complet validé |
+| `6e.maths.grandeurs-et-proportions.conversions` | Conversions | Cartographie partielle ; cours intégral non retrouvé |
+| `6e.maths.grandeurs-et-proportions.proportionnalite` | Proportionnalité | Parcours cartographié ; cours intégral non retrouvé |
+| `6e.maths.donnees-et-hasard.probabilites-et-tableaux` | Probabilités et tableaux | Parcours cartographiés ; cours intégral non retrouvé |
+
+## 2. Sources 6e effectivement retrouvées
+
+### 2.1 Cours intégraux récupérés du classeur Library lot 02
+
+| ID éditorial | Fichier versionné | Contenu retrouvé | Statut |
+|---|---|---|---|
+| M6-NUM-01 | `docs/pedagogie/mathematiques-6e/M6-NUM-01.md` | Classes/rangs, grands nombres, décomposition, comparaison, encadrement, droite graduée | Brouillon ; couverture à compléter |
+| M6-DEC-01 | `docs/pedagogie/mathematiques-6e/M6-DEC-01.md` | Valeur positionnelle, fractions décimales, équivalences, comparaison | Brouillon ; couverture à compléter |
+| M6-FRA-01 | `docs/pedagogie/mathematiques-6e/M6-FRA-01.md` | Sens partie/mesure/nombre, fractions supérieures à 1, droite graduée, équivalences usuelles | Brouillon ; couverture à compléter |
+| M6-CAL-01 | `docs/pedagogie/mathematiques-6e/M6-CAL-01.md` | Sens des opérations, calcul décimal, estimation et contrôle | Brouillon ; couverture à compléter |
+
+### 2.2 Questions et contrat M182
+
+- `docs/pedagogie/mathematiques-6e/BANQUE-QUESTIONS-LOT02.md` : 24 questions, six par cours, avec réponse, distracteurs, correction et transfert.
+- `docs/editorial/batches/MATHS-6E-LOT02.json` : lot M182 `maths-6e-lot02-m182-v1`, 4 leçons, 24 questions, 6 sources déclarées.
+- Statut du lot : `draft`. Les droits sont explicitement non confirmés ; revue professionnelle en attente. L’existence d’un payload conforme au contrat ne vaut ni validation pédagogique ni publication.
+
+### 2.3 Cartographie
+
+- `docs/pedagogie/mathematiques-6e/CARTOGRAPHIE-ET-PARCOURS-LOT02.md` : 17 parcours de cours et 21 unités d’attendus détaillés.
+- Les 17 parcours ne sont pas 17 cours rédigés : seuls les quatre cours ci-dessus sont retrouvés comme textes intégraux dans le lot 02.
+
+### 2.4 Solides et volumes
+
+- Dossiers M175/M177 : huit questions initiales M175, puis sept candidates proposées par M177, avec une question exclue.
+- Statut documenté : candidate en revue humaine, non validée pédagogiquement, droits non confirmés, non publiée.
+- Ce dossier ne doit pas être compté comme un cours complet de volumes.
+
+## 3. Contrôles déjà identifiés
+
+| Élément | Constat | Traitement |
+|---|---|---|
+| M6-DEC-01-Q05 | La version initiale du classeur expliquait à tort que les dixièmes étaient égaux. | L’explication du payload M182 a déjà été corrigée : `3,8 = 3,80`, puis `4/10 < 8/10`. La banque Markdown doit être harmonisée avec cette formulation sans ambiguïté. |
+| M6-NUM-01 | Arrondis, ordre/intercalation systématiques, liens décimaux/fractions/pourcentages et automatismes insuffisants. | À compléter après contrôle du programme. |
+| M6-DEC-01 | Arrondis, encadrement/intercalation et multiplications/divisions par puissances de 10 ou par 0,1/0,01/0,001 insuffisamment couverts. | À compléter. |
+| M6-FRA-01 | Sens quotient, fraction opérateur, opérations dans les cas attendus, comparaison/ordre et problèmes insuffisants. | À compléter. |
+| M6-CAL-01 | Divisions décimales et euclidiennes, problèmes et automatismes incomplets. | À compléter. |
+| Géométrie | Médiatrice, bissectrice, angles, triangles, symétrie axiale, constructions et raisonnement à distinguer précisément. | Construire une matrice attendus/contenus avant rédaction. |
+| Grandeurs et mesures | Longueurs, périmètres, aires, volumes, temps/durées et conversions à contrôler séparément. | Couverture à produire et auditer. |
+| Données/probabilités | Enquête, tableaux, représentations, probabilités simples et fréquence/probabilité à relier au BO. | Couverture à produire et auditer. |
+| Proportionnalité | Reconnaissance, contre-exemples, linéarités et retour à l’unité à développer ; pas de produit en croix. | Couverture à produire et auditer. |
+| Pensée informatique | Séquences d’instructions, répétitions simples et chemins ; ne pas ajouter des conditions/boucles conditionnelles comme attendus 6e sans fondement. | Couverture à produire et auditer. |
+
+## 4. Règles de consolidation
+
+1. Conserver les quatre cours et les 24 questions retrouvés ; ne pas les réécrire avant audit ciblé.
+2. Relier chaque cours à l’identifiant canonique ci-dessus et contrôler que le titre catalogue n’élargit pas artificiellement son périmètre.
+3. Corriger les erreurs dans les sources de référence et reporter les corrections dans le payload M182 et les fichiers Markdown concernés.
+4. Distinguer cours, questions d’entraînement, révision, problème et évaluation ; ne pas compter une question candidate comme une leçon.
+5. Contrôler chaque réponse et chaque correction indépendamment ; vérifier les distracteurs et la progressivité.
+6. Cartographier tous les attendus du BO 2025, avec preuve de couverture ou lacune explicite.
+7. Ne pas enseigner comme attendus 6e des contenus relevant du cycle 4 ou des approfondissements non requis.
+8. Conserver provenance, version, statut de droits et historique de correction.
+9. Garder les statuts séparés : brouillon, audit interne, validation interne, revue professionnelle, validation professionnelle, préparation technique, bêta et publication.
+10. Ne déclarer aucun contenu validé par un enseignant sans preuve nominative et périmètre de revue documenté.
+
+## 5. Priorités de travail
+
+1. Harmoniser et contrôler les 24 questions du lot 02, en commençant par les anomalies déjà signalées.
+2. Compléter les quatre cours existants à partir des attendus manquants, sans multiplier les leçons redondantes.
+3. Construire les cours manquants du programme à partir de la cartographie et des 11 identifiants canoniques.
+4. Réconcilier M175/M177 avec le cours « Solides et volumes » sans double comptage.
+5. Réaliser ensuite la revue croisée 6e/5e, après clôture du socle 5e, selon l’ordre convenu.
+
+## 6. Limites de cet inventaire
+
+Ce registre s’appuie sur le dépôt GitHub et les classeurs Library retrouvés au 1er janvier 2027. Il ne prouve pas que tous les contenus rédigés dans d’anciens échanges ont été récupérés. Il ne certifie pas la conformité exhaustive au programme, l’exactitude de toutes les corrections, les droits, la validation professionnelle, l’intégration runtime ni la disponibilité dans l’application.
