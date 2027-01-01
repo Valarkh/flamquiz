@@ -190,6 +190,23 @@ Les trois documents Word complémentaires sont conservés dans la Library, dans 
 
 
 
+
+
+### Vérification des dépendances de remédiation M180 — deux niveaux
+
+L'inspection directe des cinq lots M182 versionnés confirme que les liens correctifs éditoriaux ne sont pas encore reliés à des ressources publiées : les champs `revisionLink` sont présents, mais aucun des cinq lots ne déclare de tableau `resourceBindings`.
+
+| Lot | Questions de leçon avec lien correctif | Ressources correctives internes | Bindings M180 publiés déclarés |
+|---|---:|---:|---:|
+| 5e relatifs lot 01 | 20 | 4 | 0 |
+| 5e relatifs lot 02 | 35 | 7 | 0 |
+| 5e opérations | 35 | 10 | 0 |
+| 5e fractions/calcul littéral | 134 | 16 | 0 |
+| **Total 5e** | **224** | **37** | **0** |
+| 6e lot 02 | 24 | 4 | 0 |
+
+Le besoin actuel est donc de **224 bindings M180 en 5e et 24 en 6e**. Ces valeurs comptent les liens correctifs de questions de leçon ; elles ne représentent pas un nombre de quiz publiés. Aucun binding ne peut être inventé à partir du seul `contentId` éditorial : le contrat exige les `quizId` et `quizVersion` réels retournés par le parcours M174 de publication des ressources. La création de ces identifiants dépend de l'autorisation de publication, des droits confirmés et des contrôles de soumission. À ce stade, aucun lot n'est déclaré soumissible ni publié.
+
 ### Vérification complémentaire — mathématiques 6e (lot 02)
 
 Les quatre cours et les 24 questions ont été relus dans leur version Markdown, puis rapprochés du payload JSON M182. Les résultats des 24 questions et leurs explications numériques principales ont été recalculés ; aucun autre résultat mathématique faux n'a été identifié lors de ce passage. Deux incohérences de cohérence éditoriale ont été traitées : M6-DEC-01-Q05 (explication de comparaison) est harmonisée entre payload et banque ; M6-CAL-01-Q05 est formulée comme une vérification d'un résultat exact, et non comme une erreur à corriger. Les 24 liens de révision du payload JSON, dont les formulations étaient tronquées en fin de phrase, ont été remplacés par des consignes complètes et propres à chaque cours.
