@@ -296,3 +296,41 @@ Lecture des fichiers sources existants sur cette branche. Les volumes ci-dessous
 
 **Conséquence de catalogue :** à la date de cette consolidation, les 37 identifiants canoniques 5e du catalogue sont tous classés dans « Nombres et calculs ». Les sources des autres domaines sont réelles et substantielles, mais leurs identités applicatives canoniques ne sont pas encore enregistrées dans le catalogue. Il faut d'abord finaliser le rapprochement, vérifier le programme 2026 et dédupliquer les sources ; ensuite seulement proposer les identifiants et une tâche runtime séparée. Ne pas importer directement les codes provisoires ST/PB/PF/ES/GEO/GM/PI comme IDs canoniques.
 
+
+
+## 8. Avancement du 1er janvier 2027 — géométrie et contre-lecture M169
+
+Cette section complète l'inventaire sans remplacer les constats et statuts antérieurs.
+
+### 8.1 Évaluation de géométrie distincte
+
+- Nouveau document : `docs/pedagogie/mathematiques-5e/EVALUATION-GEOMETRIE-5E-V0.1.md`.
+- Épreuve de 6 exercices, barème analytique sur 20 points, corrigé détaillé.
+- Notions échantillonnées : caractérisation des quadrilatères, somme des angles du triangle, construction SSS, médiane et égalité d'aires, réciproque des angles correspondants, aire d'une figure composée.
+- Contrôle interne : calculs recalculés, triangle 5-6-7 constructible, total 20 points.
+- Statut : brouillon contrôlé en interne ; revue enseignant non obtenue ; ne remplace pas l'évaluation GM existante et ne prétend pas couvrir toute la géométrie du programme.
+
+### 8.2 Premiers supports visuels versionnés
+
+- `assets/pedagogie/mathematiques-5e/geometrie/hauteurs-trois-configurations.svg` : triangles aigu, rectangle et obtus ; pieds des hauteurs représentés sur les côtés ou leurs prolongements.
+- `assets/pedagogie/mathematiques-5e/geometrie/aires-figures-composees-A1-A5.svg` : figures de principe pour les cinq exercices complémentaires d'aires composées.
+- `docs/pedagogie/mathematiques-5e/ATLAS-SUPPORTS-VISUELS-GEOMETRIE-5E-V0.1.md` : inventaire, règles d'utilisation, contrôles et manques visuels restants.
+
+Ces assets sont des schémas de travail non validés en intégration UI. Ils ne créent aucun identifiant canonique et ne doivent pas être activés dans le catalogue sans revue.
+
+### 8.3 Contre-lecture ciblée M169
+
+- Nouveau document : `docs/pedagogie/mathematiques-5e/ADDENDUM-CONTRE-LECTURE-M169-20270101.md`.
+- 8 des 9 anomalies importantes du rapport initial sont observées corrigées dans le document GM courant ; IMP-05 reste partiellement traité faute d'un visuel d'empilement complet dans le fichier lui-même.
+- Une coquille de double ponctuation subsiste dans GM-07.
+- Cette contre-lecture n'a pas rejoué les 169 assertions du rapport initial et ne constitue pas une revalidation complète.
+
+### 8.4 Prochaines actions prioritaires
+
+1. Produire et contrôler les vues/empilements de cubes, avec cubes cachés et vue de dessus, puis les solides composés GM-08.
+2. Produire les figures exactes des angles correspondants/alternes-internes et des médiatrices/cercle circonscrit.
+3. Vérifier les patrons et perspectives du cube, pavé, prisme et cylindre ; ne conserver que les patrons dont le pliage a été contrôlé.
+4. Effectuer un contrôle anti-doublon des cinq exercices A1–A5 contre les banques historiques récupérables GEO-01 à GEO-89 avant import.
+5. Rejouer les assertions numériques M169 sur la version exacte du document final et demander une revue pédagogique qualifiée.
+
+**Aucun contenu de cette section n'est déclaré validé par un enseignant ou prêt à publication.**
