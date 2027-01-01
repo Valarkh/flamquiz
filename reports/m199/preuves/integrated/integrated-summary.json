@@ -1,0 +1,41 @@
+{
+  "headSha": "e039407d75bdb9ff7dd86b6d18de4c4216e23dfd",
+  "runId": "53212814775",
+  "runAttempt": "1",
+  "suites": [
+    {
+      "suite": "m169",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "skipped": 0
+      },
+      "failures": []
+    },
+    {
+      "suite": "m180",
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "skipped": 0
+      },
+      "failures": []
+    },
+    {
+      "suite": "p9-r4",
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "skipped": 0
+      },
+      "failures": [
+        "1 - P9-R4 Chromium \u2014 d\u00e9couverte, identit\u00e9, restauration et interruption r\u00e9seau r\u00e9elles"
+      ]
+    }
+  ],
+  "diagnosticsFile": "integrated-diagnostics.txt",
+  "rawLogs": "retained in the runner private directory and not uploaded"
+}
