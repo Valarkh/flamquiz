@@ -180,7 +180,7 @@ Le dépôt ne contient pas seulement un registre d'identifiants. Quatre lots JSO
 - `MATHS-5E-OPERATIONS-LOT01.json` : 10 leçons, 35 questions ;
 - `MATHS-5E-FRACTIONS-LITTERAL-LOT01.json` : 16 leçons, 134 questions.
 
-Le rapprochement automatisé confirme 37 entrées de leçon, 37 identifiants distincts et une correspondance exacte avec les 37 identifiants 5e Maths du catalogue. Les quatre lots contiennent au total 260 questions principales et 209 références d'exercices, auxquels s'ajoutent 37 questions correctives. Chaque leçon dispose d'un bloc de cours et d'une définition ; 38 blocs de méthode, 39 exemples et 51 références de révision sont présents. Aucune évaluation n'est renseignée dans le champ structuré correspondant. Tous les lots restent au statut `draft`. Aucune évaluation n'est renseignée dans le champ structuré correspondant. Tous les lots restent au statut `draft`.
+Le rapprochement automatisé confirme 37 entrées de leçon, 37 identifiants distincts et une correspondance exacte avec les 37 identifiants 5e Maths du catalogue. Les quatre lots contiennent au total 260 questions principales et 209 références d'exercices, auxquels s'ajoutent 37 questions correctives. Chaque leçon dispose d'un bloc de cours et d'une définition ; 38 blocs de méthode, 39 exemples et 51 références de révision sont présents. Aucune évaluation n'est renseignée dans le champ structuré correspondant. Tous les lots restent au statut `draft`.
 
 Un contrôle structurel des 260 questions principales n'a détecté ni identifiant dupliqué, ni énoncé/explication manquant, ni bonne réponse multiple ou orpheline, ni doublon d'identifiant de choix, ni source référencée non résolue. Ce contrôle ne constitue pas une vérification des calculs ni une validation pédagogique.
 
