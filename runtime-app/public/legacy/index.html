@@ -2917,6 +2917,25 @@ initPaperPlane();
   }
   requestAnimationFrame(frame);
 })();
+// M165.1 — dernière projection pédagogique CERTIFIÉE serveur reçue (badges, leçons, flamme).
+// Mise en cache local pour l'affichage hors ligne ; jamais une source de certification.
+var certifiedProgressionCache=null;
+var certifiedProgressionAt=0;
+function certifiedProgression(){
+  if(profileDeletionPending())return null;
+  if(certifiedProgressionCache)return certifiedProgressionCache;
+  try{
+    const raw=localStorage.getItem('flamquiz.certified-progression.'+PROFIL);
+    if(raw){const parsed=JSON.parse(raw);if(parsed&&parsed.progression){certifiedProgressionCache=parsed.progression;certifiedProgressionAt=parsed.at||0}}
+  }catch(e){}
+  return certifiedProgressionCache;
+}
+function setCertifiedProgression(progression){
+  if(profileDeletionPending()||!progression||typeof progression!=='object')return;
+  certifiedProgressionCache=progression;
+  certifiedProgressionAt=Date.now();
+  try{localStorage.setItem('flamquiz.certified-progression.'+PROFIL,JSON.stringify({at:certifiedProgressionAt,progression}))}catch(e){}
+}
 initMusicNotes();
 initButterflies();
 initFireflies();
@@ -2973,25 +2992,6 @@ function makeLessonId(level,subjectId,chapterId,title){
 var sessionCurrentSignal=null;
 var sessionResumeEnCours=false;
 var sessionLastStartId=null;
-// M165.1 — dernière projection pédagogique CERTIFIÉE serveur reçue (badges, leçons, flamme).
-// Mise en cache local pour l'affichage hors ligne ; jamais une source de certification.
-var certifiedProgressionCache=null;
-var certifiedProgressionAt=0;
-function certifiedProgression(){
-  if(profileDeletionPending())return null;
-  if(certifiedProgressionCache)return certifiedProgressionCache;
-  try{
-    const raw=localStorage.getItem('flamquiz.certified-progression.'+PROFIL);
-    if(raw){const parsed=JSON.parse(raw);if(parsed&&parsed.progression){certifiedProgressionCache=parsed.progression;certifiedProgressionAt=parsed.at||0}}
-  }catch(e){}
-  return certifiedProgressionCache;
-}
-function setCertifiedProgression(progression){
-  if(profileDeletionPending()||!progression||typeof progression!=='object')return;
-  certifiedProgressionCache=progression;
-  certifiedProgressionAt=Date.now();
-  try{localStorage.setItem('flamquiz.certified-progression.'+PROFIL,JSON.stringify({at:certifiedProgressionAt,progression}))}catch(e){}
-}
 const SESSION_V=1;
 function sessionPost(type,extra){
   try{
