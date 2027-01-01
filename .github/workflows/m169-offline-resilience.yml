@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       E2E_ARTIFACT_DIR: /tmp/m169-artifacts
+      HOME_NATIVE_ARTIFACT_DIR: /tmp/m169-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
