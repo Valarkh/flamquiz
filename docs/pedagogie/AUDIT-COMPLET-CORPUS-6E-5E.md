@@ -21,7 +21,7 @@ Il existe davantage de travail que ce que le précédent audit limité à GitHub
 | Mathématiques 6e | 24 questions (6 par cours), distracteurs, corrections et transferts | Banque Markdown et lot M182 JSON versionnés | Brouillons ; contrôle structurel passé, revue pédagogique à faire |
 | Mathématiques 6e | Solides et volumes : 8 questions M175, puis 7 candidates M177 et une exclue | GitHub, dossiers M175/M177 | Candidate en revue humaine, non validée |
 | Mathématiques 6e | Autres cours, révisions et évaluations | Cartographie présente ; pas de corpus complet retrouvé pour tous les domaines | À compléter / récupérer |
-| Mathématiques 5e | 37 identifiants canoniques et 37 entrées de leçon structurées M182, 224 questions, 197 références d'exercices | Catalogue et quatre lots JSON versionnés | Brouillons ; audit disciplinaire et compléments requis |
+| Mathématiques 5e | 37 identifiants canoniques et 37 entrées de leçon structurées M182, 260 questions principales, 209 références d'exercices | Catalogue et quatre lots JSON versionnés | Brouillons ; audit disciplinaire et compléments requis |
 | Mathématiques 5e | 3 leçons longues NC-11, NC-16, NC-17 et nombreux autres documents de cours, révisions, problèmes, évaluations et audits | GitHub, fichiers pédagogiques multiples | Sources versionnées, fusion et contrôle à poursuivre |
 | Mathématiques 5e | 3 lots Word complémentaires (repérage/espace/symétrie ; statistiques/probabilités/proportionnalité ; angles/parallélisme) | Library ChatGPT, désormais classés | Sources de travail à rapprocher des lots JSON et IDs canoniques |
 | 6e + 5e | Métadonnées de recherche normalisées et audit croisé | Pas encore intégrés | Phase ultérieure convenue |
@@ -176,13 +176,13 @@ M177 apporte une documentation technique substantielle et une vérification géo
 
 Le dépôt ne contient pas seulement un registre d'identifiants. Quatre lots JSON M182 sont présents :
 - `MATHS-5E-RELATIFS-LOT01.json` : 4 leçons, 20 questions ;
-- `MATHS-5E-RELATIFS-LOT02.json` : 7 leçons, 35 questions ;
+- `MATHS-5E-RELATIFS-LOT02.json` : 7 leçons, 71 questions ;
 - `MATHS-5E-OPERATIONS-LOT01.json` : 10 leçons, 35 questions ;
 - `MATHS-5E-FRACTIONS-LITTERAL-LOT01.json` : 16 leçons, 134 questions.
 
-Le rapprochement automatisé confirme 37 entrées de leçon, 37 identifiants distincts et une correspondance exacte avec les 37 identifiants 5e Maths du catalogue. Les quatre lots contiennent au total 224 questions et 197 références d'exercices. Chaque leçon dispose d'un bloc de cours et d'une définition ; 27 ont un bloc méthode, 35 un exemple et 27 une ressource de révision. Aucune évaluation n'est renseignée dans le champ structuré correspondant. Tous les lots restent au statut `draft`.
+Le rapprochement automatisé confirme 37 entrées de leçon, 37 identifiants distincts et une correspondance exacte avec les 37 identifiants 5e Maths du catalogue. Les quatre lots contiennent au total 260 questions principales et 209 références d'exercices, auxquels s'ajoutent 37 questions correctives. Chaque leçon dispose d'un bloc de cours et d'une définition ; 38 blocs de méthode, 39 exemples et 51 références de révision sont présents. Aucune évaluation n'est renseignée dans le champ structuré correspondant. Tous les lots restent au statut `draft`. Aucune évaluation n'est renseignée dans le champ structuré correspondant. Tous les lots restent au statut `draft`.
 
-Un contrôle structurel des 224 questions n'a détecté ni identifiant dupliqué, ni énoncé/explication manquant, ni bonne réponse multiple ou orpheline, ni doublon d'identifiant de choix, ni source référencée non résolue. Ce contrôle ne constitue pas une vérification des calculs ni une validation pédagogique.
+Un contrôle structurel des 260 questions principales n'a détecté ni identifiant dupliqué, ni énoncé/explication manquant, ni bonne réponse multiple ou orpheline, ni doublon d'identifiant de choix, ni source référencée non résolue. Ce contrôle ne constitue pas une vérification des calculs ni une validation pédagogique.
 
 Trois leçons longues sont également versionnées dans `MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md` : M5-NC-11, M5-NC-16 et M5-NC-17. De nombreux autres fichiers de cours, reconstitutions, révisions, problèmes, évaluations et audits existent sous `docs/pedagogie/mathematiques-5e/`. Ils doivent être rapprochés des lots M182 et des identifiants canoniques afin d'éviter les doublons et de préserver les sources historiques.
 
@@ -199,13 +199,13 @@ L'inspection directe des cinq lots M182 versionnés confirme que les liens corre
 | Lot | Questions de leçon avec lien correctif | Ressources correctives internes | Bindings M180 publiés déclarés |
 |---|---:|---:|---:|
 | 5e relatifs lot 01 | 20 | 4 | 0 |
-| 5e relatifs lot 02 | 35 | 7 | 0 |
+| 5e relatifs lot 02 | 71 | 7 | 0 |
 | 5e opérations | 35 | 10 | 0 |
 | 5e fractions/calcul littéral | 134 | 16 | 0 |
-| **Total 5e** | **224** | **37** | **0** |
+| **Total 5e** | **260** | **37** | **0** |
 | 6e lot 02 | 24 | 4 | 0 |
 
-Le besoin actuel est donc de **224 bindings M180 en 5e et 24 en 6e**. Ces valeurs comptent les liens correctifs de questions de leçon ; elles ne représentent pas un nombre de quiz publiés. Aucun binding ne peut être inventé à partir du seul `contentId` éditorial : le contrat exige les `quizId` et `quizVersion` réels retournés par le parcours M174 de publication des ressources. La création de ces identifiants dépend de l'autorisation de publication, des droits confirmés et des contrôles de soumission. À ce stade, aucun lot n'est déclaré soumissible ni publié.
+Le besoin actuel est donc de **260 bindings M180 en 5e et 24 en 6e**, soit **284 bindings** au total. Ces valeurs comptent les liens correctifs de questions de leçon ; elles ne représentent pas un nombre de quiz publiés. Aucun binding ne peut être inventé à partir du seul `contentId` éditorial : le contrat exige les `quizId` et `quizVersion` réels retournés par le parcours M174 de publication des ressources. La création de ces identifiants dépend de l'autorisation de publication, des droits confirmés et des contrôles de soumission. À ce stade, aucun lot n'est déclaré soumissible ni publié.
 
 ### Vérification complémentaire — mathématiques 6e (lot 02)
 
@@ -302,3 +302,18 @@ Ce lot ne doit pas être compté comme deux révisions historiquement intégrale
 Le fichier `docs/pedagogie/mathematiques-5e/REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md` versionne les éléments retrouvés de M5-REV-PF01 et M5-REV-PI01.
 
 PF01 : cinq questions/choix/réponses et transfert retrouvés ; seule une indication historique accompagne Q1. PI01 : cinq questions/choix/réponses et transfert retrouvés. Les explications historiques détaillées manquantes et les solutions historiques des transferts ne sont pas inventées ; les compléments de correction sont séparés. Ces deux révisions restent des récupérations partielles quant à leur corrigé historique.
+
+
+### Mise à jour du 1er janvier 2027 — consolidation question par question des relatifs 5e
+
+Le lot 02 a été enrichi à partir de la source Markdown NC-18 à NC-21 : 12 exercices, 12 automatismes et 12 QCM de révision ont été intégrés au format QCM M182 v1. L'évaluation source sur 20 points reste dans le Markdown, car elle contient des réponses rédigées et un barème partiel que le contrat M182 v1 (single-choice uniquement) ne représente pas.
+
+Contrôle des deux lots relatifs après consolidation :
+- 11 leçons, 91 questions principales et 11 ressources correctives avec 11 questions ;
+- 102 identifiants de question uniques et 373 identifiants de choix uniques ;
+- 67 références d'exercices, 24 références de révision, aucune évaluation structurée ;
+- toutes les leçons ont une méthode et un exemple ;
+- aucune réponse correcte orpheline, aucun doublon exact ;
+- 91 liens `revisionLink` présents, aucun binding M180 publié.
+
+Les 36 nouveaux items sont des adaptations QCM ; les sources originales restent conservées. Les réponses et corrections ont été recalculées dans un premier passage interne, sans erreur attendue identifiée. Le rapport détaillé est `docs/pedagogie/mathematiques-5e/AUDIT-QUESTION-PAR-QUESTION-RELATIFS-5E.md`. Cette passe ne constitue ni revue indépendante ni validation enseignant.
