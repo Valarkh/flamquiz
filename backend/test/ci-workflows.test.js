@@ -4,6 +4,18 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const LOT_A = ['home-native-v1.yml', 'm169-offline-resilience.yml', 'progression-hardening-m171.yml'];
+const LOT_B = [
+  'm159-l3-reconstruction.yml',
+  'm160-pin-l3.yml',
+  'm163-packaging-l3.yml',
+  'm164-session-l3.yml',
+  'm165-1-1-family-revision-l3.yml',
+  'm165-1-fidelity-l3.yml',
+  'm165-progression-l3.yml',
+  'm166-e2e-integrated.yml',
+  'm167-visual.yml',
+  'm168-ai-reliability.yml'
+];
 
 function workflow(name) {
   return readFileSync(fileURLToPath(new URL(`../../.github/workflows/${name}`, import.meta.url)), 'utf8');
@@ -103,4 +115,71 @@ test('Progression keeps every base boundary test and publishes both job proofs',
   assert.equal(text.split('actions/upload-artifact@v4').length - 1, 2);
   assert.match(text, /node --test runtime-app\/test\/unit\/runtime-config-generator\.test\.js/);
   assert.match(text, /node --test runtime\/test\/\*\.test\.js/);
+});
+
+test('lot B removes raw Supabase environment channels and publishes protected proofs', () => {
+  for (const name of LOT_B) {
+    const text = workflow(name);
+    assert.equal(text.includes('pull_request:'), false, name);
+    assert.equal(text.includes('$GITHUB_ENV'), false, name);
+    assert.doesNotMatch(text, /\|\s*tee\s+/, name);
+    assert.doesNotMatch(text, /^\s*(?:if\s+!?\s*)?npx supabase/m, name);
+    assert.doesNotMatch(text, /env:\n\s*run:/, name);
+    assert.equal(text.includes('if-no-files-found: ignore'), false, name);
+    assert.equal(text.includes('if-no-files-found: warn'), false, name);
+    assert.match(text, /if-no-files-found: error/, name);
+    assert.match(text, /ci-command\.mjs/, name);
+    assert.match(text, /ci-supabase-env\.mjs/, name);
+    assert.match(text, /ci-log-sanitizer\.mjs --directory/, name);
+    assert.match(text, /CI_HEAD_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/, name);
+    assert.match(text, /CI_MERGE_SHA: \$\{\{ github\.sha \}\}/, name);
+    assert.match(text, /\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/, name);
+    assert.match(text, /actions\/upload-artifact@v4\n\s+if: always\(\)/, name);
+  }
+});
+
+test('lot B preserves the six historical L3 test selections', () => {
+  const expected = new Map([
+    ['m160-pin-l3.yml', ['m160']],
+    ['m163-packaging-l3.yml', ['m160', 'm163']],
+    ['m164-session-l3.yml', ['m160', 'm163', 'm164']],
+    ['m165-1-1-family-revision-l3.yml', ['m160', 'm163', 'm164', 'm165', 'm165_1', 'm165_1_1']],
+    ['m165-1-fidelity-l3.yml', ['m160', 'm163', 'm164', 'm165', 'm165_1']],
+    ['m165-progression-l3.yml', ['m160', 'm163', 'm164', 'm165']]
+  ]);
+  for (const [name, tests] of expected) {
+    const text = workflow(name);
+    const command = text.split('-- node --test --test-concurrency=1 ')[1]?.split('\n')[0] || '';
+    assert.deepEqual([...command.matchAll(/tests\/l3\/([a-z0-9_]+)\.test\.js/g)].map(match => match[1]), tests, name);
+    assert.match(text, /source \/tmp\/[^\s]+-supabase\.env/, name);
+  }
+});
+
+test('M159 keeps both Chromium repetitions and its real L3 runner', () => {
+  const text = workflow('m159-l3-reconstruction.yml');
+  assert.equal(text.split('-- npm run test:l2').length - 1, 2);
+  assert.match(text, /prototype-local\/m153-quiz-completion\/test\/\*\.test\.js/);
+  assert.match(text, /-- npm run test:l3/);
+  assert.match(text, /M159_SKIP_STATUS: '1'/);
+  assert.match(text, /npx supabase stop --no-backup/);
+});
+
+test('M166, M167 and M168 preserve their integrated scenarios and aggregate failures', () => {
+  const m166 = workflow('m166-e2e-integrated.yml');
+  assert.equal(m166.split('test/integrated/m166.e2e.test.js').length - 1, 1);
+  assert.equal(m166.includes('tests/l3/'), false);
+  const m167 = workflow('m167-visual.yml');
+  assert.equal(m167.split('test/integrated/m166.e2e.test.js').length - 1, 1);
+  assert.equal(m167.includes('test/integrated/m168.e2e.test.js'), false);
+  const m168 = workflow('m168-ai-reliability.yml');
+  assert.equal(m168.split('test/integrated/m166.e2e.test.js').length - 1, 1);
+  assert.equal(m168.split('test/integrated/m168.e2e.test.js').length - 1, 1);
+  for (const text of [m166, m167, m168]) {
+    const integrated = text.slice(text.indexOf('- name: Parcours E2E intégrés réels'), text.indexOf('- name: Nettoyage garanti'));
+    assert.match(integrated, /status=0/);
+    assert.match(integrated, /\|\| status=1/);
+    assert.match(integrated, /exit "\$status"/);
+  }
+  assert.match(m168, /tests\/l3\/m168\.test\.js/);
+  assert.match(m168, /AI_RUNTIME_PROVIDER: 'server'/);
 });

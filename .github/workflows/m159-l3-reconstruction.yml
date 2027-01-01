@@ -28,6 +28,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  CI_MERGE_SHA: ${{ github.sha }}
+
 jobs:
   l3:
     name: Backend checks, L1 regression and real local L3
@@ -36,84 +40,168 @@ jobs:
     steps:
       - name: Checkout reconstruction branch
         uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22.24.0
           cache: npm
           cache-dependency-path: backend/package-lock.json
-
+      - name: Préparer les répertoires de preuves protégés
+        run: |
+          umask 077
+          rm -rf /tmp/m159-raw /tmp/m159-artifacts /tmp/m159-safe
+          mkdir -p /tmp/m159-raw /tmp/m159-artifacts /tmp/m159-safe
+          chmod 700 /tmp/m159-raw /tmp/m159-artifacts /tmp/m159-safe
       - name: Verify committed reconstruction lockfile
         working-directory: backend
         run: npm ci --no-audit --no-fund
-
       - name: Validate Supabase local config
         working-directory: backend
-        run: npx supabase config validate
-
+        run: |
+          set +x
+          node scripts/ci-command.mjs \
+            --raw /tmp/m159-raw/supabase-config.log \
+            --safe /tmp/m159-artifacts/supabase-config.log \
+            --metadata /tmp/m159-artifacts/supabase-config.json \
+            -- npx supabase config validate
       - name: Start isolated local Supabase services
         working-directory: backend
-        run: npx supabase start -x studio,realtime,storage-api,imgproxy,edge-runtime,logflare,vector,postgres-meta,mailpit,supavisor
-
+        run: |
+          set +x
+          node scripts/ci-command.mjs \
+            --raw /tmp/m159-raw/supabase-start.log \
+            --safe /tmp/m159-artifacts/supabase-start.log \
+            --metadata /tmp/m159-artifacts/supabase-start.json \
+            -- npx supabase start -x studio,realtime,storage-api,imgproxy,edge-runtime,logflare,vector,postgres-meta,mailpit,supavisor
       - name: Apply only local test migrations
         working-directory: backend
-        run: npx supabase db reset --local --yes
-
+        run: |
+          set +x
+          node scripts/ci-command.mjs \
+            --raw /tmp/m159-raw/db-reset.log \
+            --safe /tmp/m159-artifacts/db-reset.log \
+            --metadata /tmp/m159-artifacts/db-reset.json \
+            -- npx supabase db reset --local --yes
+      - name: Variables locales loopback (fichier protégé, sortie publique expurgée)
+        working-directory: backend
+        run: |
+          set +x
+          umask 077
+          rm -f /tmp/m159-supabase.raw /tmp/m159-supabase.env
+          node scripts/ci-supabase-env.mjs \
+            --raw /tmp/m159-supabase.raw \
+            --safe /tmp/m159-artifacts/supabase-status.log \
+            --env /tmp/m159-supabase.env \
+            --metadata /tmp/m159-artifacts/supabase-status.json \
+            -- npx supabase status -o env
       - name: Check backend syntax
         working-directory: backend
-        run: npm run check
-
+        run: |
+          node scripts/ci-command.mjs \
+            --raw /tmp/m159-raw/backend-check.log \
+            --safe /tmp/m159-artifacts/backend-check.log \
+            --metadata /tmp/m159-artifacts/backend-check.json \
+            -- npm run check
       - name: Run backend unit tests
         working-directory: backend
-        run: npm run test:unit
-
+        run: |
+          node scripts/ci-command.mjs \
+            --raw /tmp/m159-raw/backend-unit.log \
+            --safe /tmp/m159-artifacts/backend-unit.tap \
+            --metadata /tmp/m159-artifacts/backend-unit.json \
+            -- npm run test:unit
       - name: Run historical M153 L1 regression
-        run: node --test --test-concurrency=1 prototype-local/m153-quiz-completion/test/*.test.js
-
+        run: |
+          node backend/scripts/ci-command.mjs \
+            --raw /tmp/m159-raw/m153-l1.log \
+            --safe /tmp/m159-artifacts/m153-l1.tap \
+            --metadata /tmp/m159-artifacts/m153-l1.json \
+            -- node --test --test-concurrency=1 prototype-local/m153-quiz-completion/test/*.test.js
       - name: Install isolated M157 browser-test dependencies
         working-directory: prototype-local/m153-l2
         run: npm ci --no-audit --no-fund
-
       - name: Install Chromium for M157 L2
         working-directory: prototype-local/m153-l2
         run: npx playwright install --with-deps chromium
-
       - name: Check M157 browser-test syntax
         working-directory: prototype-local/m153-l2
-        run: npm run check
-
+        run: |
+          node ../../backend/scripts/ci-command.mjs \
+            --raw /tmp/m159-raw/m157-check.log \
+            --safe /tmp/m159-artifacts/m157-check.log \
+            --metadata /tmp/m159-artifacts/m157-check.json \
+            -- npm run check
       - name: Repeat real Chromium L2 suite twice
         working-directory: prototype-local/m153-l2
-        run: npm run test:l2 && npm run test:l2
-
+        run: |
+          status=0
+          node ../../backend/scripts/ci-command.mjs \
+            --raw /tmp/m159-raw/m157-l2-first.log \
+            --safe /tmp/m159-artifacts/m157-l2-first.tap \
+            --metadata /tmp/m159-artifacts/m157-l2-first.json \
+            -- npm run test:l2 || status=1
+          node ../../backend/scripts/ci-command.mjs \
+            --raw /tmp/m159-raw/m157-l2-second.log \
+            --safe /tmp/m159-artifacts/m157-l2-second.tap \
+            --metadata /tmp/m159-artifacts/m157-l2-second.json \
+            -- npm run test:l2 || status=1
+          exit "$status"
       - name: Run real local Auth and PostgreSQL L3 tests
         working-directory: backend
-        run: npm run test:l3
-
-      - name: Stop isolated Supabase stack
+        env:
+          M159_SKIP_STATUS: '1'
+        run: |
+          set +x
+          set -a
+          source /tmp/m159-supabase.env
+          set +a
+          node scripts/ci-command.mjs \
+            --raw /tmp/m159-raw/l3.log \
+            --safe /tmp/m159-artifacts/l3.tap \
+            --metadata /tmp/m159-artifacts/l3.json \
+            -- npm run test:l3
+      - name: Nettoyage garanti et assainissement des artefacts
         if: always()
         working-directory: backend
-        run: npx supabase stop --no-backup || true
-
-      - name: Upload L3 evidence
+        run: |
+          set +x
+          status=0
+          if [ -f /tmp/m159-supabase.env ]; then
+            set -a
+            source /tmp/m159-supabase.env
+            set +a
+          fi
+          node scripts/ci-command.mjs \
+            --raw /tmp/m159-raw/supabase-stop.log \
+            --safe /tmp/m159-artifacts/supabase-stop.log \
+            --metadata /tmp/m159-artifacts/supabase-stop.json \
+            -- npx supabase stop --no-backup || status=$?
+          if [ -d ../tests/l3/artifacts ]; then
+            mkdir -p /tmp/m159-raw/legacy-l3-artifacts
+            cp -R ../tests/l3/artifacts/. /tmp/m159-raw/legacy-l3-artifacts/
+            cp -R /tmp/m159-raw/legacy-l3-artifacts/. /tmp/m159-artifacts/legacy-l3-artifacts/
+          fi
+          if [ -f package-lock.json ]; then
+            cp package-lock.json /tmp/m159-artifacts/backend-package-lock.json
+          fi
+          rm -f /tmp/m159-supabase.raw /tmp/m159-supabase.env
+          node scripts/ci-log-sanitizer.mjs --directory /tmp/m159-artifacts /tmp/m159-safe
+          exit "$status"
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
           name: m159-l3-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            tests/l3/artifacts/
-            backend/package-lock.json
-          if-no-files-found: warn
+          path: /tmp/m159-safe/
+          if-no-files-found: error
           retention-days: 14
-
       - name: Summarize validation
         if: always()
         run: |
           {
             echo "## M159 reconstruction validation"
             echo
-            echo "- Commit: $GITHUB_SHA"
+            echo "- Head commit: $CI_HEAD_SHA"
+            echo "- Merge commit: $CI_MERGE_SHA"
             echo "- Workflow run: $GITHUB_RUN_ID (attempt $GITHUB_RUN_ATTEMPT)"
             echo "- Lockfile: committed and installed with npm ci (no regeneration or CI push)"
             echo "- This workflow validates a local test stack only; it does not deploy."

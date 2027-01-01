@@ -7,7 +7,7 @@
 - Base réelle : `integration/progression-hardening-m171-20261229` à `6b1be45a22837bd2140772a947c9cbb13e3f2873`.
 - Référence d’implémentation : M192.1, PR #85 à `368b48a7073ab66d73e31ab856590aa4bb2a6cfa`, sans modification de sa branche.
 - SHA final : **EN COURS**.
-- Verdict : **EN COURS — lot A migré et validé localement, CI requise**.
+- Verdict : **EN COURS — lot A migré et exécuté en CI, lots B à D à traiter**.
 
 Aucune branche source, aucun historique et aucune PR #83/#84/#85 ne sont modifiés. Aucun merge ni déploiement n’est autorisé.
 
@@ -38,32 +38,32 @@ Le lot A avance M169 en raison de son caractère critique hors-ligne et de sa va
 | Workflow | Lot | Risque initial | Correction nécessaire | Dépendances | Priorité | Statut initial | Validation attendue |
 |---|---|---|---|---|---|---|---|
 | `ai-hardening-m171-integration.yml` | C | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | validate; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `home-native-v1.yml` | A | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | validate; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | CI PR + artefacts + scan |
-| `m159-l3-reconstruction.yml` | B | démarrage Supabase brut; artefacts à assainir et rendre obligatoires; pas de manifeste ni SHA de tête | lanceur expurgé; TAP/métadonnées/manifeste SHA-256 | l3; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `m160-pin-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `m163-packaging-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `m164-session-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `m165-1-1-family-revision-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `m165-1-fidelity-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `m165-progression-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `m166-e2e-integrated.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | e2e-integrated; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `m167-visual.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | l1-l2, l3-e2e; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `m168-ai-reliability.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | l1-l2, l3-e2e; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `m169-offline-resilience.yml` | A | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | l1-l2, l3-e2e; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | CI PR + artefacts + scan |
+| `home-native-v1.yml` | A | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | validate; aucun `needs` | P0 | MIGRÉ — CI VERT | CI PR + artefacts + scan |
+| `m159-l3-reconstruction.yml` | B | démarrage Supabase brut; artefacts à assainir et rendre obligatoires; pas de manifeste ni SHA de tête | lanceur expurgé; TAP/métadonnées/manifeste SHA-256 | l3; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
+| `m160-pin-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
+| `m163-packaging-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
+| `m164-session-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
+| `m165-1-1-family-revision-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
+| `m165-1-fidelity-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
+| `m165-progression-l3.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé | l3; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
+| `m166-e2e-integrated.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | e2e-integrated; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
+| `m167-visual.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | l1-l2, l3-e2e; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
+| `m168-ai-reliability.yml` | B | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | l1-l2, l3-e2e; aucun `needs` | P0 | MIGRÉ LOCAL — CI REQUISE | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
+| `m169-offline-resilience.yml` | A | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | l1-l2, l3-e2e; aucun `needs` | P0 | MIGRÉ — CI ROUGE FONCTIONNELLE | CI PR + artefacts + scan |
 | `m170b1-guest-identity.yml` | C | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | validate; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
 | `m170b2-guest-quota.yml` | C | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | validate; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
 | `m171-adaptive-quiz.yml` | C | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | validate; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
 | `p9-r2-photo-fail-closed.yml` | D | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | validate; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
 | `p9-r4-pre-auth-investigation.yml` | D | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | validate; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
 | `p9-r5-guest-erasure.yml` | D | démarrage Supabase brut; secrets/alias via `$GITHUB_ENV`; artefacts à assainir et rendre obligatoires; `tee` brut; pas de manifeste ni SHA de tête | lanceur expurgé; fichier d’environnement protégé; TAP/métadonnées/manifeste SHA-256 | validate; aucun `needs` | P0 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
-| `progression-hardening-m171.yml` | A | pas de manifeste ni SHA de tête | TAP/métadonnées/manifeste SHA-256 | backend-boundaries, runtime-config; aucun `needs` | P1 | MIGRÉ LOCAL — CI REQUISE | CI PR + artefacts + scan |
+| `progression-hardening-m171.yml` | A | pas de manifeste ni SHA de tête | TAP/métadonnées/manifeste SHA-256 | backend-boundaries, runtime-config; aucun `needs` | P1 | MIGRÉ — CI VERT | CI PR + artefacts + scan |
 | `runtime-validation.yml` | D | pas de manifeste ni SHA de tête | preuves TAP et manifeste | runtime-and-app; aucun `needs` | P1 | NON MIGRÉ | Statique/local puis workflow_dispatch si sûr; sinon NON VALIDÉ |
 
 ## 4. Journal des lots
 
 ### Lot A — socle commun, HOME, M169 et Progression
 
-**MIGRÉ LOCAL — CI REQUISE.** Périmètre : utilitaires partagés, sorties Supabase, suppression de `$GITHUB_ENV` sur ces trois workflows, preuves SHA/TAP et déclencheurs PR limités à ce lot.
+**MIGRÉ — CI EXÉCUTÉE SUR `e09cda2e3446beb503cc5054edd955e12fbcc1ed`.** Périmètre : utilitaires partagés, sorties Supabase, suppression de `$GITHUB_ENV` sur ces trois workflows, preuves SHA/TAP et déclencheurs PR limités à ce lot.
 
 #### Corrections réalisées
 
@@ -122,11 +122,46 @@ Les commandes L3/intégrées utilisent les mêmes exécutables et fichiers de te
 - Le manifeste local porte volontairement `LOCAL-M192-2-WORKTREE` : il ne prétend pas être une preuve CI ni un SHA final. Les preuves CI devront porter le SHA exact du commit poussé.
 - Les échecs M168/P9-R2 et la limite de rechargement M169 sont fonctionnels et antérieurs aux changements CI. Ils ne sont ni masqués ni déclarés corrigés.
 
-**Critère pour ouvrir le lot B : obtenir les runs CI du lot A, télécharger les artefacts et ne détecter aucune fuite non maîtrisée. Les échecs fonctionnels documentés devront rester visibles.**
+#### Résultats CI réellement obtenus sur le SHA `e09cda2e3446beb503cc5054edd955e12fbcc1ed`
+
+| Workflow / run | Jobs | Résultat | Preuves TAP |
+|---|---|---|---|
+| [HOME-NATIVE-V1 — 53177753057](https://github.com/Valarkh/flamquiz/actions/runs/53177753057) | `validate` | **SUCCESS** | Backend 235/235 ; Runtime 187/187 ; App 64/64 ; Chromium applicable 88/88 ; L3 136 réussites + 1 skip justifié sur 137 ; M166 6/6 ; M169 6/6 ; M174 7/7 ; M175 6/6 ; M177 9/9 ; M178 6/6 ; M180 11/11 ; child-path 5/5 |
+| [Progression — 53177753065](https://github.com/Valarkh/flamquiz/actions/runs/53177753065) | `backend-boundaries`, `runtime-config` | **SUCCESS** | Backend boundaries 55/55 ; runtime-config 15/15 ; Runtime 169/169 |
+| [M169 — 53177753083](https://github.com/Valarkh/flamquiz/actions/runs/53177753083) | `l1-l2`, `l3-e2e` | **FAILURE fonctionnelle conservée** | L1 Runtime 169/169 et Backend 235/235 ; Chromium 94/97 (3 échecs `p9-r2-photo` sur `iframe.game-frame`) ; L3 41/41 ; M166 6/6 ; M168 0/8 (ancienne iframe absente) ; M169 6/6, avec diagnostic de shell non rechargeable hors ligne toujours visible |
+
+Les cinq manifestes téléchargés portent tous `headSha=e09cda2e3446beb503cc5054edd955e12fbcc1ed`, le bon `runId`, `runAttempt=1`, et séparent le SHA de merge `74dfbcee93806f245158d20027c6a989eedd9315`. Les **109 fichiers de charge utile** ont été revérifiés : tailles et SHA-256 conformes, aucun fichier manquant. Les artefacts ont bien été produits y compris sur les jobs M169 en échec.
+
+Le scan porte sur **124 fichiers** (logs de jobs bruts conservés localement en `0600`, logs assainis, artefacts texte et chaînes des binaires) : aucune clé Supabase, JWT, clé privée, URL avec identifiants ou valeur secrète confirmée. Six alertes génériques `sensitiveAssignment` ont été examinées sans reproduire leurs valeurs : horodatage, clé de cache npm, fragments du script de génération de clé HOME et clé factice de test M168 documentée dans le workflow. Ce scan n’est pas présenté comme une preuve formelle d’absence de tout secret ; les artefacts binaires restent marqués `binary-copied-review-required` par le sanitizer.
+
+**Critère pour ouvrir le lot B : runs CI obtenus, artefacts téléchargés et aucune fuite non maîtrisée. Les échecs fonctionnels documentés restent visibles.**
 
 ### Lot B — M159, M160 et M163 à M168
 
-**NON COMMENCÉ.** M169 est déjà traité dans le lot A.
+**MIGRÉ LOCAL — CI REQUISE.** M169 est déjà traité dans le lot A. Les déclencheurs `push` historiques et `workflow_dispatch` sont conservés ; aucun déclencheur `pull_request` n’a été ajouté à ces workflows historiques.
+
+#### Corrections réalisées
+
+- Les dix workflows utilisent `ci-command.mjs` pour les démarrages, migrations, arrêts et commandes de tests, et `ci-supabase-env.mjs` pour les alias loopback. Les anciens mappings `strip_quotes` et les écritures `$GITHUB_ENV` sont supprimés.
+- Les six workflows L3 simples conservent exactement leurs sélections de tests et leur `PIN_PEPPER`. M159 conserve le L1 M153, les deux exécutions Chromium L2 et le vrai runner L3 ; `M159_SKIP_STATUS=1` évite une seconde lecture brute du statut après la capture protégée.
+- M166 conserve son unique scénario intégré et son `PIN_PEPPER` E2E. M167 et M168 conservent leurs jobs L1/L2 et L3/E2E, leurs sélections L3 et leurs scénarios intégrés. Les commandes M168 M166 puis M168 sont agrégées sans masquer un échec.
+- Les sorties backend/Vite sont assainies avant affichage en cas d’échec. Chaque job possède des répertoires raw/artifacts/safe protégés, un upload `if: always()`, `if-no-files-found: error`, un nom contenant run/tentative et un manifeste SHA-256 lié au SHA de tête.
+- Les vérifications statiques ajoutées contrôlent les dix workflows, les six sélections L3, les deux répétitions M159 et les scénarios M166/M167/M168. Les `env:` vides détectés pendant la génération ont été supprimés avant validation.
+
+#### Résultats locaux réellement exécutés sur ce lot
+
+| Contrôle | Résultat |
+|---|---:|
+| Tests CI ciblés | **27/27, 0 skip** |
+| Backend complet | **239/239, 0 skip** |
+| Runtime avec test offline historique | **187/187, 0 skip** |
+| Application unitaire | **64/64, 0 skip** |
+| Build Vite | **84 modules** |
+| YAML / blocs Bash | **21 parsés / 253 vérifiés avec `bash -n`** |
+| `git diff --check` | **Réussi** |
+| Revue des références de tests avant/après | **Aucune référence de test supprimée** |
+
+Les suites Chromium et intégrées n’ont pas été relancées après ces modifications exclusivement CI/documentaires ; leurs résultats du lot A restent distingués et ne sont pas présentés comme de nouvelles exécutions du lot B. Docker reste indisponible localement. La validation des workflows migrés doit maintenant être obtenue par `workflow_dispatch` sur le SHA poussé, avec téléchargement et scan des artefacts.
 
 ### Lot C — M170, M171 et AI hardening
 
