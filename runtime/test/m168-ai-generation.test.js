@@ -175,6 +175,50 @@ test('M168 sample.json: historical bare quizzes from 1, 2, 5, 7 and 8 questions 
   }
 });
 
+test('M187 sample.json: exact-8 is additive, validated and included in the intent fingerprint', async () => {
+  const storage = memoryStorage();
+  await withStorage(storage, async () => {
+    const runtime = makeRuntime();
+    const fingerprints = [];
+    const compat = createClaudeCompatibility({
+      runtime,
+      familyId: 'family-1',
+      profileId: 'profile-1',
+      hashPort: { async sha256(value) { fingerprints.push(value); return 'a'.repeat(64); } }
+    });
+    const sample = compat.use('sample');
+    const exact = await sample.json('Une leçon', { images: [], expectedQuestionCount: 8 });
+    assert.equal(exact.questions.length, 8);
+    assert.equal(runtime.calls.generate[0].expectedQuestionCount, 8);
+    await sample.json('Une leçon', { images: [] });
+    assert.equal(Object.hasOwn(runtime.calls.generate[1], 'expectedQuestionCount'), false);
+    assert.match(fingerprints[0], /\nquestionCount:8$/);
+    assert.doesNotMatch(fingerprints[1], /questionCount/);
+    compat.dispose();
+  });
+});
+
+test('M187 sample.json: a response with the wrong question count is rejected and remains recoverable', async () => {
+  const storage = memoryStorage();
+  await withStorage(storage, async () => {
+    const runtime = makeRuntime({
+      async generateQuiz(args) {
+        this.calls.generate.push(args);
+        return { id: 'quiz-short', quizId: 'quiz-short', quizVersion: 'v1', generationId: args.generationId, title: 'Trop court', questions: Array.from({ length: 2 }, (_, index) => ({
+          q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'], answer: 1, why: 'Explication courte', tip: 'Indice utile'
+        })) };
+      }
+    });
+    const compat = makeCompat(runtime);
+    await assert.rejects(
+      compat.use('sample').json('Une leçon', { images: [], expectedQuestionCount: 8 }),
+      error => error.code === 'SERVER_RESPONSE_INVALID'
+    );
+    assert.ok(storage.getItem('flamquiz.ai-pending.profile-1'));
+    compat.dispose();
+  });
+});
+
 test('M168 sample.getGeneration delegates scoped recovery to the runtime', async () => {
   const storage = memoryStorage();
   await withStorage(storage, async () => {

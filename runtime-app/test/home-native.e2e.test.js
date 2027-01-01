@@ -165,7 +165,7 @@ function allDocs(world, profileId) {
   return [...(world.documents[profileId] || []), ...(world.sessionDocs[profileId] || [])];
 }
 
-async function openApp(t, world, viewport = { width: 360, height: 640 }) {
+async function openApp(t, world, viewport = { width: 360, height: 640 }, aiProvider = "unconfigured") {
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
   const context = await browser.newContext({ viewport });
@@ -177,7 +177,7 @@ async function openApp(t, world, viewport = { width: 360, height: 640 }) {
     schemaVersion: 1,
     api: { baseUrl: "http://127.0.0.1:43229" },
     supabase: { url: "http://localhost:54321", anonKey: "sb_publishable_test_key" },
-    ai: { provider: "unconfigured" }
+    ai: { provider: aiProvider }
   }));
   await page.route("**/auth/v1/token**", route => json(route, {
     access_token: "test-access-token", token_type: "bearer", expires_in: 3600,
@@ -249,6 +249,7 @@ async function openApp(t, world, viewport = { width: 360, height: 640 }) {
     world.aiCalls += 1;
     return json(route, { ok: false, code: "AI_NOT_EXPECTED" }, 500);
   });
+  await page.route("**/profiles/*/ai/quota", route => json(route, { ok: true, quota: { kind: "profile_period" } }));
   return { page, context, pageErrors };
 }
 
@@ -272,6 +273,22 @@ async function openNativeHome(page, profileId = PROFILE_A, source = "fresh") {
   await openProfile(page, profileId);
   await page.locator(".native-hero").waitFor();
   await page.locator(`[data-progression-certified][data-source="${source}"]`).waitFor({ timeout: 15000 });
+}
+
+async function makeLessonPng(page) {
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 640;
+    canvas.height = 400;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, 640, 400);
+    context.fillStyle = "#000000";
+    context.font = "28px sans-serif";
+    context.fillText("Leçon synthétique profil tardif", 40, 80);
+    return canvas.toDataURL("image/png");
+  });
+  return Buffer.from(dataUrl.split(",")[1], "base64");
 }
 
 async function answerAndNext(frame, choice, last = false) {
@@ -315,8 +332,11 @@ test("HOME-NATIVE-V1 L2 : accueil réel, profil, progression certifiée, quiz et
   await page.locator("[data-quiz-id=quiz-42]").waitFor();
   assert.match(await page.locator(".native-quiz-group").textContent(), /Maths/);
   await page.locator("[data-native-nav=home]").click();
-  await page.locator("[data-photo-creation-pending]").waitFor();
-  assert.match(await page.locator("[data-photo-creation-pending]").textContent(), /P9-R6-D-B/);
+  await page.locator("[data-photo-creation]").waitFor();
+  assert.equal(await page.locator("[data-photo-input]").count(), 1);
+  assert.equal(await page.locator("[data-photo-generate]").isDisabled(), true);
+  assert.match(await page.locator("[data-photo-creation]").textContent(), /1 à 3 photos/);
+  assert.doesNotMatch(await page.locator("[data-photo-creation]").textContent(), /P9-R6-D-B/);
   assert.equal(world.aiCalls, 0);
   const dimensions = await page.evaluate(() => ({ width: innerWidth, scroll: document.documentElement.scrollWidth }));
   assert.ok(dimensions.scroll <= dimensions.width + 1, `débordement horizontal ${dimensions.scroll}>${dimensions.width}`);
@@ -324,6 +344,59 @@ test("HOME-NATIVE-V1 L2 : accueil réel, profil, progression certifiée, quiz et
   await page.screenshot({ path: resolve(ARTIFACT_DIR, "mobile-360x640.png"), fullPage: true });
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.screenshot({ path: resolve(ARTIFACT_DIR, "desktop-1280x800.png"), fullPage: true });
+  assert.deepEqual(pageErrors, []);
+});
+
+test("HOME-NATIVE-V1 L2 : changement de profil pendant une génération bloque la réponse tardive", async t => {
+  const world = makeWorld();
+  const { page, pageErrors } = await openApp(t, world, { width: 360, height: 640 }, "server");
+  let releaseGeneration;
+  let markGenerationStarted;
+  const generationStarted = new Promise(resolve => { markGenerationStarted = resolve; });
+  const generationReleased = new Promise(resolve => { releaseGeneration = resolve; });
+  t.after(() => releaseGeneration());
+  let generationId = null;
+  await page.route("**/profiles/*/ai/quiz", async route => {
+    world.aiCalls += 1;
+    generationId = route.request().postDataJSON().generationId;
+    markGenerationStarted();
+    await generationReleased;
+    const quiz = { ...makeQuiz("quiz-late-a", 8, "Quiz tardif A"), generationId };
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        quiz,
+        generation: { generationId, status: "completed", quizId: "quiz-late-a", quizVersion: "v1", documentRevision: 1 },
+        documentRevision: 1,
+        quota: { kind: "profile_period" }
+      })
+    }).catch(() => {});
+  });
+  await login(page);
+  await openNativeHome(page, PROFILE_A);
+  await page.locator("[data-photo-input]").setInputFiles({ name: "lecon-a.png", mimeType: "image/png", buffer: await makeLessonPng(page) });
+  await page.locator("[data-photo-state=ready]").waitFor();
+  await page.locator("[data-photo-generate]").click();
+  let startupTimer;
+  try {
+    await Promise.race([
+      generationStarted,
+      new Promise((_, reject) => { startupTimer = setTimeout(() => reject(new Error("génération API non démarrée")), 30000); })
+    ]);
+  } finally {
+    clearTimeout(startupTimer);
+  }
+  await page.locator("#switch-profile").click();
+  await openNativeHome(page, PROFILE_B);
+  releaseGeneration();
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator("[data-screen=child-space]").getAttribute("data-active-profile"), PROFILE_B);
+  assert.equal(await page.getByText("Quiz tardif A").count(), 0);
+  assert.equal(await page.locator("[data-photo-result]").count(), 0);
+  assert.equal(await page.evaluate(profileId => localStorage.getItem(`flamquiz.ai-pending.${profileId}`), PROFILE_B), null);
+  assert.equal(world.aiCalls, 1);
   assert.deepEqual(pageErrors, []);
 });
 

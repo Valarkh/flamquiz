@@ -33,7 +33,7 @@ const HASH_VERSION = 1;
 const MAX_DISPLAY_DOCUMENT_BYTES = 48 * 1024;
 const ACTIVE_STATUSES = ['accepted', 'running'];
 
-export function hashGenerationRequest({ prompt, images, level, revisionOf = null }) {
+export function hashGenerationRequest({ prompt, images, level, revisionOf = null, expectedQuestionCount = null }) {
   // Empreinte versionnée : prompt utile + niveau autoritaire serveur + octets d'image
   // (SHA-256 par image, dans l'ordre de la requête). Les octets eux-mêmes ne sont pas stockés.
   const payload = {
@@ -41,7 +41,8 @@ export function hashGenerationRequest({ prompt, images, level, revisionOf = null
     prompt: String(prompt),
     level: typeof level === 'string' ? level : null,
     images: images.map(image => ({ mediaType: image.mediaType, bytes: image.bytes, sha256: image.sha256 })),
-    ...(revisionOf ? { revisionOf: { quizId: revisionOf.quizId, quizVersion: revisionOf.quizVersion } } : {})
+    ...(revisionOf ? { revisionOf: { quizId: revisionOf.quizId, quizVersion: revisionOf.quizVersion } } : {}),
+    ...(expectedQuestionCount === null ? {} : { expectedQuestionCount })
   };
   return createHash('sha256').update(canonicalize(payload), 'utf8').digest('hex');
 }
@@ -301,10 +302,11 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
   }
 
   // Étape 1 — enregistrement atomique de l'intention (ou restitution de l'existant).
-  async function beginGeneration(principal, { generationId, prompt, images, revisionOf = null }) {
+  async function beginGeneration(principal, { generationId, prompt, images, revisionOf = null, expectedQuestionCount = null }) {
+    assert(expectedQuestionCount === null || expectedQuestionCount === 8, 400, 'AI_QUESTION_COUNT_INVALID', 'expectedQuestionCount must be 8 when provided');
     return await sql.begin(async tx => {
       const level = await lockProfile(tx, principal);
-      const requestHash = hashGenerationRequest({ prompt, images, level, revisionOf });
+      const requestHash = hashGenerationRequest({ prompt, images, level, revisionOf, expectedQuestionCount });
       const id = generationId === undefined || generationId === null ? 'gen-' + randomUUID() : String(generationId);
       assert(GENERATION_ID_PATTERN.test(id), 400, 'AI_GENERATION_ID_INVALID', 'generation id is invalid');
       const existing = await tx`
@@ -720,11 +722,13 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     // Validation complète AVANT toute écriture au registre : une requête invalide n'est pas
     // une génération et ne laisse aucune trace.
     const revisionOf = body.revisionOf === undefined || body.revisionOf === null ? null : body.revisionOf;
+    const expectedQuestionCount = body.expectedQuestionCount === undefined ? null : body.expectedQuestionCount;
+    assert(expectedQuestionCount === null || expectedQuestionCount === 8, 400, 'AI_QUESTION_COUNT_INVALID', 'expectedQuestionCount must be 8 when provided');
     if (revisionOf) assert(body.images === undefined, 400, 'AI_REVISION_SOURCE_INVALID', 'revision reuse does not accept new images');
     const images = revisionOf ? [] : parseImages(body.images);
     assertProviderConfigured(providerConfig);
     const begun = await beginGeneration(principal, {
-      generationId: body.generationId, prompt, images, revisionOf
+      generationId: body.generationId, prompt, images, revisionOf, expectedQuestionCount
     });
     const generationId = begun.generationId;
     const row = begun.generation;
@@ -773,7 +777,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     }
     try {
       if (!begun.resumed) await markRunning(principal, generationId, begun.requestHash);
-      const generated = await generateQuiz({ prompt: providerPrompt, parsedImages: images, signal });
+      const generated = await generateQuiz({ prompt: providerPrompt, parsedImages: images, expectedQuestionCount, signal });
       if (!Array.isArray(generated.questions) || generated.questions.length === 0) {
         const unusable = await markUnusableSource(principal, { generationId, requestHash: begun.requestHash });
         return {

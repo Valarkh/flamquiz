@@ -1,13 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
 import { scrypt } from "@noble/hashes/scrypt";
-import { createBrowserDeviceStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig, createPinClient, createBrowserPinStorage } from "../../runtime/src/index.js";
+import { createBrowserDeviceStorage, createBrowserAuthStorage, createFlamQuizRuntime, createClaudeCompatibility, loadRuntimeConfig, createPinClient, createBrowserPinStorage } from "../../runtime/src/index.js";
 import { createQuizSessionStore } from "../../runtime/src/quiz-session.js";
 import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
 import { verifyRevisionResolution } from "../../runtime/src/revision-offline.js";
 import { isValidRevisionResourceRequest, revisionResourceRequestKey } from "../../runtime/src/revision-contract.js";
 import { createSessionMessage, acceptParentSessionMessage, parseSessionMessage, isValidSessionState, isValidQuizForStart, SESSION_MESSAGE_TYPES, startVersionForQuiz } from "../../runtime/src/session-protocol.js";
 import { getNearTransferCheck, resolveAnswerFeedback } from "../../runtime/src/pedagogical-feedback.js";
-import { resolveSnapshotApplication, snapshotGuardError, validateServerSnapshot } from "../../runtime/src/snapshot-guard.js";
+import { resolveSnapshotApplication, validateServerSnapshot } from "../../runtime/src/snapshot-guard.js";
 import { validateCertifiedProgression, readCertifiedProjection, writeCertifiedProjection, normalizeQuizDocuments, groupQuizzesBySubject, readNativeQuizCache, writeNativeQuizCache, normalizeCatalogueResponse, normalizeCatalogueQuizzesResponse, readNativeCatalogueCache, writeNativeCatalogueCache, isOfficialCatalogueQuiz, findAuthorizedOfficialQuiz, restoreAuthorizedOfficialSession } from "./native-home.js";
 import { buildCatalogueNavigationModel, resolveCatalogueLessonQuizzes } from "./catalogue-roadmap-primitives.js";
 import { mountNativeCatalogueNavigation } from "./catalogue-navigation-controller.js";
@@ -18,6 +18,8 @@ import {
 } from "./revision-cache.js";
 import { createRevisionKeyringController } from "./revision-keyring-controller.js";
 import { PROFILE_DELETION_CONFIRMATION, reconcileFamilyDeletions } from "../../runtime/src/profile-deletion.js";
+import { readFamilyCache, writeFamilyCache, removeFamilyCache, resolveFamilyRefresh, createFamilyRefreshScheduler } from "./family-cache.js";
+import { createNativePhotoController } from "./native-photo.js"
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -28,8 +30,68 @@ const state = {
   sessionListener: null, lastSessionSaveJson: "",
   sessionClearPromise: null, sessionClearError: null, profileFlowGeneration: 0,
   access: null, conversionIntentId: null, native: null, curatorCleanup: null,
-  revisionKeyrings: null, lastReconciliation: null
+  revisionKeyrings: null, lastReconciliation: null, familyFromCache: false, offlineSession: false
 };
+
+function isNetworkFailure(error) {
+  return error?.code === "NETWORK_UNAVAILABLE" || error?.name === "AuthRetryableFetchError" || error?.status === 0;
+}
+
+async function getSessionAllowOffline() {
+  try {
+    return { session: await state.runtime.getSession(), offline: false };
+  } catch (error) {
+    if (!isNetworkFailure(error)) throw error;
+    const session = await state.runtime.getOfflineSession();
+    if (!session?.access_token || !session?.user?.id) throw error;
+    return { session, offline: true };
+  }
+}
+
+async function persistFamilySnapshot(snapshot, access) {
+  try {
+    const { session } = await getSessionAllowOffline();
+    if (!session?.user?.id || !snapshot || !access) return false;
+    return await writeFamilyCache(localStorage, session.user.id, snapshot, access);
+  } catch {
+    return false;
+  }
+}
+
+function setFamilySnapshot(snapshot) {
+  state.familySnapshot = snapshot;
+  state.familyFromCache = false;
+  if (!state.access) state.access = { kind: "adult", state: "adult_finalized" };
+  void persistFamilySnapshot(snapshot, state.access);
+}
+
+function familyOfflineNotice() {
+  const label = navigator.onLine === false ? "Hors ligne" : "Connexion indisponible";
+  return `<p class="status" data-family-offline>${label} · copie familiale locale non revalidée. Les modifications serveur distantes resteront prioritaires au retour réseau.</p>`;
+}
+
+async function restoreFamilyCache(error) {
+  if (!isNetworkFailure(error)) return false;
+  const { session, offline } = await getSessionAllowOffline();
+  if (!session?.user?.id) return false;
+  const cached = await readFamilyCache(localStorage, session.user.id);
+  if (!cached) return false;
+  const decision = resolveSnapshotApplication(state.familySnapshot, cached.snapshot);
+  if (decision.reason === "conflict") {
+    renderAuth("La copie familiale locale est en conflit. Reconnecte-toi pour la revalider.");
+    return true;
+  }
+  if (decision.apply) {
+    state.familySnapshot = cached.snapshot;
+    state.access = cached.access;
+  }
+  state.familyFromCache = true;
+  state.offlineSession = offline;
+  state.parentEmail = state.parentEmail || session.user?.email || null;
+  if (state.access?.kind === "guest") renderGuest();
+  else renderFamily();
+  return true;
+}
 
 const CONVERSION_INTENT_KEY = "flamquiz.guest-conversion-intent.v1";
 const SESSION_CLEAR_ERROR_MESSAGE = "La fin du quiz n’a pas pu être synchronisée. Réessaie depuis le sélecteur de profil.";
@@ -223,23 +285,59 @@ async function handleProfileDeleted() {
   return reconcileDeletedProfiles(state.familySnapshot?.data?.familyId);
 }
 
-async function refreshFamily({ isCurrent = () => true } = {}) {
+async function refreshFamily({ isCurrent = () => true, preserveCacheOnStale = false } = {}) {
   const generation = state.profileFlowGeneration;
   const current = () => generation === state.profileFlowGeneration && isCurrent();
   const response = await state.runtime.getFamilySnapshot();
   // Aucun état global ne doit être muté si l'écran appelant a été remplacé pendant le réseau.
   if (!current()) return null;
-  state.access = response.access || { kind: "adult", state: "adult_finalized" };
-  // M165.1.1 — un snapshot de famille plus ancien ne remplace jamais un plus récent ;
-  // à révision identique, seul un contenu identique est acceptable (DEC-035).
-  const decision = resolveSnapshotApplication(state.familySnapshot, response.snapshot);
-  if (decision.reason === "conflict") throw snapshotGuardError(decision);
-  if (decision.apply) state.familySnapshot = response.snapshot;
-  if (decision.apply || state.lastReconciliation?.status === "local_incomplete") {
+  const outcome = resolveFamilyRefresh({
+    snapshot: state.familySnapshot,
+    access: state.access,
+    familyFromCache: state.familyFromCache,
+    response,
+    preserveCacheOnStale
+  });
+  state.access = outcome.access;
+  state.familySnapshot = outcome.snapshot;
+  state.familyFromCache = outcome.familyFromCache;
+  if (outcome.persist) void persistFamilySnapshot(state.familySnapshot, state.access);
+  if (outcome.error) throw outcome.error;
+  if (outcome.decision.apply || state.lastReconciliation?.status === "local_incomplete") {
     await reconcileDeletedProfiles(response.snapshot?.data?.familyId);
   }
   return state.familySnapshot;
 }
+
+const scheduleFamilyRefresh = createFamilyRefreshScheduler(async () => {
+  const generation = state.profileFlowGeneration;
+  const activeProfileId = state.activeProfileId;
+  const preserveCacheOnStale = state.familyFromCache;
+  try {
+    const refreshed = await refreshFamily({
+      preserveCacheOnStale,
+      isCurrent: () => generation === state.profileFlowGeneration
+    });
+    const snapshot = refreshed || state.familySnapshot;
+    if (!snapshot) return null;
+    const profiles = snapshot.data?.profiles || [];
+    const activeDeleted = activeProfileId && !profiles.some(profile => profile.profileId === activeProfileId);
+    if (activeDeleted && (state.activeProfileId === null || state.activeProfileId === activeProfileId)) {
+      const incomplete = state.lastReconciliation?.status === "local_incomplete";
+      renderProfilePicker(incomplete
+        ? "Ce profil a été supprimé. Son nettoyage local devra être réessayé à la prochaine synchronisation."
+        : "Ce profil a été supprimé par le parent. Les données locales associées ont été retirées.");
+      return snapshot;
+    }
+    if (generation === state.profileFlowGeneration && app.querySelector('[data-screen="family"]')) renderFamily();
+    return snapshot;
+  } catch (error) {
+    if (generation === state.profileFlowGeneration && !isNetworkFailure(error)) {
+      status(errorMessage(error), "error");
+    }
+    return null;
+  }
+});
 
 function renderAuth(message = "") {
   shell(`${brand()}
@@ -389,6 +487,12 @@ async function loadFamily() {
     if (state.access?.kind === "guest") renderGuest();
     else renderFamily();
   } catch (error) {
+    try {
+      if (await restoreFamilyCache(error)) return;
+    } catch {
+      renderAuth(errorMessage(error));
+      return;
+    }
     if (error?.code === "FAMILY_NOT_FOUND") {
       const session = await state.runtime.getSession();
       if (session?.user?.is_anonymous === true || state.access?.kind === "guest") renderGuestBootstrap();
@@ -421,8 +525,8 @@ function renderGuestBootstrap() {
         displayName: String(data.get("displayName")),
         level: String(data.get("level"))
       });
-      state.familySnapshot = result.snapshot;
       state.access = result.access;
+      setFamilySnapshot(result.snapshot);
       renderGuest();
     } catch (error) {
       status(errorMessage(error), "error");
@@ -441,6 +545,7 @@ function renderGuest(message = "") {
       <div class="topline"><span class="pill">Espace invité</span><button class="link-button small" id="signout" type="button">Quitter</button></div>
       <h2>Bonjour ${escapeText(profile.displayName)}</h2>
       <p class="muted">Ce profil unique est enregistré sur cet appareil. Les fonctions parentales et le PIN reste désactivés tant qu’un adulte n’a pas confirmé son e-mail.</p>
+      ${state.familyFromCache ? familyOfflineNotice() : ""}
       ${pending ? '<p class="status" data-conversion-pending>Un rattachement adulte est en attente de confirmation e-mail. Ton espace invité reste utilisable.</p>' : ""}
       ${aiQuotaPanel()}
       <div class="actions">
@@ -467,7 +572,7 @@ function renderGuest(message = "") {
     try {
       const profileSnapshot = await state.runtime.getProfileSnapshot(profile.profileId);
       const result = await state.runtime.setProfileLevel(profile.profileId, level, profileSnapshot.snapshot.revision);
-      state.familySnapshot = result.familySnapshot;
+      setFamilySnapshot(result.familySnapshot);
       renderGuest("Niveau mis à jour. L’historique des anciens niveaux est conservé.");
     } catch (error) {
       status(errorMessage(error), "error");
@@ -514,7 +619,7 @@ function renderCreateFamily() {
     const data = new FormData(event.currentTarget);
     try {
       const result = await state.runtime.createFamily(String(data.get("name")));
-      state.familySnapshot = result.snapshot;
+      setFamilySnapshot(result.snapshot);
       renderFamily();
     } catch (error) { status(errorMessage(error), "error"); }
   });
@@ -530,6 +635,7 @@ function renderFamily() {
       <div class="topline"><span class="pill">Compte parent connecté</span><button class="link-button small" id="signout" type="button">Déconnexion</button></div>
       <h2>${escapeText(familyName)}</h2>
       <p class="muted">Les profils enfants sont gérés ici par le parent.</p>
+      ${state.familyFromCache ? familyOfflineNotice() : ""}
       <div class="actions"><button class="secondary" id="child-picker" type="button">Espace enfants (sélecteur de profils)</button>
         <button class="secondary" id="open-curator" type="button">Administration du catalogue</button></div>
       <div class="profile-list" id="profiles"></div>
@@ -581,7 +687,7 @@ function renderFamily() {
       try {
         const profileSnapshot = await state.runtime.getProfileSnapshot(profile.profileId, "dec035");
         const result = await state.runtime.setProfileLevel(profile.profileId, levelSelect.value, profileSnapshot.snapshot.revision);
-        state.familySnapshot = result.familySnapshot;
+        setFamilySnapshot(result.familySnapshot);
         renderFamily();
         status("Niveau mis à jour : " + result.level + ". Les compteurs de progression portent désormais sur ce niveau.", "success");
       } catch (error) {
@@ -625,7 +731,7 @@ function renderFamily() {
     button.disabled = true;
     try {
       const result = await state.runtime.createProfile(String(data.get("displayName")), snapshot.revision, String(data.get("level") || "6e"));
-      state.familySnapshot = result.familySnapshot;
+      setFamilySnapshot(result.familySnapshot);
       renderFamily();
       status("Profil ajouté.", "success");
     } catch (error) {
@@ -649,6 +755,7 @@ function renderProfilePicker(message = "") {
     <section class="panel" data-screen="profile-picker">
       <h2>Qui utilise Flam’Quiz ?</h2>
       <p class="muted">Choisis ton profil. Un code peut être demandé pour certains profils.</p>
+      ${state.familyFromCache ? familyOfflineNotice() : ""}
       <div class="profile-list" id="picker-profiles"></div>
       <div class="actions">
         <button class="link-button" id="parent-gate" type="button">Espace parental</button>
@@ -1158,7 +1265,7 @@ function renderNativeContent() {
         <p class="small muted" data-quiz-source>${escapeText(nativeSourceText(native.quizSource, "quizzes"))}</p>
         <div class="native-card-grid">${activities || `<p class="panel">${native.quizSource === "unavailable" ? "Les quiz seront affichés après une synchronisation réussie." : "Aucun quiz enregistré pour le moment."}</p>`}</div>
       </section>
-      <section class="panel feature-pending" data-photo-creation-pending><h2>Création par photo</h2><p><strong>En attente de revue et de l’intégration de P9-R6-D-B.</strong></p><p class="muted">Cette capacité n’est pas disponible dans cet accueil. Aucune création, aucun appel IA et aucun quota opérationnel ne sont simulés.</p></section>`;
+      ${native.photoController?.render() || ""}`;
   }
   if (native.view === "catalogue") mountNativeCatalogue(native, content);
   for (const button of content.querySelectorAll("[data-native-go]")) {
@@ -1197,6 +1304,7 @@ function renderNativeContent() {
     native.completedRevision = null;
     renderNativeContent();
   });
+  native.photoController?.mount(content);
   const resume = pausedContainer.querySelector("#resume-quiz");
   if (resume) resume.addEventListener("click", () => { if (native.paused) void startNativeQuiz(native.paused.quiz, native.paused); });
   const abandon = pausedContainer.querySelector("#abandon-quiz");
@@ -1927,6 +2035,7 @@ async function leaveNativeSpace() {
   const generation = state.profileFlowGeneration;
   // Invalider immédiatement les rafraîchissements et événements du profil quitté.
   if (native) native.destroyed = true;
+  native?.photoController?.destroy();
   if (native?.view === "game") await pauseNativeGame(native);
   if (generation !== state.profileFlowGeneration || state.native !== native) return;
   if (native) await native.saveChain;
@@ -2036,6 +2145,7 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     helloReceived: false,
     pendingCommand: null,
     saveChain: Promise.resolve(),
+    photoController: null,
     notice: pausedNotice || (paused && !validPaused ? "Une ancienne session illisible a été conservée sans être lancée." : ""),
     noticeKind: pausedNotice || (paused && !validPaused) ? "error" : ""
   };
@@ -2055,6 +2165,7 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
       <button type="button" class="secondary" data-native-nav="progression">Progression</button>
       <button type="button" class="secondary" data-native-nav="catalogue">Catalogue</button>
     </nav>
+    <div class="native-quota-panel">${aiQuotaPanel()}</div>
     <div class="native-game-bar" data-native-game-bar hidden><span data-game-notice>Lecteur de quiz</span><button class="secondary" id="native-game-home" type="button">Sauvegarder et revenir à l’accueil</button></div>
     <main class="native-main"><div data-paused-container></div><div data-native-content></div></main>
     <div class="game-host" data-game-host hidden></div>
@@ -2086,6 +2197,7 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
   window.addEventListener("message", listener);
   state.sessionListener = listener;
   state.sessionOnlineListener = () => {
+    void native.photoController?.recover();
     void session.resume().then(latest => {
       if (state.native !== native || native.destroyed) return;
       if (latest && isValidSessionState(latest) && latest.status === "active" && latest.profileId === profile.profileId && isValidQuizForStart(latest.quiz)) {
@@ -2098,8 +2210,21 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     if (native.view === "catalogue") void refreshNativeCatalogue(native);
   };
   window.addEventListener("online", state.sessionOnlineListener);
+  native.photoController = createNativePhotoController({
+    profile,
+    runtime: state.runtime,
+    bridge,
+    isCurrent: () => generation === state.profileFlowGeneration && state.native === native
+      && !native.destroyed && state.activeProfileId === profile.profileId,
+    onChange: () => renderNativeContent(),
+    onQuizReady: () => { void refreshNativeData(native); },
+    onStartQuiz: quiz => { void startNativeQuiz(quiz); },
+    onQuotaRefresh: () => refreshAiQuota(profile.profileId)
+  });
   renderNativeContent();
   void refreshNativeData(native);
+  void refreshAiQuota(profile.profileId);
+  void native.photoController.recover();
   void reconcilePendingRevision(native);
 }
 
@@ -2114,6 +2239,7 @@ function detachSessionListener() {
   }
   if (state.native) {
     state.native.destroyed = true;
+    state.native.photoController?.destroy();
     destroyNativeCatalogue(state.native);
     destroyNativeIframe(state.native);
     state.native = null;
@@ -2464,7 +2590,7 @@ function renderConversionPassword(intentId, email, message = "") {
       const result = await state.runtime.completeRegistration(intentId, { isCurrent });
       if (!isCurrent() || result?.cancelled) return;
       state.access = result.access;
-      state.familySnapshot = result.snapshot;
+      setFamilySnapshot(result.snapshot);
       storeConversionIntent(null);
       history.replaceState(null, "", "/");
       renderFamily();
@@ -2552,11 +2678,14 @@ async function signOut() {
   state.currentQuizState = null;
   state.lastSessionSaveJson = "";
   try {
+    const session = await state.runtime.getSession();
     const result = await state.runtime.signOut({
       isCurrent: () => generation === state.profileFlowGeneration && state.native === native
     });
     if (result?.cancelled || generation !== state.profileFlowGeneration || state.native !== native) return;
+    if (session?.user?.id) removeFamilyCache(localStorage, session.user.id);
     state.familySnapshot = null;
+    state.familyFromCache = false;
     state.access = null;
     state.lastReconciliation = null;
     state.pinClients.clear();
@@ -2568,13 +2697,24 @@ async function signOut() {
   }
 }
 
+async function registerAppShell() {
+  if (!__FLAMQUIZ_APP_SHELL_ENABLED__ || !import.meta.env.PROD || !("serviceWorker" in navigator)) return null;
+  const registration = await navigator.serviceWorker.register("./app-sw.js", {
+    scope: "./", updateViaCache: "none"
+  });
+  if (navigator.onLine) await registration.update();
+  return registration;
+}
+
 async function boot() {
+  void registerAppShell().catch(error => console.error("Application shell registration failed", error));
   try {
     const config = await loadRuntimeConfig();
     state.runtime = createFlamQuizRuntime({
       config,
       createSupabaseClient: createClient,
-      deviceStorage: createBrowserDeviceStorage()
+      deviceStorage: createBrowserDeviceStorage(),
+      authStorage: createBrowserAuthStorage()
     });
     state.revisionKeyrings = createRevisionKeyringController({
       storage: localStorage,
@@ -2585,24 +2725,7 @@ async function boot() {
     await state.revisionKeyrings.initialize();
     window.addEventListener("online", () => {
       void state.revisionKeyrings?.synchronize();
-      void (async () => {
-        const generation = state.profileFlowGeneration;
-        const activeProfileId = state.activeProfileId;
-        try {
-          const snapshot = await refreshFamily();
-          if (!snapshot) return;
-          const profiles = snapshot.data?.profiles || [];
-          const activeDeleted = activeProfileId && !profiles.some(profile => profile.profileId === activeProfileId);
-          if (activeDeleted && (state.activeProfileId === null || state.activeProfileId === activeProfileId)) {
-            const incomplete = state.lastReconciliation?.status === "local_incomplete";
-            renderProfilePicker(incomplete
-              ? "Ce profil a été supprimé. Son nettoyage local devra être réessayé à la prochaine synchronisation."
-              : "Ce profil a été supprimé par le parent. Les données locales associées ont été retirées.");
-            return;
-          }
-          if (generation === state.profileFlowGeneration && app.querySelector('[data-screen="family"]')) renderFamily();
-        } catch {}
-      })();
+      void scheduleFamilyRefresh();
     });
     state.runtime.auth.onChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" && session) {
@@ -2615,9 +2738,10 @@ async function boot() {
       }
     });
     state.conversionIntentId = storedConversionIntent();
-    const session = await state.runtime.getSession();
+    const { session, offline } = await getSessionAllowOffline();
+    state.offlineSession = offline;
     const conversionIntent = new URLSearchParams(window.location.search).get("intent");
-    if (session && conversionIntent) {
+    if (session && conversionIntent && !offline) {
       state.parentEmail = state.parentEmail || session.user?.email || null;
       await handleConversionIntent(conversionIntent);
     } else if (session) {

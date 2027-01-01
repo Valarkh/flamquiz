@@ -3,6 +3,9 @@ name: M169 résilience hors ligne — L1/L2/L3 réels et parcours intégrés M16
 on:
   push:
     branches: [feature/m169-offline-resilience-20261229]
+  pull_request:
+    branches: [integration/progression-hardening-m171-20261229]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -14,12 +17,18 @@ concurrency:
 
 jobs:
   l1-l2:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e'
     runs-on: ubuntu-latest
+    env:
+      E2E_ARTIFACT_DIR: /tmp/m169-artifacts
+      HOME_NATIVE_ARTIFACT_DIR: /tmp/m169-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Préparer les artefacts L1/L2
+        run: mkdir -p /tmp/m169-artifacts
       - name: Runtime — vérifications et tests unitaires L1 (dont M169 offline→online)
         working-directory: runtime
         run: npm run check && npm test
@@ -29,6 +38,9 @@ jobs:
       - name: Application — installation et Chromium réel
         working-directory: runtime-app
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Application — tests unitaires L1
+        working-directory: runtime-app
+        run: node --test --test-concurrency=1 test/unit/*.test.js
       - name: Build de l'application
         working-directory: runtime-app
         run: npm run build
@@ -44,10 +56,22 @@ jobs:
           exit 1
       - name: Tests L2 Chromium complets (M160→M168 dont M164 session, non-régression)
         working-directory: runtime-app
-        run: npm run test:e2e
+        run: |
+          set -o pipefail
+          npm run test:e2e 2>&1 | tee /tmp/m169-artifacts/chromium-l2.tap
+      - name: Publier les preuves L1/L2
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m169-offline-l1-l2-logs
+          path: /tmp/m169-artifacts/
+          if-no-files-found: ignore
 
   l3-e2e:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e'
     runs-on: ubuntu-latest
+    env:
+      E2E_ARTIFACT_DIR: /tmp/m169-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -129,13 +153,16 @@ jobs:
           done
           cat /tmp/m169-vite.log
           exit 1
-      - name: Parcours intégrés M166 (non-régression), M168 (non-régression IA) puis M169 (offline réel)
+      - name: Parcours intégrés M166, M168, quotas M170-B2 puis M169 hors ligne réel
         working-directory: runtime-app
         run: |
           set -o pipefail
-          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m166.tap
-          node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m168.tap
-          node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m169.tap
+          status=0
+          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m166.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m168.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m170b2.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m170b2.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m169.tap || status=1
+          exit "$status"
       - name: Nettoyage garanti et artefacts
         if: always()
         working-directory: backend
@@ -148,6 +175,7 @@ jobs:
           mkdir -p /tmp/m169-artifacts
           cp /tmp/m169-e2e-m166.tap /tmp/m169-artifacts/e2e-m166.tap 2>/dev/null || true
           cp /tmp/m169-e2e-m168.tap /tmp/m169-artifacts/e2e-m168.tap 2>/dev/null || true
+          cp /tmp/m169-e2e-m170b2.tap /tmp/m169-artifacts/e2e-m170b2.tap 2>/dev/null || true
           cp /tmp/m169-e2e-m169.tap /tmp/m169-artifacts/e2e-m169.tap 2>/dev/null || true
           cp /tmp/m169-backend.log /tmp/m169-artifacts/backend.log 2>/dev/null || true
           cp /tmp/m169-vite.log /tmp/m169-artifacts/vite.log 2>/dev/null || true
