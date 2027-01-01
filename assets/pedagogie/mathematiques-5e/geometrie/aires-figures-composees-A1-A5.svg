@@ -30,7 +30,7 @@ text{font-family:Arial,sans-serif;fill:#172033}.h{font-size:22px;font-weight:bol
 <path class="dim" d="M25 260 H315 M25 250 V270 M315 250 V270"/>
 <text class="t" x="175" y="295" text-anchor="middle">Base 12 cm — hauteur 7 cm</text>
 <text class="s" x="210" y="170" text-anchor="middle">Triangle retiré</text>
-<text class="s" x="210" y="215" text-anchor="middle">4 cm</text>
+<text class="s" x="210" y="215" text-anchor="middle">4 cm</text><text class="s" x="215" y="195" text-anchor="middle">h = 3 cm</text>
 </g>
 <g transform="translate(710,340)">
 <text class="h" x="250" y="25">A4 — Terrasse moins massif</text>
@@ -44,7 +44,7 @@ text{font-family:Arial,sans-serif;fill:#172033}.h{font-size:22px;font-weight:bol
 <g transform="translate(330,650)">
 <text class="h" x="350" y="20" text-anchor="middle">A5 — Rectangle + triangle − carré</text>
 <path class="shape" d="M170 90 H530 V270 H170 Z"/>
-<path class="shape" d="M170 90 L350 0 L530 90 Z"/>
+<path class="shape" d="M170 90 L278 -30 L386 90 Z"/>
 <path class="cut" d="M250 190 H310 V250 H250 Z"/>
 <text class="t" x="350" y="305" text-anchor="middle">Rectangle 10 × 6 m ; triangle base 6 m, hauteur 4 m</text>
 <text class="s" x="280" y="225" text-anchor="middle">carré 2 × 2 m retiré</text>
