@@ -4,6 +4,10 @@
 
 **M187 EST NON TERMINÉE.** Le parcours natif de création est implémenté et validé avec le fournisseur HTTP simulé de la CI, les vrais services Auth/API/PostgreSQL et Chromium. La validation avec un fournisseur réel configuré reste **BLOCKED**. Le check Cloudflare reste **FAIL** et le comportement de production reste **BLOCKED**. La PR #71 demeure ouverte, draft et non fusionnée.
 
+## Suivi opérationnel M188
+
+- [Rapport M188 — levée des blocages opérationnels](../m188/RAPPORT-AUDIT.md) : diagnostic fournisseur et Cloudflare sur une branche dédiée. Ce lien ne change pas le statut historique de M187, qui reste **NON TERMINÉE**.
+
 - Branche : `vibe/m185-offline-c4823e`.
 - Base de travail M187 : `abd02f7d8804408dbd8e8febc27ef9c65629aadc` (M186-A).
 - Commit de code validé par le run cité ci-dessous : `4cc46fbc85e4c1590ecfdad53e8c970694256e29`.
