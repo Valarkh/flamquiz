@@ -264,7 +264,7 @@ Décisions :
 - M5-STAT-01 est rapproché de ST-01 à ST-06 ; M5-PROB-01 de PB-01 à PB-05 ; M5-PROP-01 de PF-01 à PF-07. La phrase du document Word selon laquelle aucune leçon existante n'aurait été trouvée sur ces trois blocs est obsolète au regard des sources GitHub retrouvées. Aucun de ces trois identifiants provisoires n'est activé.
 - M5-EG-ANG-REC-01 est fusionné dans la leçon existante M5-GEO-C03 : propriétés directes et réciproques des angles correspondants et alternes-internes explicitées ; 14 exercices, 5 automatismes et une mini-évaluation sur 10 ajoutés à la banque de la leçon. Aucun nouvel identifiant de leçon n'est créé.
 
-Les deux premiers documents Word restent des banques candidates à comparer exercice par exercice avant ajout. Les sources existantes sont plus complètes ; ne pas réimporter les leçons en bloc. Les schémas de géométrie restent à produire, et aucune validation enseignant n'est acquise.
+Le document Word statistiques/probabilités/proportionnalité a été comparé item par item : ses 32 exercices et 3 mini-évaluations recouvrent les compétences des banques STPB/PFEX déjà versionnées ; aucun ajout M182 n'est effectué. Trois variantes statistiques (fréquence complémentaire, détection d'un total erroné, catégorie résiduelle) et quelques variantes de remédiation probabiliste restent candidates, sans créer de leçon. Le document Word repérage/espace/symétrie/volumes reste à comparer item par item avant tout ajout. Les sources existantes sont plus complètes ; ne pas réimporter les leçons en bloc. Les schémas de géométrie restent à produire, et aucune validation enseignant n'est acquise.
 
 
 ## 11. Contrôle de cohérence du référentiel canonique — 1er janvier 2027
