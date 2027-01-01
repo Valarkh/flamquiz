@@ -25,6 +25,8 @@ function runCli(root, source, expectedStatus) {
     env: {
       ...process.env,
       GITHUB_SHA: '5e98303e783e5ba8717c425a2fd782646b51a0ba',
+      CI_HEAD_SHA: '',
+      CI_MERGE_SHA: '',
       GITHUB_WORKFLOW: 'synthetic-ci',
       GITHUB_RUN_ID: '987654',
       GITHUB_RUN_ATTEMPT: '3'
