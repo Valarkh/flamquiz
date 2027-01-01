@@ -61,6 +61,33 @@ Ces corrections sont des harmonisations de source et de consignes de remédiatio
 - Statut documenté : candidate en revue humaine, non validée pédagogiquement, droits non confirmés, non publiée.
 - Ce dossier ne doit pas être compté comme un cours complet de volumes.
 
+## 2.4 Matrice de couverture par rapport au programme officiel 2025
+
+**Référence applicable :** arrêté du 10 avril 2025, BO n°16 du 17 avril 2025, programme de mathématiques du cycle 3. Application en 6e à partir de la rentrée 2025-2026. La cartographie ci-dessous suit les rubriques propres à la 6e du texte officiel, et non une liste générique de notions de cycle 3.
+
+| Domaine officiel 6e | Attendus/objets à couvrir | Sources retrouvées | État actuel |
+|---|---|---|---|
+| Nombres entiers et décimaux | Milliard ; numération et écritures ; pourcentages ; placement, comparaison, ordre, arrondis, encadrement/intercalation ; addition/soustraction ; multiplication de décimaux ; division décimale par entier non nul inférieur à 10 ; division euclidienne ; estimation et problèmes | M6-NUM-01, M6-DEC-01, M6-CAL-01 et 24 questions | **Partiel.** Les cours existent mais les arrondis, encadrements, multiplications/divisions et problèmes ne sont pas couverts de façon suffisante. |
+| Fractions | Sens et représentations ; comparaison/ordre ; fractions équivalentes ; fractions comme nombres et opérateurs ; calculs et problèmes dans les cas explicitement prévus en 6e | M6-FRA-01 et 6 questions | **Partiel.** Sens quotient/opérateur, opérations et problèmes à contrôler/compléter à partir du texte officiel. |
+| Algèbre | Nombres inconnus, égalités à trous, schémas/modèles pré-algébriques, programmes de calcul et généralisation adaptée au niveau | Cartographie et contenus dispersés à retrouver | **Non démontré.** Aucun cours complet dédié retrouvé dans le lot 6e. |
+| Grandeurs et mesures — longueurs | Mesure, unités, périmètres, cercle/disque, formule du périmètre du disque, figures composées et problèmes | Aucun cours 6e dédié retrouvé | **Absent du corpus structuré retrouvé.** |
+| Grandeurs et mesures — aires | Conversions d'aires ; formules et calculs d'aires du carré et du rectangle ; problèmes | Aucun cours 6e dédié retrouvé | **Absent du corpus structuré retrouvé.** |
+| Grandeurs et mesures — volumes | Unité cm³ ; comparaison/détermination de volumes, notamment par assemblages de cubes | Dossier M175/M177 candidat | **Partiel / candidat.** Rattachement au cours et audit des attendus encore nécessaires. |
+| Grandeurs et mesures — temps/durées | Lire/placer l'heure ; unités et relations ; calendrier ; calculs d'horaires et durées ; conversions et problèmes | Aucun cours 6e dédié retrouvé | **Absent du corpus structuré retrouvé.** |
+| Espace et géométrie — configurations planes | Distance, milieu, cercle/disque, médiatrice, angles et mesures, bissectrice, triangles et propriétés, somme des angles, médiatrices/cercle circonscrit, symétrie axiale, constructions et raisonnement | Aucun cours 6e dédié retrouvé | **Absent du corpus structuré retrouvé.** |
+| Espace et géométrie — vision dans l'espace | Reconnaissance/représentation de solides et assemblages de cubes, vues et dénombrement | M175/M177 et éléments dispersés | **Partiel / candidat.** Distinguer les automatismes de solides du CM et les attendus spécifiques de 6e. |
+| Organisation et gestion de données | Planifier une enquête, recueillir/mesurer, consigner en tableau, construire un tableau simple, filtrer selon un critère, lire graphiques | Aucun cours 6e dédié retrouvé | **Absent du corpus structuré retrouvé.** |
+| Probabilités | Issues/événements, équiprobabilité, « a chances sur b », comparaison, indépendance et expérience à deux étapes selon la progression du cycle 3 | Aucun cours 6e dédié retrouvé | **Absent du corpus structuré retrouvé.** |
+| Proportionnalité | Définition entre deux grandeurs, modèle, linéarité additive/multiplicative, retour à l'unité, tableaux/notations ; pas de produit en croix | Aucun cours 6e dédié retrouvé | **Absent du corpus structuré retrouvé.** |
+| Pensée informatique | Instructions, séquences, entrées/sorties, répétitions ; exécuter/produire une séquence ; répéter une séquence pour un chemin simple | Aucun cours 6e dédié retrouvé | **Absent du corpus structuré retrouvé.** |
+
+**Règle de lecture :** « absent du corpus structuré retrouvé » signifie que la recherche actuelle du dépôt et de la Library n'a pas permis d'identifier un contenu complet et rattaché à un ID ; cela ne prouve pas qu'aucun fragment historique n'existe. Les automatismes de 6e portent sur des connaissances et procédures déjà étudiées au cours moyen : ils ne doivent pas servir à introduire par erreur de nouvelles notions.
+
+**Sources officielles :**
+- Arrêté et date d'application : https://www.education.gouv.fr/bo/2025/Hebdo16/MENE2504620A
+- Programme intégral de mathématiques cycle 3 (PDF officiel) : https://www.education.gouv.fr/sites/default/files/programme-de-math-matiques-pour-le-cycle-3-439827.pdf
+- Ressources d'accompagnement Éduscol, mises à jour en décembre 2026 : https://eduscol.education.gouv.fr/5712/ressources-d-accompagnement-du-programme-de-mathematiques-au-cycle-3
+
 ## 3. Contrôles déjà identifiés
 
 | Élément | Constat | Traitement |
