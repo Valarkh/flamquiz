@@ -55,3 +55,21 @@ Ce résultat ne permet pas de déclarer les leçons pédagogiquement parfaites o
 - **5e — relatifs lot 02 :** audit interne initial de structure/questions réussi ; revue professionnelle à organiser ; droits et bindings en attente.
 
 Les trois lots sont utilisables comme base de travail et peuvent être transmis dès maintenant à des professionnels pour revue. Ils ne doivent pas être présentés comme « validés par un enseignant », « autorisés » ou « publiés au public ».
+
+
+## 6. Mise à jour après consolidation des sources — 1er janvier 2027
+
+Le tableau de la section 1 décrit l'audit initial du 31 décembre 2026 et conserve donc les volumes de cette date. Depuis cet audit, le lot `MATHS-5E-RELATIFS-LOT02.json` a été enrichi à partir de la source Markdown NC-18 à NC-21 : 12 exercices, 12 automatismes et 12 QCM de révision ont été adaptés au format single-choice M182 v1 et ajoutés aux structures de leçons. Le nombre de questions principales du lot 02 est passé de 35 à 71.
+
+État actualisé des deux lots relatifs 5e :
+- lot 01 : 4 leçons, 20 questions principales, 4 ressources correctives ;
+- lot 02 : 7 leçons, 71 questions principales, 7 ressources correctives ;
+- total : 11 leçons, 91 questions principales, 11 ressources correctives et 11 questions correctives ;
+- 102 identifiants de question uniques et 373 identifiants de choix uniques ;
+- 67 références d'exercices et 24 références de révision ;
+- aucune évaluation structurée dans `structure.evaluation` ;
+- 91 liens `revisionLink` présents et 0 binding M180 publié.
+
+Les 36 nouveaux items proviennent des parties B/C/D de `NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md`. L'évaluation de synthèse sur 20 points (partie E) demeure dans la source Markdown : ses réponses rédigées et son barème à points partiels ne sont pas représentables par le contrat M182 v1, qui n'accepte que des questions à choix unique.
+
+Un premier contrôle arithmétique et structurel des 91 questions principales et des 11 questions correctives n'a pas relevé de réponse attendue erronée, de choix correct orphelin ni de doublon exact. Les adaptations restent des brouillons ; revue indépendante, validation enseignant, confirmation des droits et bindings M180 sont toujours requis. Le rapport détaillé est `docs/pedagogie/mathematiques-5e/AUDIT-QUESTION-PAR-QUESTION-RELATIFS-5E.md`.
