@@ -80,7 +80,7 @@ Chaque cours possède six questions. Les 24 questions ont des distracteurs, une 
 
 ### Correction déjà détectée
 
-Dans `M6-DEC-01-Q05`, la bonne conclusion est bien `3,42 < 3,8`, mais l’explication dit à tort que les dixièmes sont égaux. Il faut écrire `3,8 = 3,80`, puis comparer les dixièmes : 4 dixièmes est inférieur à 8 dixièmes. La réponse attendue ne change pas ; l’explication doit être corrigée.
+Dans `M6-DEC-01-Q05`, l’explication initiale du classeur disait à tort que les dixièmes étaient égaux. **Correction déjà présente dans le payload M182** : `3,8 = 3,80`, puis `4/10 < 8/10`. La banque Markdown a également été harmonisée dans cette branche avec la formulation explicite « 4 dixièmes est inférieur à 8 dixièmes ». La bonne réponse reste inchangée.
 
 Les autres calculs et réponses des 24 questions ont fait l’objet d’un premier contrôle arithmétique ; cela ne remplace pas une revue pédagogique complète des distracteurs, formulations, niveaux et transferts.
 
