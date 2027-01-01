@@ -2,13 +2,14 @@ name: M199 offline application shell
 
 on:
   push:
-    branches: [vibe/m199-offline-shell-47ef92]
+    branches: [vibe/m199-offline-shell-47ef92, vibe/m197-p9-r2-photo-47ef92]
     paths:
       - "runtime-app/**"
       - "runtime/**"
       - "backend/**"
       - ".github/workflows/m199-offline-shell.yml"
       - "reports/m199/**"
+      - "reports/m197/**"
   pull_request:
     paths:
       - "runtime-app/**"
@@ -16,6 +17,7 @@ on:
       - "backend/**"
       - ".github/workflows/m199-offline-shell.yml"
       - "reports/m199/**"
+      - "reports/m197/**"
   workflow_dispatch:
 
 permissions:
