@@ -1,6 +1,8 @@
 const BUILD_VERSION = "__OFFLINE_SHELL_VERSION__";
 const CACHE_PREFIX = "flamquiz-shell-";
 const CURRENT_CACHE = CACHE_PREFIX + BUILD_VERSION;
+const LEGACY_CACHE_PREFIX = "flamquiz-app-shell-";
+const LEGACY_CACHE = LEGACY_CACHE_PREFIX + BUILD_VERSION;
 const CONFIG_CACHE = "flamquiz-public-config-v1";
 const MANIFEST_URL = "/offline-shell-manifest.json";
 const CONFIG_URL = "/runtime-config.json";
@@ -38,16 +40,27 @@ function offlineDocument() {
 <body style="font-family:system-ui,sans-serif;background:#0c1731;color:#f2f6ff;padding:2rem"><main><h1>Flam’Quiz</h1><p>Le shell hors ligne n’est pas disponible dans ce cache. Reconnecte-toi une fois pour installer ou réparer les ressources applicatives.</p><p>Aucune donnée familiale n’a été modifiée.</p></main></body></html>`, 503, "text/html; charset=utf-8", "shell-missing");
 }
 
-function validManifest(manifest) {
-  if (!manifest || manifest.version !== BUILD_VERSION || !Array.isArray(manifest.resources) || manifest.resources.length === 0) return false;
-  const resources = new Set();
-  for (const path of manifest.resources) {
+function validResourceList(resources, legacy) {
+  if (!Array.isArray(resources) || resources.length === 0) return false;
+  const unique = new Set();
+  for (const path of resources) {
     if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("/../") || path.includes("/./")) return false;
-    if (path === CONFIG_URL || path === MANIFEST_URL || path.startsWith("/legacy/") || path.startsWith("/api/") || path.startsWith("/auth/") || path.startsWith("/rest/")) return false;
-    if (resources.has(path)) return false;
-    resources.add(path);
+    if (path === CONFIG_URL || path === MANIFEST_URL || path.startsWith("/api/") || path.startsWith("/auth/") || path.startsWith("/rest/")) return false;
+    const legacyOnlyPath = path === "/shared/image-sanitizer.js" || path.startsWith("/legacy/");
+    const legacyPath = path === "/index.html" || legacyOnlyPath;
+    if (legacy ? !legacyPath : legacyOnlyPath) return false;
+    if (unique.has(path)) return false;
+    unique.add(path);
   }
-  return resources.has("/") && resources.has("/index.html");
+  return unique;
+}
+
+function validManifest(manifest) {
+  if (!manifest || manifest.version !== BUILD_VERSION) return false;
+  const resources = validResourceList(manifest.resources, false);
+  if (!resources || !resources.has("/") || !resources.has("/index.html")) return false;
+  if (manifest.legacyResources !== undefined && !validResourceList(manifest.legacyResources, true)) return false;
+  return true;
 }
 
 self.addEventListener("install", event => {
@@ -58,8 +71,17 @@ self.addEventListener("install", event => {
     const manifest = await manifestResponse.json();
     if (!validManifest(manifest)) throw new Error("offline manifest invalid");
     const cache = await caches.open(CURRENT_CACHE);
-    await cache.addAll(manifest.resources);
-    await cache.put(MANIFEST_URL, manifestCopy);
+    const legacyResources = manifest.legacyResources || [];
+    const legacyCache = legacyResources.length > 0 ? await caches.open(LEGACY_CACHE) : null;
+    try {
+      await cache.addAll(manifest.resources);
+      if (legacyCache) await legacyCache.addAll(legacyResources);
+      await cache.put(MANIFEST_URL, manifestCopy);
+    } catch (error) {
+      await caches.delete(CURRENT_CACHE);
+      if (legacyCache) await caches.delete(LEGACY_CACHE);
+      throw error;
+    }
   })());
 });
 
@@ -67,7 +89,8 @@ self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names
-      .filter(name => name.startsWith(CACHE_PREFIX) && name !== CURRENT_CACHE)
+      .filter(name => (name.startsWith(CACHE_PREFIX) || name.startsWith(LEGACY_CACHE_PREFIX))
+        && name !== CURRENT_CACHE && name !== LEGACY_CACHE)
       .map(name => caches.delete(name)));
     await self.clients.claim();
   })());
@@ -108,6 +131,24 @@ function staticResource(request) {
   return cachedOrNetwork(request, CURRENT_CACHE, () => response("Ressource statique indisponible hors ligne.", 503, "text/plain; charset=utf-8", "resource-missing"), network => !(network.headers.get("Content-Type") || "").includes("text/html"));
 }
 
+function legacyResource(request) {
+  return (async () => {
+    const cache = await caches.open(LEGACY_CACHE);
+    try {
+      const network = await fetch(request);
+      const html = (network.headers.get("Content-Type") || "").includes("text/html");
+      if (network.ok && (request.mode === "navigate" || !html)) return network;
+    } catch {}
+    const cached = await cache.match(request, { ignoreVary: true });
+    if (cached) return cached;
+    if (request.mode === "navigate") {
+      const fallback = await cache.match("/legacy/index.html", { ignoreVary: true });
+      if (fallback) return fallback;
+    }
+    return response("Ressource legacy indisponible hors ligne.", 503, "text/plain; charset=utf-8", "resource-missing");
+  })();
+}
+
 function publicConfig(request) {
   return cachedOrNetwork(request, CONFIG_CACHE, () => response(JSON.stringify({ ok: false, code: "OFFLINE_CONFIG_UNAVAILABLE" }), 503, "application/json; charset=utf-8", "config-missing"), jsonResponse);
 }
@@ -122,7 +163,11 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/legacy/") || url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/") || url.pathname.startsWith("/rest/")) return;
+  if (url.pathname.startsWith("/legacy/") || url.pathname === "/shared/image-sanitizer.js") {
+    event.respondWith(legacyResource(request));
+    return;
+  }
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/") || url.pathname.startsWith("/rest/")) return;
   if (url.pathname === CONFIG_URL) {
     event.respondWith(publicConfig(request));
     return;
@@ -189,8 +234,14 @@ self.addEventListener("message", event => {
     try {
       if (event.origin !== self.location.origin) throw new Error("invalid config origin");
       const config = normalizePublicConfig(event.data.config);
+      const serialized = JSON.stringify(config);
       const cache = await caches.open(CONFIG_CACHE);
-      await cache.put(CONFIG_URL, response(JSON.stringify(config), 200, "application/json; charset=utf-8", "public-config"));
+      await cache.put(CONFIG_URL, response(serialized, 200, "application/json; charset=utf-8", "public-config"));
+      const cacheNames = await caches.keys();
+      if (cacheNames.includes(LEGACY_CACHE)) {
+        const legacyCache = await caches.open(LEGACY_CACHE);
+        await legacyCache.put(CONFIG_URL, response(serialized, 200, "application/json; charset=utf-8", "public-config"));
+      }
       reply(event, { ok: true });
     } catch {
       reply(event, { ok: false, code: "PUBLIC_CONFIG_REJECTED" });

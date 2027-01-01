@@ -23,14 +23,22 @@ export function isShellResource(path) {
   return /^illustrations\/.+\.(?:webp|png|svg|jpe?g)$/.test(path);
 }
 
+export function isLegacyShellResource(path) {
+  if (path === "index.html" || path === "shared/image-sanitizer.js") return true;
+  if (/^legacy\/(?:index\.html|image-sanitizer\.js|revision-legacy-sw\.js)$/.test(path)) return true;
+  return /^legacy\/illustrations\/.+\.webp$/.test(path);
+}
+
 export async function createOfflineShellBuild({ outDir, swTemplatePath, versionSalt = "" }) {
-  const files = (await listFiles(outDir)).filter(isShellResource).sort();
+  const allFiles = await listFiles(outDir);
+  const files = allFiles.filter(isShellResource).sort();
+  const legacyFiles = allFiles.filter(isLegacyShellResource).sort();
   if (!files.includes("index.html")) throw new Error("offline shell requires index.html");
   const hash = createHash("sha256");
   hash.update("flamquiz-offline-shell-v1\0");
   hash.update(versionSalt);
   hash.update("\0");
-  for (const file of files) {
+  for (const file of [...new Set([...files, ...legacyFiles])]) {
     hash.update(file);
     hash.update("\0");
     hash.update(await readFile(resolve(outDir, file)));
@@ -43,6 +51,7 @@ export async function createOfflineShellBuild({ outDir, swTemplatePath, versionS
     version,
     resources: ["/", ...files.map(file => `/${file}`)]
   };
+  if (legacyFiles.length > 0) manifest.legacyResources = legacyFiles.map(file => `/${file}`);
   const worker = template.toString("utf8").replaceAll(VERSION_PLACEHOLDER, version);
   if (worker.includes(VERSION_PLACEHOLDER)) throw new Error("offline shell version placeholder remains");
   return { manifest, worker };
