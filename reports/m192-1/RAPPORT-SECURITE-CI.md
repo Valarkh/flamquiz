@@ -5,14 +5,14 @@
 - Dépôt : `Valarkh/flamquiz`.
 - Branche : `vibe/m192-1-ci-security-47ef92`.
 - Base exacte : `5e98303e783e5ba8717c425a2fd782646b51a0ba` (M192, PR #84).
-- PR M192.1 : `PR_PENDING`.
-- SHA du code soumis à la CI : `CODE_SHA_PENDING`.
-- SHA final de la branche, documents inclus : `FINAL_SHA_PENDING`.
-- Verdict à cette étape : **PARTIELLE**.
+- PR M192.1 : [#85 — M192.1 — sécurité CI et preuves M170](https://github.com/Valarkh/flamquiz/pull/85), ouverte en draft.
+- SHA du code soumis à la CI et aux inspections détaillées : `2e7bf67f3b9cf6e690cce1eff64f840259689e9c`.
+- SHA final de la branche, documents inclus : publié dans le corps de la PR #85 et dans le compte rendu de livraison après le commit documentaire. Un rapport versionné ne peut pas contenir de manière stable le hash de son propre commit final ; ce SHA est donc distingué du SHA de code ci-dessus plutôt que de l’inventer.
+- Verdict final : **PARTIELLE**.
 
-Motif du verdict partiel, indépendamment des tests locaux verts :
+Motifs du verdict partiel, indépendamment des tests locaux et des contrôles de sécurité verts sur le SHA de code :
 
-1. les preuves CI du SHA final et l’inspection de leurs artefacts sont encore `CI_PENDING` ;
+1. HOME reste rouge sur cinq scénarios intégrés qui demandent les arbitrages produit M175/M177/parcours enfant/M178/M180, et le check Cloudflare du SHA de code échoue sans journal accessible dans cet environnement ;
 2. 17 workflows historiques déclenchables manuellement contiennent encore un démarrage Supabase brut et 16 écrivent dans `$GITHUB_ENV`. Leur migration massive est hors du périmètre demandé ; le risque résiduel est documenté en section 9 et empêche de déclarer toute exposition historique supprimée.
 
 Ce rapport ne valide ni un fournisseur IA externe réel, ni Cloudflare, ni les contrats produit M175/M180, ni la réconciliation fonctionnelle M159/P9.
@@ -119,6 +119,14 @@ HOME conserve neuf scénarios intégrés indépendants. Chaque commande met à j
 
 M169 conserve ses suites existantes et sépare `l1-l2`, `l3-e2e` et `m170b1-autoconfirm`.
 
+### 4.3 Traçabilité du SHA de tête et isolation des fixtures
+
+La première série d’artefacts a démontré un défaut réel : les six manifestes enregistraient le SHA de merge de la PR au lieu du SHA de tête. Le commit `7eca53d444312ac801cb0d122854449517401e1c` ajoute donc `CI_HEAD_SHA` et `CI_MERGE_SHA` dans les trois workflows et les enregistre séparément.
+
+La CI de ce correctif a ensuite révélé que les fixtures du lanceur laissaient les variables réelles `CI_HEAD_SHA`/`CI_MERGE_SHA` prendre le pas sur leur `GITHUB_SHA` synthétique. Le commit `2e7bf67f3b9cf6e690cce1eff64f840259689e9c` vide ces deux variables dans l’environnement enfant des fixtures. La reproduction avec des valeurs externes volontairement conflictuelles passe ensuite : **23/23** tests ciblés et **242/242** tests Backend.
+
+Sur la série CI finale du SHA de code, les six manifestes contiennent bien `headSha=2e7bf67f3b9cf6e690cce1eff64f840259689e9c`, le bon `runId`, `runAttempt=1`, et séparément `mergeSha=7b61c8057119f9bd29d95fa2920405ef5a84a17e`.
+
 ## 5. Couverture M170 avant/après
 
 | Validation | Avant M192.1 | Après modification |
@@ -154,12 +162,12 @@ Toutes les sorties ci-dessous proviennent de commandes réellement exécutées d
 
 | Contrôle | Résultat |
 |---|---:|
-| Tests sanitizer | 9/9 |
-| Tests lanceur de commandes | 3/3 |
+| Tests sanitizer | 8/8 |
+| Tests lanceur de commandes et contexte SHA | 5/5 |
 | Tests gates M170 | 6/6 |
 | Tests statiques workflows | 4/4 |
-| Total ciblé final | **22/22, 0 skip** |
-| Backend complet final | **241/241, 0 skip** |
+| Total ciblé final, y compris avec variables CI externes conflictuelles | **23/23, 0 skip** |
+| Backend complet final, dans les mêmes conditions | **242/242, 0 skip** |
 | Runtime avec test offline historique | **203/203, 0 skip** |
 | Application unitaire | **95/95, 0 skip** |
 | YAML | **21 parsés** |
@@ -225,7 +233,7 @@ Le gate B1 normal est vert sur la version finale. Le gate autoconfirmation atten
 | B1 E2E normal final | **1 réussite, 1 skip justifié sur 2** |
 | B1 E2E autoconfirmation final | **1 réussite, 1 skip justifié sur 2** |
 
-Le premier B1 normal a échoué sur l’ancien locator iframe, puis a été rejoué avec succès après la correction documentée. Les autres scénarios n’ont pas été modifiés par cette correction. Une agrégation unique finale reste à confirmer par la CI du SHA livrée.
+Le premier B1 normal a échoué sur l’ancien locator iframe, puis a été rejoué avec succès après la correction documentée. Les autres scénarios n’ont pas été modifiés par cette correction. La CI du SHA de code confirme ensuite l’agrégation M169 et ses trois jobs ; les échecs intégrés HOME restant sont détaillés en section 8 sans être masqués.
 
 Un premier rejeu isolé de M169 a échoué parce que ses trois noms de profils fixes étaient déjà présents dans la base du passage précédent (6 profils comptés au lieu de 3). Après réinitialisation de la stack jetable, le rejeu final avec la configuration du workflow a réussi **8/8** et produit six captures dans le répertoire configuré. La revue visuelle confirme le retour du shell avec les trois profils et le quiz à 3/3. Certains clichés nommés « reconnected » montrent encore le bandeau de synchronisation pendante au moment de la capture : ils ne sont donc pas présentés comme une preuve visuelle de reconnexion ; cette dernière repose sur les assertions TAP/SQL, pas sur le nom du fichier.
 
@@ -246,18 +254,62 @@ Sont également inchangés et soumis à arbitrage produit distinct :
 - la consultation `GET /ai/quota` face aux anciennes assertions interdisant tout appel `/ai` ;
 - l’enregistrement du service worker M185 face à l’ancien contrat M180.
 
-## 8. CI du SHA livrée et inspection des preuves
+## 8. CI et inspection des preuves
 
-`CI_PENDING`
+### 8.1 Exécutions du SHA de code `2e7bf67f3b9cf6e690cce1eff64f840259689e9c`
 
-Cette section doit recevoir, sans écraser les résultats locaux :
+| Workflow | Run | Résultat exact |
+|---|---|---|
+| HOME-NATIVE-V1 | [53173474671](https://github.com/Valarkh/flamquiz/actions/runs/53173474671) | **ÉCHEC** uniquement à l’étape des scénarios intégrés ; Backend, Runtime, Application, build/L2, L3, gates B1, nettoyage et upload réussissent |
+| Progression and runtime hardening tests | [53173474720](https://github.com/Valarkh/flamquiz/actions/runs/53173474720) | **SUCCÈS** : `runtime-config` et `backend-boundaries` |
+| M169 résilience hors ligne | [53173474731](https://github.com/Valarkh/flamquiz/actions/runs/53173474731) | **SUCCÈS** : `l1-l2`, `l3-e2e` et `m170b1-autoconfirm` |
 
-- les jobs et conclusions du SHA de code ;
-- les URL des runs ;
-- les résumés TAP et skips ;
-- le résultat du scan des logs et artefacts texte ;
-- la revue visuelle des images ;
-- la correspondance des manifestes avec le SHA/run ID/tentative.
+Le check externe [Workers Builds: flamquiz](https://dash.cloudflare.com/e9d2be022e731238ac1c5abb18772323/workers/services/view/flamquiz/production/builds/a6b8f09b-3f95-4e90-b3c2-6b7d6475ecf3) est **EN ÉCHEC** sur ce SHA, build `a6b8f09b-3f95-4e90-b3c2-6b7d6475ecf3`. L’API GitHub ne fournit que l’identifiant du build, sans journal ; aucun accès Cloudflare permettant de lire la cause n’est disponible ici. Cloudflare reste donc **BLOQUÉ/NON VALIDÉ**, sans cause inventée et sans déploiement tenté.
+
+### 8.2 Résumés TAP et skips du SHA de code
+
+| Suite | Résultat |
+|---|---:|
+| HOME Backend / Runtime / Application | **242/242**, **203/203**, **95/95** |
+| HOME Chromium L2 applicable | **90/90** |
+| HOME L3 | **143 réussites, 1 skip justifié, 0 échec sur 144** |
+| HOME M166 / M169 / M174 / M184 | **6/6**, **8/8**, **7/7**, **1/1** |
+| HOME M175 | **4 réussites, 2 échecs sur 6** |
+| HOME M177 | **7 réussites, 2 échecs sur 9** |
+| HOME parcours enfant | **1 réussite, 4 échecs sur 5** |
+| HOME M178 | **4 réussites, 2 échecs sur 6** |
+| HOME M180 | **0/1** |
+| Progression Runtime L1 / générateur / boundaries | **185/185**, **15/15**, **55/55** |
+| M169 Runtime L1 / Backend / Application / Chromium L2 | **185/185**, **242/242**, **95/95**, **99/99** |
+| M169 L3 réel | **54/54, 0 skip** |
+| M169 M166 / M168 simulé / M169 | **6/6**, **8/8**, **8/8** |
+| M169 B1 E2E normal | **1 réussite, 1 skip justifié sur 2** |
+| M169 B2 E2E / M184-M190 | **2/2**, **1/1** |
+| B1 autoconfirmation L3 | **2 réussites, 2 skips justifiés sur 4** |
+| B1 autoconfirmation E2E | **1 réussite, 1 skip justifié sur 2** |
+
+Les cinq groupes HOME en échec conservent leur visibilité. M175, M177, le parcours enfant et M178 rencontrent la consultation `GET /ai/quota` face à leurs anciennes assertions interdisant tout appel `/ai` ; M180 rencontre le contrat d’enregistrement du service worker. Ces résultats ne sont ni réattribués à M192.1 ni corrigés sans arbitrage produit.
+
+Tous les skips des artefacts ont une justification textuelle. Ils correspondent exclusivement au mode autoconfirmation absent en mode normal, au parcours normal absent en mode autoconfirmation et au lien `email_change` inexistant lorsque les confirmations sont désactivées. Aucun skip sans motif n’a été trouvé.
+
+### 8.3 Artefacts, journaux et revue visuelle
+
+Les six artefacts uploadés ont été téléchargés et inspectés :
+
+- **100 fichiers texte** : 41 JSON, 30 TAP et 29 logs ; **54 PNG** ; aucune extension inconnue ;
+- six manifestes couvrant **148 fichiers de charge utile**, avec SHA-256 et taille revérifiés : **aucune divergence** ;
+- tous les contextes sont rattachés au bon SHA de tête, au bon run ID et à `runAttempt=1`, avec le SHA de merge distinct ;
+- aucun motif de clé Supabase, JWT, token GitHub/Google/Stripe/OpenAI/Slack, clé privée, URL avec identifiants, Bearer/Basic ou cookie non expurgé n’a été détecté ; une seconde passe du sanitizer est idempotente sur les 100 fichiers texte ;
+- les six journaux de jobs GitHub ont été capturés en fichiers bruts mode `0600`, puis expurgés avant lecture. Le scan ciblé ne trouve aucune correspondance sensible dans les versions brutes ou expurgées de ces six jobs ;
+- huit images pertinentes ont été revues visuellement : shell natif restauré avec trois profils, quiz hors ligne à **3/3**, invité hors ligne, résultat photo natif à **huit questions** (fournisseur simulé), réconciliation de suppression M184 et rendu mobile 360×640. Aucun secret visible n’a été relevé dans ces huit captures.
+
+Les 46 autres images n’ont pas été revues individuellement ; elles restent marquées `binary-copied-review-required` et ne sont pas déclarées assainies par le scan texte. Surtout, les captures `m185-d-reconnected.png` et `m185-b2-reconnected.png` de cette série montrent encore un bandeau de synchronisation pendante/hors ligne. Elles ne prouvent donc **pas visuellement** la reconnexion ; celle-ci repose sur les assertions TAP/SQL des tests réussis, pas sur le nom des fichiers.
+
+Les audits locaux sont conservés hors du dépôt dans `/tmp/m192-1-final-artifact-audit.json` et `/tmp/m192-1-final-job-log-audit.json` ; ils ne contiennent que des comptages et métadonnées, pas les journaux bruts.
+
+### 8.4 Distinction avec le SHA documentaire final
+
+Le commit qui ajoute les présentes conclusions documentaires produit un SHA final différent de `2e7bf67…`. Ses checks sont suivis séparément et leurs résultats sont publiés dans le corps de la PR #85 puis dans le compte rendu de livraison. Ils ne sont pas confondus avec les inspections détaillées ci-dessus, qui portent explicitement sur le SHA de code. Le hash final n’est pas auto-déclaré à l’intérieur du fichier dont le commit le modifie.
 
 ## 9. Workflows non exécutés et risque historique résiduel
 
@@ -335,4 +387,4 @@ M192.1 ne pourra être déclarée **VALIDÉE** que si :
 - les gates M170 prouvent les scénarios attendus et leurs skips justifiés ;
 - les risques résiduels historiques sont soit corrigés, soit explicitement acceptés dans un verdict qui ne prétend pas à une suppression globale.
 
-État actuel : **PARTIELLE**, en attente des preuves CI et avec le risque historique documenté en section 9.
+État final : **PARTIELLE**. Les validations de sécurité et les gates M170 du SHA de code sont exécutés et leurs artefacts inspectés, sans fuite détectée dans le périmètre examiné. La mission ne devient pas VALIDÉE, car le risque des workflows historiques demeure, HOME conserve des échecs soumis à arbitrage produit et Cloudflare reste en échec sans journal accessible. Aucun merge ni déploiement n’a été effectué.
