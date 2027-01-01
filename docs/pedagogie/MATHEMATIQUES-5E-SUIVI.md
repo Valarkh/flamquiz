@@ -694,3 +694,36 @@ Lot : `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json` ; audit : `mathema
 - Premier contrôle manuel : 45 questions relues ; aucun défaut de calcul ou réponse correcte contradictoire détecté.
 - Le lot reste `draft`. Audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Aucun contenu soumis ou publié.
 - Test automatisé ajouté : `backend/test/m182-real-corpus-5e-operations.test.js`; CI en attente de synchronisation applicative.
+
+## 26. Mise à jour du suivi — géométrie/grandeurs et pilotage parallèle (01/01/2027)
+
+### Géométrie 5e — travaux livrés dans la branche documentaire
+
+- PR #74 (draft, non fusionnée) : `docs/maths-5e-geometry-figures-assessment-20270101`.
+- Évaluation de géométrie 5e sur 20 points avec corrigé détaillé et barème analytique : `mathematiques-5e/EVALUATION-GEOMETRIE-5E-V0.1.md`.
+- Premières planches SVG : hauteurs de triangles et aires de figures composées A1–A5. Elles sont des versions V0.1 à vérifier ; elles ne sont pas encore des supports pédagogiques validés.
+- Atlas visuel et inventaire des manques : `mathematiques-5e/ATLAS-SUPPORTS-VISUELS-GEOMETRIE-5E-V0.1.md`.
+- Contre-lecture ciblée M169 : `mathematiques-5e/ADDENDUM-CONTRE-LECTURE-M169-20270101.md`.
+- Les cinq problèmes d'aires composées proposés sont des compléments candidats ; vérifier leur absence de doublon avec GEO-95 et leur intégration à la progression avant canonicalisation.
+- Statut : brouillons éditoriaux ; contrôle mathématique ponctuel effectué ; revue exhaustive, contrôle graphique et revue professionnelle en attente.
+
+### Grandeurs et mesures — état après M169
+
+Les corrections IMP-01 à IMP-09 sont intégrées dans les sources examinées. La contre-lecture confirme notamment les clarifications de provenance de GM-04, d'arrondi de GM-06, de dimensions intérieures/extérieures de GM-07/PS-GM-09, et la différenciation de l'exercice d'évaluation GM-08. Cela ne constitue pas une revalidation exhaustive des huit leçons.
+
+Restent à traiter :
+- produire et contrôler les figures de dénombrement GM-02 et de solides composés GM-08 ;
+- vérifier les distracteurs et la progressivité des exercices ;
+- corriger la ponctuation « 226,2 L au dixième.. » dans l'exemple GM-07 ;
+- conserver la distinction entre volume géométrique extérieur et capacité intérieure ;
+- refaire une passe indépendante sur tous les calculs, conversions, unités et barèmes avant clôture interne.
+
+### Ordre de travail pédagogique
+
+1. Finir la revue interne complète des mathématiques 5e, sans recréer les cours déjà présents.
+2. Prioriser les figures vérifiées et les exercices manquants de géométrie/grandeurs ; compléter les évaluations structurées.
+3. Terminer l'harmonisation des autres domaines 5e et le rapprochement de chaque ressource avec les IDs canoniques.
+4. Reprendre ensuite la revue croisée mathématiques 6e/5e selon le BO 2025 et le BO 2026 applicables.
+5. Préparer les dossiers de revue professionnelle par lots ; aucune validation enseignante n'est revendiquée à ce stade.
+
+Le chantier technique (M189 et opérationnalisation) continue en parallèle et ne doit pas attendre la complétion du catalogue pédagogique.
