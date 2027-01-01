@@ -17,7 +17,6 @@ concurrency:
 
 jobs:
   l1-l2:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e' || github.event.pull_request.head.ref == 'vibe/m190-integration-47ef92'
     runs-on: ubuntu-latest
     env:
       E2E_ARTIFACT_DIR: /tmp/m169-artifacts
@@ -68,7 +67,6 @@ jobs:
           if-no-files-found: ignore
 
   l3-e2e:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e' || github.event.pull_request.head.ref == 'vibe/m190-integration-47ef92'
     runs-on: ubuntu-latest
     env:
       E2E_ARTIFACT_DIR: /tmp/m169-artifacts
