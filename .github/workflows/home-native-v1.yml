@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+env:
+  CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  CI_MERGE_SHA: ${{ github.sha }}
+
 concurrency:
   group: home-native-v1-${{ github.ref }}
   cancel-in-progress: true

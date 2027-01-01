@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseTapSummary } from '../scripts/ci-command.mjs';
-import { sha256 } from '../scripts/ci-log-sanitizer.mjs';
+import { ciContext, sha256 } from '../scripts/ci-log-sanitizer.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/ci-command.mjs', import.meta.url));
 
@@ -55,6 +55,23 @@ test('command runner preserves failure exit codes and publishes only sanitized o
   assert.equal(proof.ci.runAttempt, '3');
   assert.equal(proof.output.sha256, sha256(safeContent));
   assert.equal(statSync(metadata).mode & 0o777, 0o600);
+});
+
+test('CI context distinguishes the pull request head SHA from the merge SHA', () => {
+  const context = ciContext({
+    GITHUB_SHA: 'merge-sha',
+    CI_HEAD_SHA: 'head-sha',
+    CI_MERGE_SHA: 'merge-sha',
+    GITHUB_RUN_ID: '123',
+    GITHUB_RUN_ATTEMPT: '2'
+  });
+  assert.equal(context.headSha, 'head-sha');
+  assert.equal(context.mergeSha, 'merge-sha');
+  assert.equal(context.runId, '123');
+  assert.equal(context.runAttempt, '2');
+  assert.equal(ciContext({ GITHUB_SHA: 'merge-sha', CI_HEAD_SHA: 'head-sha' }).mergeSha, 'merge-sha');
+  assert.equal(ciContext({ GITHUB_SHA: 'push-sha' }).headSha, 'push-sha');
+  assert.equal(ciContext({ GITHUB_SHA: 'push-sha' }).mergeSha, null);
 });
 
 test('command runner records TAP summaries and returns success only for a successful command', () => {

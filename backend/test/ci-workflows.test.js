@@ -54,5 +54,7 @@ test('all active artifact uploads are unconditional and bound to run identity', 
     const text = workflow(name);
     assert.match(text, /actions\/upload-artifact@v4\n\s+if: always\(\)/, name);
     assert.match(text, /\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/, name);
+    assert.match(text, /CI_HEAD_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/, name);
+    assert.match(text, /CI_MERGE_SHA: \$\{\{ github\.sha \}\}/, name);
   }
 });

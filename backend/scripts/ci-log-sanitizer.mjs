@@ -15,8 +15,10 @@ const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
 const NAME_PATTERN = '[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*';
 
 export function ciContext(env = process.env) {
+  const githubSha = env.GITHUB_SHA || null;
   return {
-    headSha: env.GITHUB_SHA || null,
+    headSha: env.CI_HEAD_SHA || githubSha,
+    mergeSha: env.CI_MERGE_SHA || (env.CI_HEAD_SHA ? githubSha : null),
     workflow: env.GITHUB_WORKFLOW || null,
     runId: env.GITHUB_RUN_ID || null,
     runAttempt: env.GITHUB_RUN_ATTEMPT || null,
