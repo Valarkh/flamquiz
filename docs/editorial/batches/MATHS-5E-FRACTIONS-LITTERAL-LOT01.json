@@ -50,7 +50,7 @@
       "previousVersion": null,
       "editorialKey": "m5-frac-01-quotient-nombre-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -540,7 +540,7 @@
       "previousVersion": null,
       "editorialKey": "m5-frac-02-droite-graduee-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -634,7 +634,20 @@
             "questionId": null
           }
         ],
-        "methods": [],
+        "methods": [
+          {
+            "blockId": "m5-frac-02-droite-graduee-method-review",
+            "notionId": "notion-m5-frac-02-droite-graduee",
+            "title": "Placer une fraction sur une droite graduée",
+            "body": "Repérer le dénominateur : il indique en combien d'intervalles égaux chaque unité est partagée. À partir de zéro, compter le nombre d'intervalles indiqué par le numérateur. Si le numérateur dépasse le dénominateur, compter d'abord les unités entières puis les parts restantes.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
         "examples": [
           {
             "blockId": "m5-frac-02-droite-graduee-example",
@@ -836,7 +849,7 @@
       "previousVersion": null,
       "editorialKey": "m5-frac-03-equivalentes-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -930,7 +943,20 @@
             "questionId": null
           }
         ],
-        "methods": [],
+        "methods": [
+          {
+            "blockId": "m5-frac-03-equivalentes-method-review",
+            "notionId": "notion-m5-frac-03-equivalentes",
+            "title": "Construire une fraction équivalente",
+            "body": "Pour obtenir une fraction équivalente, multiplier le numérateur et le dénominateur par un même nombre non nul. Pour obtenir un dénominateur demandé, déterminer par quel facteur multiplier le dénominateur, puis appliquer exactement le même facteur au numérateur. Ne pas modifier un seul des deux nombres.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
         "examples": [
           {
             "blockId": "m5-frac-03-equivalentes-example",
@@ -1190,7 +1216,7 @@
       "previousVersion": null,
       "editorialKey": "m5-frac-04-fraction-quantite-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -1268,6 +1294,18 @@
             ],
             "audience": "official",
             "questionId": null
+          },
+          {
+            "blockId": "m5-frac-04-fraction-quantite-course-review",
+            "notionId": "notion-m5-frac-04-fraction-quantite",
+            "title": "Calcul mental avec les fractions usuelles",
+            "body": "Certaines fractions se calculent rapidement à partir d'un partage connu : la moitié consiste à diviser par 2, le tiers par 3, le quart par 4, le cinquième par 5 et le dixième par 10. Pour prendre plusieurs parts, on multiplie ensuite par le numérateur. Par exemple, les trois quarts de 60 valent 60 ÷ 4 × 3 = 45, et les deux tiers de 36 valent 36 ÷ 3 × 2 = 24. On peut décomposer une quantité en sommes plus simples si chaque étape reste exacte.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
           }
         ],
         "definitions": [
@@ -1290,6 +1328,18 @@
             "notionId": "notion-m5-frac-04-fraction-quantite",
             "title": "Méthode",
             "body": "Si la fraction est supérieure à 1 (numérateur plus grand que le dénominateur), le résultat peut dépasser la quantité de départ. Par exemple, \\(5/4\\) de 20 vaut 25.\n\n1. Diviser la quantité par le dénominateur.\n2. Multiplier le résultat par le numérateur.\n3. Ajouter l'unité de la quantité.\n4. Vérifier que le résultat est cohérent avec la fraction demandée.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          },
+          {
+            "blockId": "m5-frac-04-fraction-quantite-method-review",
+            "notionId": "notion-m5-frac-04-fraction-quantite",
+            "title": "Calcul mental et calcul d'une fraction de quantité",
+            "body": "Pour calculer une fraction d'une quantité, diviser d'abord par le dénominateur, puis multiplier par le numérateur. Pour une fraction usuelle, reconnaître le partage correspondant : moitié (÷ 2), tiers (÷ 3), quart (÷ 4), cinquième (÷ 5), dixième (÷ 10). Vérifier que l'unité est conservée et que le résultat est cohérent.",
             "sourceIds": [
               "src-programme-cycle4-2026",
               "src-fractions-calcul-litteral-cours"
@@ -1415,7 +1465,7 @@
           "correctChoiceIds": [
             "F04-Q02-C"
           ],
-          "explanation": "28 ÷ 4 = 7 puis 7 × 3 = 21 élèves.\n\n\n### Calcul mental avec les fractions usuelles\n\nCertaines fractions se calculent rapidement à partir d'un partage connu :\n- moitié : diviser par 2 ;\n- tiers : diviser par 3 ;\n- quart : diviser par 4 ;\n- cinquième : diviser par 5 ;\n- dixième : diviser par 10.\n\nPour prendre plusieurs parts, on multiplie ensuite par le numérateur. Par exemple, les trois quarts de 60 valent \\(60\\div4\\times3=45\\), et les deux tiers de 36 valent \\(36\\div3\\times2=24\\). On peut décomposer une quantité en sommes plus simples si chaque étape reste exacte.",
+          "explanation": "28 ÷ 4 = 7 puis 7 × 3 = 21 élèves.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -1875,7 +1925,7 @@
       "previousVersion": null,
       "editorialKey": "m5-frac-05-comparer-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -1969,7 +2019,20 @@
             "questionId": null
           }
         ],
-        "methods": [],
+        "methods": [
+          {
+            "blockId": "m5-frac-05-comparer-method-review",
+            "notionId": "notion-m5-frac-05-comparer",
+            "title": "Comparer deux fractions",
+            "body": "Si les dénominateurs sont identiques, comparer les numérateurs. Si les numérateurs positifs sont identiques, la fraction de plus petit dénominateur est la plus grande. Sinon, rechercher un dénominateur commun ou comparer chaque fraction à un repère comme 1/2 ou 1.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
         "examples": [
           {
             "blockId": "m5-frac-05-comparer-example",
@@ -2229,7 +2292,7 @@
       "previousVersion": null,
       "editorialKey": "m5-frac-06-encadrer-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -2323,7 +2386,20 @@
             "questionId": null
           }
         ],
-        "methods": [],
+        "methods": [
+          {
+            "blockId": "m5-frac-06-encadrer-method-review",
+            "notionId": "notion-m5-frac-06-encadrer",
+            "title": "Encadrer une fraction par deux entiers consécutifs",
+            "body": "Multiplier le dénominateur par les entiers successifs qui entourent le numérateur. Identifier les deux multiples consécutifs du dénominateur qui encadrent le numérateur, puis diviser les trois termes par le dénominateur. Si le numérateur est exactement un multiple du dénominateur, la fraction est un entier et il faut le signaler.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
         "examples": [
           {
             "blockId": "m5-frac-06-encadrer-example",
@@ -2583,7 +2659,7 @@
       "previousVersion": null,
       "editorialKey": "m5-frac-07-decimaux-pourcentages-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -2661,6 +2737,18 @@
             ],
             "audience": "official",
             "questionId": null
+          },
+          {
+            "blockId": "m5-frac-07-decimaux-pourcentages-course-review",
+            "notionId": "notion-m5-frac-07-decimaux-pourcentages",
+            "title": "Calculer 1 %, 10 % et 50 % d'une quantité",
+            "body": "Un pourcentage est une proportion exprimée sur 100. 1 % = 1/100 = 0,01 : on divise la quantité par 100. 10 % = 10/100 = 1/10 = 0,1 : on divise par 10. 50 % = 50/100 = 1/2 = 0,5 : on prend la moitié. Exemples : 1 % de 350 vaut 3,5 ; 10 % de 80 vaut 8 ; 50 % de 62 vaut 31. Toujours identifier la quantité de référence et conserver l'unité.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
           }
         ],
         "definitions": [
@@ -2677,13 +2765,38 @@
             "questionId": null
           }
         ],
-        "methods": [],
+        "methods": [
+          {
+            "blockId": "m5-frac-07-decimaux-pourcentages-method-review",
+            "notionId": "notion-m5-frac-07-decimaux-pourcentages",
+            "title": "Passer d'une fraction à un décimal ou à un pourcentage",
+            "body": "Pour passer d'un nombre décimal à un pourcentage, multiplier par 100 et ajouter le symbole %. Pour passer d'un pourcentage à une écriture décimale, diviser par 100. Pour calculer 1 %, 10 % ou 50 % d'une quantité, diviser respectivement par 100, par 10 ou par 2. Distinguer le montant de la remise du prix après remise.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
         "examples": [
           {
             "blockId": "m5-frac-07-decimaux-pourcentages-example",
             "notionId": "notion-m5-frac-07-decimaux-pourcentages",
             "title": "Exemple résolu",
             "body": "0,35 = 35/100 = 35 %. Inversement, 12 % = 12/100 = 0,12.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          },
+          {
+            "blockId": "m5-frac-07-decimaux-pourcentages-example-review",
+            "notionId": "notion-m5-frac-07-decimaux-pourcentages",
+            "title": "Applications corrigées sur les pourcentages",
+            "body": "Calculer 10 % de 250 : 25. Calculer 50 % de 78 : 39. Calculer 1 % de 640 : 6,4. Calculer 10 % de 4,8 L : 0,48 L. Calculer 50 % de 135 € : 67,50 €. Calculer 1 % de 2 500 : 25. Un sac coûte 65 € ; une remise de 10 % vaut 6,50 €, donc le nouveau prix est 65 − 6,50 = 58,50 €.",
             "sourceIds": [
               "src-programme-cycle4-2026",
               "src-fractions-calcul-litteral-cours"
@@ -2795,7 +2908,7 @@
           "correctChoiceIds": [
             "F07-Q02-B"
           ],
-          "explanation": "0,125 × 100 = 12,5.\n\n\n### Calculer 1 %, 10 % et 50 % d'une quantité\n\nUn pourcentage est une proportion exprimée sur 100 :\n- \\(1\\%=1/100=0,01\\) : diviser la quantité par 100 ;\n- \\(10\\%=10/100=1/10=0,1\\) : diviser par 10 ;\n- \\(50\\%=50/100=1/2=0,5\\) : prendre la moitié.\n\nExemples : 1 % de 350 vaut 3,5 ; 10 % de 80 vaut 8 ; 50 % de 62 vaut 31. Il faut toujours identifier la quantité de référence et conserver l'unité.",
+          "explanation": "0,125 × 100 = 12,5 %. Pour passer d'une écriture décimale à un pourcentage, on multiplie par 100.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -3055,7 +3168,7 @@
           "correctChoiceIds": [
             "F07-Q07-B"
           ],
-          "explanation": "La moitié de 80 € est 40 €.\n\n### Exercices corrigés\n1. Calculer 10 % de 250. **Correction :** 25.\n2. Calculer 50 % de 78. **Correction :** 39.\n3. Calculer 1 % de 640. **Correction :** 6,4.\n4. Calculer 10 % de 4,8 L. **Correction :** 0,48 L.\n5. Calculer 50 % de 135 €. **Correction :** 67,50 €.\n6. Calculer 1 % de 2 500. **Correction :** 25.\n\n### Transfert corrigé\nUn sac coûte 65 €. Une remise de 10 % vaut 6,50 € ; le nouveau prix est \\(65-6,50=58,50\\) €.",
+          "explanation": "50 % de 80 € correspond à la moitié de 80 €, soit 40 €.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -3255,7 +3368,7 @@
       "previousVersion": null,
       "editorialKey": "m5-frac-08-addition-meme-denominateur-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -3333,6 +3446,18 @@
             ],
             "audience": "official",
             "questionId": null
+          },
+          {
+            "blockId": "m5-frac-08-addition-meme-denominateur-course-review",
+            "notionId": "notion-m5-frac-08-addition-meme-denominateur",
+            "title": "Décomposer et recomposer des fractions",
+            "body": "Une fraction peut être décomposée en plusieurs fractions de même dénominateur : 5/8 = 4/8 + 1/8 = 1/2 + 1/8. Une fraction peut compléter une unité : 1 − 3/7 = 4/7. On peut aussi regrouper plusieurs fractions de même dénominateur : 2/9 + 4/9 + 3/9 = 9/9 = 1.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
           }
         ],
         "definitions": [
@@ -3349,13 +3474,38 @@
             "questionId": null
           }
         ],
-        "methods": [],
+        "methods": [
+          {
+            "blockId": "m5-frac-08-addition-meme-denominateur-method-review",
+            "notionId": "notion-m5-frac-08-addition-meme-denominateur",
+            "title": "Additionner et recomposer des fractions de même dénominateur",
+            "body": "Vérifier que les dénominateurs sont identiques. Additionner les numérateurs et conserver le dénominateur. Pour compléter une unité, écrire 1 sous la forme b/b puis soustraire les numérateurs. Ne pas additionner les dénominateurs.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
         "examples": [
           {
             "blockId": "m5-frac-08-addition-meme-denominateur-example",
             "notionId": "notion-m5-frac-08-addition-meme-denominateur",
             "title": "Exemple résolu",
             "body": "2/7 + 3/7 = 5/7. On a deux septièmes puis trois septièmes, soit cinq septièmes.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          },
+          {
+            "blockId": "m5-frac-08-addition-meme-denominateur-example-review",
+            "notionId": "notion-m5-frac-08-addition-meme-denominateur",
+            "title": "Transfert corrigé : reconstituer un parcours",
+            "body": "Trois étapes représentent 2/10, 5/10 et 3/10 d'un parcours. Leur somme vaut (2 + 5 + 3)/10 = 10/10 = 1 : elles représentent tout le parcours.",
             "sourceIds": [
               "src-programme-cycle4-2026",
               "src-fractions-calcul-litteral-cours"
@@ -3467,7 +3617,7 @@
           "correctChoiceIds": [
             "F08-Q02-A"
           ],
-          "explanation": "Une somme de fractions peut dépasser 1.\n\n\n### Décomposer et recomposer des fractions\n\nUne fraction peut être décomposée en plusieurs fractions de même dénominateur :\n\\[\n\\frac{5}{8}=\\frac{4}{8}+\\frac{1}{8}=\\frac12+\\frac18.\n\\]\nUne fraction peut compléter une unité : \\(1-\\frac37=\\frac47\\). On peut aussi regrouper plusieurs fractions de même dénominateur : \\(\\frac29+\\frac49+\\frac39=\\frac99=1\\).",
+          "explanation": "5/8 + 4/8 = (5 + 4)/8 = 9/8. La somme dépasse 1 : 9/8 = 1 + 1/8.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -3727,7 +3877,7 @@
           "correctChoiceIds": [
             "F08-Q07-B"
           ],
-          "explanation": "\\(4/4=1\\).\n\n### Transfert corrigé\nTrois étapes représentent \\(2/10\\), \\(5/10\\) et \\(3/10\\) d'un parcours. Leur somme vaut \\(10/10=1\\) : elles représentent tout le parcours.",
+          "explanation": "3/4 + 1/4 = (3 + 1)/4 = 4/4 = 1.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -3927,7 +4077,7 @@
       "previousVersion": null,
       "editorialKey": "m5-frac-09-addition-denominateurs-differents-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -4347,7 +4497,7 @@
       "previousVersion": null,
       "editorialKey": "m5-frac-10-soustraction-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -4441,7 +4591,20 @@
             "questionId": null
           }
         ],
-        "methods": [],
+        "methods": [
+          {
+            "blockId": "m5-frac-10-soustraction-method-review",
+            "notionId": "notion-m5-frac-10-soustraction",
+            "title": "Soustraire deux fractions",
+            "body": "Si les dénominateurs sont identiques, soustraire les numérateurs et conserver le dénominateur. S'ils sont différents, rechercher un dénominateur commun, transformer les deux fractions en fractions équivalentes, puis soustraire les numérateurs. Vérifier que le résultat est cohérent avec les valeurs de départ.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
         "examples": [
           {
             "blockId": "m5-frac-10-soustraction-example",
@@ -4492,7 +4655,7 @@
             },
             {
               "choiceId": "F10-Q01-D",
-              "text": "5/0"
+              "text": "5/18"
             }
           ],
           "correctChoiceIds": [
@@ -4695,30 +4858,30 @@
           "questionVersion": "v1",
           "notionId": "notion-m5-frac-10-soustraction",
           "competencyId": "competency-m5-frac-10-soustraction",
-          "prompt": "5/6 − 1/3 vaut :",
+          "prompt": "7/10 − 1/4 vaut :",
           "answerType": "single-choice",
           "choices": [
             {
               "choiceId": "F10-REV-09-A",
-              "text": "4/3"
+              "text": "6/14"
             },
             {
               "choiceId": "F10-REV-09-B",
-              "text": "4/6"
+              "text": "11/20"
             },
             {
               "choiceId": "F10-REV-09-C",
-              "text": "1/2"
+              "text": "9/20"
             },
             {
               "choiceId": "F10-REV-09-D",
-              "text": "2/3"
+              "text": "3/20"
             }
           ],
           "correctChoiceIds": [
             "F10-REV-09-C"
           ],
-          "explanation": "5/6 − 2/6 = 3/6 = 1/2.",
+          "explanation": "7/10 = 14/20 et 1/4 = 5/20 ; 14/20 − 5/20 = 9/20.",
           "difficulty": "decouverte",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -4754,7 +4917,7 @@
       "previousVersion": null,
       "editorialKey": "m5-frac-11-problemes-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -5177,7 +5340,7 @@
       "previousVersion": null,
       "editorialKey": "m5-alg-01-puissances-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -5255,6 +5418,18 @@
             ],
             "audience": "official",
             "questionId": null
+          },
+          {
+            "blockId": "m5-alg-01-puissances-course-review",
+            "notionId": "notion-m5-alg-01-puissances",
+            "title": "Carrés usuels et expressions contenant des puissances",
+            "body": "Repères de carrés usuels : 0² = 0, 1² = 1, 2² = 4, 3² = 9, 4² = 16, 5² = 25, 6² = 36, 7² = 49, 8² = 64, 9² = 81, 10² = 100, 11² = 121 et 12² = 144. Dans une expression, traiter les parenthèses, puis les puissances, puis les multiplications et divisions, enfin les additions et soustractions. Ainsi 3 + 4² = 19, 2 × 3² = 18 et (2 + 3)² = 25. Attention : (2 + 3)² n'est pas égal à 2² + 3².",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
           }
         ],
         "definitions": [
@@ -5271,8 +5446,34 @@
             "questionId": null
           }
         ],
-        "methods": [],
-        "examples": [],
+        "methods": [
+          {
+            "blockId": "m5-alg-01-puissances-method-review",
+            "notionId": "notion-m5-alg-01-puissances",
+            "title": "Calculer une expression contenant un carré ou un cube",
+            "body": "Repérer les parenthèses et les puissances. Calculer d'abord les expressions entre parenthèses, puis les puissances, ensuite les multiplications et divisions, enfin les additions et soustractions. Ne pas confondre a² avec 2a, ni a³ avec 3a.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
+        "examples": [
+          {
+            "blockId": "m5-alg-01-puissances-example-review",
+            "notionId": "notion-m5-alg-01-puissances",
+            "title": "Exemple résolu : respecter les priorités",
+            "body": "Pour calculer 2 × 4², calculer d'abord 4² = 16, puis 2 × 16 = 32. Pour calculer (2 + 3)², calculer d'abord 2 + 3 = 5, puis 5² = 25.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
         "frequentErrors": [],
         "advanced": [],
         "exercises": [
@@ -5378,7 +5579,7 @@
           "correctChoiceIds": [
             "NC01-Q02-C"
           ],
-          "explanation": "3 × 3 × 3 = 27.\n\n\n### Carrés usuels et expressions contenant des puissances\n\nLe tableau suivant permet de mémoriser les carrés des entiers de 0 à 12.\n\n| n | n² | n | n² |\n|---:|---:|---:|---:|\n| 0 | 0 | 7 | 49 |\n| 1 | 1 | 8 | 64 |\n| 2 | 4 | 9 | 81 |\n| 3 | 9 | 10 | 100 |\n| 4 | 16 | 11 | 121 |\n| 5 | 25 | 12 | 144 |\n| 6 | 36 | | |\n\nDans une expression, les parenthèses sont traitées avant les puissances, puis viennent les multiplications/divisions et enfin les additions/soustractions. Ainsi :\n\\[\n3+4^2=3+16=19,\\quad 2\\times3^2=18,\\quad (2+3)^2=25.\n\\]\nAttention : \\((2+3)^2\\ne2^2+3^2\\), car 25 n'est pas égal à 13.",
+          "explanation": "3³ = 3 × 3 × 3 = 27.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -5946,7 +6147,7 @@
       "previousVersion": null,
       "editorialKey": "m5-alg-02-lettre-formules-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -6024,6 +6225,18 @@
             ],
             "audience": "official",
             "questionId": null
+          },
+          {
+            "blockId": "m5-alg-02-lettre-formules-course-review",
+            "notionId": "notion-m5-alg-02-lettre-formules",
+            "title": "Construire et contrôler une formule simple",
+            "body": "Une formule traduit une relation entre des grandeurs : prix de n objets à 4 € chacun : P = 4n ; périmètre d'un carré de côté c : P = 4c ; distance parcourue à 5 km/h pendant t heures : d = 5t. Pour construire une formule, nommer la grandeur recherchée, choisir une lettre pour la donnée variable, repérer l'opération qui relie les grandeurs, écrire la formule puis la tester avec une valeur connue. Cela ne demande pas de résoudre une équation de forme ax + b = c. Une expression littérale peut contenir un carré ou un cube : remplacer d'abord la lettre par la valeur donnée, puis calculer les puissances avant les multiplications et additions. Distinguer x² de 2x.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
           }
         ],
         "definitions": [
@@ -6040,7 +6253,20 @@
             "questionId": null
           }
         ],
-        "methods": [],
+        "methods": [
+          {
+            "blockId": "m5-alg-02-lettre-formules-method-review",
+            "notionId": "notion-m5-alg-02-lettre-formules",
+            "title": "Écrire puis calculer une expression littérale",
+            "body": "Pour écrire une formule, définir la grandeur recherchée et la lettre qui représente la donnée variable, puis traduire la relation par les opérations adaptées. Pour calculer une expression littérale, remplacer la lettre par la valeur donnée en conservant les parenthèses, puis respecter les priorités opératoires. Vérifier le résultat en le comparant à la situation.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
         "examples": [
           {
             "blockId": "m5-alg-02-lettre-formules-example",
@@ -6160,7 +6386,7 @@
           "correctChoiceIds": [
             "NC02-Q02-A"
           ],
-          "explanation": "4 × 3 + 1 = 13.\n\n\n### Construire et contrôler une formule simple\n\nUne formule traduit une relation entre des grandeurs :\n- prix de \\(n\\) objets à 4 € chacun : \\(P=4n\\) ;\n- périmètre d'un carré de côté \\(c\\) : \\(P=4c\\) ;\n- distance parcourue à 5 km/h pendant \\(t\\) heures : \\(d=5t\\).\n\nPour construire une formule, nommer la grandeur recherchée, choisir une lettre pour la donnée variable, repérer l'opération qui relie les grandeurs, écrire la formule puis la tester avec une valeur connue. Cela ne demande pas de résoudre une équation de forme \\(ax+b=c\\).\n\nUne expression littérale peut contenir un carré ou un cube. On remplace d'abord la lettre par la valeur donnée, puis on calcule les puissances avant les multiplications et additions. Il faut distinguer \\(x^2\\) de \\(2x\\).",
+          "explanation": "4 × 3 + 1 = 13.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -6728,7 +6954,7 @@
       "previousVersion": null,
       "editorialKey": "m5-alg-03-distributivite-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -7633,7 +7859,7 @@
       "previousVersion": null,
       "editorialKey": "m5-alg-04-equations-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; fractions, calculs et premiers raisonnements littéraux — reconstitution éditoriale. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -7727,7 +7953,20 @@
             "questionId": null
           }
         ],
-        "methods": [],
+        "methods": [
+          {
+            "blockId": "m5-alg-04-equations-method-review",
+            "notionId": "notion-m5-alg-04-equations",
+            "title": "Résoudre une équation simple",
+            "body": "Pour x + b = c, soustraire b aux deux membres : x = c − b. Pour ax = c avec a non nul, diviser les deux membres par a : x = c/a. Pour vérifier, remplacer x par la valeur trouvée dans l'égalité de départ et calculer les deux membres.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-fractions-calcul-litteral-cours"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
         "examples": [
           {
             "blockId": "m5-alg-04-equations-example",
@@ -8733,7 +8972,7 @@
       "previousVersion": null,
       "editorialKey": "m5-alg-05-preuve-generale-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente.",
+      "pedagogicalNote": "Reconstitution éditoriale consolidée pour le lot M182 fractions/calcul littéral 5e. Premier contrôle arithmétique favorable sur les questions et exemples recensés ; audit pédagogique exhaustif, revue professionnelle, droits et bindings en attente. Première revue question par question réalisée le 1er janvier 2027 : corrections structurelles et anti-doublons intégrées dans le lot ; revue pédagogique indépendante, bindings M180, droits et validation professionnelle restent en attente.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme officiel 5e ; compléments nombres et calculs 5e — reconstitution ALG-PREUVE ; ressource Éduscol calcul littéral. Ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -8845,7 +9084,21 @@
             "questionId": null
           }
         ],
-        "examples": [],
+        "examples": [
+          {
+            "blockId": "m5-alg-05-preuve-generale-example-review",
+            "notionId": "notion-m5-alg-05-preuve-generale",
+            "title": "Exemple résolu : somme de trois entiers consécutifs",
+            "body": "Soit n un entier quelconque. Les trois entiers consécutifs sont n, n + 1 et n + 2. Leur somme vaut n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1). Comme n + 1 est un entier, la somme est un multiple de 3. Le raisonnement vaut pour tout entier n.",
+            "sourceIds": [
+              "src-programme-cycle4-2026",
+              "src-complements-nombres-calculs",
+              "src-eduscol-calcul-litteral"
+            ],
+            "audience": "official",
+            "questionId": null
+          }
+        ],
         "frequentErrors": [
           {
             "blockId": "m5-alg-05-preuve-generale-errors",
@@ -9146,26 +9399,26 @@
           "questionVersion": "v1",
           "notionId": "notion-m5-alg-05-preuve-generale",
           "competencyId": "competency-m5-alg-05-preuve-generale",
-          "prompt": "Trois entiers consécutifs à partir de n s'écrivent :",
+          "prompt": "Si n = 8, les trois entiers consécutifs à partir de n sont :",
           "answerType": "single-choice",
           "choices": [
             {
               "choiceId": "ALG-PR-EX01-A",
-              "text": "n, n+1, n+2"
+              "text": "8, 9 et 10"
             },
             {
               "choiceId": "ALG-PR-EX01-B",
-              "text": "n, 2n, 3n"
+              "text": "8, 10 et 12"
             },
             {
               "choiceId": "ALG-PR-EX01-C",
-              "text": "n, n+2, n+4"
+              "text": "8, 9 et 11"
             }
           ],
           "correctChoiceIds": [
             "ALG-PR-EX01-A"
           ],
-          "explanation": "Deux entiers consécutifs diffèrent de 1.",
+          "explanation": "On prend n = 8, puis n + 1 = 9 et n + 2 = 10.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -9199,26 +9452,26 @@
           "questionVersion": "v1",
           "notionId": "notion-m5-alg-05-preuve-generale",
           "competencyId": "competency-m5-alg-05-preuve-generale",
-          "prompt": "La somme de n, n+1 et n+2 se réduit à :",
+          "prompt": "Pour n = 4, la somme des trois entiers consécutifs vaut :",
           "answerType": "single-choice",
           "choices": [
             {
               "choiceId": "ALG-PR-EX02-A",
-              "text": "3n+3"
+              "text": "14"
             },
             {
               "choiceId": "ALG-PR-EX02-B",
-              "text": "3n+2"
+              "text": "15"
             },
             {
               "choiceId": "ALG-PR-EX02-C",
-              "text": "n+3"
+              "text": "16"
             }
           ],
           "correctChoiceIds": [
-            "ALG-PR-EX02-A"
+            "ALG-PR-EX02-B"
           ],
-          "explanation": "n+(n+1)+(n+2)=3n+3.",
+          "explanation": "4 + 5 + 6 = 15 ; on retrouve aussi 3(n + 1) = 3 × 5 = 15.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
