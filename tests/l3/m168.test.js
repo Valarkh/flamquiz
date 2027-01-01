@@ -6,13 +6,14 @@
 // (déclaré). Les états orphelins de réconciliation sont injectés en SQL (déclaré).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { canonicalize } from '../../prototype-local/m153-quiz-completion/src/canonical.js';
 import { createRequire } from 'node:module';
 import { createApp } from '../../backend/src/app.js';
 import { createClaudeCompatibility } from '../../runtime/src/claude-compat.js';
 import { createHashPort } from '../../prototype-local/m153-quiz-completion/src/simulated-adapters.js';
 import { createDatabase } from '../../backend/src/db.js';
+import { PROFILE_DELETION_CONFIRMATION } from '../../backend/src/profile-deletion.js';
 import { parseRuntimeConfig, createFlamQuizRuntime } from '../../runtime/src/index.js';
 
 const require = createRequire(new URL('../../backend/package.json', import.meta.url));
@@ -857,6 +858,100 @@ test('L3 AI hardening — refus combinés sans fuite ni débit, puis quiz adapta
       assert.equal(usage.reserved_units, 0);
     });
   } finally {
+    provider.state.handler = null;
+    provider.state.behavior = 'ok';
+    provider.state.questionCount = 8;
+  }
+});
+
+test('L3 M190 — génération, retry et suppression parentale partagent les mêmes verrous et quotas', async () => {
+  const label = 'm190-delete';
+  const displayName = `Enfant ${label}`;
+  const { runtime, familyId, profileId } = await makeFamily(label);
+  const familyBefore = await runtime.getFamilySnapshot();
+  const sibling = await runtime.createProfile('Frère M190', familyBefore.snapshot.revision, '6e');
+  const siblingId = sibling.profile.profile_id;
+  await runtime.putProfileDocument(siblingId, 'note-sibling', { id: 'note-sibling', text: 'À conserver' }, 0);
+  const deviceId = await runtime.getDeviceId();
+  const generationId = `gen-m190-${randomUUID()}`;
+  const request = {
+    profileId,
+    prompt: PROMPT,
+    images: [jpegDataUrl()],
+    level: '6e',
+    chapterId: 'm190',
+    generationId,
+    expectedQuestionCount: 8
+  };
+  let releaseProvider;
+  provider.state.handler = () => new Promise(resolve => {
+    releaseProvider = () => resolve(new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify(providerQuiz()) } }],
+      usage: { prompt_tokens: 10, completion_tokens: 20 }
+    }), { status: 200, headers: { 'content-type': 'application/json' } }));
+  });
+  const observed = runtime.generateQuiz(request).then(value => ({ value }), error => ({ error }));
+  try {
+    let row;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      row = await generationRow(familyId, profileId, generationId);
+      if (row?.status === 'running' && typeof releaseProvider === 'function') break;
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.equal(row?.status, 'running');
+    assert.equal(typeof releaseProvider, 'function');
+    const deletion = {
+      deletionId: randomUUID(),
+      displayName,
+      confirmation: PROFILE_DELETION_CONFIRMATION,
+      reauthPassword: PARENT_PASSWORD,
+      baseRevision: familyBefore.snapshot.revision + 1
+    };
+    await assert.rejects(() => runtime.deleteProfile(profileId, deletion), error =>
+      error.code === 'PROFILE_OPERATION_IN_PROGRESS' && error.status === 409);
+
+    const callsBeforeResolution = provider.state.calls;
+    releaseProvider();
+    const { value: created, error } = await observed;
+    assert.ifError(error);
+    assert.equal(created.generation.status, 'completed');
+    assert.equal(created.quiz.questions.length, 8);
+    assert.equal(provider.state.calls, callsBeforeResolution);
+    const duplicate = await runtime.generateQuiz(request);
+    assert.equal(duplicate.duplicate, true);
+    assert.equal(provider.state.calls, callsBeforeResolution);
+    const usage = await usageRow(familyId, profileId);
+    assert.equal(usage.debited_units, 1);
+    assert.equal(usage.reserved_units, 0);
+
+    const deleted = await runtime.deleteProfile(profileId, deletion);
+    assert.equal(deleted.status, 'deleted');
+    assert.equal(deleted.duplicate, false);
+    const callsAfterDeletion = provider.state.calls;
+    await assert.rejects(() => runtime.generateQuiz(request), error =>
+      error.code === 'PROFILE_DELETED' && error.status === 410);
+    await assert.rejects(() => runtime.generateQuiz({ ...request, generationId: `gen-m190-late-${randomUUID()}` }), error =>
+      error.code === 'PROFILE_DELETED' && error.status === 410);
+    await assert.rejects(() => runtime.getAiGeneration(profileId, generationId), error =>
+      error.code === 'PROFILE_DELETED' && error.status === 410);
+    assert.equal(provider.state.calls, callsAfterDeletion);
+
+    const repeated = await runtime.deleteProfile(profileId, deletion);
+    assert.equal(repeated.status, 'already_deleted');
+    assert.equal(repeated.duplicate, true);
+    await assert.rejects(() => runtime.deleteProfile(profileId, { ...deletion, deletionId: randomUUID() }), error =>
+      error.code === 'PROFILE_ALREADY_DELETED' && error.status === 409);
+    for (const table of ['profiles', 'profile_aggregates', 'profile_documents', 'quiz_versions', 'ai_generations', 'profile_ai_usage', 'attempts', 'reward_events', 'operations', 'receipts']) {
+      const rows = await sql.unsafe(`select count(*)::int as n from flamquiz.${table} where family_id = $1 and profile_id = $2`, [familyId, profileId]);
+      assert.equal(rows[0].n, 0, table);
+    }
+    const siblingDocuments = await runtime.getProfileDocuments(siblingId);
+    assert.ok(siblingDocuments.documents.some(document => document.id === 'note-sibling'));
+    const familyAfter = await runtime.getFamilySnapshot();
+    assert.deepEqual(familyAfter.snapshot.data.profiles.map(profile => profile.profileId), [siblingId]);
+    assert.equal(await runtime.getDeviceId(), deviceId);
+  } finally {
+    releaseProvider?.();
     provider.state.handler = null;
     provider.state.behavior = 'ok';
     provider.state.questionCount = 8;

@@ -1,11 +1,17 @@
 export { parseRuntimeConfig, loadRuntimeConfig } from "./config.js";
 export { RuntimeApiError, createApiClient } from "./api-client.js";
-export { createSupabaseAuth } from "./supabase-auth.js";
+export { createSupabaseAuth, createBrowserAuthStorage } from "./supabase-auth.js";
 export { createFlamQuizRuntime, createBrowserDeviceStorage } from "./runtime.js";
 
 export { createClaudeCompatibility } from "./claude-compat.js";
 export { createPinClient, createBrowserPinStorage, createMemoryPinStorage, checkPinPolicy, lockDurationMs } from "./pin.js";
 export { createQuizSessionStore, QUIZ_SESSION_DOCUMENT_ID } from "./quiz-session.js";
+export {
+  PROFILE_DELETION_CONFIRMATION, PROFILE_DELETION_STORAGE_PREFIX,
+  profileStorageKeyMatchers, profileIndexedDBNames,
+  readLocalProfileDeletion, listLocalProfileDeletions, writeLocalProfileDeletion, isProfileDeletedLocally,
+  hasMalformedLocalProfileDeletions, purgeLocalProfile, reconcileFamilyDeletions
+} from "./profile-deletion.js";
 export {
   SESSION_PROTOCOL_VERSION, SESSION_MESSAGE_TYPES, sessionMessageType, createSessionMessage,
   isValidSessionState, parseSessionMessage, acceptParentSessionMessage, acceptGameSessionMessage,

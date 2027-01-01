@@ -14,11 +14,12 @@ import { listCatalogueAuthorizedQuizzes } from './catalogue-authorizations.js';
 import { handleCuratorRequest } from './catalogue-curator.js';
 import { createRevisionResourceService } from './revision-resources.js';
 import { createRevisionOfflineSigner } from './revision-offline.js';
+import { createProfileDeletionService, listProfileDeletions } from './profile-deletion.js';
 
 // M165.1 — liste blanche des niveaux de profil (miroir de la contrainte SQL profiles.level).
 const PROFILE_LEVELS = new Set(['6e', '5e', 'Seconde']);
 
-export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride, pinPepper = '', reauthParent = null, revisionOfflinePrivateKey = null, revisionOfflineKeyring = null, revisionOfflineTtlMs = undefined, revisionOfflineSigner = null, revisionNow = () => new Date() }) {
+export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fetchImpl, allowedOrigins = [], rewardTimeZone = 'Europe/Paris', generateQuiz: generateQuizOverride, pinPepper = '', reauthParent = null, revisionOfflinePrivateKey = null, revisionOfflineKeyring = null, revisionOfflineTtlMs = undefined, revisionOfflineSigner = null, revisionNow = () => new Date(), profileDeletionBeforeStage = async () => {} }) {
   const authenticator = createAuthenticator({
     sql,
     supabaseUrl,
@@ -43,17 +44,19 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
     now: revisionNow
   });
   const revisionResources = createRevisionResourceService({ sql, signer: revisionSigner, now: revisionNow });
-  const pinService = createPinService({
+  const verifyParent = reauthParent || (async (principal, password) => {
+    if (typeof password !== 'string' || password.length === 0) return false;
+    const { data, error } = await authenticator.admin.auth.admin.getUserById(principal.accountId);
+    const email = data?.user?.email;
+    if (error || !email) return false;
+    const { error: signInError } = await authenticator.admin.auth.signInWithPassword({ email, password });
+    return !signInError;
+  });
+  const pinService = createPinService({ sql, pepper: pinPepper, reauthParent: verifyParent });
+  const profileDeletions = createProfileDeletionService({
     sql,
-    pepper: pinPepper,
-    reauthParent: reauthParent || (async (principal, password) => {
-      if (typeof password !== 'string' || password.length === 0) return false;
-      const { data, error } = await authenticator.admin.auth.admin.getUserById(principal.accountId);
-      const email = data?.user?.email;
-      if (error || !email) return false;
-      const { error: signInError } = await authenticator.admin.auth.signInWithPassword({ email, password });
-      return !signInError;
-    })
+    reauthParent: verifyParent,
+    beforeStage: profileDeletionBeforeStage
   });
   const metrics = { requests: 0, completions: 0, errors: 0 };
 
@@ -167,6 +170,11 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         });
       }
 
+      if (method === 'GET' && path === '/family/deletions') {
+        const principal = await authenticator.authorize(req);
+        return sendJson(res, 200, { ok: true, deletions: await listProfileDeletions(sql, principal.familyId) });
+      }
+
       if (method === 'POST' && path === '/profiles') {
         const body = await readJson(req);
         const principal = await authenticator.authorizeAdult(req);
@@ -211,6 +219,21 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
         return sendJson(res, 201, {
           ok: true,
           profile,
+          familySnapshot: await buildFamilySnapshot(sql, principal.familyId)
+        });
+      }
+
+      const profileDeletionMatch = /^\/profiles\/([0-9a-f-]{36})\/delete$/.exec(path);
+      if (method === 'POST' && profileDeletionMatch) {
+        const body = await readJson(req);
+        const principal = await authenticator.authorizeAdult(req);
+        const result = await profileDeletions.deleteProfile(principal, profileDeletionMatch[1], body);
+        return sendJson(res, 200, {
+          ok: true,
+          status: result.duplicate ? 'already_deleted' : 'deleted',
+          duplicate: result.duplicate,
+          deletion: result.deletion,
+          familyRevision: result.familyRevision,
           familySnapshot: await buildFamilySnapshot(sql, principal.familyId)
         });
       }

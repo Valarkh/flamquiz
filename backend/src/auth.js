@@ -152,8 +152,16 @@ export function createAuthenticator({
         from flamquiz.profiles
         where family_id = ${principal.familyId} and profile_id = ${profileId}
       `;
-      assert(profiles[0]?.status === 'active', 403, 'PROFILE_FORBIDDEN', 'profile is not authorized');
-      principal.profileId = profileId;
+      if (profiles[0]?.status === 'active') {
+        principal.profileId = profileId;
+      } else {
+        const deletions = await sql`
+          select profile_id from flamquiz.profile_deletions
+          where family_id = ${principal.familyId} and profile_id = ${profileId}
+        `;
+        assert(!deletions[0], 410, 'PROFILE_DELETED', 'profile was deleted by a parent');
+        assert(false, 403, 'PROFILE_FORBIDDEN', 'profile is not authorized');
+      }
     }
     return principal;
   }

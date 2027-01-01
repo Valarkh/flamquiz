@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createQuizSessionStore, QUIZ_SESSION_DOCUMENT_ID } from "../src/quiz-session.js";
+import { writeLocalProfileDeletion } from "../src/profile-deletion.js";
 
 const PROFILE_A = "22222222-2222-4222-8222-222222222222";
 const PROFILE_B = "44444444-4444-4444-8444-444444444444";
@@ -213,4 +214,106 @@ test("L1 store : pause/resume/clear ne déclenchent aucune complétion ni récom
   await store.clear();
   const methods = runtime.calls.map(call => call.method);
   assert.equal(methods.some(method => /completion|attempt|reward/i.test(method)), false, "aucune tentative serveur créée par la session");
+});
+
+const FAMILY_A = "11111111-1111-4111-8111-111111111111";
+const DELETION = {
+  deletionId: "55555555-5555-4555-8555-555555555555",
+  familyId: FAMILY_A,
+  profileId: PROFILE_A,
+  familyRevision: 4,
+  deletedAt: "2027-01-01T00:00:00.000Z"
+};
+
+function deletionStorage() {
+  const values = new Map();
+  return {
+    get length() { return values.size; },
+    key: index => [...values.keys()][index] ?? null,
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => { values.set(key, String(value)); },
+    removeItem: key => { values.delete(key); }
+  };
+}
+
+test("M190 L1 store : un tombstone refuse pause, resume et clear avant toute écriture", async () => {
+  const runtime = makeRuntime();
+  const storage = memoryStorage();
+  const deletions = deletionStorage();
+  const callbacks = [];
+  assert.equal(writeLocalProfileDeletion(deletions, DELETION), true);
+  const store = createQuizSessionStore({
+    runtime,
+    profileId: PROFILE_A,
+    storage,
+    familyId: FAMILY_A,
+    deletionStorage: deletions,
+    onProfileDeleted: profileId => { callbacks.push(profileId); }
+  });
+  await assert.rejects(() => store.pause(quizState()), error => error.code === "PROFILE_DELETED");
+  await assert.rejects(() => store.resume(), error => error.code === "PROFILE_DELETED");
+  await assert.rejects(() => store.clear(), error => error.code === "PROFILE_DELETED");
+  assert.equal(await storage.get(`flamquiz.quiz-session.v1.${PROFILE_A}`), null);
+  assert.equal(runtime.calls.length, 0);
+  assert.deepEqual(callbacks, [PROFILE_A, PROFILE_A, PROFILE_A]);
+});
+
+test("M190 L1 store : une réponse distante tardive ne réécrit pas la session après suppression", async () => {
+  const storage = memoryStorage();
+  const deletions = deletionStorage();
+  let releaseRead;
+  let puts = 0;
+  const runtime = {
+    async getProfileDocuments() {
+      return await new Promise(resolve => { releaseRead = resolve; });
+    },
+    async putProfileDocument() { puts += 1; throw new Error("unexpected put"); }
+  };
+  const callbacks = [];
+  const store = createQuizSessionStore({
+    runtime,
+    profileId: PROFILE_A,
+    storage,
+    familyId: FAMILY_A,
+    deletionStorage: deletions,
+    onProfileDeleted: profileId => { callbacks.push(profileId); }
+  });
+  const resuming = store.resume();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(typeof releaseRead, "function");
+  writeLocalProfileDeletion(deletions, DELETION);
+  releaseRead({ documents: [{ id: QUIZ_SESSION_DOCUMENT_ID, revision: 8, payload: quizState({ updatedAt: "2099-01-01T00:00:00.000Z" }) }] });
+  await assert.rejects(() => resuming, error => error.code === "PROFILE_DELETED");
+  assert.equal(await storage.get(`flamquiz.quiz-session.v1.${PROFILE_A}`), null);
+  assert.equal(puts, 0);
+  assert.deepEqual(callbacks, [PROFILE_A]);
+});
+
+test("M190 L1 store : un succès CAS tardif est refusé et le callback peut purger la copie antérieure", async () => {
+  const storage = memoryStorage();
+  const deletions = deletionStorage();
+  let releasePut;
+  const runtime = {
+    async getProfileDocuments() { return { documents: [] }; },
+    async putProfileDocument(profileId, documentId, payload, baseRevision) {
+      return await new Promise(resolve => { releasePut = () => resolve({ document: { id: documentId, revision: 1, payload } }); });
+    }
+  };
+  const key = `flamquiz.quiz-session.v1.${PROFILE_A}`;
+  const store = createQuizSessionStore({
+    runtime,
+    profileId: PROFILE_A,
+    storage,
+    familyId: FAMILY_A,
+    deletionStorage: deletions,
+    onProfileDeleted: async () => { await storage.set(key, null); }
+  });
+  const pausing = store.pause(quizState());
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(typeof releasePut, "function");
+  assert.ok(await storage.get(key));
+  writeLocalProfileDeletion(deletions, DELETION);
+  releasePut();
+  await assert.rejects(() => pausing, error => error.code === "PROFILE_DELETED");
+  assert.equal(await storage.get(key), null);
 });
