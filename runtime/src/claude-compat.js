@@ -2,6 +2,7 @@ import { OfflineQuizCompletionCore } from "../../prototype-local/m153-quiz-compl
 import { M153Error } from "../../prototype-local/m153-quiz-completion/src/errors.js";
 import { IndexedDBLocalStore } from "../../prototype-local/m153-l2/src/indexeddb-store.js";
 import { isValidQuizForStart } from "./session-protocol.js";
+import { isProfileDeletedLocally, readLocalProfileDeletion, purgeLocalProfile } from "./profile-deletion.js";
 
 export function isValidCompletedGeneration(result, expectedGenerationId, expectedProfileId) {
   const quiz = result?.quiz;
@@ -135,19 +136,51 @@ export function createClaudeCompatibility({
   pollIntervalMs = 5000,
   createLocalStore,
   hashPort = createWebCryptoHashPort(),
-  onAiQuotaChange = null
+  onAiQuotaChange = null,
+  onProfileDeleted = null
 }) {
   if (!runtime || typeof runtime.generateQuiz !== "function") throw new TypeError("runtime is required");
   if (onAiQuotaChange !== null && typeof onAiQuotaChange !== "function") throw new TypeError("onAiQuotaChange must be a function");
+  if (onProfileDeleted !== null && typeof onProfileDeleted !== "function") throw new TypeError("onProfileDeleted must be a function");
   if (typeof familyId !== "string" || !familyId) throw new TypeError("familyId is required");
   if (typeof profileId !== "string" || !profileId) throw new TypeError("profileId is required");
+
+  function deletedLocally() {
+    return isProfileDeletedLocally(globalThis.localStorage, familyId, profileId);
+  }
+
+  function assertProfileNotDeleted() {
+    if (deletedLocally()) throw new M153Error("PROFILE_DELETED", "Profile was deleted by a parent");
+  }
+
+  let completionScope = null;
+
+  async function handleDeleted(error) {
+    if (error?.code !== "PROFILE_DELETED" && !deletedLocally()) return false;
+    const deletion = readLocalProfileDeletion(globalThis.localStorage, familyId, profileId);
+    if (deletion) {
+      try {
+        const deviceId = completionScope?.installationId || await runtime.getDeviceId?.();
+        if (deviceId) await purgeLocalProfile({
+          deletion,
+          deviceId,
+          localStorage: globalThis.localStorage,
+          sessionStorage: globalThis.sessionStorage,
+          indexedDB: globalThis.indexedDB
+        });
+      } catch {}
+    }
+    if (typeof onProfileDeleted === "function") {
+      try { await onProfileDeleted(profileId); } catch {}
+    }
+    return true;
+  }
 
   const revisions = new Map();
   let documentsLoaded = false;
   const subscriptions = new Set();
   let completionCorePromise = null;
   let completionStore = null;
-  let completionScope = null;
   let disposed = false;
   let activeCompletionSyncs = 0;
   const closeCompletionStoreIfIdle = () => {
@@ -155,7 +188,9 @@ export function createClaudeCompatibility({
   };
 
   async function loadDocuments() {
+    assertProfileNotDeleted();
     const response = await runtime.getProfileDocuments(profileId);
+    assertProfileNotDeleted();
     const documents = response.documents || [];
     for (const document of documents) {
       revisions.set(document.id, Math.max(revisions.get(document.id) || 0, document.revision));
@@ -167,6 +202,7 @@ export function createClaudeCompatibility({
   const user = Object.freeze({ id: async () => familyId });
 
   async function prepareQuiz(quiz, documentId, { publish = true } = {}) {
+    assertProfileNotDeleted();
     if (!quiz || typeof quiz !== "object" || !Array.isArray(quiz.questions) || quiz.questions.length === 0) {
       throw new TypeError("quiz questions are required");
     }
@@ -220,6 +256,7 @@ export function createClaudeCompatibility({
           quizType: quiz.train ? "training" : quiz.rev ? "revision" : quiz.bonus ? "bonus" : "photo",
           bonus: quiz.bonus === true
         });
+    assertProfileNotDeleted();
     const published = response.quiz;
     if (!published || typeof published.quizId !== "string" || typeof published.quizVersion !== "string") {
       throw new M153Error("SERVER_RESPONSE_INVALID", "Quiz publication response is invalid");
@@ -232,22 +269,28 @@ export function createClaudeCompatibility({
   async function getCompletionCore() {
     if (!completionCorePromise) {
       completionCorePromise = (async () => {
+        assertProfileNotDeleted();
         if (typeof runtime.getDeviceId !== "function") {
           throw new M153Error("DEVICE_REQUIRED", "This device is not enrolled");
         }
         const installationId = await runtime.getDeviceId();
+        assertProfileNotDeleted();
         completionScope = { installationId, familyId, profileId };
         completionStore = createLocalStore
           ? createLocalStore({ scope: completionScope })
           : new IndexedDBLocalStore({ scope: completionScope });
         const server = {
           async restore() {
+            assertProfileNotDeleted();
             const response = await runtime.getProfileSnapshot(profileId, "m153");
+            assertProfileNotDeleted();
             return response.snapshot;
           },
           async send(input) {
             try {
+              assertProfileNotDeleted();
               const response = await runtime.completeQuiz(profileId, input);
+              assertProfileNotDeleted();
               return {
                 ok: true,
                 duplicate: response.duplicate === true,
@@ -256,6 +299,7 @@ export function createClaudeCompatibility({
                 snapshot: response.snapshot
               };
             } catch (error) {
+              await handleDeleted(error);
               if (error?.status === 409 && error.snapshot) {
                 return {
                   ok: false,
@@ -287,12 +331,20 @@ export function createClaudeCompatibility({
     if (disposed) return { cancelled: true, acknowledged: [], conflicts: [] };
     activeCompletionSyncs += 1;
     try {
+      assertProfileNotDeleted();
       const session = await runtime.getSession();
       if (disposed) return { cancelled: true, acknowledged: [], conflicts: [] };
+      assertProfileNotDeleted();
       if (!session?.access_token) throw new M153Error("SESSION_REQUIRED", "Parent sign-in is required");
       const core = await getCompletionCore();
       if (disposed) return { cancelled: true, acknowledged: [], conflicts: [] };
-      return await core.synchronize({ sessionToken: session.access_token, isCurrent: () => !disposed });
+      assertProfileNotDeleted();
+      const result = await core.synchronize({ sessionToken: session.access_token, isCurrent: () => !disposed });
+      assertProfileNotDeleted();
+      return result;
+    } catch (error) {
+      await handleDeleted(error);
+      throw error;
     } finally {
       activeCompletionSyncs -= 1;
       closeCompletionStoreIfIdle();
@@ -300,7 +352,9 @@ export function createClaudeCompatibility({
   }
 
   async function completeQuiz(quiz, selectedIndexes) {
+    assertProfileNotDeleted();
     const prepared = await prepareQuiz(quiz, quiz && quiz.id, { publish: !(quiz?.quizId && quiz?.quizVersion) });
+    assertProfileNotDeleted();
     if (!Array.isArray(selectedIndexes) || selectedIndexes.length !== prepared.questions.length) {
       throw new M153Error("INVALID_ANSWERS", "Every quiz question must have one selected answer");
     }
@@ -313,14 +367,22 @@ export function createClaudeCompatibility({
     });
     const operationId = createOperationId("op");
     const attemptId = createOperationId("attempt");
+    assertProfileNotDeleted();
     const core = await getCompletionCore();
-    const local = await core.completeOffline({
-      operationId,
-      attemptId,
-      quizId: prepared.quizId,
-      quizVersion: prepared.quizVersion,
-      answers
-    });
+    let local;
+    try {
+      local = await core.completeOffline({
+        operationId,
+        attemptId,
+        quizId: prepared.quizId,
+        quizVersion: prepared.quizVersion,
+        answers
+      });
+      assertProfileNotDeleted();
+    } catch (error) {
+      await handleDeleted(error);
+      throw error;
+    }
 
     let sync = null;
     let syncError = null;
@@ -331,7 +393,9 @@ export function createClaudeCompatibility({
       syncError = error.code;
     }
 
+    assertProfileNotDeleted();
     const state = await completionStore.read(completionScope, tx => clone(tx.state));
+    assertProfileNotDeleted();
     const receipt = state.receipts[operationId] || null;
     const snapshot = state.cache;
     const history = snapshot?.data?.history?.find(entry => entry.attemptId === attemptId) || null;
@@ -412,13 +476,20 @@ export function createClaudeCompatibility({
 
   const sample = Object.freeze({
     async json(prompt, options = {}) {
+      assertProfileNotDeleted();
       if (typeof prompt !== "string" || !prompt.trim()) throw new TypeError("quiz prompt is required");
       const sourceImages = Array.isArray(options.images) ? options.images : [];
       const revisionOf = normalizedRevisionOf(options.revisionOf);
       if (revisionOf && sourceImages.length > 0) throw new TypeError("revision reuse does not accept images");
       const images = await Promise.all(sourceImages.map(imageBlobToDataUrl));
+      assertProfileNotDeleted();
       const revisionFingerprint = revisionOf ? "\n" + JSON.stringify(revisionOf) : "";
-      const fingerprint = await hashPort.sha256(prompt + "\n" + images.join("\n") + revisionFingerprint);
+      const expectedQuestionCount = options.expectedQuestionCount;
+      if (expectedQuestionCount !== undefined && expectedQuestionCount !== 8) {
+        throw new TypeError("expectedQuestionCount must be 8 for the native photo contract");
+      }
+      const questionContractFingerprint = expectedQuestionCount === undefined ? "" : `\nquestionCount:${expectedQuestionCount}`;
+      const fingerprint = await hashPort.sha256(prompt + "\n" + images.join("\n") + revisionFingerprint + questionContractFingerprint);
       let pending = readPendingGeneration();
       if (pending && pending.fingerprint !== fingerprint) {
         // Never overwrite an intent whose publication or quota outcome is uncertain.
@@ -448,6 +519,7 @@ export function createClaudeCompatibility({
         }
         pending = null;
       }
+      assertProfileNotDeleted();
       if (!pending) {
         pending = {
           generationId: typeof options.generationId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(options.generationId)
@@ -472,11 +544,18 @@ export function createClaudeCompatibility({
           level: options.level,
           chapterId: options.chapterId,
           ...(revisionOf ? { revisionOf } : {}),
+          ...(expectedQuestionCount === undefined ? {} : { expectedQuestionCount }),
           generationId: pending.generationId,
           signal: options.signal,
           onProgress: options.onText
         });
+        assertProfileNotDeleted();
       } catch (error) {
+        if (error?.code === "PROFILE_DELETED" || deletedLocally()) {
+          writePendingGeneration(null);
+          await handleDeleted(error);
+          throw error;
+        }
         // Échec définitif : l'intention est close. Erreur temporaire, réseau ou annulation :
         // le pending est conservé pour permettre récupération ou réessai de la même intention.
         const uncertainCodes = new Set([
@@ -512,8 +591,18 @@ export function createClaudeCompatibility({
         || (quiz.profileId && quiz.profileId !== profileId)) {
         throw new M153Error("SERVER_RESPONSE_INVALID", "Generated quiz response is invalid; recovery intent was preserved");
       }
+      if (expectedQuestionCount !== undefined && quiz?.questions?.length !== expectedQuestionCount) {
+        throw new M153Error("SERVER_RESPONSE_INVALID",
+          "Generated quiz does not satisfy the expected question count; recovery intent was preserved");
+      }
       if (revisionOf && !isValidRevisionQuiz(quiz, revisionOf)) {
         throw new M153Error("SERVER_RESPONSE_INVALID", "Generated revision does not match its source or SIMPLE contract; recovery intent was preserved");
+      }
+      if (deletedLocally()) {
+        writePendingGeneration(null);
+        const error = new M153Error("PROFILE_DELETED", "Profile was deleted by a parent");
+        await handleDeleted(error);
+        throw error;
       }
       if (generated?.quota && typeof onAiQuotaChange === "function") {
         try { onAiQuotaChange(generated.quota); } catch { }
@@ -529,8 +618,16 @@ export function createClaudeCompatibility({
       };
     },
     async getGeneration(generationId) {
-      if (typeof runtime.getAiGeneration !== "function") throw new TypeError("generation recovery is not available");
-      return runtime.getAiGeneration(profileId, generationId);
+      try {
+        assertProfileNotDeleted();
+        if (typeof runtime.getAiGeneration !== "function") throw new TypeError("generation recovery is not available");
+        const result = await runtime.getAiGeneration(profileId, generationId);
+        assertProfileNotDeleted();
+        return result;
+      } catch (error) {
+        await handleDeleted(error);
+        throw error;
+      }
     },
     getPending() {
       const pending = readPendingGeneration();
@@ -548,6 +645,7 @@ export function createClaudeCompatibility({
           }
           return Object.freeze({
             async set(data) {
+              assertProfileNotDeleted();
               if (!data || typeof data !== "object" || String(data.id) !== documentId) {
                 throw new TypeError("document payload id mismatch");
               }
@@ -597,11 +695,14 @@ export function createClaudeCompatibility({
                 delete payload.generationStatus;
               }
               const baseRevision = revisions.get(documentId) || 0;
+              assertProfileNotDeleted();
               try {
                 const response = await runtime.putProfileDocument(profileId, documentId, payload, baseRevision);
+                assertProfileNotDeleted();
                 revisions.set(documentId, response.document.revision);
                 return response;
               } catch (error) {
+                await handleDeleted(error);
                 if (error?.code === "DOCUMENT_REVISION_CONFLICT") {
                   const latest = (await loadDocuments()).find(item => item.id === documentId);
                   error.remoteDocument = latest ? clone(latest.payload) : null;
@@ -630,7 +731,10 @@ export function createClaudeCompatibility({
               try {
                 const snapshotResponse = await runtime.getProfileSnapshot(profileId, "m153");
                 progression = snapshotResponse?.snapshot?.data?.progression ?? null;
-              } catch { /* projection indisponible : pas de valeur locale de substitution */ }
+              } catch (error) {
+                if (error?.code === "PROFILE_DELETED") throw error;
+              }
+              assertProfileNotDeleted();
               if (!active) return;
               callback({
                 docs: documents.map(item => ({
@@ -641,6 +745,7 @@ export function createClaudeCompatibility({
                 ...(progression ? { progression } : {})
               });
             } catch (error) {
+              await handleDeleted(error);
               if (active) onError(error);
             } finally {
               if (active) timer = setTimeout(poll, pollIntervalMs);
@@ -670,8 +775,15 @@ export function createClaudeCompatibility({
       if (typeof globalThis.removeEventListener === "function") globalThis.removeEventListener("online", onOnline);
       closeCompletionStoreIfIdle();
     },
-    completeQuiz,
+    async completeQuiz(quiz, selectedIndexes) {
+      try { return await completeQuiz(quiz, selectedIndexes); }
+      catch (error) {
+        await handleDeleted(error);
+        throw error;
+      }
+    },
     syncPendingCompletions,
+    isProfileDeleted() { return deletedLocally(); },
     use(name) {
       if (name === "sample") return sample;
       if (name === "db") return db;

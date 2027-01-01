@@ -117,7 +117,7 @@ test.after(async () => {
   await state.sql?.end().catch(() => {});
 });
 
-test('M170-B1 Chromium+backend réel : invité, niveau, refus parental, reprise et conversion OTP', { skip: AUTOCONFIRM }, async t => {
+test('M170-B1 Chromium+backend réel : invité, niveau, refus parental, reprise et conversion OTP', { skip: AUTOCONFIRM ? 'autoconfirm mode excludes the normal email-confirmation journey' : false }, async t => {
   const entry = await newAppContext(t, 'guest-conversion');
   const page = entry.page;
   const displayName = `Invité Chromium ${randomUUID()}`;
@@ -159,8 +159,9 @@ test('M170-B1 Chromium+backend réel : invité, niveau, refus parental, reprise 
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
   assert.equal(await page.locator('#pin-settings').count(), 0);
   assert.equal(await page.locator('#guest-conversion-game').count(), 1);
-  const frame = page.frameLocator('iframe.game-frame');
-  await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
+  await page.locator('.native-hero').waitFor({ timeout: 40000 });
+  await page.locator('[data-native-nav="quizzes"]').filter({ hasText: 'Mes quiz / Révisions' }).waitFor({ timeout: 40000 });
+  assert.equal(await page.locator('iframe.game-frame').count(), 0);
   await page.locator('#switch-profile').click();
   await page.locator('[data-screen=guest-space]').waitFor({ timeout: 40000 });
 
@@ -231,7 +232,7 @@ test('M170-B1 Chromium+backend réel : invité, niveau, refus parental, reprise 
   assertClean(entry);
 });
 
-test('M170-B1 Chromium+backend réel : autoconfirmation sans preuve OTP reste invitée', { skip: !AUTOCONFIRM }, async t => {
+test('M170-B1 Chromium+backend réel : autoconfirmation sans preuve OTP reste invitée', { skip: !AUTOCONFIRM ? 'requires B1_AUTOCONFIRM=1 and disabled email confirmations' : false }, async t => {
   const entry = await newAppContext(t, 'guest-autoconfirm');
   const page = entry.page;
   const displayName = `Invité autoconfirm ${randomUUID()}`;

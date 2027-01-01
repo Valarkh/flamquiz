@@ -10,13 +10,14 @@ export function createFlamQuizRuntime({
   createSupabaseClient,
   fetchImpl = globalThis.fetch,
   deviceStorage,
+  authStorage,
   deviceName = "Navigateur"
 }) {
   assert(config?.api?.baseUrl, "validated runtime config is required");
   assert(config?.supabase?.url && config?.supabase?.anonKey, "validated Supabase config is required");
   assert(deviceStorage && typeof deviceStorage.get === "function" && typeof deviceStorage.set === "function", "deviceStorage adapter is required");
 
-  const auth = createSupabaseAuth({ createClient: createSupabaseClient, config: config.supabase });
+  const auth = createSupabaseAuth({ createClient: createSupabaseClient, config: config.supabase, storage: authStorage });
   const api = createApiClient({
     baseUrl: config.api.baseUrl,
     getAccessToken: async () => (await auth.getSession())?.access_token ?? null,
@@ -88,6 +89,7 @@ export function createFlamQuizRuntime({
   return Object.freeze({
     auth,
     async getSession() { return auth.getSession(); },
+    async getOfflineSession() { return auth.getOfflineSession(); },
     async signUp(email, password) { return auth.signUp(email, password); },
     async signIn(email, password) { return auth.signIn(email, password); },
     async signInAnonymously() { return auth.signInAnonymously(); },
@@ -160,12 +162,28 @@ export function createFlamQuizRuntime({
       await ensureDevice();
       return api.request("/family/snapshot");
     },
+    async getFamilyDeletions() {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/family/deletions");
+    },
     async createProfile(displayName, baseRevision, level) {
       await requireSession();
       await ensureDevice();
       return api.request("/profiles", {
         method: "POST",
         body: { displayName, baseRevision, ...(typeof level === "string" && level ? { level } : {}) }
+      });
+    },
+    async deleteProfile(profileId, body, { isCurrent = () => true } = {}) {
+      await requireSession();
+      if (!isCurrent()) return { cancelled: true };
+      await ensureDevice();
+      if (!isCurrent()) return { cancelled: true };
+      assert(typeof profileId === "string" && profileId.length > 0, "profileId is required");
+      assert(body && typeof body === "object" && typeof body.deletionId === "string" && body.deletionId.length > 0, "deletionId is required");
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/delete", {
+        method: "POST", body
       });
     },
     // M165.1 — changement de niveau contrôlé serveur (liste blanche + CAS de révision).
@@ -313,7 +331,7 @@ export function createFlamQuizRuntime({
       });
       return { resolution: result.resolution, duplicate: result.duplicate === true };
     },
-    async generateQuiz({ profileId, prompt, images, level, chapterId, generationId, revisionOf, signal, onProgress }) {
+    async generateQuiz({ profileId, prompt, images, level, chapterId, generationId, revisionOf, expectedQuestionCount, signal, onProgress }) {
       await requireSession();
       await ensureDevice();
       assert(typeof profileId === "string" && profileId.length > 0, "profileId is required for quiz generation");
@@ -330,7 +348,7 @@ export function createFlamQuizRuntime({
       // M168 — generationId porte l'idempotence durable de l'intention (registre serveur).
       const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quiz", {
         method: "POST",
-        body: { prompt, ...(revisionOf ? { revisionOf } : { images }), level, chapterId, ...(typeof generationId === "string" && generationId ? { generationId } : {}) },
+        body: { prompt, ...(revisionOf ? { revisionOf } : { images }), level, chapterId, ...(typeof generationId === "string" && generationId ? { generationId } : {}), ...(expectedQuestionCount === undefined ? {} : { expectedQuestionCount }) },
         signal
       });
       if (typeof onProgress === "function") onProgress("completed");

@@ -230,31 +230,38 @@ test("runtime reads the catalogue through the enrolled profile route", async () 
 });
 
 
-test("runtime generation uses the revision carried by a duplicate generation record", async () => {
+test("runtime generation preserves duplicate revisions and adds exact-8 only when requested", async () => {
   const session = { access_token: "jwt", user: { id: "parent-id" } };
   const client = { auth: {
     getSession: async () => ({ data: { session }, error: null }),
     signOut: async () => ({ data: {}, error: null }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
   }};
+  const bodies = [];
   const runtime = createFlamQuizRuntime({
     config: parseRuntimeConfig({ ...configInput, ai: { provider: "server" } }),
     createSupabaseClient: () => client,
     deviceStorage: { get: async () => "device-1", set: async () => {} },
-    fetchImpl: async () => new Response(JSON.stringify({
-      ok: true, quiz: makeValidGeneratedQuiz(),
-      generation: {
-        generationId: "gen-1", status: "completed", quizId: "quiz-1",
-        quizVersion: "v1", documentRevision: 3
-      },
-      duplicate: true
-    }), { status: 200 })
+    fetchImpl: async (_url, init) => {
+      bodies.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({
+        ok: true, quiz: makeValidGeneratedQuiz(),
+        generation: {
+          generationId: "gen-1", status: "completed", quizId: "quiz-1",
+          quizVersion: "v1", documentRevision: 3
+        },
+        duplicate: true
+      }), { status: 200 });
+    }
   });
   const result = await runtime.generateQuiz({
-    profileId: "profile-1", prompt: "Leçon", images: [], generationId: "gen-1"
+    profileId: "profile-1", prompt: "Leçon", images: [], generationId: "gen-1", expectedQuestionCount: 8
   });
   assert.equal(result.documentRevision, 3);
   assert.equal(result.generation.documentRevision, 3);
+  assert.equal(bodies[0].expectedQuestionCount, 8);
+  await runtime.generateQuiz({ profileId: "profile-1", prompt: "Leçon", images: [], generationId: "gen-1" });
+  assert.equal(Object.hasOwn(bodies[1], "expectedQuestionCount"), false);
 });
 
 test("M179 runtime revision refuse les images et omet le champ images vide dans la requête", async () => {
