@@ -1,0 +1,69 @@
+{
+  "scope": "manifestes locaux avant génération du manifeste global",
+  "all_valid": true,
+  "manifests": [
+    {
+      "manifest": "apres/m197-integre/SHA256SUMS",
+      "entries": 2,
+      "verified": 2,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "apres/m197-integre-pr/SHA256SUMS",
+      "entries": 2,
+      "verified": 2,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "apres/m197-photo/SHA256SUMS",
+      "entries": 25,
+      "verified": 25,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "apres/m197-photo-pr/SHA256SUMS",
+      "entries": 5,
+      "verified": 5,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "apres/m199-pr/SHA256SUMS",
+      "entries": 8,
+      "verified": 8,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "apres/m199-pr/SHA256SUMS.integrated-artifact",
+      "entries": 3,
+      "verified": 3,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "apres/m199-push/SHA256SUMS",
+      "entries": 11,
+      "verified": 11,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "apres/m199-push/SHA256SUMS.integrated-artifact",
+      "entries": 3,
+      "verified": 3,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "avant/SHA256SUMS",
+      "entries": 6,
+      "verified": 6,
+      "returncode": 0,
+      "failures": []
+    }
+  ]
+}

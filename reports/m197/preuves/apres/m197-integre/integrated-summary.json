@@ -1,0 +1,40 @@
+{
+  "headSha": "cfaac56290678561fe14f44904412fb2b7beae45",
+  "runId": "53218530882",
+  "runAttempt": "1",
+  "provider": "loopback simulator only; not a real external AI provider",
+  "suites": [
+    {
+      "suite": "l3-m168",
+      "counts": {
+        "tests": 30,
+        "pass": 30,
+        "fail": 0,
+        "skipped": 0
+      },
+      "failures": []
+    },
+    {
+      "suite": "m168",
+      "counts": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "skipped": 0
+      },
+      "failures": []
+    },
+    {
+      "suite": "m170b2",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "skipped": 0
+      },
+      "failures": []
+    }
+  ],
+  "diagnosticsFile": "integrated-diagnostics.txt",
+  "rawLogs": "retained in the runner private directory and not uploaded"
+}

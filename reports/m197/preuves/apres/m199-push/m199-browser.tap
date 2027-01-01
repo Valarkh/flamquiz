@@ -1,0 +1,87 @@
+
+> flamquiz-runtime-app@0.1.0 test:m199
+> node --test --test-concurrency=1 test/m199/*.test.js
+
+TAP version 13
+# Subtest: M199 — nouvelle version en ligne, attente cohérente et nettoyage des anciens caches
+ok 1 - M199 — nouvelle version en ligne, attente cohérente et nettoyage des anciens caches
+  ---
+  duration_ms: 2972.845942
+  type: 'test'
+  ...
+# Subtest: M199 — installation, coupure, rechargement, routes, erreurs et retour réseau
+    # Subtest: 1. première visite en ligne : shell et ressources essentielles cachés
+    ok 1 - 1. première visite en ligne : shell et ressources essentielles cachés
+      ---
+      duration_ms: 447.196414
+      type: 'test'
+      ...
+    # Subtest: 1b. configuration avec clé secrète refusée sans remplacer le cache public
+    ok 2 - 1b. configuration avec clé secrète refusée sans remplacer le cache public
+      ---
+      duration_ms: 68.60567
+      type: 'test'
+      ...
+    # Subtest: 2. passage hors ligne après installation : interface toujours accessible
+    ok 3 - 2. passage hors ligne après installation : interface toujours accessible
+      ---
+      duration_ms: 69.589701
+      type: 'test'
+      ...
+    # Subtest: 3. rechargement hors ligne : document, bundles et configuration servis par le worker
+    ok 4 - 3. rechargement hors ligne : document, bundles et configuration servis par le worker
+      ---
+      duration_ms: 107.98087
+      type: 'test'
+      ...
+    # Subtest: 5. navigation vers une route interne hors ligne : repli applicatif
+    ok 5 - 5. navigation vers une route interne hors ligne : repli applicatif
+      ---
+      duration_ms: 160.081113
+      type: 'test'
+      ...
+    # Subtest: 6a. ressource absente du cache : erreur explicite sans écran incohérent
+    ok 6 - 6a. ressource absente du cache : erreur explicite sans écran incohérent
+      ---
+      duration_ms: 56.627602
+      type: 'test'
+      ...
+    # Subtest: 6b. configuration absente : erreur de configuration explicite, shell toujours lisible
+    ok 7 - 6b. configuration absente : erreur de configuration explicite, shell toujours lisible
+      ---
+      duration_ms: 83.646311
+      type: 'test'
+      ...
+    # Subtest: 9. retour du réseau : requêtes réseau réelles et reprise normale
+    ok 8 - 9. retour du réseau : requêtes réseau réelles et reprise normale
+      ---
+      duration_ms: 115.559062
+      type: 'test'
+      ...
+    1..8
+ok 2 - M199 — installation, coupure, rechargement, routes, erreurs et retour réseau
+  ---
+  duration_ms: 1223.55279
+  type: 'test'
+  ...
+# Subtest: M199 — fermeture du navigateur puis réouverture hors ligne avec profil persistant
+ok 3 - M199 — fermeture du navigateur puis réouverture hors ligne avec profil persistant
+  ---
+  duration_ms: 805.921667
+  type: 'test'
+  ...
+# Subtest: M199 — échec d’installation explicite puis récupération en ligne et hors ligne
+ok 4 - M199 — échec d’installation explicite puis récupération en ligne et hors ligne
+  ---
+  duration_ms: 559.664861
+  type: 'test'
+  ...
+1..4
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6093.544017
