@@ -11488,13 +11488,13 @@
             },
             {
               "choiceId": "F10-REM-Q01-D",
-              "text": "5/0"
+              "text": "5/18"
             }
           ],
           "correctChoiceIds": [
             "F10-REM-Q01-A"
           ],
-          "explanation": "La bonne réponse est A ; reprendre la méthode présentée dans le cours.",
+          "explanation": "7/9 − 2/9 = (7 − 2)/9 = 5/9. On conserve le dénominateur car les deux fractions ont des parts de même taille.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
@@ -12001,7 +12001,7 @@
           "correctChoiceIds": [
             "NC02-REM-Q01-B"
           ],
-          "explanation": "La bonne réponse est B ; reprendre la méthode présentée dans le cours.",
+          "explanation": "« Le triple de x » se traduit par 3x ; on ajoute ensuite 5. L'expression est donc 3x + 5.",
           "difficulty": "application",
           "prerequisiteIds": [],
           "sourceIds": [
