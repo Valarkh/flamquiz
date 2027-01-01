@@ -69,7 +69,7 @@ Ces corrections sont des harmonisations de source et de consignes de remédiatio
 | M6-NUM-01 | Arrondis, ordre/intercalation systématiques, liens décimaux/fractions/pourcentages et automatismes insuffisants. | À compléter après contrôle du programme. |
 | M6-DEC-01 | Arrondis, encadrement/intercalation et multiplications/divisions par puissances de 10 ou par 0,1/0,01/0,001 insuffisamment couverts. | L'énoncé Markdown de Q05 est harmonisé avec le payload JSON ; compléter les notions de division et les situations-problèmes. |
 | M6-FRA-01 | Sens quotient, fraction opérateur, opérations dans les cas attendus, comparaison/ordre et problèmes insuffisants. | À compléter. |
-| M6-CAL-01 | Divisions décimales et euclidiennes, problèmes et automatismes incomplets. Q05 est une vérification de calcul (2,4 + 0,56 = 2,96), pas une erreur à corriger. | À compléter. |
+| M6-CAL-01 | Divisions décimales et euclidiennes, problèmes et automatismes incomplets. Q05 est une vérification de calcul (2,4 + 0,56 = 2,96), pas une erreur à corriger. | L'énoncé Markdown de Q05 est harmonisé avec le payload JSON ; compléter les notions de division et les situations-problèmes. |
 | Géométrie | Médiatrice, bissectrice, angles, triangles, symétrie axiale, constructions et raisonnement à distinguer précisément. | Construire une matrice attendus/contenus avant rédaction. |
 | Grandeurs et mesures | Longueurs, périmètres, aires, volumes, temps/durées et conversions à contrôler séparément. | Couverture à produire et auditer. |
 | Données/probabilités | Enquête, tableaux, représentations, probabilités simples et fréquence/probabilité à relier au BO. | Couverture à produire et auditer. |
