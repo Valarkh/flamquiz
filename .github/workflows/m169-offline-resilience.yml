@@ -152,13 +152,14 @@ jobs:
           done
           cat /tmp/m169-vite.log
           exit 1
-      - name: Parcours intégrés M166 (non-régression), M168 (non-régression IA) puis M169 (offline réel)
+      - name: Parcours intégrés M166, M168, quotas M170-B2 puis M169 hors ligne réel
         working-directory: runtime-app
         run: |
           set -o pipefail
           status=0
           node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m166.tap || status=1
           node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m168.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m170b2.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m170b2.tap || status=1
           node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m169.tap || status=1
           exit "$status"
       - name: Nettoyage garanti et artefacts
@@ -173,6 +174,7 @@ jobs:
           mkdir -p /tmp/m169-artifacts
           cp /tmp/m169-e2e-m166.tap /tmp/m169-artifacts/e2e-m166.tap 2>/dev/null || true
           cp /tmp/m169-e2e-m168.tap /tmp/m169-artifacts/e2e-m168.tap 2>/dev/null || true
+          cp /tmp/m169-e2e-m170b2.tap /tmp/m169-artifacts/e2e-m170b2.tap 2>/dev/null || true
           cp /tmp/m169-e2e-m169.tap /tmp/m169-artifacts/e2e-m169.tap 2>/dev/null || true
           cp /tmp/m169-backend.log /tmp/m169-artifacts/backend.log 2>/dev/null || true
           cp /tmp/m169-vite.log /tmp/m169-artifacts/vite.log 2>/dev/null || true

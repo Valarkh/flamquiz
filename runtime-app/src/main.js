@@ -18,6 +18,7 @@ import {
 } from "./revision-cache.js";
 import { createRevisionKeyringController } from "./revision-keyring-controller.js";
 import { readFamilyCache, writeFamilyCache, removeFamilyCache, resolveFamilyRefresh, createFamilyRefreshScheduler } from "./family-cache.js";
+import { createNativePhotoController } from "./native-photo.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -1184,7 +1185,7 @@ function renderNativeContent() {
         <p class="small muted" data-quiz-source>${escapeText(nativeSourceText(native.quizSource, "quizzes"))}</p>
         <div class="native-card-grid">${activities || `<p class="panel">${native.quizSource === "unavailable" ? "Les quiz seront affichés après une synchronisation réussie." : "Aucun quiz enregistré pour le moment."}</p>`}</div>
       </section>
-      <section class="panel feature-pending" data-photo-creation-pending><h2>Création par photo</h2><p><strong>En attente de revue et de l’intégration de P9-R6-D-B.</strong></p><p class="muted">Cette capacité n’est pas disponible dans cet accueil. Aucune création, aucun appel IA et aucun quota opérationnel ne sont simulés.</p></section>`;
+      ${native.photoController?.render() || ""}`;
   }
   if (native.view === "catalogue") mountNativeCatalogue(native, content);
   for (const button of content.querySelectorAll("[data-native-go]")) {
@@ -1223,6 +1224,7 @@ function renderNativeContent() {
     native.completedRevision = null;
     renderNativeContent();
   });
+  native.photoController?.mount(content);
   const resume = pausedContainer.querySelector("#resume-quiz");
   if (resume) resume.addEventListener("click", () => { if (native.paused) void startNativeQuiz(native.paused.quiz, native.paused); });
   const abandon = pausedContainer.querySelector("#abandon-quiz");
@@ -1953,6 +1955,7 @@ async function leaveNativeSpace() {
   const generation = state.profileFlowGeneration;
   // Invalider immédiatement les rafraîchissements et événements du profil quitté.
   if (native) native.destroyed = true;
+  native?.photoController?.destroy();
   if (native?.view === "game") await pauseNativeGame(native);
   if (generation !== state.profileFlowGeneration || state.native !== native) return;
   if (native) await native.saveChain;
@@ -2061,6 +2064,7 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     helloReceived: false,
     pendingCommand: null,
     saveChain: Promise.resolve(),
+    photoController: null,
     notice: pausedNotice || (paused && !validPaused ? "Une ancienne session illisible a été conservée sans être lancée." : ""),
     noticeKind: pausedNotice || (paused && !validPaused) ? "error" : ""
   };
@@ -2080,6 +2084,7 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
       <button type="button" class="secondary" data-native-nav="progression">Progression</button>
       <button type="button" class="secondary" data-native-nav="catalogue">Catalogue</button>
     </nav>
+    <div class="native-quota-panel">${aiQuotaPanel()}</div>
     <div class="native-game-bar" data-native-game-bar hidden><span data-game-notice>Lecteur de quiz</span><button class="secondary" id="native-game-home" type="button">Sauvegarder et revenir à l’accueil</button></div>
     <main class="native-main"><div data-paused-container></div><div data-native-content></div></main>
     <div class="game-host" data-game-host hidden></div>
@@ -2111,6 +2116,7 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
   window.addEventListener("message", listener);
   state.sessionListener = listener;
   state.sessionOnlineListener = () => {
+    void native.photoController?.recover();
     void session.resume().then(latest => {
       if (state.native !== native || native.destroyed) return;
       if (latest && isValidSessionState(latest) && latest.status === "active" && latest.profileId === profile.profileId && isValidQuizForStart(latest.quiz)) {
@@ -2123,8 +2129,21 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     if (native.view === "catalogue") void refreshNativeCatalogue(native);
   };
   window.addEventListener("online", state.sessionOnlineListener);
+  native.photoController = createNativePhotoController({
+    profile,
+    runtime: state.runtime,
+    bridge,
+    isCurrent: () => generation === state.profileFlowGeneration && state.native === native
+      && !native.destroyed && state.activeProfileId === profile.profileId,
+    onChange: () => renderNativeContent(),
+    onQuizReady: () => { void refreshNativeData(native); },
+    onStartQuiz: quiz => { void startNativeQuiz(quiz); },
+    onQuotaRefresh: () => refreshAiQuota(profile.profileId)
+  });
   renderNativeContent();
   void refreshNativeData(native);
+  void refreshAiQuota(profile.profileId);
+  void native.photoController.recover();
   void reconcilePendingRevision(native);
 }
 
@@ -2139,6 +2158,7 @@ function detachSessionListener() {
   }
   if (state.native) {
     state.native.destroyed = true;
+    state.native.photoController?.destroy();
     destroyNativeCatalogue(state.native);
     destroyNativeIframe(state.native);
     state.native = null;

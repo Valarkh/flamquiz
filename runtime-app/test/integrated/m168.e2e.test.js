@@ -1,6 +1,6 @@
 // M168 — Parcours E2E INTÉGRÉ réel de la génération IA pédagogique :
-// Chromium réel + application parentale réelle + jeu legacy en iframe réelle + runtime réel +
-// backend HTTP réel + Supabase Auth (GoTrue) local réel + PostgreSQL réel + IndexedDB/localStorage
+// Chromium réel + application parentale réelle + création photo native + lecteur de quiz existant +
+// runtime réel + backend HTTP réel + Supabase Auth (GoTrue) local réel + PostgreSQL réel + IndexedDB/localStorage
 // réels. AUCUN mock des appels Auth/API/backend : aucune interception page.route sur ces flux
 // (seuls Google Fonts sont bloqués, hors flux applicatif).
 //
@@ -275,23 +275,15 @@ async function gameFrameFailureDiagnostics(page, entry, error) {
   };
 }
 
-async function gameFrame(page, entry) {
-  const frame = page.frameLocator('iframe.game-frame');
+async function nativePhotoHome(page, entry) {
   try {
-    await Promise.race([
-      frame.getByText('Mes révisions').waitFor({ timeout: 40000 }).then(() => 'home').catch(() => null),
-      frame.getByText(/astuce du jour/).waitFor({ timeout: 40000 }).then(() => 'tip').catch(() => null)
-    ]);
-    const tipButton = frame.getByText(/compris/);
-    if (await tipButton.count() && await tipButton.first().isVisible().catch(() => false)) {
-      await tipButton.first().dispatchEvent('click');
-    }
-    await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
+    await page.locator('[data-photo-creation] [data-photo-input]').waitFor({ timeout: 40000 });
+    assert.equal(await page.locator('iframe.game-frame').count(), 0, 'la création photo native ne doit pas ouvrir d’iframe');
   } catch (error) {
     const diagnostics = await gameFrameFailureDiagnostics(page, entry, error);
-    throw new Error(`jeu non affiché — ${JSON.stringify(diagnostics)}`);
+    throw new Error(`accueil photo natif non affiché — ${JSON.stringify(diagnostics)}`);
   }
-  return frame;
+  return page;
 }
 
 async function makeLessonPng(page) {
@@ -308,21 +300,13 @@ async function makeLessonPng(page) {
   return Buffer.from(dataUrl.split(',')[1], 'base64');
 }
 
-async function createQuizViaUi(frame, page, pngBuffer) {
-  assert.ok(frame, 'iframe photo legacy non initialisée — échec en cascade du scénario précédent');
-  await backToGameHome(frame);
-  await frame.locator('input[type=file]').setInputFiles({ name: 'lecon.png', mimeType: 'image/png', buffer: pngBuffer });
-  await frame.getByText('Lancer la création').waitFor({ timeout: 20000 });
-  await frame.getByText('Lancer la création').dispatchEvent('click');
-}
-
-async function backToGameHome(frame) {
-  // Retourne à l'accueil du jeu si un écran de résultat/erreur propose le bouton.
-  const back = frame.getByText('Retour à l’accueil');
-  if (await back.count() && await back.first().isVisible().catch(() => false)) {
-    await back.first().dispatchEvent('click');
-    await frame.getByText('Mes révisions').waitFor({ timeout: 30000 });
-  }
+async function createQuizViaUi(page, pngBuffer) {
+  await page.locator('[data-photo-input]').setInputFiles({ name: 'lecon.png', mimeType: 'image/png', buffer: pngBuffer });
+  await page.locator('[data-photo-state="ready"]').waitFor({ timeout: 30000 });
+  const generate = page.locator('[data-photo-generate]');
+  await generate.waitFor({ timeout: 20000 });
+  assert.equal(await generate.isEnabled(), true);
+  await generate.click();
 }
 
 async function answerQuestion(frame, questionFragment, choiceLabel, { last = false } = {}) {
@@ -361,12 +345,11 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
     state.aliceId = profiles[0].profile_id;
 
     await openChildSpace(page, state.aliceId);
-    aliceFrame = await gameFrame(page, app1);
+    await nativePhotoHome(page, app1);
     const png = await makeLessonPng(page);
     const callsBefore = providerState.calls;
-    await createQuizViaUi(aliceFrame, page, png);
-    // Le jeu affiche « Quiz prêt » uniquement après publication serveur + document persisté.
-    await aliceFrame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
+    await createQuizViaUi(page, png);
+    await page.locator('[data-photo-result]').getByText('Quiz prêt').waitFor({ timeout: 90000 });
     assert.equal(providerState.calls - callsBefore, 1, 'exactement un appel fournisseur HTTP simulé');
     assert.equal(providerState.lastHadImage, true, 'le backend a bien transmis une image au fournisseur');
     await waitForSql('génération completed', async () => await state.sql`
@@ -381,9 +364,15 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
     const docs = await state.sql`select payload from flamquiz.profile_documents where profile_id = ${state.aliceId} and document_id = ${state.quizId}`;
     assert.equal(docs[0].payload.questions.length, 8, 'document affichable persisté par le serveur');
     assert.ok(!JSON.stringify(docs[0].payload).includes('data:image'), 'aucune image dans le document');
+    const artifactDir = process.env.E2E_ARTIFACT_DIR || '/tmp/m168-artifacts';
+    mkdirSync(artifactDir, { recursive: true });
+    const screenshot = join(artifactDir, 'm168-native-photo-result.png');
+    await page.screenshot({ path: screenshot, fullPage: true });
+    t.diagnostic(`capture du résultat photo natif: ${screenshot}`);
 
-    // Le quiz est jouable dans la vraie iframe et la completion est certifiée serveur.
-    await aliceFrame.getByText('Faire le quiz ici').dispatchEvent('click');
+    // Le quiz est jouable dans le lecteur existant et la completion est certifiée serveur.
+    await page.locator('[data-photo-start]').click();
+    aliceFrame = page.frameLocator('iframe.game-frame');
     for (let index = 1; index <= 8; index++) {
       await answerQuestion(aliceFrame, `Question M168 ${index}`, 'choix A', { last: index === 8 });
     }
@@ -402,9 +391,8 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('#child-picker').waitFor({ timeout: 40000 });
     await openChildSpace(page, state.aliceId);
-    aliceFrame = await gameFrame(page, app1);
-    await aliceFrame.getByText('Mes derniers quiz').waitFor({ timeout: 40000 });
-    await aliceFrame.getByText(QUIZ_TITLE).first().waitFor({ timeout: 40000 });
+    await nativePhotoHome(page, app1);
+    await page.getByText(QUIZ_TITLE).first().waitFor({ timeout: 40000 });
     assert.equal(providerState.calls, callsBefore, 'aucun nouvel appel fournisseur après rechargement');
     const pending = await page.evaluate(profileId => localStorage.getItem('flamquiz.ai-pending.' + profileId), state.aliceId);
     assert.equal(pending, null, 'pending AI nettoyé après réconciliation (succès déjà persisté)');
@@ -417,17 +405,19 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
     providerState.behavior = '500';
     const png = await makeLessonPng(page);
     const callsBefore = providerState.calls;
-    await createQuizViaUi(aliceFrame, page, png);
-    await aliceFrame.getByText(/Le service de création ne répond pas/).waitFor({ timeout: 90000 });
+    await createQuizViaUi(page, png);
+    await page.getByText(/Le service de création ne répond pas/).waitFor({ timeout: 90000 });
     assert.equal(providerState.calls - callsBefore, 1, 'un appel fournisseur échoué, zéro retry automatique');
     const pending = await page.evaluate(profileId => localStorage.getItem('flamquiz.ai-pending.' + profileId), state.aliceId);
     assert.ok(pending, 'pending conservé après erreur retryable');
     const failedRow = await state.sql`select status from flamquiz.ai_generations where profile_id = ${state.aliceId} order by created_at desc limit 1`;
     assert.equal(failedRow[0].status, 'failed_retryable');
-    // Réessai explicite depuis le bouton du jeu, fournisseur rétabli : même intention.
+    // Réessai explicite depuis le formulaire natif, fournisseur rétabli : même intention.
     providerState.behavior = 'ok';
-    await aliceFrame.getByText('Réessayer').dispatchEvent('click');
-    await aliceFrame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
+    const generationId = JSON.parse(pending).generationId;
+    await page.locator('[data-photo-generate]').click();
+    await page.locator('[data-photo-result]').getByText('Quiz prêt').waitFor({ timeout: 90000 });
+    assert.equal(await page.locator('[data-photo-creation]').getAttribute('data-photo-generation-id'), generationId);
     assert.equal(providerState.calls - callsBefore, 2, 'un seul nouvel appel pour le réessai explicite');
     const usage = await state.sql`select debited_units from flamquiz.profile_ai_usage where profile_id = ${state.aliceId}`;
     assert.equal(usage[0].debited_units, 2, 'deux générations abouties débitent deux unités, aucune pour l’échec');
@@ -440,8 +430,8 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
     providerState.behavior = 'unusable';
     const png = await makeLessonPng(page);
     const usageBefore = await state.sql`select debited_units from flamquiz.profile_ai_usage where profile_id = ${state.aliceId}`;
-    await createQuizViaUi(aliceFrame, page, png);
-    await aliceFrame.getByText(/Je n’ai pas pu lire la leçon/).waitFor({ timeout: 90000 });
+    await createQuizViaUi(page, png);
+    await page.getByText(/Je n’ai pas pu lire la leçon/).waitFor({ timeout: 90000 });
     const row = await state.sql`select status, quota_debited from flamquiz.ai_generations where profile_id = ${state.aliceId} order by created_at desc limit 1`;
     assert.equal(row[0].status, 'unusable_source');
     assert.equal(row[0].quota_debited, false);
@@ -451,15 +441,20 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
     assertCleanBrowser(app1);
   });
 
-  await t.test('5. hors ligne puis retour réseau : message clair, reprise possible', async () => {
+  await t.test('5. hors ligne puis retour réseau : refus sans intention, reprise explicite unique', async () => {
     await app1.context.setOffline(true);
     const png = await makeLessonPng(page);
-    await createQuizViaUi(aliceFrame, page, png);
-    await aliceFrame.getByText(/Pas de connexion internet/).waitFor({ timeout: 30000 });
+    const callsBefore = providerState.calls;
+    await createQuizViaUi(page, png);
+    await page.getByText(/Pas de connexion internet/).waitFor({ timeout: 30000 });
+    assert.equal(providerState.calls, callsBefore);
+    assert.equal(await page.evaluate(profileId => localStorage.getItem('flamquiz.ai-pending.' + profileId), state.aliceId), null);
     await app1.context.setOffline(false);
-    // Retour réseau : une nouvelle intention aboutit normalement (le fournisseur est rétabli).
-    await aliceFrame.getByText('Réessayer').dispatchEvent('click');
-    await aliceFrame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
+    await page.waitForTimeout(500);
+    assert.equal(providerState.calls, callsBefore, 'le retour réseau ne déclenche aucune génération automatique');
+    await page.locator('[data-photo-generate]').click();
+    await page.locator('[data-photo-result]').getByText('Quiz prêt').waitFor({ timeout: 90000 });
+    assert.equal(providerState.calls - callsBefore, 1);
     assertCleanBrowser(app1);
   });
 
@@ -477,9 +472,8 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
     const profilesB = await state.sql`select family_id, profile_id from flamquiz.profiles where display_name = 'Bob M168'`;
     const bobId = profilesB[0].profile_id;
     await openChildSpace(appB.page, bobId);
-    const frameB = await gameFrame(appB.page, appB);
-    await frameB.getByText('Mes révisions').waitFor({ timeout: 40000 });
-    assert.equal(await frameB.getByText(QUIZ_TITLE).count(), 0, 'le quiz de A n’apparaît pas chez B');
+    await nativePhotoHome(appB.page, appB);
+    assert.equal(await appB.page.getByText(QUIZ_TITLE).count(), 0, 'le quiz de A n’apparaît pas chez B');
     // Tentative de récupération croisée via l'API réelle avec la session de B : refusée.
     const nodeB = makeNodeRuntime();
     await nodeB.signIn(emailB, PARENT_PASSWORD);
@@ -492,22 +486,54 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
     assertCleanBrowser(appB);
   });
 
-  await t.test('7. M171 : quiz court affiché, terminable, scoré et récupéré avec son nombre réel', async () => {
+  await t.test('7. exact-8 natif refusé si invalide, puis quiz court M171 adaptatif jouable et récupéré', async () => {
     providerState.behavior = 'ok';
     providerState.questionCount = 2;
     try {
       const png = await makeLessonPng(page);
-      await createQuizViaUi(aliceFrame, page, png);
-      await aliceFrame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
-      const generation = await state.sql`select generation_id, quiz_id from flamquiz.ai_generations where profile_id = ${state.aliceId} order by created_at desc limit 1`;
-      assert.equal(generation.length, 1);
-      state.quizId = generation[0].quiz_id;
-      const docs = await state.sql`select payload from flamquiz.profile_documents where profile_id = ${state.aliceId} and document_id = ${state.quizId}`;
-      assert.equal(docs[0].payload.questions.length, 2, 'document court persisté');
-      const versions = await state.sql`select questions from flamquiz.quiz_versions where profile_id = ${state.aliceId} and quiz_id = ${state.quizId}`;
-      assert.equal(versions[0].questions.length, 2, 'version courte persistée');
+      const callsBefore = providerState.calls;
+      const usageBefore = await state.sql`select debited_units from flamquiz.profile_ai_usage where profile_id = ${state.aliceId}`;
+      const completedBefore = await state.sql`select count(*)::int as n from flamquiz.ai_generations where profile_id = ${state.aliceId} and status = 'completed'`;
+      await createQuizViaUi(page, png);
+      await page.getByText(/contrat de 8 questions/).waitFor({ timeout: 90000 });
+      assert.equal(providerState.calls - callsBefore, 1);
+      const rejected = await state.sql`select status, provider_code, quota_debited, quiz_id from flamquiz.ai_generations where profile_id = ${state.aliceId} order by created_at desc limit 1`;
+      assert.equal(rejected[0].status, 'failed_final');
+      assert.equal(rejected[0].provider_code, 'AI_QUIZ_INVALID');
+      assert.equal(rejected[0].quota_debited, false);
+      assert.equal(rejected[0].quiz_id, null);
+      const usageAfter = await state.sql`select debited_units from flamquiz.profile_ai_usage where profile_id = ${state.aliceId}`;
+      assert.equal(usageAfter[0].debited_units, usageBefore[0].debited_units, 'réponse invalide sans débit');
+      const completedAfter = await state.sql`select count(*)::int as n from flamquiz.ai_generations where profile_id = ${state.aliceId} and status = 'completed'`;
+      assert.equal(completedAfter[0].n, completedBefore[0].n, 'aucune publication pour la réponse native invalide');
 
-      await aliceFrame.getByText('Faire le quiz ici').dispatchEvent('click');
+      const nodeA = makeNodeRuntime();
+      await nodeA.signIn(state.emailA, PARENT_PASSWORD);
+      await nodeA.enrollDevice('m171-adaptive-recovery');
+      const generationId = `gen-m171-adaptive-${state.suffix}`;
+      const adaptive = await nodeA.generateQuiz({
+        profileId: state.aliceId,
+        prompt: 'Analyse cette leçon et adapte le nombre de questions au contenu.',
+        images: ['data:image/png;base64,' + png.toString('base64')],
+        level: '6e',
+        generationId
+      });
+      assert.equal(adaptive.quiz.questions.length, 2);
+      assert.equal(adaptive.generation.status, 'completed');
+      state.quizId = adaptive.quiz.quizId;
+      const docs = await state.sql`select payload from flamquiz.profile_documents where profile_id = ${state.aliceId} and document_id = ${state.quizId}`;
+      assert.equal(docs[0].payload.questions.length, 2, 'document court M171 persisté');
+      const versions = await state.sql`select questions from flamquiz.quiz_versions where profile_id = ${state.aliceId} and quiz_id = ${state.quizId}`;
+      assert.equal(versions[0].questions.length, 2, 'version courte M171 persistée');
+      assert.equal(providerState.calls - callsBefore, 2);
+
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.locator('#child-picker').waitFor({ timeout: 40000 });
+      await openChildSpace(page, state.aliceId);
+      await nativePhotoHome(page, app1);
+      await page.locator('[data-native-nav=quizzes]').click();
+      await page.locator(`[data-quiz-id="${state.quizId}"]`).click();
+      aliceFrame = page.frameLocator('iframe.game-frame');
       for (let index = 1; index <= 2; index++) {
         await answerQuestion(aliceFrame, `Question M168 ${index}`, 'choix A', { last: index === 2 });
       }
@@ -518,12 +544,9 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
       assert.equal(attempts[0].outcome.earnedPoints, 2);
       assert.equal(attempts[0].outcome.maxScore, 2);
       assert.equal(attempts[0].outcome.percent, 100);
-
-      const nodeA = makeNodeRuntime();
-      await nodeA.signIn(state.emailA, PARENT_PASSWORD);
-      await nodeA.enrollDevice('m171-recovery');
-      const recovered = await nodeA.getAiGeneration(state.aliceId, generation[0].generation_id);
+      const recovered = await nodeA.getAiGeneration(state.aliceId, generationId);
       assert.equal(recovered.quiz.questions.length, 2, 'nombre conservé à la reprise runtime');
+      assert.equal(providerState.calls - callsBefore, 2, 'rechargement et récupération sans nouvel appel fournisseur');
       assertCleanBrowser(app1);
     } finally {
       providerState.questionCount = 8;

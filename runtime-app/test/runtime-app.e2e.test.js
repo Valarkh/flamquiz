@@ -129,8 +129,10 @@ test('parent login opens the native home inside the selected child profile', asy
   await page.locator('.native-hero').waitFor();
   assert.match(await page.locator('[data-native-profile]').textContent(), /Lina/);
   assert.equal(await page.locator('iframe.game-frame').count(), 0);
-  await page.locator('[data-photo-creation-pending]').waitFor();
-  assert.match(await page.locator('[data-photo-creation-pending]').textContent(), /P9-R6-D-B/);
+  await page.locator('[data-photo-creation]').waitFor();
+  assert.equal(await page.locator('[data-photo-input]').count(), 1);
+  assert.equal(await page.locator('[data-photo-generate]').isDisabled(), true);
+  assert.doesNotMatch(await page.locator('[data-photo-creation]').textContent(), /P9-R6-D-B/);
   assert.deepEqual(pageErrors, []);
 });
 

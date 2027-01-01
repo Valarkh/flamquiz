@@ -315,7 +315,7 @@ export function createFlamQuizRuntime({
       });
       return { resolution: result.resolution, duplicate: result.duplicate === true };
     },
-    async generateQuiz({ profileId, prompt, images, level, chapterId, generationId, revisionOf, signal, onProgress }) {
+    async generateQuiz({ profileId, prompt, images, level, chapterId, generationId, revisionOf, expectedQuestionCount, signal, onProgress }) {
       await requireSession();
       await ensureDevice();
       assert(typeof profileId === "string" && profileId.length > 0, "profileId is required for quiz generation");
@@ -332,7 +332,7 @@ export function createFlamQuizRuntime({
       // M168 — generationId porte l'idempotence durable de l'intention (registre serveur).
       const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quiz", {
         method: "POST",
-        body: { prompt, ...(revisionOf ? { revisionOf } : { images }), level, chapterId, ...(typeof generationId === "string" && generationId ? { generationId } : {}) },
+        body: { prompt, ...(revisionOf ? { revisionOf } : { images }), level, chapterId, ...(typeof generationId === "string" && generationId ? { generationId } : {}), ...(expectedQuestionCount === undefined ? {} : { expectedQuestionCount }) },
         signal
       });
       if (typeof onProgress === "function") onProgress("completed");
