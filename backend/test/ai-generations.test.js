@@ -15,6 +15,8 @@ test('M168 hash: stable, versioned and sensitive to prompt, level and image byte
   assert.notEqual(hashGenerationRequest({ prompt: 'Consigne', images, level: 'Seconde' }), base, 'server level changes the hash');
   assert.notEqual(hashGenerationRequest({ prompt: 'Consigne', images: [images[1], images[0]], level: '6e' }), base, 'image order changes the hash');
   assert.notEqual(hashGenerationRequest({ prompt: 'Consigne', images: [{ ...images[0], sha256: 'c'.repeat(64) }, images[1]], level: '6e' }), base, 'image bytes change the hash');
+  assert.equal(hashGenerationRequest({ prompt: 'Consigne', images, level: '6e', expectedQuestionCount: null }), base);
+  assert.notEqual(hashGenerationRequest({ prompt: 'Consigne', images, level: '6e', expectedQuestionCount: 8 }), base);
   // L'empreinte ne contient ni prompt ni octets d'image en clair.
   assert.ok(!base.includes('Consigne'));
 });

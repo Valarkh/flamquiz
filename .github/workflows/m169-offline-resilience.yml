@@ -3,6 +3,9 @@ name: M169 résilience hors ligne — L1/L2/L3 réels et parcours intégrés M16
 on:
   push:
     branches: [feature/m169-offline-resilience-20261229]
+  pull_request:
+    branches: [integration/progression-hardening-m171-20261229]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -14,12 +17,18 @@ concurrency:
 
 jobs:
   l1-l2:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e' || github.event.pull_request.head.ref == 'vibe/m190-integration-47ef92'
     runs-on: ubuntu-latest
+    env:
+      E2E_ARTIFACT_DIR: /tmp/m169-artifacts
+      HOME_NATIVE_ARTIFACT_DIR: /tmp/m169-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Préparer les artefacts L1/L2
+        run: mkdir -p /tmp/m169-artifacts
       - name: Runtime — vérifications et tests unitaires L1 (dont M169 offline→online)
         working-directory: runtime
         run: npm run check && npm test
@@ -29,6 +38,9 @@ jobs:
       - name: Application — installation et Chromium réel
         working-directory: runtime-app
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Application — tests unitaires L1
+        working-directory: runtime-app
+        run: node --test --test-concurrency=1 test/unit/*.test.js
       - name: Build de l'application
         working-directory: runtime-app
         run: npm run build
@@ -44,10 +56,23 @@ jobs:
           exit 1
       - name: Tests L2 Chromium complets (M160→M168 dont M164 session, non-régression)
         working-directory: runtime-app
-        run: npm run test:e2e
+        run: |
+          set -o pipefail
+          npm run test:e2e 2>&1 | tee /tmp/m169-artifacts/chromium-l2.tap
+      - name: Publier les preuves L1/L2
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m169-offline-l1-l2-logs
+          path: /tmp/m169-artifacts/
+          if-no-files-found: ignore
 
   l3-e2e:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'vibe/m185-offline-c4823e' || github.event.pull_request.head.ref == 'vibe/m190-integration-47ef92'
     runs-on: ubuntu-latest
+    env:
+      E2E_ARTIFACT_DIR: /tmp/m169-artifacts
+      HOME_NATIVE_ARTIFACT_DIR: /tmp/m169-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,27 +87,46 @@ jobs:
       - name: Migrations PostgreSQL réelles
         working-directory: backend
         run: npx supabase db reset --local --yes
-      - name: Variables locales loopback (jamais affichées)
+      - name: Variables locales loopback (fichier protégé, jamais affichées)
         working-directory: backend
-        run: npx supabase status -o env >> "$GITHUB_ENV"
-      - name: Mapping des alias de variables (guillemets nettoyés)
         run: |
-          strip_quotes() {
-            local value="$1"
-            value="${value%\"}"; value="${value#\"}"
-            value="${value%\'}"; value="${value#\'}"
-            printf '%s' "$value"
-          }
+          umask 077
+          rm -f /tmp/m169-supabase.raw /tmp/m169-supabase.env /tmp/m169-supabase-status.log
+          if ! npx supabase status -o env > /tmp/m169-supabase.raw 2> /tmp/m169-supabase-status.log; then
+            echo "Supabase status failed; protected output was not published" >&2
+            exit 1
+          fi
+          while IFS='=' read -r name value; do
+            if [[ "$name" =~ ^[A-Z0-9_]+$ ]]; then
+              value="${value%\"}"; value="${value#\"}"
+              value="${value%\'}"; value="${value#\'}"
+              printf '%s=%q\n' "$name" "$value"
+            fi
+          done < /tmp/m169-supabase.raw > /tmp/m169-supabase.env
+          chmod 600 /tmp/m169-supabase.env /tmp/m169-supabase-status.log
+          rm -f /tmp/m169-supabase.raw
+      - name: Mapping des alias de variables (fichier protégé)
+        run: |
+          set -a
+          source /tmp/m169-supabase.env
+          set +a
           {
-            echo "SUPABASE_URL=$(strip_quotes "${API_URL:-$SUPABASE_URL}")"
-            echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SUPABASE_SERVICE_ROLE_KEY:-${SERVICE_ROLE_KEY:-$SECRET_KEY}}")"
-            echo "DATABASE_URL=$(strip_quotes "${DATABASE_URL:-$DB_URL}")"
-            echo "SUPABASE_ANON_KEY=$(strip_quotes "${SUPABASE_ANON_KEY:-${SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY:-$PUBLISHABLE_KEY}}}")"
-            echo "API_BASE_URL=http://127.0.0.1:43229"
-            echo "APP_ORIGIN=http://127.0.0.1:4173"
-          } >> "$GITHUB_ENV"
-      - name: Tests L3 réels de non-régression M160/M163/M164/M165/M165.1/M165.1.1/M168
-        run: node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js
+            printf 'SUPABASE_URL=%q\n' "${API_URL:-$SUPABASE_URL}"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%q\n' "${SUPABASE_SERVICE_ROLE_KEY:-${SERVICE_ROLE_KEY:-$SECRET_KEY}}"
+            printf 'DATABASE_URL=%q\n' "${DATABASE_URL:-$DB_URL}"
+            printf 'SUPABASE_ANON_KEY=%q\n' "${SUPABASE_ANON_KEY:-${SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY:-$PUBLISHABLE_KEY}}}"
+            printf 'API_BASE_URL=%q\n' 'http://127.0.0.1:43229'
+            printf 'APP_ORIGIN=%q\n' 'http://127.0.0.1:4173'
+          } >> /tmp/m169-supabase.env
+          printf 'Local Supabase variable names (values withheld): '
+          sed -n 's/^\([A-Z0-9_][A-Z0-9_]*\)=.*/\1/p' /tmp/m169-supabase.env | sort -u | tr '\n' ' '
+          printf '\n'
+      - name: Tests L3 réels de non-régression M160/M163/M164/M165/M165.1/M165.1.1/M168/M184/M190
+        run: |
+          set -a
+          source /tmp/m169-supabase.env
+          set +a
+          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m184.test.js
         env:
           PIN_PEPPER: m169-ci-test-pepper-0123456789
       - name: Installation application et Chromium réel
@@ -92,7 +136,11 @@ jobs:
         working-directory: runtime-app
         env:
           AI_RUNTIME_PROVIDER: 'server'
-        run: node scripts/write-runtime-config.mjs
+        run: |
+          set -a
+          source /tmp/m169-supabase.env
+          set +a
+          node scripts/write-runtime-config.mjs
       - name: Build de l'application réelle
         working-directory: runtime-app
         run: npm run build
@@ -110,6 +158,9 @@ jobs:
           AI_MODEL: 'ci-test-vision-model'
           AI_BASE_URL: 'http://127.0.0.1:43330/v1/chat/completions'
         run: |
+          set -a
+          source /tmp/m169-supabase.env
+          set +a
           node src/server.js > /tmp/m169-backend.log 2>&1 &
           echo $! > /tmp/m169-backend.pid
           for attempt in $(seq 1 40); do
@@ -129,17 +180,25 @@ jobs:
           done
           cat /tmp/m169-vite.log
           exit 1
-      - name: Parcours intégrés M166 (non-régression), M168 (non-régression IA) puis M169 (offline réel)
+      - name: Parcours intégrés M166, M168, quotas M170-B2, M169 hors ligne et M184/M190 multi-appareils
         working-directory: runtime-app
         run: |
+          set -a
+          source /tmp/m169-supabase.env
+          set +a
           set -o pipefail
-          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m166.tap
-          node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m168.tap
-          node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m169.tap
+          status=0
+          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m166.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m168.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m170b2.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m170b2.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m169.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m184.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m184.tap || status=1
+          exit "$status"
       - name: Nettoyage garanti et artefacts
         if: always()
         working-directory: backend
         run: |
+          rm -f /tmp/m169-supabase.raw /tmp/m169-supabase.env /tmp/m169-supabase-status.log
           for pidfile in /tmp/m169-backend.pid /tmp/m169-vite.pid; do
             if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
           done
@@ -148,7 +207,9 @@ jobs:
           mkdir -p /tmp/m169-artifacts
           cp /tmp/m169-e2e-m166.tap /tmp/m169-artifacts/e2e-m166.tap 2>/dev/null || true
           cp /tmp/m169-e2e-m168.tap /tmp/m169-artifacts/e2e-m168.tap 2>/dev/null || true
+          cp /tmp/m169-e2e-m170b2.tap /tmp/m169-artifacts/e2e-m170b2.tap 2>/dev/null || true
           cp /tmp/m169-e2e-m169.tap /tmp/m169-artifacts/e2e-m169.tap 2>/dev/null || true
+          cp /tmp/m169-e2e-m184.tap /tmp/m169-artifacts/e2e-m184-m190.tap 2>/dev/null || true
           cp /tmp/m169-backend.log /tmp/m169-artifacts/backend.log 2>/dev/null || true
           cp /tmp/m169-vite.log /tmp/m169-artifacts/vite.log 2>/dev/null || true
       - uses: actions/upload-artifact@v4
