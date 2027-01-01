@@ -160,7 +160,7 @@ async function login(entry) {
   await entry.page.locator("#auth-form input[name=password]").fill(PASSWORD);
   await entry.page.locator("#auth-submit").click();
   await entry.page.locator("#profile-form").waitFor({ timeout: 40000 });
-  assert.equal(await entry.page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
+  assert.equal(await entry.page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).filter(registration => new URL(registration.scope).pathname === "/legacy/").length), 0);
 }
 
 async function openChildSpace(page, profileId) {

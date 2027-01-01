@@ -15,9 +15,8 @@
 //  P1 — complétion entièrement hors ligne : couper avant la dernière réponse, terminer
 //       offline, outbox IndexedDB durable + zéro écriture SQL, reconnexion, une seule
 //       tentative et une seule récompense, session distante cleared cohérente.
-//  D  — diagnostic de capacité : rechargement complet ALORS QUE le réseau est encore coupé.
-//       Le bootstrap n'a pas de service worker : l'échec est mesuré et consigné honnêtement,
-//       puis la reprise après rétablissement prouve que la copie locale a survécu.
+//  D  — rechargement complet ALORS QUE le réseau est encore coupé : le shell M199 doit être
+//       disponible, tandis que la reprise des données et la synchronisation sont vérifiées séparément.
 //
 // Exécution : orchestrée par .github/workflows/m169-offline-resilience.yml (Supabase local
 // Docker du runner CI, backend node src/server.js sur 127.0.0.1:43229, Vite preview sur
@@ -552,30 +551,27 @@ test('M169 — résilience réelle d’un quiz hors ligne (P0 mid-quiz, P1 compl
     await frame.locator('canvas[aria-label*="8 plus 8"]').waitFor({ timeout: 20000 });
     await waitForLocalSession(page, chloeId, { questionIndex: 2, score: 2 }, 'Q2 hors ligne');
 
-    // Rechargement complet pendant que le réseau est TOUJOURS coupé. Le bootstrap n'a pas de
-    // service worker : on MESURE la limite sans la masquer (aucune route Playwright ouverte).
+    // Rechargement complet pendant que le réseau est TOUJOURS coupé (aucune route Playwright ouverte).
     let reloadError = null;
     try {
       await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+      await page.locator('#auth-form, #child-picker, #profile-form').first().waitFor({ timeout: 20000 });
     } catch (error) {
       reloadError = error;
     }
     const appAvailableOffline = await page.locator('#auth-form, #child-picker, #profile-form').count();
-    // Diagnostic MESURÉ et consigné (artefacts CI), sans imposer de résultat : selon les
-    // en-têtes de cache HTTP du serveur statique, le navigateur peut ou non servir le shell
-    // sans réseau. Aucun service worker n'existe dans le bootstrap. Dans les deux cas, on
-    // vérifie ci-dessous que la copie locale a survécu et que la reprise est fidèle.
     console.log(JSON.stringify({
-      m169Diagnostic: 'reload-still-offline',
+      m169Diagnostic: 'reload-offline-shell',
       reloadError: reloadError ? String(reloadError.message).slice(0, 300) : null,
       appScreensAvailableOffline: appAvailableOffline,
       conclusion: reloadError || appAvailableOffline === 0
-        ? 'shell non rechargeable hors ligne : limite consignée, copie locale préservée'
-        : 'shell servi hors ligne (cache HTTP) : capacité à analyser dans le rapport'
+        ? 'shell non rechargeable hors ligne : échec conservé'
+        : 'shell applicatif rechargé hors ligne ; données et synchronisation évaluées séparément'
     }));
+    assert.equal(reloadError, null, 'le shell applicatif doit être rechargé hors ligne');
+    assert.ok(appAvailableOffline > 0, 'une interface applicative doit être disponible hors ligne');
 
-    // La copie locale a survécu au rechargement échoué : après rétablissement, l'application
-    // se recharge et la session est reprise à la question exacte.
+    // Après rétablissement, l'application se recharge et la session est reprise à la question exacte.
     await context.setOffline(false);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('#child-picker').waitFor({ timeout: 40000 });
@@ -587,7 +583,7 @@ test('M169 — résilience réelle d’un quiz hors ligne (P0 mid-quiz, P1 compl
     assert.equal(await frame.locator('canvas[aria-label*="6 plus 6"]').count(), 0, 'la question 1 n’est pas rejouée');
     assert.equal(await frame.locator('canvas[aria-label*="7 plus 7"]').count(), 0, 'la question 2 n’est pas rejouée');
     const resumed = await readLocalSession(page, chloeId);
-    assert.equal(resumed.questionIndex, 2, 'reprise à la question exacte après reload offline échoué');
+    assert.equal(resumed.questionIndex, 2, 'reprise à la question exacte après rechargement hors ligne puis retour réseau');
     assert.equal(resumed.score, 2, 'score préservé');
     assert.equal(resumed.profileId, chloeId, 'profil d’origine préservé');
 
