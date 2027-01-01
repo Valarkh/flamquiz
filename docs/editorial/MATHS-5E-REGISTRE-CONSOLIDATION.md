@@ -90,22 +90,22 @@ Quatre lots JSON sont déjà versionnés dans `docs/editorial/batches/` :
 | Lot | Leçons structurées | Questions | Particularités |
 |---|---:|---:|---|
 | `MATHS-5E-RELATIFS-LOT01.json` | 4 | 20 | Premier bloc nombres relatifs |
-| `MATHS-5E-RELATIFS-LOT02.json` | 7 | 35 | Comparaison, opposé, distance à zéro, soustraction, enchaînements et problèmes |
+| `MATHS-5E-RELATIFS-LOT02.json` | 7 | 71 | Comparaison, opposé, distance à zéro, soustraction, enchaînements et problèmes |
 | `MATHS-5E-OPERATIONS-LOT01.json` | 10 | 35 | Opérations, priorités, divisibilité, divisions et contrôle |
 | `MATHS-5E-FRACTIONS-LITTERAL-LOT01.json` | 16 | 134 | Fractions, puissances et calcul littéral |
 
 **Comptage vérifié dans les quatre JSON :**
 - 37 entrées de leçon, avec 37 identifiants distincts ;
 - les 37 identifiants correspondent exactement aux 37 identifiants canoniques 5e Maths du catalogue ;
-- 224 questions au total ;
-- 197 références d'exercices dans les structures ;
-- 37 blocs de cours et 37 définitions ;
-- 27 blocs de méthode, 35 exemples et 27 ressources de révision ;
+- 260 questions principales au total, auxquelles s'ajoutent 37 questions correctives dans les ressources ;
+- 209 références d'exercices dans les structures ;
+- 42 blocs de cours et 37 définitions ;
+- 38 blocs de méthode, 39 exemples et 51 références de révision ;
 - aucune évaluation renseignée dans le champ `structure.evaluation` de ces quatre lots.
 
-Les 37 entrées sont au statut `draft`. Ce sont de véritables contenus structurés de travail, et non de simples métadonnées de catalogue. Cependant, le nombre de questions ne prouve pas à lui seul la qualité ni l'exhaustivité. Le lot fractions/calcul littéral a depuis fait l'objet d'un premier audit question par question : ses 16 leçons disposent désormais d'au moins un bloc méthode et d'un exemple structuré. Les évaluations structurées restent à construire ou à rattacher. Un contrôle structurel automatisé des 224 questions a également été exécuté : identifiants de question uniques, énoncés et explications présents, une seule bonne réponse déclarée et reliée à un choix existant, identifiants de choix sans doublon et sources référencées résolues. Aucun défaut de structure n'a été détecté dans ces contrôles. **Ce résultat ne valide pas les calculs, la justesse disciplinaire, la qualité des distracteurs ni la conformité au programme.** Les contenus doivent être relus sur leur intégralité, les calculs recalculés et les limites de programme vérifiées.
+Les 37 entrées sont au statut `draft`. Ce sont de véritables contenus structurés de travail, et non de simples métadonnées de catalogue. Cependant, le nombre de questions ne prouve pas à lui seul la qualité ni l'exhaustivité. Le lot fractions/calcul littéral a depuis fait l'objet d'un premier audit question par question : ses 16 leçons disposent désormais d'au moins un bloc méthode et d'un exemple structuré. Les évaluations structurées restent à construire ou à rattacher. Un contrôle structurel automatisé des 260 questions principales a également été exécuté : identifiants de question uniques, énoncés et explications présents, une seule bonne réponse déclarée et reliée à un choix existant, identifiants de choix sans doublon et sources référencées résolues. Aucun défaut de structure n'a été détecté dans ces contrôles. **Ce résultat ne valide pas les calculs, la justesse disciplinaire, la qualité des distracteurs ni la conformité au programme.** Les contenus doivent être relus sur leur intégralité, les calculs recalculés et les limites de programme vérifiées.
 
-**Point bloquant d'intégration M182/M180 :** le contrôle direct des quatre JSON montre 224 liens `revisionLink` vers les ressources correctives internes, mais aucun tableau `resourceBindings` déclaré dans les quatre lots. Cela concerne 35 questions opérations, 134 questions fractions/calcul littéral et 55 questions des deux lots relatifs. Les 224 liens éditoriaux sont donc présents, mais les bindings M180 publiés manquent pour les 224 questions. Le contrôle des audits spécialisés avait déjà signalé explicitement 169 cas (35 + 134) ; l'inspection des deux lots relatifs complète désormais le décompte. Aucun binding ne doit être fabriqué : il devra reprendre les `quizId`/`quizVersion` réels retournés par la publication M174 des ressources correctives, après autorisation et validation des droits.
+**Point bloquant d'intégration M182/M180 :** le contrôle direct des quatre JSON montre 260 liens `revisionLink` vers les ressources correctives internes, mais aucun tableau `resourceBindings` déclaré dans les quatre lots. Cela concerne 35 questions opérations, 134 questions fractions/calcul littéral et 91 questions des deux lots relatifs. Les 260 liens éditoriaux sont donc présents, mais les bindings M180 publiés manquent pour les 260 questions. Le contrôle des audits spécialisés avait déjà signalé explicitement 169 cas (35 + 134) ; l'inspection des deux lots relatifs complète désormais le décompte. Aucun binding ne doit être fabriqué : il devra reprendre les `quizId`/`quizVersion` réels retournés par la publication M174 des ressources correctives, après autorisation et validation des droits.
 
 **Conséquence pour la suite :** ne pas recréer les 37 leçons. Le travail consiste désormais à auditer et corriger ces lots, à compléter les éléments manquants, à fusionner les sources conversationnelles/Word/GitHub et à préparer les évaluations sans doublons.
 
@@ -228,3 +228,26 @@ Le contrôle mathématique de premier passage n'a pas relevé de réponse attend
 
 
 Contrôle complémentaire des 16 questions correctives : deux défauts mineurs ont été corrigés dans F10-REM-Q01 et NC02-REM-Q01 (distracteur non défini et justification trop générique). Les questions correctives reprennent volontairement une question d'entrée de leur leçon ; cette stratégie de remédiation reste à confirmer par la revue pédagogique.
+
+
+## 9. Audit et consolidation des nombres relatifs 5e — 1er janvier 2027
+
+Les deux lots relatifs ont été relus et rapprochés des sources Markdown. Le lot 02 intègre désormais 36 items provenant des parties B/C/D de `NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md` :
+- 12 exercices adaptés au format QCM M182 v1 ;
+- 12 automatismes structurés dans les révisions ;
+- 12 QCM de révision structurés dans les révisions.
+
+Le document source et son évaluation de synthèse sur 20 points restent conservés. L'évaluation n'a pas été importée dans `structure.evaluation`, car le contrat M182 v1 n'accepte que le type de réponse `single-choice`, tandis que l'évaluation source comprend des réponses rédigées et un barème à points partiels.
+
+État vérifié après consolidation :
+- 11 leçons, 91 questions principales, 11 ressources correctives avec 11 questions ;
+- 102 identifiants de question uniques et 373 identifiants de choix uniques ;
+- 67 références d'exercices et 24 références de révision ;
+- 11/11 leçons avec méthode et exemple ;
+- aucune évaluation structurée ;
+- 91/91 liens éditoriaux `revisionLink`, 0/91 bindings M180 publiés ;
+- aucune réponse correcte orpheline, aucun doublon exact dans les deux lots et leurs ressources.
+
+Le rapport détaillé est `docs/pedagogie/mathematiques-5e/AUDIT-QUESTION-PAR-QUESTION-RELATIFS-5E.md`. Les réponses ont fait l'objet d'une première vérification arithmétique interne sans erreur attendue identifiée ; revue indépendante, validation enseignant, droits et bindings restent en attente.
+
+Le corpus 5e compte désormais **260 questions principales et 37 questions correctives** dans les quatre lots M182. Le besoin de bindings M180 est donc de **260 en 5e** ; avec les 24 questions 6e, le besoin total constaté est de **284 bindings**. Aucun identifiant de publication n'est inventé.
