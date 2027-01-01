@@ -150,7 +150,6 @@ jobs:
       SUPABASE_LOCAL_LISTEN_ADDRESS: 127.0.0.1
       API_BASE_URL: http://127.0.0.1:43229
       APP_ORIGIN: http://127.0.0.1:4173
-      PIN_PEPPER: m199-ci-test-pepper-0123456789
       HOME_NATIVE_ARTIFACT_DIR: /tmp/m199-private-captures
       P9_R4_EVIDENCE_DIR: /tmp/m199-artifacts
     steps:
@@ -196,15 +195,17 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
           SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}"
           SUPABASE_ANON_KEY="$SUPABASE_PUBLISHABLE_KEY"
+          PIN_PEPPER="$(node --input-type=module -e "import {randomBytes} from 'node:crypto'; process.stdout.write(randomBytes(32).toString('hex'));")"
           {
             printf 'SUPABASE_URL=%q\n' "$SUPABASE_URL"
             printf 'DATABASE_URL=%q\n' "$DATABASE_URL"
             printf 'SUPABASE_SERVICE_ROLE_KEY=%q\n' "$SUPABASE_SERVICE_ROLE_KEY"
             printf 'SUPABASE_PUBLISHABLE_KEY=%q\n' "$SUPABASE_PUBLISHABLE_KEY"
             printf 'SUPABASE_ANON_KEY=%q\n' "$SUPABASE_ANON_KEY"
+            printf 'PIN_PEPPER=%q\n' "$PIN_PEPPER"
           } > /tmp/m199-private/runtime.env
           chmod 600 /tmp/m199-private/runtime.env
-          for name in SUPABASE_SERVICE_ROLE_KEY SUPABASE_PUBLISHABLE_KEY SUPABASE_ANON_KEY DATABASE_URL; do
+          for name in SUPABASE_SERVICE_ROLE_KEY SUPABASE_PUBLISHABLE_KEY SUPABASE_ANON_KEY DATABASE_URL PIN_PEPPER; do
             value="${!name:-}"
             if [ -n "$value" ]; then printf '::add-mask::%s\n' "$value"; fi
           done
