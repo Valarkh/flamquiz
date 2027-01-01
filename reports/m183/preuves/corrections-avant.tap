@@ -1,0 +1,27 @@
+TAP version 13
+# Subtest: L2 résultat : les corrections restent consultables sans rejouer le quiz
+not ok 1 - L2 résultat : les corrections restent consultables sans rejouer le quiz
+  ---
+  duration_ms: 31706.866878
+  type: 'test'
+  location: '<repo>/runtime-app/test/m164-session.e2e.test.js:441:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    locator.dispatchEvent: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('iframe.game-frame').contentFrame().locator('details.corrections summary')
+
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (<repo>/runtime-app/test/m164-session.e2e.test.js:454:54)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32165.336768

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: L2 double activation de Question suivante : une seule question est avancée
+ok 1 - L2 double activation de Question suivante : une seule question est avancée
+  ---
+  duration_ms: 1411.646385
+  type: 'test'
+  ...
+# Subtest: L2 résultat : les corrections restent consultables sans rejouer le quiz
+ok 2 - L2 résultat : les corrections restent consultables sans rejouer le quiz
+  ---
+  duration_ms: 1793.190032
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3645.137768

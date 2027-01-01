@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: M175 — parcours enfant réel avec fixture synthétique et politique hors ligne préservée
+    # Subtest: les deux familles recoivent la même version sans contenu réel ni copie privée
+    ok 1 - les deux familles recoivent la même version sans contenu réel ni copie privée
+      ---
+      duration_ms: 30.416962
+      type: 'test'
+      ...
+    # Subtest: un enfant ouvre le catalogue, joue dans la vraie iframe et obtient un résultat persisté
+    ok 2 - un enfant ouvre le catalogue, joue dans la vraie iframe et obtient un résultat persisté
+      ---
+      duration_ms: 2480.334655
+      type: 'test'
+      ...
+    # Subtest: hors ligne le catalogue reste lisible mais aucun nouveau quiz officiel ne démarre
+    ok 3 - hors ligne le catalogue reste lisible mais aucun nouveau quiz officiel ne démarre
+      ---
+      duration_ms: 696.67246
+      type: 'test'
+      ...
+    # Subtest: la révocation est globale et conserve le résultat historique de la famille A
+    ok 4 - la révocation est globale et conserve le résultat historique de la famille A
+      ---
+      duration_ms: 493.634246
+      type: 'test'
+      ...
+    # Subtest: aucun appel IA, aucune requête externe et aucune erreur applicative
+    ok 5 - aucun appel IA, aucune requête externe et aucune erreur applicative
+      ---
+      duration_ms: 1.691101
+      type: 'test'
+      ...
+    1..5
+ok 1 - M175 — parcours enfant réel avec fixture synthétique et politique hors ligne préservée
+  ---
+  duration_ms: 4398.442584
+  type: 'test'
+  ...
+1..1
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4950.061691

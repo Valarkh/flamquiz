@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: M178 — classifications et enrichissements dans le vrai parcours enfant synthétique
+    # Subtest: le START conserve les trois classifications, le média et la manipulation sans corrigé supplémentaire
+    ok 1 - le START conserve les trois classifications, le média et la manipulation sans corrigé supplémentaire
+      ---
+      duration_ms: 1309.946605
+      type: 'test'
+      ...
+    # Subtest: le feedback ciblé, le média, la manipulation et le premier score traversent le moteur réel
+    ok 2 - le feedback ciblé, le média, la manipulation et le premier score traversent le moteur réel
+      ---
+      duration_ms: 1028.367574
+      type: 'test'
+      ...
+    # Subtest: hors ligne aucun faux quiz officiel n’est présenté
+    ok 3 - hors ligne aucun faux quiz officiel n’est présenté
+      ---
+      duration_ms: 661.073645
+      type: 'test'
+      ...
+    # Subtest: le curateur ouvre une correction versionnée sans pré-valider les droits
+    ok 4 - le curateur ouvre une correction versionnée sans pré-valider les droits
+      ---
+      duration_ms: 847.570291
+      type: 'test'
+      ...
+    # Subtest: aucun appel IA, aucune requête externe et aucune erreur applicative
+    ok 5 - aucun appel IA, aucune requête externe et aucune erreur applicative
+      ---
+      duration_ms: 2.105725
+      type: 'test'
+      ...
+    1..5
+ok 1 - M178 — classifications et enrichissements dans le vrai parcours enfant synthétique
+  ---
+  duration_ms: 4480.945146
+  type: 'test'
+  ...
+1..1
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5013.064913
