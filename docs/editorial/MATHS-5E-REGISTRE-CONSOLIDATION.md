@@ -216,7 +216,7 @@ Corrections apportées dans le lot :
 
 Contrôle structurel après correction, relu depuis le commit `5c958901b3c26b649d9774466ce20e480744d5d4` :
 - 16 leçons et 134 questions ;
-- 134 identifiants de question uniques et 467 identifiants de choix uniques ;
+- 150 identifiants de question uniques et 530 identifiants de choix uniques (134 questions principales et 16 questions correctives) ;
 - aucune question avec énoncé/explication absent, aucune question avec nombre de réponses correctes différent de 1 ou réponse non reliée à un choix ;
 - aucun doublon exact prompt + ensemble de choix + réponse attendue ;
 - aucune explication ne contient encore les blocs de cours/exercices déplacés ;
@@ -225,3 +225,6 @@ Contrôle structurel après correction, relu depuis le commit `5c958901b3c26b649
 - 134/134 liens éditoriaux `revisionLink`, mais 0/134 bindings M180 publiés.
 
 Le contrôle mathématique de premier passage n'a pas relevé de réponse attendue erronée. Cela reste une revue interne, non indépendante. Les 16 leçons demeurent `draft`; droits, bindings M180, évaluations, revue professionnelle et validation enseignant restent à traiter.
+
+
+Contrôle complémentaire des 16 questions correctives : deux défauts mineurs ont été corrigés dans F10-REM-Q01 et NC02-REM-Q01 (distracteur non défini et justification trop générique). Les questions correctives reprennent volontairement une question d'entrée de leur leçon ; cette stratégie de remédiation reste à confirmer par la revue pédagogique.
