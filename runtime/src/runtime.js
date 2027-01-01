@@ -160,12 +160,28 @@ export function createFlamQuizRuntime({
       await ensureDevice();
       return api.request("/family/snapshot");
     },
+    async getFamilyDeletions() {
+      await requireSession();
+      await ensureDevice();
+      return api.request("/family/deletions");
+    },
     async createProfile(displayName, baseRevision, level) {
       await requireSession();
       await ensureDevice();
       return api.request("/profiles", {
         method: "POST",
         body: { displayName, baseRevision, ...(typeof level === "string" && level ? { level } : {}) }
+      });
+    },
+    async deleteProfile(profileId, body, { isCurrent = () => true } = {}) {
+      await requireSession();
+      if (!isCurrent()) return { cancelled: true };
+      await ensureDevice();
+      if (!isCurrent()) return { cancelled: true };
+      assert(typeof profileId === "string" && profileId.length > 0, "profileId is required");
+      assert(body && typeof body === "object" && typeof body.deletionId === "string" && body.deletionId.length > 0, "deletionId is required");
+      return api.request("/profiles/" + encodeURIComponent(profileId) + "/delete", {
+        method: "POST", body
       });
     },
     // M165.1 — changement de niveau contrôlé serveur (liste blanche + CAS de révision).

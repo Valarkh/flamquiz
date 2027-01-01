@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - integration/progression-hardening-m171-20261229
+  pull_request:
+    branches:
+      - integration/progression-hardening-m171-20261229
 
 permissions:
   contents: read
