@@ -30,11 +30,11 @@
 | M6-CAL-01-Q02 | M6-CAL-01 | Calcul | Calcule 8,2 − 3,65. | 4,55 | 5,45 ; 4,65 ; 5,55 | On écrit 8,20 − 3,65. La soustraction donne 4,55. | Calcule 10 − 2,78 et vérifie par addition. |
 | M6-CAL-01-Q03 | M6-CAL-01 | Sens des opérations | Un carnet coûte 2,40 €. Quel est le prix de 3 carnets identiques ? | 7,20 € | 5,40 € ; 0,80 € ; 6,40 € | Trois objets au même prix : 3 × 2,40 = 7,20. L’unité reste l’euro. | Calcule le prix de 4 objets à 1,75 € chacun. |
 | M6-CAL-01-Q04 | M6-CAL-01 | Estimation | Avant de calculer 19,6 × 4,9, quel ordre de grandeur est le plus pertinent ? | Environ 100 | Environ 10 ; environ 1 000 ; environ 20 | 19,6 est proche de 20 et 4,9 proche de 5 ; 20 × 5 = 100. | Estime 3,98 × 2,1 avant de calculer exactement. |
-| M6-CAL-01-Q05 | M6-CAL-01 | Erreur à corriger | Pour calculer 2,4 + 0,56, Sami écrit 2,96. Quelle est la bonne réponse ? | 2,96 est correct | 2,60 ; 2,100 ; 8,0 | 2,40 + 0,56 = 2,96. Les virgules sont alignées et les centièmes/dixièmes sont correctement additionnés. | Explique pourquoi 2,4 + 0,056 ne vaut pas 2,96. |
+| M6-CAL-01-Q05 | M6-CAL-01 | Vérification de calcul | Sami calcule 2,4 + 0,56 et trouve 2,96. Son résultat est-il correct ? | Oui : 2,40 + 0,56 = 2,96 | Non : le résultat est 2,60 ; Non : le résultat est 2,100 ; Non : le résultat est 8,0 | 2,4 = 2,40. Les virgules sont alignées : 2,40 + 0,56 = 2,96. Le résultat de Sami est exact. | Explique pourquoi 2,4 + 0,056 ne vaut pas 2,96. |
 | M6-CAL-01-Q06 | M6-CAL-01 | Transfert | Une recette utilise 0,75 L de lait. On prépare 4 fois la recette. Quelle quantité faut-il ? | 3 L | 1,75 L ; 4,75 L ; 30 L | Quatre fois 0,75 L : 4 × 0,75 = 3 L. On peut aussi voir 0,75 comme les trois quarts : quatre fois trois quarts font trois unités. | Adapte une recette qui demande 0,6 kg de farine pour 3 fournées. |
 
 ## Corrections connues à conserver
 
 - **M6-DEC-01-Q05 :** la réponse correcte est `3,42 < 3,80`. L’explication source a été corrigée : les dixièmes ne sont pas égaux ; on compare 4 dixièmes à 8 dixièmes, donc 3,42 est inférieur à 3,8.
-- **M6-CAL-01-Q05 :** l’énoncé est mal formulé : il demande quelle est la bonne réponse alors que la réponse affichée « 2,96 est correct » est bien exacte. Il faut transformer cette question en validation du raisonnement de Sami ou proposer une véritable erreur à corriger.
+- **M6-CAL-01-Q05 :** l'énoncé et les choix sont maintenant alignés sur le payload M182 : l'élève vérifie le résultat de Sami, qui est exact. La banque Markdown ne doit plus présenter cet item comme une erreur à corriger.
 - Les autres items sont récupérés sans réécriture de fond. Ils restent à contrôler pour la précision des compétences, la qualité des distracteurs et l’alignement strict sur le programme.
