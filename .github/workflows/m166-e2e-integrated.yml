@@ -12,66 +12,83 @@ concurrency:
   group: m166-e2e-integrated-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  CI_MERGE_SHA: ${{ github.sha }}
+
 jobs:
   e2e-integrated:
     runs-on: ubuntu-latest
+    env:
+      E2E_ARTIFACT_DIR: /tmp/m166-l3-artifacts
+      HOME_NATIVE_ARTIFACT_DIR: /tmp/m166-l3-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
+      - name: Préparer les répertoires de preuves protégés
+        run: |
+          umask 077
+          rm -rf /tmp/m166-l3-raw /tmp/m166-l3-artifacts /tmp/m166-l3-safe
+          mkdir -p /tmp/m166-l3-raw /tmp/m166-l3-artifacts /tmp/m166-l3-safe
+          chmod 700 /tmp/m166-l3-raw /tmp/m166-l3-artifacts /tmp/m166-l3-safe
       - name: Installation backend épinglée
         working-directory: backend
         run: npm ci --no-audit --no-fund
-
-      - name: Installation application runtime
-        working-directory: runtime-app
-        run: npm install --no-audit --no-fund
-
-      - name: Installation Chromium réel
-        working-directory: runtime-app
-        run: npx playwright install --with-deps chromium
-
-      - name: Stack Supabase locale (Docker du runner CI)
+      - name: Stack Supabase locale avec sortie expurgée
         working-directory: backend
-        run: npx supabase start
-
-      - name: Migrations PostgreSQL réelles
-        working-directory: backend
-        run: npx supabase db reset --local --yes
-
-      - name: Variables locales loopback (jamais affichées)
-        working-directory: backend
-        run: npx supabase status -o env >> "$GITHUB_ENV"
-
-      - name: Mapping des alias de variables pour le backend et les tests
         run: |
-          # supabase status -o env entoure les valeurs de guillemets : on les retire
-          # (server.js lit process.env directement, sans nettoyage).
-          strip_quotes() {
-            local value="$1"
-            value="${value%\"}"; value="${value#\"}"
-            value="${value%\'}"; value="${value#\'}"
-            printf '%s' "$value"
-          }
-          {
-            echo "SUPABASE_URL=$(strip_quotes "${API_URL:-$SUPABASE_URL}")"
-            echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SUPABASE_SERVICE_ROLE_KEY:-${SERVICE_ROLE_KEY:-$SECRET_KEY}}")"
-            echo "DATABASE_URL=$(strip_quotes "${DATABASE_URL:-$DB_URL}")"
-            echo "SUPABASE_ANON_KEY=$(strip_quotes "${SUPABASE_ANON_KEY:-${SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY:-$PUBLISHABLE_KEY}}}")"
-            echo "API_BASE_URL=http://127.0.0.1:43229"
-            echo "APP_ORIGIN=http://127.0.0.1:4173"
-          } >> "$GITHUB_ENV"
-
-      - name: Configuration runtime temporaire (URL loopback + clé anon uniquement)
+          set +x
+          node scripts/ci-command.mjs \
+            --raw /tmp/m166-l3-raw/supabase-start.log \
+            --safe /tmp/m166-l3-artifacts/supabase-start.log \
+            --metadata /tmp/m166-l3-artifacts/supabase-start.json \
+            -- npx supabase start
+      - name: Migrations PostgreSQL réelles avec sortie expurgée
+        working-directory: backend
+        run: |
+          set +x
+          node scripts/ci-command.mjs \
+            --raw /tmp/m166-l3-raw/db-reset.log \
+            --safe /tmp/m166-l3-artifacts/db-reset.log \
+            --metadata /tmp/m166-l3-artifacts/db-reset.json \
+            -- npx supabase db reset --local --yes
+      - name: Variables locales loopback (fichier protégé, sortie publique expurgée)
+        working-directory: backend
+        run: |
+          set +x
+          umask 077
+          rm -f /tmp/m166-l3-supabase.raw /tmp/m166-l3-supabase.env
+          node scripts/ci-supabase-env.mjs \
+            --raw /tmp/m166-l3-supabase.raw \
+            --safe /tmp/m166-l3-artifacts/supabase-status.log \
+            --env /tmp/m166-l3-supabase.env \
+            --metadata /tmp/m166-l3-artifacts/supabase-status.json \
+            -- npx supabase status -o env
+      - name: Installation application et Chromium réel
         working-directory: runtime-app
-        run: node scripts/write-runtime-config.mjs
-
-      - name: Build de l'application réelle
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Configuration runtime temporaire avec sortie expurgée
         working-directory: runtime-app
-        run: npm run build
-
+        run: |
+          set +x
+          set -a
+          source /tmp/m166-l3-supabase.env
+          set +a
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m166-l3-raw/runtime-config.log \
+            --safe /tmp/m166-l3-artifacts/runtime-config.log \
+            --metadata /tmp/m166-l3-artifacts/runtime-config.json \
+            -- node scripts/write-runtime-config.mjs
+      - name: Build de l'application réelle avec sortie expurgée
+        working-directory: runtime-app
+        run: |
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m166-l3-raw/build.log \
+            --safe /tmp/m166-l3-artifacts/build.log \
+            --metadata /tmp/m166-l3-artifacts/build.json \
+            -- npm run build
       - name: Démarrage du backend HTTP réel sur 127.0.0.1:43229
         working-directory: backend
         env:
@@ -79,51 +96,79 @@ jobs:
           CORS_ALLOWED_ORIGINS: 'http://127.0.0.1:4173'
           PIN_PEPPER: m166-ci-test-pepper-0123456789
         run: |
-          node src/server.js > /tmp/m166-backend.log 2>&1 &
-          echo $! > /tmp/m166-backend.pid
+          set +x
+          set -a
+          source /tmp/m166-l3-supabase.env
+          set +a
+          node src/server.js > /tmp/m166-l3-raw/backend.log 2>&1 &
+          echo $! > /tmp/m166-l3-backend.pid
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:43229/health > /dev/null; then exit 0; fi
             sleep 1
           done
-          cat /tmp/m166-backend.log
+          node scripts/ci-log-sanitizer.mjs /tmp/m166-l3-raw/backend.log /tmp/m166-l3-artifacts/backend.log
+          cat /tmp/m166-l3-artifacts/backend.log
           exit 1
-
       - name: Démarrage de Vite preview sur 127.0.0.1:4173
         working-directory: runtime-app
         run: |
-          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m166-vite.log 2>&1 &
-          echo $! > /tmp/m166-vite.pid
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m166-l3-raw/vite.log 2>&1 &
+          echo $! > /tmp/m166-l3-vite.pid
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
             sleep 1
           done
-          cat /tmp/m166-vite.log
+          node ../backend/scripts/ci-log-sanitizer.mjs /tmp/m166-l3-raw/vite.log /tmp/m166-l3-artifacts/vite.log
+          cat /tmp/m166-l3-artifacts/vite.log
           exit 1
-
-      - name: Parcours E2E intégré réel (aucun mock Auth/API/backend)
+      - name: Parcours E2E intégrés réels
         working-directory: runtime-app
         env:
           PIN_PEPPER: m166-ci-test-pepper-0123456789
         run: |
-          set -o pipefail
-          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m166-e2e.tap
-
-      - name: Nettoyage garanti et artefacts
+          set +x
+          set -a
+          source /tmp/m166-l3-supabase.env
+          set +a
+          umask 077
+          status=0
+          node ../backend/scripts/ci-command.mjs \
+            --raw /tmp/m166-l3-raw/e2e-m166.log \
+            --safe /tmp/m166-l3-artifacts/e2e-m166.tap \
+            --metadata /tmp/m166-l3-artifacts/e2e-m166.json \
+            -- node --test --test-concurrency=1 test/integrated/m166.e2e.test.js || status=1
+          exit "$status"
+      - name: Nettoyage garanti et assainissement des artefacts
         if: always()
         working-directory: backend
         run: |
-          for pidfile in /tmp/m166-backend.pid /tmp/m166-vite.pid; do
+          set +x
+          status=0
+          if [ -f /tmp/m166-l3-supabase.env ]; then
+            set -a
+            source /tmp/m166-l3-supabase.env
+            set +a
+          fi
+          for pidfile in /tmp/m166-l3-backend.pid /tmp/m166-l3-vite.pid; do
             if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
           done
-          npx supabase stop || true
-          rm -f ../runtime-app/public/runtime-config.json
-          mkdir -p /tmp/m166-artifacts
-          cp /tmp/m166-e2e.tap /tmp/m166-artifacts/e2e.tap 2>/dev/null || true
-          cp /tmp/m166-backend.log /tmp/m166-artifacts/backend.log 2>/dev/null || true
-          cp /tmp/m166-vite.log /tmp/m166-artifacts/vite.log 2>/dev/null || true
+          node scripts/ci-command.mjs \
+            --raw /tmp/m166-l3-raw/supabase-stop.log \
+            --safe /tmp/m166-l3-artifacts/supabase-stop.log \
+            --metadata /tmp/m166-l3-artifacts/supabase-stop.json \
+            -- npx supabase stop || status=$?
+          for name in backend vite; do
+            if [ -f "/tmp/m166-l3-raw/$name.log" ]; then
+              node scripts/ci-log-sanitizer.mjs "/tmp/m166-l3-raw/$name.log" "/tmp/m166-l3-artifacts/$name.log"
+            fi
+          done
+          rm -f ../runtime-app/public/runtime-config.json /tmp/m166-l3-supabase.raw /tmp/m166-l3-supabase.env
+          node scripts/ci-log-sanitizer.mjs --directory /tmp/m166-l3-artifacts /tmp/m166-l3-safe
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: m166-e2e-integrated-logs
-          path: /tmp/m166-artifacts/
-          if-no-files-found: ignore
+          name: m166-e2e-integrated-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/m166-l3-safe/
+          if-no-files-found: error
+          retention-days: 14

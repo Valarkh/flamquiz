@@ -5,6 +5,13 @@ on:
     branches: [feature/m163-m136-runtime-packaging]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+env:
+  CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  CI_MERGE_SHA: ${{ github.sha }}
+
 jobs:
   l3:
     runs-on: ubuntu-latest
@@ -13,19 +20,81 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Préparer les répertoires de preuves protégés
+        run: |
+          umask 077
+          rm -rf /tmp/m163_packaging-raw /tmp/m163_packaging-artifacts /tmp/m163_packaging-safe
+          mkdir -p /tmp/m163_packaging-raw /tmp/m163_packaging-artifacts /tmp/m163_packaging-safe
+          chmod 700 /tmp/m163_packaging-raw /tmp/m163_packaging-artifacts /tmp/m163_packaging-safe
       - name: Installation backend épinglée
         working-directory: backend
-        run: npm ci
-      - name: Stack Supabase locale (Docker du runner CI)
+        run: npm ci --no-audit --no-fund
+      - name: Stack Supabase locale avec sortie expurgée
         working-directory: backend
-        run: npx supabase start
-      - name: Migrations dont M160 PIN et métadonnées quiz
+        run: |
+          set +x
+          node scripts/ci-command.mjs \
+            --raw /tmp/m163_packaging-raw/supabase-start.log \
+            --safe /tmp/m163_packaging-artifacts/supabase-start.log \
+            --metadata /tmp/m163_packaging-artifacts/supabase-start.json \
+            -- npx supabase start
+      - name: Migrations PostgreSQL réelles avec sortie expurgée
         working-directory: backend
-        run: npx supabase db reset --local --yes
-      - name: Variables locales loopback (jamais affichées)
+        run: |
+          set +x
+          node scripts/ci-command.mjs \
+            --raw /tmp/m163_packaging-raw/db-reset.log \
+            --safe /tmp/m163_packaging-artifacts/db-reset.log \
+            --metadata /tmp/m163_packaging-artifacts/db-reset.json \
+            -- npx supabase db reset --local --yes
+      - name: Variables locales loopback (fichier protégé, sortie publique expurgée)
         working-directory: backend
-        run: npx supabase status -o env >> "$GITHUB_ENV"
+        run: |
+          set +x
+          umask 077
+          rm -f /tmp/m163_packaging-supabase.raw /tmp/m163_packaging-supabase.env
+          node scripts/ci-supabase-env.mjs \
+            --raw /tmp/m163_packaging-supabase.raw \
+            --safe /tmp/m163_packaging-artifacts/supabase-status.log \
+            --env /tmp/m163_packaging-supabase.env \
+            --metadata /tmp/m163_packaging-artifacts/supabase-status.json \
+            -- npx supabase status -o env
       - name: Tests L3 M160 (non-régression) et M163 (pont M136/M138)
-        run: node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js
+        run: |
+          set +x
+          set -a
+          source /tmp/m163_packaging-supabase.env
+          set +a
+          node backend/scripts/ci-command.mjs \
+            --raw /tmp/m163_packaging-raw/l3.log \
+            --safe /tmp/m163_packaging-artifacts/l3.tap \
+            --metadata /tmp/m163_packaging-artifacts/l3.json \
+            -- node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js
         env:
           PIN_PEPPER: m160-ci-test-pepper-0123456789
+      - name: Nettoyage garanti et assainissement des artefacts
+        if: always()
+        working-directory: backend
+        run: |
+          set +x
+          status=0
+          if [ -f /tmp/m163_packaging-supabase.env ]; then
+            set -a
+            source /tmp/m163_packaging-supabase.env
+            set +a
+          fi
+          node scripts/ci-command.mjs \
+            --raw /tmp/m163_packaging-raw/supabase-stop.log \
+            --safe /tmp/m163_packaging-artifacts/supabase-stop.log \
+            --metadata /tmp/m163_packaging-artifacts/supabase-stop.json \
+            -- npx supabase stop || status=$?
+          rm -f /tmp/m163_packaging-supabase.raw /tmp/m163_packaging-supabase.env
+          node scripts/ci-log-sanitizer.mjs --directory /tmp/m163_packaging-artifacts /tmp/m163_packaging-safe
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m163_packaging-l3-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/m163_packaging-safe/
+          if-no-files-found: error
+          retention-days: 14

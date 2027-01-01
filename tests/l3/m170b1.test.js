@@ -130,7 +130,7 @@ async function harness(t, run) {
   await run({ sql, api, anonymous, parent, enroll, bootstrap, userIds });
 }
 
-test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversion and revocation', { skip: AUTOCONFIRM }, async t => {
+test('M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversion and revocation', { skip: AUTOCONFIRM ? 'autoconfirm mode excludes the normal email-confirmation journey' : false }, async t => {
   await harness(t, async ({ sql, api, anonymous, parent, enroll, bootstrap }) => {
     const adult = await parent('adult');
     const adultDevice = await enroll(adult.session);
@@ -477,7 +477,7 @@ test('M170-B1 L3: un invité peut révoquer ses propres sessions et appareils sa
   });
 });
 
-test('M170-B1 L3: autoconfirmation never grants adult rights without OTP proof', { skip: !AUTOCONFIRM }, async t => {
+test('M170-B1 L3: autoconfirmation never grants adult rights without OTP proof', { skip: !AUTOCONFIRM ? 'requires B1_AUTOCONFIRM=1 and disabled email confirmations' : false }, async t => {
   await harness(t, async ({ sql, api, anonymous, enroll, bootstrap }) => {
     const guest = await anonymous('autoconfirm');
     const deviceId = await enroll(guest.session);
@@ -517,7 +517,7 @@ test('M170-B1 L3: autoconfirmation never grants adult rights without OTP proof',
 });
 
 
-test('M170-B1 L3: conversionStatus refuse un appareil révoqué pendant une lecture concurrente', async t => {
+test('M170-B1 L3: conversionStatus refuse un appareil révoqué pendant une lecture concurrente', { skip: AUTOCONFIRM ? 'requires the normal email_change confirmation link' : false }, async t => {
   await harness(t, async ({ sql, api, anonymous, enroll, bootstrap }) => {
     const guest = await anonymous('conversion-revoke-race');
     const deviceId = await enroll(guest.session, 'Device conversion concurrent');
