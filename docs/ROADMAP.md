@@ -1,13 +1,13 @@
 # ROADMAP.md — Feuille de route Flam’Quiz
 
-> **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 31 décembre 2026.  
+> **Statut :** feuille de route actualisée à partir des livraisons, audits et décisions vérifiés au 1er janvier 2027.  
 > **Branche de suivi :** `integration/progression-hardening-m171-20261229`. Dernier SHA applicatif M181 validé par les deux workflows CI à la rédaction de cette note : `f2650a75f591c446c41d2e911cbef7efe4e1fea7`. M182 lui succède sur la même branche avec un format éditorial versionné, un validateur/compilateur de lots et un binding en deux temps vers M174/M180 ; son SHA final et ses preuves CI sont consignés dans la livraison Git et `reports/m182/RAPPORT-FINAL.md`. Ces livraisons ne valent ni validation pédagogique des contenus ni conformité globale.
 > **CI M181 :** HOME-NATIVE [52972640806](https://github.com/Valarkh/flamquiz/actions/runs/52972640806) et Progression/runtime [52972640813](https://github.com/Valarkh/flamquiz/actions/runs/52972640813), toutes deux réussies sur le HEAD exact `f2650a75f591c446c41d2e911cbef7efe4e1fea7`. `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147`. La conformité P9 globale reste ouverte.
 > **Attention :** cette référence n'est pas une déclaration de conformité P9 globale ni une validation de lancement.
 
 Cette roadmap distingue les fonctionnalités livrées, les intégrations en cours, les validations encore nécessaires et les objectifs futurs. Une fonctionnalité présente dans le code ou couverte par un test isolé n'est pas automatiquement considérée comme terminée.
 
-## 1. État synthétique au 31 décembre 2026
+## 1. État synthétique — base documentaire au 31 décembre 2026 (complétée au §30)
 
 | Domaine | État actuel | Ce qui reste à faire |
 |---|---|---|
@@ -534,3 +534,40 @@ Aucune modification de `main`, fusion, PR ou déploiement n'a été effectuée.
 - Test ajouté : `backend/test/m182-real-corpus-5e-operations.test.js`. Les deux workflows CI doivent réussir sur le HEAD final avant de conclure à l'intégration technique.
 - Statut pédagogique : `draft`, droits non confirmés, bindings correctifs en attente, audit pédagogique exhaustif et revue professionnelle en attente. Aucun contenu soumis ou publié.
 - `main` reste inchangé.
+
+## 30. Mise à jour de pilotage — 1er janvier 2027
+
+### État technique de l'application
+
+Les PR techniques restent des propositions non fusionnées. Aucune fusion ni aucun déploiement n'est autorisé par cette mise à jour.
+
+| Chantier | Référence vérifiée | État au 1er janvier 2027 | Prochaine action |
+|---|---|---|---|
+| M183 | PR #69 | Ouverte, non fusionnée | Poursuivre la validation de l'opérationnalisation et vérifier les preuves sur le HEAD exact. |
+| M184 | PR #70 | Ouverte, non fusionnée | Terminer les scénarios de suppression de profil et les tests dépendants, notamment le scénario I signalé dans le suivi M187. |
+| M185 / M187 | PR #71, branche `vibe/m185-offline-c4823e`, HEAD M187 communiqué `47e6564fb827dc1a058824a86215f62289ac7bc6` | Tests de non-régression principaux réussis ; M187 reste NON TERMINÉE | Obtenir la validation réelle du fournisseur IA et du build Cloudflare ; clarifier le périmètre produit « sans iframe » ; résoudre la dépendance M184. |
+| M188 | PR #73, branche `vibe/m188-operational-47ef92`, HEAD `5e26793c84e598a7e26b111402796ff60bebf768` | L1/L2/L3 réussis sur le périmètre documenté ; deux blocages externes persistent | M189 doit prouver une génération avec fournisseur IA réel et un build Cloudflare réussi ; sécuriser les logs CI et vérifier l'exposition potentielle de variables. |
+| Consolidation nombres/calculs 5e | PR #72, branche documentaire | Brouillon ouvert, non fusionné | Continuer la contre-vérification du corpus et maintenir les statuts de validation explicites. |
+| Géométrie 5e | PR #74, branche `docs/maths-5e-geometry-figures-assessment-20270101` | Brouillon ouvert, non fusionné ; évaluation 20 points et premières planches SVG ajoutées | Vérifier les SVG géométriquement, enrichir les exercices réellement manquants et compléter la revue disciplinaire. |
+
+**Règle de lecture CI :** les tests M168 sur fournisseur simulé ne valent pas une validation IA externe. Les tests Chromium/L3 réussis en CI ne valent pas une validation Cloudflare de production. Les statuts « testés » restent limités au périmètre et au SHA explicitement documentés dans chaque rapport.
+
+### État pédagogique et ordre de travail
+
+Le chantier pédagogique avance en parallèle de l'opérationnalisation technique ; il ne doit pas attendre la fin de M189.
+
+1. **Mathématiques 5e — terminer le socle complet.** Les 37 leçons canoniques nombres/calculs et leurs quatre lots structurés existent ; les 260 questions principales ont passé un contrôle structurel, mais les audits disciplinaires et la revue exhaustive des distracteurs/corrigés ne sont pas clos. Géométrie et grandeurs disposent de sources substantielles, mais les supports visuels et certains exercices progressifs manquent encore. Statistiques/probabilités, proportionnalité/fonctions et pensée informatique doivent être harmonisés dans le registre global. Les évaluations structurées restent à compléter.
+2. **Géométrie/grandeurs 5e.** Vérifier les planches SVG ajoutées dans PR #74 ; ajouter une progression d'aires de figures composées sans doublonner GEO-95 ; finaliser les représentations solides (vues, perspectives, patrons) et les figures de triangles/quadrilatères. Refaire une contre-vérification ciblée de GM-01 à GM-08 après les corrections M169 ; ne pas réécrire les huit leçons.
+3. **Consolidation nombres/calculs 5e.** Reprendre les frontières de programme, les fusions et les doublons, puis contrôler les exercices, révisions, problèmes et évaluations en reliant chaque item à un attendu officiel.
+4. **Mathématiques 6e.** Après clôture du socle 5e, effectuer la revue croisée 6e/5e prévue : conformité au BO 2025, progressivité, doublons, frontières de cycle et corrections. Les quatre cours et 24 questions du lot 02 restent des brouillons incomplets ; ne pas les présenter comme un corpus 6e achevé.
+5. **Intégration pédagogique applicative.** Récupérer les vrais identifiants de publication M174 pour les `quizId`/`quizVersion` et compléter les `resourceBindings` M180 manquants (284 références recensées pour les lots 5e/6e concernés). Ne jamais inventer ces identifiants. Soumettre les lots à la curation seulement après contrôles et droits confirmés.
+6. **Revue professionnelle et publication.** Préparer des dossiers par lot ; la validation interne ne remplace pas la revue d'un professionnel de l'enseignement. Aucun lot ne devient public sans validation documentée, droits confirmés et autorisation explicite.
+
+### Jalons et critères de clôture
+
+- **M189 technique :** fournisseur IA externe réellement exercé, build Cloudflare réellement réussi, logs sans secrets et non-régression sur le HEAD final. Si l'accès externe manque, le statut reste bloqué.
+- **Maths 5e complète en interne :** toutes les leçons, exercices, problèmes, révisions et évaluations reliés au programme ; corrigés recalculés ; doublons résolus ; figures vérifiées ; anomalies restantes consignées. Cela ne vaut pas validation enseignante.
+- **Maths 6e revue croisée :** seulement après stabilisation du socle 5e, sans retarder les tests techniques de l'application.
+- **Bêta familiale :** ne pas la déclarer prête sur la seule base de CI ; elle exige les parcours réels famille/appareils, la récupération/restauration, les contrôles de confidentialité et des tests sur appareils représentatifs.
+
+Cette mise à jour est documentaire : elle ne modifie ni `main`, ni `preserved/`, ni les branches Vibe. Les PR #69 à #73 restent hors de cette branche de travail.
