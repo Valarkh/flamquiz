@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { savePhotoEvidence, watchTransmissions } from './p9-r2-evidence.js';
 
 const ORIGIN = 'http://127.0.0.1:4173';
 const FAMILY_ID = '11111111-1111-4111-8111-111111111111';
@@ -194,6 +195,7 @@ async function openNativeFlow(t, initScript = null) {
   const aiPosts = [];
   const pageErrors = [];
   const httpErrors = [];
+  const transmissions = watchTransmissions(page);
   const details = { aiPosts, pageErrors, httpErrors };
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('response', response => {
@@ -277,24 +279,33 @@ async function openNativeFlow(t, initScript = null) {
     throw new Error(`formulaire photo natif indisponible — ${JSON.stringify(diagnostics)}`);
   }
   assert.equal(await page.locator('iframe.game-frame').count(), 0, 'la création photo native ne doit pas utiliser d’iframe');
-  return { page, aiPosts, pageErrors, validPng };
+  return { page, aiPosts, pageErrors, validPng, transmissions, submittedFiles: [] };
 }
 
-async function submitPhotos(page, files) {
-  await page.locator('[data-photo-input]').setInputFiles(files);
-  await page.locator('[data-photo-state="invalid"]').waitFor({ timeout: 30000 });
-  assert.equal(await page.locator('[data-photo-generate]').isDisabled(), true);
-  await page.locator('[data-photo-generate]').dispatchEvent('click');
-  await page.getByText(/Une photo n’a pas pu être lue/).waitFor({ timeout: 30000 });
+async function submitPhotos(flow, files) {
+  flow.submittedFiles = files;
+  await flow.page.locator('[data-photo-input]').setInputFiles(files);
+  await flow.page.locator('[data-photo-state="invalid"]').waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.locator('[data-photo-generate]').isDisabled(), true);
+  await flow.page.locator('[data-photo-generate]').dispatchEvent('click');
+  await flow.page.getByText(/Une photo n’a pas pu être lue/).waitFor({ timeout: 30000 });
 }
 
-async function assertNoGeneration(flow, forbiddenText) {
+async function assertNoGeneration(flow, forbiddenText = null) {
   assert.deepEqual(flow.aiPosts, [], 'aucun POST de génération ne doit être émis');
   assert.deepEqual(flow.pageErrors, []);
   const pending = await flow.page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('flamquiz.ai-pending.')));
   assert.deepEqual(pending, [], 'aucune intention IA ne doit être créée');
+  for (const file of flow.submittedFiles) {
+    for (const transmission of flow.transmissions) {
+      assert.equal(transmission.body.includes(file.buffer), false, `l’original ${file.name} ne doit pas être transmis`);
+    }
+  }
+  for (const transmission of flow.transmissions) {
+    assert.equal(transmission.body.includes(Buffer.from(GPS_MARKER)), false, 'aucun marqueur EXIF/GPS ne doit être transmis');
+  }
   const body = await flow.page.locator('body').innerText();
-  assert.ok(!body.includes(forbiddenText), 'le nom du fichier ne doit pas fuiter dans le message');
+  if (forbiddenText) assert.ok(!body.includes(forbiddenText), 'le nom du fichier ne doit pas fuiter dans le message');
   assert.ok(!body.includes('createImageBitmap'));
   assert.ok(!body.includes('toBlob'));
 }
@@ -303,23 +314,105 @@ test('L2 toBlob null : le vrai parcours natif n’émet ni intention ni API', as
   const flow = await openNativeFlow(t, () => {
     HTMLCanvasElement.prototype.toBlob = function (callback) { callback(null); };
   });
-  await submitPhotos(flow.page, [{ name: 'toblob-null.png', mimeType: 'image/png', buffer: flow.validPng }]);
+  await submitPhotos(flow, [{ name: 'toblob-null.png', mimeType: 'image/png', buffer: flow.validPng }]);
   await assertNoGeneration(flow, 'toblob-null.png');
+  await savePhotoEvidence(flow.page, 'native-toblob-null', { state: 'invalid', aiPosts: 0, pending: 0 });
 });
 
 test('L2 échec createImageBitmap : aucun original ni appel de génération', async t => {
   const flow = await openNativeFlow(t, () => {
     window.createImageBitmap = async () => { throw new DOMException('rejected', 'EncodingError'); };
   });
-  await submitPhotos(flow.page, [{ name: 'decode-failure.png', mimeType: 'image/png', buffer: flow.validPng }]);
+  await submitPhotos(flow, [{ name: 'decode-failure.png', mimeType: 'image/png', buffer: flow.validPng }]);
   await assertNoGeneration(flow, 'decode-failure.png');
+  await savePhotoEvidence(flow.page, 'native-create-image-bitmap-rejected', { state: 'invalid', aiPosts: 0, pending: 0 });
 });
 
 test('L2 plusieurs photos avec une seule corrompue : aucun envoi partiel', async t => {
   const flow = await openNativeFlow(t);
-  await submitPhotos(flow.page, [
+  await submitPhotos(flow, [
     { name: 'valide.png', mimeType: 'image/png', buffer: flow.validPng },
     { name: 'corrompue.png', mimeType: 'image/png', buffer: Buffer.from('not an image') }
   ]);
   await assertNoGeneration(flow, 'corrompue.png');
+  await savePhotoEvidence(flow.page, 'native-multiple-corrupted', { state: 'invalid', aiPosts: 0, pending: 0 });
+});
+
+test('L2 parcours natif — sélection multiple, aperçus et retrait sans génération', async t => {
+  const flow = await openNativeFlow(t);
+  const input = flow.page.locator('[data-photo-input]');
+  assert.equal(await input.evaluate(element => element.multiple), true);
+  for (const type of ['image/jpeg', 'image/png', 'image/webp']) {
+    assert.ok((await input.getAttribute('accept')).split(',').includes(type));
+  }
+  assert.equal(await flow.page.locator('iframe.game-frame').count(), 0);
+  const files = [
+    { name: 'lecon-1.png', mimeType: 'image/png', buffer: flow.validPng },
+    { name: 'lecon-2.png', mimeType: 'image/png', buffer: await makeCanvasImage(flow.page) }
+  ];
+  flow.submittedFiles = files;
+  await input.setInputFiles(files);
+  await flow.page.locator('[data-photo-state="ready"]').waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.locator('[data-photo-preview]').count(), 2);
+  await flow.page.waitForFunction(() => {
+    const images = [...document.querySelectorAll('[data-photo-preview] img')];
+    return images.length === 2 && images.every(image => image.complete && image.naturalWidth > 0);
+  });
+  assert.equal(await flow.page.locator('[data-photo-generate]').isDisabled(), false);
+  await savePhotoEvidence(flow.page, 'native-selection-multiple', { state: 'ready', previews: 2, aiPosts: 0 });
+
+  await flow.page.getByRole('button', { name: 'Retirer la photo 1', exact: true }).click();
+  await flow.page.locator('[data-photo-state="ready"]').waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.locator('[data-photo-preview]').count(), 1);
+  await flow.page.getByRole('button', { name: 'Retirer la photo 1', exact: true }).click();
+  await flow.page.locator('[data-photo-state="idle"]').waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.locator('[data-photo-preview]').count(), 0);
+  assert.equal(await flow.page.locator('[data-photo-generate]').isDisabled(), true);
+  await assertNoGeneration(flow);
+});
+
+test('L2 parcours natif — maximum trois photos, erreur de sélection et récupération par retrait', async t => {
+  const flow = await openNativeFlow(t);
+  const input = flow.page.locator('[data-photo-input]');
+  const four = Array.from({ length: 4 }, (_, index) => ({ name: `lecon-${index + 1}.png`, mimeType: 'image/png', buffer: flow.validPng }));
+  flow.submittedFiles = four;
+  await input.setInputFiles(four);
+  await flow.page.locator('[data-photo-state="invalid"]').waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.locator('[data-photo-preview]').count(), 0);
+  assert.match(await flow.page.locator('[data-photo-status]').innerText(), /Trois photos maximum/);
+  assert.equal(await flow.page.locator('[data-photo-generate]').isDisabled(), true);
+  await assertNoGeneration(flow, 'lecon-4.png');
+
+  const three = four.slice(0, 3);
+  flow.submittedFiles = three;
+  await input.setInputFiles(three);
+  await flow.page.locator('[data-photo-state="ready"]').waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.locator('[data-photo-preview]').count(), 3);
+  assert.equal(await flow.page.locator('[data-photo-generate]').isDisabled(), false);
+  await savePhotoEvidence(flow.page, 'native-limit-three', { state: 'ready', previews: 3, aiPosts: 0 });
+
+  const extra = { name: 'extra.png', mimeType: 'image/png', buffer: flow.validPng };
+  flow.submittedFiles = [...three, extra];
+  await input.setInputFiles([extra]);
+  await flow.page.locator('[data-photo-state="invalid"]').waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.locator('[data-photo-preview]').count(), 3);
+  assert.equal(await flow.page.locator('[data-photo-generate]').isDisabled(), true);
+  await flow.page.getByRole('button', { name: 'Retirer la photo 1', exact: true }).click();
+  await flow.page.locator('[data-photo-state="ready"]').waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.locator('[data-photo-preview]').count(), 2);
+  assert.equal(await flow.page.locator('[data-photo-generate]').isDisabled(), false);
+  await assertNoGeneration(flow, 'extra.png');
+});
+
+test('L2 parcours natif — type MIME invalide refusé sans transmission de l’original', async t => {
+  const flow = await openNativeFlow(t);
+  await submitPhotos(flow, [{ name: 'lecon.txt', mimeType: 'text/plain', buffer: flow.validPng }]);
+  await assertNoGeneration(flow, 'lecon.txt');
+});
+
+test('L2 parcours natif — dimension source excessive refusée sans génération', async t => {
+  const flow = await openNativeFlow(t);
+  const oversized = await makeCanvasImage(flow.page, 'image/png', 12001, 10);
+  await submitPhotos(flow, [{ name: 'dimension.png', mimeType: 'image/png', buffer: oversized }]);
+  await assertNoGeneration(flow, 'dimension.png');
 });
