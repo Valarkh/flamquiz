@@ -141,9 +141,11 @@ jobs:
         working-directory: runtime-app
         run: |
           set -o pipefail
-          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m166.tap
-          node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m168.tap
-          node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m169.tap
+          status=0
+          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m166.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m168.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m168.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/m169-e2e-m169.tap || status=1
+          exit "$status"
       - name: Nettoyage garanti et artefacts
         if: always()
         working-directory: backend
