@@ -83,6 +83,30 @@ Les trois documents ci-dessous sont conservés comme sources de travail. Ils ne 
 
 Volume de ces trois livrables : 80 exercices ou questions d'entraînement, 8 mini-évaluations et 5 automatismes. Ce total ne représente pas le volume complet du corpus de 5e.
 
+## 2.1 Lots éditoriaux M182 retrouvés — rapprochement des 37 identifiants
+
+Quatre lots JSON sont déjà versionnés dans `docs/editorial/batches/` :
+
+| Lot | Leçons structurées | Questions | Particularités |
+|---|---:|---:|---|
+| `MATHS-5E-RELATIFS-LOT01.json` | 4 | 20 | Premier bloc nombres relatifs |
+| `MATHS-5E-RELATIFS-LOT02.json` | 7 | 35 | Comparaison, opposé, distance à zéro, soustraction, enchaînements et problèmes |
+| `MATHS-5E-OPERATIONS-LOT01.json` | 10 | 35 | Opérations, priorités, divisibilité, divisions et contrôle |
+| `MATHS-5E-FRACTIONS-LITTERAL-LOT01.json` | 16 | 134 | Fractions, puissances et calcul littéral |
+
+**Comptage vérifié dans les quatre JSON :**
+- 37 entrées de leçon, avec 37 identifiants distincts ;
+- les 37 identifiants correspondent exactement aux 37 identifiants canoniques 5e Maths du catalogue ;
+- 224 questions au total ;
+- 197 références d'exercices dans les structures ;
+- 37 blocs de cours et 37 définitions ;
+- 27 blocs de méthode, 35 exemples et 27 ressources de révision ;
+- aucune évaluation renseignée dans le champ `structure.evaluation` de ces quatre lots.
+
+Les 37 entrées sont au statut `draft`. Ce sont de véritables contenus structurés de travail, et non de simples métadonnées de catalogue. Cependant, le nombre de questions ne prouve pas à lui seul la qualité ni l'exhaustivité. Dix leçons n'ont pas encore de bloc méthode, deux n'ont pas d'exemple résolu, et les ressources d'évaluation restent à construire ou à rattacher. Les contenus doivent être relus sur leur intégralité, les calculs recalculés, les distracteurs contrôlés et les limites de programme vérifiées.
+
+**Conséquence pour la suite :** ne pas recréer les 37 leçons. Le travail consiste désormais à auditer et corriger ces lots, à compléter les éléments manquants, à fusionner les sources conversationnelles/Word/GitHub et à préparer les évaluations sans doublons.
+
 ## 3. Règles de consolidation
 
 1. **Ne pas recréer les 37 leçons déjà identifiées dans le catalogue.** Récupérer et contrôler leurs sources complètes avant de produire un remplacement.
@@ -115,7 +139,7 @@ Volume de ces trois livrables : 80 exercices ou questions d'entraînement, 8 min
 
 ## 6. Limites de ce registre
 
-Ce registre est un état de consolidation documentaire établi à partir du catalogue présent dans la branche de base et des trois documents de travail retrouvés dans la bibliothèque. Il ne certifie pas l'exhaustivité de toutes les archives de conversations, ni la qualité pédagogique finale de chaque leçon. Les contenus complets des 37 identifiants canoniques doivent être inspectés séparément avant tout bilan de complétude.
+Ce registre est un état de consolidation documentaire établi à partir du catalogue, des quatre lots M182 5e, des sources pédagogiques versionnées dans GitHub et des trois documents de travail retrouvés dans la Library. Il ne certifie pas l'exhaustivité de toutes les archives de conversations, ni la qualité pédagogique finale de chaque leçon. Les 37 leçons structurées doivent encore être contrôlées intégralement, notamment leurs méthodes, exemples, exercices, révisions et évaluations.
 
 
 ## 7. Complément d'inventaire — sources pédagogiques déjà versionnées dans GitHub
