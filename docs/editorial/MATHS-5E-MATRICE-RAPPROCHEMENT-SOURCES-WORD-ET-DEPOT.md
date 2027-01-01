@@ -3,7 +3,7 @@
 - Date : 1er janvier 2027
 - Branche de travail : `docs/maths-5e-consolidation-20270101`
 - Objet : éviter de créer de nouvelles leçons alors que les mêmes contenus existent déjà sous d'autres identifiants éditoriaux ; retrouver les exercices et évaluations éventuellement réutilisables.
-- Statut : rapprochement thématique réalisé ; comparaison exhaustive item par item encore nécessaire pour les deux premiers lots Word.
+- Statut : rapprochement thématique réalisé ; comparaison item par item du lot statistiques/probabilités/proportionnalité documentée ; comparaison item par item du lot repérage/espace/symétrie/volumes encore nécessaire.
 
 ## 1. Inventaire des trois documents Word retrouvés dans la Library
 
