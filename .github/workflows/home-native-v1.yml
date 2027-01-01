@@ -3,6 +3,8 @@ name: HOME-NATIVE-V1
 on:
   push:
     branches: [integration/progression-hardening-m171-20261229]
+  pull_request:
+    branches: [integration/progression-hardening-m171-20261229]
   workflow_dispatch:
 
 permissions:
@@ -101,30 +103,47 @@ jobs:
             show_sanitized_failure /tmp/home-native-ci-db-reset.log
             exit 1
           fi
-          if ! npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack home-native-ci --output-format text >> "$GITHUB_ENV" 2> /tmp/home-native-ci-stack-status.log; then
+          set +x
+          umask 077
+          rm -f /tmp/home-native-supabase.raw /tmp/home-native-supabase.env /tmp/home-native-ci-stack-status.log
+          if ! npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack home-native-ci --output-format text > /tmp/home-native-supabase.raw 2> /tmp/home-native-ci-stack-status.log; then
             show_sanitized_failure /tmp/home-native-ci-stack-status.log
             exit 1
           fi
-      - name: Loopback aliases
+          while IFS='=' read -r name value; do
+            if [[ "$name" =~ ^[A-Z0-9_]+$ ]]; then
+              value="${value%\"}"; value="${value#\"}"
+              value="${value%\'}"; value="${value#\'}"
+              printf '%s=%q\n' "$name" "$value"
+            fi
+          done < /tmp/home-native-supabase.raw > /tmp/home-native-supabase.env
+          chmod 600 /tmp/home-native-supabase.env /tmp/home-native-ci-stack-status.log
+          rm -f /tmp/home-native-supabase.raw
+      - name: Loopback aliases (fichier protégé)
         run: |
-          strip_quotes() {
-            local value="$1"
-            value="${value%\"}"; value="${value#\"}"
-            value="${value%\'}"; value="${value#\'}"
-            printf '%s' "$value"
-          }
+          set +x
+          set -a
+          source /tmp/home-native-supabase.env
+          set +a
           {
-            echo "SUPABASE_URL=$(strip_quotes "$API_URL")"
-            echo "DATABASE_URL=$(strip_quotes "$DB_URL")"
-            echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SECRET_KEY:-$SERVICE_ROLE_KEY}")"
-            echo "SUPABASE_PUBLISHABLE_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
-            echo "SUPABASE_ANON_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
-            echo "MAILPIT_URL=$(strip_quotes "${MAILPIT_URL:-http://127.0.0.1:54324}")"
-          } >> "$GITHUB_ENV"
+            printf 'SUPABASE_URL=%q\n' "${API_URL:-$SUPABASE_URL}"
+            printf 'DATABASE_URL=%q\n' "${DATABASE_URL:-$DB_URL}"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%q\n' "${SUPABASE_SERVICE_ROLE_KEY:-${SERVICE_ROLE_KEY:-$SECRET_KEY}}"
+            printf 'SUPABASE_PUBLISHABLE_KEY=%q\n' "${SUPABASE_PUBLISHABLE_KEY:-${PUBLISHABLE_KEY:-$ANON_KEY}}"
+            printf 'SUPABASE_ANON_KEY=%q\n' "${SUPABASE_ANON_KEY:-${SUPABASE_PUBLISHABLE_KEY:-${PUBLISHABLE_KEY:-$ANON_KEY}}}"
+            printf 'MAILPIT_URL=%q\n' "${MAILPIT_URL:-http://127.0.0.1:54324}"
+          } >> /tmp/home-native-supabase.env
+          printf 'Local Supabase variable names (values withheld): '
+          sed -n 's/^\([A-Z0-9_][A-Z0-9_]*\)=.*/\1/p' /tmp/home-native-supabase.env | sort -u | tr '\n' ' '
+          printf '\n'
       - name: Real L3 regression suites
         run: |
+          set +x
+          set -a
+          source /tmp/home-native-supabase.env
+          set +a
           set -o pipefail
-          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m172.test.js tests/l3/m173.test.js tests/l3/m174.test.js tests/l3/m175.test.js tests/l3/m176.test.js tests/l3/m177.test.js tests/l3/m178.test.js tests/l3/m178-catalogue.test.js tests/l3/m179.test.js tests/l3/m180.test.js tests/l3/m181.test.js tests/l3/m182.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/l3.tap
+          node --test --test-concurrency=1 tests/l3/m160.test.js tests/l3/m163.test.js tests/l3/m164.test.js tests/l3/m165.test.js tests/l3/m165_1.test.js tests/l3/m165_1_1.test.js tests/l3/m168.test.js tests/l3/m170b1.test.js tests/l3/m172.test.js tests/l3/m173.test.js tests/l3/m174.test.js tests/l3/m175.test.js tests/l3/m176.test.js tests/l3/m177.test.js tests/l3/m178.test.js tests/l3/m178-catalogue.test.js tests/l3/m179.test.js tests/l3/m180.test.js tests/l3/m181.test.js tests/l3/m182.test.js tests/l3/m184.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/l3.tap
       - name: Integrated backend and application
         working-directory: backend
         env:
@@ -136,6 +155,10 @@ jobs:
           AI_BASE_URL: http://127.0.0.1:43330/v1/chat/completions
           AI_RUNTIME_PROVIDER: unconfigured
         run: |
+          set +x
+          set -a
+          source /tmp/home-native-supabase.env
+          set +a
           node --input-type=module -e "import {generateKeyPairSync,createHash} from 'node:crypto'; import {writeFileSync} from 'node:fs'; const pair=generateKeyPairSync('ed25519'); const privateKey=pair.privateKey.export({format:'der',type:'pkcs8'}).toString('base64url'); const publicKey=pair.publicKey.export({format:'der',type:'spki'}).toString('base64url'); const keyId=createHash('sha256').update(Buffer.from(publicKey,'base64url')).digest('hex'); const entry={keyId,publicKey,status:'active',activatedAt:new Date(0).toISOString(),retiredAt:null,acceptUntil:null,revokedAt:null}; const server={contractVersion:1,keyringVersion:1,activeKeyId:keyId,keys:[{...entry,privateKey}]}; const pub={contractVersion:1,keyringVersion:1,activeKeyId:keyId,keys:[entry]}; writeFileSync('/tmp/home-native-m181-server-keyring.json',JSON.stringify(server),{mode:0o600}); writeFileSync('/tmp/home-native-m181-public-keyring.json',JSON.stringify(pub),{mode:0o600});"
           export REVISION_OFFLINE_KEYRING="$(cat /tmp/home-native-m181-server-keyring.json)"
           export REVISION_OFFLINE_TTL_MS=3600000
@@ -143,7 +166,7 @@ jobs:
           echo $! > /tmp/home-native-ci-backend.pid
           unset REVISION_OFFLINE_KEYRING REVISION_OFFLINE_PRIVATE_KEY REVISION_OFFLINE_PUBLIC_KEY
           export REVISION_OFFLINE_PUBLIC_KEYRING="$(cat /tmp/home-native-m181-public-keyring.json)"
-          echo "REVISION_OFFLINE_PUBLIC_KEYRING=$REVISION_OFFLINE_PUBLIC_KEYRING" >> "$GITHUB_ENV"
+          printf 'REVISION_OFFLINE_PUBLIC_KEYRING=%q\n' "$REVISION_OFFLINE_PUBLIC_KEYRING" >> /tmp/home-native-supabase.env
           cd ../runtime-app
           node scripts/write-runtime-config.mjs > /tmp/home-native-ci-runtime-config.log 2>&1
           npm run build > /tmp/home-native-ci-build-integrated.log 2>&1
@@ -157,22 +180,36 @@ jobs:
             sleep 1
           done
           exit 1
-      - name: Integrated M166, M169, M174, M175, M177, child path, M178 and M180
+      - name: Integrated M166, M169, M174, M175, M177, child path, M178, M180 and M184
         working-directory: runtime-app
         run: |
+          set +x
+          set -a
+          source /tmp/home-native-supabase.env
+          set +a
           set -o pipefail
-          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m166.tap
-          node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m169.tap
-          node --test --test-concurrency=1 test/integrated/m174-curator.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m174.tap
-          node --test --test-concurrency=1 test/integrated/m175.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m175.tap
-          node --test --test-concurrency=1 test/integrated/m177.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m177.tap
-          node --test --test-concurrency=1 test/integrated/child-path.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-child-path.tap
-          node --test --test-concurrency=1 test/integrated/m178.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m178.tap
-          node --test --test-concurrency=1 test/integrated/m180.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m180.tap
+          status=0
+          node --test --test-concurrency=1 test/integrated/m166.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m166.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m169.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m169.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m174-curator.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m174.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m175.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m175.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m177.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m177.tap || status=1
+          node --test --test-concurrency=1 test/integrated/child-path.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-child-path.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m178.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m178.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m180.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m180.tap || status=1
+          node --test --test-concurrency=1 test/integrated/m184.e2e.test.js 2>&1 | tee /tmp/home-native-ci-artifacts/integrated-m184.tap || status=1
+          exit "$status"
       - name: Cleanup and collect proof
         if: always()
         working-directory: backend
         run: |
+          set +x
+          if [ -f /tmp/home-native-supabase.env ]; then
+            set -a
+            source /tmp/home-native-supabase.env
+            set +a
+          fi
+          rm -f /tmp/home-native-supabase.raw /tmp/home-native-supabase.env /tmp/home-native-ci-stack-status.log
           for pidfile in /tmp/home-native-ci-backend.pid /tmp/home-native-ci-vite.pid; do
             if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
           done

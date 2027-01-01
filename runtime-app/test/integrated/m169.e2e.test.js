@@ -15,9 +15,12 @@
 //  P1 — complétion entièrement hors ligne : couper avant la dernière réponse, terminer
 //       offline, outbox IndexedDB durable + zéro écriture SQL, reconnexion, une seule
 //       tentative et une seule récompense, session distante cleared cohérente.
-//  D  — diagnostic de capacité : rechargement complet ALORS QUE le réseau est encore coupé.
-//       Le bootstrap n'a pas de service worker : l'échec est mesuré et consigné honnêtement,
-//       puis la reprise après rétablissement prouve que la copie locale a survécu.
+//  D  — rechargement complet bloquant ALORS QUE le réseau est encore coupé : shell et
+//       configuration servis par le service worker, données familiales et session locale
+//       restaurées, quiz terminé hors ligne puis synchronisé une seule fois à la reconnexion.
+//  B1 — persistance et restauration hors ligne d'un espace invité avec un accès guest.
+//  B2 — réactualisation automatique du cache familial après reconnexion, sans reconstruction
+//       de l'écran ni requête simultanée redondante.
 //
 // Exécution : orchestrée par .github/workflows/m169-offline-resilience.yml (Supabase local
 // Docker du runner CI, backend node src/server.js sur 127.0.0.1:43229, Vite preview sur
@@ -25,6 +28,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createDatabase } from '../../../backend/src/db.js';
 import { parseRuntimeConfig, createFlamQuizRuntime } from '../../../runtime/src/index.js';
@@ -154,6 +158,11 @@ test.after(async () => {
   await state.sql?.end().catch(() => {});
 });
 
+async function capture(page, name) {
+  mkdirSync('/tmp/m169-artifacts', { recursive: true });
+  await page.screenshot({ path: `/tmp/m169-artifacts/${name}.png`, fullPage: true });
+}
+
 async function newAppContext(label) {
   const context = await state.browser.newContext();
   const page = await context.newPage();
@@ -161,20 +170,22 @@ async function newAppContext(label) {
   const violations = [];
   const pageErrors = [];
   const consoleErrors = [];
+  const familySnapshotRequests = { count: 0 };
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('console', message => {
     if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 600));
   });
   page.on('request', request => {
     try {
-      const host = new URL(request.url()).hostname;
-      if (!LOOPBACK_HOSTS.has(host) && !PUBLIC_FONT_HOSTS.has(host)) violations.push(request.url());
+      const url = new URL(request.url());
+      if (request.method() === 'GET' && url.pathname.endsWith('/family/snapshot')) familySnapshotRequests.count += 1;
+      if (!LOOPBACK_HOSTS.has(url.hostname) && !PUBLIC_FONT_HOSTS.has(url.hostname)) violations.push(request.url());
     } catch { /* URL non analysable ignorée */ }
   });
   // Seul blocage réseau : Google Fonts (hors flux applicatif, déterminisme sans Internet).
   // AUCUNE route ne simule une panne : la coupure utilise context.setOffline uniquement.
   await page.route(url => PUBLIC_FONT_HOSTS.has(new URL(url).hostname), route => route.abort());
-  const entry = { label, context, page, violations, pageErrors, consoleErrors };
+  const entry = { label, context, page, violations, pageErrors, consoleErrors, familySnapshotRequests };
   state.contexts.push(entry);
   return entry;
 }
@@ -221,6 +232,54 @@ async function backToFamilyHome(page, email) {
   await page.waitForFunction(() => document.querySelector('#profile-form') || document.querySelector('#auth-form'), undefined, { timeout: 40000 });
   if (await page.locator('#auth-form').count()) await loginViaUi(page, email);
   await page.locator('#profile-form').waitFor({ timeout: 40000 });
+}
+
+async function waitForAppShell(page) {
+  await page.waitForFunction(async () => {
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return false;
+    const registration = await navigator.serviceWorker.ready;
+    if (registration.active?.state !== 'activated') return false;
+    const cacheName = (await caches.keys()).find(name => name.startsWith('flamquiz-app-shell-'));
+    if (!cacheName) return false;
+    const cache = await caches.open(cacheName);
+    const scope = new URL(registration.scope);
+    const required = ['./index.html', './runtime-config.json', './legacy/index.html', './legacy/revision-legacy-sw.js'];
+    const matches = await Promise.all(required.map(path => cache.match(new URL(path, scope).href)));
+    return matches.every(Boolean);
+  }, undefined, { timeout: 40000 });
+  return await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready;
+    const cacheName = (await caches.keys()).find(name => name.startsWith('flamquiz-app-shell-'));
+    const cache = await caches.open(cacheName);
+    return {
+      cacheName,
+      controlled: Boolean(navigator.serviceWorker.controller),
+      precached: (await cache.keys()).length,
+      scope: registration.scope
+    };
+  });
+}
+
+async function readFamilyCacheEnvelopes(page) {
+  return await page.evaluate(() => Object.keys(localStorage)
+    .filter(key => key.startsWith('flamquiz.family-snapshot.v1.'))
+    .map(key => {
+      const envelope = JSON.parse(localStorage.getItem(key));
+      return { key, userId: envelope.userId, at: envelope.at, access: envelope.access, snapshot: envelope.snapshot };
+    }));
+}
+
+async function waitForFamilyCache(page, { revision, accessKind } = {}) {
+  await page.waitForFunction(({ revision, accessKind }) => Object.keys(localStorage)
+    .filter(key => key.startsWith('flamquiz.family-snapshot.v1.'))
+    .some(key => {
+      try {
+        const envelope = JSON.parse(localStorage.getItem(key));
+        return (revision === undefined || envelope.snapshot?.revision === revision)
+          && (accessKind === undefined || envelope.access?.kind === accessKind);
+      } catch { return false; }
+    }), { revision, accessKind }, { timeout: 30000 });
+  return await readFamilyCacheEnvelopes(page);
 }
 
 async function gameFrame(page, entry) {
@@ -348,7 +407,7 @@ async function seedFixture(runtime, profileId, familyId, fixture) {
   await runtime.putProfileDocument(profileId, fixture.document.id, fixture.document, 0);
 }
 
-test('M169 — résilience réelle d’un quiz hors ligne (P0 mid-quiz, P1 complétion, diagnostic reload)', async (t) => {
+test('M169/M185 — résilience réelle hors ligne (P0, P1, P2, rechargement D, cache invité B1 et reconnexion B2)', async (t) => {
   const app1 = await newAppContext('appareil-1');
   const page = app1.page;
   const context = app1.context;
@@ -537,62 +596,176 @@ test('M169 — résilience réelle d’un quiz hors ligne (P0 mid-quiz, P1 compl
     assertCleanBrowser(app2);
   });
 
-  await t.test('D. diagnostic : rechargement complet ALORS QUE le réseau est encore coupé', async () => {
+  await t.test('D. rechargement complet hors ligne bloquant, fin du quiz et synchronisation unique', async () => {
     const chloeId = state.profiles['Chloe M169'];
     await backToFamilyHome(page, state.email);
+    const shell = await waitForAppShell(page);
+    assert.equal(shell.controlled, true);
+    assert.ok(shell.precached >= 4);
     await openChildSpace(page, chloeId);
     let frame = await gameFrame(page, app1);
     await startQuiz(frame, QUIZ_D.document.title);
     await answerQuestion(frame, '6 plus 6', '12');
     await frame.locator('canvas[aria-label*="7 plus 7"]').waitFor({ timeout: 20000 });
     await waitForLocalSession(page, chloeId, { questionIndex: 1, score: 1 }, 'Q1 en ligne');
+    const baseline = await waitForSql('session D synchronisée avant coupure',
+      () => sessionDocument(chloeId), row => row && row.payload && row.payload.questionIndex === 1);
 
     await context.setOffline(true);
+    await new Promise(resolve => setTimeout(resolve, 600));
     await answerQuestion(frame, '7 plus 7', '14');
     await frame.locator('canvas[aria-label*="8 plus 8"]').waitFor({ timeout: 20000 });
     await waitForLocalSession(page, chloeId, { questionIndex: 2, score: 2 }, 'Q2 hors ligne');
+    const during = await sessionDocument(chloeId);
+    assert.equal(Number(during.revision), Number(baseline.revision));
 
-    // Rechargement complet pendant que le réseau est TOUJOURS coupé. Le bootstrap n'a pas de
-    // service worker : on MESURE la limite sans la masquer (aucune route Playwright ouverte).
-    let reloadError = null;
-    try {
-      await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
-    } catch (error) {
-      reloadError = error;
-    }
-    const appAvailableOffline = await page.locator('#auth-form, #child-picker, #profile-form').count();
-    // Diagnostic MESURÉ et consigné (artefacts CI), sans imposer de résultat : selon les
-    // en-têtes de cache HTTP du serveur statique, le navigateur peut ou non servir le shell
-    // sans réseau. Aucun service worker n'existe dans le bootstrap. Dans les deux cas, on
-    // vérifie ci-dessous que la copie locale a survécu et que la reprise est fidèle.
-    console.log(JSON.stringify({
-      m169Diagnostic: 'reload-still-offline',
-      reloadError: reloadError ? String(reloadError.message).slice(0, 300) : null,
-      appScreensAvailableOffline: appAvailableOffline,
-      conclusion: reloadError || appAvailableOffline === 0
-        ? 'shell non rechargeable hors ligne : limite consignée, copie locale préservée'
-        : 'shell servi hors ligne (cache HTTP) : capacité à analyser dans le rapport'
-    }));
-
-    // La copie locale a survécu au rechargement échoué : après rétablissement, l'application
-    // se recharge et la session est reprise à la question exacte.
-    await context.setOffline(false);
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.locator('#child-picker').waitFor({ timeout: 40000 });
+    await page.locator('[data-family-offline]').waitFor({ timeout: 30000 });
+    const config = await page.evaluate(async () => {
+      const response = await fetch('./runtime-config.json');
+      return { status: response.status, body: await response.json() };
+    });
+    assert.equal(config.status, 200);
+    assert.equal(config.body.schemaVersion, 1);
+    assert.equal(config.body.api.baseUrl.replace(/\/$/, ''), API_BASE_URL);
+    const restoredCache = await readFamilyCacheEnvelopes(page);
+    assert.equal(restoredCache.length, 1);
+    assert.equal(restoredCache[0].access.kind, 'adult');
+    assert.equal(restoredCache[0].snapshot.data.familyId, state.familyId);
+    assert.ok(restoredCache[0].snapshot.data.profiles.some(profile => profile.profileId === chloeId));
+    const restoredSession = await readLocalSession(page, chloeId);
+    assert.equal(restoredSession.questionIndex, 2);
+    assert.equal(restoredSession.score, 2);
+    assert.equal(restoredSession.profileId, chloeId);
+    await capture(page, 'm185-d-offline-reload');
+
     await openChildSpace(page, chloeId);
     await page.locator('[data-paused-quiz]').waitFor({ timeout: 40000 });
     await page.locator('#resume-quiz').click();
     frame = page.frameLocator('iframe.game-frame');
-    await frame.locator('canvas[aria-label*="8 plus 8"]').waitFor({ timeout: 40000 });
-    assert.equal(await frame.locator('canvas[aria-label*="6 plus 6"]').count(), 0, 'la question 1 n’est pas rejouée');
-    assert.equal(await frame.locator('canvas[aria-label*="7 plus 7"]').count(), 0, 'la question 2 n’est pas rejouée');
-    const resumed = await readLocalSession(page, chloeId);
-    assert.equal(resumed.questionIndex, 2, 'reprise à la question exacte après reload offline échoué');
-    assert.equal(resumed.score, 2, 'score préservé');
-    assert.equal(resumed.profileId, chloeId, 'profil d’origine préservé');
+    try {
+      await frame.locator('canvas[aria-label*="8 plus 8"]').waitFor({ timeout: 40000 });
+    } catch (error) {
+      await capture(page, 'm185-d-offline-resume-failure');
+      throw error;
+    }
+    await capture(page, 'm185-d-offline-quiz-resumed');
+    assert.equal(await frame.locator('canvas[aria-label*="6 plus 6"]').count(), 0);
+    assert.equal(await frame.locator('canvas[aria-label*="7 plus 7"]').count(), 0);
+    await answerQuestion(frame, '8 plus 8', '16', { last: true });
+    await frame.getByText('Tu as obtenu :').waitFor({ timeout: 60000 });
+    await frame.getByText('3 / 3').waitFor({ timeout: 30000 });
+    await frame.getByText(/en attente de synchronisation/).waitFor({ timeout: 60000 });
+    await waitForLocalSession(page, chloeId, { status: 'cleared' }, 'fin D hors ligne');
+    assert.ok(await pendingOutboxCount(page) >= 1);
+    assert.equal((await attemptsFor(chloeId, QUIZ_D.document.id)).length, 0);
+    const rewardsDuring = await state.sql`select count(*)::int as n from flamquiz.reward_events where profile_id = ${chloeId}`;
+    assert.equal(rewardsDuring[0].n, 0);
+    const clearedDuring = await sessionDocument(chloeId);
+    assert.equal(Number(clearedDuring.revision), Number(baseline.revision));
+    await capture(page, 'm185-d-offline-quiz-complete');
 
-    // Nettoyage du scénario : abandon propre pour ne pas laisser de session active.
+    await context.setOffline(false);
+    const attempts = await waitForSql('tentative D unique après reconnexion sans rechargement',
+      () => attemptsFor(chloeId, QUIZ_D.document.id), rows => rows.length === 1, 60000);
+    assert.equal(Number(attempts[0].outcome.earnedPoints), 3);
+    const rewards = await state.sql`
+      select stars from flamquiz.reward_events where profile_id = ${chloeId} and attempt_id = ${attempts[0].attempt_id}`;
+    assert.equal(rewards.length, 1);
+    assert.equal(Number(rewards[0].stars), 0);
+    await waitForSql('session D distante cleared',
+      () => sessionDocument(chloeId), row => row && row.payload && row.payload.status === 'cleared', 60000);
+    await capture(page, 'm185-d-reconnected');
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('#child-picker').waitFor({ timeout: 40000 });
+    await openChildSpace(page, chloeId);
+    assert.equal(await page.locator('[data-paused-quiz]').count(), 0);
+    assert.equal((await attemptsFor(chloeId, QUIZ_D.document.id)).length, 1);
+    const rewardsAfterReload = await state.sql`
+      select stars from flamquiz.reward_events where profile_id = ${chloeId} and attempt_id = ${attempts[0].attempt_id}`;
+    assert.equal(rewardsAfterReload.length, 1);
     await leaveChildSpace(page);
     assertCleanBrowser(app1);
+  });
+
+  await t.test('B1. le cache invité conserve son accès guest après redémarrage hors ligne', async () => {
+    const guestApp = await newAppContext('invite-m185');
+    const guestPage = guestApp.page;
+    await guestPage.goto(APP_ORIGIN + '/', { waitUntil: 'domcontentloaded' });
+    await guestPage.locator('#guest-start').waitFor({ timeout: 30000 });
+    await guestPage.locator('#guest-start').click();
+    await guestPage.locator('#guest-bootstrap-form').waitFor({ timeout: 30000 });
+    await guestPage.locator('#guest-bootstrap-form input[name=displayName]').fill('Invité M185');
+    await guestPage.locator('#guest-bootstrap-form select[name=level]').selectOption('6e');
+    await guestPage.locator('#guest-bootstrap-form button[type=submit]').click();
+    await guestPage.locator('[data-screen=guest-space]').waitFor({ timeout: 30000 });
+    const persisted = await waitForFamilyCache(guestPage);
+    assert.equal(persisted.length, 1);
+    assert.equal(persisted[0].access.kind, 'guest');
+    assert.equal(persisted[0].snapshot.data.profiles[0].displayName, 'Invité M185');
+    await waitForAppShell(guestPage);
+
+    await guestApp.context.setOffline(true);
+    await guestPage.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+    await guestPage.locator('[data-screen=guest-space]').waitFor({ timeout: 40000 });
+    await guestPage.locator('[data-family-offline]').waitFor({ timeout: 30000 });
+    const restored = await readFamilyCacheEnvelopes(guestPage);
+    assert.equal(restored.length, 1);
+    assert.equal(restored[0].access.kind, 'guest');
+    assert.match(await guestPage.locator('[data-screen=guest-space]').innerText(), /Invité M185/);
+    await capture(guestPage, 'm185-b1-guest-offline');
+    assertCleanBrowser(guestApp);
+  });
+
+  await t.test('B2. la reconnexion réactualise le cache familial sans reconstruire ni dupliquer la requête', async () => {
+    const reconnectApp = await newAppContext('reconnexion-m185');
+    const reconnectPage = reconnectApp.page;
+    const reconnectContext = reconnectApp.context;
+    await loginViaUi(reconnectPage, state.email);
+    await reconnectPage.locator('#profile-form').waitFor({ timeout: 40000 });
+    await waitForAppShell(reconnectPage);
+    const initial = await waitForFamilyCache(reconnectPage, { accessKind: 'adult' });
+    assert.equal(initial.length, 1);
+    const cachedRevision = initial[0].snapshot.revision;
+
+    await reconnectContext.setOffline(true);
+    await reconnectPage.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+    await reconnectPage.locator('#profile-form').waitFor({ timeout: 40000 });
+    await reconnectPage.locator('[data-family-offline]').waitFor({ timeout: 30000 });
+    await reconnectPage.evaluate(() => { document.querySelector('#profile-form').dataset.m185Probe = 'conserve'; });
+    const serverBefore = await state.node.getFamilySnapshot();
+    const created = await state.node.createProfile('Reconnexion M185', serverBefore.snapshot.revision, '6e');
+    const newerRevision = created.familySnapshot.revision;
+    assert.ok(newerRevision > cachedRevision);
+    const requestsBefore = reconnectApp.familySnapshotRequests.count;
+
+    await reconnectContext.setOffline(false);
+    const refreshed = await waitForFamilyCache(reconnectPage, { revision: newerRevision, accessKind: 'adult' });
+    assert.equal(refreshed.length, 1);
+    assert.ok(refreshed[0].snapshot.data.profiles.some(profile => profile.displayName === 'Reconnexion M185'));
+    assert.equal(reconnectApp.familySnapshotRequests.count, requestsBefore + 1);
+    assert.equal(await reconnectPage.locator('#profile-form').getAttribute('data-m185-probe'), 'conserve');
+    assert.equal(await reconnectPage.locator('#profile-form').count(), 1);
+    await reconnectPage.waitForTimeout(300);
+    assert.equal(reconnectApp.familySnapshotRequests.count, requestsBefore + 1);
+    await capture(reconnectPage, 'm185-b2-reconnected');
+
+    await reconnectContext.setOffline(true);
+    await reconnectPage.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+    await reconnectPage.locator('#profile-form').waitFor({ timeout: 40000 });
+    await reconnectPage.locator('[data-family-offline]').waitFor({ timeout: 30000 });
+    await reconnectPage.evaluate(() => { document.querySelector('#profile-form').dataset.m185Probe = 'conserve-erreur'; });
+    const cacheKey = refreshed[0].key;
+    const beforeFailure = await reconnectPage.evaluate(key => localStorage.getItem(key), cacheKey);
+    const failureRequestsBefore = reconnectApp.familySnapshotRequests.count;
+    await reconnectPage.evaluate(() => window.dispatchEvent(new Event('online')));
+    await reconnectPage.waitForTimeout(1000);
+    assert.equal(reconnectApp.familySnapshotRequests.count, failureRequestsBefore + 1);
+    assert.equal(await reconnectPage.evaluate(key => localStorage.getItem(key), cacheKey), beforeFailure);
+    assert.equal(await reconnectPage.locator('#profile-form').getAttribute('data-m185-probe'), 'conserve-erreur');
+    assert.equal(await reconnectPage.locator('[data-family-offline]').count(), 1);
+    assertCleanBrowser(reconnectApp);
   });
 });
