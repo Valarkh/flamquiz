@@ -183,11 +183,13 @@ Lorsque deux droites sont coupées par une sécante :
 - les angles **alternes-internes** sont situés entre les deux droites et de part et d'autre de la sécante ;
 - les angles **correspondants** occupent la même position autour des deux points d'intersection.
 
-Deux propriétés utiles :
-1. Si deux droites sont parallèles, alors les angles alternes-internes qu'elles déterminent avec une sécante ont la même mesure.
-2. Si deux droites déterminent avec une sécante une paire d'angles correspondants de même mesure, alors ces deux droites sont parallèles.
+Quatre propriétés permettent de raisonner dans les deux sens :
+1. **Propriété directe des alternes-internes :** si deux droites sont parallèles, alors les angles alternes-internes qu'elles déterminent avec une sécante ont la même mesure.
+2. **Propriété directe des correspondants :** si deux droites sont parallèles, alors les angles correspondants qu'elles déterminent avec une sécante ont la même mesure.
+3. **Réciproque des alternes-internes :** si une paire d'angles alternes-internes formés par deux droites et une même sécante a la même mesure, alors ces deux droites sont parallèles.
+4. **Réciproque des correspondants :** si une paire d'angles correspondants formés par deux droites et une même sécante a la même mesure, alors ces deux droites sont parallèles.
 
-La deuxième phrase est une réciproque : elle permet de conclure au parallélisme à partir de l'égalité d'angles correspondants. Il faut identifier correctement les angles et vérifier qu'ils sont bien dans la configuration décrite.
+Une réciproque ne s'applique pas à deux angles quelconques. Il faut d'abord identifier la position des angles : alternes-internes (entre les deux droites et de part et d'autre de la sécante) ou correspondants (même position relative aux deux intersections).
 
 ### Exemple résolu
 Les droites (d) et (e) sont coupées par une sécante. Deux angles correspondants mesurent chacun 72°.
@@ -236,6 +238,118 @@ Réponse : **C**. Une figure à l'échelle ou son apparence ne remplace pas une 
 Deux droites (d) et (e) sont coupées par une sécante. Une paire d'angles correspondants mesure 112° et 112°. Rédige une justification du parallélisme.
   
 **Correction attendue :** les deux angles sont correspondants et de même mesure. D'après la réciproque de la propriété des angles correspondants, les droites (d) et (e) sont parallèles.
+
+### Banque complémentaire d'exercices — intégration du lot Word du 1er janvier 2027
+
+Les exercices ci-dessous sont rattachés à M5-GEO-C03 ; ils ne constituent pas une nouvelle leçon ni un nouvel identifiant canonique. Ils complètent les trois QCM et le transfert déjà présents. Les répétitions de compétence sont conservées comme entraînement progressif, mais doivent être dédoublonnées au niveau du futur catalogue question par question.
+
+**Exercice 1 — Reconnaître des angles alternes-internes**
+
+Deux droites sont coupées par une sécante. Comment reconnaît-on une paire d'angles alternes-internes ?
+
+**Correction :** ils sont situés entre les deux droites et de part et d'autre de la sécante. Leur position suffit à les identifier ; il n'est pas nécessaire de mesurer les angles.
+
+**Exercice 2 — Reconnaître des angles correspondants**
+
+Comment reconnaît-on deux angles correspondants ?
+
+**Correction :** ils occupent la même position relative autour des deux points d'intersection : même côté de la sécante et même position autour de chaque intersection.
+
+**Exercice 3 — Propriété directe des correspondants**
+
+Les droites (d) et (e) sont parallèles. Deux angles correspondants sont formés par une sécante. Le premier mesure 47°. Combien mesure le second ?
+
+**Correction :** 47°, car les angles correspondants sont égaux lorsque les droites sont parallèles.
+
+**Exercice 4 — Propriété directe des alternes-internes**
+
+Deux droites parallèles sont coupées par une sécante. Un angle alterne-interne mesure 132°. Détermine son angle alterne-interne associé.
+
+**Correction :** 132°, car les angles alternes-internes sont égaux lorsque les droites sont parallèles.
+
+**Exercice 5 — Réciproque des correspondants**
+
+Deux angles correspondants mesurent 75° chacun. Que peut-on conclure si ces angles sont formés par les mêmes deux droites et une sécante ?
+
+**Correction :** les deux droites sont parallèles, d'après la réciproque de la propriété des angles correspondants.
+
+**Exercice 6 — Réciproque des alternes-internes**
+
+Deux angles alternes-internes mesurent 109° et 109°. Peut-on conclure que les deux droites sont parallèles ? Justifie.
+
+**Correction :** oui, à condition que les angles soient bien alternes-internes par rapport aux deux droites et à la sécante. Ils sont égaux ; la réciproque permet de conclure au parallélisme.
+
+**Exercice 7 — Attention à la position**
+
+Deux angles de 60° sont indiqués sur une figure, mais ils sont tous les deux du même côté de la sécante et à l'intérieur des deux droites. Peut-on appliquer la réciproque des angles alternes-internes ?
+
+**Correction :** non. Ils ne sont pas alternes-internes puisqu'ils sont du même côté de la sécante. Leur égalité ne suffit pas à appliquer cette réciproque.
+
+**Exercice 8 — Calcul d'angle correspondant**
+
+Deux droites parallèles sont coupées par une sécante. Un angle correspondant mesure 124°. Calcule l'autre angle correspondant.
+
+**Correction :** 124°, par la propriété directe des angles correspondants.
+
+**Exercice 9 — Calcul d'angle**
+
+Un angle correspondant à un angle de 68° est recherché. Les deux droites sont parallèles. Quelle est sa mesure ?
+
+**Correction :** 68°. Les angles correspondants sont égaux lorsque les droites sont parallèles ; il ne faut pas soustraire à 180°.
+
+**Exercice 10 — Rédiger une démonstration**
+
+Sur une figure, les angles A et B sont alternes-internes. On sait que A = 83° et B = 83°. Rédige une conclusion complète.
+
+**Correction :** les angles A et B sont alternes-internes et ont la même mesure. D'après la réciproque de la propriété des angles alternes-internes, les deux droites coupées par la sécante sont parallèles.
+
+**Exercice 11 — Calculer puis démontrer**
+
+Deux angles correspondants mesurent 3x + 20° et 5x − 30°. On sait qu'ils sont égaux. Calcule x puis indique la conclusion géométrique.
+
+**Correction :** 3x + 20 = 5x − 30, donc 50 = 2x et x = 25. Chaque angle mesure 95°. Comme ils sont correspondants et égaux, les deux droites sont parallèles par la réciproque.
+
+**Exercice 12 — Repérer une justification incomplète**
+
+Malo écrit : « Les angles sont égaux, donc les droites sont parallèles. » Pourquoi cette justification est-elle incomplète ?
+
+**Correction :** il n'identifie pas la position des angles. Il faut préciser qu'il s'agit d'angles alternes-internes ou correspondants, formés par les deux droites et une même sécante. Une égalité quelconque ne suffit pas.
+
+**Exercice 13 — Choisir le bon raisonnement**
+
+On sait que deux droites sont parallèles et qu'une paire d'angles alternes-internes est formée. Faut-il utiliser une propriété ou une réciproque pour calculer le second angle ?
+
+**Correction :** la propriété directe : les droites sont parallèles, donc les angles alternes-internes sont égaux.
+
+**Exercice 14 — Problème de synthèse**
+
+Une sécante coupe deux droites. Une paire d'angles correspondants vaut 2x + 15° et 3x − 25°. Les angles sont égaux. Calcule x et explique ce que cela permet d'affirmer.
+
+**Correction :** 2x + 15 = 3x − 25, donc x = 40. Les deux angles mesurent 95°. Puisqu'ils sont correspondants et égaux, la réciproque permet d'affirmer que les deux droites sont parallèles.
+
+### Automatismes complémentaires
+
+1. Si deux droites parallèles sont coupées par une sécante, que peut-on dire des angles correspondants ? **Ils sont égaux.**
+2. Quelle réciproque permet de prouver que deux droites sont parallèles à partir d'une paire d'angles alternes-internes égaux ? **La réciproque de la propriété des angles alternes-internes.**
+3. Deux angles correspondants mesurent 91° et 89°. Peut-on conclure au parallélisme ? **Non, ils ne sont pas égaux.**
+4. Une paire d'angles alternes-internes est égale à 125°. Quelle est la conclusion ? **Les deux droites sont parallèles.**
+5. La propriété directe part-elle du parallélisme ou de l'égalité des angles ? **Du parallélisme.**
+
+### Mini-évaluation complémentaire (sur 10 points)
+
+a) Définis deux angles alternes-internes. (2 points)
+
+b) Deux angles correspondants sont formés par une sécante à deux droites parallèles. Le premier mesure 116°. Donne la mesure du second et la propriété utilisée. (2 points)
+
+c) Deux angles alternes-internes mesurent 72° chacun. Que peut-on conclure ? (2 points)
+
+d) Deux angles correspondants mesurent 4x + 8° et 6x − 22°. Ils sont égaux. Calcule x. (2 points)
+
+e) Pourquoi faut-il identifier la position des angles avant d'utiliser une réciproque ? (2 points)
+
+**Corrigé :** a) ils sont situés entre les deux droites et de part et d'autre de la sécante ; b) 116°, propriété directe des angles correspondants ; c) les deux droites sont parallèles, par la réciproque des alternes-internes ; d) 4x + 8 = 6x − 22, donc 30 = 2x et x = 15 ; e) la réciproque ne s'applique qu'à une paire d'angles alternes-internes ou correspondants formée par les deux droites et une même sécante.
+
+**Limite de support :** les descriptions textuelles ne remplacent pas des figures annotées. Avant utilisation élève, ajouter des schémas exacts pour identifier les positions des angles, sans suggérer visuellement une propriété qui n'est pas donnée.
 
 ### Critère de maîtrise
 L'élève identifie sans ambiguïté une paire d'angles correspondants ou alternes-internes, distingue propriété et réciproque, et rédige une conclusion correctement justifiée.

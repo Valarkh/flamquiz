@@ -58,10 +58,10 @@ Les thèmes historiques NC01–NC10 sont attestés dans l'inventaire, mais leurs
 | NC09 | OPS-09 | Diviser un nombre décimal par un nombre décimal | Reconstitution ; contrôler les transformations équivalentes |
 | NC10 | OPS-10 | Estimer et contrôler la vraisemblance d'un résultat | Reconstitution ; conserver l'estimation distincte du résultat exact |
 
-**Gaps à combler dans le lot opérations :**
-1. OPS-07 a été complété avec quotient/reste euclidien, condition 0≤r<b et factorisation simple d'entiers.
-2. OPS-11 apporte multiplication/division par 10/100/1 000 et produits décimaux simples.
-3. Le lien vers un algorithme de calcul numérique reste à confirmer dans le domaine pensée informatique.
+**Points de contrôle du lot opérations :**
+1. OPS-07 contient le quotient/reste euclidien, la condition 0≤r<b et la factorisation simple d'entiers.
+2. OPS-11 est intégré dans la leçon canonique existante `multiplier-et-diviser-par-10-100-et-1-000-et-calculer-des-produits-decimaux-simples` du lot M182 ; ne pas créer une 11e leçon OPS.
+3. Le lien avec les algorithmes de calcul numérique est rapproché de PI-02/PI-04/PI-05 ; audit croisé des exercices restant à faire.
 4. Contrôler que les critères 2/5/10 sont traités comme acquis antérieurs et que les critères 3/9 sont enseignés en 5e.
 
 ## 4. Correspondance canonique — nombres relatifs NC11 à NC21
@@ -70,17 +70,17 @@ Les thèmes historiques NC01–NC10 sont attestés dans l'inventaire, mais leurs
 |---|---|---|---|---|
 | NC11 | MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md | Comprendre les nombres relatifs | `5e.maths.nombres-et-calculs.comprendre-les-nombres-relatifs` | Entrée éditoriale ; M182 lot 01 ; corps historique exact non démontré |
 | NC12 | COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md, REL-PLACEMENT | Lire et placer un nombre relatif sur une droite graduée | `5e.maths.nombres-et-calculs.lire-et-placer-un-nombre-relatif-sur-une-droite-graduee` | Entrée éditoriale ; M182 lot 01 ; reconstitution à auditer |
-| NC13 | LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md | Comparer et ranger des nombres relatifs décimaux | `5e.maths.nombres-et-calculs.comparer-et-ranger-des-nombres-relatifs-decimaux` | Entrée éditoriale ; M182 à préparer au lot suivant |
-| NC14 | même fichier | Déterminer l'opposé d'un nombre relatif | `5e.maths.nombres-et-calculs.determiner-l-oppose-d-un-nombre-relatif` | Entrée éditoriale ; M182 à préparer au lot suivant |
-| NC15 | même fichier | Comprendre la distance à zéro et la valeur absolue | `5e.maths.nombres-et-calculs.comprendre-la-distance-a-zero-et-la-valeur-absolue` | Entrée éditoriale ; M182 à préparer au lot suivant |
+| NC13 | LECONS-RELATIFS-RECONSTITUEES-SANS-ID-CANONIQUE.md ; `MATHS-5E-RELATIFS-LOT02.json` | Comparer et ranger des nombres relatifs décimaux | `5e.maths.nombres-et-calculs.comparer-et-ranger-des-nombres-relatifs-decimaux` | Entrée éditoriale structurée dans M182 lot 02 ; 5 questions ; brouillon à auditer |
+| NC14 | même source ; `MATHS-5E-RELATIFS-LOT02.json` | Déterminer l'opposé d'un nombre relatif | `5e.maths.nombres-et-calculs.determiner-l-oppose-d-un-nombre-relatif` | Entrée éditoriale structurée dans M182 lot 02 ; 5 questions ; brouillon à auditer |
+| NC15 | même source ; `MATHS-5E-RELATIFS-LOT02.json` | Comprendre la distance à zéro et la valeur absolue | `5e.maths.nombres-et-calculs.comprendre-la-distance-a-zero-et-la-valeur-absolue` | Entrée éditoriale structurée dans M182 lot 02 ; 5 questions ; brouillon à auditer |
 | NC16 | MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md | Additionner deux nombres relatifs décimaux de même signe | `5e.maths.nombres-et-calculs.additionner-deux-nombres-relatifs-decimaux-de-meme-signe` | Entrée éditoriale ; M182 lot 01 ; calculs initiaux contrôlés |
 | NC17 | même fichier | Additionner deux nombres relatifs décimaux de signes différents | `5e.maths.nombres-et-calculs.additionner-deux-nombres-relatifs-decimaux-de-signes-differents` | Entrée éditoriale ; M182 lot 01 ; calculs initiaux contrôlés |
-| NC18 | NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md | Soustraire deux nombres relatifs | `5e.maths.nombres-et-calculs.soustraire-deux-nombres-relatifs` | Entrée éditoriale ; M182 à préparer au lot suivant |
-| NC19 | même fichier | Simplifier une somme de nombres relatifs avec des parenthèses | `5e.maths.nombres-et-calculs.simplifier-une-somme-de-nombres-relatifs-avec-des-parentheses` | Entrée éditoriale ; M182 à préparer au lot suivant |
-| NC20 | même fichier | Enchaîner additions et soustractions de nombres relatifs | `5e.maths.nombres-et-calculs.enchainer-additions-et-soustractions-de-nombres-relatifs` | Entrée éditoriale ; M182 à préparer au lot suivant |
-| NC21 | même fichier | Résoudre des problèmes avec des nombres relatifs | `5e.maths.nombres-et-calculs.resoudre-des-problemes-avec-des-nombres-relatifs` | Entrée éditoriale ; M182 à préparer au lot suivant |
+| NC18 | NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md ; `MATHS-5E-RELATIFS-LOT02.json` | Soustraire deux nombres relatifs | `5e.maths.nombres-et-calculs.soustraire-deux-nombres-relatifs` | Entrée éditoriale structurée dans M182 lot 02 ; 17 questions ; brouillon à auditer |
+| NC19 | même source ; `MATHS-5E-RELATIFS-LOT02.json` | Simplifier une somme de nombres relatifs avec des parenthèses | `5e.maths.nombres-et-calculs.simplifier-une-somme-de-nombres-relatifs-avec-des-parentheses` | Entrée éditoriale structurée dans M182 lot 02 ; 11 questions ; brouillon à auditer |
+| NC20 | même source ; `MATHS-5E-RELATIFS-LOT02.json` | Enchaîner additions et soustractions de nombres relatifs | `5e.maths.nombres-et-calculs.enchainer-additions-et-soustractions-de-nombres-relatifs` | Entrée éditoriale structurée dans M182 lot 02 ; 12 questions ; brouillon à auditer |
+| NC21 | même source ; `MATHS-5E-RELATIFS-LOT02.json` | Résoudre des problèmes avec des nombres relatifs | `5e.maths.nombres-et-calculs.resoudre-des-problemes-avec-des-nombres-relatifs` | Entrée éditoriale structurée dans M182 lot 02 ; 16 questions ; brouillon à auditer |
 
-Les codes L-REL-* et les codes de travail NC restent des références de provenance. Les 11 IDs applicatifs ci-dessus sont les identifiants canoniques enregistrés ; les contenus NC13–15 et NC18–21 restent à migrer dans M182.
+Les codes L-REL-* et les codes de travail NC restent des références de provenance. Les 11 IDs applicatifs ci-dessus sont les identifiants canoniques enregistrés. Les contenus NC13–15 et NC18–21 sont désormais représentés dans M182 lot 02 : 7 leçons et 71 questions principales. Cette intégration structurelle ne vaut pas validation pédagogique ; le contrôle des cours complets, calculs, distracteurs, progression et évaluations reste à faire.
 
 ## 5. Correspondance canonique — fractions F01 à F13
 
@@ -194,7 +194,7 @@ La proposition produit 11 thèmes canoniques après fusion de la distributivité
 
 ### Identifiants déterministes calculés — proposition recalculée après fusion
 
-Les identifiants ci-dessous reproduisent la fonction réelle `makeLessonId` de `runtime/src/lesson-id.js` (normalisation NFD, minuscules, remplacement des caractères non alphanumériques, assemblage niveau/matière/chapitre/titre). Ils sont tous inférieurs à 128 caractères. Ils restent proposés jusqu'à l'ajout explicite dans le catalogue applicatif.
+Les identifiants ci-dessous reproduisent la fonction réelle `makeLessonId` de `runtime/src/lesson-id.js` (normalisation NFD, minuscules, remplacement des caractères non alphanumériques, assemblage niveau/matière/chapitre/titre). Ils sont tous inférieurs à 128 caractères. Les dix IDs OPS sont désormais enregistrés dans le catalogue applicatif et portés par le lot M182 opérations.
 
 | Leçon autonome | Titre canonique proposé | ID calculé |
 |---|---|---|
@@ -210,7 +210,7 @@ Les identifiants ci-dessous reproduisent la fonction réelle `makeLessonId` de `
 | OPS-11 | Multiplier et diviser par 10, 100 et 1 000 et calculer des produits décimaux simples | `5e.maths.nombres-et-calculs.multiplier-et-diviser-par-10-100-et-1-000-et-calculer-des-produits-decimaux-simples` |
 | NC-03 fusionnée | Réduire une expression simple et utiliser la distributivité | `5e.maths.nombres-et-calculs.reduire-une-expression-simple-et-utiliser-la-distributivite` |
 
-**Arbitrage :** OPS-06 n'a pas d'ID propre. NC-03 est conservée comme leçon unique de distributivité/factorisation ; les dix autres thèmes OPS forment dix leçons autonomes. Les dix IDs OPS sont enregistrés dans le catalogue applicatif et couverts par le test M182 dédié. L'ID de NC-03 fusionnée reste distinct et sera enregistré avec le lot calcul littéral.
+**Arbitrage :** OPS-06 n'a pas d'ID propre. NC-03 est conservée comme leçon unique de distributivité/factorisation ; les dix autres thèmes OPS forment dix leçons autonomes. Les dix IDs OPS sont enregistrés dans le catalogue applicatif et couverts par le test M182 dédié. L'ID de NC-03 fusionnée est distinct et figure dans le lot fractions/calcul littéral.
  
 ### Mise à jour anti-doublon — distributivité et vocabulaire (31/12/2026)
 
@@ -242,7 +242,7 @@ Le fichier `docs/editorial/batches/MATHS-5E-OPERATIONS-LOT01.json` contient 10 l
 
 ## 12. Identifiants canoniques du lot fractions/calcul littéral M182 — 31/12/2026
 
-Les 16 identifiants ci-dessous sont calculés par `makeLessonId("5e", "Maths", "Nombres et calculs", titre)` et enregistrés dans `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`. Ils restent en attente d'enregistrement dans le catalogue applicatif.
+Les 16 identifiants ci-dessous sont calculés par `makeLessonId("5e", "Maths", "Nombres et calculs", titre)` et enregistrés dans `docs/editorial/batches/MATHS-5E-FRACTIONS-LITTERAL-LOT01.json`. Ils correspondent aux 16 identifiants de leçon fractions/puissances/calcul littéral présents dans les 37 entrées canoniques 5e du catalogue applicatif.
 
 | Code éditorial | Titre canonique | lessonId |
 |---|---|---|

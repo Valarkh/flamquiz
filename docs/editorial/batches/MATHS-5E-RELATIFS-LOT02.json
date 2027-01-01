@@ -1334,7 +1334,7 @@
       "previousVersion": null,
       "editorialKey": "m5-rel-soustraction-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Audit interne initial de structure, de traçabilité et des 35 questions de leçon effectué ; revue pédagogique exhaustive et professionnelle en attente. Le lot reste en brouillon ; droits et bindings à confirmer avant soumission.",
+      "pedagogicalNote": "Audit interne initial de structure, de traçabilité et des 35 questions de leçon effectué ; revue pédagogique exhaustive et professionnelle en attente. Le lot reste en brouillon ; droits et bindings à confirmer avant soumission. Compléments d'exercices, automatismes et QCM de révision de la source NC-18 à NC-21 intégrés au lot au format QCM M182 v1 ; l'évaluation papier de synthèse sur 20 points reste conservée dans la source Markdown car elle comporte des réponses rédigées et un barème partiel que le contrat M182 v1 (single-choice uniquement) ne représente pas.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme de mathématiques du cycle 4 — 5e ; Relatifs — soustraction, parenthèses, enchaînements et problèmes. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -1476,9 +1476,22 @@
           "NC-18-Q02",
           "NC-18-Q03",
           "NC-18-Q04",
-          "NC-18-Q05"
+          "NC-18-Q05",
+          "NC18-EX-01",
+          "NC18-EX-02",
+          "NC18-EX-03"
         ],
-        "revisions": [],
+        "revisions": [
+          "NC18-AUTO-01",
+          "NC18-AUTO-02",
+          "NC18-AUTO-03",
+          "NC18-AUTO-04",
+          "NC18-AUTO-05",
+          "NC18-REV-01",
+          "NC18-REV-02",
+          "NC18-REV-03",
+          "NC18-REV-04"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -1757,6 +1770,662 @@
               ]
             }
           }
+        },
+        {
+          "questionId": "NC18-EX-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer 12 − 19.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-EX-01-A",
+              "text": "−7"
+            },
+            {
+              "choiceId": "NC18-EX-01-B",
+              "text": "+7"
+            },
+            {
+              "choiceId": "NC18-EX-01-C",
+              "text": "−31"
+            },
+            {
+              "choiceId": "NC18-EX-01-D",
+              "text": "+31"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-EX-01-A"
+          ],
+          "explanation": "12 + (−19) = −7.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-01 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC18-EX-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer −8 − (−3).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-EX-02-A",
+              "text": "−5"
+            },
+            {
+              "choiceId": "NC18-EX-02-B",
+              "text": "−11"
+            },
+            {
+              "choiceId": "NC18-EX-02-C",
+              "text": "+5"
+            },
+            {
+              "choiceId": "NC18-EX-02-D",
+              "text": "−8"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-EX-02-A"
+          ],
+          "explanation": "Soustraire −3 revient à ajouter +3 : −8 + 3 = −5.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-02 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC18-EX-03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer 4,7 − (−2,6).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-EX-03-A",
+              "text": "7,3"
+            },
+            {
+              "choiceId": "NC18-EX-03-B",
+              "text": "2,1"
+            },
+            {
+              "choiceId": "NC18-EX-03-C",
+              "text": "−7,3"
+            },
+            {
+              "choiceId": "NC18-EX-03-D",
+              "text": "−2,1"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-EX-03-A"
+          ],
+          "explanation": "4,7 − (−2,6) = 4,7 + 2,6 = 7,3.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-03 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC18-AUTO-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer 9 − 14.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-AUTO-01-A",
+              "text": "−5"
+            },
+            {
+              "choiceId": "NC18-AUTO-01-B",
+              "text": "+5"
+            },
+            {
+              "choiceId": "NC18-AUTO-01-C",
+              "text": "−23"
+            },
+            {
+              "choiceId": "NC18-AUTO-01-D",
+              "text": "+23"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-AUTO-01-A"
+          ],
+          "explanation": "9 + (−14) = −5.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de automatisme 1 de la partie C ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC18-AUTO-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer −6 − 3.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-AUTO-02-A",
+              "text": "−9"
+            },
+            {
+              "choiceId": "NC18-AUTO-02-B",
+              "text": "−3"
+            },
+            {
+              "choiceId": "NC18-AUTO-02-C",
+              "text": "+9"
+            },
+            {
+              "choiceId": "NC18-AUTO-02-D",
+              "text": "−6"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-AUTO-02-A"
+          ],
+          "explanation": "−6 − 3 = −6 + (−3) = −9.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de automatisme 2 de la partie C ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC18-AUTO-03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer −9 − (−4).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-AUTO-03-A",
+              "text": "−5"
+            },
+            {
+              "choiceId": "NC18-AUTO-03-B",
+              "text": "−13"
+            },
+            {
+              "choiceId": "NC18-AUTO-03-C",
+              "text": "+5"
+            },
+            {
+              "choiceId": "NC18-AUTO-03-D",
+              "text": "−9"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-AUTO-03-A"
+          ],
+          "explanation": "−9 + 4 = −5.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de adaptation distincte de l'automatisme 3 de la partie C, pour éviter de répéter NC-18-Q03 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC18-AUTO-04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer 2,4 − (−1,6).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-AUTO-04-A",
+              "text": "4"
+            },
+            {
+              "choiceId": "NC18-AUTO-04-B",
+              "text": "0,8"
+            },
+            {
+              "choiceId": "NC18-AUTO-04-C",
+              "text": "−4"
+            },
+            {
+              "choiceId": "NC18-AUTO-04-D",
+              "text": "−0,8"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-AUTO-04-A"
+          ],
+          "explanation": "2,4 + 1,6 = 4.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de automatisme 4 de la partie C ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC18-AUTO-05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer −3,5 − (+2,5).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-AUTO-05-A",
+              "text": "−6"
+            },
+            {
+              "choiceId": "NC18-AUTO-05-B",
+              "text": "−1"
+            },
+            {
+              "choiceId": "NC18-AUTO-05-C",
+              "text": "+6"
+            },
+            {
+              "choiceId": "NC18-AUTO-05-D",
+              "text": "−8"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-AUTO-05-A"
+          ],
+          "explanation": "−3,5 − 2,5 = −6.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de automatisme 5 de la partie C ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC18-REV-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer 5 − 12.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-REV-01-A",
+              "text": "−7"
+            },
+            {
+              "choiceId": "NC18-REV-01-B",
+              "text": "+7"
+            },
+            {
+              "choiceId": "NC18-REV-01-C",
+              "text": "−17"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-REV-01-A"
+          ],
+          "explanation": "5 + (−12) = −7.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R1, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC18-REV-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer −4 − (−9).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-REV-02-A",
+              "text": "+5"
+            },
+            {
+              "choiceId": "NC18-REV-02-B",
+              "text": "−13"
+            },
+            {
+              "choiceId": "NC18-REV-02-C",
+              "text": "−5"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-REV-02-A"
+          ],
+          "explanation": "−4 + 9 = +5.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R2, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC18-REV-03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer 2,8 − (−1,2).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-REV-03-A",
+              "text": "4"
+            },
+            {
+              "choiceId": "NC18-REV-03-B",
+              "text": "1,6"
+            },
+            {
+              "choiceId": "NC18-REV-03-C",
+              "text": "−4"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-REV-03-A"
+          ],
+          "explanation": "2,8 + 1,2 = 4.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R3, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC18-REV-04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-soustraction",
+          "competencyId": "competency-m5-rel-soustraction",
+          "prompt": "Calculer 4 − (−2).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC18-REV-04-A",
+              "text": "6"
+            },
+            {
+              "choiceId": "NC18-REV-04-B",
+              "text": "2"
+            },
+            {
+              "choiceId": "NC18-REV-04-C",
+              "text": "−6"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC18-REV-04-A"
+          ],
+          "explanation": "4 + 2 = 6.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R12, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-soustraction-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-18-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -1766,7 +2435,7 @@
       "previousVersion": null,
       "editorialKey": "m5-rel-parentheses-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Audit interne initial de structure, de traçabilité et des 35 questions de leçon effectué ; revue pédagogique exhaustive et professionnelle en attente. Le lot reste en brouillon ; droits et bindings à confirmer avant soumission.",
+      "pedagogicalNote": "Audit interne initial de structure, de traçabilité et des 35 questions de leçon effectué ; revue pédagogique exhaustive et professionnelle en attente. Le lot reste en brouillon ; droits et bindings à confirmer avant soumission. Compléments d'exercices, automatismes et QCM de révision de la source NC-18 à NC-21 intégrés au lot au format QCM M182 v1 ; l'évaluation papier de synthèse sur 20 points reste conservée dans la source Markdown car elle comporte des réponses rédigées et un barème partiel que le contrat M182 v1 (single-choice uniquement) ne représente pas.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme de mathématiques du cycle 4 — 5e ; Relatifs — soustraction, parenthèses, enchaînements et problèmes. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -1908,9 +2577,16 @@
           "NC-19-Q02",
           "NC-19-Q03",
           "NC-19-Q04",
-          "NC-19-Q05"
+          "NC-19-Q05",
+          "NC19-EX-01",
+          "NC19-EX-02"
         ],
-        "revisions": [],
+        "revisions": [
+          "NC19-AUTO-01",
+          "NC19-AUTO-02",
+          "NC19-REV-01",
+          "NC19-REV-02"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -2189,6 +2865,326 @@
               ]
             }
           }
+        },
+        {
+          "questionId": "NC19-EX-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "Calculer −5 − (+7) − (−4).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC19-EX-01-A",
+              "text": "−8"
+            },
+            {
+              "choiceId": "NC19-EX-01-B",
+              "text": "−16"
+            },
+            {
+              "choiceId": "NC19-EX-01-C",
+              "text": "+6"
+            },
+            {
+              "choiceId": "NC19-EX-01-D",
+              "text": "−6"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC19-EX-01-A"
+          ],
+          "explanation": "−5 − 7 + 4 = −12 + 4 = −8.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-04 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-parentheses-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-19-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC19-EX-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "Calculer 8 + (−3) + (−6) + 5.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC19-EX-02-A",
+              "text": "4"
+            },
+            {
+              "choiceId": "NC19-EX-02-B",
+              "text": "10"
+            },
+            {
+              "choiceId": "NC19-EX-02-C",
+              "text": "−6"
+            },
+            {
+              "choiceId": "NC19-EX-02-D",
+              "text": "−4"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC19-EX-02-A"
+          ],
+          "explanation": "8 − 3 − 6 + 5 = 4.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-05 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-parentheses-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-19-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC19-AUTO-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "Calculer −(+8).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC19-AUTO-01-A",
+              "text": "−8"
+            },
+            {
+              "choiceId": "NC19-AUTO-01-B",
+              "text": "+8"
+            },
+            {
+              "choiceId": "NC19-AUTO-01-C",
+              "text": "0"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC19-AUTO-01-A"
+          ],
+          "explanation": "L'opposé de +8 est −8.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de automatisme 6 de la partie C ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-parentheses-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-19-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC19-AUTO-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "Calculer −(−9).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC19-AUTO-02-A",
+              "text": "+9"
+            },
+            {
+              "choiceId": "NC19-AUTO-02-B",
+              "text": "−9"
+            },
+            {
+              "choiceId": "NC19-AUTO-02-C",
+              "text": "0"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC19-AUTO-02-A"
+          ],
+          "explanation": "L'opposé de −9 est +9.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de automatisme 7 de la partie C ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-parentheses-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-19-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC19-REV-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "Calculer −(+6).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC19-REV-01-A",
+              "text": "−6"
+            },
+            {
+              "choiceId": "NC19-REV-01-B",
+              "text": "+6"
+            },
+            {
+              "choiceId": "NC19-REV-01-C",
+              "text": "0"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC19-REV-01-A"
+          ],
+          "explanation": "Le signe moins indique l'opposé de +6 : le résultat est −6.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R4, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-parentheses-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-19-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC19-REV-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-parentheses",
+          "competencyId": "competency-m5-rel-parentheses",
+          "prompt": "Calculer −(−6).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC19-REV-02-A",
+              "text": "+6"
+            },
+            {
+              "choiceId": "NC19-REV-02-B",
+              "text": "−6"
+            },
+            {
+              "choiceId": "NC19-REV-02-C",
+              "text": "−12"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC19-REV-02-A"
+          ],
+          "explanation": "L'opposé de −6 est +6.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R5, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-parentheses-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-19-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -2198,7 +3194,7 @@
       "previousVersion": null,
       "editorialKey": "m5-rel-enchainements-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Audit interne initial de structure, de traçabilité et des 35 questions de leçon effectué ; revue pédagogique exhaustive et professionnelle en attente. Le lot reste en brouillon ; droits et bindings à confirmer avant soumission.",
+      "pedagogicalNote": "Audit interne initial de structure, de traçabilité et des 35 questions de leçon effectué ; revue pédagogique exhaustive et professionnelle en attente. Le lot reste en brouillon ; droits et bindings à confirmer avant soumission. Compléments d'exercices, automatismes et QCM de révision de la source NC-18 à NC-21 intégrés au lot au format QCM M182 v1 ; l'évaluation papier de synthèse sur 20 points reste conservée dans la source Markdown car elle comporte des réponses rédigées et un barème partiel que le contrat M182 v1 (single-choice uniquement) ne représente pas.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme de mathématiques du cycle 4 — 5e ; Relatifs — soustraction, parenthèses, enchaînements et problèmes. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -2340,9 +3336,17 @@
           "NC-20-Q02",
           "NC-20-Q03",
           "NC-20-Q04",
-          "NC-20-Q05"
+          "NC-20-Q05",
+          "NC20-EX-01"
         ],
-        "revisions": [],
+        "revisions": [
+          "NC20-AUTO-01",
+          "NC20-AUTO-02",
+          "NC20-AUTO-03",
+          "NC20-AUTO-04",
+          "NC20-REV-01",
+          "NC20-REV-02"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -2625,6 +3629,374 @@
               ]
             }
           }
+        },
+        {
+          "questionId": "NC20-EX-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "Calculer −3 + 4 × 2 − (−5).",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC20-EX-01-A",
+              "text": "10"
+            },
+            {
+              "choiceId": "NC20-EX-01-B",
+              "text": "0"
+            },
+            {
+              "choiceId": "NC20-EX-01-C",
+              "text": "6"
+            },
+            {
+              "choiceId": "NC20-EX-01-D",
+              "text": "16"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC20-EX-01-A"
+          ],
+          "explanation": "La multiplication est prioritaire : −3 + 8 + 5 = 10.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-06 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC20-AUTO-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "Calculer −4 + 7 − 5.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC20-AUTO-01-A",
+              "text": "−2"
+            },
+            {
+              "choiceId": "NC20-AUTO-01-B",
+              "text": "−12"
+            },
+            {
+              "choiceId": "NC20-AUTO-01-C",
+              "text": "+8"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC20-AUTO-01-A"
+          ],
+          "explanation": "−4 + 7 = 3, puis 3 − 5 = −2.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de automatisme 8 de la partie C ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC20-AUTO-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "Calculer 6 − (−3) − 10.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC20-AUTO-02-A",
+              "text": "−1"
+            },
+            {
+              "choiceId": "NC20-AUTO-02-B",
+              "text": "+5"
+            },
+            {
+              "choiceId": "NC20-AUTO-02-C",
+              "text": "+19"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC20-AUTO-02-A"
+          ],
+          "explanation": "6 + 3 − 10 = −1.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de automatisme 9 de la partie C ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC20-AUTO-03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "Calculer −2 + 3 × 4.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC20-AUTO-03-A",
+              "text": "10"
+            },
+            {
+              "choiceId": "NC20-AUTO-03-B",
+              "text": "4"
+            },
+            {
+              "choiceId": "NC20-AUTO-03-C",
+              "text": "22"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC20-AUTO-03-A"
+          ],
+          "explanation": "La multiplication est prioritaire : −2 + 12 = 10.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de automatisme 10 de la partie C ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC20-AUTO-04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "Calculer −5 − 2 × 3.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC20-AUTO-04-A",
+              "text": "−11"
+            },
+            {
+              "choiceId": "NC20-AUTO-04-B",
+              "text": "−21"
+            },
+            {
+              "choiceId": "NC20-AUTO-04-C",
+              "text": "+1"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC20-AUTO-04-A"
+          ],
+          "explanation": "La multiplication est prioritaire : −5 − 6 = −11.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de automatisme 11 de la partie C ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC20-REV-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "Calculer 7 − 3 − 8.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC20-REV-01-A",
+              "text": "−4"
+            },
+            {
+              "choiceId": "NC20-REV-01-B",
+              "text": "+12"
+            },
+            {
+              "choiceId": "NC20-REV-01-C",
+              "text": "−18"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC20-REV-01-A"
+          ],
+          "explanation": "7 − 3 = 4, puis 4 − 8 = −4.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R6, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC20-REV-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-enchainements",
+          "competencyId": "competency-m5-rel-enchainements",
+          "prompt": "Calculer −3 + 2 × 5.",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC20-REV-02-A",
+              "text": "+7"
+            },
+            {
+              "choiceId": "NC20-REV-02-B",
+              "text": "−25"
+            },
+            {
+              "choiceId": "NC20-REV-02-C",
+              "text": "−5"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC20-REV-02-A"
+          ],
+          "explanation": "La multiplication est prioritaire : −3 + 10 = +7.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R7, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-enchainements-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-20-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -2634,7 +4006,7 @@
       "previousVersion": null,
       "editorialKey": "m5-rel-problemes-editorial-v1",
       "status": "draft",
-      "pedagogicalNote": "Audit interne initial de structure, de traçabilité et des 35 questions de leçon effectué ; revue pédagogique exhaustive et professionnelle en attente. Le lot reste en brouillon ; droits et bindings à confirmer avant soumission.",
+      "pedagogicalNote": "Audit interne initial de structure, de traçabilité et des 35 questions de leçon effectué ; revue pédagogique exhaustive et professionnelle en attente. Le lot reste en brouillon ; droits et bindings à confirmer avant soumission. Compléments d'exercices, automatismes et QCM de révision de la source NC-18 à NC-21 intégrés au lot au format QCM M182 v1 ; l'évaluation papier de synthèse sur 20 points reste conservée dans la source Markdown car elle comporte des réponses rédigées et un barème partiel que le contrat M182 v1 (single-choice uniquement) ne représente pas.",
       "defaultSimpleJustification": "Les représentations textuelles et les explications suffisent ; aucun média ni interaction n'est requis.",
       "provenance": "Sources de provenance : Programme de mathématiques du cycle 4 — 5e ; Relatifs — soustraction, parenthèses, enchaînements et problèmes. Reconstitution éditoriale ; ne pas présenter comme transcription historique exacte.",
       "rights": {
@@ -2776,9 +4148,21 @@
           "NC-21-Q02",
           "NC-21-Q03",
           "NC-21-Q04",
-          "NC-21-Q05"
+          "NC-21-Q05",
+          "NC21-EX-01",
+          "NC21-EX-02",
+          "NC21-EX-03",
+          "NC21-EX-04",
+          "NC21-EX-05",
+          "NC21-EX-06"
         ],
-        "revisions": [],
+        "revisions": [
+          "NC21-AUTO-01",
+          "NC21-REV-01",
+          "NC21-REV-02",
+          "NC21-REV-03",
+          "NC21-REV-04"
+        ],
         "evaluation": []
       },
       "questions": [
@@ -3042,6 +4426,602 @@
             "src-relatifs-operatoires"
           ],
           "provenance": "Question issue de la source éditoriale associée ; correction arithmétique relue dans cette passe, revue professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC21-EX-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "À 6 h, il fait −6,5 °C. La température augmente de 8 °C. Quelle est la température finale ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC21-EX-01-A",
+              "text": "+1,5 °C"
+            },
+            {
+              "choiceId": "NC21-EX-01-B",
+              "text": "−14,5 °C"
+            },
+            {
+              "choiceId": "NC21-EX-01-C",
+              "text": "+2,5 °C"
+            },
+            {
+              "choiceId": "NC21-EX-01-D",
+              "text": "−1,5 °C"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC21-EX-01-A"
+          ],
+          "explanation": "−6,5 + 8 = +1,5 °C.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-07 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC21-EX-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Il fait +3 °C, puis la température baisse de 5,5 °C et remonte de 2 °C. Quelle est la température finale ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC21-EX-02-A",
+              "text": "−0,5 °C"
+            },
+            {
+              "choiceId": "NC21-EX-02-B",
+              "text": "+0,5 °C"
+            },
+            {
+              "choiceId": "NC21-EX-02-C",
+              "text": "−4,5 °C"
+            },
+            {
+              "choiceId": "NC21-EX-02-D",
+              "text": "+10,5 °C"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC21-EX-02-A"
+          ],
+          "explanation": "3 − 5,5 + 2 = −0,5 °C.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-08 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC21-EX-03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Un ascenseur part du niveau 4, descend de 9 étages puis remonte de 3 étages. À quel niveau arrive-t-il ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC21-EX-03-A",
+              "text": "−2"
+            },
+            {
+              "choiceId": "NC21-EX-03-B",
+              "text": "+2"
+            },
+            {
+              "choiceId": "NC21-EX-03-C",
+              "text": "−8"
+            },
+            {
+              "choiceId": "NC21-EX-03-D",
+              "text": "+16"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC21-EX-03-A"
+          ],
+          "explanation": "4 − 9 + 3 = −2.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-09 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC21-EX-04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Un compte est à −32 €. Un versement de 50 € puis un retrait de 27 € sont effectués. Quel est le solde ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC21-EX-04-A",
+              "text": "−9 €"
+            },
+            {
+              "choiceId": "NC21-EX-04-B",
+              "text": "+45 €"
+            },
+            {
+              "choiceId": "NC21-EX-04-C",
+              "text": "−59 €"
+            },
+            {
+              "choiceId": "NC21-EX-04-D",
+              "text": "+9 €"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC21-EX-04-A"
+          ],
+          "explanation": "−32 + 50 − 27 = 18 − 27 = −9 €.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-10 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC21-EX-05",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Un plongeur est à −24 m. Il remonte de 9 m puis redescend de 13 m. Quelle est sa position finale ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC21-EX-05-A",
+              "text": "−28 m"
+            },
+            {
+              "choiceId": "NC21-EX-05-B",
+              "text": "−2 m"
+            },
+            {
+              "choiceId": "NC21-EX-05-C",
+              "text": "−46 m"
+            },
+            {
+              "choiceId": "NC21-EX-05-D",
+              "text": "+28 m"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC21-EX-05-A"
+          ],
+          "explanation": "−24 + 9 − 13 = −15 − 13 = −28 m.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-11 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC21-EX-06",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Le matin, il fait −3,8 °C ; l'après-midi, +4,6 °C. Quel est l'écart de température ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC21-EX-06-A",
+              "text": "8,4 °C"
+            },
+            {
+              "choiceId": "NC21-EX-06-B",
+              "text": "0,8 °C"
+            },
+            {
+              "choiceId": "NC21-EX-06-C",
+              "text": "−8,4 °C"
+            },
+            {
+              "choiceId": "NC21-EX-06-D",
+              "text": "−0,8 °C"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC21-EX-06-A"
+          ],
+          "explanation": "4,6 − (−3,8) = 4,6 + 3,8 = 8,4 °C.",
+          "difficulty": "application",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de EX-REL-12 ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC21-AUTO-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Une position passe de −7 à +2. Quelle est la variation ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC21-AUTO-01-A",
+              "text": "+9"
+            },
+            {
+              "choiceId": "NC21-AUTO-01-B",
+              "text": "−9"
+            },
+            {
+              "choiceId": "NC21-AUTO-01-C",
+              "text": "−5"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC21-AUTO-01-A"
+          ],
+          "explanation": "La variation est la position finale moins la position initiale : 2 − (−7) = +9.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de automatisme 12 de la partie C ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC21-REV-01",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "La température passe de −2 °C à +5 °C. Quelle est l'augmentation ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC21-REV-01-A",
+              "text": "+7 °C"
+            },
+            {
+              "choiceId": "NC21-REV-01-B",
+              "text": "+3 °C"
+            },
+            {
+              "choiceId": "NC21-REV-01-C",
+              "text": "−7 °C"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC21-REV-01-A"
+          ],
+          "explanation": "5 − (−2) = +7 °C.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R8, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC21-REV-02",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Un ascenseur au niveau −4 descend de 3 étages. À quel niveau arrive-t-il ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC21-REV-02-A",
+              "text": "−7"
+            },
+            {
+              "choiceId": "NC21-REV-02-B",
+              "text": "−1"
+            },
+            {
+              "choiceId": "NC21-REV-02-C",
+              "text": "+7"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC21-REV-02-A"
+          ],
+          "explanation": "−4 − 3 = −7.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R9, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC21-REV-03",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Un solde de −10 € reçoit un dépôt de 14 €. Quel est le nouveau solde ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC21-REV-03-A",
+              "text": "+4 €"
+            },
+            {
+              "choiceId": "NC21-REV-03-B",
+              "text": "−24 €"
+            },
+            {
+              "choiceId": "NC21-REV-03-C",
+              "text": "−4 €"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC21-REV-03-A"
+          ],
+          "explanation": "−10 + 14 = +4 €.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R10, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
+          "editorialStatus": "draft",
+          "audience": "official",
+          "contentClassification": null,
+          "mediaRequired": false,
+          "media": [],
+          "interaction": null,
+          "revisionLink": {
+            "explanation": "En cas d'erreur, reprendre la méthode de la leçon puis répondre à la question corrective associée.",
+            "resource": {
+              "contentId": "m5-rel-problemes-revision",
+              "contentVersion": "v1",
+              "questions": [
+                {
+                  "questionId": "NC-21-REV-Q01",
+                  "questionVersion": "v1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "questionId": "NC21-REV-04",
+          "questionVersion": "v1",
+          "notionId": "notion-m5-rel-problemes",
+          "competencyId": "competency-m5-rel-problemes",
+          "prompt": "Quel est l'écart entre −8 et −3 ?",
+          "answerType": "single-choice",
+          "choices": [
+            {
+              "choiceId": "NC21-REV-04-A",
+              "text": "5"
+            },
+            {
+              "choiceId": "NC21-REV-04-B",
+              "text": "−11"
+            },
+            {
+              "choiceId": "NC21-REV-04-C",
+              "text": "11"
+            }
+          ],
+          "correctChoiceIds": [
+            "NC21-REV-04-A"
+          ],
+          "explanation": "−3 − (−8) = 5 ; un écart est une distance positive.",
+          "difficulty": "decouverte",
+          "prerequisiteIds": [],
+          "sourceIds": [
+            "src-programme-cycle4-2026",
+            "src-relatifs-operatoires"
+          ],
+          "provenance": "Adaptation au format QCM M182 v1 de QCM de révision R11, partie D ; la version source et son corrigé détaillé sont conservés dans NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md. Revue indépendante et professionnelle en attente.",
           "editorialStatus": "draft",
           "audience": "official",
           "contentClassification": null,

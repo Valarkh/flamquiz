@@ -104,6 +104,15 @@ Il faut corriger la source éditoriale puis relancer l’outil. Aucune correctio
 - Une révocation en ligne bloque les nouvelles résolutions. Un grant déjà signé reste vérifiable selon son expiration et l’état de sa clé ; M182 ne prétend pas le révoquer rétroactivement.
 - Les coûts de préparation éditoriale et de revue sont distincts des coûts d’utilisation. M182 ne génère ni estimation de coût ni mesure de performance non observée.
 
-## 7. Blocage actuel pour la 5e
+## 7. Dépendances pour la 5e — état corrigé au 2027-01-01
 
-`LESSON_CATALOGUE` ne contient actuellement aucune leçon canonique de 5e et les profils ne proposent pas ce niveau. Un lot réel de 5e est donc refusé avec `CANONICAL_LESSON_NOT_FOUND`. Cette dépendance canonique doit être traitée séparément ; M182 ne crée ni leçon ni contenu de 5e.
+Le registre de consolidation `docs/editorial/MATHS-5E-REGISTRE-CONSOLIDATION.md` relève **37 entrées de mathématiques 5e** dans `LESSON_CATALOGUE`, toutes classées dans `Nombres et calculs`. Le précédent énoncé selon lequel le catalogue ne contenait aucune leçon canonique de 5e est obsolète.
+
+Conséquences :
+- un contenu 5e dont le `identity.lessonId` correspond exactement à l'une de ces 37 entrées peut satisfaire la vérification d'existence de leçon de M182 ;
+- les champs `subjectId`, `level` et `chapterId` doivent correspondre exactement à l'entrée canonique ;
+- un identifiant 5e non présent dans le catalogue reste bloqué avec `CANONICAL_LESSON_NOT_FOUND` ;
+- la présence d'une entrée de catalogue ne prouve pas que le cours, les exercices, les corrections ou l'évaluation sont complets et validés ;
+- l'ouverture effective du niveau 5e dans les parcours/profils doit être vérifiée séparément dans le runtime ; elle ne se déduit pas de la seule présence des identifiants.
+
+M182 ne crée ni le contenu pédagogique ni les identités canoniques. Toute modification du catalogue ou activation du niveau doit suivre une tâche dédiée, testée et versionnée.
