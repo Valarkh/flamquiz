@@ -165,7 +165,7 @@ function allDocs(world, profileId) {
   return [...(world.documents[profileId] || []), ...(world.sessionDocs[profileId] || [])];
 }
 
-async function openApp(t, world, viewport = { width: 360, height: 640 }) {
+async function openApp(t, world, viewport = { width: 360, height: 640 }, aiProvider = "unconfigured") {
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
   const context = await browser.newContext({ viewport });
@@ -177,7 +177,7 @@ async function openApp(t, world, viewport = { width: 360, height: 640 }) {
     schemaVersion: 1,
     api: { baseUrl: "http://127.0.0.1:43229" },
     supabase: { url: "http://localhost:54321", anonKey: "sb_publishable_test_key" },
-    ai: { provider: "unconfigured" }
+    ai: { provider: aiProvider }
   }));
   await page.route("**/auth/v1/token**", route => json(route, {
     access_token: "test-access-token", token_type: "bearer", expires_in: 3600,
@@ -349,11 +349,12 @@ test("HOME-NATIVE-V1 L2 : accueil réel, profil, progression certifiée, quiz et
 
 test("HOME-NATIVE-V1 L2 : changement de profil pendant une génération bloque la réponse tardive", async t => {
   const world = makeWorld();
-  const { page, pageErrors } = await openApp(t, world);
+  const { page, pageErrors } = await openApp(t, world, { width: 360, height: 640 }, "server");
   let releaseGeneration;
   let markGenerationStarted;
   const generationStarted = new Promise(resolve => { markGenerationStarted = resolve; });
   const generationReleased = new Promise(resolve => { releaseGeneration = resolve; });
+  t.after(() => releaseGeneration());
   let generationId = null;
   await page.route("**/profiles/*/ai/quiz", async route => {
     world.aiCalls += 1;
@@ -378,7 +379,15 @@ test("HOME-NATIVE-V1 L2 : changement de profil pendant une génération bloque l
   await page.locator("[data-photo-input]").setInputFiles({ name: "lecon-a.png", mimeType: "image/png", buffer: await makeLessonPng(page) });
   await page.locator("[data-photo-state=ready]").waitFor();
   await page.locator("[data-photo-generate]").click();
-  await generationStarted;
+  let startupTimer;
+  try {
+    await Promise.race([
+      generationStarted,
+      new Promise((_, reject) => { startupTimer = setTimeout(() => reject(new Error("génération API non démarrée")), 30000); })
+    ]);
+  } finally {
+    clearTimeout(startupTimer);
+  }
   await page.locator("#switch-profile").click();
   await openNativeHome(page, PROFILE_B);
   releaseGeneration();

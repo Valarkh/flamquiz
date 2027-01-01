@@ -501,7 +501,11 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
       assert.equal(rejected[0].status, 'failed_final');
       assert.equal(rejected[0].provider_code, 'AI_QUIZ_INVALID');
       assert.equal(rejected[0].quota_debited, false);
-      assert.equal(rejected[0].quiz_id, null);
+      assert.match(rejected[0].quiz_id, /^ai-/);
+      const rejectedDocs = await state.sql`select document_id from flamquiz.profile_documents where profile_id = ${state.aliceId} and document_id = ${rejected[0].quiz_id}`;
+      assert.equal(rejectedDocs.length, 0, 'aucun document affichable pour la réponse invalide');
+      const rejectedVersions = await state.sql`select quiz_id from flamquiz.quiz_versions where profile_id = ${state.aliceId} and quiz_id = ${rejected[0].quiz_id}`;
+      assert.equal(rejectedVersions.length, 0, 'aucune version immuable pour la réponse invalide');
       const usageAfter = await state.sql`select debited_units from flamquiz.profile_ai_usage where profile_id = ${state.aliceId}`;
       assert.equal(usageAfter[0].debited_units, usageBefore[0].debited_units, 'réponse invalide sans débit');
       const completedAfter = await state.sql`select count(*)::int as n from flamquiz.ai_generations where profile_id = ${state.aliceId} and status = 'completed'`;
