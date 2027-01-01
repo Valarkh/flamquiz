@@ -101,7 +101,7 @@ Volume de ces trois livrables : 80 exercices ou questions d'entraînement, 8 min
 | Espace et géométrie | Repérage, espace, transformations, angles, triangles, parallélogrammes | Compléments de repérage/espace/symétrie et angles retrouvés | Dédupliquer, compléter triangles/parallélogrammes et ajouter les figures nécessaires |
 | Données et probabilités | Statistiques, probabilités | Un lot de travail retrouvé | Vérifier les attendus et les supports visuels |
 | Proportionnalité et fonctions | Proportionnalité, fonctions | Un lot de travail retrouvé, premières dépendances abordées | Vérifier que les attendus sur fonctions sont couverts sans extension prématurée |
-| Pensée informatique | Instructions, algorithmes, tests et correction | Aucun livrable 5e identifié dans les trois documents retrouvés | Cartographier précisément puis produire le manque |
+| Pensée informatique | Instructions, algorithmes, tests et correction | Des fichiers de cours, révision et audit sont bien présents dans le dépôt ; couverture intégrale et statut de chaque item à vérifier | Auditer les sources existantes avant toute nouvelle production |
 
 ## 5. Contrôles encore obligatoires
 
@@ -116,3 +116,62 @@ Volume de ces trois livrables : 80 exercices ou questions d'entraînement, 8 min
 ## 6. Limites de ce registre
 
 Ce registre est un état de consolidation documentaire établi à partir du catalogue présent dans la branche de base et des trois documents de travail retrouvés dans la bibliothèque. Il ne certifie pas l'exhaustivité de toutes les archives de conversations, ni la qualité pédagogique finale de chaque leçon. Les contenus complets des 37 identifiants canoniques doivent être inspectés séparément avant tout bilan de complétude.
+
+
+## 7. Complément d'inventaire — sources pédagogiques déjà versionnées dans GitHub
+
+La première version de ce registre s'appuyait sur les trois documents Word déplacés dans la Library. **Cet inventaire était trop étroit pour décrire le travail réellement présent dans le dépôt.** L'arborescence GitHub contient également les sources pédagogiques suivantes, à conserver et à rapprocher des 37 identifiants canoniques avant toute nouvelle rédaction.
+
+### Nombres et calculs
+- `docs/pedagogie/MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md`
+- `docs/pedagogie/MATHEMATIQUES-5E-RECUPERATION-CONVERSATIONS.md`
+- `docs/pedagogie/mathematiques-5e/REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md`
+- `docs/pedagogie/mathematiques-5e/REVISION-NOMBRES-CALCULS-NC01-NC05.md`
+- `docs/pedagogie/mathematiques-5e/OPERATIONS-CALCULS-DIVISIBILITE-DIVISIONS-DECIMALES.md`
+- `docs/pedagogie/mathematiques-5e/NOMBRES-RELATIFS-SOUSTRACTION-ENCHAINEMENTS-PROBLEMES.md`
+- `docs/pedagogie/mathematiques-5e/FRACTIONS-CALCUL-LITTERAL-COURS-EXERCICES.md`
+- `docs/pedagogie/mathematiques-5e/COMPLEMENTS-FRACTIONS-PUISSANCES-RAISONNEMENT.md`
+- `docs/pedagogie/mathematiques-5e/COMPLEMENTS-NOMBRES-CALCULS-5E-GAPS-PRIORITAIRES.md`
+- `docs/pedagogie/mathematiques-5e/REVISION-GEOMETRIE-GE01-GE03-RECUPERATION.md`
+
+### Géométrie, espace et grandeurs
+- `docs/pedagogie/mathematiques-5e/LECONS-ESPACE-SOLIDES-PERSPECTIVES-VUES-PATRONS.md`
+- `docs/pedagogie/mathematiques-5e/LECONS-GEO-90-A-95-RECONSTITUTIONS-EDITORIALES.md`
+- `docs/pedagogie/mathematiques-5e/LECONS-GEO-96-A-98-RECONSTITUTIONS-EDITORIALES.md`
+- `docs/pedagogie/mathematiques-5e/LECONS-GEOMETRIE-C01-C03-RECONSTITUTION-EDITORIALE.md`
+- `docs/pedagogie/mathematiques-5e/CONSOLIDATION-GEO-90-A-100-ARBITRAGES-ET-LECONS-CIBLES.md`
+- `docs/pedagogie/mathematiques-5e/GEOMETRIE-COMPLEMENT-QUESTIONS-ET-FUSIONS-RECUPERATION.md`
+- `docs/pedagogie/mathematiques-5e/REPERAGE-SYMETRIE-CENTRALE-ANGLES-AUTOMATISMES.md`
+- `docs/pedagogie/mathematiques-5e/GRANDEURS-MESURES-VOLUMES-LECONS-EXERCICES.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-GRANDEURS-MESURES-5E.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-INDEPENDANT-GRANDEURS-MESURES-5E-M169.md`
+
+### Données, probabilités, proportionnalité et pensée informatique
+- `docs/pedagogie/mathematiques-5e/DONNEES-STATISTIQUES-PROBABILITES-COURS-EXERCICES.md`
+- `docs/pedagogie/mathematiques-5e/PROPORTIONNALITE-FONCTIONS-COURS-EXERCICES.md`
+- `docs/pedagogie/mathematiques-5e/PENSEE-INFORMATIQUE-ALGORITHMES-COURS-EXERCICES.md`
+- `docs/pedagogie/mathematiques-5e/REVISION-STATISTIQUES-PROBABILITES-DP01-PR01-RECUPERATION.md`
+- `docs/pedagogie/mathematiques-5e/REVISION-PROPORTIONNALITE-ALGORITHMES-PF01-PI01-RECUPERATION.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-STATISTIQUES-PROBABILITES-5E.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-PROPORTIONNALITE-FONCTIONS-5E.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-PENSEE-INFORMATIQUE-5E.md`
+
+### Problèmes, révisions et évaluations
+- `docs/pedagogie/mathematiques-5e/PROBLEMES-PS21-PS25-RECUPERATION-PARTIELLE.md`
+- `docs/pedagogie/mathematiques-5e/PROBLEMES-PS26-PS29-CONTENUS-RECONSTITUES.md`
+- `docs/pedagogie/mathematiques-5e/PROBLEMES-PS30-PS35-RECUPERATION.md`
+- `docs/pedagogie/mathematiques-5e/EVALUATION-FINALE-20-EXERCICES-RECUPERATION-PARTIELLE.md`
+- `docs/pedagogie/mathematiques-5e/EVALUATIONS-EV-A01-A08-ETAT-RECUPERATION.md`
+- `docs/pedagogie/mathematiques-5e/EVALUATIONS-EV-A09-A16-RECUPERATION-PARTIELLE.md`
+- `docs/pedagogie/mathematiques-5e/RECUPERATION-REVISION-ET-GEO-PARTIELLE.md`
+
+### Audits et suivi transversaux
+- `docs/pedagogie/AUDIT-INTERNE-M182-LOTS-6E-5E-RELATIFS.md`
+- `docs/pedagogie/REVUE-PROFESSIONNELLE-CATALOGUE-6E-5E.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-OPERATIONS-CALCULS-5E.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-LOT-OPERATIONS-M182-5E.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-INTERNE-FRACTIONS-CALCUL-LITTERAL-5E.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-FRACTIONS-CALCUL-LITTERAL-5E.md`
+- `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-100.md`
+
+**Interprétation correcte :** ces fichiers prouvent qu'un volume important de contenus, reconstitutions, révisions et audits est déjà versionné. Ils ne prouvent pas à eux seuls que chaque texte est intégral, exempt de doublon, rattaché au bon identifiant ou validé. La prochaine étape est une matrice fichier → contenu → ID canonique → statut, avec lecture des fichiers eux-mêmes. Il ne faut donc pas repartir de zéro ni conclure que la pensée informatique est absente.
