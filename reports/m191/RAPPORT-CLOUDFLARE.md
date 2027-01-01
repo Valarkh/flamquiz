@@ -30,7 +30,7 @@ L’API GitHub `check-runs` du SHA final retourne :
 
 La sortie ne contient que le titre, le build ID et les liens dashboard. Elle ne contient ni étape en échec, ni commande, ni message d’erreur, ni fichier impliqué.
 
-Lien fourni par GitHub : https://dash.cloudflare.com/e9d2be022e731238ac1c5abb18772323/workers/services/view/flamquiz/production/builds/c394b462-ea2b-482c-b0b1-771579915a4e
+Lien fourni par GitHub : [page Cloudflare du build c394b462…](https://dash.cloudflare.com/e9d2be022e731238ac1c5abb18772323/workers/services/view/flamquiz/production/builds/c394b462-ea2b-482c-b0b1-771579915a4e).
 
 ## 3. Accès et limites rencontrés
 
@@ -68,11 +68,11 @@ L’application native possède son propre manifeste :
 - script `build: vite build` ;
 - configuration `runtime-app/vite.config.js` ;
 - sortie `runtime-app/dist` ;
-- `vite@7.2.2` :
+- version de Vite : `vite@7.2.2` ;
 
 Le backend possède `backend/package.json` et `backend/package-lock.json`. En revanche, aucun `runtime-app/package-lock.json` n’est suivi dans l’arbre M190. Si Cloudflare utilise `npm ci` dans `runtime-app`, l’absence de lockfile serait un problème ; la commande réelle étant inconnue, ce point reste un **risque de configuration**, pas une cause attribuée.
 
-### 4.2 Candidate `ENOENT`, non retenue comme cause racine
+### 4.2 Piste `ENOENT`, non retenue comme cause racine
 
 Commande réellement exécutée sur la branche M191 :
 
@@ -140,7 +140,7 @@ Il n’existe donc pas de régression applicative introduite par M191. Les valid
 | Cause racine | BLOQUÉ | Ne pas choisir entre `ENOENT`, lockfile ou injection runtime sans preuve. |
 | Build Cloudflare de validation | BLOQUÉ | Rejouer après correction démontrée, sans déploiement. |
 | Injection `runtime-config.json` | NON VALIDÉE | Documenter son contenu public et son moment d’injection. |
-| Fournisseur IA externe réel | HORS PERIMÈTRE M191 | Préparé séparément dans M193, aucune consommation payante. |
+| Fournisseur IA externe réel | HORS PÉRIMÈTRE M191 | Préparé séparément dans M193, aucune consommation payante. |
 
 ## Conclusion
 
