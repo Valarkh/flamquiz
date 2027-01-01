@@ -76,6 +76,11 @@ Les identifiants ci-dessous sont calculés avec `makeLessonId` du runtime à par
 
 OPS-06 n'a pas d'ID ni de contenu autonome : sa distributivité numérique est fusionnée dans NC-03 du fichier calcul littéral, dont l'identifiant sera calculé séparément à partir du titre exact « Réduire une expression simple et utiliser la distributivité ». Les anciens repères NC33, NC34 et ALG-FACTORISER renvoient à cette même leçon fusionnée.
 
+
+### Contrôle ciblé des distracteurs M182 — correction complémentaire
+
+La relecture question par question du lot `MATHS-5E-OPERATIONS-LOT01.json` a détecté une contradiction dans `M5-OPS-07-Q01` : le distracteur « Non, car 45÷5=9 » démontrait en réalité que 45 est divisible par 5, donc confirmait la bonne réponse. Le texte du distracteur a été remplacé par « Non, car un multiple de 5 doit se terminer par 0 », qui exprime une confusion fréquente entre les multiples de 5 et ceux de 10. La bonne réponse et l'explication correcte `45=5×9` sont inchangées. Cette correction illustre pourquoi le contrôle structurel automatisé ne suffit pas à valider les distracteurs.
+
 ## 6. Statut et suite
 
 - Rédaction des contenus OPS-01 à OPS-11 : effectuée.
