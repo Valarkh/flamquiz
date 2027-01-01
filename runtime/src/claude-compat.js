@@ -135,10 +135,12 @@ export function createClaudeCompatibility({
   pollIntervalMs = 5000,
   createLocalStore,
   hashPort = createWebCryptoHashPort(),
-  onAiQuotaChange = null
+  onAiQuotaChange = null,
+  onProfileDeleted = null
 }) {
   if (!runtime || typeof runtime.generateQuiz !== "function") throw new TypeError("runtime is required");
   if (onAiQuotaChange !== null && typeof onAiQuotaChange !== "function") throw new TypeError("onAiQuotaChange must be a function");
+  if (onProfileDeleted !== null && typeof onProfileDeleted !== "function") throw new TypeError("onProfileDeleted must be a function");
   if (typeof familyId !== "string" || !familyId) throw new TypeError("familyId is required");
   if (typeof profileId !== "string" || !profileId) throw new TypeError("profileId is required");
 
@@ -293,6 +295,11 @@ export function createClaudeCompatibility({
       const core = await getCompletionCore();
       if (disposed) return { cancelled: true, acknowledged: [], conflicts: [] };
       return await core.synchronize({ sessionToken: session.access_token, isCurrent: () => !disposed });
+    } catch (error) {
+      if (["PROFILE_DELETED", "PROFILE_NOT_FOUND"].includes(error?.code) && typeof onProfileDeleted === "function") {
+        await onProfileDeleted(profileId);
+      }
+      throw error;
     } finally {
       activeCompletionSyncs -= 1;
       closeCompletionStoreIfIdle();

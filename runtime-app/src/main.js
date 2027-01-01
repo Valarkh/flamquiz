@@ -17,6 +17,7 @@ import {
   readPendingRevision, writePendingRevision, clearPendingRevision
 } from "./revision-cache.js";
 import { createRevisionKeyringController } from "./revision-keyring-controller.js";
+import { PROFILE_DELETION_CONFIRMATION, reconcileFamilyDeletions } from "../../runtime/src/profile-deletion.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -27,7 +28,7 @@ const state = {
   sessionListener: null, lastSessionSaveJson: "",
   sessionClearPromise: null, sessionClearError: null, profileFlowGeneration: 0,
   access: null, conversionIntentId: null, native: null, curatorCleanup: null,
-  revisionKeyrings: null
+  revisionKeyrings: null, lastReconciliation: null
 };
 
 const CONVERSION_INTENT_KEY = "flamquiz.guest-conversion-intent.v1";
@@ -129,7 +130,17 @@ function errorMessage(error) {
     CONVERSION_ALREADY_PENDING: "Un rattachement est déjà en attente.",
     GUEST_CONVERSION_REQUIRED: "Le rattachement invité nécessite une confirmation e-mail vérifiée.",
     ADULT_REQUIRED: "Cette fonction est réservée à un compte adulte finalisé.",
-    GUEST_MANAGEMENT_FORBIDDEN: "La gestion parentale n’est pas disponible en mode invité."
+    GUEST_MANAGEMENT_FORBIDDEN: "La gestion parentale n’est pas disponible en mode invité.",
+    PROFILE_DELETED: "Ce profil a été supprimé par le parent.",
+    PROFILE_NOT_FOUND: "Ce profil n’existe plus.",
+    PROFILE_ALREADY_DELETED: "Ce profil a déjà été supprimé. La liste est actualisée.",
+    PROFILE_CONFIRMATION_REQUIRED: "La confirmation explicite de suppression est requise.",
+    PROFILE_CONFIRMATION_MISMATCH: "Le nom saisi ne correspond pas au profil sélectionné.",
+    PROFILE_OPERATION_IN_PROGRESS: "Une opération est encore en cours sur ce profil. Réessaie après sa résolution.",
+    PROFILE_SHARED_CONTENT_PRESENT: "Ce profil alimente un contenu éditorial partagé. Une revue distincte est requise avant suppression.",
+    PROFILE_DELETION_FAILED: "La suppression n’a pas abouti. Aucune suppression partielle n’a été validée ; réessaie.",
+    DELETION_ID_CONFLICT: "Cette demande de suppression a déjà été utilisée pour une autre opération.",
+    FAMILY_REVISION_CONFLICT: "La liste des profils a changé sur un autre appareil. Recharge puis réessaie."
   };
   return known[error?.code] || "Une difficulté est survenue. Réessaie ou demande à un adulte.";
 }
@@ -167,6 +178,51 @@ async function profileBaseRevision(profileId) {
   return response.snapshot.revision;
 }
 
+function deactivateDeletedProfile(profileId) {
+  state.pinClients.delete(profileId);
+  if (state.activeProfileId !== profileId) return;
+  state.profileFlowGeneration += 1;
+  if (state.native) state.native.destroyed = true;
+  detachSessionListener();
+  state.activeBridge?.dispose?.();
+  state.activeBridge = null;
+  delete window.__FLAMQUIZ_COMPAT__;
+  for (const frame of app.querySelectorAll("iframe")) frame.remove();
+  state.activeProfileId = null;
+  state.quizSession = null;
+  state.currentQuizState = null;
+  state.lastSessionSaveJson = "";
+}
+
+async function reconcileDeletedProfiles(familyId) {
+  if (!familyId) return null;
+  try {
+    const deviceId = await state.runtime.getDeviceId();
+    state.lastReconciliation = await reconcileFamilyDeletions({
+      runtime: state.runtime,
+      familyId,
+      deviceId,
+      onProfileDeleted: deletion => deactivateDeletedProfile(deletion.profileId),
+      localStorage,
+      sessionStorage,
+      indexedDB
+    });
+  } catch (error) {
+    state.lastReconciliation = {
+      status: "local_incomplete",
+      familyId,
+      deletions: [],
+      removed: { webStorage: 0, indexedDB: 0 },
+      failures: [{ area: "server", reason: String(error?.code || "RECONCILIATION_UNAVAILABLE") }]
+    };
+  }
+  return state.lastReconciliation;
+}
+
+async function handleProfileDeleted() {
+  return reconcileDeletedProfiles(state.familySnapshot?.data?.familyId);
+}
+
 async function refreshFamily({ isCurrent = () => true } = {}) {
   const generation = state.profileFlowGeneration;
   const current = () => generation === state.profileFlowGeneration && isCurrent();
@@ -179,6 +235,9 @@ async function refreshFamily({ isCurrent = () => true } = {}) {
   const decision = resolveSnapshotApplication(state.familySnapshot, response.snapshot);
   if (decision.reason === "conflict") throw snapshotGuardError(decision);
   if (decision.apply) state.familySnapshot = response.snapshot;
+  if (decision.apply || state.lastReconciliation?.status === "local_incomplete") {
+    await reconcileDeletedProfiles(response.snapshot?.data?.familyId);
+  }
   return state.familySnapshot;
 }
 
@@ -467,7 +526,7 @@ function renderFamily() {
   const familyName = snapshot?.data?.name || "Espace familial";
   const profiles = snapshot?.data?.profiles || [];
   shell(`${brand()}
-    <section class="panel">
+    <section class="panel" data-screen="family">
       <div class="topline"><span class="pill">Compte parent connecté</span><button class="link-button small" id="signout" type="button">Déconnexion</button></div>
       <h2>${escapeText(familyName)}</h2>
       <p class="muted">Les profils enfants sont gérés ici par le parent.</p>
@@ -548,6 +607,13 @@ function renderFamily() {
         row.append(remove);
       }
     }
+    const deleteProfile = document.createElement("button");
+    deleteProfile.type = "button";
+    deleteProfile.className = "link-button small";
+    deleteProfile.textContent = "Supprimer le profil";
+    deleteProfile.dataset.deleteProfile = profile.profileId;
+    deleteProfile.addEventListener("click", () => renderProfileDeletion(profile));
+    row.append(deleteProfile);
     list.append(row);
   }
   app.querySelector("#child-picker").addEventListener("click", () => renderProfilePicker());
@@ -1893,7 +1959,8 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     runtime: state.runtime,
     familyId,
     profileId: profile.profileId,
-    onAiQuotaChange: updateAiQuotaPanel
+    onAiQuotaChange: updateAiQuotaPanel,
+    onProfileDeleted: handleProfileDeleted
   });
   state.activeBridge = bridge;
   window.__FLAMQUIZ_COMPAT__ = bridge;
@@ -2198,6 +2265,70 @@ function renderPinSettings(profile, pinClient, message = "", generation = ++stat
   });
 }
 
+function renderProfileDeletion(profile) {
+  const baseRevision = state.familySnapshot?.revision;
+  const deletionId = crypto.randomUUID();
+  shell(`${brand()}
+    <section class="panel" data-screen="profile-deletion" data-profile-id="${escapeText(profile.profileId)}" data-deletion-id="${escapeText(deletionId)}">
+      <h2>Supprimer le profil de ${escapeText(profile.displayName)}</h2>
+      <p class="muted">Profil concerné : <strong>${escapeText(profile.displayName)}</strong>, niveau ${escapeText(profile.level || "non renseigné")}. Cette action est irréversible.</p>
+      <p>Les quiz, documents, résultats, progression, récompenses, préférences, PIN et données synchronisées de ce profil seront supprimés. Les autres profils de la famille seront conservés. Les appareils rechercheront cette suppression au démarrage et au retour en ligne.</p>
+      <form class="form" id="profile-deletion-form">
+        <label>Tape le nom du profil pour confirmer<input name="displayName" required maxlength="80" autocomplete="off"></label>
+        <label>Tape ${PROFILE_DELETION_CONFIRMATION} pour confirmer<input name="confirmation" required maxlength="64" autocomplete="off"></label>
+        <label>Mot de passe du compte parent<input name="reauthPassword" type="password" required maxlength="256" autocomplete="current-password"></label>
+        <button class="primary" id="confirm-profile-deletion" type="submit">Supprimer définitivement ce profil</button>
+      </form>
+      <button class="link-button" id="cancel-profile-deletion" type="button">Annuler et conserver le profil</button>
+      <p class="status" data-status role="status"></p>
+    </section>`);
+  const screen = app.querySelector('[data-screen="profile-deletion"]');
+  const isCurrent = () => app.querySelector('[data-screen="profile-deletion"]') === screen;
+  app.querySelector("#cancel-profile-deletion").addEventListener("click", () => renderFamily());
+  app.querySelector("#profile-deletion-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (state.busy || !isCurrent()) return;
+    state.busy = true;
+    const button = app.querySelector("#confirm-profile-deletion");
+    button.disabled = true;
+    const data = new FormData(event.currentTarget);
+    status("Suppression en cours…");
+    try {
+      const result = await state.runtime.deleteProfile(profile.profileId, {
+        deletionId,
+        displayName: String(data.get("displayName")),
+        confirmation: String(data.get("confirmation")),
+        reauthPassword: String(data.get("reauthPassword")),
+        baseRevision
+      }, { isCurrent });
+      if (!isCurrent() || result?.cancelled) return;
+      await refreshFamily({ isCurrent });
+      if (!isCurrent()) return;
+      renderFamily();
+      const incomplete = state.lastReconciliation?.status === "local_incomplete";
+      const message = result.duplicate
+        ? `Le profil ${profile.displayName} était déjà supprimé. La liste est actualisée.`
+        : `Profil ${profile.displayName} supprimé. Les autres profils sont conservés.`;
+      status(incomplete ? `${message} Le nettoyage local devra être réessayé à la prochaine synchronisation.` : message, incomplete ? "error" : "success");
+    } catch (error) {
+      if (!isCurrent()) return;
+      if (["PROFILE_ALREADY_DELETED", "FAMILY_REVISION_CONFLICT"].includes(error?.code)) {
+        try { await refreshFamily({ isCurrent }); } catch {}
+        if (isCurrent()) {
+          renderFamily();
+          status(errorMessage(error), "error");
+        }
+      } else {
+        status(errorMessage(error), "error");
+      }
+    } finally {
+      state.busy = false;
+      const current = app.querySelector("#confirm-profile-deletion");
+      if (current && isCurrent()) current.disabled = false;
+    }
+  });
+}
+
 function renderParentalRemove(profile) {
   shell(`${brand()}
     <section class="panel" data-screen="parental-remove">
@@ -2427,6 +2558,7 @@ async function signOut() {
     if (result?.cancelled || generation !== state.profileFlowGeneration || state.native !== native) return;
     state.familySnapshot = null;
     state.access = null;
+    state.lastReconciliation = null;
     state.pinClients.clear();
     renderAuth("Déconnexion effectuée.");
   } catch (error) {
@@ -2451,7 +2583,27 @@ async function boot() {
       staticKeyring: config.revisionResources?.keyring || null
     });
     await state.revisionKeyrings.initialize();
-    window.addEventListener("online", () => { void state.revisionKeyrings?.synchronize(); });
+    window.addEventListener("online", () => {
+      void state.revisionKeyrings?.synchronize();
+      void (async () => {
+        const generation = state.profileFlowGeneration;
+        const activeProfileId = state.activeProfileId;
+        try {
+          const snapshot = await refreshFamily();
+          if (!snapshot) return;
+          const profiles = snapshot.data?.profiles || [];
+          const activeDeleted = activeProfileId && !profiles.some(profile => profile.profileId === activeProfileId);
+          if (activeDeleted && (state.activeProfileId === null || state.activeProfileId === activeProfileId)) {
+            const incomplete = state.lastReconciliation?.status === "local_incomplete";
+            renderProfilePicker(incomplete
+              ? "Ce profil a été supprimé. Son nettoyage local devra être réessayé à la prochaine synchronisation."
+              : "Ce profil a été supprimé par le parent. Les données locales associées ont été retirées.");
+            return;
+          }
+          if (generation === state.profileFlowGeneration && app.querySelector('[data-screen="family"]')) renderFamily();
+        } catch {}
+      })();
+    });
     state.runtime.auth.onChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" && session) {
         renderPasswordReset();
