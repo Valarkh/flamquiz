@@ -10,13 +10,14 @@ export function createFlamQuizRuntime({
   createSupabaseClient,
   fetchImpl = globalThis.fetch,
   deviceStorage,
+  authStorage,
   deviceName = "Navigateur"
 }) {
   assert(config?.api?.baseUrl, "validated runtime config is required");
   assert(config?.supabase?.url && config?.supabase?.anonKey, "validated Supabase config is required");
   assert(deviceStorage && typeof deviceStorage.get === "function" && typeof deviceStorage.set === "function", "deviceStorage adapter is required");
 
-  const auth = createSupabaseAuth({ createClient: createSupabaseClient, config: config.supabase });
+  const auth = createSupabaseAuth({ createClient: createSupabaseClient, config: config.supabase, storage: authStorage });
   const api = createApiClient({
     baseUrl: config.api.baseUrl,
     getAccessToken: async () => (await auth.getSession())?.access_token ?? null,
@@ -88,6 +89,7 @@ export function createFlamQuizRuntime({
   return Object.freeze({
     auth,
     async getSession() { return auth.getSession(); },
+    async getOfflineSession() { return auth.getOfflineSession(); },
     async signUp(email, password) { return auth.signUp(email, password); },
     async signIn(email, password) { return auth.signIn(email, password); },
     async signInAnonymously() { return auth.signInAnonymously(); },

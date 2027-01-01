@@ -23,10 +23,10 @@ self.addEventListener("fetch", event => {
       if (response.ok) await cache.put(url.pathname, response.clone());
       return response;
     } catch {
-      const cached = await cache.match(url.pathname);
+      const cached = await cache.match(url.pathname) || await caches.match(url.pathname);
       if (cached) return cached;
       if (request.mode === "navigate") {
-        const core = await cache.match("/legacy/index.html");
+        const core = await cache.match("/legacy/index.html") || await caches.match("/legacy/index.html");
         if (core) return core;
       }
       return Response.error();
