@@ -188,6 +188,14 @@ Trois leçons longues sont également versionnées dans `MATHEMATIQUES-5E-NOMBRE
 
 Les trois documents Word complémentaires sont conservés dans la Library, dans `/FlamQuiz/Mathématiques/5e/01-Sources-de-travail`. Ils restent des sources de travail distinctes des lots M182, jusqu'à leur rattachement et leur dédoublonnage.
 
+
+
+### Vérification complémentaire — mathématiques 6e (lot 02)
+
+Les quatre cours et les 24 questions ont été relus dans leur version Markdown, puis rapprochés du payload JSON M182. Les résultats des 24 questions et leurs explications numériques principales ont été recalculés ; aucun autre résultat mathématique faux n'a été identifié lors de ce passage. Deux incohérences de cohérence éditoriale ont été traitées : M6-DEC-01-Q05 (explication de comparaison) est harmonisée entre payload et banque ; M6-CAL-01-Q05 est formulée comme une vérification d'un résultat exact, et non comme une erreur à corriger. Les 24 liens de révision du payload JSON, dont les formulations étaient tronquées en fin de phrase, ont été remplacés par des consignes complètes et propres à chaque cours.
+
+Cette passe ne vaut pas revue didactique exhaustive : les distracteurs, la progression, la couverture de chaque attendu et la qualité des transferts restent à examiner. Les lacunes de couverture déjà recensées (division, opérations sur fractions dans les cas attendus, géométrie, grandeurs, données, probabilités, proportionnalité, pensée informatique) restent ouvertes.
+
 ## 7. Corrections à apporter aux référentiels
 
 1. Conserver la correction déjà appliquée à `M6-DEC-01-Q05` dans le payload M182 et la banque Markdown : écrire `3,8 = 3,80`, puis comparer les dixièmes (`4/10 < 8/10`).
