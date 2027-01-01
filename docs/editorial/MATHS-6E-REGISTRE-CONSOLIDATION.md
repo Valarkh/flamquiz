@@ -46,6 +46,7 @@ Le catalogue contient 11 identifiants canoniques de mathématiques 6e. Leur pré
 - Lecture des quatre cours et des 24 questions de la banque Markdown ; recalcul des résultats et vérification des explications numériques principales. Aucun autre résultat mathématique faux n'a été identifié dans ces 24 items lors de ce passage, mais la revue didactique complète reste ouverte.
 - M6-CAL-01-Q05 : la banque Markdown a été corrigée pour correspondre au payload M182. L'item demande maintenant si le résultat de Sami est correct ; la réponse « Oui : 2,40 + 0,56 = 2,96 » est cohérente.
 - Les 24 liens de révision du JSON M182 contenaient des extraits de méthode tronqués en fin de phrase. Ils ont été remplacés par des consignes courtes et complètes, adaptées à chacun des quatre cours. Les identifiants, réponses et corrections des questions sont conservés.
+- Contrôle M180 : les 24 questions disposent d'un `revisionLink` éditorial vers l'une des quatre ressources du lot, mais le JSON ne déclare aucun `resourceBindings`. Les 24 bindings M180 publiés manquent donc encore ; ils devront provenir des identifiants réels de quiz/version retournés par M174, après publication autorisée des ressources.
 - M6-DEC-01-Q05 conserve la correction mathématique déjà appliquée dans le payload et est maintenant alignée dans la banque Markdown.
 
 Ces corrections sont des harmonisations de source et de consignes de remédiation. Elles ne changent pas les statuts draft et ne constituent pas une validation professionnelle.
