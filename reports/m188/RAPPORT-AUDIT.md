@@ -181,3 +181,7 @@ Les résultats M187 antérieurs (175/175, 213/213, 89/89, 41/41, 99/99, 6/6, 8/8
 ## 8. Conclusion opérationnelle
 
 Le seul défaut de livraison interne démontré — l’exclusion de la branche M188 de la CI — est corrigé. Les deux blocages externes principaux ne sont pas levés. Conformément aux critères de la mission, M188 est **NON TERMINÉE**, et non « partiellement terminée », car la cause exacte du build Cloudflare n’est pas identifié et les corrections externes ne sont pas validées.
+
+## Suivi opérationnel M189
+
+- [Rapport M189 — finalisation des blocages M188](../m189/RAPPORT-FINALISATION.md) : diagnostic du fournisseur réel et de Cloudflare, correction ciblée des logs M169 et inventaire des expositions CI restantes. Ce lien ne change pas le statut historique de M188, qui reste **NON TERMINÉE**.
