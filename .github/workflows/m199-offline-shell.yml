@@ -174,25 +174,40 @@ jobs:
             echo 'Supabase db reset failed; private log retained outside artifacts'
             exit 1
           fi
-          if ! npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack m199-ci --output-format text >> "$GITHUB_ENV" 2> /tmp/m199-private/stack-status.log; then
+          if ! npx supabase stack status --env --workdir ${{ github.workspace }}/backend --stack m199-ci --output-format text > /tmp/m199-private/stack.env 2> /tmp/m199-private/stack-status.log; then
             echo 'Supabase stack status failed; private log retained outside artifacts'
             exit 1
           fi
+          chmod 600 /tmp/m199-private/stack.env
+          set -a
+          source /tmp/m199-private/stack.env
+          set +a
+          for name in API_URL DB_URL ANON_KEY PUBLISHABLE_KEY SECRET_KEY SERVICE_ROLE_KEY; do
+            value="${!name:-}"
+            if [ -n "$value" ]; then printf '::add-mask::%s\n' "$value"; fi
+          done
       - name: Loopback aliases
         run: |
-          strip_quotes() {
-            local value="$1"
-            value="${value%\"}"; value="${value#\"}"
-            value="${value%\'}"; value="${value#\'}"
-            printf '%s' "$value"
-          }
+          set -a
+          source /tmp/m199-private/stack.env
+          set +a
+          SUPABASE_URL="$API_URL"
+          DATABASE_URL="$DB_URL"
+          SUPABASE_SERVICE_ROLE_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
+          SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}"
+          SUPABASE_ANON_KEY="$SUPABASE_PUBLISHABLE_KEY"
           {
-            echo "SUPABASE_URL=$(strip_quotes "$API_URL")"
-            echo "DATABASE_URL=$(strip_quotes "$DB_URL")"
-            echo "SUPABASE_SERVICE_ROLE_KEY=$(strip_quotes "${SECRET_KEY:-$SERVICE_ROLE_KEY}")"
-            echo "SUPABASE_PUBLISHABLE_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
-            echo "SUPABASE_ANON_KEY=$(strip_quotes "${PUBLISHABLE_KEY:-$ANON_KEY}")"
-          } >> "$GITHUB_ENV"
+            printf 'SUPABASE_URL=%q\n' "$SUPABASE_URL"
+            printf 'DATABASE_URL=%q\n' "$DATABASE_URL"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%q\n' "$SUPABASE_SERVICE_ROLE_KEY"
+            printf 'SUPABASE_PUBLISHABLE_KEY=%q\n' "$SUPABASE_PUBLISHABLE_KEY"
+            printf 'SUPABASE_ANON_KEY=%q\n' "$SUPABASE_ANON_KEY"
+          } > /tmp/m199-private/runtime.env
+          chmod 600 /tmp/m199-private/runtime.env
+          for name in SUPABASE_SERVICE_ROLE_KEY SUPABASE_PUBLISHABLE_KEY SUPABASE_ANON_KEY DATABASE_URL; do
+            value="${!name:-}"
+            if [ -n "$value" ]; then printf '::add-mask::%s\n' "$value"; fi
+          done
       - name: Integrated backend and application
         working-directory: backend
         env:
@@ -204,6 +219,9 @@ jobs:
           AI_BASE_URL: http://127.0.0.1:43330/v1/chat/completions
           AI_RUNTIME_PROVIDER: unconfigured
         run: |
+          set -a
+          source /tmp/m199-private/runtime.env
+          set +a
           node --input-type=module -e "import {generateKeyPairSync,createHash} from 'node:crypto'; import {writeFileSync} from 'node:fs'; const pair=generateKeyPairSync('ed25519'); const privateKey=pair.privateKey.export({format:'der',type:'pkcs8'}).toString('base64url'); const publicKey=pair.publicKey.export({format:'der',type:'spki'}).toString('base64url'); const keyId=createHash('sha256').update(Buffer.from(publicKey,'base64url')).digest('hex'); const entry={keyId,publicKey,status:'active',activatedAt:new Date(0).toISOString(),retiredAt:null,acceptUntil:null,revokedAt:null}; const server={contractVersion:1,keyringVersion:1,activeKeyId:keyId,keys:[{...entry,privateKey}]}; const pub={contractVersion:1,keyringVersion:1,activeKeyId:keyId,keys:[entry]}; writeFileSync('/tmp/m199-private/server-keyring.json',JSON.stringify(server),{mode:0o600}); writeFileSync('/tmp/m199-private/public-keyring.json',JSON.stringify(pub),{mode:0o600});"
           export REVISION_OFFLINE_KEYRING="$(cat /tmp/m199-private/server-keyring.json)"
           export REVISION_OFFLINE_TTL_MS=3600000
@@ -211,11 +229,12 @@ jobs:
           echo $! > /tmp/m199-backend.pid
           unset REVISION_OFFLINE_KEYRING REVISION_OFFLINE_PRIVATE_KEY REVISION_OFFLINE_PUBLIC_KEY
           export REVISION_OFFLINE_PUBLIC_KEYRING="$(cat /tmp/m199-private/public-keyring.json)"
-          echo "REVISION_OFFLINE_PUBLIC_KEYRING=$REVISION_OFFLINE_PUBLIC_KEYRING" >> "$GITHUB_ENV"
+          printf 'REVISION_OFFLINE_PUBLIC_KEYRING=%q\n' "$REVISION_OFFLINE_PUBLIC_KEYRING" >> /tmp/m199-private/runtime.env
           cd ../runtime-app
           node scripts/write-runtime-config.mjs > /tmp/m199-private/runtime-config.log 2>&1
           npm run build > /tmp/m199-private/build-integrated.log 2>&1
           private_canary="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; const keyring=JSON.parse(readFileSync('/tmp/m199-private/server-keyring.json','utf8')); process.stdout.write(keyring.keys[0].privateKey);")"
+          printf '::add-mask::%s\n' "$private_canary"
           if grep -R -F -q "$private_canary" public/runtime-config.json dist; then echo 'Private revision key leaked into public build'; exit 1; fi
           unset private_canary
           node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/m199-private/vite.log 2>&1 &
@@ -231,12 +250,31 @@ jobs:
           status=0
           mkdir -p /tmp/m199-private /tmp/m199-artifacts
           chmod 700 /tmp/m199-private
+          set -a
+          source /tmp/m199-private/runtime.env
+          set +a
           node --test --test-concurrency=1 test/integrated/m169.e2e.test.js > /tmp/m199-private/integrated-m169.tap 2>&1 || status=1
           node --test --test-concurrency=1 test/integrated/m180.e2e.test.js > /tmp/m199-private/integrated-m180.tap 2>&1 || status=1
           node --test --test-concurrency=1 test/integrated/p9-r4.e2e.test.js > /tmp/m199-private/integrated-p9-r4.tap 2>&1 || status=1
           python3 - <<'PY'
           import json, os, pathlib, re
           suites = []
+          diagnostics = []
+          sensitive_values = sorted(
+            (value for name, value in os.environ.items()
+             if value and len(value) >= 4 and re.search(r'(?i)(KEY|TOKEN|SECRET|PASSWORD|PASS|DB_URL|DATABASE_URL|PIN_PEPPER)', name)),
+            key=len,
+            reverse=True
+          )
+          def clean(line):
+            for value in sensitive_values:
+              line = line.replace(value, '<redacted>')
+            line = re.sub(r'(?i)sb_(?:secret|publishable)_[a-z0-9_-]+', '<redacted>', line)
+            line = re.sub(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', '<redacted>', line)
+            line = re.sub(r'(?i)(Bearer\s+)[^\s]+', r'\1<redacted>', line)
+            line = re.sub(r'(?i)(postgres(?:ql)?://)[^\s]+', r'\1<redacted>', line)
+            line = re.sub(r'(?i)(://)[^/\s:@]+:[^/\s@]+@', r'\1<redacted>@', line)
+            return line[:1500]
           for name in ('m169', 'm180', 'p9-r4'):
             path = pathlib.Path('/tmp/m199-private') / f'integrated-{name}.tap'
             lines = path.read_text(errors='replace').splitlines() if path.exists() else []
@@ -246,28 +284,43 @@ jobs:
               counts[key] = int(match.group(1)) if match else None
             failures = [line.removeprefix('not ok ') for line in lines if line.startswith('not ok ')]
             suites.append({'suite': name, 'counts': counts, 'failures': failures})
+            if failures:
+              diagnostics.append(f'--- {name}: sanitized failure diagnostics ---')
+              diagnostics.extend(clean(line) for line in lines[-80:])
+          diagnostic_text = '\n'.join(diagnostics) + ('\n' if diagnostics else '')
+          pathlib.Path('/tmp/m199-artifacts/integrated-diagnostics.txt').write_text(diagnostic_text)
           summary = {
             'headSha': os.environ.get('CI_HEAD_SHA'),
             'runId': os.environ.get('GITHUB_RUN_ID'),
             'runAttempt': os.environ.get('GITHUB_RUN_ATTEMPT'),
             'suites': suites,
+            'diagnosticsFile': 'integrated-diagnostics.txt',
             'rawLogs': 'retained in the runner private directory and not uploaded'
           }
           target = pathlib.Path('/tmp/m199-artifacts/integrated-summary.json')
           target.write_text(json.dumps(summary, indent=2) + '\n')
           print(json.dumps(summary))
+          if diagnostic_text:
+            print(diagnostic_text)
           PY
           exit "$status"
       - name: Cleanup and collect integrated proof
         if: always()
         working-directory: backend
         run: |
+          mkdir -p /tmp/m199-private /tmp/m199-artifacts
+          if [ -f /tmp/m199-private/stack.env ]; then
+            set -a
+            source /tmp/m199-private/stack.env
+            set +a
+          fi
           for pidfile in /tmp/m199-backend.pid /tmp/m199-vite.pid; do
             if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
           done
           npx supabase stack stop --workdir ${{ github.workspace }}/backend --stack m199-ci > /tmp/m199-private/stack-stop.log 2>&1 || true
           npx supabase stack destroy --workdir ${{ github.workspace }}/backend --stack m199-ci --yes > /tmp/m199-private/stack-destroy.log 2>&1 || true
           rm -f ../runtime-app/public/runtime-config.json
+          rm -f /tmp/m199-private/stack.env /tmp/m199-private/runtime.env /tmp/m199-private/server-keyring.json /tmp/m199-private/public-keyring.json
           mkdir -p /tmp/m199-artifacts
           cd /tmp/m199-artifacts
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
