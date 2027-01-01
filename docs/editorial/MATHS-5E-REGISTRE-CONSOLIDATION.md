@@ -103,7 +103,7 @@ Quatre lots JSON sont déjà versionnés dans `docs/editorial/batches/` :
 - 27 blocs de méthode, 35 exemples et 27 ressources de révision ;
 - aucune évaluation renseignée dans le champ `structure.evaluation` de ces quatre lots.
 
-Les 37 entrées sont au statut `draft`. Ce sont de véritables contenus structurés de travail, et non de simples métadonnées de catalogue. Cependant, le nombre de questions ne prouve pas à lui seul la qualité ni l'exhaustivité. Dix leçons n'ont pas encore de bloc méthode, deux n'ont pas d'exemple résolu, et les ressources d'évaluation restent à construire ou à rattacher. Un contrôle structurel automatisé des 224 questions a également été exécuté : identifiants de question uniques, énoncés et explications présents, une seule bonne réponse déclarée et reliée à un choix existant, identifiants de choix sans doublon et sources référencées résolues. Aucun défaut de structure n'a été détecté dans ces contrôles. **Ce résultat ne valide pas les calculs, la justesse disciplinaire, la qualité des distracteurs ni la conformité au programme.** Les contenus doivent être relus sur leur intégralité, les calculs recalculés et les limites de programme vérifiées.
+Les 37 entrées sont au statut `draft`. Ce sont de véritables contenus structurés de travail, et non de simples métadonnées de catalogue. Cependant, le nombre de questions ne prouve pas à lui seul la qualité ni l'exhaustivité. Le lot fractions/calcul littéral a depuis fait l'objet d'un premier audit question par question : ses 16 leçons disposent désormais d'au moins un bloc méthode et d'un exemple structuré. Les évaluations structurées restent à construire ou à rattacher. Un contrôle structurel automatisé des 224 questions a également été exécuté : identifiants de question uniques, énoncés et explications présents, une seule bonne réponse déclarée et reliée à un choix existant, identifiants de choix sans doublon et sources référencées résolues. Aucun défaut de structure n'a été détecté dans ces contrôles. **Ce résultat ne valide pas les calculs, la justesse disciplinaire, la qualité des distracteurs ni la conformité au programme.** Les contenus doivent être relus sur leur intégralité, les calculs recalculés et les limites de programme vérifiées.
 
 **Point bloquant d'intégration M182/M180 :** le contrôle direct des quatre JSON montre 224 liens `revisionLink` vers les ressources correctives internes, mais aucun tableau `resourceBindings` déclaré dans les quatre lots. Cela concerne 35 questions opérations, 134 questions fractions/calcul littéral et 55 questions des deux lots relatifs. Les 224 liens éditoriaux sont donc présents, mais les bindings M180 publiés manquent pour les 224 questions. Le contrôle des audits spécialisés avait déjà signalé explicitement 169 cas (35 + 134) ; l'inspection des deux lots relatifs complète désormais le décompte. Aucun binding ne doit être fabriqué : il devra reprendre les `quizId`/`quizVersion` réels retournés par la publication M174 des ressources correctives, après autorisation et validation des droits.
 
@@ -201,3 +201,27 @@ La première version de ce registre s'appuyait sur les trois documents Word dép
 - `docs/pedagogie/mathematiques-5e/AUDIT-COUVERTURE-GEOMETRIE-GEO-01-A-100.md`
 
 **Interprétation correcte :** ces fichiers prouvent qu'un volume important de contenus, reconstitutions, révisions et audits est déjà versionné. Ils ne prouvent pas à eux seuls que chaque texte est intégral, exempt de doublon, rattaché au bon identifiant ou validé. La prochaine étape est une matrice fichier → contenu → ID canonique → statut, avec lecture des fichiers eux-mêmes. Il ne faut donc pas repartir de zéro ni conclure que la pensée informatique est absente.
+
+
+## 8. Audit question par question du lot fractions/calcul littéral — 1er janvier 2027
+
+Le fichier `MATHS-5E-FRACTIONS-LITTERAL-LOT01.json` a été relu sur ses 134 questions, réponses et explications. Le rapport détaillé est `docs/pedagogie/mathematiques-5e/AUDIT-QUESTION-PAR-QUESTION-FRACTIONS-CALCUL-LITTERAL-5E.md`.
+
+Corrections apportées dans le lot :
+- réintégration de sept blocs de cours, méthode ou exercices qui avaient été placés à tort dans des explications de QCM ;
+- ajout de blocs de méthode aux leçons qui en étaient dépourvues et d'exemples structurés aux deux leçons qui n'en avaient pas ;
+- suppression des répétitions identifiées dans les questions de soustraction et de raisonnement littéral, en conservant les identifiants ;
+- remplacement du distracteur non défini `5/0` par `5/18` dans F10-Q01 ;
+- explications des questions concernées recentrées sur le raisonnement qui justifie la réponse.
+
+Contrôle structurel après correction, relu depuis le commit `5c958901b3c26b649d9774466ce20e480744d5d4` :
+- 16 leçons et 134 questions ;
+- 134 identifiants de question uniques et 467 identifiants de choix uniques ;
+- aucune question avec énoncé/explication absent, aucune question avec nombre de réponses correctes différent de 1 ou réponse non reliée à un choix ;
+- aucun doublon exact prompt + ensemble de choix + réponse attendue ;
+- aucune explication ne contient encore les blocs de cours/exercices déplacés ;
+- 16/16 leçons ont au moins un bloc méthode et un exemple ;
+- 0/16 évaluation structurée ;
+- 134/134 liens éditoriaux `revisionLink`, mais 0/134 bindings M180 publiés.
+
+Le contrôle mathématique de premier passage n'a pas relevé de réponse attendue erronée. Cela reste une revue interne, non indépendante. Les 16 leçons demeurent `draft`; droits, bindings M180, évaluations, revue professionnelle et validation enseignant restent à traiter.
