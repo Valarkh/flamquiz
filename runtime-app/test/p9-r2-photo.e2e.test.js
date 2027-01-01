@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const ORIGIN = 'http://127.0.0.1:4173';
@@ -54,7 +56,7 @@ function hasExifApp1(bytes) {
 
 async function sanitizeInBrowser(page, input, type) {
   return await page.evaluate(async ({ base64, type }) => {
-    const { sanitizeImage } = await import('/legacy/image-sanitizer.js');
+    const { sanitizeImage } = await import('/shared/image-sanitizer.js');
     const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));
     const original = new Blob([bytes], { type });
     const output = await sanitizeImage(original);
@@ -138,7 +140,52 @@ test('L2 module réel Chromium : JPEG, PNG, dimensions et suppression EXIF/GPS',
   });
 });
 
-async function openLegacyFlow(t, initScript = null) {
+function diagnosticUrl(value) {
+  try {
+    const url = new URL(value);
+    url.search = '';
+    url.hash = '';
+    return url.href;
+  } catch {
+    return 'URL invalide';
+  }
+}
+
+async function httpErrorDescription(response) {
+  let code = 'UNSPECIFIED';
+  try {
+    const payload = await response.json();
+    if (typeof payload?.code === 'string' && /^[A-Za-z0-9_.-]{1,128}$/.test(payload.code)) code = payload.code;
+  } catch {
+    code = 'UNREADABLE';
+  }
+  return `${response.status()} ${response.request().method()} ${diagnosticUrl(response.url())} code=${code}`;
+}
+
+async function openFailureDiagnostics(t, page, details, error) {
+  const artifactDir = process.env.E2E_ARTIFACT_DIR || '/tmp/p9r2-artifacts';
+  mkdirSync(artifactDir, { recursive: true });
+  const stem = t.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 80) || 'open-legacy-flow';
+  const screenshot = join(artifactDir, `${stem}.png`);
+  await page.screenshot({ path: screenshot, fullPage: true }).catch(() => {});
+  const worker = await page.evaluate(() => ({
+    controlled: Boolean(navigator.serviceWorker?.controller),
+    controller: navigator.serviceWorker?.controller?.scriptURL || null
+  })).catch(() => null);
+  if (worker?.controller) worker.controller = diagnosticUrl(worker.controller);
+  return {
+    cause: error.message,
+    pageErrors: details.pageErrors,
+    aiPosts: details.aiPosts.map(diagnosticUrl),
+    httpErrors: details.httpErrors,
+    frames: page.frames().map(frame => diagnosticUrl(frame.url())),
+    bodyText: await page.evaluate(() => (document.body?.innerText || '').slice(0, 3000)).catch(() => 'lecture impossible'),
+    serviceWorker: worker,
+    screenshot
+  };
+}
+
+async function openNativeFlow(t, initScript = null) {
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -146,7 +193,14 @@ async function openLegacyFlow(t, initScript = null) {
   if (initScript) await page.addInitScript(initScript);
   const aiPosts = [];
   const pageErrors = [];
+  const httpErrors = [];
+  const details = { aiPosts, pageErrors, httpErrors };
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('response', response => {
+    if (response.status() >= 400) {
+      void httpErrorDescription(response).then(description => httpErrors.push(description));
+    }
+  });
   page.on('request', request => {
     if (request.method() === 'POST' && /\/profiles\/[0-9a-f-]+\/ai\/quiz$/.test(new URL(request.url()).pathname)) {
       aiPosts.push(request.url());
@@ -216,60 +270,54 @@ async function openLegacyFlow(t, initScript = null) {
   await page.getByRole('button', { name: 'Ouvrir Flam’Quiz' }).waitFor({ timeout: 30000 });
   await page.getByRole('button', { name: 'Ouvrir Flam’Quiz' }).click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 30000 });
-  const frame = page.frameLocator('iframe.game-frame');
-  await frame.locator('input[type=file]').waitFor({ timeout: 30000 });
-  const game = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
-  assert.ok(game);
-  await game.evaluate(() => {
-    const originalSample = sample;
-    window.__p9r2SampleCalls = 0;
-    sample = {
-      json(...args) {
-        window.__p9r2SampleCalls += 1;
-        return originalSample.json(...args);
-      }
-    };
-  });
-  return { page, frame, game, aiPosts, pageErrors, validPng };
+  try {
+    await page.locator('[data-photo-creation] [data-photo-input]').waitFor({ timeout: 30000 });
+  } catch (error) {
+    const diagnostics = await openFailureDiagnostics(t, page, details, error);
+    throw new Error(`formulaire photo natif indisponible — ${JSON.stringify(diagnostics)}`);
+  }
+  assert.equal(await page.locator('iframe.game-frame').count(), 0, 'la création photo native ne doit pas utiliser d’iframe');
+  return { page, aiPosts, pageErrors, validPng };
 }
 
-async function submitPhotos(frame, files) {
-  await frame.locator('input[type=file]').setInputFiles(files);
-  await frame.getByText('Lancer la création').dispatchEvent('click');
-  await frame.getByText(/Une photo n’a pas pu être lue/).waitFor({ timeout: 30000 });
+async function submitPhotos(page, files) {
+  await page.locator('[data-photo-input]').setInputFiles(files);
+  await page.locator('[data-photo-state="invalid"]').waitFor({ timeout: 30000 });
+  assert.equal(await page.locator('[data-photo-generate]').isDisabled(), true);
+  await page.locator('[data-photo-generate]').dispatchEvent('click');
+  await page.getByText(/Une photo n’a pas pu être lue/).waitFor({ timeout: 30000 });
 }
 
 async function assertNoGeneration(flow, forbiddenText) {
-  assert.equal(await flow.game.evaluate(() => window.__p9r2SampleCalls), 0, 'sample.json ne doit pas être appelé');
   assert.deepEqual(flow.aiPosts, [], 'aucun POST de génération ne doit être émis');
   assert.deepEqual(flow.pageErrors, []);
   const pending = await flow.page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('flamquiz.ai-pending.')));
   assert.deepEqual(pending, [], 'aucune intention IA ne doit être créée');
-  const body = await flow.frame.locator('body').innerText();
+  const body = await flow.page.locator('body').innerText();
   assert.ok(!body.includes(forbiddenText), 'le nom du fichier ne doit pas fuiter dans le message');
   assert.ok(!body.includes('createImageBitmap'));
   assert.ok(!body.includes('toBlob'));
 }
 
-test('L2 toBlob null : le vrai parcours legacy n’appelle ni sample.json ni API', async t => {
-  const flow = await openLegacyFlow(t, () => {
+test('L2 toBlob null : le vrai parcours natif n’émet ni intention ni API', async t => {
+  const flow = await openNativeFlow(t, () => {
     HTMLCanvasElement.prototype.toBlob = function (callback) { callback(null); };
   });
-  await submitPhotos(flow.frame, [{ name: 'toblob-null.png', mimeType: 'image/png', buffer: flow.validPng }]);
+  await submitPhotos(flow.page, [{ name: 'toblob-null.png', mimeType: 'image/png', buffer: flow.validPng }]);
   await assertNoGeneration(flow, 'toblob-null.png');
 });
 
 test('L2 échec createImageBitmap : aucun original ni appel de génération', async t => {
-  const flow = await openLegacyFlow(t, () => {
+  const flow = await openNativeFlow(t, () => {
     window.createImageBitmap = async () => { throw new DOMException('rejected', 'EncodingError'); };
   });
-  await submitPhotos(flow.frame, [{ name: 'decode-failure.png', mimeType: 'image/png', buffer: flow.validPng }]);
+  await submitPhotos(flow.page, [{ name: 'decode-failure.png', mimeType: 'image/png', buffer: flow.validPng }]);
   await assertNoGeneration(flow, 'decode-failure.png');
 });
 
 test('L2 plusieurs photos avec une seule corrompue : aucun envoi partiel', async t => {
-  const flow = await openLegacyFlow(t);
-  await submitPhotos(flow.frame, [
+  const flow = await openNativeFlow(t);
+  await submitPhotos(flow.page, [
     { name: 'valide.png', mimeType: 'image/png', buffer: flow.validPng },
     { name: 'corrompue.png', mimeType: 'image/png', buffer: Buffer.from('not an image') }
   ]);
