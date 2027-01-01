@@ -17,6 +17,7 @@ import {
   readPendingRevision, writePendingRevision, clearPendingRevision
 } from "./revision-cache.js";
 import { createRevisionKeyringController } from "./revision-keyring-controller.js";
+import { registerOfflineShell } from "./offline-shell.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -2439,6 +2440,7 @@ async function signOut() {
 async function boot() {
   try {
     const config = await loadRuntimeConfig();
+    void registerOfflineShell({ config });
     state.runtime = createFlamQuizRuntime({
       config,
       createSupabaseClient: createClient,
