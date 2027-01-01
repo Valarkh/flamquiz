@@ -7,36 +7,82 @@
 // une session supprimée (cleared) ne ressuscite pas après synchronisation.
 
 import { sessionStamp, isClearedSession } from "./session-protocol.js";
+import { isProfileDeletedLocally } from "./profile-deletion.js";
 
 export const QUIZ_SESSION_DOCUMENT_ID = "session-quiz";
 
-export function createQuizSessionStore({ runtime, profileId, storage }) {
+export function createQuizSessionStore({
+  runtime, profileId, storage, familyId = null, deletionStorage = globalThis.localStorage, onProfileDeleted = null
+}) {
   if (!runtime || typeof profileId !== "string" || !profileId) throw new TypeError("runtime and profileId are required");
   if (!storage || typeof storage.get !== "function" || typeof storage.set !== "function") throw new TypeError("storage adapter is required");
   const key = `flamquiz.quiz-session.v1.${profileId}`;
   let queue = Promise.resolve();
 
+  function deletedLocally() {
+    return familyId ? isProfileDeletedLocally(deletionStorage, familyId, profileId) : false;
+  }
+
+  function assertProfileNotDeleted() {
+    if (!deletedLocally()) return;
+    const error = new Error("profile was deleted by a parent");
+    error.code = "PROFILE_DELETED";
+    throw error;
+  }
+
+  async function guardedCall(operation) {
+    assertProfileNotDeleted();
+    const result = await operation();
+    assertProfileNotDeleted();
+    return result;
+  }
+
+  const guardedStorage = Object.freeze({
+    get: key => guardedCall(() => storage.get(key)),
+    set: (key, value) => guardedCall(() => storage.set(key, value))
+  });
+  const guardedRuntime = Object.freeze({
+    getProfileDocuments: () => guardedCall(() => runtime.getProfileDocuments(profileId)),
+    putProfileDocument: (payload, baseRevision) => guardedCall(() =>
+      runtime.putProfileDocument(profileId, QUIZ_SESSION_DOCUMENT_ID, payload, baseRevision))
+  });
+
   function enqueue(operation) {
-    const run = queue.then(operation, operation);
+    const run = queue.then(async () => {
+      try {
+        assertProfileNotDeleted();
+        const result = await operation();
+        assertProfileNotDeleted();
+        return result;
+      } catch (error) {
+        if (deletedLocally() || error?.code === "PROFILE_DELETED") {
+          try { await onProfileDeleted?.(profileId); } catch {}
+        }
+        throw error;
+      }
+    });
     queue = run.then(() => undefined, () => undefined);
     return run;
   }
 
   async function readLocal() {
     try {
-      const raw = await storage.get(key);
+      const raw = await guardedStorage.get(key);
       return raw ? JSON.parse(typeof raw === "string" ? raw : JSON.stringify(raw)) : null;
-    } catch { return null; }
+    } catch (error) {
+      if (error?.code === "PROFILE_DELETED") throw error;
+      return null;
+    }
   }
 
   async function readRemote() {
-    const docs = await runtime.getProfileDocuments(profileId);
+    const docs = await guardedRuntime.getProfileDocuments();
     const document = (docs.documents || []).find(candidate => candidate.id === QUIZ_SESSION_DOCUMENT_ID);
     return { payload: document?.payload || null, revision: document?.revision || 0 };
   }
 
   async function putRemote(payload, baseRevision) {
-    return await runtime.putProfileDocument(profileId, QUIZ_SESSION_DOCUMENT_ID, payload, baseRevision);
+    return await guardedRuntime.putProfileDocument(payload, baseRevision);
   }
 
   function assertOwnership(candidate) {
@@ -98,7 +144,7 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
           pausedAt: now, updatedAt: now
         };
         assertOwnership(captured);
-        await storage.set(key, JSON.stringify(captured));
+        await guardedStorage.set(key, JSON.stringify(captured));
         try {
           const existing = await readRemote();
           assertOwnership(existing.payload);
@@ -156,23 +202,23 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
             ? { payload: remote, synchronized: true }
             : await synchronizeWithCas(latest, compareCleared);
           if (!isClearedSession(result.payload)) {
-            await storage.set(key, JSON.stringify(result.payload));
+            await guardedStorage.set(key, JSON.stringify(result.payload));
             return result.payload;
           }
-          if (result.synchronized) await storage.set(key, null);
+          if (result.synchronized) await guardedStorage.set(key, null);
           return null;
         }
         // Resynchronisation : une copie locale plus récente est repoussée vers le serveur.
         if (latest === local && (!remote || sessionStamp(local) > sessionStamp(remote))) {
           const result = await synchronizeWithCas(local, compareActive);
           if (isClearedSession(result.payload)) {
-            if (result.synchronized) await storage.set(key, null);
+            if (result.synchronized) await guardedStorage.set(key, null);
             return null;
           }
-          if (result.payload !== local) await storage.set(key, JSON.stringify(result.payload));
+          if (result.payload !== local) await guardedStorage.set(key, JSON.stringify(result.payload));
           return result.payload;
         }
-        if (latest === remote) await storage.set(key, JSON.stringify(remote));
+        if (latest === remote) await guardedStorage.set(key, JSON.stringify(remote));
         return latest;
       });
     },
@@ -182,11 +228,11 @@ export function createQuizSessionStore({ runtime, profileId, storage }) {
         const now = new Date().toISOString();
         const marker = { id: QUIZ_SESSION_DOCUMENT_ID, profileId, status: "cleared", clearedAt: now, updatedAt: now };
         // Marqueur local « cleared » : une session terminée hors ligne ne ressuscite pas au rechargement.
-        await storage.set(key, JSON.stringify(marker));
+        await guardedStorage.set(key, JSON.stringify(marker));
         // Une session distante strictement plus récente peut être en cours sur un autre appareil :
         // elle est conservée dès la première lecture, pas seulement après un conflit CAS.
         const result = await synchronizeWithCas(marker, compareCleared);
-        if (!isClearedSession(result.payload)) await storage.set(key, JSON.stringify(result.payload));
+        if (!isClearedSession(result.payload)) await guardedStorage.set(key, JSON.stringify(result.payload));
         return result.payload;
       });
     }

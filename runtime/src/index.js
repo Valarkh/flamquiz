@@ -7,8 +7,10 @@ export { createClaudeCompatibility } from "./claude-compat.js";
 export { createPinClient, createBrowserPinStorage, createMemoryPinStorage, checkPinPolicy, lockDurationMs } from "./pin.js";
 export { createQuizSessionStore, QUIZ_SESSION_DOCUMENT_ID } from "./quiz-session.js";
 export {
-  PROFILE_DELETION_CONFIRMATION, profileStorageKeyMatchers, profileIndexedDBNames,
-  purgeLocalProfile, reconcileFamilyDeletions
+  PROFILE_DELETION_CONFIRMATION, PROFILE_DELETION_STORAGE_PREFIX,
+  profileStorageKeyMatchers, profileIndexedDBNames,
+  readLocalProfileDeletion, listLocalProfileDeletions, writeLocalProfileDeletion, isProfileDeletedLocally,
+  hasMalformedLocalProfileDeletions, purgeLocalProfile, reconcileFamilyDeletions
 } from "./profile-deletion.js";
 export {
   SESSION_PROTOCOL_VERSION, SESSION_MESSAGE_TYPES, sessionMessageType, createSessionMessage,

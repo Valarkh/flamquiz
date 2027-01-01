@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createNativePhotoController, PHOTO_PENDING_PREFIX } from "../../src/native-photo.js";
 import { createClaudeCompatibility } from "../../../runtime/src/claude-compat.js";
 import { createHashPort } from "../../../prototype-local/m153-quiz-completion/src/simulated-adapters.js";
+import { writeLocalProfileDeletion } from "../../../runtime/src/profile-deletion.js";
 
 const PROFILE = { profileId: "profile-a", level: "6e", displayName: "Alice" };
 const PENDING_KEY = PHOTO_PENDING_PREFIX + PROFILE.profileId;
@@ -112,6 +113,7 @@ function makeHarness(options = {}) {
   const profile = options.profile || PROFILE;
   const controller = createNativePhotoController({
     profile,
+    familyId: options.familyId || null,
     runtime,
     bridge,
     storage,
@@ -122,6 +124,7 @@ function makeHarness(options = {}) {
     onQuizReady: value => { calls.ready.push(value); },
     onStartQuiz: options.onStartQuiz || (() => {}),
     onQuotaRefresh: () => { calls.quota += 1; },
+    onProfileDeleted: options.onProfileDeleted || null,
     createObjectUrl: () => `blob:photo-${++nextObjectUrl}`,
     revokeObjectUrl: url => { calls.revoked.push(url); }
   });
@@ -386,4 +389,106 @@ test("M187 récupération défensive : identité étrangère ou pending illisibl
   assert.equal(storage.getItem(PENDING_KEY), "{invalid");
   assert.equal(malformed.calls.get.length, 0);
   assert.equal(malformed.calls.generate.length, 0);
+});
+
+const FAMILY_ID = "family-a";
+const DELETION = {
+  deletionId: "deletion-a",
+  familyId: FAMILY_ID,
+  profileId: PROFILE.profileId,
+  familyRevision: 4,
+  deletedAt: "2027-01-01T00:00:00.000Z"
+};
+
+test("M190 photo native : une génération tardive est purgée après suppression et ne repart pas au redémarrage", async () => {
+  const storage = memoryStorage();
+  const deleted = [];
+  let resolveGeneration;
+  const bridge = {
+    use: () => ({
+      json: () => {
+        storage.setItem(PENDING_KEY, JSON.stringify({ generationId: "gen-late-delete", fingerprint: "a".repeat(64) }));
+        return new Promise(resolve => { resolveGeneration = resolve; });
+      }
+    })
+  };
+  const harness = makeHarness({
+    storage,
+    bridge,
+    familyId: FAMILY_ID,
+    onProfileDeleted: profileId => {
+      deleted.push(profileId);
+      return Promise.reject(new Error("callback déjà invalidé"));
+    }
+  });
+  await harness.controller.selectFiles([photo("lecon.jpg")]);
+  const operation = harness.controller.generate();
+  await waitFor(() => Boolean(resolveGeneration));
+  assert.equal(writeLocalProfileDeletion(storage, DELETION), true);
+  resolveGeneration(flattenedQuiz(8, "gen-late-delete"));
+  assert.equal(await operation, false);
+  assert.equal(harness.controller.getState().quiz, null);
+  assert.equal(harness.controller.getState().items.length, 0);
+  assert.equal(storage.getItem(PENDING_KEY), null);
+  assert.equal(harness.calls.ready.length, 0);
+  assert.equal(harness.calls.quota, 0);
+  assert.deepEqual(deleted, [PROFILE.profileId]);
+
+  const restarted = makeHarness({ storage, familyId: FAMILY_ID });
+  assert.equal(await restarted.controller.recover(), false);
+  assert.equal(await restarted.controller.generate(), false);
+  assert.equal(restarted.calls.get.length, 0);
+  assert.equal(restarted.calls.generate.length, 0);
+  assert.equal(restarted.controller.getState().quiz, null);
+});
+
+test("M190 photo native : une récupération GET tardive ne restaure ni quiz ni pending après suppression", async () => {
+  const storage = memoryStorage();
+  storage.setItem(PENDING_KEY, JSON.stringify({ generationId: "gen-get-late", fingerprint: "b".repeat(64) }));
+  let releaseGet;
+  const runtime = {
+    async getAiGeneration() {
+      return await new Promise(resolve => { releaseGet = resolve; });
+    }
+  };
+  const deleted = [];
+  const harness = makeHarness({
+    storage,
+    runtime,
+    familyId: FAMILY_ID,
+    onProfileDeleted: profileId => { deleted.push(profileId); }
+  });
+  const recovery = harness.controller.recover();
+  await waitFor(() => Boolean(releaseGet));
+  writeLocalProfileDeletion(storage, DELETION);
+  releaseGet(completedResult("gen-get-late"));
+  assert.equal(await recovery, false);
+  assert.equal(harness.controller.getState().quiz, null);
+  assert.equal(storage.getItem(PENDING_KEY), null);
+  assert.equal(harness.calls.ready.length, 0);
+  assert.equal(harness.calls.generate.length, 0);
+  assert.deepEqual(deleted, [PROFILE.profileId]);
+});
+
+test("M190 photo native : une validation d’image tardive ne réarmé pas la sélection supprimée", async () => {
+  const storage = memoryStorage();
+  let releaseSanitize;
+  const sanitizeImpl = () => new Promise(resolve => { releaseSanitize = resolve; });
+  const deleted = [];
+  const harness = makeHarness({
+    storage,
+    sanitizeImpl,
+    familyId: FAMILY_ID,
+    onProfileDeleted: profileId => { deleted.push(profileId); }
+  });
+  const selection = harness.controller.selectFiles([photo("lecon.jpg")]);
+  await waitFor(() => Boolean(releaseSanitize));
+  writeLocalProfileDeletion(storage, DELETION);
+  releaseSanitize(new Blob(["sanitized"], { type: "image/jpeg" }));
+  assert.equal(await selection, false);
+  assert.equal(harness.controller.getState().items.length, 0);
+  assert.equal(harness.controller.getState().quiz, null);
+  assert.equal(await harness.controller.generate(), false);
+  assert.equal(harness.calls.generate.length, 0);
+  assert.deepEqual(deleted, [PROFILE.profileId, PROFILE.profileId]);
 });

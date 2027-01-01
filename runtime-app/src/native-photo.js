@@ -8,6 +8,7 @@ import {
 } from "../public/shared/image-sanitizer.js";
 import { isValidQuizForStart } from "../../runtime/src/session-protocol.js";
 import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
+import { isProfileDeletedLocally } from "../../runtime/src/profile-deletion.js";
 
 export const NATIVE_PHOTO_PROMPT = "Les images montrent une leçon scolaire. Crée exactement 8 questions à choix multiples simples, en français, fidèles uniquement à cette leçon. Chaque question doit avoir 3 ou 4 choix distincts, une seule bonne réponse, une explication courte et une astuce. N’invente aucun fait absent de la leçon. Réponds seulement en JSON avec title, subject et questions.";
 export const PHOTO_PENDING_PREFIX = "flamquiz.ai-pending.";
@@ -22,6 +23,7 @@ function escapeHtml(value) {
 
 export function photoErrorMessage(error) {
   const code = error?.code;
+  if (code === "PROFILE_DELETED") return "Ce profil a été supprimé par le parent. Aucune création ni donnée locale ne sera restaurée.";
   if (["image_rejected", "AI_IMAGE_INVALID", "AI_IMAGES_INVALID", "AI_IMAGE_TOO_LARGE"].includes(code)) {
     return "Une photo n’a pas pu être lue. Choisis une image JPEG, PNG ou WebP valide de moins de 4 Mo, puis retire les images invalides.";
   }
@@ -59,6 +61,7 @@ function validPending(value) {
 
 export function createNativePhotoController({
   profile,
+  familyId = null,
   runtime,
   bridge,
   storage = globalThis.localStorage,
@@ -67,6 +70,7 @@ export function createNativePhotoController({
   onQuizReady = () => {},
   onStartQuiz = () => {},
   onQuotaRefresh = () => {},
+  onProfileDeleted = null,
   sanitizeImpl = sanitizeImage,
   isOnline = () => navigator.onLine !== false,
   prompt = NATIVE_PHOTO_PROMPT,
@@ -75,6 +79,14 @@ export function createNativePhotoController({
 }) {
   if (!profile?.profileId || !runtime || !bridge) throw new TypeError("native photo controller requires profile, runtime and bridge");
   const pendingKey = PHOTO_PENDING_PREFIX + profile.profileId;
+  function deletedLocally() {
+    return familyId ? isProfileDeletedLocally(storage, familyId, profile.profileId) : false;
+  }
+  function deletedError() {
+    const error = new Error("profile was deleted");
+    error.code = "PROFILE_DELETED";
+    return error;
+  }
   const state = {
     items: [],
     status: "idle",
@@ -146,8 +158,19 @@ export function createNativePhotoController({
     state.abortController = null;
     try { state.generationId = readPending()?.generationId || state.generationId; } catch {}
     emit();
-    void onQuotaRefresh();
+    if (error?.code !== "PROFILE_DELETED") void onQuotaRefresh();
     return false;
+  }
+
+  function handleDeleted(version = state.operationVersion) {
+    clearPending();
+    clearItems();
+    state.quiz = null;
+    state.generationId = null;
+    if (typeof onProfileDeleted === "function") {
+      try { void Promise.resolve(onProfileDeleted(profile.profileId)).catch(() => {}); } catch {}
+    }
+    return setError(deletedError(), version);
   }
 
   async function validateSelection(version) {
@@ -163,6 +186,10 @@ export function createNativePhotoController({
     state.message = "Validation des photos sur cet appareil…";
     emit();
     const results = await Promise.allSettled(state.items.map(item => sanitizeImpl(item.file)));
+    if (deletedLocally()) {
+      handleDeleted();
+      return false;
+    }
     if (state.destroyed || version !== state.selectionVersion || !isCurrent()) return false;
     let valid = true;
     results.forEach((result, index) => {
@@ -187,6 +214,7 @@ export function createNativePhotoController({
   }
 
   async function selectFiles(files) {
+    if (deletedLocally()) return handleDeleted();
     if (state.destroyed || state.busy || !isCurrent()) return false;
     const incoming = Array.from(files || []);
     if (!incoming.length) return false;
@@ -209,6 +237,7 @@ export function createNativePhotoController({
   }
 
   async function removeAt(index) {
+    if (deletedLocally()) return handleDeleted();
     if (state.destroyed || state.busy || !Number.isInteger(index) || index < 0 || index >= state.items.length || !isCurrent()) return false;
     const version = ++state.selectionVersion;
     revokeItem(state.items[index]);
@@ -221,6 +250,7 @@ export function createNativePhotoController({
   }
 
   async function generate() {
+    if (deletedLocally()) return handleDeleted();
     if (state.destroyed || state.busy || !isCurrent()) return false;
     const version = ++state.operationVersion;
     const abortController = new AbortController();
@@ -230,6 +260,7 @@ export function createNativePhotoController({
     state.retryable = false;
     emit();
     const valid = await validateSelection(state.selectionVersion);
+    if (deletedLocally()) return handleDeleted(version);
     if (!operationCurrent(version)) return false;
     if (!valid) {
       finishOperation(version);
@@ -248,6 +279,7 @@ export function createNativePhotoController({
         expectedQuestionCount: 8,
         signal: abortController.signal
       });
+      if (deletedLocally()) return handleDeleted(version);
       if (!operationCurrent(version)) return false;
       if (!generated || generated.generationStatus !== "completed"
         || typeof generated.generationId !== "string" || !isValidQuizForStart(generated)
@@ -269,11 +301,13 @@ export function createNativePhotoController({
       void onQuotaRefresh();
       return true;
     } catch (error) {
+      if (error?.code === "PROFILE_DELETED" || deletedLocally()) return handleDeleted(version);
       return setError(error, version);
     }
   }
 
   async function recover() {
+    if (deletedLocally()) return handleDeleted();
     if (state.destroyed || state.busy || !isCurrent()) return false;
     let pending;
     try { pending = readPending(); } catch (error) { return setError(error); }
@@ -294,6 +328,7 @@ export function createNativePhotoController({
     emit();
     try {
       const result = await runtime.getAiGeneration(profile.profileId, pending.generationId);
+      if (deletedLocally()) return handleDeleted(version);
       if (!operationCurrent(version)) return false;
       const generation = result?.generation;
       const matches = generation?.generationId === pending.generationId;
@@ -336,12 +371,13 @@ export function createNativePhotoController({
       error.code = "AI_RECOVERY_STATE_INVALID";
       return setError(error, version);
     } catch (error) {
+      if (error?.code === "PROFILE_DELETED" || deletedLocally()) return handleDeleted(version);
       return setError(error, version);
     }
   }
 
   function canGenerate() {
-    return !state.busy && state.items.length > 0 && state.items.every(item => item.valid && item.sanitized)
+    return !deletedLocally() && !state.busy && state.items.length > 0 && state.items.every(item => item.valid && item.sanitized)
       && (state.status === "ready" || state.status === "error" && state.retryable);
   }
 
@@ -384,7 +420,7 @@ export function createNativePhotoController({
     root.querySelector("[data-photo-generate]")?.addEventListener("click", () => { void generate(); });
     root.querySelector("[data-photo-recover]")?.addEventListener("click", () => { void recover(); });
     root.querySelector("[data-photo-start]")?.addEventListener("click", () => {
-      if (state.quiz && !state.destroyed && isCurrent()) onStartQuiz(state.quiz);
+      if (state.quiz && !state.destroyed && !deletedLocally() && isCurrent()) onStartQuiz(state.quiz);
     });
     for (const button of root.querySelectorAll("[data-photo-remove]")) {
       button.addEventListener("click", () => { void removeAt(Number(button.dataset.photoRemove)); });

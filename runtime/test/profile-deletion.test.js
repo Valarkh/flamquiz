@@ -2,10 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PROFILE_DELETION_CONFIRMATION,
+  PROFILE_DELETION_STORAGE_PREFIX,
   profileIndexedDBNames,
   profileStorageKeyMatchers,
   purgeLocalProfile,
-  reconcileFamilyDeletions
+  reconcileFamilyDeletions,
+  readLocalProfileDeletion,
+  writeLocalProfileDeletion,
+  isProfileDeletedLocally,
+  hasMalformedLocalProfileDeletions
 } from '../src/profile-deletion.js';
 import { parseRuntimeConfig } from '../src/config.js';
 import { createFlamQuizRuntime } from '../src/runtime.js';
@@ -208,4 +213,66 @@ test('M184 L1 deleted profile during outbox restore triggers confirmed reconcili
   await assert.rejects(compatibility.syncPendingCompletions(), error => error.code === 'PROFILE_DELETED');
   assert.deepEqual(callbacks, [profileId]);
   compatibility.dispose();
+});
+
+test('M190 L1 tombstone is durable before callback and repeated reconciliation preserves sibling, device and auth', async () => {
+  const localStorage = storageFixture();
+  const sessionStorage = new MemoryStorage();
+  const indexedDB = fakeIndexedDB(profileIndexedDBNames({ deviceId, familyId, profileId }));
+  const runtime = { async getFamilyDeletions() { return { deletions: [deletion] }; } };
+  const callbacks = [];
+  const reconcile = () => reconcileFamilyDeletions({
+    runtime,
+    familyId,
+    deviceId,
+    localStorage,
+    sessionStorage,
+    indexedDB,
+    blockedTimeoutMs: 20,
+    onProfileDeleted: value => {
+      assert.equal(isProfileDeletedLocally(localStorage, familyId, value.profileId), true);
+      assert.deepEqual(readLocalProfileDeletion(localStorage, familyId, value.profileId), { version: 1, ...deletion });
+      callbacks.push(value.profileId);
+    }
+  });
+  const first = await reconcile();
+  assert.equal(first.status, 'cleaned', JSON.stringify(first.failures));
+  const second = await reconcile();
+  assert.equal(second.status, 'cleaned', JSON.stringify(second.failures));
+  assert.deepEqual(callbacks, [profileId, profileId]);
+  const key = PROFILE_DELETION_STORAGE_PREFIX + encodeURIComponent(familyId) + '.' + encodeURIComponent(profileId);
+  assert.deepEqual(JSON.parse(localStorage.getItem(key)), { version: 1, ...deletion });
+  assert.equal(localStorage.getItem('flamquiz.device-id.v1'), deviceId);
+  assert.equal(localStorage.getItem('sb-test-auth-token'), 'session');
+  assert.ok(localStorage.getItem(`flamquiz.native-quizzes.${otherProfileId}`));
+});
+
+test('M190 L1 malformed or conflicting tombstones fail closed and are never overwritten', async () => {
+  const localStorage = new MemoryStorage();
+  const key = PROFILE_DELETION_STORAGE_PREFIX + encodeURIComponent(familyId) + '.' + encodeURIComponent(profileId);
+  localStorage.setItem(key, '{malformed');
+  assert.equal(readLocalProfileDeletion(localStorage, familyId, profileId), null);
+  assert.equal(isProfileDeletedLocally(localStorage, familyId, profileId), true);
+  assert.equal(hasMalformedLocalProfileDeletions(localStorage, familyId), true);
+  assert.equal(writeLocalProfileDeletion(localStorage, deletion), false);
+  assert.equal(localStorage.getItem(key), '{malformed');
+
+  const conflicting = { ...deletion, deletionId: '88888888-8888-4888-8888-888888888888' };
+  localStorage.setItem(key, JSON.stringify({ version: 1, ...conflicting }));
+  assert.equal(hasMalformedLocalProfileDeletions(localStorage, familyId), false);
+  assert.equal(writeLocalProfileDeletion(localStorage, deletion), false);
+  assert.deepEqual(JSON.parse(localStorage.getItem(key)), { version: 1, ...conflicting });
+  assert.equal(isProfileDeletedLocally(localStorage, familyId, profileId), true);
+
+  const result = await purgeLocalProfile({
+    deletion,
+    deviceId,
+    localStorage,
+    sessionStorage: new MemoryStorage(),
+    indexedDB: fakeIndexedDB([]),
+    blockedTimeoutMs: 20
+  });
+  assert.equal(result.status, 'local_incomplete');
+  assert.ok(result.failures.some(failure => failure.area === 'deletionCache'));
+  assert.deepEqual(JSON.parse(localStorage.getItem(key)), { version: 1, ...conflicting });
 });

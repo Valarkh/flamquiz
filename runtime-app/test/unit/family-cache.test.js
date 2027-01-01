@@ -4,18 +4,23 @@ import { webcrypto } from "node:crypto";
 import { canonicalize } from "../../../prototype-local/m153-quiz-completion/src/canonical.js";
 import {
   FAMILY_CACHE_PREFIX, readFamilyCache, writeFamilyCache, removeFamilyCache,
-  resolveFamilyRefresh, createFamilyRefreshScheduler
+  resolveFamilyRefresh, createFamilyRefreshScheduler, applyFamilyDeletionsToSnapshot,
+  purgeFamilyCacheDeletions, familyDeletionRevision
 } from "../../src/family-cache.js";
+import { PROFILE_DELETION_STORAGE_PREFIX, writeLocalProfileDeletion } from "../../../runtime/src/profile-deletion.js";
 
 const USER_ID = "33333333-3333-4333-8333-333333333333";
 const OTHER_USER_ID = "44444444-4444-4444-8444-444444444444";
 const FAMILY_ID = "11111111-1111-4111-8111-111111111111";
 const PROFILE_ID = "22222222-2222-4222-8222-222222222222";
+const SIBLING_PROFILE_ID = "55555555-5555-4555-8555-555555555555";
 const access = { kind: "adult", state: "adult_finalized" };
 
 function memoryStorage(values = new Map()) {
   return {
     values,
+    get length() { return values.size; },
+    key: index => [...values.keys()][index] ?? null,
     getItem: key => values.has(key) ? values.get(key) : null,
     setItem: (key, value) => { values.set(key, String(value)); },
     removeItem: key => { values.delete(key); }
@@ -48,6 +53,34 @@ async function snapshot(revision = 1, displayName = "Alice") {
   };
   value.payloadHash = await digest(canonicalize({ scope: value.scope, revision, data: value.data }));
   return value;
+}
+
+async function resign(value) {
+  value.payloadHash = await digest(canonicalize({ scope: value.scope, revision: value.revision, data: value.data }));
+  return value;
+}
+
+async function withSibling(value) {
+  value.data.profiles.push({
+    ...value.data.profiles[0],
+    profileId: SIBLING_PROFILE_ID,
+    displayName: "Bob"
+  });
+  return await resign(value);
+}
+
+function deletion(revision = 5) {
+  return {
+    deletionId: "66666666-6666-4666-8666-666666666666",
+    familyId: FAMILY_ID,
+    profileId: PROFILE_ID,
+    familyRevision: revision,
+    deletedAt: "2027-01-01T00:00:00.000Z"
+  };
+}
+
+function deletionKey() {
+  return PROFILE_DELETION_STORAGE_PREFIX + encodeURIComponent(FAMILY_ID) + "." + encodeURIComponent(PROFILE_ID);
 }
 
 test("family cache round-trip is scoped by user and validates the payload hash", async () => {
@@ -215,4 +248,90 @@ test("family refresh scheduler deduplicates calls and clears pending state", asy
   await assert.rejects(scheduleFailure(), /unavailable/);
   assert.equal(await scheduleFailure(), "recovered");
   assert.equal(attempts, 2);
+});
+
+test("M190 family cache filters deletions at read and write boundaries without losing the sibling", async () => {
+  const storage = memoryStorage();
+  const original = await withSibling(await snapshot(2));
+  assert.equal(await writeFamilyCache(storage, USER_ID, original, access, { at: 10, cryptoImpl: webcrypto }), true);
+  assert.equal(writeLocalProfileDeletion(storage, deletion(5)), true);
+
+  const restored = await readFamilyCache(storage, USER_ID, { cryptoImpl: webcrypto });
+  assert.equal(restored.snapshot.revision, 2);
+  assert.deepEqual(restored.snapshot.data.profiles.map(profile => profile.profileId), [SIBLING_PROFILE_ID]);
+  assert.deepEqual(restored.access, access);
+  assert.ok(JSON.parse(storage.getItem(FAMILY_CACHE_PREFIX + USER_ID)).snapshot.data.profiles.some(profile => profile.profileId === PROFILE_ID));
+
+  const purged = await purgeFamilyCacheDeletions(storage, USER_ID, { at: 20, cryptoImpl: webcrypto });
+  assert.equal(purged.snapshot.revision, 2);
+  const raw = JSON.parse(storage.getItem(FAMILY_CACHE_PREFIX + USER_ID));
+  assert.deepEqual(raw.snapshot.data.profiles.map(profile => profile.profileId), [SIBLING_PROFILE_ID]);
+  assert.deepEqual((await readFamilyCache(memoryStorage(storage.values), USER_ID, { cryptoImpl: webcrypto })).snapshot, raw.snapshot);
+
+  const otherUser = memoryStorage(storage.values);
+  const late = await withSibling(await snapshot(3, "Tardif"));
+  assert.equal(await writeFamilyCache(otherUser, OTHER_USER_ID, late, access, { at: 30, cryptoImpl: webcrypto }), false);
+  assert.equal(otherUser.getItem(FAMILY_CACHE_PREFIX + OTHER_USER_ID), null);
+  const fresh = await snapshot(5, "Serveur");
+  fresh.data.profiles = [fresh.data.profiles[0] ? { ...fresh.data.profiles[0], profileId: SIBLING_PROFILE_ID, displayName: "Bob" } : null];
+  await resign(fresh);
+  assert.equal(await writeFamilyCache(otherUser, OTHER_USER_ID, fresh, access, { at: 30, cryptoImpl: webcrypto }), true);
+  const written = JSON.parse(otherUser.getItem(FAMILY_CACHE_PREFIX + OTHER_USER_ID));
+  assert.equal(written.snapshot.revision, 5);
+  assert.deepEqual(written.snapshot.data.profiles.map(profile => profile.profileId), [SIBLING_PROFILE_ID]);
+});
+
+test("M190 family refresh never promotes a stale server response to the deletion revision", async () => {
+  const current = await applyFamilyDeletionsToSnapshot(
+    await withSibling(await snapshot(2)),
+    [deletion(5)],
+    { cryptoImpl: webcrypto }
+  );
+  const stale = await applyFamilyDeletionsToSnapshot(
+    await withSibling(await snapshot(4, "Ancien")),
+    [deletion(5)],
+    { cryptoImpl: webcrypto }
+  );
+  assert.equal(stale.revision, 4);
+  assert.equal(familyDeletionRevision([deletion(5)], FAMILY_ID), 5);
+  const outcome = resolveFamilyRefresh({
+    snapshot: current,
+    access,
+    familyFromCache: true,
+    response: { snapshot: stale, access: { kind: "guest", state: "guest_active" } },
+    preserveCacheOnStale: false,
+    deletionRevision: 5
+  });
+  assert.equal(outcome.decision.reason, "stale");
+  assert.equal(outcome.snapshot, current);
+  assert.equal(outcome.access, access);
+  assert.equal(outcome.familyFromCache, true);
+  assert.equal(outcome.persist, false);
+
+  const fresh = await snapshot(5, "Serveur");
+  fresh.data.profiles = fresh.data.profiles.filter(profile => profile.profileId !== PROFILE_ID);
+  fresh.data.profiles.push({ ...current.data.profiles[0] });
+  await resign(fresh);
+  const applied = resolveFamilyRefresh({
+    snapshot: current,
+    access,
+    familyFromCache: true,
+    response: { snapshot: fresh, access },
+    deletionRevision: 5
+  });
+  assert.equal(applied.decision.reason, "newer");
+  assert.equal(applied.snapshot, fresh);
+  assert.equal(applied.persist, true);
+});
+
+test("M190 family cache fails closed on a malformed targeted tombstone", async () => {
+  const storage = memoryStorage();
+  const value = await withSibling(await snapshot(2));
+  assert.equal(await writeFamilyCache(storage, USER_ID, value, access, { at: 10, cryptoImpl: webcrypto }), true);
+  storage.setItem(deletionKey(), "{malformed");
+  assert.equal(await readFamilyCache(storage, USER_ID, { cryptoImpl: webcrypto }), null);
+  assert.equal(await writeFamilyCache(storage, USER_ID, value, access, { at: 20, cryptoImpl: webcrypto }), false);
+  assert.equal(await purgeFamilyCacheDeletions(storage, USER_ID, { cryptoImpl: webcrypto }), null);
+  assert.equal(storage.getItem(FAMILY_CACHE_PREFIX + USER_ID), null);
+  assert.equal(storage.getItem(deletionKey()), "{malformed");
 });

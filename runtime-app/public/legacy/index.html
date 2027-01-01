@@ -2095,7 +2095,9 @@ function persistenceScopeId(userId,profile){return JSON.stringify([String(userId
 function persistenceDatabaseName(scope){return 'flamquiz-sync-'+encodeURIComponent(scope)}
 function persistenceRequest(request){return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('IndexedDB request failed'))})}
 function persistenceDone(transaction){return new Promise((resolve,reject)=>{transaction.oncomplete=()=>resolve();transaction.onabort=()=>reject(transaction.error||new Error('IndexedDB transaction aborted'));transaction.onerror=()=>reject(transaction.error||new Error('IndexedDB transaction failed'))})}
+function profileDeletionPending(){return window.claude?.isProfileDeleted?.()===true}
 async function openPersistence(){
+  if(profileDeletionPending())throw new Error('Profil supprimé');
   if(persistence.db)return persistence.db;
   if(!persistence.scope)throw new Error('Scope local absent');
   if(typeof indexedDB==='undefined'||!indexedDB?.open)throw new Error('IndexedDB indisponible');
@@ -2107,13 +2109,15 @@ async function openPersistence(){
   };
   request.onblocked=()=>{persistence.error='La sauvegarde locale est bloquée par un autre onglet. Demande à un adulte.'};
   const db=await persistenceRequest(request);
+  if(profileDeletionPending()){db.close();throw new Error('Profil supprimé')}
   db.onversionchange=()=>{db.close();persistence.db=null;persistence.ready=false;persistence.error='La sauvegarde locale doit être rouverte par un adulte.'};
   persistence.db=db;return db;
 }
 async function persistenceTransaction(names,mode,work){
+  if(profileDeletionPending())throw new Error('Profil supprimé');
   const db=await openPersistence(),transaction=db.transaction(names,mode),done=persistenceDone(transaction);
   const stores={};for(const name of names)stores[name]=transaction.objectStore(name);
-  try{const result=await work(stores,transaction);await done;return result}
+  try{if(profileDeletionPending())throw new Error('Profil supprimé');const result=await work(stores,transaction);if(profileDeletionPending())throw new Error('Profil supprimé');await done;if(profileDeletionPending())throw new Error('Profil supprimé');return result}
   catch(error){try{transaction.abort()}catch(e){}try{await done}catch(e){}throw error}
 }
 function normalizeOperation(record){
@@ -2244,7 +2248,9 @@ function withDocumentLock(id,callback){
   return callback();
 }
 async function syncLocalOperationLocked(record){
+  if(profileDeletionPending())return false;
   await restorePersistence();
+  if(profileDeletionPending())return false;
   const current=localOperations.get(record.key);if(!current)return false;
   if(current.remoteConfirmed)return true;
   if(current.conflict)return false;
@@ -2255,14 +2261,16 @@ async function syncLocalOperationLocked(record){
   }
   let syncing;
   try{syncing=await updateLocalOperation(current.key,{status:'syncing',lastError:null,superseded:false})}catch(e){return false}
-  try{await col.doc(current.documentId).set(copyStoreData(syncing.value))}
+  try{if(profileDeletionPending())return false;await col.doc(current.documentId).set(copyStoreData(syncing.value));if(profileDeletionPending())return false}
   catch(e){if(e&&e.code==='DOCUMENT_REVISION_CONFLICT'){const remote=e.remoteDocument||null;await markConflict(current,remote,remote?storeSignature(remote):null);return false}await updateLocalOperation(current.key,{status:'pending',lastError:'remote'}).catch(()=>false);return false}
+  if(profileDeletionPending())return false;
   try{await updateLocalOperation(current.key,{status:'confirmed',remoteConfirmed:true,lastError:null,confirmedAt:new Date().toISOString()});return true}
   catch(e){return false}
 }
 function syncLocalOperation(record){return withDocumentLock(record.documentId,()=>syncLocalOperationLocked(record)).catch(()=>{markPersistenceError(record.documentId);return false})}
 function storeResult(promise,id){promise.storeId=id;return promise}
 function store(q,force=false){
+  if(profileDeletionPending())return storeResult(Promise.resolve(false),String(q?.quizId||q?.id||''));
   if(estQuizOfficielCatalogue(q))return storeResult(Promise.resolve(true),String(q.quizId));
   if(!q||q.id==null||String(q.id)==='')return Promise.resolve(false);
   const id=String(q.id);let snapshot,signature;
@@ -2284,10 +2292,12 @@ function store(q,force=false){
   pendingStores.set(key,tracked);storeTails.set(id,tracked);return storeResult(tracked,id);
 }
 async function flushPendingStores(){
+  if(profileDeletionPending())return[];
   if(persistence.flush)return persistence.flush;
   persistence.flush=(async()=>{
-    if(!persistence.ready||!col||!loaded)return[];
+    if(profileDeletionPending()||!persistence.ready||!col||!loaded)return[];
     await Promise.all([...storeTails.values()].map(promise=>promise.catch(()=>false)));
+    if(profileDeletionPending())return[];
     const latest=new Map();
     for(const record of localOperations.values())if(!latest.has(record.documentId)||latest.get(record.documentId).revision<record.revision)latest.set(record.documentId,record);
     const results=[];
@@ -2364,10 +2374,12 @@ async function preserveLocalOperations(){
   await Promise.all(pending.map(state=>enqueueLocalOperation(String(state.value.id),state.value,state.signature).catch(()=>{markPersistenceError(String(state.value.id));return null})));
 }
 function localSnapshot(){
+  if(profileDeletionPending())return{docs:[],metadata:{fromCache:true}};
   const documents=[...localStores.values()].filter(state=>state.scope===persistence.scope&&(state.durable||state.remoteConfirmed)).map(state=>copyStoreData(state.value));
   return{docs:documents.map(data=>({data:()=>data})),metadata:{fromCache:true}};
 }
 function applySnapshot(snap){
+  if(profileDeletionPending())return;
   // M165.1 — la projection certifiée serveur accompagne le snapshot (pont claude-compat).
   if(snap.progression)setCertifiedProgression(snap.progression);
   const all=readSnapshot(snap),currentStars=all.find(document=>document.id==='etoiles');
@@ -2966,6 +2978,7 @@ var sessionLastStartId=null;
 var certifiedProgressionCache=null;
 var certifiedProgressionAt=0;
 function certifiedProgression(){
+  if(profileDeletionPending())return null;
   if(certifiedProgressionCache)return certifiedProgressionCache;
   try{
     const raw=localStorage.getItem('flamquiz.certified-progression.'+PROFIL);
@@ -2974,7 +2987,7 @@ function certifiedProgression(){
   return certifiedProgressionCache;
 }
 function setCertifiedProgression(progression){
-  if(!progression||typeof progression!=='object')return;
+  if(profileDeletionPending()||!progression||typeof progression!=='object')return;
   certifiedProgressionCache=progression;
   certifiedProgressionAt=Date.now();
   try{localStorage.setItem('flamquiz.certified-progression.'+PROFIL,JSON.stringify({at:certifiedProgressionAt,progression}))}catch(e){}

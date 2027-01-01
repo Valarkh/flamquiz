@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright';
 import { createDatabase } from '../../../backend/src/db.js';
 import { parseRuntimeConfig, createFlamQuizRuntime } from '../../../runtime/src/index.js';
@@ -23,7 +24,7 @@ const ANON_KEY = envValue('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'ANON
 const DATABASE_URL = envValue('DATABASE_URL', 'DB_URL');
 const API_BASE_URL = (envValue('API_BASE_URL') || 'http://127.0.0.1:43229').replace(/\/$/, '');
 const APP_ORIGIN = (envValue('APP_ORIGIN') || 'http://127.0.0.1:4173').replace(/\/$/, '');
-const ARTIFACT_DIR = process.env.HOME_NATIVE_ARTIFACT_DIR || '/tmp/m184-artifacts';
+const ARTIFACT_DIR = process.env.HOME_NATIVE_ARTIFACT_DIR || '/tmp/m190-artifacts';
 const PARENT_PASSWORD = 'parent-pass-123';
 
 assert.ok(SUPABASE_URL && SERVICE_KEY && ANON_KEY && DATABASE_URL, 'environnement E2E M184 incomplet');
@@ -204,7 +205,7 @@ test.after(async () => {
   await state.sql?.end().catch(() => {});
 });
 
-test('M184 E2E parent deletion, offline retry, idempotence and second-device reconciliation', { timeout: 180000 }, async () => {
+test('M184/M190 E2E parent deletion, offline outbox, idempotence, restart and second-device reconciliation', { timeout: 240000 }, async () => {
   const app1 = await newAppContext('parent-appareil-1');
   const page1 = app1.page;
   await loginViaUi(page1);
@@ -290,6 +291,13 @@ test('M184 E2E parent deletion, offline retry, idempotence and second-device rec
   });
   assert.equal(duplicate.duplicate, true);
   assert.equal(duplicate.status, 'already_deleted');
+  await assert.rejects(() => state.node.deleteProfile(state.aliceId, {
+    deletionId: randomUUID(),
+    displayName: state.aliceName,
+    confirmation: PROFILE_DELETION_CONFIRMATION,
+    reauthPassword: PARENT_PASSWORD,
+    baseRevision: familyBefore.snapshot.revision
+  }), error => error.code === 'PROFILE_ALREADY_DELETED' && error.status === 409);
   assert.equal((await state.sql`select count(*)::int as n from flamquiz.profile_deletions where family_id = ${state.familyId} and profile_id = ${state.aliceId}`)[0].n, 1);
   assert.equal((await state.sql`select count(*)::int as n from flamquiz.profiles where profile_id = ${state.aliceId}`)[0].n, 0);
   assert.equal((await state.sql`select count(*)::int as n from flamquiz.profiles where profile_id = ${state.bobId}`)[0].n, 1);
@@ -319,6 +327,53 @@ test('M184 E2E parent deletion, offline retry, idempotence and second-device rec
   await page2.waitForTimeout(500);
   const databaseNamesAfter = await page2.evaluate(async () => (await indexedDB.databases()).map(database => database.name));
   for (const name of targetDatabases) assert.equal(databaseNamesAfter.includes(name), false, `${name} ne doit pas être recréée`);
+  const cachedFamilies = await page2.evaluate(() => Object.keys(localStorage)
+    .filter(key => key.startsWith('flamquiz.family-snapshot.v1.'))
+    .map(key => JSON.parse(localStorage.getItem(key))));
+  assert.ok(cachedFamilies.length >= 1);
+  for (const envelope of cachedFamilies) {
+    assert.equal(envelope.snapshot.data.profiles.some(profile => profile.profileId === state.aliceId), false);
+    assert.equal(envelope.snapshot.data.profiles.some(profile => profile.profileId === state.bobId), true);
+  }
+
+  await app2.context.setOffline(true);
+  await page2.reload({ waitUntil: 'domcontentloaded' });
+  await page2.locator('[data-screen="family"]').waitFor({ timeout: 30000 });
+  assert.equal(await page2.locator(`[data-delete-profile="${state.aliceId}"]`).count(), 0);
+  assert.equal(await page2.locator(`[data-delete-profile="${state.bobId}"]`).count(), 1);
+  const restarted = await page2.evaluate(({ aliceId, bobId }) => ({
+    pending: localStorage.getItem(`flamquiz.ai-pending.${aliceId}`),
+    targetQuiz: localStorage.getItem(`flamquiz.native-quizzes.${aliceId}`),
+    siblingQuiz: localStorage.getItem(`flamquiz.native-quizzes.${bobId}`),
+    device: localStorage.getItem('flamquiz.device-id.v1')
+  }), { aliceId: state.aliceId, bobId: state.bobId });
+  assert.equal(restarted.pending, null);
+  assert.equal(restarted.targetQuiz, null);
+  assert.ok(restarted.siblingQuiz);
+  assert.equal(restarted.device, secondDeviceId);
+  assert.equal(await pendingOutboxCount(page2), 0);
+  await capture(page2, 'm190-offline-restart-mobile.png');
+  const restartedDatabases = await page2.evaluate(async () => (await indexedDB.databases()).map(database => database.name));
+  for (const name of targetDatabases) assert.equal(restartedDatabases.includes(name), false, `${name} résurrection au rechargement`);
+
+  const deletionResponse = page2.waitForResponse(response =>
+    new URL(response.url()).pathname === '/family/deletions' && response.request().method() === 'GET' && response.status() === 200,
+    { timeout: 30000 }
+  );
+  await app2.context.setOffline(false);
+  await deletionResponse;
+  await page2.reload({ waitUntil: 'domcontentloaded' });
+  await page2.locator('[data-screen="family"]').waitFor({ timeout: 30000 });
+  assert.equal(await page2.locator('[data-family-offline]').count(), 0);
+  assert.equal(await page2.locator(`[data-delete-profile="${state.aliceId}"]`).count(), 0);
+  assert.equal(await page2.locator(`[data-delete-profile="${state.bobId}"]`).count(), 1);
+  await capture(page2, 'm190-reconnected-mobile.png');
+  const finalDatabases = await page2.evaluate(async () => (await indexedDB.databases()).map(database => database.name));
+  for (const name of targetDatabases) assert.equal(finalDatabases.includes(name), false, `${name} résurrection à la reconnexion`);
+  for (const table of ['profiles', 'profile_aggregates', 'profile_documents', 'quiz_versions', 'ai_generations', 'profile_ai_usage', 'attempts', 'reward_events', 'operations', 'receipts', 'conflicts', 'profile_badges']) {
+    const rows = await state.sql.unsafe(`select count(*)::int as n from flamquiz.${table} where family_id = $1 and profile_id = $2`, [state.familyId, state.aliceId]);
+    assert.equal(rows[0].n, 0, table);
+  }
   assert.equal((await state.sql`select count(*)::int as n from flamquiz.attempts where profile_id = ${state.aliceId} and quiz_id = ${QUIZ.quizId}`)[0].n, 0);
   assert.equal((await state.sql`select count(*)::int as n from flamquiz.profiles where profile_id = ${state.aliceId}`)[0].n, 0);
   assertCleanBrowser(app1);

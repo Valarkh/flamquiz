@@ -1,12 +1,134 @@
 export const PROFILE_DELETION_CONFIRMATION = 'CONFIRM-SUPPRESSION-PROFIL';
+export const PROFILE_DELETION_STORAGE_PREFIX = 'flamquiz.profile-deletion.v1.';
 
 function assert(condition, message) {
   if (!condition) throw new TypeError(message);
 }
 
+function validIdentifierValue(value) {
+  return typeof value === 'string' && value.length > 0 && value.length <= 128;
+}
+
 function identifier(value, label) {
-  assert(typeof value === 'string' && value.length > 0 && value.length <= 128, `${label} is invalid`);
+  assert(validIdentifierValue(value), `${label} is invalid`);
   return value;
+}
+
+function deletionStorageKey(familyId, profileId) {
+  return PROFILE_DELETION_STORAGE_PREFIX + encodeURIComponent(familyId) + '.' + encodeURIComponent(profileId);
+}
+
+function validDeletionValue(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const deletedAt = typeof value.deletedAt === 'string' ? new Date(value.deletedAt).getTime() : NaN;
+  return validIdentifierValue(value.deletionId) && validIdentifierValue(value.familyId)
+    && validIdentifierValue(value.profileId) && Number.isSafeInteger(value.familyRevision)
+    && value.familyRevision >= 1 && Number.isFinite(deletedAt)
+    && new Date(value.deletedAt).toISOString() === value.deletedAt;
+}
+
+function publicDeletion(value) {
+  return {
+    version: 1,
+    deletionId: value.deletionId,
+    familyId: value.familyId,
+    profileId: value.profileId,
+    familyRevision: value.familyRevision,
+    deletedAt: value.deletedAt
+  };
+}
+
+function validStoredDeletionValue(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || value.version !== 1
+    || !validDeletionValue(value)) return false;
+  return Object.keys(value).every(key => ['version', 'deletionId', 'familyId', 'profileId', 'familyRevision', 'deletedAt'].includes(key));
+}
+
+export function readLocalProfileDeletion(storage, familyId, profileId) {
+  if (!validIdentifierValue(familyId) || !validIdentifierValue(profileId)) return null;
+  try {
+    const key = deletionStorageKey(familyId, profileId);
+    const raw = storage?.getItem?.(key);
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    return validStoredDeletionValue(value) && value.familyId === familyId && value.profileId === profileId
+      && key === deletionStorageKey(value.familyId, value.profileId) ? publicDeletion(value) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function listLocalProfileDeletions(storage, familyId = null) {
+  const deletions = [];
+  if (!storage || typeof storage.key !== 'function' || typeof storage.length !== 'number') return deletions;
+  try {
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index);
+      if (typeof key !== 'string' || !key.startsWith(PROFILE_DELETION_STORAGE_PREFIX)) continue;
+      const raw = storage.getItem(key);
+      if (!raw) continue;
+      try {
+        const value = JSON.parse(raw);
+        if (validStoredDeletionValue(value) && key === deletionStorageKey(value.familyId, value.profileId)
+          && (!familyId || value.familyId === familyId)) deletions.push(publicDeletion(value));
+      } catch {}
+    }
+  } catch {
+    return [];
+  }
+  return deletions.sort((left, right) => left.familyRevision - right.familyRevision
+    || left.deletedAt.localeCompare(right.deletedAt) || left.profileId.localeCompare(right.profileId));
+}
+
+export function hasMalformedLocalProfileDeletions(storage, familyId = null) {
+  if (!storage || typeof storage.key !== 'function' || typeof storage.length !== 'number') return false;
+  const familyPrefix = familyId ? PROFILE_DELETION_STORAGE_PREFIX + encodeURIComponent(familyId) + '.' : null;
+  try {
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index);
+      if (typeof key !== 'string' || !key.startsWith(PROFILE_DELETION_STORAGE_PREFIX)) continue;
+      if (familyPrefix && !key.startsWith(familyPrefix)) continue;
+      try {
+        const value = JSON.parse(storage.getItem(key) || 'null');
+        if (!validStoredDeletionValue(value) || key !== deletionStorageKey(value.familyId, value.profileId)) return true;
+        if (familyId && value.familyId !== familyId) return true;
+      } catch {
+        return true;
+      }
+    }
+  } catch {
+    return true;
+  }
+  return false;
+}
+
+export function writeLocalProfileDeletion(storage, deletion) {
+  if (!validDeletionValue(deletion)) return false;
+  try {
+    const key = deletionStorageKey(deletion.familyId, deletion.profileId);
+    const raw = storage?.getItem?.(key);
+    if (raw) {
+      let current = null;
+      try { current = JSON.parse(raw); } catch { return false; }
+      if (!validStoredDeletionValue(current) || key !== deletionStorageKey(current.familyId, current.profileId)) return false;
+      const expected = publicDeletion(deletion);
+      return ['deletionId', 'familyId', 'profileId', 'familyRevision', 'deletedAt']
+        .every(field => current[field] === expected[field]);
+    }
+    storage.setItem(key, JSON.stringify(publicDeletion(deletion)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isProfileDeletedLocally(storage, familyId, profileId) {
+  if (!validIdentifierValue(familyId) || !validIdentifierValue(profileId)) return false;
+  try {
+    return storage?.getItem?.(deletionStorageKey(familyId, profileId)) != null;
+  } catch {
+    return false;
+  }
 }
 
 function keysOf(storage) {
@@ -101,11 +223,16 @@ export async function purgeLocalProfile({
   const familyId = identifier(deletion.familyId, 'familyId');
   const profileId = identifier(deletion.profileId, 'profileId');
   identifier(deletion.deletionId, 'deletionId');
-  assert(typeof deletion.deletedAt === 'string' && Number.isFinite(new Date(deletion.deletedAt).getTime()), 'deletedAt is invalid');
+  assert(Number.isSafeInteger(deletion.familyRevision) && deletion.familyRevision >= 1, 'familyRevision is invalid');
+  assert(typeof deletion.deletedAt === 'string' && Number.isFinite(new Date(deletion.deletedAt).getTime())
+    && new Date(deletion.deletedAt).toISOString() === deletion.deletedAt, 'deletedAt is invalid');
   const candidates = profileIndexedDBNames({ deviceId, familyId, profileId });
   const matchers = profileStorageKeyMatchers(profileId);
   const removed = { webStorage: 0, indexedDB: 0 };
   const failures = [];
+  if (!writeLocalProfileDeletion(localStore, deletion)) {
+    failures.push({ area: 'deletionCache', reason: 'store_failed_or_conflict' });
+  }
   removed.webStorage += cleanWebStorage(localStore, matchers, failures);
   removed.webStorage += cleanWebStorage(sessionStore, matchers, failures);
 
@@ -165,15 +292,24 @@ export async function reconcileFamilyDeletions({
   const reports = [];
   for (const deletion of response.deletions) {
     if (deletion?.familyId !== familyId) continue;
-    if (typeof onProfileDeleted === 'function') await onProfileDeleted(deletion);
-    reports.push(await purgeLocalProfile({
+    writeLocalProfileDeletion(localStore, deletion);
+    let callbackFailure = null;
+    if (typeof onProfileDeleted === 'function') {
+      try { await onProfileDeleted(deletion); } catch { callbackFailure = { area: 'callback', reason: 'callback_failed' }; }
+    }
+    const report = await purgeLocalProfile({
       deletion,
       deviceId,
       localStorage: localStore,
       sessionStorage: sessionStore,
       indexedDB: indexedDBPort,
       blockedTimeoutMs
-    }));
+    });
+    if (callbackFailure) {
+      report.failures.push(callbackFailure);
+      report.status = 'local_incomplete';
+    }
+    reports.push(report);
   }
   const failures = reports.flatMap(report => report.failures);
   return {

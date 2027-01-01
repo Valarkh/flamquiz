@@ -17,9 +17,9 @@ import {
   readPendingRevision, writePendingRevision, clearPendingRevision
 } from "./revision-cache.js";
 import { createRevisionKeyringController } from "./revision-keyring-controller.js";
-import { PROFILE_DELETION_CONFIRMATION, reconcileFamilyDeletions } from "../../runtime/src/profile-deletion.js";
-import { readFamilyCache, writeFamilyCache, removeFamilyCache, resolveFamilyRefresh, createFamilyRefreshScheduler } from "./family-cache.js";
-import { createNativePhotoController } from "./native-photo.js"
+import { PROFILE_DELETION_CONFIRMATION, reconcileFamilyDeletions, listLocalProfileDeletions, isProfileDeletedLocally, hasMalformedLocalProfileDeletions } from "../../runtime/src/profile-deletion.js";
+import { writeFamilyCache, removeFamilyCache, resolveFamilyRefresh, createFamilyRefreshScheduler, applyFamilyDeletionsToSnapshot, purgeFamilyCacheDeletions, familyDeletionRevision } from "./family-cache.js";
+import { createNativePhotoController } from "./native-photo.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -32,6 +32,37 @@ const state = {
   access: null, conversionIntentId: null, native: null, curatorCleanup: null,
   revisionKeyrings: null, lastReconciliation: null, familyFromCache: false, offlineSession: false
 };
+
+function familyProfiles(snapshot = state.familySnapshot) {
+  const familyId = snapshot?.scope?.familyId || snapshot?.data?.familyId;
+  return (snapshot?.data?.profiles || []).filter(profile =>
+    !isProfileDeletedLocally(localStorage, familyId, profile.profileId));
+}
+
+function removeDeletedProfileNodes(familyId) {
+  const deleted = new Set(listLocalProfileDeletions(localStorage, familyId).map(deletion => deletion.profileId));
+  for (const button of app.querySelectorAll("[data-delete-profile], [data-profile-choice]")) {
+    const profileId = button.dataset.deleteProfile || button.dataset.profileChoice;
+    if (!deleted.has(profileId)) continue;
+    if (button.dataset.deleteProfile) button.closest(".profile-item")?.remove();
+    else button.remove();
+  }
+}
+
+function activeFamilyId() {
+  return state.familySnapshot?.scope?.familyId || state.familySnapshot?.data?.familyId || null;
+}
+
+function profileDeleted(profileId, familyId = activeFamilyId()) {
+  return Boolean(familyId && profileId && isProfileDeletedLocally(localStorage, familyId, profileId));
+}
+
+function assertProfileNotDeleted(profileId, familyId = activeFamilyId()) {
+  if (!profileDeleted(profileId, familyId)) return;
+  const error = new Error("profile was deleted by a parent");
+  error.code = "PROFILE_DELETED";
+  throw error;
+}
 
 function isNetworkFailure(error) {
   return error?.code === "NETWORK_UNAVAILABLE" || error?.name === "AuthRetryableFetchError" || error?.status === 0;
@@ -52,17 +83,25 @@ async function persistFamilySnapshot(snapshot, access) {
   try {
     const { session } = await getSessionAllowOffline();
     if (!session?.user?.id || !snapshot || !access) return false;
-    return await writeFamilyCache(localStorage, session.user.id, snapshot, access);
+    const familyId = snapshot.scope?.familyId || snapshot.data?.familyId;
+    const safeSnapshot = await applyFamilyDeletionsToSnapshot(snapshot, listLocalProfileDeletions(localStorage, familyId));
+    return await writeFamilyCache(localStorage, session.user.id, safeSnapshot, access);
   } catch {
     return false;
   }
 }
 
-function setFamilySnapshot(snapshot) {
-  state.familySnapshot = snapshot;
-  state.familyFromCache = false;
+async function setFamilySnapshot(snapshot) {
   if (!state.access) state.access = { kind: "adult", state: "adult_finalized" };
-  void persistFamilySnapshot(snapshot, state.access);
+  const familyId = snapshot?.scope?.familyId || snapshot?.data?.familyId;
+  const safeSnapshot = await applyFamilyDeletionsToSnapshot(
+    snapshot,
+    listLocalProfileDeletions(localStorage, familyId)
+  );
+  state.familySnapshot = safeSnapshot;
+  state.familyFromCache = false;
+  void persistFamilySnapshot(safeSnapshot, state.access);
+  return safeSnapshot;
 }
 
 function familyOfflineNotice() {
@@ -74,7 +113,7 @@ async function restoreFamilyCache(error) {
   if (!isNetworkFailure(error)) return false;
   const { session, offline } = await getSessionAllowOffline();
   if (!session?.user?.id) return false;
-  const cached = await readFamilyCache(localStorage, session.user.id);
+  const cached = await purgeFamilyCacheDeletions(localStorage, session.user.id);
   if (!cached) return false;
   const decision = resolveSnapshotApplication(state.familySnapshot, cached.snapshot);
   if (decision.reason === "conflict") {
@@ -154,8 +193,17 @@ function updateAiQuotaPanel(quota) {
 }
 
 async function refreshAiQuota(profileId) {
-  try { updateAiQuotaPanel(await state.runtime.getAiQuota(profileId)); }
-  catch { updateAiQuotaPanel(null); }
+  try {
+    const quota = await state.runtime.getAiQuota(profileId);
+    if (profileDeleted(profileId)) {
+      await handleProfileDeleted(profileId);
+      return;
+    }
+    updateAiQuotaPanel(quota);
+  } catch (error) {
+    if (profileDeleted(profileId) || error?.code === "PROFILE_DELETED") await handleProfileDeleted(profileId);
+    else updateAiQuotaPanel(null);
+  }
 }
 
 function brand() {
@@ -258,9 +306,16 @@ function deactivateDeletedProfile(profileId) {
 
 async function reconcileDeletedProfiles(familyId) {
   if (!familyId) return null;
+  let report = {
+    status: "cleaned",
+    familyId,
+    deletions: [],
+    removed: { webStorage: 0, indexedDB: 0 },
+    failures: []
+  };
   try {
     const deviceId = await state.runtime.getDeviceId();
-    state.lastReconciliation = await reconcileFamilyDeletions({
+    report = await reconcileFamilyDeletions({
       runtime: state.runtime,
       familyId,
       deviceId,
@@ -270,42 +325,80 @@ async function reconcileDeletedProfiles(familyId) {
       indexedDB
     });
   } catch (error) {
-    state.lastReconciliation = {
+    report = {
+      ...report,
       status: "local_incomplete",
-      familyId,
-      deletions: [],
-      removed: { webStorage: 0, indexedDB: 0 },
       failures: [{ area: "server", reason: String(error?.code || "RECONCILIATION_UNAVAILABLE") }]
     };
   }
+  const failures = [...report.failures];
+  try {
+    if (hasMalformedLocalProfileDeletions(localStorage, familyId)) {
+      failures.push({ area: "deletionCache", reason: "malformed_record" });
+    }
+    const deletions = listLocalProfileDeletions(localStorage, familyId);
+    if (activeFamilyId() === familyId && state.familySnapshot) {
+      state.familySnapshot = await applyFamilyDeletionsToSnapshot(state.familySnapshot, deletions);
+    }
+    const { session } = await getSessionAllowOffline();
+    if (session?.user?.id) {
+      if (failures.some(failure => failure.area === "deletionCache")) removeFamilyCache(localStorage, session.user.id);
+      else await purgeFamilyCacheDeletions(localStorage, session.user.id);
+    }
+  } catch (error) {
+    failures.push({ area: "familyCache", reason: String(error?.code || "CACHE_RECONCILIATION_FAILED") });
+  }
+  state.lastReconciliation = {
+    ...report,
+    status: failures.length > 0 ? "local_incomplete" : "cleaned",
+    failures
+  };
   return state.lastReconciliation;
 }
 
-async function handleProfileDeleted() {
-  return reconcileDeletedProfiles(state.familySnapshot?.data?.familyId);
+async function handleProfileDeleted(profileId = null) {
+  const familyId = activeFamilyId();
+  if (profileDeleted(profileId, familyId)) deactivateDeletedProfile(profileId);
+  const report = await reconcileDeletedProfiles(familyId);
+  if (profileDeleted(profileId, familyId)) deactivateDeletedProfile(profileId);
+  return report;
+}
+
+async function stopNativeIfDeleted(native) {
+  const profileId = native?.profile?.profileId;
+  if (!profileDeleted(profileId)) return false;
+  await handleProfileDeleted(profileId);
+  return true;
 }
 
 async function refreshFamily({ isCurrent = () => true, preserveCacheOnStale = false } = {}) {
   const generation = state.profileFlowGeneration;
   const current = () => generation === state.profileFlowGeneration && isCurrent();
   const response = await state.runtime.getFamilySnapshot();
-  // Aucun état global ne doit être muté si l'écran appelant a été remplacé pendant le réseau.
+  if (!current()) return null;
+  const familyId = response.snapshot?.scope?.familyId || response.snapshot?.data?.familyId;
+  await reconcileDeletedProfiles(familyId);
+  if (!current()) return null;
+  const deletions = listLocalProfileDeletions(localStorage, familyId);
+  const deletionRevision = familyDeletionRevision(deletions, familyId);
+  const currentSnapshot = await applyFamilyDeletionsToSnapshot(state.familySnapshot, deletions);
+  if (!current()) return null;
+  const responseSnapshot = await applyFamilyDeletionsToSnapshot(response.snapshot, deletions);
   if (!current()) return null;
   const outcome = resolveFamilyRefresh({
-    snapshot: state.familySnapshot,
+    snapshot: currentSnapshot,
     access: state.access,
     familyFromCache: state.familyFromCache,
-    response,
-    preserveCacheOnStale
+    response: { ...response, snapshot: responseSnapshot },
+    preserveCacheOnStale,
+    deletionRevision
   });
+  if (!current()) return null;
   state.access = outcome.access;
   state.familySnapshot = outcome.snapshot;
   state.familyFromCache = outcome.familyFromCache;
   if (outcome.persist) void persistFamilySnapshot(state.familySnapshot, state.access);
   if (outcome.error) throw outcome.error;
-  if (outcome.decision.apply || state.lastReconciliation?.status === "local_incomplete") {
-    await reconcileDeletedProfiles(response.snapshot?.data?.familyId);
-  }
   return state.familySnapshot;
 }
 
@@ -313,6 +406,8 @@ const scheduleFamilyRefresh = createFamilyRefreshScheduler(async () => {
   const generation = state.profileFlowGeneration;
   const activeProfileId = state.activeProfileId;
   const preserveCacheOnStale = state.familyFromCache;
+  const screen = app.querySelector("[data-screen]")?.getAttribute("data-screen") || null;
+  if (!state.runtime || !state.familySnapshot) return null;
   try {
     const refreshed = await refreshFamily({
       preserveCacheOnStale,
@@ -320,16 +415,19 @@ const scheduleFamilyRefresh = createFamilyRefreshScheduler(async () => {
     });
     const snapshot = refreshed || state.familySnapshot;
     if (!snapshot) return null;
-    const profiles = snapshot.data?.profiles || [];
+    const currentScreen = app.querySelector("[data-screen]")?.getAttribute("data-screen") || null;
+    removeDeletedProfileNodes(activeFamilyId());
+    const profiles = familyProfiles(snapshot);
     const activeDeleted = activeProfileId && !profiles.some(profile => profile.profileId === activeProfileId);
-    if (activeDeleted && (state.activeProfileId === null || state.activeProfileId === activeProfileId)) {
+    if (activeDeleted && screen === "child-space" && currentScreen === screen
+      && (state.activeProfileId === null || state.activeProfileId === activeProfileId)) {
+      deactivateDeletedProfile(activeProfileId);
       const incomplete = state.lastReconciliation?.status === "local_incomplete";
       renderProfilePicker(incomplete
         ? "Ce profil a été supprimé. Son nettoyage local devra être réessayé à la prochaine synchronisation."
         : "Ce profil a été supprimé par le parent. Les données locales associées ont été retirées.");
       return snapshot;
     }
-    if (generation === state.profileFlowGeneration && app.querySelector('[data-screen="family"]')) renderFamily();
     return snapshot;
   } catch (error) {
     if (generation === state.profileFlowGeneration && !isNetworkFailure(error)) {
@@ -526,7 +624,7 @@ function renderGuestBootstrap() {
         level: String(data.get("level"))
       });
       state.access = result.access;
-      setFamilySnapshot(result.snapshot);
+      await setFamilySnapshot(result.snapshot);
       renderGuest();
     } catch (error) {
       status(errorMessage(error), "error");
@@ -537,7 +635,7 @@ function renderGuestBootstrap() {
 }
 
 function renderGuest(message = "") {
-  const profile = state.familySnapshot?.data?.profiles?.[0];
+  const profile = familyProfiles()[0];
   if (!profile) return renderGuestBootstrap();
   const pending = state.access?.state === "adult_conversion_pending_email_confirmation";
   shell(`${brand()}
@@ -572,7 +670,7 @@ function renderGuest(message = "") {
     try {
       const profileSnapshot = await state.runtime.getProfileSnapshot(profile.profileId);
       const result = await state.runtime.setProfileLevel(profile.profileId, level, profileSnapshot.snapshot.revision);
-      setFamilySnapshot(result.familySnapshot);
+      await setFamilySnapshot(result.familySnapshot);
       renderGuest("Niveau mis à jour. L’historique des anciens niveaux est conservé.");
     } catch (error) {
       status(errorMessage(error), "error");
@@ -619,7 +717,7 @@ function renderCreateFamily() {
     const data = new FormData(event.currentTarget);
     try {
       const result = await state.runtime.createFamily(String(data.get("name")));
-      setFamilySnapshot(result.snapshot);
+      await setFamilySnapshot(result.snapshot);
       renderFamily();
     } catch (error) { status(errorMessage(error), "error"); }
   });
@@ -629,7 +727,7 @@ function renderCreateFamily() {
 function renderFamily() {
   const snapshot = state.familySnapshot;
   const familyName = snapshot?.data?.name || "Espace familial";
-  const profiles = snapshot?.data?.profiles || [];
+  const profiles = familyProfiles(snapshot);
   shell(`${brand()}
     <section class="panel" data-screen="family">
       <div class="topline"><span class="pill">Compte parent connecté</span><button class="link-button small" id="signout" type="button">Déconnexion</button></div>
@@ -687,7 +785,7 @@ function renderFamily() {
       try {
         const profileSnapshot = await state.runtime.getProfileSnapshot(profile.profileId, "dec035");
         const result = await state.runtime.setProfileLevel(profile.profileId, levelSelect.value, profileSnapshot.snapshot.revision);
-        setFamilySnapshot(result.familySnapshot);
+        await setFamilySnapshot(result.familySnapshot);
         renderFamily();
         status("Niveau mis à jour : " + result.level + ". Les compteurs de progression portent désormais sur ce niveau.", "success");
       } catch (error) {
@@ -731,7 +829,7 @@ function renderFamily() {
     button.disabled = true;
     try {
       const result = await state.runtime.createProfile(String(data.get("displayName")), snapshot.revision, String(data.get("level") || "6e"));
-      setFamilySnapshot(result.familySnapshot);
+      await setFamilySnapshot(result.familySnapshot);
       renderFamily();
       status("Profil ajouté.", "success");
     } catch (error) {
@@ -750,7 +848,7 @@ function renderFamily() {
 function renderProfilePicker(message = "") {
   // Toute navigation vers le sélecteur invalide les ouvertures/PIN encore en attente.
   state.profileFlowGeneration += 1;
-  const profiles = (state.familySnapshot?.data?.profiles || []).filter(profile => profile.status === "active");
+  const profiles = familyProfiles().filter(profile => profile.status === "active");
   shell(`${brand()}
     <section class="panel" data-screen="profile-picker">
       <h2>Qui utilise Flam’Quiz ?</h2>
@@ -845,6 +943,11 @@ function renderPinEntry(profile, pinClient, message = "", generation = state.pro
 // quiz » au chargement du jeu. Jamais de republication ni de nouvel appel fournisseur ici.
 async function reconcilePendingAiGeneration(profileId) {
   const key = "flamquiz.ai-pending." + profileId;
+  const familyId = state.familySnapshot?.scope?.familyId || state.familySnapshot?.data?.familyId;
+  if (isProfileDeletedLocally(localStorage, familyId, profileId)) {
+    try { localStorage.removeItem(key); } catch {}
+    return;
+  }
   let pending = null;
   try {
     const raw = localStorage.getItem(key);
@@ -856,7 +959,13 @@ async function reconcilePendingAiGeneration(profileId) {
   let result;
   try {
     result = await state.runtime.getAiGeneration(profileId, pending.generationId);
-  } catch {
+  } catch (error) {
+    if (error?.code === "PROFILE_DELETED" || error?.code === "PROFILE_NOT_FOUND") await handleProfileDeleted(profileId);
+    return;
+  }
+  if (isProfileDeletedLocally(localStorage, familyId, profileId)) {
+    try { localStorage.removeItem(key); } catch {}
+    await handleProfileDeleted(profileId);
     return;
   }
   if (state.activeProfileId !== profileId) return;
@@ -1151,6 +1260,7 @@ function mountNativeCatalogue(native, content) {
 async function refreshNativeCatalogue(native) {
   const profileId = native.profile.profileId;
   const level = native.profile.level;
+  if (await stopNativeIfDeleted(native)) return;
   if (state.native !== native || native.destroyed || state.activeProfileId !== profileId || native.profile.level !== level) return;
   native.catalogueQuizzes = [];
   native.catalogueQuizSource = "loading";
@@ -1159,6 +1269,7 @@ async function refreshNativeCatalogue(native) {
     state.runtime.getProfileCatalogue(profileId),
     state.runtime.getProfileCatalogueQuizzes(profileId)
   ]);
+  if (await stopNativeIfDeleted(native)) return;
   let catalogue = null;
   let source = "unavailable";
   if (catalogueResult.status === "fulfilled") {
@@ -1184,6 +1295,7 @@ async function refreshNativeCatalogue(native) {
       catalogueQuizzes = [];
     }
   }
+  if (await stopNativeIfDeleted(native)) return;
   if (state.native !== native || native.destroyed || state.activeProfileId !== profileId || native.profile.level !== level) return;
   if (native.paused && isOfficialCatalogueQuiz(native.paused.quiz)) {
     const authorised = catalogueQuizSource === "fresh"
@@ -1197,6 +1309,7 @@ async function refreshNativeCatalogue(native) {
       const status = catalogueQuizSource === "fresh" ? "unauthorized" : "unavailable";
       await hideOfficialSession(native, status, { clearSession: status === "unauthorized" });
     }
+    if (await stopNativeIfDeleted(native)) return;
     if (state.native !== native || native.destroyed || state.activeProfileId !== profileId || native.profile.level !== level) return;
   }
   native.catalogue = catalogue;
@@ -1332,24 +1445,30 @@ async function verifyPreparedResolution(resolution, profileId, requireAuthorizat
 
 async function resolvePreparedRevision(native, request, { offline = false } = {}) {
   const profileId = native.profile.profileId;
+  assertProfileNotDeleted(profileId);
   const readVerifiedCache = async () => {
+    assertProfileNotDeleted(profileId);
     const cached = readCachedRevisionResolution(localStorage, profileId, request);
     if (!cached) throw revisionGrantError({ status: "unauthorized", reason: "grant_missing" });
     const verification = await verifyPreparedResolution(cached, profileId, true);
+    assertProfileNotDeleted(profileId);
     return { resolution: cached, verification, fromCache: true, duplicate: false };
   };
   if (!offline) {
     await state.revisionKeyrings.synchronize();
+    assertProfileNotDeleted(profileId);
     state.revisionKeyrings.verificationOptions();
   }
   if (offline) return await readVerifiedCache();
   try {
     const result = await state.runtime.resolveRevisionResource(profileId, request);
+    assertProfileNotDeleted(profileId);
     if (result.resolution?.status === "unavailable") {
       removeCachedRevisionResolution(localStorage, profileId, request);
       return { resolution: result.resolution, unavailable: true, fromCache: false, duplicate: result.duplicate };
     }
     const verification = await verifyPreparedResolution(result.resolution, profileId, false);
+    assertProfileNotDeleted(profileId);
     const cacheStored = verification.offline
       ? writeCachedRevisionResolution(localStorage, profileId, request, result.resolution)
       : false;
@@ -1361,6 +1480,7 @@ async function resolvePreparedRevision(native, request, { offline = false } = {}
       cacheStored
     };
   } catch (error) {
+    if (error?.code === "PROFILE_DELETED" || profileDeleted(profileId)) throw error;
     if (error?.code === "NETWORK_UNAVAILABLE") return await readVerifiedCache();
     removeCachedRevisionResolution(localStorage, profileId, request);
     throw error;
@@ -1413,12 +1533,17 @@ async function acceptNativeRevision(native) {
   native.revisionBusy = true;
   renderNativeContent();
   try {
+    assertProfileNotDeleted(profileId);
     if (!writePendingRevision(localStorage, profileId, selected.request, proposal.source)) {
       const error = new Error("revision recovery storage is unavailable");
       error.code = "REVISION_RECOVERY_STORAGE_UNAVAILABLE";
       throw error;
     }
     const outcome = await resolvePreparedRevision(native, selected.request, { offline: navigator.onLine === false });
+    if (profileDeleted(profileId)) {
+      await handleProfileDeleted(profileId);
+      return;
+    }
     if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
     clearPendingRevision(localStorage, profileId);
     if (outcome.unavailable) {
@@ -1436,6 +1561,10 @@ async function acceptNativeRevision(native) {
       ? "Ta révision préparée est disponible depuis une copie locale autorisée, non revalidée pendant la coupure."
       : "Ta révision préparée est prête. Elle réutilise une ressource autorisée, sans appel IA ni quota.";
   } catch (error) {
+    if (error?.code === "PROFILE_DELETED" || profileDeleted(profileId)) {
+      await handleProfileDeleted(profileId);
+      return;
+    }
     if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
     const grantError = ["REVISION_OFFLINE_GRANT_REQUIRED", "REVISION_OFFLINE_GRANT_INVALID", "REVISION_OFFLINE_GRANT_EXPIRED"].includes(error?.code);
     proposal.status = error?.code === "NETWORK_UNAVAILABLE" || grantError ? "offline" : "error";
@@ -1451,6 +1580,7 @@ async function acceptNativeRevision(native) {
 }
 
 async function reconcilePendingRevision(native) {
+  if (await stopNativeIfDeleted(native)) return;
   if (!native || native.destroyed || native.revisionBusy || native.revisionReconciling
     || state.activeProfileId !== native.profile.profileId) return;
   const pending = readPendingRevision(localStorage, native.profile.profileId);
@@ -1482,6 +1612,10 @@ async function prepareNativeRevisionProposal(native) {
   let source = completed.source;
   if (isOfficialCatalogueQuiz(completed.source)) {
     const revalidation = await revalidateOfficialQuiz(native.profile, completed.source);
+    if (revalidation.status === "deleted" || profileDeleted(native.profile.profileId)) {
+      await handleProfileDeleted(native.profile.profileId);
+      return;
+    }
     if (state.native !== native || native.destroyed) return;
     if (revalidation.status === "authorized") source = revalidation.quiz;
     else if (revalidation.status === "unauthorized") {
@@ -1594,6 +1728,10 @@ function ensureNativeIframe(native) {
 }
 
 function postNativeCommand(native, type, payload) {
+  if (profileDeleted(native.profile.profileId)) {
+    void handleProfileDeleted(native.profile.profileId);
+    return false;
+  }
   const message = createSessionMessage(type, native.profile.profileId, payload);
   if (!parseSessionMessage(message)) {
     native.notice = "Ce quiz ne peut pas être ouvert : son contenu est invalide.";
@@ -1689,6 +1827,10 @@ function showNativeTransfer(native, message) {
 
 function scheduleNativeSave(native) {
   const current = state.currentQuizState;
+  if (profileDeleted(native.profile.profileId)) {
+    void handleProfileDeleted(native.profile.profileId);
+    return;
+  }
   if (!current || state.native !== native || state.activeProfileId !== native.profile.profileId) return;
   const json = JSON.stringify(current);
   if (json === state.lastSessionSaveJson) return;
@@ -1702,17 +1844,22 @@ function visibleNativeQuizzes(quizzes) {
 
 async function refreshNativeData(native) {
   const profileId = native.profile.profileId;
+  if (await stopNativeIfDeleted(native)) return;
+  if (state.native !== native || native.destroyed || state.activeProfileId !== profileId) return;
   const [snapshotResult, documentsResult] = await Promise.allSettled([
     state.runtime.getProfileSnapshot(profileId, "m153"),
     state.runtime.getProfileDocuments(profileId)
   ]);
-  if (state.native !== native || native.destroyed) return;
+  if (await stopNativeIfDeleted(native)) return;
+  if (state.native !== native || native.destroyed || state.activeProfileId !== profileId) return;
   if (snapshotResult.status === "fulfilled") {
     try {
       const snapshot = await validateServerSnapshot(snapshotResult.value?.snapshot, {
-        familyId: state.familySnapshot?.data?.familyId,
+        familyId: activeFamilyId(),
         profileId
       });
+      if (await stopNativeIfDeleted(native)) return;
+      if (profileDeleted(profileId)) { await handleProfileDeleted(profileId); return; }
       const validated = validateCertifiedProgression(snapshot.data.progression);
       if (!validated) throw new TypeError("Server progression payload is invalid");
       native.projection = validated;
@@ -1721,41 +1868,58 @@ async function refreshNativeData(native) {
         revision: snapshot.revision,
         payloadHash: snapshot.payloadHash
       });
-    } catch {
+    } catch (error) {
+      if (error?.code === "PROFILE_DELETED" || profileDeleted(profileId)) {
+        await handleProfileDeleted(profileId);
+        return;
+      }
+      if (profileDeleted(profileId)) { await handleProfileDeleted(profileId); return; }
       native.projection = readCertifiedProjection(localStorage, profileId);
       native.projectionSource = native.projection ? "cache" : "unavailable";
     }
   } else {
+    if (profileDeleted(profileId)) { await handleProfileDeleted(profileId); return; }
     native.projection = readCertifiedProjection(localStorage, profileId);
     native.projectionSource = native.projection ? "cache" : "unavailable";
   }
+  if (await stopNativeIfDeleted(native)) return;
   if (documentsResult.status === "fulfilled") {
     try {
+      if (profileDeleted(profileId)) { await handleProfileDeleted(profileId); return; }
       const normalized = normalizeQuizDocuments(documentsResult.value, profileId);
       native.quizzes = visibleNativeQuizzes(normalized.quizzes);
       native.invalidQuizCount = normalized.invalidCount;
       native.quizSource = "fresh";
       writeNativeQuizCache(localStorage, profileId, native.quizzes);
-    } catch {
+    } catch (error) {
+      if (error?.code === "PROFILE_DELETED" || profileDeleted(profileId)) {
+        await handleProfileDeleted(profileId);
+        return;
+      }
       const cached = readNativeQuizCache(localStorage, profileId);
       native.quizzes = visibleNativeQuizzes(cached?.quizzes || []);
       native.quizSource = cached ? "cache" : "unavailable";
     }
   } else {
+    if (profileDeleted(profileId)) { await handleProfileDeleted(profileId); return; }
     const cached = readNativeQuizCache(localStorage, profileId);
     native.quizzes = visibleNativeQuizzes(cached?.quizzes || []);
     native.quizSource = cached ? "cache" : "unavailable";
   }
+  if (await stopNativeIfDeleted(native)) return;
   renderNativeContent();
 }
 
 async function revalidateOfficialQuiz(profile, identity) {
+  if (profileDeleted(profile.profileId)) return { status: "deleted", quiz: null };
   try {
     const response = await state.runtime.getProfileCatalogueQuizzes(profile.profileId);
+    if (profileDeleted(profile.profileId)) return { status: "deleted", quiz: null };
     const normalized = normalizeCatalogueQuizzesResponse(response, profile.profileId, profile.level);
     const quiz = findAuthorizedOfficialQuiz(normalized.quizzes, identity);
     return quiz ? { status: "authorized", quiz } : { status: "unauthorized", quiz: null };
-  } catch {
+  } catch (error) {
+    if (profileDeleted(profile.profileId) || error?.code === "PROFILE_DELETED") return { status: "deleted", quiz: null };
     return { status: "unavailable", quiz: null };
   }
 }
@@ -1781,6 +1945,7 @@ async function hideOfficialSession(native, status, { clearSession = false } = {}
 
 async function startNativeQuiz(quiz, resumeState = null) {
   const native = state.native;
+  if (await stopNativeIfDeleted(native)) return;
   if (!native || native.destroyed || native.startingOfficial) return;
   if (native.paused && !resumeState) {
     native.notice = "Reprends ou abandonne le quiz en pause avant d’en ouvrir un autre.";
@@ -1813,6 +1978,10 @@ async function startNativeQuiz(quiz, resumeState = null) {
     } finally {
       native.startingOfficial = false;
     }
+    if (revalidation.status === "deleted" || profileDeleted(native.profile.profileId)) {
+      await handleProfileDeleted(native.profile.profileId);
+      return;
+    }
     if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
     if (revalidation.status !== "authorized") {
       await hideOfficialSession(native, revalidation.status, {
@@ -1844,6 +2013,10 @@ async function startNativeQuiz(quiz, resumeState = null) {
     native.startingOfficial = true;
     try {
       const resolved = await resolveRevisionQuizForStart(native, officialIdentity);
+      if (profileDeleted(native.profile.profileId)) {
+        await handleProfileDeleted(native.profile.profileId);
+        return;
+      }
       if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
       if (resumeState) resumeState = { ...resumeState, quiz: resolved.quiz };
       else quiz = resolved.quiz;
@@ -1853,6 +2026,10 @@ async function startNativeQuiz(quiz, resumeState = null) {
         revisionNotice = `Copie de révision autorisée jusqu’au ${expiry}, non revalidée pendant la coupure. Les révocations serveur seront prioritaires au retour réseau.`;
       }
     } catch (error) {
+      if (error?.code === "PROFILE_DELETED" || profileDeleted(native.profile.profileId)) {
+        await handleProfileDeleted(native.profile.profileId);
+        return;
+      }
       if (generation !== state.profileFlowGeneration || state.native !== native || native.destroyed) return;
       native.notice = revisionErrorMessage(error);
       native.noticeKind = "error";
@@ -1862,6 +2039,10 @@ async function startNativeQuiz(quiz, resumeState = null) {
     } finally {
       native.startingOfficial = false;
     }
+  }
+  if (profileDeleted(native.profile.profileId)) {
+    await handleProfileDeleted(native.profile.profileId);
+    return;
   }
   native.notice = revisionNotice;
   native.view = "game";
@@ -1896,6 +2077,10 @@ async function pauseNativeGame(native) {
   const iframe = native.iframe;
   if (iframe) {
     const finalState = await requestSessionSnapshot(iframe, native.profile.profileId);
+    if (profileDeleted(native.profile.profileId)) {
+      await handleProfileDeleted(native.profile.profileId);
+      return;
+    }
     if (generation !== state.profileFlowGeneration || state.native !== native) return;
     if (finalState && isValidSessionState(finalState) && finalState.profileId === native.profile.profileId) {
       const authoritative = authoritativeSessionState(native, finalState);
@@ -1970,6 +2155,10 @@ async function abandonNativeQuiz() {
 }
 
 function onNativeSessionMessage(event, native) {
+  if (profileDeleted(native.profile.profileId)) {
+    void handleProfileDeleted(native.profile.profileId);
+    return;
+  }
   if (state.native !== native || native.destroyed || !native.iframe) return;
   const message = acceptParentSessionMessage(event, {
     iframeWindow: native.iframe.contentWindow,
@@ -2057,10 +2246,18 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     status("Ce profil n’est pas disponible.", "error");
     return;
   }
+  if (isProfileDeletedLocally(localStorage, familyId, profile.profileId)) {
+    status("Ce profil a été supprimé par le parent.", "error");
+    return;
+  }
   if (state.revisionKeyrings?.enabled && "serviceWorker" in navigator) {
     try { await navigator.serviceWorker.register("/legacy/revision-legacy-sw.js", { scope: "/legacy/" }); } catch {}
   }
   if (generation !== state.profileFlowGeneration) return;
+  if (profileDeleted(profile.profileId, familyId)) {
+    await handleProfileDeleted(profile.profileId);
+    return;
+  }
   detachSessionListener();
   state.activeBridge?.dispose?.();
   state.activeProfileId = profile.profileId;
@@ -2074,7 +2271,14 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
   state.activeBridge = bridge;
   window.__FLAMQUIZ_COMPAT__ = bridge;
   void window.__FLAMQUIZ_COMPAT__.syncPendingCompletions().catch(() => {});
-  const session = createQuizSessionStore({ runtime: state.runtime, profileId: profile.profileId, storage: createBrowserPinStorage() });
+  const session = createQuizSessionStore({
+    runtime: state.runtime,
+    profileId: profile.profileId,
+    storage: createBrowserPinStorage(),
+    familyId,
+    deletionStorage: localStorage,
+    onProfileDeleted: handleProfileDeleted
+  });
   state.quizSession = session;
   state.currentQuizState = null;
   state.lastSessionSaveJson = "";
@@ -2108,6 +2312,10 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
       if (window.__FLAMQUIZ_COMPAT__ === bridge) delete window.__FLAMQUIZ_COMPAT__;
     }
     if (state.activeProfileId === profile.profileId) state.activeProfileId = null;
+    return;
+  }
+  if (profileDeleted(profile.profileId, familyId)) {
+    await handleProfileDeleted(profile.profileId);
     return;
   }
   const validPaused = paused && isValidSessionState(paused) && paused.status === "active"
@@ -2199,6 +2407,10 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
   state.sessionOnlineListener = () => {
     void native.photoController?.recover();
     void session.resume().then(latest => {
+      if (profileDeleted(profile.profileId)) {
+        void handleProfileDeleted(profile.profileId);
+        return;
+      }
       if (state.native !== native || native.destroyed) return;
       if (latest && isValidSessionState(latest) && latest.status === "active" && latest.profileId === profile.profileId && isValidQuizForStart(latest.quiz)) {
         native.paused = latest;
@@ -2212,6 +2424,7 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
   window.addEventListener("online", state.sessionOnlineListener);
   native.photoController = createNativePhotoController({
     profile,
+    familyId,
     runtime: state.runtime,
     bridge,
     isCurrent: () => generation === state.profileFlowGeneration && state.native === native
@@ -2219,7 +2432,8 @@ async function enterChildSpace(profile, pinClient, generation = ++state.profileF
     onChange: () => renderNativeContent(),
     onQuizReady: () => { void refreshNativeData(native); },
     onStartQuiz: quiz => { void startNativeQuiz(quiz); },
-    onQuotaRefresh: () => refreshAiQuota(profile.profileId)
+    onQuotaRefresh: () => refreshAiQuota(profile.profileId),
+    onProfileDeleted: handleProfileDeleted
   });
   renderNativeContent();
   void refreshNativeData(native);
@@ -2590,7 +2804,7 @@ function renderConversionPassword(intentId, email, message = "") {
       const result = await state.runtime.completeRegistration(intentId, { isCurrent });
       if (!isCurrent() || result?.cancelled) return;
       state.access = result.access;
-      setFamilySnapshot(result.snapshot);
+      await setFamilySnapshot(result.snapshot);
       storeConversionIntent(null);
       history.replaceState(null, "", "/");
       renderFamily();
