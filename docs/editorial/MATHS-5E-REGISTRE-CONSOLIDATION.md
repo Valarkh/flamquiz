@@ -265,3 +265,15 @@ Décisions :
 - M5-EG-ANG-REC-01 est fusionné dans la leçon existante M5-GEO-C03 : propriétés directes et réciproques des angles correspondants et alternes-internes explicitées ; 14 exercices, 5 automatismes et une mini-évaluation sur 10 ajoutés à la banque de la leçon. Aucun nouvel identifiant de leçon n'est créé.
 
 Les deux premiers documents Word restent des banques candidates à comparer exercice par exercice avant ajout. Les sources existantes sont plus complètes ; ne pas réimporter les leçons en bloc. Les schémas de géométrie restent à produire, et aucune validation enseignant n'est acquise.
+
+
+## 11. Contrôle de cohérence du référentiel canonique — 1er janvier 2027
+
+La lecture croisée du référentiel canonique et des lots JSON a mis en évidence plusieurs mentions de statut devenues obsolètes après les consolidations M182. Elles ont été corrigées dans `docs/pedagogie/mathematiques-5e/REFERENTIEL-CANONIQUE-NOMBRES-CALCULS-5E.md` :
+
+- **Nombres relatifs :** NC13, NC14 et NC15 sont bien représentées dans `MATHS-5E-RELATIFS-LOT02.json`, avec 5 questions chacune ; NC18, NC19, NC20 et NC21 y sont également intégrées, avec respectivement 17, 11, 12 et 16 questions. Le lot 02 contient donc 7 leçons et 71 questions principales. Les mentions « M182 à préparer » ont été remplacées par le statut réel « M182 lot 02, brouillon à auditer ».
+- **Opérations :** OPS-11 est déjà intégré au lot M182 opérations sous l'identifiant canonique existant relatif aux multiplications/divisions par 10, 100 et 1 000 et aux produits décimaux simples. Il ne faut pas créer une onzième leçon OPS.
+- **Calcul littéral :** l'identifiant de NC-03 fusionnée (distributivité et factorisation simple) est déjà porté par le lot fractions/calcul littéral ; il ne reste pas à créer.
+- **Catalogue :** les 16 identifiants du lot fractions/calcul littéral correspondent à des entrées canoniques déjà présentes. Les mentions d'attente d'enregistrement au catalogue ont été supprimées.
+
+Cette correction est documentaire et fondée sur la lecture des lots versionnés et du catalogue. Elle ne modifie aucun contenu de question et ne vaut pas validation pédagogique. Les 37 leçons restent des brouillons ; les 260 bindings M180, les évaluations structurées, la revue disciplinaire indépendante, les droits et la validation enseignant restent à traiter.
