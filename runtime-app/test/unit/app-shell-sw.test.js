@@ -7,7 +7,7 @@ const TEMPLATE = readFileSync(new URL("../../app-shell-sw-template.js", import.m
 const ORIGIN = "https://flamquiz.test";
 const SCOPE = `${ORIGIN}/`;
 const CACHE = "flamquiz-app-shell-test";
-const PRECACHE = ["./index.html", "./runtime-config.json", "./assets/app.js"];
+const PRECACHE = ["./index.html", "./runtime-config.json", "./assets/app.js", "./legacy/index.html"];
 
 function createHarness(fetchImpl = async request => new Response(`resource:${request.url}`, { status: 200 })) {
   const listeners = new Map();
@@ -91,6 +91,7 @@ test("app shell installs every resource and cleans old caches only on activation
   assert.deepEqual([...harness.stores.get(CACHE).keys()].sort(), [
     `${ORIGIN}/assets/app.js`,
     `${ORIGIN}/index.html`,
+    `${ORIGIN}/legacy/index.html`,
     `${ORIGIN}/runtime-config.json`
   ]);
   assert.equal(harness.stores.has("flamquiz-app-shell-old"), true);
@@ -133,6 +134,16 @@ test("app shell serves the cached index for an offline navigation", async () => 
     request: { method: "GET", mode: "navigate", url: `${ORIGIN}/family` }
   });
   assert.equal(await response.text(), `resource:${ORIGIN}/index.html`);
+});
+
+test("app shell serves the cached legacy document for an offline legacy navigation", async () => {
+  const harness = createHarness();
+  await harness.dispatch("install");
+  harness.setFetch(async () => { throw new Error("offline"); });
+  const response = await harness.dispatch("fetch", {
+    request: { method: "GET", mode: "navigate", url: `${ORIGIN}/legacy/index.html` }
+  });
+  assert.equal(await response.text(), `resource:${ORIGIN}/legacy/index.html`);
 });
 
 test("app shell serves cached runtime config offline and refreshes it online", async () => {

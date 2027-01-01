@@ -644,7 +644,13 @@ test('M169/M185 — résilience réelle hors ligne (P0, P1, P2, rechargement D, 
     await page.locator('[data-paused-quiz]').waitFor({ timeout: 40000 });
     await page.locator('#resume-quiz').click();
     frame = page.frameLocator('iframe.game-frame');
-    await frame.locator('canvas[aria-label*="8 plus 8"]').waitFor({ timeout: 40000 });
+    try {
+      await frame.locator('canvas[aria-label*="8 plus 8"]').waitFor({ timeout: 40000 });
+    } catch (error) {
+      await capture(page, 'm185-d-offline-resume-failure');
+      throw error;
+    }
+    await capture(page, 'm185-d-offline-quiz-resumed');
     assert.equal(await frame.locator('canvas[aria-label*="6 plus 6"]').count(), 0);
     assert.equal(await frame.locator('canvas[aria-label*="7 plus 7"]').count(), 0);
     await answerQuestion(frame, '8 plus 8', '16', { last: true });

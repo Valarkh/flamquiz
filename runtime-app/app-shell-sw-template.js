@@ -41,7 +41,8 @@ self.addEventListener("fetch", event => {
         return await fetch(request);
       } catch {
         const cache = await caches.open(CACHE);
-        return await cache.match(INDEX_URL) || Response.error();
+        const fallback = PATH_TO_URL.get(url.pathname) || INDEX_URL;
+        return await cache.match(fallback) || Response.error();
       }
     })());
     return;
