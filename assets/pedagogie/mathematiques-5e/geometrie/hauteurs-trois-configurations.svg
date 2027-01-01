@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
+<title id="title">Hauteurs dans trois triangles</title>
+<desc id="desc">Configurations aiguë, rectangle et obtuse. Les hauteurs sont perpendiculaires aux droites portant les côtés opposés ; certaines peuvent rencontrer leur prolongement.</desc>
+<style>text{font-family:Arial,sans-serif;fill:#172033}.head{font-size:22px;font-weight:bold}.lab{font-size:17px}.tri{fill:#eaf1fb;stroke:#172033;stroke-width:3}.alt{stroke:#d04b39;stroke-width:3;stroke-dasharray:8 5}.ext{stroke:#172033;stroke-width:2;stroke-dasharray:5 5}.right{fill:none;stroke:#23845b;stroke-width:2.5}</style>
+<rect width="1200" height="430" fill="#fff"/>
+<g transform="translate(20,18)">
+<text class="head" x="170" y="28" text-anchor="middle">Triangle aigu</text>
+<path class="tri" d="M65 300 L285 300 L190 75 Z"/>
+<path class="alt" d="M190 75 L190 300 M65 300 L252 221 M285 300 L109 221"/>
+<path class="right" d="M190 286 h14 v14"/>
+<text class="lab" x="185" y="62">A</text><text class="lab" x="48" y="323">B</text><text class="lab" x="290" y="323">C</text>
+<text class="lab" x="170" y="350" text-anchor="middle">Les trois hauteurs sont intérieures.</text>
+</g>
+<g transform="translate(410,18)">
+<text class="head" x="170" y="28" text-anchor="middle">Triangle rectangle</text>
+<path class="tri" d="M70 300 L70 95 L285 300 Z"/>
+<path class="alt" d="M70 95 L70 300 M285 300 L70 300 M70 300 L172 193"/>
+<path class="right" d="M70 280 h20 v20 M160 181 l12 6 -6 12"/>
+<text class="lab" x="48" y="82">A</text><text class="lab" x="48" y="323">B</text><text class="lab" x="290" y="323">C</text>
+<text class="lab" x="170" y="350" text-anchor="middle">Deux hauteurs sont portées par les côtés.</text>
+</g>
+<g transform="translate(800,18)">
+<text class="head" x="170" y="28" text-anchor="middle">Triangle obtus</text>
+<path class="tri" d="M80 160 L300 160 L20 300 Z"/>
+<path class="ext" d="M20 160 L335 160"/>
+<path class="alt" d="M20 300 L20 160 M300 160 L114 80 M80 160 L124 248"/>
+<path class="right" d="M20 160 h14 v14"/>
+<text class="lab" x="64" y="145">A</text><text class="lab" x="305" y="145">B</text><text class="lab" x="4" y="323">C</text>
+<text class="lab" x="170" y="350" text-anchor="middle">Une hauteur tombe hors du segment opposé.</text>
+</g>
+<text x="600" y="410" font-size="15" text-anchor="middle" fill="#555">Schémas de principe — figures non à l'échelle.</text>
+</svg>

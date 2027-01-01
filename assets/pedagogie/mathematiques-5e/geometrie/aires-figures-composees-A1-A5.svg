@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-labelledby="title desc">
+<title id="title">Figures composées A1 à A5 — aires</title>
+<desc id="desc">Cinq schémas de figures composées : rectangle avec retrait, rectangle et triangle accolés, parallélogramme avec triangle retiré, terrasse rectangulaire avec massif triangulaire, rectangle plus triangle moins carré.</desc>
+<style>
+text{font-family:Arial,sans-serif;fill:#172033}.h{font-size:22px;font-weight:bold}.t{font-size:18px}.s{font-size:15px}.shape{fill:#eaf1fb;stroke:#172033;stroke-width:3}.cut{fill:#fff;stroke:#d04b39;stroke-width:3;stroke-dasharray:7 5}.dim{stroke:#23845b;stroke-width:2;fill:none}.guide{stroke:#666;stroke-width:1.5;stroke-dasharray:4 4}
+</style>
+<rect width="1400" height="900" fill="#fff"/>
+<g transform="translate(30,25)">
+<text class="h" x="250" y="25">A1 — Rectangle moins rectangle</text>
+<path class="shape" d="M30 80 H330 V260 H30 Z"/>
+<path class="cut" d="M230 80 H330 V140 H230 Z"/>
+<text class="t" x="175" y="285" text-anchor="middle">12 cm × 9 cm</text>
+<text class="s" x="280" y="115" text-anchor="middle">4 × 3 cm</text>
+<text class="s" x="180" y="58" text-anchor="middle">Retrait dans un coin</text>
+</g>
+<g transform="translate(710,25)">
+<text class="h" x="250" y="25">A2 — Rectangle plus triangle</text>
+<path class="shape" d="M30 80 H310 V240 H30 Z"/>
+<path class="shape" d="M310 80 L410 160 L310 240 Z"/>
+<path class="dim" d="M310 80 V240 M310 160 H410"/>
+<path class="guide" d="M310 80 H410 M310 240 H410"/>
+<text class="t" x="170" y="270" text-anchor="middle">Rectangle : 14 cm × 8 cm</text>
+<text class="s" x="360" y="150">h = 5 cm</text>
+<text class="s" x="292" y="165" text-anchor="end">base 8 cm</text>
+</g>
+<g transform="translate(30,340)">
+<text class="h" x="250" y="25">A3 — Parallélogramme moins triangle</text>
+<path class="shape" d="M75 80 L365 80 L315 240 L25 240 Z"/>
+<path class="cut" d="M170 240 L250 240 L210 180 Z"/>
+<path class="dim" d="M25 260 H315 M25 250 V270 M315 250 V270"/>
+<text class="t" x="175" y="295" text-anchor="middle">Base 12 cm — hauteur 7 cm</text>
+<text class="s" x="210" y="170" text-anchor="middle">Triangle retiré</text>
+<text class="s" x="210" y="215" text-anchor="middle">4 cm</text><text class="s" x="215" y="195" text-anchor="middle">h = 3 cm</text>
+</g>
+<g transform="translate(710,340)">
+<text class="h" x="250" y="25">A4 — Terrasse moins massif</text>
+<path class="shape" d="M30 80 H390 V305 H30 Z"/>
+<path class="cut" d="M30 305 L120 305 L30 185 Z"/>
+<path class="dim" d="M30 325 H390 M30 315 V335 M390 315 V335"/>
+<text class="t" x="210" y="360" text-anchor="middle">Terrasse : 2,4 m × 1,5 m</text>
+<text class="s" x="115" y="295">0,6 m</text>
+<text class="s" x="42" y="235">0,8 m</text>
+</g>
+<g transform="translate(330,650)">
+<text class="h" x="350" y="20" text-anchor="middle">A5 — Rectangle + triangle − carré</text>
+<path class="shape" d="M170 90 H530 V270 H170 Z"/>
+<path class="shape" d="M170 90 L278 -30 L386 90 Z"/>
+<path class="cut" d="M250 190 H310 V250 H250 Z"/>
+<text class="t" x="350" y="305" text-anchor="middle">Rectangle 10 × 6 m ; triangle base 6 m, hauteur 4 m</text>
+<text class="s" x="280" y="225" text-anchor="middle">carré 2 × 2 m retiré</text>
+</g>
+<text x="700" y="875" font-size="15" text-anchor="middle" fill="#555">Schémas de principe — dimensions indiquées dans les énoncés ; figures non à l'échelle.</text>
+</svg>
