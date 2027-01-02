@@ -304,7 +304,7 @@ function usageFrom(provider, raw) {
 }
 
 export function assertProviderConfigured({ provider, apiKey, model } = {}) {
-  assert(provider === 'anthropic' || provider === 'openai', 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider is not configured');
+  assert(provider === 'anthropic' || provider === 'openai' || provider === 'mistral', 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider is not configured');
   assert(typeof apiKey === 'string' && apiKey.length >= 10, 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider credentials are not configured');
   assert(typeof model === 'string' && model.trim().length > 0, 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI model is not configured');
 }
@@ -345,7 +345,7 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
       } else {
         const content = [{ type: 'text', text: prompt }];
         for (const image of parsed) content.push({ type: 'image_url', image_url: { url: 'data:' + image.mediaType + ';base64,' + image.data } });
-        response = await fetchImpl(baseUrl || 'https://api.openai.com/v1/chat/completions', {
+        response = await fetchImpl(baseUrl || (provider === 'mistral' ? 'https://api.eu.mistral.ai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions'), {
           ...common,
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiKey },
           body: JSON.stringify({ model, ...(model === 'gpt-6-luna' ? { reasoning_effort: 'none' } : {}), temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content }] })
