@@ -53,6 +53,43 @@ Sources OpenAI :
 
 Évaluer en parallèle un modèle vision/langage déployé dans un environnement contrôlé. Cela peut éviter une facturation par requête et réduire les transferts à un fournisseur externe, mais ne signifie pas « gratuit » : calcul, stockage, maintenance, disponibilité et qualité coûtent des ressources. La compatibilité avec notre génération de quiz à partir d'images, la sortie JSON stricte et les performances sur le matériel disponible doivent être mesurées avant de retenir cette voie.
 
+
+## 5.1 Présélection des modèles locaux (recherche documentaire du 2 janvier 2027)
+
+**Candidat principal à benchmarker : Qwen3-VL 4B Instruct via Ollama.** C'est une présélection, pas un choix validé sur Flam’Quiz : le modèle prend des images en entrée, existe en tailles 2B/4B/8B, et la famille met l'accent sur la perception visuelle et l'OCR multilingue. Les poids Qwen3 sont annoncés sous Apache 2.0 dans le dépôt officiel Qwen3 ; vérifier tout de même la licence du checkpoint exact avant toute redistribution ou exploitation commerciale. Sources : https://ollama.com/library/qwen3-vl ; https://github.com/QwenLM/Qwen3
+
+Ordre d'essai :
+1. `qwen3-vl:4b-instruct` — compromis initial à tester pour français, compréhension de photo et génération de questions.
+2. `qwen3-vl:2b` — témoin léger pour mesurer le compromis qualité/latence/mémoire.
+3. `qwen3-vl:8b` — témoin qualité si le matériel le permet.
+4. `LFM3-VL-2B` — candidat secondaire edge/on-device, mais sa propre fiche indique qu'il n'est pas recommandé pour le raisonnement complexe ; licence LFM Open License v1.0 à examiner séparément avant usage commercial.
+
+Ollama documente les entrées image et la sortie structurée contrainte par JSON Schema via le champ `format`. Cela permet de tester un contrat strict plutôt que de faire confiance à une réponse JSON libre. Sources : https://docs.ollama.com/capabilities/structured-outputs ; https://docs.ollama.com/api/chat ; fiche modèle : https://huggingface.co/LiquidAI/LFM3-VL-2B
+
+**Limite de la recherche :** aucune performance n'est encore mesurée sur le matériel du projet. Les tailles de paramètres ne suffisent pas à déterminer la RAM/VRAM, la vitesse ou la qualité. Aucun téléchargement ni lancement de modèle n'a été effectué.
+
+## 5.2 Protocole de benchmark Flam’Quiz
+
+Préparer un jeu de 30 images de test non personnelles, avec licence d'utilisation claire : objets/scènes simples, images avec plusieurs éléments, texte lisible/OCR, schémas/illustrations scolaires, image ambiguë ou de mauvaise qualité. Pour chaque image, un référentiel humain décrit les éléments réellement visibles, les notions scolaires possibles et les erreurs interdites.
+
+Pour chaque modèle, utiliser exactement le même prompt, la même image, le même niveau scolaire, les mêmes paramètres et le même JSON Schema. Mesurer :
+- fidélité visuelle : questions fondées sur ce qui est réellement visible, absence d'objets inventés ;
+- exactitude disciplinaire et correction des réponses ;
+- adéquation au niveau et au programme ;
+- qualité des distracteurs et unicité de la bonne réponse ;
+- conformité structurelle : exactement 8 questions, identifiants/champs/types attendus, validation Zod côté backend ;
+- français, clarté, absence d'ambiguïté et répétitions ;
+- latence médiane et p95, mémoire/RAM/VRAM maximale, taille téléchargée ;
+- taux de rejet, de réparation et de génération réussie.
+
+Seuils de présélection proposés, à valider avec les premiers résultats : 100 % de réponses conformes au schéma après validation backend ; zéro erreur factuelle ou correction erronée tolérée dans le corpus final ; au moins 90 % des propositions jugées exploitables avant retouche ; zéro hallucination visuelle majeure. Ces seuils ne remplacent jamais la validation humaine pédagogique.
+
+Architecture d'essai : poste local adulte → Ollama lié à localhost uniquement → petit runner de benchmark isolé → validateur de schéma et règles Flam’Quiz → rapport JSON/Markdown. Ne pas exposer Ollama sur Internet, ne pas intégrer le modèle au frontend, ne pas utiliser de données d'enfants. L'inférence locale n'est pas gratuite au sens économique : électricité, matériel, temps, stockage et maintenance doivent être comptés.
+
+## 5.3 Information matérielle requise avant exécution
+
+Avant de télécharger un modèle, demander uniquement la configuration du PC qui servira aux essais : système d'exploitation, processeur, RAM installée, carte graphique et VRAM (ou absence de GPU dédié), espace disque libre. Ne pas lancer un modèle lourd à l'aveugle.
+
 ## 6. Garde-fous Flam’Quiz
 
 1. Aucun secret fournisseur dans le navigateur, le dépôt, les artefacts de build frontend ou les journaux.
@@ -69,7 +106,7 @@ Sources OpenAI :
 - [x] Documenter la séparation entre essai interne et runtime enfant.
 - [ ] Demander à Google une confirmation écrite sur l'utilisation interne de l'API pour préparer des contenus qui pourraient ensuite être distribués dans une application enfant.
 - [ ] Compléter la comparaison technique d'un fournisseur autorisé pour le runtime enfant, avec conformité mineurs, traitement UE, rétention, prix et qualité vision/JSON.
-- [ ] Évaluer un modèle local sur un jeu de test synthétique.
+- [ ] Relever la configuration matérielle du poste de benchmark, puis tester Qwen3-VL 4B Instruct en premier ; comparer 2B/8B et LFM3-VL-2B si les ressources le permettent, sur le protocole défini en sections 5.1–5.3.
 - [ ] N'activer aucune clé ni facturation sans décision explicite et sans levée des points contractuels.
 
 ## 8. État des opérations
