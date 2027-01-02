@@ -1,0 +1,53 @@
+name: Mistral Small 4 English retry diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/mistral-eu-auth-20270102
+    paths:
+      - .github/workflows/mistral-small4-english-retry.yml
+permissions:
+  contents: read
+jobs:
+  english:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: mistral-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Retry only English using the real backend adapter
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          set +x
+          test -n "${MISTRAL_API_KEY:-}"
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          image = Image.new("RGB", (1100, 650), "white")
+          draw = ImageDraw.Draw(image)
+          title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
+          body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 27)
+          draw.text((55,55), "ANGLAIS - CE2", fill="black", font=title)
+          draw.text((70,220), "CAT signifie CHAT.", fill="black", font=body)
+          draw.text((70,335), "DOG signifie CHIEN. RED signifie ROUGE.", fill="black", font=body)
+          image.save("/tmp/english.png")
+          PY
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { createQuizGenerator } from './backend/src/ai.js';
+          const generate = createQuizGenerator({ provider:'mistral', apiKey:process.env.MISTRAL_API_KEY, model:'mistral-small-2603', timeoutMs:60000 });
+          const image='data:image/png;base64,'+readFileSync('/tmp/english.png').toString('base64');
+          const started=Date.now();
+          try {
+            const quiz=await generate({prompt:'À partir de la fiche ANGLAIS CE2, crée exactement deux questions de vocabulaire anglais-français sur cat, dog et red. Sujet exact : Anglais. Chaque question doit avoir 3 ou 4 choix textuels distincts, un seul index de réponse correct, une explication et une astuce.',images:[image]});
+            console.log(JSON.stringify({result:'PASS',subject:quiz.subject,questionCount:quiz.questions.length,latencyMs:Date.now()-started,usage:quiz.usage,choiceCounts:quiz.questions.map(q=>q.choices.length),samples:quiz.questions}));
+          } catch(error) {
+            console.log(JSON.stringify({result:'ERROR',code:error.code||error.name,reason:error.message||'unknown',latencyMs:Date.now()-started}));
+            process.exit(1);
+          }
+          JS
