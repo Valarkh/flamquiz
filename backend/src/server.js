@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { createDatabase } from './db.js';
 import { listenServer } from './server-config.js';
+import { createGracefulShutdown } from './shutdown.js';
 
 const required = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'DATABASE_URL'];
 for (const name of required) {
@@ -49,12 +50,17 @@ console.log(JSON.stringify({ ok: true, event: 'ai-generations-reconciled', recon
 const binding = await listenServer(server, process.env);
 console.log(JSON.stringify({ ok: true, ...binding }));
 
-async function shutdown() {
-  server.close(async () => {
-    await sql.end();
-    process.exit(0);
+const shutdown = createGracefulShutdown({ server, sql });
+
+function handleShutdown(signal) {
+  shutdown().then(() => {
+    console.log(JSON.stringify({ ok: true, event: 'shutdown-complete', signal }));
+    process.exitCode = 0;
+  }, error => {
+    console.error(JSON.stringify({ ok: false, event: 'shutdown-failed', signal, message: error.message }));
+    process.exitCode = 1;
   });
 }
 
-process.on('SIGTERM', shutdown);
-process.on('SIGINT', shutdown);
+process.on('SIGTERM', () => handleShutdown('SIGTERM'));
+process.on('SIGINT', () => handleShutdown('SIGINT'));
