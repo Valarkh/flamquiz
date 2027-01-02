@@ -113,7 +113,7 @@ Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-2027010
 - [x] Identifier la cause du run `53297844455` : le port PostgreSQL local `127.0.0.1:54322` ne peut pas être réservé lors du démarrage Supabase natif.
 - [x] Vérifier que Backend L1 (113/113), Runtime L1 et L2 Chromium sont SUCCESS sur `d020187…`.
 - [x] Ajouter `SUPABASE_DB_PORT=55432` au seul step de démarrage Supabase dans le workflow M171, commit `bbc930559e98dd448ae01c0e7a1a6eae656bfef4`.
-- [ ] Obtenir un run CI sur le SHA `bbc9305…` : aucune exécution n'a été déclenchée par le commit API.
+- [x] Déclencher un run CI sur le SHA exact `bbc930559e98dd448ae01c0e7a1a6eae656bfef4` : run `53298268891` démarré.
 - [ ] Confirmer que la stack démarre, puis obtenir les résultats L3 backend et E2E intégrés sur le même SHA.
 - [ ] Après campagne complète, retirer le filtre push temporaire et documenter le SHA final.
 
