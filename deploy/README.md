@@ -36,6 +36,32 @@ Publier les fichiers compilés de `runtime-app/dist/` vers un répertoire de rel
 
 Créer ensuite des liens `current` atomiques vers la release validée. Conserver au moins la release précédente pour rollback. Les chemins de ce document sont des conventions proposées, pas des répertoires déjà provisionnés.
 
+### Permissions de releases
+
+Le processus Nginx (généralement `www-data`) doit pouvoir traverser les répertoires et lire le frontend, sans pouvoir le modifier. Pour chaque release frontend :
+
+```sh
+sudo install -d -o root -g www-data -m 0750 /var/www/flamquiz/releases
+sudo chown -R root:www-data /var/www/flamquiz/releases/<sha>
+sudo find /var/www/flamquiz/releases/<sha> -type d -exec chmod 0750 {} +
+sudo find /var/www/flamquiz/releases/<sha> -type f -exec chmod 0640 {} +
+```
+
+Le compte `www-data` doit appartenir au groupe de lecture utilisé par les répertoires. Garder les parents nécessaires traversables (par exemple `/var/www` en 0755 et `/var/www/flamquiz` en 0750, groupe `www-data`). Ne jamais rendre le répertoire frontend inscriptible par Nginx.
+
+Pour le backend, conserver les releases non modifiables par le service, mais lisibles/traversables par `flamquiz` :
+
+```sh
+sudo install -d -o root -g flamquiz -m 0750 /opt/flamquiz/releases
+sudo chown -R root:flamquiz /opt/flamquiz/releases/<sha>
+sudo find /opt/flamquiz/releases/<sha> -type d -exec chmod 0750 {} +
+sudo find /opt/flamquiz/releases/<sha> -type f -exec chmod 0640 {} +
+sudo install -d -o flamquiz -g flamquiz -m 0750 /var/lib/flamquiz
+```
+
+Adapter les permissions des binaires et liens symboliques si une installation Node locale spécifique l'exige. Le service ne doit pas écrire dans son répertoire de release ; seules les données explicitement prévues dans `/var/lib/flamquiz` peuvent être modifiables.
+
+
 ## Configuration des secrets
 
 Créer `/etc/flamquiz/backend.env` à partir de `backend.env.example`, remplacer chaque valeur et appliquer :
