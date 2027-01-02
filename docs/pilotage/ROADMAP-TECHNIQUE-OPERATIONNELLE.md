@@ -340,3 +340,6 @@ Livré :
 ### Fournisseur Google Gemini (2 janvier 2027)
 
 L'utilisateur a créé une clé Google AI Studio. L'adaptateur backend `gemini` est livré et validé par la CI dédiée #16 sur SHA `e0129aba62ecbc213f0efc68d93c3ea4cc3a3a41` (SUCCESS). Il prend en charge les images multimodales, JSON structuré, en-tête `x-goog-api-key), erreurs normalisées et usage tokens. Modèle sélectionnable via `AI_MODEL). Aucun appel réel ni utilisation de clé réelle n'a encore eu lieu. Ne jamais placer la clé dans le frontend, Git ou le chat. Avant activation : vérifier modèle et coûts, définir quota et concurrence, puis configurer le secret backend sur une plateforme autorisée par l'utilisateur.
+
+
+Durcissement complémentaire du build frontend : les variables `GEMINI_API_KEY` et `GOOGLE_API_KEY` sont désormais explicitement refusées par le garde-fou de secrets, avec tests. CI Hostinger #18 SUCCESS sur SHA `1a86859c7dbf87d7b7ee943cc7555f204bca16e5` : https://github.com/Valarkh/flamquiz/actions/runs/53308735084
