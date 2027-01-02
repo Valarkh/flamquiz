@@ -348,7 +348,7 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
         response = await fetchImpl(baseUrl || 'https://api.openai.com/v1/chat/completions', {
           ...common,
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiKey },
-          body: JSON.stringify({ model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content }] })
+          body: JSON.stringify({ model, ...(model === 'gpt-6-luna' ? { reasoning_effort: 'none' } : {}), temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content }] })
         });
       }
       if (!response.ok) throw providerHttpError(response);
