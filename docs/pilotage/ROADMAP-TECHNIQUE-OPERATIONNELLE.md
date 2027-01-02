@@ -210,3 +210,12 @@ Le run M171 déclenché sur le paquet initial avait isolé un faux positif dans 
 - Campagne applicative M171 runtime : [53301437839](https://github.com/Valarkh/flamquiz/actions/runs/53301437839), **SUCCESS** sur le SHA exact `e03b4339ba51eec3c1209b6d87d6a51ade8a5b46`, 16/16 étapes principales réussies.
 
 La CI dédiée du paquet ne dépend pas du workflow M171 : elle vérifie la configuration Nginx/systemd et les invariants de déploiement. La validation sur VM jetable demeure nécessaire après les campagnes applicatives.
+
+
+## Addendum — paquet Linux, cache offline et permissions navigateur (2 janvier 2027)
+
+La configuration Nginx du paquet préparatoire autorise désormais l'accès caméra uniquement à la même origine (`camera=(self)`) et conserve microphone/géolocalisation désactivés. Le service worker `/sw.js` et le manifeste `/offline-shell-manifest.json` sont explicitement revalidés avec `Cache-Control: no-cache`, tandis que les assets ordinaires gardent leur cache long. Le validateur vérifie les réponses réelles Nginx de ces deux fichiers et leurs en-têtes avec une API mock locale. Le README décrit désormais ces tests et rappelle qu'ils ne démarrent pas le vrai backend.
+
+Les premières exécutions ont isolé deux défauts du validateur (assertion trop stricte sur les noms des fichiers puis remappage IPv6 incomplet) ; les deux corrections sont présentes dans le SHA `6a260fed8fb88c1da85135a4ae256aafc4ad16c2`. CI dédiée run [53303574201](https://github.com/Valarkh/flamquiz/actions/runs/53303574201) et campagne M171 run [53303574192](https://github.com/Valarkh/flamquiz/actions/runs/53303574192) sont en cours sur ce SHA. Les runs précédents en échec ne sont pas masqués et ne sont pas assimilés à des validations réussies.
+
+Aucun hébergement, serveur, compte cloud, domaine ou abonnement n'a été créé. main et preserved/ restent intacts ; aucun merge ni déploiement n'a été réalisé.
