@@ -1,6 +1,6 @@
 on:
   push:
-    branches: [vibe/m171-adaptive-quiz-634a74, vibe/m198-generation-contract-47ef92]
+    branches: [vibe/m171-adaptive-quiz-634a74, vibe/m198-generation-contract-47ef92, integration/candidate-validation-20270102]
   pull_request:
     branches: [vibe/m201-ai-quota-contract-47ef92]
   workflow_dispatch:
