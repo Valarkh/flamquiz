@@ -141,7 +141,7 @@ La branche de validation est dérivée de P9 et contient les adaptations nécess
 
 ### Complément T1 — architecture de préproduction
 
-Le cadrage détaillé est consigné dans [ARCHITECTURE-PREPRODUCTION-20270102.md](./ARCHITECTURE-PREPRODUCTION-20270102.md). Il confirme que le frontend Vite peut être hébergé en statique et que le backend Node doit rester un service persistant séparé de Supabase. Un blocage concret a été repéré : `backend/src/server.js` écoute actuellement sur `127.0.0.1`; il faudra rendre l'interface d'écoute configurable et compatible avec le proxy de l'hébergeur, avec tests. Le document relève aussi une incohérence entre le README backend (confirmations email locales annoncées désactivées) et `backend/supabase/config.jsonc` (`enable_confirmations: true`). Les fournisseurs, régions, coûts et DPA restent à décider ; aucune ressource distante n'a été créée.
+Le cadrage détaillé est consigné dans [ARCHITECTURE-PREPRODUCTION-20270102.md](./ARCHITECTURE-PREPRODUCTION-20270102.md). Il confirme que le frontend Vite peut être hébergé en statique et que le backend Node doit rester un service persistant séparé de Supabase. Le bind réseau de `backend/src/server.js` est désormais configurable via `HOST`/`PORT` (défaut local conservé) et validé par la campagne runtime complète sur son SHA exact. Le paquet Linux systemd/Nginx a également passé sa CI de validation de configuration ; l'installation effective sur VM reste à faire. Le document relève aussi une incohérence entre le README backend (confirmations email locales annoncées désactivées) et `backend/supabase/config.jsonc` (`enable_confirmations: true`). Les fournisseurs, régions, coûts et DPA restent à décider ; aucune ressource distante n'a été créée.
 
 ## 4. Définition de clôture du plan technique
 
@@ -170,3 +170,29 @@ Cela ne vaut pas autorisation de publication publique. La bêta et la décision 
 Le comparatif préliminaire est documenté dans `ARCHITECTURE-PREPRODUCTION-20270102.md`, section 14. Scénario de chiffrage privilégié, sans approbation ni provisionnement : OVHcloud VPS-1 en France (4,57 € TTC/mois affichés, 2 vCores, 4 Go RAM, 40 Go NVMe, sauvegarde hebdomadaire annoncée) pour frontend statique + backend Node, et Supabase Pro en région Paris `eu-west-3` (25 USD/mois de base documentés). Scaleway DEV1-S Paris est l'alternative VM à recalculer avec stockage et IPv4 ; Render propose Francfort mais pas Paris dans ses régions listées ; Koyeb liste Paris, mais son plan Pro affiché à 29 USD/mois rend l'option moins économique à ce stade.
 
 Cette recommandation est conditionnelle : OVH VPS est non managé et implique administration système, sécurité, supervision, sauvegarde/restauration applicative et continuité de service. Le coût affiché n'inclut ni domaine, ni fournisseur IA, ni dépassements Supabase. Aucun compte, abonnement ou serveur n'a été créé. Toute souscription exige une validation explicite.
+
+
+## 6. Complément de pilotage — runtime et paquet Linux (2 janvier 2027)
+
+### Runtime Node
+
+- Branche `feat/preprod-runtime-bind-20270102`, SHA testé `46960d8f8ea906e2c76b1d431844777c2f944694`.
+- Run [53300039110](https://github.com/Valarkh/flamquiz/actions/runs/53300039110) : **SUCCESS**, 16/16 étapes principales, incluant L1, build/L2 Chromium, Supabase native, L3 backend, intégration et E2E M166/M168/M169/B1/B2/P9-R3/R4/R5.
+- Le bind configurable et le shutdown contrôlé sont donc couverts par la CI sur ce SHA. Cela ne démontre pas un déploiement chez un hébergeur.
+
+### Paquet Linux
+
+- Branche indépendante : `ops/linux-preprod-package-20270102`, HEAD `d7bf8b2991a2a753acadc6d698ac2bb13874a4b9`.
+- Contenu : runbook, unité systemd non privilégiée, modèle Nginx, exemple d'environnement sans secrets, script et workflow CI dédiés.
+- Run [53301093929](https://github.com/Valarkh/flamquiz/actions/runs/53301093929) : **SUCCESS** sur le SHA exact `d7bf8b2991a2a753acadc6d698ac2bb13874a4b9`.
+- Contrôles : invariants de routes API, upstream loopback, absence d'écoute publique sur le port Node, placeholders de secrets, `nginx -t` avec certificat temporaire et ports non privilégiés, `systemd-analyze verify`.
+- Cette validation reste une vérification de configuration sur runner Linux. Elle ne démarre pas le service sous systemd et ne vérifie pas une installation réelle complète.
+
+### Prochaine étape T1
+
+1. Préparer une VM Linux jetable et isolée, sans données personnelles.
+2. Installer Node.js `>=22.12.0`, Nginx et le compte système dédié ; adapter domaine, TLS et chemins.
+3. Déployer une release frontend/backend de test et exécuter les contrôles de démarrage, health check, proxy, journaux, SIGTERM, redémarrage et rollback.
+4. Détruire la VM de test après archivage des résultats ; ne pas créer de service cloud durable sans arbitrage explicite du fournisseur et de la région UE.
+
+Aucun fournisseur, abonnement, serveur ou domaine n'a été sélectionné ni créé. Pas de PR, merge ou déploiement ; `main` et `preserved/` restent protégés.
