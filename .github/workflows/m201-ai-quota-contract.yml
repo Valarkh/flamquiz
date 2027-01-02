@@ -2,7 +2,7 @@ name: M201 AI quota contract
 
 on:
   push:
-    branches: [vibe/m201-ai-quota-contract-47ef92]
+    branches: [vibe/m201-ai-quota-contract-47ef92, feat/ai-openai-luna-temp-20270102]
     paths:
       - "runtime-app/**"
       - "runtime/**"
