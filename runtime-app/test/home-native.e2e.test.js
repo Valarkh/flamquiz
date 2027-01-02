@@ -15,7 +15,7 @@ const USER_ID = "33333333-3333-4333-8333-333333333333";
 const PASSWORD = "parent-pass";
 const ARTIFACT_DIR = process.env.HOME_NATIVE_ARTIFACT_DIR || "/tmp/home-native-v1-artifacts";
 
-async function waitForChildPickerWithDiagnostics(page, label) {
+async function reloadAndWaitForChildPickerWithDiagnostics(page, label) {
   const failedRequests = [];
   const onRequestFailed = request => failedRequests.push({
     method: request.method(),
@@ -24,6 +24,7 @@ async function waitForChildPickerWithDiagnostics(page, label) {
   });
   page.on("requestfailed", onRequestFailed);
   try {
+    await page.reload();
     await page.locator("#child-picker").waitFor({ timeout: 30000 });
   } catch (error) {
     const state = await page.evaluate(() => ({
@@ -31,14 +32,13 @@ async function waitForChildPickerWithDiagnostics(page, label) {
       readyState: document.readyState,
       title: document.title,
       screens: [...document.querySelectorAll("[data-screen]")].map(node => node.getAttribute("data-screen")),
-      visibleTargets: ["#child-picker", "#auth-form", "#login-form", "[data-screen=profile-picker]"]
+      targets: ["#child-picker", "#auth-form", "#login-form", "[data-screen=profile-picker]"]
         .map(selector => ({ selector, count: document.querySelectorAll(selector).length })),
       localStorageKeys: Object.keys(localStorage)
     })).catch(e => ({ diagnosticError: String(e) }));
-    error.message += `\\nChild-picker diagnostic (${label}): ${JSON.stringify({
-      state,
-      failedRequests: failedRequests.slice(-30)
-    })}`;
+    console.error("CHILD_PICKER_DIAGNOSTIC", JSON.stringify({
+      label, state, failedRequests: failedRequests.slice(-40), originalError: String(error)
+    }));
     throw error;
   } finally {
     page.off("requestfailed", onRequestFailed);
@@ -706,8 +706,7 @@ test("HOME-NATIVE-V1 L2 : rechargement avec API indisponible, copie locale expli
   await openNativeHome(page);
   await page.route("**/profiles/*/snapshot**", route => route.abort("failed"));
   await page.route("**/profiles/*/documents**", route => route.abort("failed"));
-  await page.reload();
-  await waitForChildPickerWithDiagnostics(page, "offline reload / API indisponible");
+  await reloadAndWaitForChildPickerWithDiagnostics(page, "offline reload / API indisponible");
   await openNativeHome(page, PROFILE_A, "cache");
   assert.equal(await page.locator("[data-progression-stars]").textContent(), "7 étoiles historiques");
   assert.match(await page.locator("[data-projection-state]").textContent(), /copie locale.*pas revalidée hors ligne/);
