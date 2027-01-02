@@ -147,7 +147,7 @@ jobs:
           set -a
           source /tmp/m201-private/runtime.env
           set +a
-          node --test --test-concurrency=1 ../../tests/l3/m170b2.test.js > /tmp/m201-private/integrated-l3-m170b2.tap 2>&1 || status=1
+          node --test --test-concurrency=1 ../tests/l3/m170b2.test.js > /tmp/m201-private/integrated-l3-m170b2.tap 2>&1 || status=1
           node --test --test-concurrency=1 test/integrated/m180.e2e.test.js > /tmp/m201-private/integrated-m180.tap 2>&1 || status=1
           node --test --test-concurrency=1 test/integrated/child-path.e2e.test.js > /tmp/m201-private/integrated-child-path.tap 2>&1 || status=1
           node --test --test-concurrency=1 test/integrated/m175.e2e.test.js > /tmp/m201-private/integrated-m175.tap 2>&1 || status=1
@@ -178,8 +178,9 @@ jobs:
               match = next((re.match(rf'# {key} (\d+)', line) for line in lines if re.match(rf'# {key} \d+', line)), None)
               counts[key] = int(match.group(1)) if match else None
             failures = [line.removeprefix('not ok ') for line in lines if line.startswith('not ok ')]
-            suites.append({'suite': name, 'counts': counts, 'failures': failures})
-            if failures:
+            counts_complete = all(value is not None for value in counts.values())
+            suites.append({'suite': name, 'counts': counts, 'countsComplete': counts_complete, 'failures': failures})
+            if failures or not counts_complete:
               diagnostics.append(f'--- {name}: sanitized failure diagnostics ---')
               diagnostics.extend(clean(line) for line in lines[-240:])
           diagnostic_text = '\n'.join(diagnostics) + ('\n' if diagnostics else '')
