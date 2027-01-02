@@ -163,3 +163,10 @@ Cela ne vaut pas autorisation de publication publique. La bêta et la décision 
 - Ne pas transformer un échec historique pré-P9 en défaut actuel sans reproduction sur la candidate.
 - Regrouper les correctifs par parcours ; chaque mission doit avoir un résultat vérifiable et un SHA exact.
 - Pas de modification de `main` ou `preserved/`, pas de merge, déploiement, suppression ou publication sans demande explicite.
+
+
+## Hébergement UE — état du comparatif au 2 janvier 2027
+
+Le comparatif préliminaire est documenté dans `ARCHITECTURE-PREPRODUCTION-20270102.md`, section 14. Scénario de chiffrage privilégié, sans approbation ni provisionnement : OVHcloud VPS-1 en France (4,57 € TTC/mois affichés, 2 vCores, 4 Go RAM, 40 Go NVMe, sauvegarde hebdomadaire annoncée) pour frontend statique + backend Node, et Supabase Pro en région Paris `eu-west-3` (25 USD/mois de base documentés). Scaleway DEV1-S Paris est l'alternative VM à recalculer avec stockage et IPv4 ; Render propose Francfort mais pas Paris dans ses régions listées ; Koyeb liste Paris, mais son plan Pro affiché à 29 USD/mois rend l'option moins économique à ce stade.
+
+Cette recommandation est conditionnelle : OVH VPS est non managé et implique administration système, sécurité, supervision, sauvegarde/restauration applicative et continuité de service. Le coût affiché n'inclut ni domaine, ni fournisseur IA, ni dépassements Supabase. Aucun compte, abonnement ou serveur n'a été créé. Toute souscription exige une validation explicite.
