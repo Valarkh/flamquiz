@@ -45,7 +45,7 @@ jobs:
           Exemples autorisés : 2 × 3, 4 × 5, 3 × 3, 5 × 5.
           Exemples interdits : 6 × 4, 12 × 3, 7 × 2, additions, divisions,
           problèmes rédigés ou toute autre opération.
-          Produis 8 opérations différentes, sans répéter la même opération.
+          Utilise exactement ces 8 opérations, chacune une seule fois : 2 × 2, 2 × 3, 2 × 4, 2 × 5, 3 × 3, 3 × 4, 3 × 5 et 4 × 4. Ne modifie aucun facteur et n'ajoute aucune autre opération.
           Pour chaque question, propose exactement 4 réponses numériques entières
           distinctes sous forme de chaînes. Une seule réponse doit être correcte.
           correctAnswerIndex doit désigner exactement le résultat du calcul.
