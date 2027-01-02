@@ -1,0 +1,41 @@
+{
+  "headSha": "e540d4321f9abc9c30bf581b7521636dc88a6ad8",
+  "runId": "53226429530",
+  "runAttempt": "1",
+  "suites": [
+    {
+      "suite": "p9-r4",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      "failures": []
+    },
+    {
+      "suite": "child-path",
+      "counts": {
+        "tests": 5,
+        "pass": 1,
+        "fail": 4,
+        "skipped": 0
+      },
+      "failures": [
+        "1 - CHANTIER 1 LOT 1 \u2014 parcours priv\u00e9 r\u00e9el et autorisations officielles fail-closed"
+      ]
+    },
+    {
+      "suite": "m166",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "skipped": 0
+      },
+      "failures": []
+    }
+  ],
+  "diagnosticsFile": "integrated-diagnostics.txt",
+  "rawLogs": "retained in the runner private directory and not uploaded"
+}

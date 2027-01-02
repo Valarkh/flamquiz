@@ -1,0 +1,109 @@
+--- m180: sanitized failure diagnostics ---
+      type: 'test'
+      ...
+    # Subtest: une acceptation interrompue reprend sans AI pending et sans double matérialisation
+    ok 6 - une acceptation interrompue reprend sans AI pending et sans double matérialisation
+      ---
+      duration_ms: 2399.07881
+      type: 'test'
+      ...
+    # Subtest: le catalogue officiel est partagé mais chaque matérialisation et autorisation reste privée au profil
+    ok 7 - le catalogue officiel est partagé mais chaque matérialisation et autorisation reste privée au profil
+      ---
+      duration_ms: 761.789026
+      type: 'test'
+      ...
+    # Subtest: la révocation reçue bloque la ressource et purge sa copie sans effacer l'historique
+    ok 8 - la révocation reçue bloque la ressource et purge sa copie sans effacer l'historique
+      ---
+      duration_ms: 521.49862
+      type: 'test'
+      ...
+    # Subtest: la configuration Chromium est sans IA et aucun contenu réel ni appel externe n'a été utilisé
+    not ok 9 - la configuration Chromium est sans IA et aucun contenu réel ni appel externe n'a été utilisé
+      ---
+      duration_ms: 12.37364
+      type: 'test'
+      location: '/home/runner/work/flamquiz/flamquiz/runtime-app/test/integrated/m180.e2e.test.js:546:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        
+        + [
+        +   {
+        +     method: 'GET',
+        +     url: 'http://127.0.0.1:43229/profiles/1ec18fc4-b86b-40f1-8ecf-bf96cc214b8e/ai/quota'
+        +   }
+        + ]
+        - []
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual:
+        0:
+          method: 'GET'
+          url: 'http://127.0.0.1:43229/profiles/1ec18fc4-b86b-40f1-8ecf-bf96cc214b8e/ai/quota'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/runner/work/flamquiz/flamquiz/runtime-app/test/integrated/m180.e2e.test.js:555:14)
+        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (file:///home/runner/work/flamquiz/flamquiz/runtime-app/test/integrated/m180.e2e.test.js:546:3)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: les sources synthétiques sont révoquées en fin de stack sans effacer les preuves
+    ok 10 - les sources synthétiques sont révoquées en fin de stack sans effacer les preuves
+      ---
+      duration_ms: 26.794848
+      type: 'test'
+      ...
+    1..10
+not ok 1 - M180 — révision préproduite réelle sans IA dans le parcours enfant
+  ---
+  duration_ms: 13849.015649
+  type: 'test'
+  location: '/home/runner/work/flamquiz/flamquiz/runtime-app/test/integrated/m180.e2e.test.js:319:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 11
+# suites 0
+# pass 9
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14664.95106
+--- p9-r4: sanitized failure diagnostics ---
+TAP version 13
+# Subtest: P9-R4 Chromium — découverte, identité, restauration et interruption réseau réelles
+not ok 1 - P9-R4 Chromium — découverte, identité, restauration et interruption réseau réelles
+  ---
+  duration_ms: 41909.53951
+  type: 'test'
+  location: '/home/runner/work/flamquiz/flamquiz/runtime-app/test/integrated/p9-r4.e2e.test.js:210:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    locator.waitFor: Timeout 40000ms exceeded.
+    Call log:
+      - waiting for locator('iframe.game-frame').contentFrame().getByText('Mes révisions') to be visible
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/flamquiz/flamquiz/runtime-app/test/integrated/p9-r4.e2e.test.js:327:75)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42403.341956

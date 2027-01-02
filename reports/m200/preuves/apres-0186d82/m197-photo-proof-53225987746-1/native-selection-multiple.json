@@ -1,0 +1,13 @@
+{
+  "name": "native-selection-multiple",
+  "headSha": "0186d82de491b4fb375b21c930f2abbc7072a82f",
+  "runId": "53225987746",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T00:55:55.497Z",
+  "facts": {
+    "state": "ready",
+    "previews": 2,
+    "aiPosts": 0
+  },
+  "screenshot": "native-selection-multiple.png"
+}

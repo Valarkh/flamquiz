@@ -1,0 +1,13 @@
+{
+  "name": "legacy-multiple-corrupted",
+  "headSha": "0186d82de491b4fb375b21c930f2abbc7072a82f",
+  "runId": "53225987746",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T00:56:00.604Z",
+  "facts": {
+    "sampleCalls": 0,
+    "aiPosts": 0,
+    "pending": 0
+  },
+  "screenshot": "legacy-multiple-corrupted.png"
+}

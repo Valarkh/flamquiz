@@ -1,0 +1,25 @@
+{
+  "scope": [
+    "reports/m200",
+    ".github/workflows/m200-p9-r4-revisions.yml",
+    "runtime-app/test/integrated/p9-r4.e2e.test.js"
+  ],
+  "files_scanned": 78,
+  "finding_groups": 0,
+  "local_manifests_verified": 9,
+  "local_entries_verified": 105,
+  "failed_manifests": 0,
+  "patterns": [
+    "Supabase secret and publishable keys",
+    "JWT",
+    "private keys",
+    "GitHub tokens",
+    "URLs with userinfo",
+    "sensitive assignments"
+  ],
+  "limits": [
+    "Private runner logs destroyed with the runner are not scanned",
+    "PNG contents are excluded from the text scanner",
+    "External Cloudflare logs are out of scope"
+  ]
+}
