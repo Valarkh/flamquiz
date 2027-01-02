@@ -100,3 +100,12 @@ Après la clôture M171 sur `c50686a39ca03b8e5f850daf93c02da09ef8d7b2`, ajout d'
 HEAD paquet actuel : `52cece8bbc83b0e489d16d6f8907d28d3fb01dc8`. CI dédiée du paquet [53304467431](https://github.com/Valarkh/flamquiz/actions/runs/53304467431) : **SUCCESS** sur ce SHA exact, y compris validation de syntaxe du nouveau script. Campagne M171 [53304467426](https://github.com/Valarkh/flamquiz/actions/runs/53304467426) : en cours sur ce même SHA au moment de cette note ; elle doit finir avant d'attacher les preuves applicatives au nouveau commit.
 
 Le smoke test VM est préparé mais pas exécuté : aucune VM, aucun fournisseur cloud et aucun abonnement n'ont été provisionnés. `main` et `preserved/` restent intacts.
+
+
+## Clôture M171 sur le HEAD actuel du paquet Linux — 2 janvier 2027
+
+**Résultat final : SUCCESS sur le SHA exact `52cece8bbc83b0e489d16d6f8907d28d3fb01dc8`.** Run [53304467426](https://github.com/Valarkh/flamquiz/actions/runs/53304467426). Les 16 étapes principales sont réussies : Backend L1, Runtime L1, installation Chromium, syntaxe et module photo L1, build et suite L2 Chromium, arrêt preview, stack Supabase native jetable, alias loopback, L3 backend M160 à B2 et P9-R3/R4/R5, intégration backend/application, parcours M166/M168/M169/B1/B2/P9, nettoyage et artefacts.
+
+La CI dédiée du paquet [53304467431](https://github.com/Valarkh/flamquiz/actions/runs/53304467431) est également SUCCESS sur ce SHA. Le nouveau script `deploy/scripts/smoke-installed.sh` est donc présent sur un paquet dont la campagne applicative et la validation dédiée sont toutes deux vertes.
+
+**Limite importante :** aucun de ces runs ne constitue une installation sur VM. Le prochain contrôle doit être exécuté sur une VM Linux jetable avec le vrai backend sous systemd, puis `sudo bash deploy/scripts/smoke-installed.sh https://<domaine-approuve>`. Le script n'a pas encore été exécuté sur une machine installée. Aucun serveur, domaine, compte cloud ou abonnement n'a été provisionné ; aucun déploiement réel.
