@@ -235,6 +235,26 @@ test('M168 zero retry: exactly one provider call per generation, even on retryab
 });
 
 
+test('AI system prompt requires question-grounded, semantically safe tips', async () => {
+  let request;
+  const generate = createQuizGenerator({
+    provider: 'mistral',
+    apiKey: 'server-side-test-secret',
+    model: 'mistral-small-2603',
+    fetchImpl: async (url, options) => {
+      request = JSON.parse(options.body);
+      return openAiQuiz();
+    }
+  });
+  await generate({ prompt: 'Create a quiz', images: [tinyJpeg] });
+  const system = request.messages.find(message => message.role === 'system')?.content ?? '';
+  assert.match(system, /méthode courte, exacte et directement applicable à cette question précise/);
+  assert.match(system, /vérifie-la à partir de l’énoncé et de la bonne réponse/);
+  assert.match(system, /ne confonds jamais le sujet avec le verbe/);
+  assert.match(system, /consigne neutre et sûre/);
+  assert.match(system, /ne jamais contredire le contenu fourni/);
+});
+
 test('Mistral adapter uses the EU endpoint, bearer auth, image data URLs, JSON mode and usage', async () => {
   let request;
   const generate = createQuizGenerator({
