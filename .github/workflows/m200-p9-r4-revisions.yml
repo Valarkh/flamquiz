@@ -177,7 +177,7 @@ jobs:
             suites.append({'suite': name, 'counts': counts, 'failures': failures})
             if failures:
               diagnostics.append(f'--- {name}: sanitized failure diagnostics ---')
-              diagnostics.extend(clean(line) for line in lines[-80:])
+              diagnostics.extend(clean(line) for line in lines[-240:])
           diagnostic_text = '\n'.join(diagnostics) + ('\n' if diagnostics else '')
           pathlib.Path('/tmp/m200-artifacts/integrated-diagnostics.txt').write_text(diagnostic_text)
           summary = {
