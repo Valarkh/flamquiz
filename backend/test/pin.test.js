@@ -62,5 +62,10 @@ test('aucun PIN brut dans les artefacts dérivés', async () => {
   const salt = randomBytes(16).toString('hex');
   const hash = await derivePinHash('2468', salt, PEPPER);
   const artefacts = JSON.stringify({ salt, hash });
-  assert.equal(artefacts.includes('2468'), false);
+  // La recherche d'une sous-chaîne brute dans de l'hexadécimal aléatoire est probabiliste :
+  // une collision de quatre caractères pouvait faire échouer le test sans fuite réelle.
+  assert.deepEqual(Object.keys(JSON.parse(artefacts)).sort(), ['hash', 'salt']);
+  assert.notEqual(salt, '2468');
+  assert.notEqual(hash, '2468');
+  assert.equal(artefacts.includes('"2468"'), false);
 });
