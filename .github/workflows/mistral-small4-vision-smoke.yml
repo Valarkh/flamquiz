@@ -178,6 +178,13 @@ jobs:
           draw.text((100, 390), "2 x 5 = ?", fill="black", font=body)
           draw.text((100, 470), "4 x 4 = ?", fill="black", font=body)
           image.save("/tmp/flamquiz-mistral-lesson.png", format="PNG")
+          for index, operation in enumerate(("3 x 4 = ?", "2 x 5 = ?", "4 x 4 = ?"), 1):
+              page = Image.new("RGB", (900, 650), "white")
+              page_draw = ImageDraw.Draw(page)
+              page_draw.text((55, 45), "MATHEMATIQUES - CE2", fill="black", font=title)
+              page_draw.text((55, 150), "Fiche " + str(index), fill="black", font=title)
+              page_draw.text((100, 310), operation, fill="black", font=body)
+              page.save(f"/tmp/flamquiz-mistral-page-{index}.png", format="PNG")
           PY
           node --input-type=module <<'JS'
           import { readFileSync } from 'node:fs';
@@ -223,5 +230,34 @@ jobs:
             latencyMs: Date.now() - started,
             usage: quiz.usage,
             syntheticQuiz: { title: quiz.title, questions: quiz.questions }
+          }, null, 2));
+          const multiImages = [1, 2, 3].map(index =>
+            'data:image/png;base64,' + readFileSync(`/tmp/flamquiz-mistral-page-${index}.png`).toString('base64')
+          );
+          const multiStarted = Date.now();
+          let multiQuiz;
+          try {
+            multiQuiz = await generate({
+              prompt: 'Tu reçois trois photos distinctes d’une même fiche CE2. Crée exactement trois questions, une par opération visible, sans en inventer. Le sujet doit être exactement Maths.',
+              images: multiImages
+            });
+          } catch (error) {
+            console.error('MULTI_IMAGE_ADAPTER_FAIL:', error.code || error.name || 'unknown');
+            process.exit(1);
+          }
+          if (multiQuiz.subject !== 'Maths' || multiQuiz.questions.length !== 3 || multiQuiz.images.length !== 3) {
+            console.error('MULTI_IMAGE_ADAPTER_FAIL: three-image output contract mismatch');
+            process.exit(1);
+          }
+          console.log(JSON.stringify({
+            result: 'PASS',
+            adapter: 'backend/src/ai.js createQuizGenerator',
+            scenario: 'three separate synthetic lesson images',
+            subject: multiQuiz.subject,
+            questions: multiQuiz.questions.length,
+            images: multiQuiz.images.length,
+            latencyMs: Date.now() - multiStarted,
+            usage: multiQuiz.usage,
+            syntheticQuiz: { title: multiQuiz.title, questions: multiQuiz.questions }
           }, null, 2));
           JS
