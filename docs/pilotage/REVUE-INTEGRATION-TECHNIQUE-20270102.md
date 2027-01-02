@@ -24,10 +24,6 @@ La comparaison des têtes confirme que P9 est en avance sans retard sur #88 M197
 
 #87 M199 est divergente : quatre commits lui sont propres. Les vérifications de blobs montrent que `runtime-app/src/offline-shell.js`, `runtime-app/test/m199/offline-shell.e2e.test.js`, `runtime-app/test/unit/offline-shell.test.js` et `runtime-app/vite.config.js` sont identiques entre #87 et P9. En revanche `runtime-app/offline-shell-plugin.js` et `runtime-app/public/sw.js` ont des blobs différents : P9 contient les évolutions ultérieures (dont la prise en charge des ressources legacy). Les quatre commits spécifiques de #87 apportent son workflow autonome et son rapport/preuves dédiés ; les preuves M199 correspondantes sont également archivées dans la chaîne M198/P9. Conclusion : ne pas merger #87 séparément, ne pas réintroduire ses anciennes versions de plugin/service worker ; conserver la PR comme trace historique jusqu'à décision explicite.
 
-## M199 : pourquoi ne pas fusionner #87 séparément
-
-La branche #87 contient une version autonome du shell offline. Les composants M199 sont présents dans la chaîne M197–M198 et dans la candidate P9. Le fichier `runtime-app/src/offline-shell.js` est identique entre #87 et P9 ; le plugin de build et le service worker ont évolué dans la chaîne ultérieure, notamment avec le filtrage de ressources legacy. Les tests M199 sont également présents. Sur M198, le workflow M199 est SUCCESS ; sur la tête autonome #87, le rapport de livraison conserve des échecs historiques L2 (94/97) et P9-R4 (0/1, ancien sélecteur). La PR #87 doit donc être traitée comme branche historique/supersédée, pas fusionnée en parallèle.
-
 ## Workflows vérifiés
 
 Sur SHA M198 `bc4fdbfd9220ef413aaaee6e1a1f729b473c556b` :
@@ -39,9 +35,7 @@ Sur SHA M198 `bc4fdbfd9220ef413aaaee6e1a1f729b473c556b` :
 
 L'analyse des logs M171 montre des attentes P9-R3/R5 anciennes : la base réelle inclut désormais les tables de catalogue partagé et `profile_deletions`, alors que l'attente de ce run ne les incluait pas ; l'assertion R5 attendait 54 tables et en trouvait 63. Ces échecs datent de la tête M198, antérieure aux corrections P9-R3/R5. Ils ne doivent pas être attribués à la candidate P9 sans exécution sur son SHA.
 
-Sur la branche P9 finale :
-- preuves locales versionnées et authentifiées : R3 L1 2/2, R3 L3 5/5, R5 L3 7/7, E2E R3 1/1, E2E R5 2/2, runtime 201/201, L3 M171 73/73 avec un skip conditionnel historique documenté ;
-- aucun workflow GitHub Actions n'a été déclenché sur le SHA final `1a2d8a8…`, le commit final étant l'archivage documentaire.
+Sur la branche P9 finale : preuves locales versionnées et authentifiées — R3 L1 2/2, R3 L3 5/5, R5 L3 7/7, E2E R3 1/1, E2E R5 2/2, runtime 201/201, L3 M171 73/73 avec un skip conditionnel historique documenté. La campagne GitHub Actions a ensuite été exécutée sur la branche dérivée de validation `integration/candidate-validation-20270102`, dont le SHA exact est `476cdc2…`.
 
 
 
