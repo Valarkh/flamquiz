@@ -103,11 +103,12 @@ function cleanFlamQuizStorage(storage, scope, failures) {
     `flamquiz.native-catalogue.${scope.profileId}.`,
     `flamquiz.revision-resources.${scope.profileId}`
   ] : [];
+  const accountKeys = [`flamquiz.family-snapshot.v1.${scope.accountId}`];
   const identifiers = [scope.accountId, scope.familyId, scope.profileId, scope.deviceId, scope.conversionIntentId].filter(Boolean);
   for (const key of keysOf(storage)) {
     const raw = storage.getItem(key) || '';
     const scopedResidue = identifiers.some(identifier => key.includes(identifier) || raw.includes(identifier));
-    if (profileKeys.includes(key) || profileKeyPrefixes.some(prefix => key.startsWith(prefix))) {
+    if (profileKeys.includes(key) || accountKeys.includes(key) || profileKeyPrefixes.some(prefix => key.startsWith(prefix))) {
       storage.removeItem(key);
       removed += 1;
       continue;

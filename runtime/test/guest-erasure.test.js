@@ -81,6 +81,8 @@ function fixture() {
     [`flamquiz.native-catalogue.${target.profileId}.6e`]: '{"profileId":"target","level":"6e","lessons":[]}',
     [`flamquiz.native-catalogue.${target.profileId}.Seconde`]: '{"profileId":"target","level":"Seconde","lessons":[]}',
     [`flamquiz.native-catalogue.${witness.profileId}.6e`]: '{"profileId":"witness","level":"6e","lessons":[]}',
+    [`flamquiz.family-snapshot.v1.${target.accountId}`]: JSON.stringify({ userId: target.accountId, familyId: target.familyId, profileId: target.profileId }),
+    [`flamquiz.family-snapshot.v1.${witness.accountId}`]: JSON.stringify({ userId: witness.accountId }),
     [`flamquiz.quiz-session.v1.${witness.profileId}`]: '{"witness":true}',
     'unrelated-application-key': 'preserve'
   });
@@ -170,6 +172,7 @@ test('P9-R5 L1 confirmed cleanup removes only the target guest and preserves wit
     'sb-127-auth-token-flow-abc-code-verifier',
     'flamquiz.device-id.v1',
     'flamquiz.guest-conversion-intent.v1',
+    `flamquiz.family-snapshot.v1.${target.accountId}`,
     `flamquiz.ai-pending.${target.profileId}`,
     `flamquiz.revision-pending.${target.profileId}`,
     `flamquiz.revision-resources.${target.profileId}`,
@@ -181,6 +184,7 @@ test('P9-R5 L1 confirmed cleanup removes only the target guest and preserves wit
     `flamquiz.native-catalogue.${target.profileId}.Seconde`
   ]) assert.equal(ports.localStorage.getItem(key), null, key);
   assert.equal(ports.localStorage.getItem('sb-other-auth-token') !== null, true);
+  assert.equal(ports.localStorage.getItem(`flamquiz.family-snapshot.v1.${witness.accountId}`), JSON.stringify({ userId: witness.accountId }));
   assert.equal(ports.localStorage.getItem(`flamquiz.quiz-session.v1.${witness.profileId}`), '{"witness":true}');
   assert.equal(ports.localStorage.getItem(`flamquiz.revision-resources.${witness.profileId}`), '{"entries":{"witness":true}}');
   assert.equal(ports.localStorage.getItem(`flamquiz.native-quizzes.${witness.profileId}`), '{"quizzes":[{"id":"witness-quiz"}]}');
