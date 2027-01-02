@@ -1,0 +1,65 @@
+{
+  "L1 P9-R3 inventory": {
+    "file": "l1-p9-r3-inventory.tap",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "L3 P9-R3": {
+    "file": "l3-p9-r3.tap",
+    "tests": 5,
+    "pass": 5,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "L3 P9-R5": {
+    "file": "l3-p9-r5.tap",
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "L3 M171 intégrée": {
+    "file": "m171-full-l3.tap",
+    "tests": 73,
+    "pass": 72,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 1,
+    "todo": 0
+  },
+  "E2E Chromium P9-R3": {
+    "file": "e2e-p9-r3.tap",
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "E2E Chromium P9-R5": {
+    "file": "e2e-p9-r5.tap",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "Runtime complet": {
+    "file": "runtime-full.tap",
+    "tests": 201,
+    "pass": 201,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}

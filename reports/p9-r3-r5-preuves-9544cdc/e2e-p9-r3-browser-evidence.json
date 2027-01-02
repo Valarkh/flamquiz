@@ -1,0 +1,1367 @@
+{
+  "schema": "p9-r3-browser-evidence-v1",
+  "target": {
+    "ids": {
+      "profileId": "<uuid>",
+      "familyId": "<uuid>",
+      "userId": "<uuid>",
+      "deviceId": "<uuid>"
+    },
+    "pendingOutboxBefore": 1,
+    "deletion": {
+      "alreadyAbsent": false,
+      "deleted": 1
+    },
+    "beforeStorage": {
+      "localStorage": [
+        {
+          "key": "flamquiz.auth-storage-key.v1",
+          "length": 17,
+          "sha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "flamquiz.certified-progression.<uuid>",
+          "length": 9001,
+          "sha256": "2035c24ed67351805a07b505074934f2cb5241f3b070948d75572e114d1668ea"
+        },
+        {
+          "key": "flamquiz.device-id.v1",
+          "length": 36,
+          "sha256": "b7b4c88a2c662ac68592eecdb936022346d3d1e811de2c0f938476fc27b44d62"
+        },
+        {
+          "key": "flamquiz.family-snapshot.v1.<uuid>",
+          "length": 643,
+          "sha256": "930eea8cb266bc1302c8f9e96fb1b6fe60eff6e569ea467ab2e13648d35a38eb"
+        },
+        {
+          "key": "flamquiz.native-quizzes.<uuid>",
+          "length": 3355,
+          "sha256": "3e201a8f1f7f4d348d32f994188d5d09b59cd291f7054c3d67f0ec7e3d736b15"
+        },
+        {
+          "key": "flamquiz.quiz-session.v1.<uuid>",
+          "length": 169,
+          "sha256": "8bf007e98d5a0d3f14d05995fbf3292dc77cf6fc2065250a860a40760947b4cd"
+        },
+        {
+          "key": "sb-127-auth-token",
+          "length": 1110,
+          "sha256": "bd4d7b97c75911509138da10c9f6b088679d6b0d6ef03d0cbdd126863ee8d372"
+        }
+      ],
+      "sessionStorage": [],
+      "indexedDB": [
+        {
+          "name": "flamquiz-m153-l2:<uuid>:<uuid>:<uuid>",
+          "version": 1,
+          "stores": [
+            {
+              "name": "cacheSnapshot",
+              "count": 1,
+              "sha256": "9255941d10c1a58802c8884cf64b84bfd95fdfb221799dfd982f86f9f05f54ef"
+            },
+            {
+              "name": "conflicts",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "meta",
+              "count": 1,
+              "sha256": "2ebc1e22d7f8b3b1fc68831aa96d41b4d915c9a716c0783e98e2d3915c00728c"
+            },
+            {
+              "name": "outbox",
+              "count": 1,
+              "sha256": "00681d7e2d7e0e28545d5069492f5a7d8df7b6527ac66f6ae9192a9780eb1db3"
+            },
+            {
+              "name": "quarantine",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "receipts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          ]
+        },
+        {
+          "name": "flamquiz-sync-%5B%22<uuid>%22%2C%22<uuid>%22%5D",
+          "version": 1,
+          "stores": [
+            {
+              "name": "meta",
+              "count": 1,
+              "sha256": "3d026d508b3b43036b7bdc74484930df4e35e5c2287070aa2a9639e72cdea46b"
+            },
+            {
+              "name": "operations",
+              "count": 1,
+              "sha256": "baae2cecf6e5f721742cce99f54697eb3ef31844284f50738a17a5a8ba4aba01"
+            }
+          ]
+        }
+      ],
+      "caches": [
+        {
+          "name": "flamquiz-app-shell-833168b8231425dbfb480a4e",
+          "count": 80,
+          "sha256": "cecb3df6891923fc86b0491d7be077ce8a6833105d33658e9525ab1471465fd6"
+        },
+        {
+          "name": "flamquiz-public-config-v1",
+          "count": 1,
+          "sha256": "7036ac77f2985e68c773e8f0ec421fb689b2dc56e38bf899dcab8089fccaeda0"
+        },
+        {
+          "name": "flamquiz-shell-833168b8231425dbfb480a4e",
+          "count": 79,
+          "sha256": "eede11b38ecd9561123fc0531489d042355d66891ca748dad0f70b0051528821"
+        }
+      ],
+      "serviceWorkers": {
+        "count": 1,
+        "sha256": "a7e9aae5daec7659f7810b8488d771ef7bab784b36cc8323e4bbd15d061d3d21"
+      }
+    },
+    "afterDeleteStorage": {
+      "localStorage": [
+        {
+          "key": "flamquiz.auth-storage-key.v1",
+          "length": 17,
+          "sha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "flamquiz.certified-progression.<uuid>",
+          "length": 9001,
+          "sha256": "2035c24ed67351805a07b505074934f2cb5241f3b070948d75572e114d1668ea"
+        },
+        {
+          "key": "flamquiz.device-id.v1",
+          "length": 36,
+          "sha256": "b7b4c88a2c662ac68592eecdb936022346d3d1e811de2c0f938476fc27b44d62"
+        },
+        {
+          "key": "flamquiz.family-snapshot.v1.<uuid>",
+          "length": 643,
+          "sha256": "930eea8cb266bc1302c8f9e96fb1b6fe60eff6e569ea467ab2e13648d35a38eb"
+        },
+        {
+          "key": "flamquiz.native-quizzes.<uuid>",
+          "length": 3355,
+          "sha256": "3e201a8f1f7f4d348d32f994188d5d09b59cd291f7054c3d67f0ec7e3d736b15"
+        },
+        {
+          "key": "flamquiz.quiz-session.v1.<uuid>",
+          "length": 169,
+          "sha256": "8bf007e98d5a0d3f14d05995fbf3292dc77cf6fc2065250a860a40760947b4cd"
+        },
+        {
+          "key": "sb-127-auth-token",
+          "length": 1110,
+          "sha256": "bd4d7b97c75911509138da10c9f6b088679d6b0d6ef03d0cbdd126863ee8d372"
+        }
+      ],
+      "sessionStorage": [],
+      "indexedDB": [
+        {
+          "name": "flamquiz-m153-l2:<uuid>:<uuid>:<uuid>",
+          "version": 1,
+          "stores": [
+            {
+              "name": "cacheSnapshot",
+              "count": 1,
+              "sha256": "9255941d10c1a58802c8884cf64b84bfd95fdfb221799dfd982f86f9f05f54ef"
+            },
+            {
+              "name": "conflicts",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "meta",
+              "count": 1,
+              "sha256": "2ebc1e22d7f8b3b1fc68831aa96d41b4d915c9a716c0783e98e2d3915c00728c"
+            },
+            {
+              "name": "outbox",
+              "count": 1,
+              "sha256": "00681d7e2d7e0e28545d5069492f5a7d8df7b6527ac66f6ae9192a9780eb1db3"
+            },
+            {
+              "name": "quarantine",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "receipts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          ]
+        },
+        {
+          "name": "flamquiz-sync-%5B%22<uuid>%22%2C%22<uuid>%22%5D",
+          "version": 1,
+          "stores": [
+            {
+              "name": "meta",
+              "count": 1,
+              "sha256": "7d883d4a57bd3a6a058474a361bde4abc18332e2246633468bafb2ab37392721"
+            },
+            {
+              "name": "operations",
+              "count": 2,
+              "sha256": "b23ab13fd428616f313c8ce70e7747a9da6602c7683f4c49421fd212fa08417b"
+            }
+          ]
+        }
+      ],
+      "caches": [
+        {
+          "name": "flamquiz-app-shell-833168b8231425dbfb480a4e",
+          "count": 80,
+          "sha256": "cecb3df6891923fc86b0491d7be077ce8a6833105d33658e9525ab1471465fd6"
+        },
+        {
+          "name": "flamquiz-public-config-v1",
+          "count": 1,
+          "sha256": "7036ac77f2985e68c773e8f0ec421fb689b2dc56e38bf899dcab8089fccaeda0"
+        },
+        {
+          "name": "flamquiz-shell-833168b8231425dbfb480a4e",
+          "count": 79,
+          "sha256": "eede11b38ecd9561123fc0531489d042355d66891ca748dad0f70b0051528821"
+        }
+      ],
+      "serviceWorkers": {
+        "count": 1,
+        "sha256": "a7e9aae5daec7659f7810b8488d771ef7bab784b36cc8323e4bbd15d061d3d21"
+      }
+    },
+    "afterReconnectStorage": {
+      "localStorage": [
+        {
+          "key": "flamquiz.auth-storage-key.v1",
+          "length": 17,
+          "sha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "flamquiz.certified-progression.<uuid>",
+          "length": 9001,
+          "sha256": "2035c24ed67351805a07b505074934f2cb5241f3b070948d75572e114d1668ea"
+        },
+        {
+          "key": "flamquiz.device-id.v1",
+          "length": 36,
+          "sha256": "b7b4c88a2c662ac68592eecdb936022346d3d1e811de2c0f938476fc27b44d62"
+        },
+        {
+          "key": "flamquiz.family-snapshot.v1.<uuid>",
+          "length": 643,
+          "sha256": "930eea8cb266bc1302c8f9e96fb1b6fe60eff6e569ea467ab2e13648d35a38eb"
+        },
+        {
+          "key": "flamquiz.native-quizzes.<uuid>",
+          "length": 3355,
+          "sha256": "3e201a8f1f7f4d348d32f994188d5d09b59cd291f7054c3d67f0ec7e3d736b15"
+        },
+        {
+          "key": "flamquiz.quiz-session.v1.<uuid>",
+          "length": 169,
+          "sha256": "8bf007e98d5a0d3f14d05995fbf3292dc77cf6fc2065250a860a40760947b4cd"
+        },
+        {
+          "key": "sb-127-auth-token",
+          "length": 1110,
+          "sha256": "bd4d7b97c75911509138da10c9f6b088679d6b0d6ef03d0cbdd126863ee8d372"
+        }
+      ],
+      "sessionStorage": [],
+      "indexedDB": [
+        {
+          "name": "flamquiz-m153-l2:<uuid>:<uuid>:<uuid>",
+          "version": 1,
+          "stores": [
+            {
+              "name": "cacheSnapshot",
+              "count": 1,
+              "sha256": "9255941d10c1a58802c8884cf64b84bfd95fdfb221799dfd982f86f9f05f54ef"
+            },
+            {
+              "name": "conflicts",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "meta",
+              "count": 1,
+              "sha256": "2ebc1e22d7f8b3b1fc68831aa96d41b4d915c9a716c0783e98e2d3915c00728c"
+            },
+            {
+              "name": "outbox",
+              "count": 1,
+              "sha256": "00681d7e2d7e0e28545d5069492f5a7d8df7b6527ac66f6ae9192a9780eb1db3"
+            },
+            {
+              "name": "quarantine",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "receipts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          ]
+        },
+        {
+          "name": "flamquiz-sync-%5B%22<uuid>%22%2C%22<uuid>%22%5D",
+          "version": 1,
+          "stores": [
+            {
+              "name": "meta",
+              "count": 1,
+              "sha256": "7d883d4a57bd3a6a058474a361bde4abc18332e2246633468bafb2ab37392721"
+            },
+            {
+              "name": "operations",
+              "count": 2,
+              "sha256": "7e20bf3a8d607088c956c2f4388f6afcf0f7e5d32fbf35d8626c315282e20308"
+            }
+          ]
+        }
+      ],
+      "caches": [
+        {
+          "name": "flamquiz-app-shell-833168b8231425dbfb480a4e",
+          "count": 80,
+          "sha256": "cecb3df6891923fc86b0491d7be077ce8a6833105d33658e9525ab1471465fd6"
+        },
+        {
+          "name": "flamquiz-public-config-v1",
+          "count": 1,
+          "sha256": "7036ac77f2985e68c773e8f0ec421fb689b2dc56e38bf899dcab8089fccaeda0"
+        },
+        {
+          "name": "flamquiz-shell-833168b8231425dbfb480a4e",
+          "count": 79,
+          "sha256": "eede11b38ecd9561123fc0531489d042355d66891ca748dad0f70b0051528821"
+        }
+      ],
+      "serviceWorkers": {
+        "count": 1,
+        "sha256": "a7e9aae5daec7659f7810b8488d771ef7bab784b36cc8323e4bbd15d061d3d21"
+      }
+    },
+    "afterReloadStorage": {
+      "localStorage": [
+        {
+          "key": "flamquiz.auth-storage-key.v1",
+          "length": 17,
+          "sha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "flamquiz.certified-progression.<uuid>",
+          "length": 9001,
+          "sha256": "2035c24ed67351805a07b505074934f2cb5241f3b070948d75572e114d1668ea"
+        },
+        {
+          "key": "flamquiz.device-id.v1",
+          "length": 36,
+          "sha256": "b7b4c88a2c662ac68592eecdb936022346d3d1e811de2c0f938476fc27b44d62"
+        },
+        {
+          "key": "flamquiz.family-snapshot.v1.<uuid>",
+          "length": 643,
+          "sha256": "930eea8cb266bc1302c8f9e96fb1b6fe60eff6e569ea467ab2e13648d35a38eb"
+        },
+        {
+          "key": "flamquiz.native-quizzes.<uuid>",
+          "length": 3355,
+          "sha256": "3e201a8f1f7f4d348d32f994188d5d09b59cd291f7054c3d67f0ec7e3d736b15"
+        },
+        {
+          "key": "flamquiz.quiz-session.v1.<uuid>",
+          "length": 169,
+          "sha256": "8bf007e98d5a0d3f14d05995fbf3292dc77cf6fc2065250a860a40760947b4cd"
+        },
+        {
+          "key": "sb-127-auth-token",
+          "length": 1110,
+          "sha256": "bd4d7b97c75911509138da10c9f6b088679d6b0d6ef03d0cbdd126863ee8d372"
+        }
+      ],
+      "sessionStorage": [],
+      "indexedDB": [
+        {
+          "name": "flamquiz-m153-l2:<uuid>:<uuid>:<uuid>",
+          "version": 1,
+          "stores": [
+            {
+              "name": "cacheSnapshot",
+              "count": 1,
+              "sha256": "9255941d10c1a58802c8884cf64b84bfd95fdfb221799dfd982f86f9f05f54ef"
+            },
+            {
+              "name": "conflicts",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "meta",
+              "count": 1,
+              "sha256": "2ebc1e22d7f8b3b1fc68831aa96d41b4d915c9a716c0783e98e2d3915c00728c"
+            },
+            {
+              "name": "outbox",
+              "count": 1,
+              "sha256": "00681d7e2d7e0e28545d5069492f5a7d8df7b6527ac66f6ae9192a9780eb1db3"
+            },
+            {
+              "name": "quarantine",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "receipts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          ]
+        },
+        {
+          "name": "flamquiz-sync-%5B%22<uuid>%22%2C%22<uuid>%22%5D",
+          "version": 1,
+          "stores": [
+            {
+              "name": "meta",
+              "count": 1,
+              "sha256": "7d883d4a57bd3a6a058474a361bde4abc18332e2246633468bafb2ab37392721"
+            },
+            {
+              "name": "operations",
+              "count": 2,
+              "sha256": "7e20bf3a8d607088c956c2f4388f6afcf0f7e5d32fbf35d8626c315282e20308"
+            }
+          ]
+        }
+      ],
+      "caches": [
+        {
+          "name": "flamquiz-app-shell-833168b8231425dbfb480a4e",
+          "count": 80,
+          "sha256": "cecb3df6891923fc86b0491d7be077ce8a6833105d33658e9525ab1471465fd6"
+        },
+        {
+          "name": "flamquiz-public-config-v1",
+          "count": 1,
+          "sha256": "7036ac77f2985e68c773e8f0ec421fb689b2dc56e38bf899dcab8089fccaeda0"
+        },
+        {
+          "name": "flamquiz-shell-833168b8231425dbfb480a4e",
+          "count": 79,
+          "sha256": "eede11b38ecd9561123fc0531489d042355d66891ca748dad0f70b0051528821"
+        }
+      ],
+      "serviceWorkers": {
+        "count": 1,
+        "sha256": "a7e9aae5daec7659f7810b8488d771ef7bab784b36cc8323e4bbd15d061d3d21"
+      }
+    },
+    "beforeServer": {
+      "auth.users": {
+        "present": true,
+        "count": 1,
+        "sha256": "4459068ddf5baa38627f6ad8c9362777bf3f249f763b5fff55b333a9061c2015"
+      },
+      "auth.identities": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "auth.sessions": {
+        "present": true,
+        "count": 1,
+        "sha256": "aaa1bce4ffe8fa7d61d99b9e477d5086800226a20cf061e55c36d296e5ab4fa0"
+      },
+      "auth.refresh_tokens": {
+        "present": true,
+        "count": 1,
+        "sha256": "0c0ca381e772d938043e3b0bf426a8706fcf256ed3390859a8ea63ce7ff9a1ca"
+      },
+      "auth.mfa_factors": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "auth.one_time_tokens": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.parent_accounts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.account_identities": {
+        "present": true,
+        "count": 1,
+        "sha256": "ebbbbb042bda6b33e967fb5404697e7c773d2d8d86c24ea25f4db2602b3f6be7"
+      },
+      "flamquiz.families": {
+        "present": true,
+        "count": 1,
+        "sha256": "b88a7142fc572ea06443691a7b49d86c1599c426599add9feb668731a2c16013"
+      },
+      "flamquiz.family_aggregates": {
+        "present": true,
+        "count": 1,
+        "sha256": "9870b7fd952742619b976e104ec273b540b9f9d6adcc0aca86f50912c896772c"
+      },
+      "flamquiz.profiles": {
+        "present": true,
+        "count": 1,
+        "sha256": "4ae353564de88b48521dce1958d942296a112f8ae9080c6f101b7c762405f3a4"
+      },
+      "flamquiz.profile_aggregates": {
+        "present": true,
+        "count": 1,
+        "sha256": "e2a60e5021b1d3a53b05d324110fb51c524d80fbaf301ec61fad9f0c3540d51a"
+      },
+      "flamquiz.devices": {
+        "present": true,
+        "count": 1,
+        "sha256": "7a38dbf484c549d6ea10eae239d98f04d33955355fd160b794434bface8329e6"
+      },
+      "flamquiz.session_devices": {
+        "present": true,
+        "count": 1,
+        "sha256": "4f07034ba6036957da3890d66b7c169df5598e24cf40237e1778055acc27b687"
+      },
+      "flamquiz.quiz_versions": {
+        "present": true,
+        "count": 1,
+        "sha256": "91611aface647ac73273c11651b912569a171885b01e33c3a83efbdc6dc31fd2"
+      },
+      "flamquiz.operations": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.attempts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.reward_events": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.receipts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.conflicts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_documents": {
+        "present": true,
+        "count": 2,
+        "sha256": "72711f3f44e54ecd1188e5e602b3b3acb7d025b94dc0f9dcb2be696535a2a923"
+      },
+      "flamquiz.profile_pin_credentials": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_pin_devices": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_badges": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.ai_generations": {
+        "present": true,
+        "count": 1,
+        "sha256": "78ea712e7905c33117ea4a627bf1d3185b7af06f8d0370602ef268c4022325be"
+      },
+      "flamquiz.profile_ai_usage": {
+        "present": true,
+        "count": 1,
+        "sha256": "ad8b65e6b47fce4d87c88d100fb7fb67489c757c02885cd26a0bc11adebdff45"
+      },
+      "flamquiz.guest_profiles": {
+        "present": true,
+        "count": 1,
+        "sha256": "994de0710df5cdf35c5b7f28ac51b6d5d1ed1c928e84991ab59b54d0f04d0b44"
+      },
+      "flamquiz.conversion_intents": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.guest_ai_allocations": {
+        "present": true,
+        "count": 1,
+        "sha256": "8a190c0cd5b8537c4bc02d3b825b4dcfc93ee72386e316006613d13f8dc256d6"
+      },
+      "flamquiz.catalogue_registrars": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_contributions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_audit_events": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_submissions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_deletions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "afterDeleteServer": {
+      "auth.users": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "auth.identities": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "auth.sessions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "auth.refresh_tokens": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "auth.mfa_factors": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "auth.one_time_tokens": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.parent_accounts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.account_identities": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.families": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.family_aggregates": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profiles": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_aggregates": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.devices": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.session_devices": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.quiz_versions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.operations": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.attempts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.reward_events": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.receipts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.conflicts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_documents": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_pin_credentials": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_pin_devices": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_badges": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.ai_generations": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_ai_usage": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.guest_profiles": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.conversion_intents": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.guest_ai_allocations": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_registrars": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_contributions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_audit_events": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_submissions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_deletions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "remainingAfterDelete": {},
+    "remainingAfterReconnect": {},
+    "remainingAfterReload": {},
+    "oldTokenStatus": 401
+  },
+  "control": {
+    "ids": {
+      "profileId": "<uuid>",
+      "familyId": "<uuid>",
+      "userId": "<uuid>",
+      "deviceId": "<uuid>"
+    },
+    "beforeStorage": {
+      "localStorage": [
+        {
+          "key": "flamquiz.auth-storage-key.v1",
+          "length": 17,
+          "sha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "flamquiz.certified-progression.<uuid>",
+          "length": 9095,
+          "sha256": "6b7239d05b0fb5649177baaa1132ae90fcd3ea0450551bda831cfdc1dad5d0fa"
+        },
+        {
+          "key": "flamquiz.device-id.v1",
+          "length": 36,
+          "sha256": "ce15def709eddd1d150d71d65469272249c3263adffa93eb903c262195ec4744"
+        },
+        {
+          "key": "flamquiz.family-snapshot.v1.<uuid>",
+          "length": 644,
+          "sha256": "61dd7196b91dc4cd33bbe171ce31f7eb63a0eae0a56e7e7f112ffa95a25f9f74"
+        },
+        {
+          "key": "flamquiz.native-quizzes.<uuid>",
+          "length": 33,
+          "sha256": "166f834ea9712571b27bdd1c809d7f3591fdeffbf2f3b37ee1090882d36e4da7"
+        },
+        {
+          "key": "sb-127-auth-token",
+          "length": 1110,
+          "sha256": "ad034ea9a3e1133b890019c0f52e9d85560fe9fdb070590d06491135a576b7da"
+        }
+      ],
+      "sessionStorage": [],
+      "indexedDB": [
+        {
+          "name": "flamquiz-m153-l2:<uuid>:<uuid>:<uuid>",
+          "version": 1,
+          "stores": [
+            {
+              "name": "cacheSnapshot",
+              "count": 1,
+              "sha256": "345a79dfd1cb51a96d75846ee5d5211dadc0d38cd5cfd28cc70caebf251c6ee8"
+            },
+            {
+              "name": "conflicts",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "meta",
+              "count": 1,
+              "sha256": "da5c0c0e7292d2f57949b131e960d2b137fc20d710982134fb41ed9daea3a310"
+            },
+            {
+              "name": "outbox",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "name": "quarantine",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "receipts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          ]
+        }
+      ],
+      "caches": [
+        {
+          "name": "flamquiz-app-shell-833168b8231425dbfb480a4e",
+          "count": 80,
+          "sha256": "cecb3df6891923fc86b0491d7be077ce8a6833105d33658e9525ab1471465fd6"
+        },
+        {
+          "name": "flamquiz-public-config-v1",
+          "count": 1,
+          "sha256": "7036ac77f2985e68c773e8f0ec421fb689b2dc56e38bf899dcab8089fccaeda0"
+        },
+        {
+          "name": "flamquiz-shell-833168b8231425dbfb480a4e",
+          "count": 79,
+          "sha256": "eede11b38ecd9561123fc0531489d042355d66891ca748dad0f70b0051528821"
+        }
+      ],
+      "serviceWorkers": {
+        "count": 1,
+        "sha256": "a7e9aae5daec7659f7810b8488d771ef7bab784b36cc8323e4bbd15d061d3d21"
+      }
+    },
+    "afterStorage": {
+      "localStorage": [
+        {
+          "key": "flamquiz.auth-storage-key.v1",
+          "length": 17,
+          "sha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "flamquiz.certified-progression.<uuid>",
+          "length": 9095,
+          "sha256": "6b7239d05b0fb5649177baaa1132ae90fcd3ea0450551bda831cfdc1dad5d0fa"
+        },
+        {
+          "key": "flamquiz.device-id.v1",
+          "length": 36,
+          "sha256": "ce15def709eddd1d150d71d65469272249c3263adffa93eb903c262195ec4744"
+        },
+        {
+          "key": "flamquiz.family-snapshot.v1.<uuid>",
+          "length": 644,
+          "sha256": "61dd7196b91dc4cd33bbe171ce31f7eb63a0eae0a56e7e7f112ffa95a25f9f74"
+        },
+        {
+          "key": "flamquiz.native-quizzes.<uuid>",
+          "length": 33,
+          "sha256": "166f834ea9712571b27bdd1c809d7f3591fdeffbf2f3b37ee1090882d36e4da7"
+        },
+        {
+          "key": "sb-127-auth-token",
+          "length": 1110,
+          "sha256": "ad034ea9a3e1133b890019c0f52e9d85560fe9fdb070590d06491135a576b7da"
+        }
+      ],
+      "sessionStorage": [],
+      "indexedDB": [
+        {
+          "name": "flamquiz-m153-l2:<uuid>:<uuid>:<uuid>",
+          "version": 1,
+          "stores": [
+            {
+              "name": "cacheSnapshot",
+              "count": 1,
+              "sha256": "345a79dfd1cb51a96d75846ee5d5211dadc0d38cd5cfd28cc70caebf251c6ee8"
+            },
+            {
+              "name": "conflicts",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "meta",
+              "count": 1,
+              "sha256": "da5c0c0e7292d2f57949b131e960d2b137fc20d710982134fb41ed9daea3a310"
+            },
+            {
+              "name": "outbox",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "name": "quarantine",
+              "count": 1,
+              "sha256": "33817d880bb0baefacbd0fef15a6a817e7fcc32a789fc9624e61a24f20613e9d"
+            },
+            {
+              "name": "receipts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          ]
+        }
+      ],
+      "caches": [
+        {
+          "name": "flamquiz-app-shell-833168b8231425dbfb480a4e",
+          "count": 80,
+          "sha256": "cecb3df6891923fc86b0491d7be077ce8a6833105d33658e9525ab1471465fd6"
+        },
+        {
+          "name": "flamquiz-public-config-v1",
+          "count": 1,
+          "sha256": "7036ac77f2985e68c773e8f0ec421fb689b2dc56e38bf899dcab8089fccaeda0"
+        },
+        {
+          "name": "flamquiz-shell-833168b8231425dbfb480a4e",
+          "count": 79,
+          "sha256": "eede11b38ecd9561123fc0531489d042355d66891ca748dad0f70b0051528821"
+        }
+      ],
+      "serviceWorkers": {
+        "count": 1,
+        "sha256": "a7e9aae5daec7659f7810b8488d771ef7bab784b36cc8323e4bbd15d061d3d21"
+      }
+    },
+    "beforeServer": {
+      "auth.users": {
+        "present": true,
+        "count": 1,
+        "sha256": "c060f5e540e48198a9e98a4ea55c1e00e53410fa7f9020b0bd063a3eeec6dc28"
+      },
+      "auth.identities": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "auth.sessions": {
+        "present": true,
+        "count": 1,
+        "sha256": "1eedee93394c8842c79a91b161d04b4d26a756a45798eec31df3cf9fb311395c"
+      },
+      "auth.refresh_tokens": {
+        "present": true,
+        "count": 1,
+        "sha256": "e66ee5c3faa450180ce27d4add3a8eff0534e5fd00d2912d5caa5255004a5021"
+      },
+      "auth.mfa_factors": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "auth.one_time_tokens": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.parent_accounts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.account_identities": {
+        "present": true,
+        "count": 1,
+        "sha256": "d377f545b5edf143fdab1845dc9d1e6aec29dedf21d7b4ef6816ab6d17f05d99"
+      },
+      "flamquiz.families": {
+        "present": true,
+        "count": 1,
+        "sha256": "2d4232d4579e763c9e955b96f865ab492472fb0455c368896c4e1331ddb38547"
+      },
+      "flamquiz.family_aggregates": {
+        "present": true,
+        "count": 1,
+        "sha256": "274050df304893c321d1ff1f0946959458b18be22127023ccdbe12a2b73cad6b"
+      },
+      "flamquiz.profiles": {
+        "present": true,
+        "count": 1,
+        "sha256": "acf7e31373aeea62ad54937fa7de88938d329f403c4f3499259f437ce1ad15f7"
+      },
+      "flamquiz.profile_aggregates": {
+        "present": true,
+        "count": 1,
+        "sha256": "5e06f0d7f70de158e3e81147a09b3e85dee81c07f70d390894b79dbc6bfeeb95"
+      },
+      "flamquiz.devices": {
+        "present": true,
+        "count": 1,
+        "sha256": "9d38286b9ebcff70c7dea8c3fe6600a88bb43ac21009d96b44cf6bc55f0c48a0"
+      },
+      "flamquiz.session_devices": {
+        "present": true,
+        "count": 1,
+        "sha256": "5bfa6a5cefa1c7406a4f31cbdc4158c8052f7c0d81b901a31ec73538c83934dd"
+      },
+      "flamquiz.quiz_versions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.operations": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.attempts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.reward_events": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.receipts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.conflicts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_documents": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_pin_credentials": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_pin_devices": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_badges": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.ai_generations": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_ai_usage": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.guest_profiles": {
+        "present": true,
+        "count": 1,
+        "sha256": "26a278a1d94938f2ea22a7ffa5045046b807ae84a11dc454254620e69ac34357"
+      },
+      "flamquiz.conversion_intents": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.guest_ai_allocations": {
+        "present": true,
+        "count": 1,
+        "sha256": "3be8c416d37b2eb02c626cdc4681cba8bd4f6fef16cf3eaabc6768b3e22a2723"
+      },
+      "flamquiz.catalogue_registrars": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_contributions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_audit_events": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_submissions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_deletions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "afterServer": {
+      "auth.users": {
+        "present": true,
+        "count": 1,
+        "sha256": "c060f5e540e48198a9e98a4ea55c1e00e53410fa7f9020b0bd063a3eeec6dc28"
+      },
+      "auth.identities": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "auth.sessions": {
+        "present": true,
+        "count": 1,
+        "sha256": "1eedee93394c8842c79a91b161d04b4d26a756a45798eec31df3cf9fb311395c"
+      },
+      "auth.refresh_tokens": {
+        "present": true,
+        "count": 1,
+        "sha256": "e66ee5c3faa450180ce27d4add3a8eff0534e5fd00d2912d5caa5255004a5021"
+      },
+      "auth.mfa_factors": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "auth.one_time_tokens": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.parent_accounts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.account_identities": {
+        "present": true,
+        "count": 1,
+        "sha256": "d377f545b5edf143fdab1845dc9d1e6aec29dedf21d7b4ef6816ab6d17f05d99"
+      },
+      "flamquiz.families": {
+        "present": true,
+        "count": 1,
+        "sha256": "2d4232d4579e763c9e955b96f865ab492472fb0455c368896c4e1331ddb38547"
+      },
+      "flamquiz.family_aggregates": {
+        "present": true,
+        "count": 1,
+        "sha256": "274050df304893c321d1ff1f0946959458b18be22127023ccdbe12a2b73cad6b"
+      },
+      "flamquiz.profiles": {
+        "present": true,
+        "count": 1,
+        "sha256": "acf7e31373aeea62ad54937fa7de88938d329f403c4f3499259f437ce1ad15f7"
+      },
+      "flamquiz.profile_aggregates": {
+        "present": true,
+        "count": 1,
+        "sha256": "5e06f0d7f70de158e3e81147a09b3e85dee81c07f70d390894b79dbc6bfeeb95"
+      },
+      "flamquiz.devices": {
+        "present": true,
+        "count": 1,
+        "sha256": "9d38286b9ebcff70c7dea8c3fe6600a88bb43ac21009d96b44cf6bc55f0c48a0"
+      },
+      "flamquiz.session_devices": {
+        "present": true,
+        "count": 1,
+        "sha256": "5bfa6a5cefa1c7406a4f31cbdc4158c8052f7c0d81b901a31ec73538c83934dd"
+      },
+      "flamquiz.quiz_versions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.operations": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.attempts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.reward_events": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.receipts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.conflicts": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_documents": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_pin_credentials": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_pin_devices": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_badges": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.ai_generations": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_ai_usage": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.guest_profiles": {
+        "present": true,
+        "count": 1,
+        "sha256": "26a278a1d94938f2ea22a7ffa5045046b807ae84a11dc454254620e69ac34357"
+      },
+      "flamquiz.conversion_intents": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.guest_ai_allocations": {
+        "present": true,
+        "count": 1,
+        "sha256": "3be8c416d37b2eb02c626cdc4681cba8bd4f6fef16cf3eaabc6768b3e22a2723"
+      },
+      "flamquiz.catalogue_registrars": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_contributions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_audit_events": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.catalogue_submissions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flamquiz.profile_deletions": {
+        "present": true,
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "unchanged": true
+  },
+  "cleanup": [],
+  "providerCalls": 1
+}

@@ -1,0 +1,407 @@
+{
+  "schema": "p9-r5-evidence-v1",
+  "inventory": {
+    "tables": 63,
+    "flamquizTables": [
+      "account_identities",
+      "ai_generations",
+      "attempts",
+      "catalogue_audit_events",
+      "catalogue_contributions",
+      "catalogue_question_validations",
+      "catalogue_quiz_authorizations",
+      "catalogue_registrar_permissions",
+      "catalogue_registrars",
+      "catalogue_submission_reviews",
+      "catalogue_submissions",
+      "conflicts",
+      "conversion_intents",
+      "devices",
+      "families",
+      "family_aggregates",
+      "guest_ai_allocations",
+      "guest_profiles",
+      "operations",
+      "parent_accounts",
+      "profile_aggregates",
+      "profile_ai_usage",
+      "profile_badges",
+      "profile_deletions",
+      "profile_documents",
+      "profile_pin_credentials",
+      "profile_pin_devices",
+      "profiles",
+      "quiz_versions",
+      "receipts",
+      "reward_events",
+      "session_devices"
+    ],
+    "foreignKeys": 68,
+    "triggers": 33,
+    "functions": [
+      "catalogue_permission_identity_immutable",
+      "catalogue_registrar_revocation_only",
+      "catalogue_submission_workflow_only",
+      "reject_catalogue_authorization_content_mutation",
+      "reject_catalogue_history_mutation",
+      "reject_immutable_mutation",
+      "touch_updated_at",
+      "validate_attempt_quiz_reference"
+    ],
+    "storageObjects": 0,
+    "tableNames": [
+      "auth.audit_log_entries",
+      "auth.custom_oauth_providers",
+      "auth.flow_state",
+      "auth.identities",
+      "auth.instances",
+      "auth.mfa_amr_claims",
+      "auth.mfa_challenges",
+      "auth.mfa_factors",
+      "auth.mfa_recovery_code_sets",
+      "auth.mfa_recovery_codes",
+      "auth.oauth_authorizations",
+      "auth.oauth_client_states",
+      "auth.oauth_clients",
+      "auth.oauth_consents",
+      "auth.one_time_tokens",
+      "auth.refresh_tokens",
+      "auth.saml_providers",
+      "auth.saml_relay_states",
+      "auth.schema_migrations",
+      "auth.scim_tokens",
+      "auth.scim_users",
+      "auth.sessions",
+      "auth.sso_domains",
+      "auth.sso_providers",
+      "auth.users",
+      "auth.webauthn_challenges",
+      "auth.webauthn_credentials",
+      "flamquiz.account_identities",
+      "flamquiz.ai_generations",
+      "flamquiz.attempts",
+      "flamquiz.catalogue_audit_events",
+      "flamquiz.catalogue_contributions",
+      "flamquiz.catalogue_question_validations",
+      "flamquiz.catalogue_quiz_authorizations",
+      "flamquiz.catalogue_registrar_permissions",
+      "flamquiz.catalogue_registrars",
+      "flamquiz.catalogue_submission_reviews",
+      "flamquiz.catalogue_submissions",
+      "flamquiz.conflicts",
+      "flamquiz.conversion_intents",
+      "flamquiz.devices",
+      "flamquiz.families",
+      "flamquiz.family_aggregates",
+      "flamquiz.guest_ai_allocations",
+      "flamquiz.guest_profiles",
+      "flamquiz.operations",
+      "flamquiz.parent_accounts",
+      "flamquiz.profile_aggregates",
+      "flamquiz.profile_ai_usage",
+      "flamquiz.profile_badges",
+      "flamquiz.profile_deletions",
+      "flamquiz.profile_documents",
+      "flamquiz.profile_pin_credentials",
+      "flamquiz.profile_pin_devices",
+      "flamquiz.profiles",
+      "flamquiz.quiz_versions",
+      "flamquiz.receipts",
+      "flamquiz.reward_events",
+      "flamquiz.session_devices",
+      "supabase_functions.hooks",
+      "supabase_functions.migrations",
+      "supabase_migrations.schema_migrations",
+      "vault.secrets"
+    ]
+  },
+  "exposure": {
+    "appSourceImport": false,
+    "routeStatuses": {
+      "/guest/erasure": 404,
+      "/admin/guest/erasure": 404,
+      "/account/erasure": 404,
+      "rpc": 404
+    },
+    "sqlFunctionAdded": false
+  },
+  "scenarios": {
+    "empty": {
+      "result": {
+        "ok": true,
+        "status": "purged"
+      },
+      "oldTokenStatus": 401,
+      "residual": {
+        "tablesExamined": 63,
+        "jsonColumnsExamined": 29,
+        "residuals": []
+      }
+    },
+    "populated": {
+      "target": {
+        "label": "target",
+        "scopeSha256": "5668ef0b1e716df08116d002b07e5331a0f510b46d7cda705c527c9b18353c8d"
+      },
+      "control": {
+        "label": "control",
+        "scopeSha256": "c237a0166821f46368e1ccdaa003bed5ba3c32eedfc0722fc8d633a527733ff8"
+      },
+      "beforeTargetCounts": {
+        "auth.users": 1,
+        "auth.identities": 0,
+        "auth.sessions": 1,
+        "auth.refresh_tokens": 1,
+        "auth.mfa_factors": 0,
+        "auth.one_time_tokens": 0,
+        "flamquiz.parent_accounts": 0,
+        "flamquiz.account_identities": 1,
+        "flamquiz.families": 1,
+        "flamquiz.family_aggregates": 1,
+        "flamquiz.profiles": 1,
+        "flamquiz.profile_aggregates": 1,
+        "flamquiz.devices": 1,
+        "flamquiz.session_devices": 1,
+        "flamquiz.quiz_versions": 1,
+        "flamquiz.operations": 2,
+        "flamquiz.attempts": 1,
+        "flamquiz.reward_events": 1,
+        "flamquiz.receipts": 1,
+        "flamquiz.conflicts": 1,
+        "flamquiz.profile_documents": 2,
+        "flamquiz.profile_pin_credentials": 0,
+        "flamquiz.profile_pin_devices": 0,
+        "flamquiz.profile_badges": 0,
+        "flamquiz.ai_generations": 1,
+        "flamquiz.profile_ai_usage": 1,
+        "flamquiz.guest_profiles": 1,
+        "flamquiz.conversion_intents": 0,
+        "flamquiz.guest_ai_allocations": 1,
+        "flamquiz.catalogue_registrars": 0,
+        "flamquiz.catalogue_contributions": 0,
+        "flamquiz.catalogue_audit_events": 0,
+        "flamquiz.catalogue_submissions": 0,
+        "flamquiz.profile_deletions": 0
+      },
+      "guestLinkedCatalogueTables": [
+        "flamquiz.catalogue_registrars",
+        "flamquiz.catalogue_contributions",
+        "flamquiz.catalogue_audit_events",
+        "flamquiz.catalogue_submissions"
+      ],
+      "providerCalls": 2,
+      "after": {
+        "remaining": {},
+        "residual": {
+          "tablesExamined": 63,
+          "jsonColumnsExamined": 29,
+          "residuals": []
+        },
+        "orphans": [],
+        "oldTokenStatus": 401,
+        "refreshStatus": 400,
+        "replayStatus": 401,
+        "repeated": {
+          "ok": false,
+          "status": "already_absent",
+          "code": "GUEST_IDENTITY_NOT_FOUND"
+        }
+      }
+    },
+    "refusals": {
+      "adult": {
+        "ok": false,
+        "status": "adult_forbidden",
+        "code": "ADULT_ERASURE_FORBIDDEN"
+      },
+      "converted": {
+        "ok": false,
+        "status": "conversion_forbidden",
+        "code": "CONVERTED_GUEST_ERASURE_FORBIDDEN"
+      },
+      "pending": {
+        "ok": false,
+        "status": "conversion_forbidden",
+        "code": "CONVERTED_GUEST_ERASURE_FORBIDDEN"
+      },
+      "reservedProfile": {
+        "ok": false,
+        "status": "operation_in_progress",
+        "code": "GUEST_OPERATION_IN_PROGRESS"
+      },
+      "ambiguous": {
+        "ok": false,
+        "status": "ambiguous_scope",
+        "code": "GUEST_SCOPE_AMBIGUOUS"
+      }
+    },
+    "activeProvider": {
+      "refused": {
+        "ok": false,
+        "status": "operation_in_progress",
+        "code": "GUEST_OPERATION_IN_PROGRESS"
+      },
+      "finalStatus": "completed",
+      "purged": {
+        "ok": true,
+        "status": "purged"
+      },
+      "providerCalls": 3
+    },
+    "concurrency": {
+      "statuses": [
+        "already_absent",
+        "purged"
+      ],
+      "repeated": {
+        "ok": false,
+        "status": "already_absent",
+        "code": "GUEST_IDENTITY_NOT_FOUND"
+      },
+      "freshCollision": false,
+      "freshPurged": "purged"
+    }
+  },
+  "rollback": [
+    {
+      "stage": "identity_lock",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "scope_lock",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "reward_events",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "receipts",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "conflicts",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_badges",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "attempts",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "operations",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "ai_generations",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_ai_usage",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_pin_devices",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_pin_credentials",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_documents",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "quiz_versions",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_aggregates",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "guest_ai_allocations",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "guest_profiles",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profiles",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "conversion_intents",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "family_aggregates",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "families",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "session_devices",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "devices",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "account_identities",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "auth_user",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "before_commit",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    }
+  ],
+  "residuals": {
+    "target": {
+      "tablesExamined": 63,
+      "jsonColumnsExamined": 29,
+      "residuals": []
+    },
+    "foreignKeyOrphans": [],
+    "controlUnchanged": true
+  },
+  "cleanup": []
+}

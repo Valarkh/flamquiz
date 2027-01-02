@@ -1,0 +1,1461 @@
+{
+  "schema": "p9-r3-evidence-v1",
+  "inventory": {
+    "tables": [
+      "auth.audit_log_entries",
+      "auth.custom_oauth_providers",
+      "auth.flow_state",
+      "auth.identities",
+      "auth.instances",
+      "auth.mfa_amr_claims",
+      "auth.mfa_challenges",
+      "auth.mfa_factors",
+      "auth.mfa_recovery_code_sets",
+      "auth.mfa_recovery_codes",
+      "auth.oauth_authorizations",
+      "auth.oauth_client_states",
+      "auth.oauth_clients",
+      "auth.oauth_consents",
+      "auth.one_time_tokens",
+      "auth.refresh_tokens",
+      "auth.saml_providers",
+      "auth.saml_relay_states",
+      "auth.schema_migrations",
+      "auth.scim_tokens",
+      "auth.scim_users",
+      "auth.sessions",
+      "auth.sso_domains",
+      "auth.sso_providers",
+      "auth.users",
+      "auth.webauthn_challenges",
+      "auth.webauthn_credentials",
+      "flamquiz.account_identities",
+      "flamquiz.ai_generations",
+      "flamquiz.attempts",
+      "flamquiz.catalogue_audit_events",
+      "flamquiz.catalogue_contributions",
+      "flamquiz.catalogue_question_validations",
+      "flamquiz.catalogue_quiz_authorizations",
+      "flamquiz.catalogue_registrar_permissions",
+      "flamquiz.catalogue_registrars",
+      "flamquiz.catalogue_submission_reviews",
+      "flamquiz.catalogue_submissions",
+      "flamquiz.conflicts",
+      "flamquiz.conversion_intents",
+      "flamquiz.devices",
+      "flamquiz.families",
+      "flamquiz.family_aggregates",
+      "flamquiz.guest_ai_allocations",
+      "flamquiz.guest_profiles",
+      "flamquiz.operations",
+      "flamquiz.parent_accounts",
+      "flamquiz.profile_aggregates",
+      "flamquiz.profile_ai_usage",
+      "flamquiz.profile_badges",
+      "flamquiz.profile_deletions",
+      "flamquiz.profile_documents",
+      "flamquiz.profile_pin_credentials",
+      "flamquiz.profile_pin_devices",
+      "flamquiz.profiles",
+      "flamquiz.quiz_versions",
+      "flamquiz.receipts",
+      "flamquiz.reward_events",
+      "flamquiz.session_devices"
+    ],
+    "foreignKeys": [
+      {
+        "table": "auth.identities",
+        "name": "identities_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.mfa_amr_claims",
+        "name": "mfa_amr_claims_session_id_fkey",
+        "definition": "FOREIGN KEY (session_id) REFERENCES auth.sessions(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.mfa_challenges",
+        "name": "mfa_challenges_auth_factor_id_fkey",
+        "definition": "FOREIGN KEY (factor_id) REFERENCES auth.mfa_factors(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.mfa_factors",
+        "name": "mfa_factors_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.mfa_recovery_code_sets",
+        "name": "mfa_recovery_code_sets_mfa_factor_id_fkey",
+        "definition": "FOREIGN KEY (mfa_factor_id) REFERENCES auth.mfa_factors(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.mfa_recovery_code_sets",
+        "name": "mfa_recovery_code_sets_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.mfa_recovery_codes",
+        "name": "mfa_recovery_codes_mfa_recovery_code_set_id_fkey",
+        "definition": "FOREIGN KEY (mfa_recovery_code_set_id) REFERENCES auth.mfa_recovery_code_sets(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.oauth_authorizations",
+        "name": "oauth_authorizations_client_id_fkey",
+        "definition": "FOREIGN KEY (client_id) REFERENCES auth.oauth_clients(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.oauth_authorizations",
+        "name": "oauth_authorizations_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.oauth_consents",
+        "name": "oauth_consents_client_id_fkey",
+        "definition": "FOREIGN KEY (client_id) REFERENCES auth.oauth_clients(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.oauth_consents",
+        "name": "oauth_consents_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.one_time_tokens",
+        "name": "one_time_tokens_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.refresh_tokens",
+        "name": "refresh_tokens_session_id_fkey",
+        "definition": "FOREIGN KEY (session_id) REFERENCES auth.sessions(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.saml_providers",
+        "name": "saml_providers_sso_provider_id_fkey",
+        "definition": "FOREIGN KEY (sso_provider_id) REFERENCES auth.sso_providers(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.saml_relay_states",
+        "name": "saml_relay_states_flow_state_id_fkey",
+        "definition": "FOREIGN KEY (flow_state_id) REFERENCES auth.flow_state(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.saml_relay_states",
+        "name": "saml_relay_states_sso_provider_id_fkey",
+        "definition": "FOREIGN KEY (sso_provider_id) REFERENCES auth.sso_providers(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.scim_tokens",
+        "name": "scim_tokens_sso_provider_id_fkey",
+        "definition": "FOREIGN KEY (sso_provider_id) REFERENCES auth.sso_providers(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.scim_users",
+        "name": "scim_users_sso_provider_id_fkey",
+        "definition": "FOREIGN KEY (sso_provider_id) REFERENCES auth.sso_providers(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.scim_users",
+        "name": "scim_users_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "table": "auth.sessions",
+        "name": "sessions_oauth_client_id_fkey",
+        "definition": "FOREIGN KEY (oauth_client_id) REFERENCES auth.oauth_clients(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.sessions",
+        "name": "sessions_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.sso_domains",
+        "name": "sso_domains_sso_provider_id_fkey",
+        "definition": "FOREIGN KEY (sso_provider_id) REFERENCES auth.sso_providers(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.webauthn_challenges",
+        "name": "webauthn_challenges_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "auth.webauthn_credentials",
+        "name": "webauthn_credentials_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.account_identities",
+        "name": "account_identities_account_id_fkey",
+        "definition": "FOREIGN KEY (account_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.ai_generations",
+        "name": "ai_generations_family_id_profile_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id) REFERENCES flamquiz.profiles(family_id, profile_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.attempts",
+        "name": "attempts_family_id_profile_id_operation_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id, operation_id) REFERENCES flamquiz.operations(family_id, profile_id, operation_id)"
+      },
+      {
+        "table": "flamquiz.catalogue_audit_events",
+        "name": "catalogue_audit_events_account_id_fkey",
+        "definition": "FOREIGN KEY (account_id) REFERENCES auth.users(id)"
+      },
+      {
+        "table": "flamquiz.catalogue_contributions",
+        "name": "catalogue_contributions_contributor_account_id_fkey",
+        "definition": "FOREIGN KEY (contributor_account_id) REFERENCES auth.users(id)"
+      },
+      {
+        "table": "flamquiz.catalogue_contributions",
+        "name": "catalogue_contributions_registrar_id_fkey",
+        "definition": "FOREIGN KEY (registrar_id) REFERENCES flamquiz.catalogue_registrars(registrar_id)"
+      },
+      {
+        "table": "flamquiz.catalogue_question_validations",
+        "name": "catalogue_validation_authorization_fk",
+        "definition": "FOREIGN KEY (quiz_id, quiz_version) REFERENCES flamquiz.catalogue_quiz_authorizations(quiz_id, quiz_version) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.catalogue_question_validations",
+        "name": "catalogue_validation_validator_fk",
+        "definition": "FOREIGN KEY (validator_id) REFERENCES flamquiz.catalogue_registrars(registrar_id)"
+      },
+      {
+        "table": "flamquiz.catalogue_quiz_authorizations",
+        "name": "catalogue_authorization_contribution_fk",
+        "definition": "FOREIGN KEY (contribution_id) REFERENCES flamquiz.catalogue_contributions(contribution_id)"
+      },
+      {
+        "table": "flamquiz.catalogue_quiz_authorizations",
+        "name": "catalogue_authorization_registrar_fk",
+        "definition": "FOREIGN KEY (registrar_id) REFERENCES flamquiz.catalogue_registrars(registrar_id)"
+      },
+      {
+        "table": "flamquiz.catalogue_quiz_authorizations",
+        "name": "catalogue_authorization_revoker_fk",
+        "definition": "FOREIGN KEY (revoked_by) REFERENCES flamquiz.catalogue_registrars(registrar_id)"
+      },
+      {
+        "table": "flamquiz.catalogue_registrar_permissions",
+        "name": "catalogue_registrar_permissions_registrar_id_fkey",
+        "definition": "FOREIGN KEY (registrar_id) REFERENCES flamquiz.catalogue_registrars(registrar_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.catalogue_registrars",
+        "name": "catalogue_registrars_account_id_fkey",
+        "definition": "FOREIGN KEY (account_id) REFERENCES auth.users(id)"
+      },
+      {
+        "table": "flamquiz.catalogue_submission_reviews",
+        "name": "catalogue_submission_reviews_submission_id_fkey",
+        "definition": "FOREIGN KEY (submission_id) REFERENCES flamquiz.catalogue_submissions(submission_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.catalogue_submission_reviews",
+        "name": "catalogue_submission_reviews_validator_id_fkey",
+        "definition": "FOREIGN KEY (validator_id) REFERENCES flamquiz.catalogue_registrars(registrar_id)"
+      },
+      {
+        "table": "flamquiz.catalogue_submissions",
+        "name": "catalogue_submissions_contributor_account_id_fkey",
+        "definition": "FOREIGN KEY (contributor_account_id) REFERENCES auth.users(id)"
+      },
+      {
+        "table": "flamquiz.catalogue_submissions",
+        "name": "catalogue_submissions_published_contribution_id_fkey",
+        "definition": "FOREIGN KEY (published_contribution_id) REFERENCES flamquiz.catalogue_contributions(contribution_id)"
+      },
+      {
+        "table": "flamquiz.catalogue_submissions",
+        "name": "catalogue_submissions_registrar_id_fkey",
+        "definition": "FOREIGN KEY (registrar_id) REFERENCES flamquiz.catalogue_registrars(registrar_id)"
+      },
+      {
+        "table": "flamquiz.conflicts",
+        "name": "conflicts_family_id_profile_id_operation_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id, operation_id) REFERENCES flamquiz.operations(family_id, profile_id, operation_id)"
+      },
+      {
+        "table": "flamquiz.conversion_intents",
+        "name": "conversion_intents_account_id_fkey",
+        "definition": "FOREIGN KEY (account_id) REFERENCES flamquiz.account_identities(account_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.devices",
+        "name": "devices_account_id_fkey",
+        "definition": "FOREIGN KEY (account_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.devices",
+        "name": "devices_guest_account_id_fkey",
+        "definition": "FOREIGN KEY (guest_account_id) REFERENCES flamquiz.account_identities(account_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.families",
+        "name": "families_owner_account_id_fkey",
+        "definition": "FOREIGN KEY (owner_account_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.family_aggregates",
+        "name": "family_aggregates_family_id_fkey",
+        "definition": "FOREIGN KEY (family_id) REFERENCES flamquiz.families(family_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.guest_ai_allocations",
+        "name": "guest_ai_allocations_account_id_fkey",
+        "definition": "FOREIGN KEY (account_id) REFERENCES flamquiz.account_identities(account_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.guest_profiles",
+        "name": "guest_profiles_account_id_fkey",
+        "definition": "FOREIGN KEY (account_id) REFERENCES flamquiz.account_identities(account_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.guest_profiles",
+        "name": "guest_profiles_family_id_fkey",
+        "definition": "FOREIGN KEY (family_id) REFERENCES flamquiz.families(family_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.guest_profiles",
+        "name": "guest_profiles_family_id_profile_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id) REFERENCES flamquiz.profiles(family_id, profile_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.operations",
+        "name": "operations_family_id_profile_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id) REFERENCES flamquiz.profiles(family_id, profile_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.parent_accounts",
+        "name": "parent_accounts_account_id_fkey",
+        "definition": "FOREIGN KEY (account_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.profile_aggregates",
+        "name": "profile_aggregates_family_id_profile_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id) REFERENCES flamquiz.profiles(family_id, profile_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.profile_ai_usage",
+        "name": "profile_ai_usage_family_id_profile_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id) REFERENCES flamquiz.profiles(family_id, profile_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.profile_badges",
+        "name": "profile_badges_family_id_profile_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id) REFERENCES flamquiz.profiles(family_id, profile_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.profile_deletions",
+        "name": "profile_deletions_deleted_by_fkey",
+        "definition": "FOREIGN KEY (deleted_by) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.profile_deletions",
+        "name": "profile_deletions_family_id_fkey",
+        "definition": "FOREIGN KEY (family_id) REFERENCES flamquiz.families(family_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.profile_documents",
+        "name": "profile_documents_family_id_profile_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id) REFERENCES flamquiz.profiles(family_id, profile_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.profile_pin_credentials",
+        "name": "profile_pin_credentials_family_id_profile_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id) REFERENCES flamquiz.profiles(family_id, profile_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.profile_pin_devices",
+        "name": "profile_pin_devices_family_id_profile_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id) REFERENCES flamquiz.profiles(family_id, profile_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.profiles",
+        "name": "profiles_family_id_fkey",
+        "definition": "FOREIGN KEY (family_id) REFERENCES flamquiz.families(family_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.quiz_versions",
+        "name": "quiz_versions_family_id_profile_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id) REFERENCES flamquiz.profiles(family_id, profile_id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.receipts",
+        "name": "receipts_family_id_profile_id_operation_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id, operation_id) REFERENCES flamquiz.operations(family_id, profile_id, operation_id)"
+      },
+      {
+        "table": "flamquiz.reward_events",
+        "name": "reward_events_family_id_profile_id_attempt_id_fkey",
+        "definition": "FOREIGN KEY (family_id, profile_id, attempt_id) REFERENCES flamquiz.attempts(family_id, profile_id, attempt_id)"
+      },
+      {
+        "table": "flamquiz.session_devices",
+        "name": "session_devices_account_id_fkey",
+        "definition": "FOREIGN KEY (account_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table": "flamquiz.session_devices",
+        "name": "session_devices_device_id_account_id_fkey",
+        "definition": "FOREIGN KEY (device_id, account_id) REFERENCES flamquiz.devices(device_id, account_id) ON DELETE CASCADE"
+      }
+    ],
+    "triggers": [
+      {
+        "table": "flamquiz.attempts",
+        "name": "attempts_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      },
+      {
+        "table": "flamquiz.attempts",
+        "name": "attempts_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      },
+      {
+        "table": "flamquiz.attempts",
+        "name": "attempts_quiz_reference",
+        "timing": "BEFORE",
+        "event": "INSERT",
+        "action": "EXECUTE FUNCTION flamquiz.validate_attempt_quiz_reference()"
+      },
+      {
+        "table": "flamquiz.catalogue_audit_events",
+        "name": "catalogue_audit_events_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_catalogue_history_mutation()"
+      },
+      {
+        "table": "flamquiz.catalogue_audit_events",
+        "name": "catalogue_audit_events_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_catalogue_history_mutation()"
+      },
+      {
+        "table": "flamquiz.catalogue_contributions",
+        "name": "catalogue_contributions_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_catalogue_history_mutation()"
+      },
+      {
+        "table": "flamquiz.catalogue_contributions",
+        "name": "catalogue_contributions_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_catalogue_history_mutation()"
+      },
+      {
+        "table": "flamquiz.catalogue_question_validations",
+        "name": "catalogue_question_validations_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_catalogue_history_mutation()"
+      },
+      {
+        "table": "flamquiz.catalogue_question_validations",
+        "name": "catalogue_question_validations_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_catalogue_history_mutation()"
+      },
+      {
+        "table": "flamquiz.catalogue_quiz_authorizations",
+        "name": "catalogue_quiz_authorizations_content_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_catalogue_authorization_content_mutation()"
+      },
+      {
+        "table": "flamquiz.catalogue_quiz_authorizations",
+        "name": "catalogue_quiz_authorizations_content_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_catalogue_authorization_content_mutation()"
+      },
+      {
+        "table": "flamquiz.catalogue_quiz_authorizations",
+        "name": "catalogue_quiz_authorizations_touch_updated_at",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.touch_updated_at()"
+      },
+      {
+        "table": "flamquiz.catalogue_registrar_permissions",
+        "name": "catalogue_registrar_permissions_identity_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.catalogue_permission_identity_immutable()"
+      },
+      {
+        "table": "flamquiz.catalogue_registrar_permissions",
+        "name": "catalogue_registrar_permissions_identity_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.catalogue_permission_identity_immutable()"
+      },
+      {
+        "table": "flamquiz.catalogue_registrars",
+        "name": "catalogue_registrars_revocation_only",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.catalogue_registrar_revocation_only()"
+      },
+      {
+        "table": "flamquiz.catalogue_registrars",
+        "name": "catalogue_registrars_revocation_only",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.catalogue_registrar_revocation_only()"
+      },
+      {
+        "table": "flamquiz.catalogue_submission_reviews",
+        "name": "catalogue_submission_reviews_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_catalogue_history_mutation()"
+      },
+      {
+        "table": "flamquiz.catalogue_submission_reviews",
+        "name": "catalogue_submission_reviews_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_catalogue_history_mutation()"
+      },
+      {
+        "table": "flamquiz.catalogue_submissions",
+        "name": "catalogue_submissions_touch_updated_at",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.touch_updated_at()"
+      },
+      {
+        "table": "flamquiz.catalogue_submissions",
+        "name": "catalogue_submissions_workflow_only",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.catalogue_submission_workflow_only()"
+      },
+      {
+        "table": "flamquiz.catalogue_submissions",
+        "name": "catalogue_submissions_workflow_only",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.catalogue_submission_workflow_only()"
+      },
+      {
+        "table": "flamquiz.conflicts",
+        "name": "conflicts_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      },
+      {
+        "table": "flamquiz.conflicts",
+        "name": "conflicts_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      },
+      {
+        "table": "flamquiz.family_aggregates",
+        "name": "family_aggregates_touch_updated_at",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.touch_updated_at()"
+      },
+      {
+        "table": "flamquiz.operations",
+        "name": "operations_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      },
+      {
+        "table": "flamquiz.operations",
+        "name": "operations_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      },
+      {
+        "table": "flamquiz.profile_aggregates",
+        "name": "profile_aggregates_touch_updated_at",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.touch_updated_at()"
+      },
+      {
+        "table": "flamquiz.quiz_versions",
+        "name": "quiz_versions_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      },
+      {
+        "table": "flamquiz.quiz_versions",
+        "name": "quiz_versions_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      },
+      {
+        "table": "flamquiz.receipts",
+        "name": "receipts_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      },
+      {
+        "table": "flamquiz.receipts",
+        "name": "receipts_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      },
+      {
+        "table": "flamquiz.reward_events",
+        "name": "reward_events_immutable",
+        "timing": "BEFORE",
+        "event": "DELETE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      },
+      {
+        "table": "flamquiz.reward_events",
+        "name": "reward_events_immutable",
+        "timing": "BEFORE",
+        "event": "UPDATE",
+        "action": "EXECUTE FUNCTION flamquiz.reject_immutable_mutation()"
+      }
+    ],
+    "functions": [
+      {
+        "schema": "flamquiz",
+        "name": "catalogue_permission_identity_immutable",
+        "arguments": ""
+      },
+      {
+        "schema": "flamquiz",
+        "name": "catalogue_registrar_revocation_only",
+        "arguments": ""
+      },
+      {
+        "schema": "flamquiz",
+        "name": "catalogue_submission_workflow_only",
+        "arguments": ""
+      },
+      {
+        "schema": "flamquiz",
+        "name": "reject_catalogue_authorization_content_mutation",
+        "arguments": ""
+      },
+      {
+        "schema": "flamquiz",
+        "name": "reject_catalogue_history_mutation",
+        "arguments": ""
+      },
+      {
+        "schema": "flamquiz",
+        "name": "reject_immutable_mutation",
+        "arguments": ""
+      },
+      {
+        "schema": "flamquiz",
+        "name": "touch_updated_at",
+        "arguments": ""
+      },
+      {
+        "schema": "flamquiz",
+        "name": "validate_attempt_quiz_reference",
+        "arguments": ""
+      }
+    ]
+  },
+  "guests": {
+    "target": {
+      "ids": {
+        "label": "cible",
+        "userId": "<uuid>",
+        "sessionId": "<uuid>",
+        "deviceId": "<uuid>",
+        "familyId": "<uuid>",
+        "profileId": "<uuid>",
+        "displayName": "Invité P9-R3 cible <uuid>",
+        "generationId": "gen-p9-r3-cible-<uuid>",
+        "quizId": "ai-<uuid>",
+        "quizVersion": "v-f8cad2a77ac13551aedf0eb0078e97fd9e1fe621a2721063b62e592edd1d8966",
+        "operationId": "op-p9-r3-cible-applied",
+        "attemptId": "attempt-p9-r3-cible-applied",
+        "conflictOperationId": "op-p9-r3-cible-stale",
+        "conflictAttemptId": "attempt-p9-r3-cible-stale"
+      },
+      "before": {
+        "auth.users": {
+          "present": true,
+          "count": 1,
+          "sha256": "0aa4337a5444666c909c7080abc9aad55c71c8725b5c29e0333a574aaa2293d7"
+        },
+        "auth.identities": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "auth.sessions": {
+          "present": true,
+          "count": 1,
+          "sha256": "8756b164640f095ae50360dadc50f786d32e66f8d66d3d2c8738d5478d217ec0"
+        },
+        "auth.refresh_tokens": {
+          "present": true,
+          "count": 1,
+          "sha256": "545d9d80b7dbafa90fe01d75ed1f71fa3c9fbcfd3c8669940e67c1d0537d1336"
+        },
+        "auth.mfa_factors": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "auth.one_time_tokens": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.parent_accounts": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.account_identities": {
+          "present": true,
+          "count": 1,
+          "sha256": "701bc6f611d5eb75229f9fa50c1ebb7f6ac80eac4469a51a5647ebec733c2169"
+        },
+        "flamquiz.families": {
+          "present": true,
+          "count": 1,
+          "sha256": "f540e1b609500c1400c890322ce524c0445cd28db50d22f3d3be16e96eea6a4d"
+        },
+        "flamquiz.family_aggregates": {
+          "present": true,
+          "count": 1,
+          "sha256": "51a9b7c02a4489aef3158978ac51e3e9eb3f649683b564c9b4ba3146b559021e"
+        },
+        "flamquiz.profiles": {
+          "present": true,
+          "count": 1,
+          "sha256": "f11bc66345bc3b9f51cbb084fefce5ce611b9b4d4409df5cb636639f70c0470e"
+        },
+        "flamquiz.profile_aggregates": {
+          "present": true,
+          "count": 1,
+          "sha256": "136bc177ab16a781f299880c994ee8399aad1609db4a42c64dfb67b1b7a010f6"
+        },
+        "flamquiz.devices": {
+          "present": true,
+          "count": 1,
+          "sha256": "b53226165aa64cdefff840296a8f8d0efd9e121e529268b69af9cada47ff3977"
+        },
+        "flamquiz.session_devices": {
+          "present": true,
+          "count": 1,
+          "sha256": "7435ab3db52a394bf04f099f469b7f1a35783b57752d91fc7c0465fb4c867502"
+        },
+        "flamquiz.quiz_versions": {
+          "present": true,
+          "count": 1,
+          "sha256": "4b3398c55a0f567b5e60ef01b234e8a890493986f52d35ba1f6de9f905a7f407"
+        },
+        "flamquiz.operations": {
+          "present": true,
+          "count": 2,
+          "sha256": "a64666a561e0d7e2afaa70614fd2a5731a2dc38515de5e77c599199dd9687922"
+        },
+        "flamquiz.attempts": {
+          "present": true,
+          "count": 1,
+          "sha256": "04474d72b8b3dc9c522824afc9f7914f043521d689032309f620a6bcde727d5c"
+        },
+        "flamquiz.reward_events": {
+          "present": true,
+          "count": 1,
+          "sha256": "574acbb6ef1d8bae288f94af0a7b4d4495d193e381306fa997a1368c8b184243"
+        },
+        "flamquiz.receipts": {
+          "present": true,
+          "count": 1,
+          "sha256": "0a507335ae7810fae1ea5f8014ed0a91b4a10ee0cc4d92586dc2a2e28e700d0d"
+        },
+        "flamquiz.conflicts": {
+          "present": true,
+          "count": 1,
+          "sha256": "ddfaee27eef2eb70a3ae34d07524994a5690ec0017de35ac08608fcfbf79f3d5"
+        },
+        "flamquiz.profile_documents": {
+          "present": true,
+          "count": 2,
+          "sha256": "3763de5d09320ed1aecf27150b0c06b0002ae28162f09ed7ac6957a0425c2358"
+        },
+        "flamquiz.profile_pin_credentials": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_pin_devices": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_badges": {
+          "present": true,
+          "count": 1,
+          "sha256": "0c6e27de58bbdb38f95d1decd6b651fab7c34450bf19c7e112c2fae1a72a2fc9"
+        },
+        "flamquiz.ai_generations": {
+          "present": true,
+          "count": 1,
+          "sha256": "bcb858de1e0f2f06f57e1b39152a62653dedd33b8cb405dc42098965cc8f9656"
+        },
+        "flamquiz.profile_ai_usage": {
+          "present": true,
+          "count": 1,
+          "sha256": "42045c3b0b28c1a2649a39b1e0fa532a2fcbfc8fe1a6b0f393bffce7ab3df1c8"
+        },
+        "flamquiz.guest_profiles": {
+          "present": true,
+          "count": 1,
+          "sha256": "b4321b0b8fdab65ee7328d1da4d1af1560440a70952239d845766cefcf1b0209"
+        },
+        "flamquiz.conversion_intents": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.guest_ai_allocations": {
+          "present": true,
+          "count": 1,
+          "sha256": "07a6e80a22524758b6caf5c372a9a3d9ba0b9a4f77a645222dd09d47cca3d338"
+        },
+        "flamquiz.catalogue_registrars": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_contributions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_audit_events": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_submissions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_deletions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "after": {
+        "auth.users": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "auth.identities": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "auth.sessions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "auth.refresh_tokens": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "auth.mfa_factors": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "auth.one_time_tokens": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.parent_accounts": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.account_identities": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.families": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.family_aggregates": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profiles": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_aggregates": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.devices": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.session_devices": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.quiz_versions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.operations": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.attempts": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.reward_events": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.receipts": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.conflicts": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_documents": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_pin_credentials": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_pin_devices": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_badges": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.ai_generations": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_ai_usage": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.guest_profiles": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.conversion_intents": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.guest_ai_allocations": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_registrars": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_contributions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_audit_events": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_submissions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_deletions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "remainingScopedRows": {}
+    },
+    "control": {
+      "ids": {
+        "label": "temoin",
+        "userId": "<uuid>",
+        "sessionId": "<uuid>",
+        "deviceId": "<uuid>",
+        "familyId": "<uuid>",
+        "profileId": "<uuid>",
+        "displayName": "Invité P9-R3 temoin <uuid>",
+        "generationId": "gen-p9-r3-temoin-<uuid>",
+        "quizId": "ai-<uuid>",
+        "quizVersion": "v-f8cad2a77ac13551aedf0eb0078e97fd9e1fe621a2721063b62e592edd1d8966",
+        "operationId": "op-p9-r3-temoin-applied",
+        "attemptId": "attempt-p9-r3-temoin-applied",
+        "conflictOperationId": "op-p9-r3-temoin-stale",
+        "conflictAttemptId": "attempt-p9-r3-temoin-stale"
+      },
+      "before": {
+        "auth.users": {
+          "present": true,
+          "count": 1,
+          "sha256": "5a8d5d6be6d2791817889b10e2a3f5d158aa5832d2decd66f368b8c4c4d30842"
+        },
+        "auth.identities": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "auth.sessions": {
+          "present": true,
+          "count": 1,
+          "sha256": "acc6c8b60a788bb5e69d3acfbef9affa3624143a082a2d3d2cf5849d3882e31a"
+        },
+        "auth.refresh_tokens": {
+          "present": true,
+          "count": 1,
+          "sha256": "4b7113767e5d00f68556b91d90abb6c162d4a39b9ba9cfc0f5bb1d2e6120af6f"
+        },
+        "auth.mfa_factors": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "auth.one_time_tokens": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.parent_accounts": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.account_identities": {
+          "present": true,
+          "count": 1,
+          "sha256": "3dca39eed696306e525215571a12e8417a8bdcb1d157be947dbcb70326b3cb7d"
+        },
+        "flamquiz.families": {
+          "present": true,
+          "count": 1,
+          "sha256": "7b9d9b50abd33c1496af59ca5729e2de7d8e87e24277313221c2a4e598b1e1b2"
+        },
+        "flamquiz.family_aggregates": {
+          "present": true,
+          "count": 1,
+          "sha256": "bddbb3796da26626f075162ec766027da68be2e268af6bbce241f7b75151713c"
+        },
+        "flamquiz.profiles": {
+          "present": true,
+          "count": 1,
+          "sha256": "ee38d1d2ae92a878099bc9f8ca05ad33a5958502b132767d7d28a02812619f68"
+        },
+        "flamquiz.profile_aggregates": {
+          "present": true,
+          "count": 1,
+          "sha256": "27a8ca6275f6e91c2b77c4a2929e5ea84f3d2e6fcf43074b0f28a59818e2c668"
+        },
+        "flamquiz.devices": {
+          "present": true,
+          "count": 1,
+          "sha256": "d4596a4429e581835e0563da29131cf020b664e4368fc737c238818d02f9d094"
+        },
+        "flamquiz.session_devices": {
+          "present": true,
+          "count": 1,
+          "sha256": "b31d4a5d27c133f018758a0d56d08ff5137d9961b76a056e05dd058fb2654515"
+        },
+        "flamquiz.quiz_versions": {
+          "present": true,
+          "count": 1,
+          "sha256": "221f830837c0eddf2ae7b767304542029eaf1eccf7a7b7ddfe7c149abb90e526"
+        },
+        "flamquiz.operations": {
+          "present": true,
+          "count": 2,
+          "sha256": "d714616c1e58e53f1435c81794c92877356fc79a56e8ecf0370e3c89fdc77796"
+        },
+        "flamquiz.attempts": {
+          "present": true,
+          "count": 1,
+          "sha256": "937d499b16a9f751b219c1cb625ce85b139af9c3c814f370b2366b568c19de21"
+        },
+        "flamquiz.reward_events": {
+          "present": true,
+          "count": 1,
+          "sha256": "154181afd1e9ec3be6ab298a2ed855e1842f54e6a8c32c0d196a544450881c43"
+        },
+        "flamquiz.receipts": {
+          "present": true,
+          "count": 1,
+          "sha256": "885dfcc2aa9030772efde6e002cb0236f8b62ff9b821f9ba66dbf42c2fdd4b10"
+        },
+        "flamquiz.conflicts": {
+          "present": true,
+          "count": 1,
+          "sha256": "5de16458d3048b04d91584ec3c3716bb1f5aed63e1bfd3d58289751ddf975334"
+        },
+        "flamquiz.profile_documents": {
+          "present": true,
+          "count": 2,
+          "sha256": "1430c1999ef8ef8e82f56f46160557df70ae8d2761c587f0c5144b0af885f6f4"
+        },
+        "flamquiz.profile_pin_credentials": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_pin_devices": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_badges": {
+          "present": true,
+          "count": 1,
+          "sha256": "b858aefbd80cfbd11a582563164f639dc078ab50e0140cf44850e4faa760f44b"
+        },
+        "flamquiz.ai_generations": {
+          "present": true,
+          "count": 1,
+          "sha256": "844949fc030f4f8f76c3d66a8b789552355f0e730a1fe0d91a64bf8a4763c2b0"
+        },
+        "flamquiz.profile_ai_usage": {
+          "present": true,
+          "count": 1,
+          "sha256": "14ae106d7743328e1962bd42dcdd442281f56644cc633c074fd3d0d83f060836"
+        },
+        "flamquiz.guest_profiles": {
+          "present": true,
+          "count": 1,
+          "sha256": "8d2e980b288f6ecfd86807711dd5b35935d2b647e93045ac9e457eb124df69e8"
+        },
+        "flamquiz.conversion_intents": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.guest_ai_allocations": {
+          "present": true,
+          "count": 1,
+          "sha256": "cab92c52435f8aa51023d89c1f8a8b902876fa7ecccc20a311b4b58b3f24565b"
+        },
+        "flamquiz.catalogue_registrars": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_contributions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_audit_events": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_submissions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_deletions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "after": {
+        "auth.users": {
+          "present": true,
+          "count": 1,
+          "sha256": "5a8d5d6be6d2791817889b10e2a3f5d158aa5832d2decd66f368b8c4c4d30842"
+        },
+        "auth.identities": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "auth.sessions": {
+          "present": true,
+          "count": 1,
+          "sha256": "acc6c8b60a788bb5e69d3acfbef9affa3624143a082a2d3d2cf5849d3882e31a"
+        },
+        "auth.refresh_tokens": {
+          "present": true,
+          "count": 1,
+          "sha256": "4b7113767e5d00f68556b91d90abb6c162d4a39b9ba9cfc0f5bb1d2e6120af6f"
+        },
+        "auth.mfa_factors": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "auth.one_time_tokens": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.parent_accounts": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.account_identities": {
+          "present": true,
+          "count": 1,
+          "sha256": "3dca39eed696306e525215571a12e8417a8bdcb1d157be947dbcb70326b3cb7d"
+        },
+        "flamquiz.families": {
+          "present": true,
+          "count": 1,
+          "sha256": "7b9d9b50abd33c1496af59ca5729e2de7d8e87e24277313221c2a4e598b1e1b2"
+        },
+        "flamquiz.family_aggregates": {
+          "present": true,
+          "count": 1,
+          "sha256": "bddbb3796da26626f075162ec766027da68be2e268af6bbce241f7b75151713c"
+        },
+        "flamquiz.profiles": {
+          "present": true,
+          "count": 1,
+          "sha256": "ee38d1d2ae92a878099bc9f8ca05ad33a5958502b132767d7d28a02812619f68"
+        },
+        "flamquiz.profile_aggregates": {
+          "present": true,
+          "count": 1,
+          "sha256": "27a8ca6275f6e91c2b77c4a2929e5ea84f3d2e6fcf43074b0f28a59818e2c668"
+        },
+        "flamquiz.devices": {
+          "present": true,
+          "count": 1,
+          "sha256": "d4596a4429e581835e0563da29131cf020b664e4368fc737c238818d02f9d094"
+        },
+        "flamquiz.session_devices": {
+          "present": true,
+          "count": 1,
+          "sha256": "b31d4a5d27c133f018758a0d56d08ff5137d9961b76a056e05dd058fb2654515"
+        },
+        "flamquiz.quiz_versions": {
+          "present": true,
+          "count": 1,
+          "sha256": "221f830837c0eddf2ae7b767304542029eaf1eccf7a7b7ddfe7c149abb90e526"
+        },
+        "flamquiz.operations": {
+          "present": true,
+          "count": 2,
+          "sha256": "d714616c1e58e53f1435c81794c92877356fc79a56e8ecf0370e3c89fdc77796"
+        },
+        "flamquiz.attempts": {
+          "present": true,
+          "count": 1,
+          "sha256": "937d499b16a9f751b219c1cb625ce85b139af9c3c814f370b2366b568c19de21"
+        },
+        "flamquiz.reward_events": {
+          "present": true,
+          "count": 1,
+          "sha256": "154181afd1e9ec3be6ab298a2ed855e1842f54e6a8c32c0d196a544450881c43"
+        },
+        "flamquiz.receipts": {
+          "present": true,
+          "count": 1,
+          "sha256": "885dfcc2aa9030772efde6e002cb0236f8b62ff9b821f9ba66dbf42c2fdd4b10"
+        },
+        "flamquiz.conflicts": {
+          "present": true,
+          "count": 1,
+          "sha256": "5de16458d3048b04d91584ec3c3716bb1f5aed63e1bfd3d58289751ddf975334"
+        },
+        "flamquiz.profile_documents": {
+          "present": true,
+          "count": 2,
+          "sha256": "1430c1999ef8ef8e82f56f46160557df70ae8d2761c587f0c5144b0af885f6f4"
+        },
+        "flamquiz.profile_pin_credentials": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_pin_devices": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_badges": {
+          "present": true,
+          "count": 1,
+          "sha256": "b858aefbd80cfbd11a582563164f639dc078ab50e0140cf44850e4faa760f44b"
+        },
+        "flamquiz.ai_generations": {
+          "present": true,
+          "count": 1,
+          "sha256": "844949fc030f4f8f76c3d66a8b789552355f0e730a1fe0d91a64bf8a4763c2b0"
+        },
+        "flamquiz.profile_ai_usage": {
+          "present": true,
+          "count": 1,
+          "sha256": "14ae106d7743328e1962bd42dcdd442281f56644cc633c074fd3d0d83f060836"
+        },
+        "flamquiz.guest_profiles": {
+          "present": true,
+          "count": 1,
+          "sha256": "8d2e980b288f6ecfd86807711dd5b35935d2b647e93045ac9e457eb124df69e8"
+        },
+        "flamquiz.conversion_intents": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.guest_ai_allocations": {
+          "present": true,
+          "count": 1,
+          "sha256": "cab92c52435f8aa51023d89c1f8a8b902876fa7ecccc20a311b4b58b3f24565b"
+        },
+        "flamquiz.catalogue_registrars": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_contributions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_audit_events": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.catalogue_submissions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "flamquiz.profile_deletions": {
+          "present": true,
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
+    },
+    "providerCalls": 2,
+    "notPopulated": [
+      "flamquiz.conversion_intents",
+      "flamquiz.profile_pin_credentials",
+      "flamquiz.profile_pin_devices",
+      "flamquiz.parent_accounts",
+      "flamquiz.catalogue_registrars",
+      "flamquiz.catalogue_contributions",
+      "flamquiz.catalogue_audit_events",
+      "flamquiz.catalogue_submissions",
+      "flamquiz.profile_deletions"
+    ],
+    "badgeFixture": "q1"
+  },
+  "deletion": {
+    "admin": {
+      "ok": false,
+      "error": {
+        "name": "AuthRetryableFetchError",
+        "code": null,
+        "message": "Database error deleting user"
+      }
+    },
+    "adminRollbackVerified": true,
+    "direct": {
+      "ok": false,
+      "error": {
+        "name": "PostgresError",
+        "code": "23503",
+        "message": "update or delete on table \"operations\" violates foreign key constraint \"attempts_family_id_profile_id_operation_id_fkey\" on table \"attempts\""
+      }
+    },
+    "directRollbackVerified": true,
+    "orderedPurge": {
+      "ok": true,
+      "alreadyAbsent": false,
+      "manual": {
+        "reward_events": 1,
+        "receipts": 1,
+        "conflicts": 1,
+        "attempts": 1
+      },
+      "deleted": 1
+    }
+  },
+  "residuals": {
+    "targetIdentifiers": [],
+    "foreignKeyOrphans": [],
+    "oldTokenStatus": 401,
+    "repeatedIdentical": true
+  },
+  "cleanup": []
+}

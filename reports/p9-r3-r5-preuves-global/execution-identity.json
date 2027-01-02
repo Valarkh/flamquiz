@@ -1,0 +1,69 @@
+{
+  "archiveMethod": "Copie byte-for-byte des artefacts existants ; aucun test relancé pendant l’archivage.",
+  "passes": [
+    {
+      "executionSha": "02047cecca0763b89f243d828576890b1534cd36",
+      "proofDirectory": "reports/p9-r3-r5-preuves-02047ce",
+      "identityFile": "run-identity.txt",
+      "identityHeadSha": "02047cecca0763b89f243d828576890b1534cd36",
+      "proofDirectoryFiles": 30,
+      "originalManifest": "SHA256SUMS",
+      "originalManifestEntries": 30,
+      "originalManifestScope": "29 fichiers du dossier + le rapport principal vivant à sa version figée ci-dessous",
+      "verificationBeforeLivingReportEdit": {
+        "valid": 30,
+        "invalid": 0,
+        "report": "verification-manifeste-02047ce-avant-rapport.txt"
+      },
+      "secretScanBeforeLivingReportEdit": {
+        "filesScanned": 31,
+        "findingGroups": 0
+      },
+      "frozenReport": "reports/p9-r3-r5-preuves-global/P9-R3-R5-MODERNISATION-02047ce.md",
+      "frozenReportSha256": "200edb7f43d8412c454df7f7a37efd7f3e5270565212ff6cabbefbbcf218c317",
+      "frozenManifest": "reports/p9-r3-r5-preuves-global/SHA256SUMS-02047ce-FIGE"
+    },
+    {
+      "executionSha": "9544cdcfb5b6cc4fbf1243ba09bc5cff8f6fab99",
+      "proofDirectory": "reports/p9-r3-r5-preuves-9544cdc",
+      "identityFile": "run-identity.txt",
+      "identityHeadSha": "9544cdcfb5b6cc4fbf1243ba09bc5cff8f6fab99",
+      "identityWorktreeClean": true,
+      "observedSummaryHeadSha": "9544cdcfb5b6cc4fbf1243ba09bc5cff8f6fab99",
+      "recoveredArtifactFiles": 24,
+      "payloadFiles": 23,
+      "originalManifest": "SHA256SUMS",
+      "originalManifestEntries": 23,
+      "originalManifestSha256": "48104130c8ede94f40924d56b3dc2acd50d024e2cbbed63bfabbe5ad5126a799",
+      "sourceVerification": {
+        "valid": 23,
+        "invalid": 0,
+        "report": "verification-manifeste-9544cdc-source.txt"
+      },
+      "finalSecretScan": {
+        "filesScanned": 24,
+        "findingGroups": 0,
+        "report": "verification-securite-9544cdc-final.txt"
+      },
+      "tapFilesByteDistinctFromPreviousPass": [
+        "l1-p9-r3-inventory.tap",
+        "l3-p9-r3.tap",
+        "l3-p9-r5.tap",
+        "m171-full-l3.tap",
+        "e2e-p9-r3.tap",
+        "e2e-p9-r5.tap",
+        "runtime-full.tap"
+      ],
+      "frozenManifest": "reports/p9-r3-r5-preuves-global/SHA256SUMS-9544cdc-FIGE"
+    }
+  ],
+  "environment": {
+    "supabase": "Stack native jetable sur 127.0.0.1",
+    "databaseReset": "--no-seed avant les L3 séparées et avant M171",
+    "authAndMailpit": "Locaux loopback",
+    "chromium": "161.0.8219.4",
+    "playwright": "1.66.1",
+    "evidence": "Rapports de statut archivés dans chaque ensemble et rapport principal"
+  },
+  "codeAndTestFilesChangedBetweenPasses": 0
+}

@@ -1,0 +1,459 @@
+TAP version 13
+# Subtest: L3 cycle PIN complet : set, verrouillage persistant, isolation inter-familles, CAS, suppression parentale réauthentifiée, propagation
+ok 1 - L3 cycle PIN complet : set, verrouillage persistant, isolation inter-familles, CAS, suppression parentale réauthentifiée, propagation
+  ---
+  duration_ms: 1345.226852
+  type: 'test'
+  ...
+# Subtest: L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, reprise hors ligne, refus inter-familles
+ok 2 - L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, reprise hors ligne, refus inter-familles
+  ---
+  duration_ms: 614.261425
+  type: 'test'
+  ...
+# Subtest: L3 session de quiz : persistance réelle, sync inter-appareils, attribution, fraîcheur, CAS, clear, isolation
+ok 3 - L3 session de quiz : persistance réelle, sync inter-appareils, attribution, fraîcheur, CAS, clear, isolation
+  ---
+  duration_ms: 591.090356
+  type: 'test'
+  ...
+# Subtest: L3 progression certifiée : lessonId immuable, moteur alimenté serveur, projection historique intacte, forgés refusés
+ok 4 - L3 progression certifiée : lessonId immuable, moteur alimenté serveur, projection historique intacte, forgés refusés
+  ---
+  duration_ms: 584.044438
+  type: 'test'
+  ...
+# Subtest: L3 A01 : même operation_id dans deux profils d’une famille reste strictement isolé
+ok 5 - L3 A01 : même operation_id dans deux profils d’une famille reste strictement isolé
+  ---
+  duration_ms: 289.010532
+  type: 'test'
+  ...
+# Subtest: L3 catalogue natif : niveau serveur, leçons canoniques et autorisation inter-familles
+ok 6 - L3 catalogue natif : niveau serveur, leçons canoniques et autorisation inter-familles
+  ---
+  duration_ms: 361.237375
+  type: 'test'
+  ...
+# Subtest: L3 A05 : un quiz conserve son chapitre à travers toutes ses versions
+ok 7 - L3 A05 : un quiz conserve son chapitre à travers toutes ses versions
+  ---
+  duration_ms: 230.118318
+  type: 'test'
+  ...
+# Subtest: L3 A02 : le snapshot PostgreSQL réel passe la validation de scope, digest et progression native
+ok 8 - L3 A02 : le snapshot PostgreSQL réel passe la validation de scope, digest et progression native
+  ---
+  duration_ms: 187.610746
+  type: 'test'
+  ...
+# Subtest: L3 A04 : un journal hors ligne conserve seulement les entrées pending valides et le serveur reste autoritaire
+ok 9 - L3 A04 : un journal hors ligne conserve seulement les entrées pending valides et le serveur reste autoritaire
+  ---
+  duration_ms: 180.345309
+  type: 'test'
+  ...
+# Subtest: L3 M165.1 : badges acquis permanents, niveau serveur, anti-falsification, idempotence, intégrité
+ok 10 - L3 M165.1 : badges acquis permanents, niveau serveur, anti-falsification, idempotence, intégrité
+  ---
+  duration_ms: 783.911596
+  type: 'test'
+  ...
+# Subtest: L3 M165.1 : aucune attribution rétroactive sur everBest (profil sans acquisition serveur)
+ok 11 - L3 M165.1 : aucune attribution rétroactive sur everBest (profil sans acquisition serveur)
+  ---
+  duration_ms: 205.826232
+  type: 'test'
+  ...
+# Subtest: L3 M165.1.1 : révisions profil et famille atomiques, rollback, no-op, second appareil, DEC-035
+ok 12 - L3 M165.1.1 : révisions profil et famille atomiques, rollback, no-op, second appareil, DEC-035
+  ---
+  duration_ms: 446.110679
+  type: 'test'
+  ...
+# Subtest: L3 M168 — publication, idempotence, concurrence, reprise, récupération, quotas, isolation, confidentialité
+    # Subtest: 1. photo valide : publication atomique + document affichable + débit quota unique
+    ok 1 - 1. photo valide : publication atomique + document affichable + débit quota unique
+      ---
+      duration_ms: 292.992209
+      type: 'test'
+      ...
+    # Subtest: 2. même clé + même contenu : résultat restitué, zéro nouvel appel, zéro double débit
+    ok 2 - 2. même clé + même contenu : résultat restitué, zéro nouvel appel, zéro double débit
+      ---
+      duration_ms: 207.743149
+      type: 'test'
+      ...
+    # Subtest: 3. même clé + contenu différent : conflit, zéro appel fournisseur
+    ok 3 - 3. même clé + contenu différent : conflit, zéro appel fournisseur
+      ---
+      duration_ms: 188.484674
+      type: 'test'
+      ...
+    # Subtest: 4. concurrence : deux requêtes simultanées même clé → un seul appel, une seule publication
+    ok 4 - 4. concurrence : deux requêtes simultanées même clé → un seul appel, une seule publication
+      ---
+      duration_ms: 177.641386
+      type: 'test'
+      ...
+    # Subtest: 5. source inutilisable : 422 explicite, aucun débit, aucun quiz publié
+    ok 5 - 5. source inutilisable : 422 explicite, aucun débit, aucun quiz publié
+      ---
+      duration_ms: 186.27996
+      type: 'test'
+      ...
+    # Subtest: 6. 429 fournisseur : failed_retryable + Retry-After borné, puis reprise explicite même clé
+    ok 6 - 6. 429 fournisseur : failed_retryable + Retry-After borné, puis reprise explicite même clé
+      ---
+      duration_ms: 185.510792
+      type: 'test'
+      ...
+    # Subtest: 7. 5xx et timeout : classés failed_retryable, non débités, zéro retry automatique
+    ok 7 - 7. 5xx et timeout : classés failed_retryable, non débités, zéro retry automatique
+      ---
+      duration_ms: 1678.034401
+      type: 'test'
+      ...
+    # Subtest: 8. perte de réponse : récupération GET scopée + re-POST restitué sans nouvel appel
+    ok 8 - 8. perte de réponse : récupération GET scopée + re-POST restitué sans nouvel appel
+      ---
+      duration_ms: 185.772192
+      type: 'test'
+      ...
+    # Subtest: 8a. sauvegarde best legacy conserve la version IA et sa récupération
+    ok 9 - 8a. sauvegarde best legacy conserve la version IA et sa récupération
+      ---
+      duration_ms: 199.499677
+      type: 'test'
+      ...
+    # Subtest: 8a.1. le serveur refuse une sauvegarde IA legacy incomplète ou altérée avant écriture
+    ok 10 - 8a.1. le serveur refuse une sauvegarde IA legacy incomplète ou altérée avant écriture
+      ---
+      duration_ms: 258.051972
+      type: 'test'
+      ...
+    # Subtest: 8b. hash recalculé après altération du contenu à révision constante reste refusé
+    ok 11 - 8b. hash recalculé après altération du contenu à révision constante reste refusé
+      ---
+      duration_ms: 179.792908
+      type: 'test'
+      ...
+    # Subtest: 9. réconciliation après crash : orphelins running → failed_retryable, reprise sûre
+    ok 12 - 9. réconciliation après crash : orphelins running → failed_retryable, reprise sûre
+      ---
+      duration_ms: 150.770306
+      type: 'test'
+      ...
+    # Subtest: 10. isolation inter-familles : aucune récupération croisée
+    ok 13 - 10. isolation inter-familles : aucune récupération croisée
+      ---
+      duration_ms: 327.498189
+      type: 'test'
+      ...
+    # Subtest: 11. quota configuré : blocage à la limite, zéro appel fournisseur, quiz existants jouables
+    ok 14 - 11. quota configuré : blocage à la limite, zéro appel fournisseur, quiz existants jouables
+      ---
+      duration_ms: 180.169084
+      type: 'test'
+      ...
+    # Subtest: 12. validation des entrées : images falsifiées refusées AVANT toute écriture registre
+    ok 15 - 12. validation des entrées : images falsifiées refusées AVANT toute écriture registre
+      ---
+      duration_ms: 160.774832
+      type: 'test'
+      ...
+    # Subtest: 13. confidentialité : ni prompt, ni image, ni empreinte dans les réponses API
+    ok 16 - 13. confidentialité : ni prompt, ni image, ni empreinte dans les réponses API
+      ---
+      duration_ms: 191.055084
+      type: 'test'
+      ...
+    1..16
+ok 13 - L3 M168 — publication, idempotence, concurrence, reprise, récupération, quotas, isolation, confidentialité
+  ---
+  duration_ms: 4759.265014
+  type: 'test'
+  ...
+# Subtest: L3 M171 — questions adaptatives conservées dans toute la chaîne réelle
+    # Subtest: 1, 2, 4, 5, 7 et 8 questions : publication, document, reprise et idempotence
+    ok 1 - 1, 2, 4, 5, 7 et 8 questions : publication, document, reprise et idempotence
+      ---
+      duration_ms: 1164.259797
+      type: 'test'
+      ...
+    # Subtest: 0 question et 9 questions : aucun quiz publié et aucun débit indu
+    ok 2 - 0 question et 9 questions : aucun quiz publié et aucun débit indu
+      ---
+      duration_ms: 322.151322
+      type: 'test'
+      ...
+    # Subtest: 5xx, timeout et réponse perdue : reprise du nombre réel sans double débit
+    ok 3 - 5xx, timeout et réponse perdue : reprise du nombre réel sans double débit
+      ---
+      duration_ms: 1695.015981
+      type: 'test'
+      ...
+    1..3
+ok 14 - L3 M171 — questions adaptatives conservées dans toute la chaîne réelle
+  ---
+  duration_ms: 3181.978507
+  type: 'test'
+  ...
+# Subtest: L3 M198 — champ hérité refusé et anciennes intentions v1 préservées
+    # Subtest: expectedQuestionCount est refusé avant registre, réservation et fournisseur
+    ok 1 - expectedQuestionCount est refusé avant registre, réservation et fournisseur
+      ---
+      duration_ms: 156.62666
+      type: 'test'
+      ...
+    # Subtest: ancien completed v1 restitué à l’identique sans nouvel appel ni débit
+    ok 2 - ancien completed v1 restitué à l’identique sans nouvel appel ni débit
+      ---
+      duration_ms: 181.262934
+      type: 'test'
+      ...
+    # Subtest: ancien échec v1 exige une nouvelle intention v2 explicitée et idempotente
+    ok 3 - ancien échec v1 exige une nouvelle intention v2 explicitée et idempotente
+      ---
+      duration_ms: 206.287937
+      type: 'test'
+      ...
+    1..3
+ok 15 - L3 M198 — champ hérité refusé et anciennes intentions v1 préservées
+  ---
+  duration_ms: 544.694547
+  type: 'test'
+  ...
+# Subtest: L3 AI hardening — refus combinés sans fuite ni débit, puis quiz adaptatif idempotent
+    # Subtest: base64 non canonique refusé avant registre et avant provider
+    ok 1 - base64 non canonique refusé avant registre et avant provider
+      ---
+      duration_ms: 6.673893
+      type: 'test'
+      ...
+    # Subtest: champ trop long refusé sans publication ni débit
+    ok 2 - champ trop long refusé sans publication ni débit
+      ---
+      duration_ms: 17.514008
+      type: 'test'
+      ...
+    # Subtest: sortie tronquée refusée malgré un JSON valide
+    ok 3 - sortie tronquée refusée malgré un JSON valide
+      ---
+      duration_ms: 17.090631
+      type: 'test'
+      ...
+    # Subtest: enveloppe null refusée comme réponse invalide non réessayable
+    ok 4 - enveloppe null refusée comme réponse invalide non réessayable
+      ---
+      duration_ms: 16.595247
+      type: 'test'
+      ...
+    # Subtest: réponse provider au-delà de 1 Mio refusée sans débit
+    ok 5 - réponse provider au-delà de 1 Mio refusée sans débit
+      ---
+      duration_ms: 18.915791
+      type: 'test'
+      ...
+    # Subtest: erreur HTTP provider assainie, réessayable et non débitée
+    ok 6 - erreur HTTP provider assainie, réessayable et non débitée
+      ---
+      duration_ms: 23.765654
+      type: 'test'
+      ...
+    # Subtest: quiz de trois questions publié puis restitué avec un seul débit
+    ok 7 - quiz de trois questions publié puis restitué avec un seul débit
+      ---
+      duration_ms: 29.870431
+      type: 'test'
+      ...
+    1..7
+ok 16 - L3 AI hardening — refus combinés sans fuite ni débit, puis quiz adaptatif idempotent
+  ---
+  duration_ms: 279.195755
+  type: 'test'
+  ...
+# Subtest: L3 M190 — génération, retry et suppression parentale partagent les mêmes verrous et quotas
+ok 17 - L3 M190 — génération, retry et suppression parentale partagent les mêmes verrous et quotas
+  ---
+  duration_ms: 561.993761
+  type: 'test'
+  ...
+# Subtest: M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversion and revocation
+ok 18 - M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversion and revocation
+  ---
+  duration_ms: 1422.557219
+  type: 'test'
+  ...
+# Subtest: M170-B1 L3: un invité peut révoquer ses propres sessions et appareils sans portée cross-compte
+ok 19 - M170-B1 L3: un invité peut révoquer ses propres sessions et appareils sans portée cross-compte
+  ---
+  duration_ms: 147.357393
+  type: 'test'
+  ...
+# Subtest: M170-B1 L3: autoconfirmation never grants adult rights without OTP proof
+ok 20 - M170-B1 L3: autoconfirmation never grants adult rights without OTP proof # SKIP
+  ---
+  duration_ms: 0.178041
+  type: 'test'
+  ...
+# Subtest: M170-B1 L3: conversionStatus refuse un appareil révoqué pendant une lecture concurrente
+ok 21 - M170-B1 L3: conversionStatus refuse un appareil révoqué pendant une lecture concurrente
+  ---
+  duration_ms: 125.992427
+  type: 'test'
+  ...
+# Subtest: M170-B2 L3 — quota total, concurrence, récupération et transfert adulte réel
+    # Subtest: 1. trois publications maximum, idempotence et zéro débit sur erreur
+    ok 1 - 1. trois publications maximum, idempotence et zéro débit sur erreur
+      ---
+      duration_ms: 295.926938
+      type: 'test'
+      ...
+    # Subtest: 2. concurrence sur le dernier crédit : une seule réservation et un seul appel
+    ok 2 - 2. concurrence sur le dernier crédit : une seule réservation et un seul appel
+      ---
+      duration_ms: 103.788518
+      type: 'test'
+      ...
+    # Subtest: 3. issue incertaine : réservation conservée puis réconciliation et retry sur la même clé
+    ok 3 - 3. issue incertaine : réservation conservée puis réconciliation et retry sur la même clé
+      ---
+      duration_ms: 180.759333
+      type: 'test'
+      ...
+    # Subtest: 4. conversion OTP : refus pendant une génération, transfert idempotent et solde courant distinct
+    ok 4 - 4. conversion OTP : refus pendant une génération, transfert idempotent et solde courant distinct
+      ---
+      duration_ms: 313.574335
+      type: 'test'
+      ...
+    # Subtest: 5. backfill paresseux : historique existant sans nouveau crédit
+    ok 5 - 5. backfill paresseux : historique existant sans nouveau crédit
+      ---
+      duration_ms: 65.374366
+      type: 'test'
+      ...
+    # Subtest: 6. GET quota en lecture seule, autorisations et méthodes refusées
+    ok 6 - 6. GET quota en lecture seule, autorisations et méthodes refusées
+      ---
+      duration_ms: 93.21931
+      type: 'test'
+      ...
+    1..6
+ok 22 - M170-B2 L3 — quota total, concurrence, récupération et transfert adulte réel
+  ---
+  duration_ms: 1059.287894
+  type: 'test'
+  ...
+# Subtest: P9-R3 L3 — effacement Auth synthétique, résidus, cascades et isolation de deux invités
+    # Subtest: inventaire réel des tables, FK, triggers et fonctions
+    ok 1 - inventaire réel des tables, FK, triggers et fonctions
+      ---
+      duration_ms: 50.138039
+      type: 'test'
+      ...
+    # Subtest: deux espaces invités indépendants et peuplés par les routes réelles
+    ok 2 - deux espaces invités indépendants et peuplés par les routes réelles
+      ---
+      duration_ms: 418.536244
+      type: 'test'
+      ...
+    # Subtest: suppression Admin Auth, rollbacks et purge SQL ordonnée de test
+    ok 3 - suppression Admin Auth, rollbacks et purge SQL ordonnée de test
+      ---
+      duration_ms: 162.15389
+      type: 'test'
+      ...
+    # Subtest: résidus, orphelins, isolation exacte et stabilité après rejeu du contrôle
+    ok 4 - résidus, orphelins, isolation exacte et stabilité après rejeu du contrôle
+      ---
+      duration_ms: 354.123733
+      type: 'test'
+      ...
+    1..4
+ok 23 - P9-R3 L3 — effacement Auth synthétique, résidus, cascades et isolation de deux invités
+  ---
+  duration_ms: 990.954504
+  type: 'test'
+  ...
+# P9_R3_DELETION {"admin":{"ok":false,"error":{"name":"AuthRetryableFetchError","code":null,"message":"Database error deleting user"}},"adminRollbackVerified":true,"direct":{"ok":false,"error":{"name":"PostgresError","code":"23503","message":"update or delete on table \\"operations\\" violates foreign key constraint \\"attempts_family_id_profile_id_operation_id_fkey\\" on table \\"attempts\\""}},"directRollbackVerified":true,"orderedPurge":{"ok":true,"alreadyAbsent":false,"manual":{"reward_events":1,"receipts":1,"conflicts":1,"attempts":1},"deleted":1}}
+# P9_R3_RESIDUALS {"targetIdentifiers":[],"foreignKeyOrphans":[],"oldTokenStatus":401,"repeatedIdentical":true}
+# P9_R3_TARGET_REMAINING {}
+# Subtest: P9-R4 L3 — investigation des gates avant authentification sur backend réel
+    # Subtest: Constat baseline : registre absent et bootstrap direct sans parcours UI
+    ok 1 - Constat baseline : registre absent et bootstrap direct sans parcours UI
+      ---
+      duration_ms: 121.436213
+      type: 'test'
+      ...
+    # Subtest: Les contrôles Auth, appareil, famille et rôle existant restent autoritaires
+    ok 2 - Les contrôles Auth, appareil, famille et rôle existant restent autoritaires
+      ---
+      duration_ms: 58.305537
+      type: 'test'
+      ...
+    # Subtest: Appel IA direct et session restaurée sans preuve de finalité dans le contrat actuel
+    ok 3 - Appel IA direct et session restaurée sans preuve de finalité dans le contrat actuel
+      ---
+      duration_ms: 66.339545
+      type: 'test'
+      ...
+    1..3
+ok 24 - P9-R4 L3 — investigation des gates avant authentification sur backend réel
+  ---
+  duration_ms: 251.896545
+  type: 'test'
+  ...
+# Subtest: P9-R5 L3 inventaire réel et absence d’exposition client/admin
+ok 25 - P9-R5 L3 inventaire réel et absence d’exposition client/admin
+  ---
+  duration_ms: 83.077351
+  type: 'test'
+  ...
+# Subtest: P9-R5 L3 invité enrôlé sans famille : purge, révocation et absence de résidus
+ok 26 - P9-R5 L3 invité enrôlé sans famille : purge, révocation et absence de résidus
+  ---
+  duration_ms: 266.84161
+  type: 'test'
+  ...
+# Subtest: P9-R5 L3 invité peuplé, rollback SQL à chaque étape, isolation et rejeu ancien
+    # Subtest: purge réussie et aucun résidu dans toutes les tables inventoriées, JSON inclus
+    ok 1 - purge réussie et aucun résidu dans toutes les tables inventoriées, JSON inclus
+      ---
+      duration_ms: 303.001247
+      type: 'test'
+      ...
+    1..1
+ok 27 - P9-R5 L3 invité peuplé, rollback SQL à chaque étape, isolation et rejeu ancien
+  ---
+  duration_ms: 1315.356341
+  type: 'test'
+  ...
+# Subtest: P9-R5 L3 refus adulte, converti, conversion pendante et périmètre ambigu
+ok 28 - P9-R5 L3 refus adulte, converti, conversion pendante et périmètre ambigu
+  ---
+  duration_ms: 345.899606
+  type: 'test'
+  ...
+# Subtest: P9-R5 L3 opération provider réelle en cours : refus puis purge après finalisation
+ok 29 - P9-R5 L3 opération provider réelle en cours : refus puis purge après finalisation
+  ---
+  duration_ms: 132.969938
+  type: 'test'
+  ...
+# Subtest: P9-R5 L3 concurrence, double exécution et nouvel invité sans collision
+ok 30 - P9-R5 L3 concurrence, double exécution et nouvel invité sans collision
+  ---
+  duration_ms: 168.866527
+  type: 'test'
+  ...
+1..30
+# tests 73
+# suites 0
+# pass 72
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 25451.394721
