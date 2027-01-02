@@ -1,0 +1,125 @@
+{
+  "questionCount": 3,
+  "cases": [
+    {
+      "id": "calcul",
+      "kind": "standard",
+      "file": "calcul.png",
+      "subject": "Maths",
+      "title": "FICHE DE CALCUL — CE2",
+      "instruction": "Crée une question de calcul pour chacune des trois opérations identifiées A, B et C.",
+      "sources": {
+        "A": { "answerType": "number", "answer": 12, "pattern": "3\\s*[×x*]\\s*4", "text": "3 × 4 = ?", "mock": { "q": "3 × 4 = ?", "choices": ["10", "12", "14", "16"], "answer": 1, "why": "3 × 4 = 12.", "tip": "Répéter 4 trois fois." } },
+        "B": { "answerType": "number", "answer": 10, "pattern": "2\\s*[×x*]\\s*5", "text": "2 × 5 = ?", "mock": { "q": "2 × 5 = ?", "choices": ["8", "10", "12", "15"], "answer": 1, "why": "2 × 5 = 10.", "tip": "Compter de 5 en 5." } },
+        "C": { "answerType": "number", "answer": 16, "pattern": "4\\s*[×x*]\\s*4", "text": "4 × 4 = ?", "mock": { "q": "4 × 4 = ?", "choices": ["12", "14", "16", "20"], "answer": 2, "why": "4 × 4 = 16.", "tip": "Utiliser le double de 8." } }
+      }
+    },
+    {
+      "id": "fractions-exposants",
+      "kind": "standard",
+      "file": "fractions-exposants.png",
+      "subject": "Maths",
+      "title": "FRACTIONS ET EXPOSANTS — CM1",
+      "instruction": "Crée une question pour chacun des trois exercices identifiés A, B et C, en respectant leur notation visible.",
+      "extraLines": ["Petit rappel : 2³ = 2 × 2 × 2", "Une fraction représente une part d’un tout."],
+      "sources": {
+        "A": { "answerType": "number", "answer": 0.75, "pattern": "1\\s*/\\s*2.*1\\s*/\\s*4|1\\s*/\\s*4.*1\\s*/\\s*2", "text": "1/2 + 1/4 = ?", "mock": { "q": "1/2 + 1/4 = ?", "choices": ["1/6", "2/6", "3/4", "1"], "answer": 2, "why": "1/2 = 2/4, donc 2/4 + 1/4 = 3/4.", "tip": "Mettre au même dénominateur." } },
+        "B": { "answerType": "number", "answer": 8, "pattern": "2\\s*(?:\\^|\\*\\*)\\s*3|2³", "text": "2³ = ?", "mock": { "q": "2³ = ?", "choices": ["5", "6", "8", "9"], "answer": 2, "why": "2³ = 2 × 2 × 2 = 8.", "tip": "L’exposant indique trois facteurs." } },
+        "C": { "answerType": "number", "answer": 1.5, "pattern": "3\\s*/\\s*4.*2|2.*3\\s*/\\s*4", "text": "3/4 × 2 = ?", "mock": { "q": "3/4 × 2 = ?", "choices": ["3/8", "1", "3/2", "2"], "answer": 2, "why": "3/4 × 2 = 6/4 = 3/2.", "tip": "Multiplier le numérateur par 2." } }
+      }
+    },
+    {
+      "id": "francais-dense",
+      "kind": "french",
+      "file": "francais-dense.png",
+      "subject": "Français",
+      "title": "FRANÇAIS — LECTURE ET GRAMMAIRE",
+      "instruction": "Pour A, demande le verbe conjugué de la phrase A ; pour B, le sujet du verbe de la phrase B ; pour C, le verbe conjugué à la première personne du pluriel de la phrase C.",
+      "extraLines": ["La lecture attentive permet de comprendre le sens d’un texte.", "Les mots soulignés doivent être lus avec soin.", "Une phrase comporte un verbe et peut comporter un sujet.", "Les petits caractères font partie de l’exercice."],
+      "sources": {
+        "A": { "answerType": "text", "answerIncludes": "jouent", "pattern": "verbe", "text": "Les enfants jouent dans la cour.", "mock": { "q": "Quel est le verbe conjugué de la phrase A ?", "choices": ["enfants", "jouent", "cour", "dans"], "answer": 1, "why": "Le verbe conjugué est « jouent ».", "tip": "Chercher l’action de la phrase." } },
+        "B": { "answerType": "text", "answerIncludes": "chien", "pattern": "sujet", "text": "Le chien dort.", "mock": { "q": "Quel est le sujet du verbe dans la phrase B ?", "choices": ["Le chien", "dort", "une pomme", "lentement"], "answer": 0, "why": "« Le chien » est le sujet de « dort ».", "tip": "Demander qui fait l’action." } },
+        "C": { "answerType": "text", "answerIncludes": "finissons", "pattern": "première personne|verbe", "text": "Nous finissons nos devoirs.", "mock": { "q": "Quel verbe est conjugué à la première personne du pluriel dans C ?", "choices": ["nous", "devoirs", "finissons", "finir"], "answer": 2, "why": "Avec « nous », le verbe est « finissons ».", "tip": "Repérer le pronom « nous »." } }
+      }
+    },
+    {
+      "id": "tableaux-schemas",
+      "kind": "table",
+      "file": "tableaux-schemas.png",
+      "subject": "Maths",
+      "title": "TABLEAU ET SCHÉMA — LES FRUITS",
+      "instruction": "Crée une question de lecture de données pour chacune des trois lignes identifiées A, B et C du tableau et du schéma.",
+      "sources": {
+        "A": { "answerType": "number", "answer": 12, "pattern": "pomme", "label": "Pommes", "value": "12", "text": "Pommes | 12", "mock": { "q": "Combien de pommes indique la ligne A ?", "choices": ["9", "10", "12", "21"], "answer": 2, "why": "La ligne A indique 12 pommes.", "tip": "Lire la colonne des quantités." } },
+        "B": { "answerType": "number", "answer": 9, "pattern": "poire", "label": "Poires", "value": "9", "text": "Poires | 9", "mock": { "q": "Combien de poires indique la ligne B ?", "choices": ["6", "9", "12", "18"], "answer": 1, "why": "La ligne B indique 9 poires.", "tip": "Associer la ligne et la colonne." } },
+        "C": { "answerType": "number", "answer": 21, "pattern": "total", "label": "Total", "value": "21", "text": "Total | 21", "mock": { "q": "Quel total indique la ligne C ?", "choices": ["12", "18", "20", "21"], "answer": 3, "why": "Le total indiqué est 21.", "tip": "Lire la dernière ligne." } }
+      }
+    },
+    {
+      "id": "inclinee",
+      "kind": "rotated",
+      "file": "inclinee.png",
+      "subject": "Maths",
+      "title": "CALCUL MENTAL — CM1",
+      "instruction": "Crée une question pour chacune des trois opérations identifiées A, B et C malgré la légère inclination.",
+      "sources": {
+        "A": { "answerType": "number", "answer": 42, "pattern": "6\\s*[×x*]\\s*7", "text": "6 × 7 = ?", "mock": { "q": "6 × 7 = ?", "choices": ["36", "42", "48", "56"], "answer": 1, "why": "6 × 7 = 42.", "tip": "Utiliser 5 × 7 puis ajouter 7." } },
+        "B": { "answerType": "number", "answer": 32, "pattern": "8\\s*[×x*]\\s*4", "text": "8 × 4 = ?", "mock": { "q": "8 × 4 = ?", "choices": ["24", "28", "32", "36"], "answer": 2, "why": "8 × 4 = 32.", "tip": "Prendre le double de 16." } },
+        "C": { "answerType": "number", "answer": 27, "pattern": "9\\s*[×x*]\\s*3", "text": "9 × 3 = ?", "mock": { "q": "9 × 3 = ?", "choices": ["18", "24", "27", "36"], "answer": 2, "why": "9 × 3 = 27.", "tip": "Compter 9 trois fois." } }
+      }
+    },
+    {
+      "id": "floue",
+      "kind": "blur",
+      "file": "floue.png",
+      "subject": "Maths",
+      "title": "CALCUL MENTAL — CM1",
+      "instruction": "Crée une question pour chacune des trois opérations identifiées A, B et C malgré le léger flou.",
+      "sources": {
+        "A": { "answerType": "number", "answer": 42, "pattern": "6\\s*[×x*]\\s*7", "text": "6 × 7 = ?", "mock": { "q": "6 × 7 = ?", "choices": ["36", "42", "48", "56"], "answer": 1, "why": "6 × 7 = 42.", "tip": "Utiliser 5 × 7 puis ajouter 7." } },
+        "B": { "answerType": "number", "answer": 32, "pattern": "8\\s*[×x*]\\s*4", "text": "8 × 4 = ?", "mock": { "q": "8 × 4 = ?", "choices": ["24", "28", "32", "36"], "answer": 2, "why": "8 × 4 = 32.", "tip": "Prendre le double de 16." } },
+        "C": { "answerType": "number", "answer": 27, "pattern": "9\\s*[×x*]\\s*3", "text": "9 × 3 = ?", "mock": { "q": "9 × 3 = ?", "choices": ["18", "24", "27", "36"], "answer": 2, "why": "9 × 3 = 27.", "tip": "Compter 9 trois fois." } }
+      }
+    },
+    {
+      "id": "faible-contraste",
+      "kind": "low_contrast",
+      "file": "faible-contraste.png",
+      "subject": "Maths",
+      "title": "CALCUL MENTAL — CM1",
+      "instruction": "Crée une question pour chacune des trois opérations identifiées A, B et C malgré le faible contraste.",
+      "sources": {
+        "A": { "answerType": "number", "answer": 42, "pattern": "6\\s*[×x*]\\s*7", "text": "6 × 7 = ?", "mock": { "q": "6 × 7 = ?", "choices": ["36", "42", "48", "56"], "answer": 1, "why": "6 × 7 = 42.", "tip": "Utiliser 5 × 7 puis ajouter 7." } },
+        "B": { "answerType": "number", "answer": 32, "pattern": "8\\s*[×x*]\\s*4", "text": "8 × 4 = ?", "mock": { "q": "8 × 4 = ?", "choices": ["24", "28", "32", "36"], "answer": 2, "why": "8 × 4 = 32.", "tip": "Prendre le double de 16." } },
+        "C": { "answerType": "number", "answer": 27, "pattern": "9\\s*[×x*]\\s*3", "text": "9 × 3 = ?", "mock": { "q": "9 × 3 = ?", "choices": ["18", "24", "27", "36"], "answer": 2, "why": "9 × 3 = 27.", "tip": "Compter 9 trois fois." } }
+      }
+    },
+    {
+      "id": "cadre-serre",
+      "kind": "tight_crop",
+      "file": "cadre-serre.png",
+      "subject": "Maths",
+      "title": "CALCUL MENTAL — CM1",
+      "instruction": "Crée une question pour chacune des trois opérations identifiées A, B et C dans le cadrage serré.",
+      "sources": {
+        "A": { "answerType": "number", "answer": 42, "pattern": "6\\s*[×x*]\\s*7", "text": "6 × 7 = ?", "mock": { "q": "6 × 7 = ?", "choices": ["36", "42", "48", "56"], "answer": 1, "why": "6 × 7 = 42.", "tip": "Utiliser 5 × 7 puis ajouter 7." } },
+        "B": { "answerType": "number", "answer": 32, "pattern": "8\\s*[×x*]\\s*4", "text": "8 × 4 = ?", "mock": { "q": "8 × 4 = ?", "choices": ["24", "28", "32", "36"], "answer": 2, "why": "8 × 4 = 32.", "tip": "Prendre le double de 16." } },
+        "C": { "answerType": "number", "answer": 27, "pattern": "9\\s*[×x*]\\s*3", "text": "9 × 3 = ?", "mock": { "q": "9 × 3 = ?", "choices": ["18", "24", "27", "36"], "answer": 2, "why": "9 × 3 = 27.", "tip": "Compter 9 trois fois." } }
+      }
+    },
+    {
+      "id": "trois-photos",
+      "kind": "multi",
+      "file": "trois-photos",
+      "files": ["multi-1.png", "multi-2.png", "multi-3.png"],
+      "subject": "Maths",
+      "title": "TROIS PAGES DE CALCUL — CE2",
+      "instruction": "Tu reçois trois pages numérotées A, B et C. Crée exactement une question par page, en utilisant le sourceId de la page correspondante.",
+      "sources": {
+        "A": { "answerType": "number", "answer": 6, "pattern": "2\\s*[×x*]\\s*3", "text": "2 × 3 = ?", "mock": { "q": "Page A : 2 × 3 = ?", "choices": ["4", "5", "6", "8"], "answer": 2, "why": "2 × 3 = 6.", "tip": "Additionner 2 trois fois." } },
+        "B": { "answerType": "number", "answer": 20, "pattern": "4\\s*[×x*]\\s*5", "text": "4 × 5 = ?", "mock": { "q": "Page B : 4 × 5 = ?", "choices": ["16", "18", "20", "24"], "answer": 2, "why": "4 × 5 = 20.", "tip": "Compter de 5 en 5." } },
+        "C": { "answerType": "number", "answer": 42, "pattern": "6\\s*[×x*]\\s*7", "text": "6 × 7 = ?", "mock": { "q": "Page C : 6 × 7 = ?", "choices": ["36", "40", "42", "48"], "answer": 2, "why": "6 × 7 = 42.", "tip": "Utiliser 5 × 7 puis ajouter 7." } }
+      }
+    }
+  ]
+}

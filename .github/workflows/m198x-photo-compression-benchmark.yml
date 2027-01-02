@@ -1,0 +1,122 @@
+name: M198.X photo compression benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/mistral-eu-auth-20270102
+    paths:
+      - .github/workflows/m198x-photo-compression-benchmark.yml
+      - runtime-app/test/m198x/**
+      - runtime-app/public/shared/image-sanitizer.js
+      - backend/src/ai.js
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m198x-photo-compression-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Chromium A/B and 36 mocked calls — no API
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      M198X_DRY_RUN: '1'
+      M198X_PASSES: '2'
+      M198X_MAX_CALLS: '36'
+      M198X_ARTIFACT_DIR: /tmp/m198x-artifacts
+      M198X_CORPUS_DIR: /tmp/m198x-corpus
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install benchmark dependencies
+        working-directory: runtime-app
+        run: |
+          npm install --no-package-lock --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          python -m pip install --quiet pillow
+      - name: Run real compressors and mocked adapter matrix
+        run: |
+          set +x
+          node runtime-app/test/m198x/benchmark.mjs
+      - name: Scan mocked artifacts for secrets
+        id: scan
+        if: always()
+        shell: bash
+        run: |
+          set +x
+          result=$(python3 runtime-app/test/m198x/scan_artifacts.py /tmp/m198x-artifacts)
+          printf '%s\n' "$result"
+          safe=$(printf '%s' "$result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin)["safe"] else "false")')
+          printf 'safe=%s\n' "$safe" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.scan.outputs.safe == 'true'
+        with:
+          name: m198x-preflight-mocked-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/m198x-artifacts/
+          if-no-files-found: error
+
+  benchmark:
+    name: 36 real sequential Small 4 generations
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: mistral-test
+    env:
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      M198X_ALLOW_REAL_GENERATION: '1'
+      M198X_PASSES: '2'
+      M198X_MAX_CALLS: '36'
+      M198X_ARTIFACT_DIR: /tmp/m198x-artifacts
+      M198X_CORPUS_DIR: /tmp/m198x-corpus
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install benchmark dependencies
+        working-directory: runtime-app
+        run: |
+          npm install --no-package-lock --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          python -m pip install --quiet pillow
+      - name: Run two sequential real A/B passages
+        run: |
+          set +x
+          if [ -z "${MISTRAL_API_KEY:-}" ]; then
+            echo "::error::MISTRAL_API_KEY is unavailable in environment mistral-test."
+            exit 1
+          fi
+          node runtime-app/test/m198x/benchmark.mjs
+      - name: Scan real artifacts for secrets
+        id: scan
+        if: always()
+        shell: bash
+        run: |
+          set +x
+          result=$(python3 runtime-app/test/m198x/scan_artifacts.py /tmp/m198x-artifacts)
+          printf '%s\n' "$result"
+          safe=$(printf '%s' "$result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin)["safe"] else "false")')
+          printf 'safe=%s\n' "$safe" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.scan.outputs.safe == 'true'
+        with:
+          name: m198x-real-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/m198x-artifacts/
+          if-no-files-found: error
