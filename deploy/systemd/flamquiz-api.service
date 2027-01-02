@@ -1,0 +1,27 @@
+[Unit]
+Description=FlamQuiz Node API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=flamquiz
+Group=flamquiz
+WorkingDirectory=/opt/flamquiz/current/backend
+EnvironmentFile=/etc/flamquiz/backend.env
+ExecStart=/usr/bin/node /opt/flamquiz/current/backend/src/server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=45
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/flamquiz
+UMask=0077
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
