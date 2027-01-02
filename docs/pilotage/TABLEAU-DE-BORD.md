@@ -64,6 +64,12 @@
 
 Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-20270102.md). Le point technique prioritaire avant déploiement est le bind réseau du serveur Node, actuellement limité à `127.0.0.1`. Le choix des fournisseurs et des plans reste ouvert ; aucun service distant n'est configuré.
 
+### Préparation runtime préproduction
+
+- [x] Isoler le bind réseau du backend dans `feat/preprod-runtime-bind-20270102` @ `3b2cf8c…` : HOST/PORT configurables, défaut local conservé, documentation corrigée.
+- [x] Tests ciblés de configuration : 5/5 en exécution locale.
+- [ ] CI GitHub Actions sur le SHA exact et smoke test réseau réel ; aucune PR ni intégration à ce stade.
+
 ## P2 — Essais réels
 
 - [ ] Parcours parent/enfant complet sur deux appareils.
