@@ -290,6 +290,7 @@ jobs:
           JS
 
       - name: Stress-test real lesson photos (rotation, blur, contrast, crop)
+        if: always()
         shell: bash
         env:
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
