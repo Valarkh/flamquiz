@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/../.." && pwd)"
 NGINX_CONF="$ROOT/deploy/nginx/flamquiz.conf"
 UNIT="$ROOT/deploy/systemd/flamquiz-api.service"
 ENV_EXAMPLE="$ROOT/deploy/backend.env.example"
 
-for command in nginx openssl systemd-analyze node; do
+for command in nginx openssl systemd-analyze node curl; do
   command -v "$command" >/dev/null || { echo "Missing required validator: $command" >&2; exit 1; }
 done
 
@@ -36,10 +36,25 @@ console.log('Static deployment contract checks: PASS');
 NODE
 
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+chmod 0755 "$TMP"
+MOCK_PID=""
+cleanup() {
+  if [ -f "$TMP/nginx.pid" ]; then nginx -p "$TMP/" -c "$TMP/nginx.conf" -s quit >/dev/null 2>&1 || true; fi
+  if [ -n "$MOCK_PID" ]; then kill "$MOCK_PID" >/dev/null 2>&1 || true; fi
+  rm -rf "$TMP"
+}
+trap cleanup EXIT
+
+mkdir -p "$TMP/www"
+chmod 0755 "$TMP/www"
+printf '<!doctype html><title>FlamQuiz proxy test</title><h1>SPA shell OK</h1>' > "$TMP/www/index.html"
+printf 'console.log("asset ok")' > "$TMP/www/app.js"
+chmod 0644 "$TMP/www/index.html" "$TMP/www/app.js"
+
 openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
   -keyout "$TMP/key.pem" -out "$TMP/cert.pem" \
   -subj '/CN=localhost' >/dev/null 2>&1
+
 sed \
   -e 's/flamquiz.example.invalid/localhost/g' \
   -e 's/listen 80;/listen 18080;/g' \
@@ -48,7 +63,9 @@ sed \
   -e 's/listen \[::\]:443 ssl http2;/listen [::]:18443 ssl http2;/g' \
   -e "s#/etc/letsencrypt/live/localhost/fullchain.pem#$TMP/cert.pem#g" \
   -e "s#/etc/letsencrypt/live/localhost/privkey.pem#$TMP/key.pem#g" \
+  -e "s#/var/www/flamquiz/current#$TMP/www#g" \
   "$NGINX_CONF" > "$TMP/site.conf"
+
 cat > "$TMP/nginx.conf" <<EOF
 pid $TMP/nginx.pid;
 error_log stderr;
@@ -58,7 +75,44 @@ http {
   include $TMP/site.conf;
 }
 EOF
+
+cat > "$TMP/mock-api.mjs" <<'NODE'
+import { createServer } from 'node:http';
+const server = createServer((req, res) => {
+  res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+  res.end(JSON.stringify({ ok: true, path: req.url, service: 'mock-api' }));
+});
+server.listen(43229, '127.0.0.1');
+NODE
+
+node "$TMP/mock-api.mjs" >"$TMP/mock-api.log" 2>&1 &
+MOCK_PID=$!
+for _ in $(seq 1 40); do
+  if curl -fsS http://127.0.0.1:43229/health >/dev/null 2>&1; then break; fi
+  sleep 0.2
+done
+curl -fsS http://127.0.0.1:43229/health >/dev/null
+
 nginx -t -p "$TMP/" -c "$TMP/nginx.conf"
+nginx -p "$TMP/" -c "$TMP/nginx.conf"
+for _ in $(seq 1 40); do
+  if curl -kfsS https://127.0.0.1:18443/health >/dev/null 2>&1; then break; fi
+  sleep 0.2
+done
+
+REDIRECT="$(curl -sSI http://127.0.0.1:18080/ | tr -d '\r')"
+grep -q '301 Moved Permanently' <<<"$REDIRECT"
+grep -q 'Location: https://127.0.0.1:18443/' <<<"$REDIRECT"
+
+HEALTH="$(curl -kfsS https://127.0.0.1:18443/health)"
+grep -q '"path":"/health"' <<<"$HEALTH"
+GUEST="$(curl -kfsS https://127.0.0.1:18443/guest/bootstrap)"
+grep -q '"path":"/guest/bootstrap"' <<<"$GUEST"
+curl -kfsS https://127.0.0.1:18443/parent/dashboard | grep -q 'SPA shell OK'
+curl -kfsS https://127.0.0.1:18443/app.js | grep -q 'asset ok'
+HEADERS="$(curl -ksSI https://127.0.0.1:18443/)"
+grep -qi '^X-Frame-Options: DENY' <<<"$HEADERS"
+grep -qi '^X-Content-Type-Options: nosniff' <<<"$HEADERS"
 
 if ! id flamquiz >/dev/null 2>&1; then
   sudo useradd --system --no-create-home --shell /usr/sbin/nologin flamquiz
@@ -68,4 +122,4 @@ if [ ! -x /usr/bin/node ]; then
 fi
 systemd-analyze verify "$UNIT"
 
-echo "Nginx syntax and systemd unit verification: PASS"
+echo "Nginx syntax, HTTPS redirect, API proxy, SPA/static delivery and systemd unit verification: PASS"
