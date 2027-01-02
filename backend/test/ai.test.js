@@ -304,3 +304,22 @@ test('Mistral provider errors normalize rate limits without exposing provider pa
     return true;
   });
 });
+
+
+test('OpenAI keeps its image_url object shape while Mistral uses a string', async () => {
+  const requests = [];
+  for (const provider of ['openai', 'mistral']) {
+    const generate = createQuizGenerator({
+      provider,
+      apiKey: 'server-side-test-secret',
+      model: provider === 'mistral' ? 'mistral-small-2603' : 'gpt-6-luna',
+      fetchImpl: async (url, options) => {
+        requests.push(JSON.parse(options.body));
+        return openAiQuiz();
+      }
+    });
+    await generate({ prompt: 'Create a quiz', images: [tinyJpeg] });
+  }
+  assert.equal(typeof requests[0].messages[1].content[1].image_url, 'object');
+  assert.equal(typeof requests[1].messages[1].content[1].image_url, 'string');
+});
