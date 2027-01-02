@@ -15,6 +15,23 @@ const USER_ID = "33333333-3333-4333-8333-333333333333";
 const PASSWORD = "parent-pass";
 const ARTIFACT_DIR = process.env.HOME_NATIVE_ARTIFACT_DIR || "/tmp/home-native-v1-artifacts";
 
+async function waitForChildPickerWithDiagnostics(page, label) {
+  try {
+    await page.locator("#child-picker").waitFor({ timeout: 30000 });
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      url: location.pathname,
+      readyState: document.readyState,
+      title: document.title,
+      screens: [...document.querySelectorAll("[data-screen]")].map(node => node.getAttribute("data-screen")),
+      targets: ["#child-picker", "#auth-form", "#login-form", "[data-screen=profile-picker]"]
+        .map(selector => ({ selector, count: document.querySelectorAll(selector).length })),
+      localStorageKeys: Object.keys(localStorage)
+    })).catch(e => ({ diagnosticError: String(e) }));
+    console.error("CHILD_PICKER_DIAGNOSTIC", JSON.stringify({ label, state, originalError: String(error) }));
+    throw error;
+  }
+}
 async function reloadAndWaitForChildPickerWithDiagnostics(page, label) {
   const failedRequests = [];
   const onRequestFailed = request => failedRequests.push({
