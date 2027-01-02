@@ -236,6 +236,6 @@ Ce défaut est un conflit de port de l'environnement CI, pas un échec des tests
 
 **Correction isolée poussée :** commit `bbc930559e98dd448ae01c0e7a1a6eae656bfef4` sur `feat/preprod-runtime-bind-20270102`. Le step « Stack Supabase native jetable » définit désormais `SUPABASE_DB_PORT=55432` pour éviter le port occupé. Aucun code applicatif, test métier, migration ou configuration Supabase locale n'a été modifié par ce correctif.
 
-**État de preuve :** le commit de correction existe, mais aucun run GitHub Actions n'est encore associé à son SHA. L'API Contents utilisée pour pousser ce commit n'a pas déclenché le workflow ; le port alternatif reste donc à confirmer par une exécution réelle. Ne pas déclarer la campagne réparée/verte avant cette preuve.
+**État de preuve :** le run GitHub Actions `53298268891` a été déclenché sur le SHA exact `bbc930559e98dd448ae01c0e7a1a6eae656bfef4`. Au dernier relevé, Backend L1, Runtime L1, installation Chromium et syntaxe/photo L1 sont SUCCESS ; L2 Chromium est en cours ; les étapes Supabase et L3 sont encore en attente. Le port alternatif reste à confirmer par la réussite du démarrage Supabase dans ce run.
 
 Le filtre push temporaire M171 est conservé provisoirement sur cette branche jusqu'à obtention d'une exécution sur le commit corrigé. Après validation, le retirer dans un commit dédié et vérifier que le diff final ne contient plus de modification de workflow. Aucun PR, merge, déploiement, ni changement de `main`/`preserved/` n'a été effectué.
