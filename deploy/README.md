@@ -113,3 +113,14 @@ Ce paquet ne provisionne rien et ne valide pas : fournisseur/région, DNS, TLS r
 Le workflow `.github/workflows/linux-preprod-package.yml` exécute `deploy/scripts/validate.sh` sur un runner Linux Ubuntu. Le validateur contrôle les prérequis, les racines API, le proxy loopback, les placeholders de secrets, la politique caméra same-origin, puis démarre réellement Nginx avec certificat auto-signé temporaire et un serveur Node mock sur loopback. Il vérifie la redirection HTTP→HTTPS, le proxy live de `/health` et `/guest/bootstrap`, le fallback SPA, un asset statique, les réponses de `sw.js` et `offline-shell-manifest.json`, leurs en-têtes `Cache-Control: no-cache`, les en-têtes de sécurité et enfin `systemd-analyze verify`.
 
 Le smoke test API utilise volontairement un mock local : il valide le routage Nginx, pas le vrai backend ni Supabase hébergé. Le script ne démarre pas le service sous systemd et ne remplace pas un essai d'installation sur VM jetable. Les avertissements Nginx concernant la forme historique `listen ... http2` sont conservés pour compatibilité avec des versions Nginx plus anciennes ; ils ne sont pas des erreurs de syntaxe.
+
+
+## Smoke test après installation sur VM
+
+Après avoir installé une release sur une VM Linux jetable et configuré le domaine TLS, lancer depuis la racine du dépôt :
+
+```sh
+sudo bash deploy/scripts/smoke-installed.sh https://<domaine-approuve>
+```
+
+Ce contrôle est en lecture seule : il vérifie que le service systemd est actif, que le vrai backend répond sur loopback, que le port 43229 n'écoute que sur `127.0.0.1`, que le health check public traverse Nginx en HTTPS, que les en-têtes de sécurité sont présents, que le service worker et son manifeste sont revalidés sans cache et que le fallback SPA renvoie du HTML. Il ne crée ni compte ni donnée, ne modifie pas la base et ne teste pas les opérations métier authentifiées. Exécuter uniquement sur une VM de test sans données réelles ; la validation de sauvegarde/restauration et les parcours fonctionnels restent des étapes séparées.
