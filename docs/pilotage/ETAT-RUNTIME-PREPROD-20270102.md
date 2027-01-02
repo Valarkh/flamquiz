@@ -14,14 +14,15 @@
 Branche indépendante créée depuis le SHA runtime :
 
 - Branche : `ops/linux-preprod-package-20270102`
-- HEAD actuel : `bb5a0366728d06e4c0b72608e958e591e73b20df`
+- HEAD actuel : `4a8fd8c54c24c0e0227f560ad66bd4c207e664fe`
 - Répertoire `deploy/` : runbook de préproduction, unité systemd non privilégiée, modèle Nginx frontend/API, exemple d'environnement sans secrets, script de validation et workflow CI dédié.
 - Fichiers de validation : `deploy/scripts/validate.sh` et `.github/workflows/linux-preprod-package.yml`.
-- Run de validation du paquet : [53301442548](https://github.com/Valarkh/flamquiz/actions/runs/53301442548)
-- SHA exact testé : `bb5a0366728d06e4c0b72608e958e591e73b20df`
-- Conclusion : **SUCCESS**. Les contrôles statiques des routes API et des protections systemd, la syntaxe Nginx avec certificat auto-signé temporaire et ports non privilégiés, ainsi que `systemd-analyze verify` ont réussi.
+- Run de validation du paquet : [53302391509](https://github.com/Valarkh/flamquiz/actions/runs/53302391509)
+- SHA exact testé : `4a8fd8c54c24c0e0227f560ad66bd4c207e664fe`
+- Conclusion : **SUCCESS**. Les contrôles statiques, le démarrage temporaire de Nginx avec certificat auto-signé, la redirection HTTP→HTTPS, le proxy API loopback (`/health` et `/guest/bootstrap`), le fallback SPA, la livraison d'un asset statique, les en-têtes de sécurité et `systemd-analyze verify` ont réussi.
+- Le workflow utilise une API mock locale : il valide le routage Nginx, pas le démarrage du vrai backend connecté à Supabase.
 - Deux premières exécutions du validateur ont échoué sur des contraintes du runner (accès aux journaux/ports privilégiés, puis chemin Node absent dans l'image). Le script a été corrigé ; le run réussi est celui du SHA exact ci-dessus.
-- Cette CI valide les fichiers de configuration et quelques invariants statiques. Elle ne démarre pas le service dans systemd, ne valide pas les permissions d'une installation complète et ne remplace pas un essai d'installation sur VM Linux jetable.
+- Cette CI démarre Nginx et un mock API temporaire pour le smoke test du proxy. Elle ne démarre pas le vrai backend sous systemd, ne valide pas les permissions d'une installation complète, ne teste pas Supabase hébergé et ne remplace pas un essai d'installation sur VM Linux jetable.
 - Le paquet reste un modèle à adapter : il ne provisionne aucun serveur et n'installe aucun service. Domaines, certificats, chemins, permissions et paramètres de sécurité devront être vérifiés sur VM avant usage.
 - Aucun fournisseur, compte, région, domaine ou ressource cloud n'a été sélectionné ni créé.
 
@@ -45,3 +46,17 @@ Aucun merge, PR, déploiement ou modification de `main` / `preserved/` n'a été
 - Backend L1 et Runtime L1 : SUCCESS sur les deux nouveaux SHAs.
 - Campagne applicative complète M171 : runtime run [53301437839](https://github.com/Valarkh/flamquiz/actions/runs/53301437839), packaging run [53301442547](https://github.com/Valarkh/flamquiz/actions/runs/53301442547) — en cours au moment de cette mise à jour. Ne pas annoncer de validation complète avant leur conclusion.
 - CI dédiée paquet Linux : run [53301442548](https://github.com/Valarkh/flamquiz/actions/runs/53301442548), SUCCESS sur le SHA packaging exact `bb5a0366728d06e4c0b72608e958e591e73b20df`.
+
+
+## Smoke test Linux local complémentaire — 2 janvier 2027
+
+Sur un conteneur Debian 13 local (Node v22.16.0, Nginx 1.26.3, systemd-analyze 257), le modèle Nginx a été exercé avec un certificat auto-signé et une API Node mock sur loopback :
+
+- HTTP redirigé vers HTTPS.
+- `/health` et `/guest/bootstrap` relayés vers `127.0.0.1:43229`.
+- Route SPA inconnue renvoyée vers `index.html`.
+- Asset statique servi correctement.
+- Vérification des en-têtes `X-Frame-Options` et `X-Content-Type-Options`.
+- Unité systemd vérifiée par `systemd-analyze verify` sur Debian 13.
+
+Résultat : **PASS**. Ce test local n'est pas une VM isolée, ne démarre pas systemd en PID 1 et utilise un mock API ; il ne valide donc ni le vrai backend, ni les permissions complètes de release, ni un déploiement hébergé.
