@@ -289,10 +289,10 @@ function providerHttpError(response) {
 }
 
 function usageFrom(provider, raw) {
-  const usage = raw && typeof raw === 'object' ? raw.usage : null;
+  const usage = raw && typeof raw === 'object' ? (provider === 'gemini' ? raw.usageMetadata : raw.usage) : null;
   if (!usage || typeof usage !== 'object') return null;
-  const inputTokens = Number(usage.input_tokens ?? usage.prompt_tokens);
-  const outputTokens = Number(usage.output_tokens ?? usage.completion_tokens);
+  const inputTokens = Number(usage.input_tokens ?? usage.prompt_tokens ?? usage.promptTokenCount);
+  const outputTokens = Number(usage.output_tokens ?? usage.completion_tokens ?? usage.candidatesTokenCount);
   if (!Number.isSafeInteger(inputTokens) && !Number.isSafeInteger(outputTokens)) return null;
   return {
     inputTokens: Number.isSafeInteger(inputTokens) && inputTokens >= 0 ? inputTokens : null,
@@ -301,7 +301,7 @@ function usageFrom(provider, raw) {
 }
 
 export function assertProviderConfigured({ provider, apiKey, model } = {}) {
-  assert(provider === 'anthropic' || provider === 'openai', 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider is not configured');
+  assert(provider === 'anthropic' || provider === 'openai' || provider === 'gemini', 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider is not configured');
   assert(typeof apiKey === 'string' && apiKey.length >= 10, 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider credentials are not configured');
   assert(typeof model === 'string' && model.trim().length > 0, 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI model is not configured');
 }
@@ -338,6 +338,19 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
           headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
           body: JSON.stringify({ model, max_tokens: 3500, system, messages: [{ role: 'user', content }] })
         });
+      } else if (provider === 'gemini') {
+        const parts = [{ text: prompt }];
+        for (const image of parsed) parts.push({ inlineData: { mimeType: image.mediaType, data: image.data } });
+        const endpoint = baseUrl || 'https://generativelanguage.googleapis.com/v1beta';
+        response = await fetchImpl(endpoint.replace(/\\/$/, '') + '/models/' + encodeURIComponent(model) + ':generateContent', {
+          ...common,
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: 'user', parts }],
+            generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 3500 }
+          })
+        });
       } else {
         const content = [{ type: 'text', text: prompt }];
         for (const image of parsed) content.push({ type: 'image_url', image_url: { url: 'data:' + image.mediaType + ';base64,' + image.data } });
@@ -353,9 +366,15 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
         ? (Array.isArray(raw?.content)
           ? raw.content.filter(part => part && part.type === 'text' && typeof part.text === 'string').map(part => part.text).join('\n')
           : null)
-        : raw?.choices?.[0]?.message?.content;
-      const termination = provider === 'anthropic' ? raw?.stop_reason : raw?.choices?.[0]?.finish_reason;
-      if (termination === 'max_tokens' || termination === 'length' || termination === 'content_filter' || termination === 'refusal') {
+        : provider === 'gemini'
+          ? (Array.isArray(raw?.candidates?.[0]?.content?.parts)
+            ? raw.candidates[0].content.parts.filter(part => part && typeof part.text === 'string').map(part => part.text).join('\n')
+            : null)
+          : raw?.choices?.[0]?.message?.content;
+      const termination = provider === 'anthropic' ? raw?.stop_reason
+        : provider === 'gemini' ? raw?.candidates?.[0]?.finishReason
+          : raw?.choices?.[0]?.finish_reason;
+      if (termination === 'max_tokens' || termination === 'length' || termination === 'content_filter' || termination === 'refusal' || termination === 'SAFETY' || termination === 'RECITATION') {
         fail(502, 'AI_RESPONSE_INVALID', 'AI provider did not complete an acceptable quiz response');
       }
       const quiz = validateQuiz(extractJson(text));
