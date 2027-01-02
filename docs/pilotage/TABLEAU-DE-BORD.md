@@ -168,3 +168,13 @@ Les runs intermédiaires [53303348476](https://github.com/Valarkh/flamquiz/actio
 - [ ] Installation effective sur VM Linux jetable et tests appareils physiques.
 
 Le run M171 précédent [53303574192](https://github.com/Valarkh/flamquiz/actions/runs/53303574192) a été annulé par les pushes successifs ; il n'est pas compté comme une validation.
+
+
+### Clôture M171 — paquet Linux
+
+- [x] Campagne applicative M171 complète : [run 53303808108](https://github.com/Valarkh/flamquiz/actions/runs/53303808108), **SUCCESS**, SHA exact `c50686a39ca03b8e5f850daf93c02da09ef8d7b2`, 16 étapes principales réussies.
+- [x] CI dédiée du paquet : [run 53303808116](https://github.com/Valarkh/flamquiz/actions/runs/53303808116), **SUCCESS**, même SHA.
+- [ ] Installation effective sur VM Linux jetable, vérification du vrai backend sous systemd, rollback et tests appareils physiques.
+- [ ] Services hébergés, OAuth Google réel et IA externe.
+
+La campagne CI ne vaut pas déploiement ni test sur VM réelle.
