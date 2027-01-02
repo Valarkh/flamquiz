@@ -89,3 +89,43 @@ Une génération réussie ne valide pas la qualité pédagogique : chaque quiz d
 - Aucune clé Google existante n'a été utilisée ; Gemini reste hors runtime enfant. GPT-6 Luna est uniquement présélectionné pour un test adulte local, sans activation effective.
 - Aucun appel réel, coût, changement de compte, déploiement ou modification Hostinger n'a été effectué.
 - `main`, `preserved/` et le site e-commerce Hostinger restent hors périmètre.
+
+
+## Mesure du coût réel par génération (mise à jour du 2 janvier 2027)
+
+### Ce qui est déjà mesuré dans le backend
+
+Le registre M178 conserve les compteurs `input_tokens` et `output_tokens` retournés par le fournisseur pour les générations réussies. Les métriques exposent actuellement le coût comme `not_measured` : aucun tarif fournisseur n'est configuré et aucune facture API n'a été rapprochée. Les tentatives interrompues ou rejetées peuvent être facturées même si aucun quiz n'est publié ; elles ne doivent donc pas être considérées comme gratuites.
+
+### Barème de référence
+
+Pour GPT-6 Luna, traitement Standard et contexte court, la page officielle de tarification indique :
+- entrée : 0,10 USD par million de tokens ;
+- entrée mise en cache : 0,01 USD par million ;
+- sortie : 0,50 USD par million.
+
+Les tarifs peuvent changer. Le relevé d'usage et la facture du projet API prévalent sur toute estimation locale. Une option de traitement régional peut appliquer une majoration ; elle devra être intégrée si elle est activée.
+
+Formule de base, sans cache :
+`coût USD = (tokens entrée × 0,10 + tokens sortie × 0,50) / 1 000 000`
+
+### Fourchette provisoire de planification
+
+Hypothèse de travail pour un quiz de huit questions à partir d'une leçon photographiée :
+- entrée totale, consignes + images : 4 000 à 14 000 tokens ;
+- sortie : 2 000 à 4 000 tokens.
+
+Cela donne environ **0,0014 à 0,0034 USD par quiz** au tarif Standard, hors cache, taxes et éventuelle majoration régionale. Une enveloppe provisoire de **0,005 USD par génération** reste donc une marge de planification, pas un coût observé ni un plafond fournisseur.
+
+### Campagne de mesure obligatoire avant arbitrage économique
+
+1. Utiliser 30 images de leçons synthétiques, sans données personnelles.
+2. Pour chaque génération, relever modèle exact, tokens d'entrée/sortie, durée, nombre de questions publiées, nombre d'appels et état final.
+3. Calculer le coût estimé de chaque appel à partir du barème daté ; distinguer génération réussie, refus, erreur, timeout et issue inconnue.
+4. Comparer les totaux estimés avec le tableau d'usage et la facturation du projet API.
+5. Rapporter moyenne, médiane, p95, maximum, coût par quiz publié et coût par question publiée.
+6. Refaire le calcul si le modèle, le barème, le mode de traitement ou la taille des images change.
+
+Ne pas multiplier seulement le coût des générations réussies pour estimer le budget : inclure les appels échoués ou incertains susceptibles d'avoir été facturés. Ne pas confondre quota pédagogique Flam'Quiz et limite de dépenses du fournisseur.
+
+Référence tarifaire officielle : https://developers.openai.com/api/docs/pricing
