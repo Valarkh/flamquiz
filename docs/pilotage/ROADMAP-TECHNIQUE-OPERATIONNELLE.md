@@ -343,3 +343,14 @@ L'utilisateur a créé une clé Google AI Studio. L'adaptateur backend `gemini` 
 
 
 Durcissement complémentaire du build frontend : les variables `GEMINI_API_KEY` et `GOOGLE_API_KEY` sont désormais explicitement refusées par le garde-fou de secrets, avec tests. CI Hostinger #18 SUCCESS sur SHA `1a86859c7dbf87d7b7ee943cc7555f204bca16e5` : https://github.com/Valarkh/flamquiz/actions/runs/53308735084
+
+
+## Cadrage fournisseur IA — tests internes et application enfant (2 janvier 2027)
+
+Une décision de pilotage dédiée est consignée dans [DECISION-FOURNISSEUR-IA-TESTS-20270102.md](./DECISION-FOURNISSEUR-IA-TESTS-20270102.md).
+
+- Gemini Developer API : conserver l'adaptateur technique livré, mais ne pas l'activer dans le runtime Flam’Quiz accessible aux enfants. Les conditions supplémentaires interdisent l'usage dans une application dirigée vers ou susceptible d'être consultée par des moins de 18 ans ; le palier payant ne supprime pas cette restriction.
+- Palier gratuit : certains modèles et projets éligibles disposent de quotas limités et spécifiques au modèle. Ne pas activer de facturation pour les tests internes. N'utiliser que des données synthétiques ; la possibilité d'utiliser un outil interne d'auteur pour produire des contenus destinés ultérieurement à une application enfant reste à faire confirmer par écrit par Google.
+- Alternative à étudier : OpenAI API documente des garde-fous pour les applications servant des mineurs, mais elle est facturée séparément de ChatGPT et les exigences de rétention/données doivent être évaluées ; ce n'est pas présumé gratuit.
+- Évaluer en parallèle un modèle local/open-weight, en tenant compte du coût matériel/maintenance et de la qualité vision/JSON.
+- Aucune clé réelle, aucun appel fournisseur, aucune facturation ou déploiement n'a été activé. La CI Gemini #18 [53308735084](https://github.com/Valarkh/flamquiz/actions/runs/53308735084) est SUCCESS sur le SHA exact `1a86859c7dbf87d7b7ee943cc7555f204bca16e5`, mais valide uniquement le code et ses tests.
