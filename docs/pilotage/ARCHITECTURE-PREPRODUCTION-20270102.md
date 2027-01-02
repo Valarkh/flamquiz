@@ -292,3 +292,12 @@ Ce scénario est économique mais non managé : prévoir durcissement SSH, pare-
 - Scaleway Virtual Instances : https://www.scaleway.com/fr/tarifs/virtual-instances/
 - Render régions : https://render.com/docs/regions ; tarifs : https://render.com/pricing
 - Koyeb régions : https://www.koyeb.com/docs/reference/regions ; tarifs : https://www.koyeb.com/pricing
+
+
+### Inventaire des éléments de déploiement — avant provisionnement
+
+Inspection du code sur `feat/preprod-runtime-bind-20270102` : les dépendances et builds sont séparés entre `backend/package.json` (API Node) et `runtime-app/package.json` (Vite). Le frontend se construit depuis `runtime-app` avec `npm ci` puis `npm run build` ; le backend démarre via `backend/src/server.js` et exige `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` et `DATABASE_URL`, plus les variables optionnelles documentées dans le code. Aucun `Dockerfile`, `.dockerignore`, unité `systemd` ou configuration Nginx dédiée n'a été trouvé à la racine ni dans `backend/` lors de l'inventaire.
+
+Conséquence : la CI complète valide le code et les parcours, mais il n'existe pas encore de paquet de déploiement reproductible pour un VPS. Avant toute mise en service, il faudra livrer un runbook d'installation et de mise à jour, un service Node non privilégié avec arrêt propre, un reverse proxy HTTPS, le service statique Vite, la gestion sûre des secrets et une procédure de retour arrière. Ces livrables peuvent être préparés sans créer de serveur ; ils restent distincts de toute mise en production.
+
+Le README backend a aussi été corrigé sur `feat/preprod-runtime-bind-20270102` (commit `46960d8f8ea906e2c76b1d431844777c2f944694`) pour retirer deux informations devenues obsolètes : l'ancienne branche de reconstruction et l'affirmation que `/health` expose encore les métriques. Son run CI `53300039110` est en cours au moment de cette note ; aucune validation n'est revendiquée avant son verdict.
