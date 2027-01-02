@@ -496,7 +496,7 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
       const completedBefore = await state.sql`select count(*)::int as n from flamquiz.ai_generations where profile_id = ${state.aliceId} and status = 'completed'`;
       await createQuizViaUi(page, png);
       await page.locator('[data-photo-result]').waitFor({ timeout: 90000 });
-      await page.getByText(/2 questions · résultat vérifié/).waitFor({ timeout: 30000 });
+      await page.locator('[data-photo-result]').getByText(/2 questions · .* · résultat vérifié/).waitFor({ timeout: 30000 });
       assert.equal(providerState.calls - callsBefore, 1);
       const created = await state.sql`select status, quota_debited, quiz_id, generation_id, question_count from flamquiz.ai_generations where profile_id = ${state.aliceId} order by created_at desc limit 1`;
       assert.equal(created[0].status, 'completed');

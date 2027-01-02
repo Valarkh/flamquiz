@@ -142,6 +142,8 @@ async function generateLegacy(flow) {
   const generate = flow.page.getByRole('button', { name: 'Lancer la création', exact: true });
   await generate.waitFor({ state: 'visible', timeout: 30000 });
   assert.equal(await generate.isDisabled(), false);
+  const tip = flow.page.getByRole('dialog', { name: 'Astuce du jour' });
+  if (await tip.count()) await tip.getByRole('button', { name: 'J’ai compris !' }).click();
   await generate.click();
 }
 
