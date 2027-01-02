@@ -1,0 +1,58 @@
+name: M199-B synthetic corpus build (offline)
+
+on:
+  push:
+    branches:
+      - prep/m199b-synthetic-benchmark-20270102
+    paths:
+      - backend/scripts/m199b-build-synthetic-corpus.py
+      - .github/workflows/m199b-synthetic-corpus.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install image library
+        run: python -m pip install --quiet pillow
+      - name: Generate synthetic supports
+        run: python backend/scripts/m199b-build-synthetic-corpus.py
+      - name: Validate corpus and answer-key separation
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          root = Path("artifacts/m199-b-corpus")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          assert len(manifest) == 24, len(manifest)
+          ids = [row["id"] for row in manifest]
+          assert len(ids) == len(set(ids)), "duplicate fixture id"
+          assert sum(row["family"] == "print" for row in manifest) == 6
+          assert sum(row["family"] == "hand" for row in manifest) == 4
+          assert sum(row["family"] == "table" for row in manifest) == 4
+          assert sum(row["family"] == "diagram" for row in manifest) == 4
+          assert sum(row["family"] == "degraded" for row in manifest) == 6
+          for row in manifest:
+              path = Path(row["image"])
+              assert path.is_file(), path
+              with Image.open(path) as image:
+                  assert image.width >= 1200 and image.height >= 800, (row["id"], image.size)
+              assert row["expectedFacts"] and row["forbiddenClaims"]
+          print("PASS: 24 unique supports; families, image dimensions and answer keys verified.")
+          PY
+      - name: Upload offline corpus
+        uses: actions/upload-artifact@v4
+        with:
+          name: m199-b-synthetic-corpus
+          path: artifacts/m199-b-corpus/
+          if-no-files-found: error
+          retention-days: 30
