@@ -187,6 +187,22 @@ test("M187 sélection mixte invalide : aucun envoi partiel, aucun pending et auc
   assert.doesNotMatch(html, /valide.jpg|corrompue.png|createImageBitmap|toBlob/);
 });
 
+test("M187 photo native : une image optimisée à la sélection n'est pas recompressée au démarrage", async () => {
+  let sanitizeCalls = 0;
+  const harness = makeHarness({
+    sanitizeImpl: async () => {
+      sanitizeCalls += 1;
+      return new Blob(["optimized"], { type: "image/jpeg" });
+    }
+  });
+  assert.equal(await harness.controller.selectFiles([photo("lecon.jpg")]), true);
+  assert.equal(sanitizeCalls, 1);
+  assert.equal(await harness.controller.generate(), true);
+  assert.equal(sanitizeCalls, 1);
+  assert.equal(harness.calls.generate.length, 1);
+  assert.equal(harness.calls.generate[0].args.images[0].type, "image/jpeg");
+});
+
 test("M187 génération : contrat exact-8, anti-double-clic, résultat validé avant lancement", async () => {
   let resolveGeneration;
   const calls = [];
