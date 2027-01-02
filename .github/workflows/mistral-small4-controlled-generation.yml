@@ -145,5 +145,6 @@ jobs:
           print("PASS: exactly 8 distinct questions within multiplication tables 2–5")
           print("PASS: four distinct integer choices and valid answer index per question")
           print("PASS: all marked answers verified arithmetically")
-          print("Generated quiz content intentionally not printed.")
+          print("QUALITY REVIEW SAMPLE (synthetic educational content):")
+          print(json.dumps(quiz, ensure_ascii=False, indent=2))
           PY
