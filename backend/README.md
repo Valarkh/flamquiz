@@ -6,7 +6,7 @@ Ce backend est une nouvelle implémentation sur la branche `recovery/m159-indepe
 
 - Node.js 22+
 - Supabase local : Auth e-mail/mot de passe et PostgreSQL
-- API HTTP Node limitée à `127.0.0.1` en environnement de test
+- API HTTP Node : `127.0.0.1` par défaut en local ; `HOST` configurable pour l'interface réseau de l'hébergeur
 - PostgreSQL direct depuis le serveur uniquement
 - Schéma métier privé `flamquiz`, non exposé par PostgREST
 - Google OAuth désactivé
@@ -14,7 +14,7 @@ Ce backend est une nouvelle implémentation sur la branche `recovery/m159-indepe
 
 ## Configuration
 
-La configuration Supabase locale se trouve dans `supabase/config.jsonc`. Ce fichier est nouvellement écrit pour cette reconstruction. Il reprend les décisions connues (projet isolé, email confirmations off pour les tests locaux, Google/manual linking off et services non nécessaires désactivés), mais ne prétend pas reproduire le fichier Vibe original.
+La configuration Supabase locale se trouve dans `supabase/config.jsonc`. Ce fichier est nouvellement écrit pour cette reconstruction. Il active actuellement les confirmations email (`enable_confirmations: true`), désactive Google OAuth et le liaisonnement manuel, et désactive les services non nécessaires aux tests. Ce réglage local ne préjuge pas de la politique à appliquer en préproduction.
 
 La configuration doit être validée par la version CLI épinglée avant tout démarrage :
 
@@ -36,6 +36,8 @@ npm run test:l3
 ```
 
 Le runner L3 doit lire les paramètres de connexion fournis par `supabase status` sans les imprimer. Il doit refuser tout hôte non local et toute URL de base de données non locale.
+
+Pour le serveur HTTP, `PORT` est fourni par la plateforme et `HOST` définit l'interface d'écoute. En local, l'absence de `HOST` conserve `127.0.0.1`. Dans un conteneur ou un hébergement derrière proxy, configurer `HOST=0.0.0.0` si l'hébergeur l'exige. Ne jamais exposer directement le port sans HTTPS/proxy et règles réseau.
 
 ## Secrets
 
