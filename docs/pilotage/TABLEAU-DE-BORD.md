@@ -146,3 +146,15 @@ Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-2027010
 - [ ] Choix explicite du fournisseur et de la région UE ; aucune ressource cloud créée.
 
 Détail et limites : [État runtime et préproduction](./ETAT-RUNTIME-PREPROD-20270102.md).
+
+
+### Complément paquet Linux — durcissement service worker et caméra (2 janvier)
+
+- [x] Autoriser la caméra uniquement same-origin dans la politique Permissions-Policy ; microphone et géolocalisation restent refusés.
+- [x] Ajouter `Cache-Control: no-cache` à `/sw.js` et `/offline-shell-manifest.json` pour permettre la détection des nouvelles releases offline.
+- [x] Étendre le validateur au smoke test live des deux fichiers et de leurs en-têtes, avec API mock loopback.
+- [x] Documenter précisément le périmètre et les limites du smoke test dans `deploy/README.md`.
+- [ ] CI dédiée et campagne M171 sur SHA `6a260fed8fb88c1da85135a4ae256aafc4ad16c2` : runs [53303574201](https://github.com/Valarkh/flamquiz/actions/runs/53303574201) et [53303574192](https://github.com/Valarkh/flamquiz/actions/runs/53303574192), en attente de conclusion.
+- [ ] VM Linux jetable et essais sur appareils physiques restent à faire.
+
+Les runs intermédiaires [53303348476](https://github.com/Valarkh/flamquiz/actions/runs/53303348476) et [53303509617](https://github.com/Valarkh/flamquiz/actions/runs/53303509617) ont échoué sur des assertions/configurations de test ; leurs causes ont été corrigées dans la branche, sans modifier le backend applicatif.
