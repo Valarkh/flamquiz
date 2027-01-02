@@ -117,3 +117,43 @@ Un audit avec preuves de code et tests, puis une proposition de petites modifica
 ## 7. Conclusion initiale
 
 Flam'Quiz possède déjà une fondation utile : idempotence par identifiant de génération, empreinte de requête, quotas atomiques, limite de concurrence, journalisation de compteurs de tokens et absence de retry automatique. Les gains les plus rapides ne consistent donc pas à recréer un cache ou un système de quotas, mais à mieux exploiter ces fondations : s'assurer que les retries réutilisent le même generationId, agréger les métriques existantes, réduire prudemment le prompt/la sortie, puis éviter les appels IA pour les contenus déjà validés ou déterministes.
+
+
+## 8. Vérifications approfondies — cycle client et métriques (2 janvier 2027)
+
+### 8.1 Idempotence client : fondation déjà présente
+L'inspection de `runtime/src/claude-compat.js` confirme que :
+- l'intention de génération est conservée dans `localStorage` sous une clé par profil ;
+- elle contient un `generationId` et une empreinte de la demande, pas les images elles-mêmes ;
+- la même intention conserve son identifiant à travers les erreurs réseau et rechargements ;
+- avant de créer une nouvelle intention avec un contenu différent, le client vérifie l'état de la précédente auprès du serveur ;
+- le client ne supprime l'intention durable qu'après résolution valide ou échec définitif.
+
+Le contrôleur photo (`runtime-app/src/native-photo.js`) valide les photos à la sélection. Au clic de génération, il rappelle la routine de validation, mais les éléments déjà marqués valides et disposant d'un résultat `sanitized` ne sont pas recompressés : la liste des éléments à traiter est vide. Il ne faut donc pas présumer qu'il existe une double compression effective sur le chemin normal.
+
+**Conclusion :** ne pas réimplémenter l'idempotence ni modifier le cycle `generationId` sans un test ciblé montrant un défaut. Le risque de double génération est déjà traité de façon substantielle.
+
+### 8.2 Découverte prioritaire : les tokens sont stockés mais absents de l'agrégat de métriques
+Dans `backend/src/ai-generations.js`, la finalisation d'une génération enregistre déjà `input_tokens` et `output_tokens` à partir de `generated.usage`. La vue individuelle les expose aussi.
+En revanche, la fonction `getMetrics(principal)` agrège actuellement les statuts, tentatives, durées, octets générés, questions et classifications, mais sa requête SQL ne sélectionne pas `input_tokens` / `output_tokens` et son résultat ne calcule aucun total ou moyenne de tokens.
+
+C'est une amélioration à fort rendement et faible risque : enrichir l'agrégat existant avec les sommes et moyennes des tokens d'entrée et de sortie, en conservant les valeurs inconnues à `null` et en documentant le périmètre des seules générations terminées. Aucun appel Mistral supplémentaire n'est requis.
+
+Tests à prévoir :
+- sommes exactes sur plusieurs générations avec compteurs connus ;
+- génération sans usage fournisseur : inconnue, pas assimilée à zéro ;
+- génération échouée ou `outcome_unknown` : séparée des consommations confirmées ;
+- division par zéro / absence de générations ;
+- isolation stricte famille/profil ;
+- aucune fuite de prompt, image, identifiant d'enfant ou secret.
+
+### 8.3 Tarif et coût
+Le champ `cost` reste explicitement `not_measured` tant que le tarif effectif applicable n'est pas configuré. Ne pas renseigner de prix supposé. Le futur calcul doit être versionné par fournisseur, modèle, devise, unité tarifaire et période de validité ; distinguer coût calculé depuis les tokens de facture réelle.
+
+### 8.4 Ordre ajusté après vérification
+1. Laisser Vibe terminer le benchmark photo A/B.
+2. Sur une branche indépendante, ajouter uniquement les agrégats tokens à `getMetrics` et les tests associés ; cette tâche ne touche pas au sanitiseur, au contrôleur photo ni au prompt.
+3. Ensuite seulement, examiner la compaction du prompt système et la limite de sortie, avec benchmark de qualité.
+4. Prototyper OCR local et génération déterministe séparément.
+
+Cette tâche d'agrégation des tokens est désormais le meilleur prochain chantier de code : elle transforme les données d'usage déjà acquises en indicateurs immédiatement exploitables, sans provoquer de consommation API additionnelle.
