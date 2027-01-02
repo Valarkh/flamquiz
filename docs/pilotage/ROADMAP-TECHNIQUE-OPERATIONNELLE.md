@@ -13,7 +13,7 @@
 | `main` | `7c66278daa1d6be77b0b0ef79eaebc4660657147` | Référence historique protégée ; intacte |
 | Branche d'intégration cible | `integration/progression-hardening-m171-20261229` @ `6b1be45a22837bd2140772a947c9cbb13e3f2873` | Base d'intégration à mettre à jour via une seule PR consolidée |
 | Branche de validation CI | `integration/candidate-validation-20270102` @ `476cdc239bbccac23517c5795df11d69653dafa0` | P9 + adaptation CI + correctif test M170-B1 ; 11/11 workflows SUCCESS |
-| Branche candidate à éprouver | `fix/p9-r3-r5-schema-modernization-20270102` @ `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52` | Descend de la branche d'intégration, 52 commits en avance, 0 en retard |
+| Base P9 consolidée | `fix/p9-r3-r5-schema-modernization-20270102` @ `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52` | Descend de la branche d'intégration, 52 commits en avance, 0 en retard |
 | Dernier code M198 | `vibe/m198-generation-contract-47ef92` @ `bc4fdbfd9220ef413aaaee6e1a1f729b473c556b` | La branche P9 est 7 commits en avance, 0 en retard |
 | PR #87 / M199 isolée | `vibe/m199-offline-shell-47ef92` @ `a61c7a500b8f94267ad109f27fe98741adf24749` | Branche séparée, plus ancienne que la chaîne M197–M198 |
 | PR #88 / M197 | `vibe/m197-p9-r2-photo-47ef92` @ `80e34c7ac939911d60c20393ed7d0f700eef4c78` | Étape de la chaîne intégrée |
@@ -21,7 +21,7 @@
 | PR #90 / M201 | `vibe/m201-ai-quota-contract-47ef92` @ `33650d4bf8bc5c468004249655f0e5a5e6a1a24e` | Étape de la chaîne intégrée |
 | PR #91 / M198 | `vibe/m198-generation-contract-47ef92` @ `bc4fdbfd9220ef413aaaee6e1a1f729b473c556b` | Tête de la chaîne #88–#91 |
 
-Les comparaisons GitHub confirment que la branche P9 est un descendant linéaire de la branche d'intégration et de M198. Elle constitue donc la meilleure **candidate à éprouver**, pas encore une version validée pour déploiement.
+Les comparaisons GitHub confirment que la branche P9 est un descendant linéaire de la branche d'intégration et de M198. La branche dérivée `integration/candidate-validation-20270102` est la candidate CI validée (11/11 SUCCESS), mais elle n'est pas encore intégrée ni prête au déploiement.
 
 ### Dépendances PR : résultat de la revue
 
