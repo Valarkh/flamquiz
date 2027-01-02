@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 23,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 2336,
+    "outputTokens": 502,
+    "totalTokens": 2838,
+    "raw": {
+      "prompt_tokens": 2336,
+      "total_tokens": 2838,
+      "completion_tokens": 502,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "9b98d661cab449c5a8d71f5bc20b1fa5",
+    "created": 1798915061,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 2336,
+      "total_tokens": 2838,
+      "completion_tokens": 502,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Verbes et sujets dans des phrases simples\",\n  \"subject\": \"Français\",\n  \"questions\": [\n    {\n      \"q\": \"Quel est le verbe conjugué dans la phrase A : 'Les enfants jouent dans la cour.' ?\",\n      \"choices\": [\"jouent\", \"cour\", \"enfants\", \"dans\"],\n      \"answer\": 0,\n      \"why\": \"Le verbe conjugué est 'jouent' car il exprime l'action effectuée par les enfants.\",\n      \"tip\": \"Cherche le mot qui indique ce que font les enfants.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"La question repose sur une lecture directe de la phrase sans besoin de support visuel ou d'interaction physique.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Quel est le sujet du verbe dans la phrase B : 'Le chien dort.' ?\",\n      \"choices\": [\"dort\", \"chien\", \"le\", \"dans\"],\n      \"answer\": 1,\n      \"why\": \"Le sujet du verbe 'dort' est 'chien' car c'est lui qui effectue l'action.\",\n      \"tip\": \"Le sujet est celui qui fait l'action du verbe.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"La question repose sur une lecture directe de la phrase sans besoin de support visuel ou d'interaction physique.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Quel est le verbe conjugué à la première personne du pluriel dans la phrase C : 'Nous finissons nos devoirs.' ?\",\n      \"choices\": [\"finissons\", \"devoirs\", \"nos\", \"nous\"],\n      \"answer\": 0,\n      \"why\": \"Le verbe conjugué à la première personne du pluriel est 'finissons' car il est précédé de 'Nous'.\",\n      \"tip\": \"Repère le pronom 'Nous' et le verbe qui l'accompagne.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"La question repose sur une lecture directe de la phrase sans besoin de support visuel ou d'interaction physique.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

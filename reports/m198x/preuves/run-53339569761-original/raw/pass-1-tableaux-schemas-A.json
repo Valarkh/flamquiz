@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 7,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 3039,
+    "outputTokens": 436,
+    "totalTokens": 3475,
+    "raw": {
+      "prompt_tokens": 3039,
+      "total_tokens": 3475,
+      "completion_tokens": 436,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "d4ac4437ba9b4ce19339679226969415",
+    "created": 1798914760,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 3039,
+      "total_tokens": 3475,
+      "completion_tokens": 436,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Lire un tableau de fruits\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Combien y a-t-il de pommes dans le tableau ?\",\n      \"choices\": [\"12\", \"9\", \"21\", \"15\"],\n      \"answer\": 0,\n      \"why\": \"Le tableau indique que la quantité de pommes (ID A) est 12.\",\n      \"tip\": \"Cherche la ligne marquée A dans le tableau.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"La question repose sur une lecture directe du tableau sans besoin de calcul ou de support visuel supplémentaire.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Combien y a-t-il de poires dans le tableau ?\",\n      \"choices\": [\"12\", \"9\", \"21\", \"7\"],\n      \"answer\": 1,\n      \"why\": \"Le tableau indique que la quantité de poires (ID B) est 9.\",\n      \"tip\": \"Repère la ligne marquée B dans le tableau.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"La question repose sur une lecture directe du tableau sans besoin de calcul ou de support visuel supplémentaire.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Quel est le total de fruits dans le tableau ?\",\n      \"choices\": [\"12\", \"9\", \"21\", \"30\"],\n      \"answer\": 2,\n      \"why\": \"Le tableau indique que le total (ID C) est 21.\",\n      \"tip\": \"Cherche la ligne marquée C dans le tableau.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"La question repose sur une lecture directe du tableau sans besoin de calcul ou de support visuel supplémentaire.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

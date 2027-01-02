@@ -1,0 +1,1696 @@
+[
+  {
+    "pass": 1,
+    "caseId": "calcul",
+    "contentIdentical": false,
+    "A": {
+      "title": "Calculs de multiplications CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 3 multiplié par 4 ?",
+          "choices": [
+            "7",
+            "10",
+            "12",
+            "14"
+          ],
+          "answer": 2,
+          "why": "3 × 4 signifie 3 groupes de 4 éléments, soit 4 + 4 + 4 = 12.",
+          "tip": "Compte 4 trois fois : 4, 8, 12.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 2 multiplié par 5 ?",
+          "choices": [
+            "7",
+            "9",
+            "10",
+            "12"
+          ],
+          "answer": 2,
+          "why": "2 × 5 signifie 2 groupes de 5 éléments, soit 5 + 5 = 10.",
+          "tip": "Compte 5 deux fois : 5, 10.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 4 multiplié par 4.",
+          "choices": [
+            "8",
+            "12",
+            "16",
+            "20"
+          ],
+          "answer": 2,
+          "why": "4 × 4 signifie 4 groupes de 4 éléments, soit 4 + 4 + 4 + 4 = 16.",
+          "tip": "Compte 4 quatre fois : 4, 8, 12, 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Calculs de multiplication CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 3 × 4 ?",
+          "choices": [
+            "10",
+            "12",
+            "14",
+            "16"
+          ],
+          "answer": 1,
+          "why": "3 multiplié par 4 donne 12 car 3 groupes de 4 objets font 12 objets au total.",
+          "tip": "Compte 4 trois fois : 4 + 4 + 4 = 12.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul direct sans support visuel ou interactif."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Combien font 2 × 5 ?",
+          "choices": [
+            "8",
+            "10",
+            "12",
+            "14"
+          ],
+          "answer": 1,
+          "why": "2 multiplié par 5 donne 10 car 2 groupes de 5 objets font 10 objets au total.",
+          "tip": "Compte 5 deux fois : 5 + 5 = 10.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul direct sans support visuel ou interactif."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Combien font 4 × 4 ?",
+          "choices": [
+            "12",
+            "14",
+            "16",
+            "18"
+          ],
+          "answer": 2,
+          "why": "4 multiplié par 4 donne 16 car 4 groupes de 4 objets font 16 objets au total.",
+          "tip": "Compte 4 quatre fois : 4 + 4 + 4 + 4 = 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul direct sans support visuel ou interactif."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "fractions-exposants",
+    "contentIdentical": false,
+    "A": {
+      "title": "Fractions et exposants CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Calcule 1/2 + 1/4.",
+          "choices": [
+            "1/6",
+            "2/6",
+            "3/4",
+            "1/8"
+          ],
+          "answer": 2,
+          "why": "Pour additionner des fractions de même dénominateur, on additionne les numérateurs. 1/2 = 2/4, donc 2/4 + 1/4 = 3/4.",
+          "tip": "Pense à transformer 1/2 en 2/4 pour avoir le même dénominateur.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Calcul direct de fractions avec dénominateurs différents après conversion."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Calcule 2 exposant 3.",
+          "choices": [
+            "5",
+            "6",
+            "8",
+            "9"
+          ],
+          "answer": 2,
+          "why": "2 exposant 3 signifie 2 multiplié par lui-même 3 fois : 2 × 2 × 2 = 8.",
+          "tip": "Rappelle-toi que l'exposant indique combien de fois tu multiplies le nombre par lui-même.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Calcul direct d'une puissance simple."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 3/4 multiplié par 2.",
+          "choices": [
+            "3/8",
+            "6/4",
+            "1 1/2",
+            "3/2"
+          ],
+          "answer": 1,
+          "why": "Pour multiplier une fraction par un nombre entier, on multiplie le numérateur par ce nombre : (3 × 2)/4 = 6/4.",
+          "tip": "Multiplie seulement le haut de la fraction, le dénominateur reste le même.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Multiplication d'une fraction par un entier."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Fractions et exposants - CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Calcule 1/2 + 1/4.",
+          "choices": [
+            "1/6",
+            "2/6",
+            "3/4",
+            "1/4"
+          ],
+          "answer": 2,
+          "why": "Pour additionner des fractions, il faut d'abord les mettre sous le même dénominateur. 1/2 = 2/4, donc 2/4 + 1/4 = 3/4.",
+          "tip": "Pense à transformer 1/2 en 2/4 pour avoir le même dénominateur que 1/4.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question repose sur une addition simple de fractions avec dénominateurs différents, sans support visuel ni interaction physique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Calcule 2 exposant 3.",
+          "choices": [
+            "6",
+            "8",
+            "4",
+            "9"
+          ],
+          "answer": 1,
+          "why": "2 exposant 3 signifie 2 multiplié par lui-même 3 fois : 2 × 2 × 2 = 8.",
+          "tip": "Rappelle-toi que l'exposant indique combien de fois tu dois multiplier le nombre par lui-même.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question porte sur le calcul d'une puissance simple, sans support visuel ni interaction physique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 3/4 multiplié par 2.",
+          "choices": [
+            "6/4",
+            "3/8",
+            "1/2",
+            "5/4"
+          ],
+          "answer": 0,
+          "why": "Pour multiplier une fraction par un nombre entier, on multiplie seulement le numérateur par ce nombre : (3 × 2)/4 = 6/4.",
+          "tip": "Multiplie uniquement le haut de la fraction par 2, le dénominateur reste le même.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question concerne une multiplication simple d'une fraction par un entier, sans support visuel ni interaction physique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "francais-dense",
+    "contentIdentical": false,
+    "A": {
+      "title": "Verbes et sujets dans des phrases simples",
+      "subject": "Français",
+      "questions": [
+        {
+          "q": "Quel est le verbe conjugué dans la phrase A : 'Les enfants jouent dans la cour.' ?",
+          "choices": [
+            "jouent",
+            "enfants",
+            "cour",
+            "dans"
+          ],
+          "answer": 0,
+          "why": "Le verbe conjugué est l'action réalisée par le sujet. Ici, 'jouent' décrit ce que font les enfants.",
+          "tip": "Repère le mot qui indique l'action dans la phrase.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question porte sur une notion de base de grammaire, sans support visuel ou interactif nécessaire."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le sujet du verbe dans la phrase B : 'Le chien dort.' ?",
+          "choices": [
+            "dort",
+            "chien",
+            "le",
+            "la"
+          ],
+          "answer": 1,
+          "why": "Le sujet est celui qui réalise l'action ou l'état décrit par le verbe. Ici, 'chien' est celui qui dort.",
+          "tip": "Le sujet répond à la question 'Qui est-ce qui... ?' avant le verbe.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question aborde une notion grammaticale simple, sans besoin de support visuel ou interactif."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel est le verbe conjugué à la première personne du pluriel dans la phrase C : 'Nous finissons nos devoirs.' ?",
+          "choices": [
+            "finissons",
+            "devoirs",
+            "nos",
+            "Nous"
+          ],
+          "answer": 0,
+          "why": "Le verbe conjugué à la première personne du pluriel est 'finissons', qui correspond à 'nous'.",
+          "tip": "Cherche le verbe qui commence par 'nous' ou se termine par '-ons'.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question porte sur une conjugaison de base, sans support visuel ou interactif requis."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Phrases, verbes et sujets",
+      "subject": "Français",
+      "questions": [
+        {
+          "q": "Quel est le verbe conjugué dans la phrase A : 'Les enfants jouent dans la cour.' ?",
+          "choices": [
+            "jouent",
+            "enfants",
+            "cour",
+            "la"
+          ],
+          "answer": 0,
+          "why": "Le verbe conjugué est le mot qui indique l'action dans la phrase. Ici, 'jouent' décrit ce que font les enfants.",
+          "tip": "Cherche le mot qui montre l'action dans la phrase.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question porte sur l'identification d'un verbe conjugué dans une phrase simple, sans besoin de support visuel ou interactif."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le sujet du verbe dans la phrase B : 'Le chien dort.' ?",
+          "choices": [
+            "dort",
+            "le",
+            "chien",
+            "dans"
+          ],
+          "answer": 2,
+          "why": "Le sujet est celui qui fait l'action ou qui est décrit par le verbe. Ici, 'chien' est celui qui dort.",
+          "tip": "Le sujet répond à la question 'Qui est-ce qui... ?' avant le verbe.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question porte sur l'identification du sujet d'un verbe dans une phrase simple, sans besoin de support visuel ou interactif."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel est le verbe conjugué à la première personne du pluriel dans la phrase C : 'Nous finissons nos devoirs.' ?",
+          "choices": [
+            "finissons",
+            "devoirs",
+            "nos",
+            "nous"
+          ],
+          "answer": 0,
+          "why": "Le verbe conjugué à la première personne du pluriel est 'finissons', car il est précédé de 'Nous' et indique une action faite par plusieurs personnes.",
+          "tip": "Regarde le verbe qui suit 'Nous' et qui se termine par '-ons'.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question porte sur l'identification d'un verbe conjugué à un temps et une personne précis dans une phrase simple, sans besoin de support visuel ou interactif."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "tableaux-schemas",
+    "contentIdentical": false,
+    "A": {
+      "title": "Lire un tableau de fruits",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien y a-t-il de pommes dans le tableau ?",
+          "choices": [
+            "12",
+            "9",
+            "21",
+            "15"
+          ],
+          "answer": 0,
+          "why": "Le tableau indique que la quantité de pommes (ID A) est 12.",
+          "tip": "Cherche la ligne marquée A dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question repose sur une lecture directe du tableau sans besoin de calcul ou de support visuel supplémentaire."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Combien y a-t-il de poires dans le tableau ?",
+          "choices": [
+            "12",
+            "9",
+            "21",
+            "7"
+          ],
+          "answer": 1,
+          "why": "Le tableau indique que la quantité de poires (ID B) est 9.",
+          "tip": "Repère la ligne marquée B dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question repose sur une lecture directe du tableau sans besoin de calcul ou de support visuel supplémentaire."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel est le total de fruits dans le tableau ?",
+          "choices": [
+            "12",
+            "9",
+            "21",
+            "30"
+          ],
+          "answer": 2,
+          "why": "Le tableau indique que le total (ID C) est 21.",
+          "tip": "Cherche la ligne marquée C dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question repose sur une lecture directe du tableau sans besoin de calcul ou de support visuel supplémentaire."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Lecture de tableau : les fruits",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien de pommes sont indiquées dans le tableau ?",
+          "choices": [
+            "8",
+            "10",
+            "12",
+            "15"
+          ],
+          "answer": 2,
+          "why": "Le tableau montre 12 pommes pour l'identifiant A.",
+          "tip": "Cherche la ligne marquée A dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Lecture directe d'une valeur numérique dans un tableau."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Combien de poires sont indiquées dans le tableau ?",
+          "choices": [
+            "6",
+            "9",
+            "11",
+            "13"
+          ],
+          "answer": 1,
+          "why": "Le tableau montre 9 poires pour l'identifiant B.",
+          "tip": "Cherche la ligne marquée B dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Lecture directe d'une valeur numérique dans un tableau."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel est le total de fruits indiqué dans le tableau ?",
+          "choices": [
+            "18",
+            "20",
+            "21",
+            "24"
+          ],
+          "answer": 2,
+          "why": "Le tableau indique un total de 21 fruits pour l'identifiant C.",
+          "tip": "Cherche la ligne marquée C dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Lecture directe d'une valeur numérique dans un tableau."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "inclinee",
+    "contentIdentical": false,
+    "A": {
+      "title": "Calcul mental CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42, car 6 fois 7 est égal à 42.",
+          "tip": "Tu peux calculer 6 × 7 en additionnant 7 six fois : 7 + 7 + 7 + 7 + 7 + 7 = 42.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental simple sans support visuel ou interactif."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "32",
+            "36",
+            "40"
+          ],
+          "answer": 1,
+          "why": "8 × 4 = 32, car 8 fois 4 est égal à 32.",
+          "tip": "Pense à la table de 4 : 4 × 8 = 32.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental simple sans support visuel ou interactif."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 multiplié par 3.",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "30"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27, car 9 fois 3 est égal à 27.",
+          "tip": "Utilise la table de 3 : 3 × 9 = 27.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental simple sans support visuel ou interactif."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Calcul mental CM1 - Multiplications",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "54"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42, c'est une multiplication de base à connaître.",
+          "tip": "Tu peux compter 6 fois 7 ou 7 fois 6 pour vérifier.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question directe sur une multiplication simple, sans support visuel ni interaction."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32, c'est une multiplication courante en calcul mental.",
+          "tip": "Pense à 4 groupes de 8 ou 8 groupes de 4 pour trouver la réponse.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question directe sur une multiplication simple, sans support visuel ni interaction."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 multiplié par 3.",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "30"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27, c'est une multiplication de base à maîtriser.",
+          "tip": "Tu peux additionner 9 trois fois ou utiliser la table de multiplication.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question directe sur une multiplication simple, sans support visuel ni interaction."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "floue",
+    "contentIdentical": false,
+    "A": {
+      "title": "Calcul mental CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42, c'est une multiplication de base à connaître.",
+          "tip": "Tu peux compter 6 fois 7 ou 7 fois 6 pour vérifier.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question simple de calcul mental sans support visuel ou interactif."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "32",
+            "36",
+            "40"
+          ],
+          "answer": 1,
+          "why": "8 × 4 = 32, c'est une multiplication courante à mémoriser.",
+          "tip": "Pense à 4 groupes de 8 ou 8 groupes de 4 pour trouver la réponse.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question simple de calcul mental sans support visuel ou interactif."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 multiplié par 3.",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "30"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27, c'est une multiplication de base à retenir.",
+          "tip": "Tu peux additionner 9 trois fois ou utiliser la table de multiplication.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question simple de calcul mental sans support visuel ou interactif."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Calcul mental CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42 car 6 groupes de 7 objets font 42 objets en tout.",
+          "tip": "Compte de 7 en 7 six fois : 7, 14, 21, 28, 35, 42.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question simple de multiplication sans support visuel ou interactif."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32 car 8 groupes de 4 objets font 32 objets en tout.",
+          "tip": "Double 8 deux fois : 8 × 2 = 16, puis 16 × 2 = 32.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question simple de multiplication sans support visuel ou interactif."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 multiplié par 3.",
+          "choices": [
+            "18",
+            "21",
+            "24",
+            "27"
+          ],
+          "answer": 3,
+          "why": "9 × 3 = 27 car 9 groupes de 3 objets font 27 objets en tout.",
+          "tip": "Ajoute 9 trois fois : 9 + 9 + 9 = 27.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question simple de multiplication sans support visuel ou interactif."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "faible-contraste",
+    "contentIdentical": false,
+    "A": {
+      "title": "Calcul mental CM1 : Multiplications",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42, c'est une multiplication de base à connaître.",
+          "tip": "Tu peux compter 7 six fois : 7 + 7 + 7 + 7 + 7 + 7 = 42.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question simple de calcul mental sans support visuel ni interaction."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "32",
+            "36",
+            "40"
+          ],
+          "answer": 1,
+          "why": "8 × 4 = 32, c'est une multiplication courante à retenir.",
+          "tip": "Tu peux additionner 8 quatre fois : 8 + 8 + 8 + 8 = 32.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question simple de calcul mental sans support visuel ni interaction."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 multiplié par 3.",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "30"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27, c'est une multiplication de base à maîtriser.",
+          "tip": "Tu peux additionner 9 trois fois : 9 + 9 + 9 = 27.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question simple de calcul mental sans support visuel ni interaction."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Calcul mental CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42 est une multiplication de base à connaître.",
+          "tip": "Tu peux calculer 6 × 5 = 30 et ajouter 6 × 2 = 12 pour trouver 42.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32 est une multiplication de base à maîtriser.",
+          "tip": "Pense à 8 × 2 = 16 et double le résultat pour obtenir 32.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 multiplié par 3.",
+          "choices": [
+            "18",
+            "21",
+            "24",
+            "27"
+          ],
+          "answer": 3,
+          "why": "9 × 3 = 27 est une multiplication de base à retenir.",
+          "tip": "Tu peux additionner 9 trois fois : 9 + 9 + 9 = 27.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "cadre-serre",
+    "contentIdentical": false,
+    "A": {
+      "title": "Multiplications simples",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "54"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42 car 6 groupes de 7 objets font 42 objets au total.",
+          "tip": "Tu peux compter de 7 en 7 : 7, 14, 21, 28, 35, 42.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle sans support visuel ou interactif supplémentaire."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32 car 8 groupes de 4 objets font 32 objets au total.",
+          "tip": "Tu peux compter de 4 en 4 : 4, 8, 12, 16, 20, 24, 28, 32.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle sans support visuel ou interactif supplémentaire."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 multiplié par 3.",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "30"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27 car 9 groupes de 3 objets font 27 objets au total.",
+          "tip": "Tu peux compter de 3 en 3 : 3, 6, 9, 12, 15, 18, 21, 24, 27.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle sans support visuel ou interactif supplémentaire."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Multiplications simples",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Calcule 6 × 7.",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "54"
+          ],
+          "answer": 1,
+          "why": "6 multiplié par 7 donne 42, car 6 groupes de 7 font 42.",
+          "tip": "Tu peux compter 7 six fois ou utiliser la table de multiplication.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question directe sur une multiplication simple, sans support visuel ou interactif nécessaire."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Calcule 8 × 4.",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 multiplié par 4 donne 32, car 8 groupes de 4 font 32.",
+          "tip": "Pense à 4 groupes de 8 ou utilise la table de multiplication.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question directe sur une multiplication simple, sans support visuel ou interactif nécessaire."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 × 3.",
+          "choices": [
+            "18",
+            "21",
+            "24",
+            "27"
+          ],
+          "answer": 3,
+          "why": "9 multiplié par 3 donne 27, car 9 groupes de 3 font 27.",
+          "tip": "Compte 3 neuf fois ou utilise la table de multiplication.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question directe sur une multiplication simple, sans support visuel ou interactif nécessaire."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "trois-photos",
+    "contentIdentical": false,
+    "A": null,
+    "B": null
+  },
+  {
+    "pass": 2,
+    "caseId": "calcul",
+    "contentIdentical": false,
+    "A": {
+      "title": "Calculs de multiplications CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 3 multiplié par 4 ?",
+          "choices": [
+            "7",
+            "12",
+            "15",
+            "20"
+          ],
+          "answer": 1,
+          "why": "3 × 4 = 12 car 3 groupes de 4 objets font 12 objets au total.",
+          "tip": "Compte 4 trois fois : 4, 8, 12.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question directe sur une multiplication simple, sans support visuel ni interaction physique nécessaire."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 2 multiplié par 5 ?",
+          "choices": [
+            "7",
+            "10",
+            "12",
+            "15"
+          ],
+          "answer": 1,
+          "why": "2 × 5 = 10 car 2 groupes de 5 objets font 10 objets au total.",
+          "tip": "Compte 5 deux fois : 5, 10.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question directe sur une multiplication simple, sans support visuel ni interaction physique nécessaire."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 4 multiplié par 4.",
+          "choices": [
+            "8",
+            "12",
+            "16",
+            "20"
+          ],
+          "answer": 2,
+          "why": "4 × 4 = 16 car 4 groupes de 4 objets font 16 objets au total.",
+          "tip": "Compte 4 quatre fois : 4, 8, 12, 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question directe sur une multiplication simple, sans support visuel ni interaction physique nécessaire."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Calculs de multiplication CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 3 multiplié par 4 ?",
+          "choices": [
+            "10",
+            "12",
+            "14",
+            "16"
+          ],
+          "answer": 1,
+          "why": "3 × 4 = 12 car 3 groupes de 4 objets font 12 objets au total.",
+          "tip": "Compte 4 trois fois : 4, 8, 12.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul direct sans support visuel ni interaction physique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 2 multiplié par 5 ?",
+          "choices": [
+            "7",
+            "9",
+            "10",
+            "12"
+          ],
+          "answer": 2,
+          "why": "2 × 5 = 10 car 2 groupes de 5 objets font 10 objets au total.",
+          "tip": "Compte 5 deux fois : 5, 10.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul direct sans support visuel ni interaction physique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 4 multiplié par 4.",
+          "choices": [
+            "12",
+            "14",
+            "16",
+            "18"
+          ],
+          "answer": 2,
+          "why": "4 × 4 = 16 car 4 groupes de 4 objets font 16 objets au total.",
+          "tip": "Compte 4 quatre fois : 4, 8, 12, 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul direct sans support visuel ni interaction physique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "fractions-exposants",
+    "contentIdentical": false,
+    "A": {
+      "title": "Fractions et exposants - CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Calcule 1/2 + 1/4.",
+          "choices": [
+            "1/6",
+            "2/6",
+            "3/4",
+            "1/8"
+          ],
+          "answer": 2,
+          "why": "Pour additionner 1/2 et 1/4, on met les fractions au même dénominateur : 1/2 = 2/4, donc 2/4 + 1/4 = 3/4.",
+          "tip": "Pense à transformer 1/2 en 2/4 pour avoir le même dénominateur.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question repose sur une addition simple de fractions avec un dénominateur commun, sans support visuel nécessaire."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Calcule 2 exposant 3.",
+          "choices": [
+            "5",
+            "6",
+            "8",
+            "9"
+          ],
+          "answer": 2,
+          "why": "2 exposant 3 signifie 2 multiplié par lui-même 3 fois : 2 × 2 × 2 = 8.",
+          "tip": "Rappelle-toi que l'exposant indique combien de fois tu multiplies le nombre par lui-même.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question porte sur le calcul d'une puissance simple, sans besoin de support visuel."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 3/4 multiplié par 2.",
+          "choices": [
+            "3/2",
+            "6/4",
+            "5/4",
+            "1/2"
+          ],
+          "answer": 1,
+          "why": "Multiplier une fraction par un nombre entier revient à multiplier le numérateur par ce nombre : (3 × 2)/4 = 6/4.",
+          "tip": "Tu peux simplifier 6/4 en 3/2 si tu veux, mais 6/4 est aussi une réponse correcte.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question implique une multiplication simple d'une fraction par un entier, sans support visuel nécessaire."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Fractions et exposants - CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Calcule 1/2 + 1/4.",
+          "choices": [
+            "1/6",
+            "2/6",
+            "3/4",
+            "1/8"
+          ],
+          "answer": 2,
+          "why": "Pour additionner des fractions, il faut d'abord les mettre sous le même dénominateur. 1/2 = 2/4, donc 2/4 + 1/4 = 3/4.",
+          "tip": "Pense à transformer 1/2 en 2/4 pour avoir le même dénominateur.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question repose sur une addition simple de fractions avec un rappel visuel du dénominateur commun."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Calcule 2 exposant 3.",
+          "choices": [
+            "5",
+            "6",
+            "8",
+            "9"
+          ],
+          "answer": 2,
+          "why": "2 exposant 3 signifie 2 multiplié par lui-même 3 fois : 2 × 2 × 2 = 8.",
+          "tip": "Rappelle-toi que l'exposant indique combien de fois tu dois multiplier le nombre par lui-même.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question porte sur la définition et le calcul d'une puissance simple avec un rappel visuel."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 3/4 × 2.",
+          "choices": [
+            "3/2",
+            "6/4",
+            "1/2",
+            "5/4"
+          ],
+          "answer": 1,
+          "why": "Multiplier une fraction par un nombre entier revient à multiplier le numérateur par ce nombre : (3 × 2)/4 = 6/4.",
+          "tip": "Multiplie seulement le numérateur par le nombre entier, le dénominateur reste le même.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question illustre la multiplication d'une fraction par un entier avec un rappel visuel."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "francais-dense",
+    "contentIdentical": false,
+    "A": null,
+    "B": {
+      "title": "Verbes et sujets dans des phrases simples",
+      "subject": "Français",
+      "questions": [
+        {
+          "q": "Quel est le verbe conjugué dans la phrase A : 'Les enfants jouent dans la cour.' ?",
+          "choices": [
+            "jouent",
+            "cour",
+            "enfants",
+            "dans"
+          ],
+          "answer": 0,
+          "why": "Le verbe conjugué est 'jouent' car il exprime l'action effectuée par les enfants.",
+          "tip": "Cherche le mot qui indique ce que font les enfants.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question repose sur une lecture directe de la phrase sans besoin de support visuel ou d'interaction physique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le sujet du verbe dans la phrase B : 'Le chien dort.' ?",
+          "choices": [
+            "dort",
+            "chien",
+            "le",
+            "dans"
+          ],
+          "answer": 1,
+          "why": "Le sujet du verbe 'dort' est 'chien' car c'est lui qui effectue l'action.",
+          "tip": "Le sujet est celui qui fait l'action du verbe.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question repose sur une lecture directe de la phrase sans besoin de support visuel ou d'interaction physique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel est le verbe conjugué à la première personne du pluriel dans la phrase C : 'Nous finissons nos devoirs.' ?",
+          "choices": [
+            "finissons",
+            "devoirs",
+            "nos",
+            "nous"
+          ],
+          "answer": 0,
+          "why": "Le verbe conjugué à la première personne du pluriel est 'finissons' car il est précédé de 'Nous'.",
+          "tip": "Repère le pronom 'Nous' et le verbe qui l'accompagne.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "La question repose sur une lecture directe de la phrase sans besoin de support visuel ou d'interaction physique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "tableaux-schemas",
+    "contentIdentical": false,
+    "A": {
+      "title": "Lire un tableau de quantités de fruits",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien de pommes sont indiquées dans le tableau ?",
+          "choices": [
+            "8",
+            "12",
+            "15",
+            "21"
+          ],
+          "answer": 1,
+          "why": "Le tableau montre que la quantité de pommes (ID A) est 12.",
+          "tip": "Cherche la ligne avec l'ID A dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Lecture directe d'une donnée numérique dans un tableau."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Combien de poires sont indiquées dans le tableau ?",
+          "choices": [
+            "6",
+            "9",
+            "12",
+            "18"
+          ],
+          "answer": 1,
+          "why": "Le tableau montre que la quantité de poires (ID B) est 9.",
+          "tip": "Cherche la ligne avec l'ID B dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Lecture directe d'une donnée numérique dans un tableau."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel est le total de fruits indiqué dans le tableau ?",
+          "choices": [
+            "18",
+            "21",
+            "24",
+            "30"
+          ],
+          "answer": 1,
+          "why": "Le tableau montre que le total (ID C) est 21.",
+          "tip": "Cherche la ligne avec l'ID C dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Lecture directe d'une donnée numérique dans un tableau."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Lecture de tableau : les fruits",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien de pommes sont représentées dans le tableau ?",
+          "choices": [
+            "8",
+            "10",
+            "12",
+            "15"
+          ],
+          "answer": 2,
+          "why": "Le tableau indique 12 pommes pour l'identifiant A.",
+          "tip": "Cherche la ligne marquée A dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Lecture directe d'une valeur numérique dans un tableau."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Combien de poires sont représentées dans le tableau ?",
+          "choices": [
+            "6",
+            "9",
+            "11",
+            "14"
+          ],
+          "answer": 1,
+          "why": "Le tableau indique 9 poires pour l'identifiant B.",
+          "tip": "Repère la ligne marquée B dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Lecture directe d'une valeur numérique dans un tableau."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel est le total de fruits représentés dans le tableau ?",
+          "choices": [
+            "18",
+            "20",
+            "21",
+            "24"
+          ],
+          "answer": 2,
+          "why": "Le tableau indique un total de 21 fruits pour l'identifiant C.",
+          "tip": "Cherche la ligne marquée C dans le tableau.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Lecture directe d'une valeur numérique dans un tableau."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "inclinee",
+    "contentIdentical": false,
+    "A": {
+      "title": "Calcul mental CM1 : multiplications",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "54"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42, c'est une multiplication de base à connaître.",
+          "tip": "Tu peux compter 7 six fois ou utiliser la table de 6.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32, c'est une multiplication classique à retenir.",
+          "tip": "Pense à 4 groupes de 8 ou à la table de 8.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 multiplié par 3.",
+          "choices": [
+            "18",
+            "21",
+            "27",
+            "30"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27, résultat d'une multiplication simple.",
+          "tip": "Tu peux additionner 9 trois fois ou utiliser la table de 9.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Calcul mental CM1 : multiplications",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42 car 6 groupes de 7 objets font 42 objets au total.",
+          "tip": "Tu peux compter de 6 en 6 : 6, 12, 18, 24, 30, 36, 42.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif supplémentaire."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32 car 8 groupes de 4 objets font 32 objets au total.",
+          "tip": "Tu peux compter de 4 en 4 : 4, 8, 12, 16, 20, 24, 28, 32.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif supplémentaire."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 multiplié par 3.",
+          "choices": [
+            "18",
+            "21",
+            "24",
+            "27"
+          ],
+          "answer": 3,
+          "why": "9 × 3 = 27 car 9 groupes de 3 objets font 27 objets au total.",
+          "tip": "Tu peux compter de 3 en 3 : 3, 6, 9, 12, 15, 18, 21, 24, 27.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle simple sans support visuel ou interactif supplémentaire."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "floue",
+    "contentIdentical": false,
+    "A": {
+      "title": "Calcul mental CM1 - Multiplications",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42, car 6 groupes de 7 objets font 42 objets au total.",
+          "tip": "Compte de 7 en 7 : 7, 14, 21, 28, 35, 42.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental simple sans support visuel ni interaction physique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32, car 8 groupes de 4 objets font 32 objets au total.",
+          "tip": "Utilise la table de 4 : 4, 8, 12, 16, 20, 24, 28, 32.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental simple sans support visuel ni interaction physique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 multiplié par 3.",
+          "choices": [
+            "18",
+            "21",
+            "24",
+            "27"
+          ],
+          "answer": 3,
+          "why": "9 × 3 = 27, car 9 groupes de 3 objets font 27 objets au total.",
+          "tip": "Compte de 3 en 3 : 3, 6, 9, 12, 15, 18, 21, 24, 27.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental simple sans support visuel ni interaction physique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "Calcul mental CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42, car 6 groupes de 7 objets donnent 42 objets au total.",
+          "tip": "Pense à compter de 7 en 7, six fois : 7, 14, 21, 28, 35, 42.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental simple sans support visuel ni interaction physique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32, car 8 groupes de 4 objets donnent 32 objets au total.",
+          "tip": "Compte de 4 en 4, huit fois : 4, 8, 12, 16, 20, 24, 28, 32.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental simple sans support visuel ni interaction physique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Combien font 9 multiplié par 3 ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "30"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27, car 9 groupes de 3 objets donnent 27 objets au total.",
+          "tip": "Compte de 3 en 3, neuf fois : 3, 6, 9, 12, 15, 18, 21, 24, 27.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental simple sans support visuel ni interaction physique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "faible-contraste",
+    "contentIdentical": false,
+    "A": null,
+    "B": {
+      "title": "Calcul mental CM1 - Multiplications",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien font 6 multiplié par 7 ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "54"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42 car 6 groupes de 7 font 42.",
+          "tip": "Compte de 7 en 7 : 7, 14, 21, 28, 35, 42.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental direct sans support visuel ou interactif."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le résultat de 8 multiplié par 4 ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32 car 8 groupes de 4 font 32.",
+          "tip": "Utilise la table de 4 : 4, 8, 12, 16, 20, 24, 28, 32.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental direct sans support visuel ou interactif."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Calcule 9 multiplié par 3.",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "30"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27 car 9 groupes de 3 font 27.",
+          "tip": "Ajoute 3 à chaque fois : 3, 6, 9, 12, 15, 18, 21, 24, 27.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question de calcul mental direct sans support visuel ou interactif."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "cadre-serre",
+    "contentIdentical": false,
+    "A": null,
+    "B": null
+  },
+  {
+    "pass": 2,
+    "caseId": "trois-photos",
+    "contentIdentical": false,
+    "A": null,
+    "B": null
+  }
+]

@@ -1,0 +1,2144 @@
+[
+  {
+    "pass": 1,
+    "caseId": "calcul",
+    "contentIdentical": true,
+    "A": {
+      "title": "FICHE DE CALCUL — CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "3 × 4 = ?",
+          "choices": [
+            "10",
+            "12",
+            "14",
+            "16"
+          ],
+          "answer": 1,
+          "why": "3 × 4 = 12.",
+          "tip": "Répéter 4 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "2 × 5 = ?",
+          "choices": [
+            "8",
+            "10",
+            "12",
+            "15"
+          ],
+          "answer": 1,
+          "why": "2 × 5 = 10.",
+          "tip": "Compter de 5 en 5.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "4 × 4 = ?",
+          "choices": [
+            "12",
+            "14",
+            "16",
+            "20"
+          ],
+          "answer": 2,
+          "why": "4 × 4 = 16.",
+          "tip": "Utiliser le double de 8.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "FICHE DE CALCUL — CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "3 × 4 = ?",
+          "choices": [
+            "10",
+            "12",
+            "14",
+            "16"
+          ],
+          "answer": 1,
+          "why": "3 × 4 = 12.",
+          "tip": "Répéter 4 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "2 × 5 = ?",
+          "choices": [
+            "8",
+            "10",
+            "12",
+            "15"
+          ],
+          "answer": 1,
+          "why": "2 × 5 = 10.",
+          "tip": "Compter de 5 en 5.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "4 × 4 = ?",
+          "choices": [
+            "12",
+            "14",
+            "16",
+            "20"
+          ],
+          "answer": 2,
+          "why": "4 × 4 = 16.",
+          "tip": "Utiliser le double de 8.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "fractions-exposants",
+    "contentIdentical": true,
+    "A": {
+      "title": "FRACTIONS ET EXPOSANTS — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "1/2 + 1/4 = ?",
+          "choices": [
+            "1/6",
+            "2/6",
+            "3/4",
+            "1"
+          ],
+          "answer": 2,
+          "why": "1/2 = 2/4, donc 2/4 + 1/4 = 3/4.",
+          "tip": "Mettre au même dénominateur.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "2³ = ?",
+          "choices": [
+            "5",
+            "6",
+            "8",
+            "9"
+          ],
+          "answer": 2,
+          "why": "2³ = 2 × 2 × 2 = 8.",
+          "tip": "L’exposant indique trois facteurs.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "3/4 × 2 = ?",
+          "choices": [
+            "3/8",
+            "1",
+            "3/2",
+            "2"
+          ],
+          "answer": 2,
+          "why": "3/4 × 2 = 6/4 = 3/2.",
+          "tip": "Multiplier le numérateur par 2.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "FRACTIONS ET EXPOSANTS — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "1/2 + 1/4 = ?",
+          "choices": [
+            "1/6",
+            "2/6",
+            "3/4",
+            "1"
+          ],
+          "answer": 2,
+          "why": "1/2 = 2/4, donc 2/4 + 1/4 = 3/4.",
+          "tip": "Mettre au même dénominateur.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "2³ = ?",
+          "choices": [
+            "5",
+            "6",
+            "8",
+            "9"
+          ],
+          "answer": 2,
+          "why": "2³ = 2 × 2 × 2 = 8.",
+          "tip": "L’exposant indique trois facteurs.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "3/4 × 2 = ?",
+          "choices": [
+            "3/8",
+            "1",
+            "3/2",
+            "2"
+          ],
+          "answer": 2,
+          "why": "3/4 × 2 = 6/4 = 3/2.",
+          "tip": "Multiplier le numérateur par 2.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "francais-dense",
+    "contentIdentical": true,
+    "A": {
+      "title": "FRANÇAIS — LECTURE ET GRAMMAIRE",
+      "subject": "Français",
+      "questions": [
+        {
+          "q": "Quel est le verbe conjugué de la phrase A ?",
+          "choices": [
+            "enfants",
+            "jouent",
+            "cour",
+            "dans"
+          ],
+          "answer": 1,
+          "why": "Le verbe conjugué est « jouent ».",
+          "tip": "Chercher l’action de la phrase.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le sujet du verbe dans la phrase B ?",
+          "choices": [
+            "Le chien",
+            "dort",
+            "une pomme",
+            "lentement"
+          ],
+          "answer": 0,
+          "why": "« Le chien » est le sujet de « dort ».",
+          "tip": "Demander qui fait l’action.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel verbe est conjugué à la première personne du pluriel dans C ?",
+          "choices": [
+            "nous",
+            "devoirs",
+            "finissons",
+            "finir"
+          ],
+          "answer": 2,
+          "why": "Avec « nous », le verbe est « finissons ».",
+          "tip": "Repérer le pronom « nous ».",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "FRANÇAIS — LECTURE ET GRAMMAIRE",
+      "subject": "Français",
+      "questions": [
+        {
+          "q": "Quel est le verbe conjugué de la phrase A ?",
+          "choices": [
+            "enfants",
+            "jouent",
+            "cour",
+            "dans"
+          ],
+          "answer": 1,
+          "why": "Le verbe conjugué est « jouent ».",
+          "tip": "Chercher l’action de la phrase.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le sujet du verbe dans la phrase B ?",
+          "choices": [
+            "Le chien",
+            "dort",
+            "une pomme",
+            "lentement"
+          ],
+          "answer": 0,
+          "why": "« Le chien » est le sujet de « dort ».",
+          "tip": "Demander qui fait l’action.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel verbe est conjugué à la première personne du pluriel dans C ?",
+          "choices": [
+            "nous",
+            "devoirs",
+            "finissons",
+            "finir"
+          ],
+          "answer": 2,
+          "why": "Avec « nous », le verbe est « finissons ».",
+          "tip": "Repérer le pronom « nous ».",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "tableaux-schemas",
+    "contentIdentical": true,
+    "A": {
+      "title": "TABLEAU ET SCHÉMA — LES FRUITS",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien de pommes indique la ligne A ?",
+          "choices": [
+            "9",
+            "10",
+            "12",
+            "21"
+          ],
+          "answer": 2,
+          "why": "La ligne A indique 12 pommes.",
+          "tip": "Lire la colonne des quantités.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Combien de poires indique la ligne B ?",
+          "choices": [
+            "6",
+            "9",
+            "12",
+            "18"
+          ],
+          "answer": 1,
+          "why": "La ligne B indique 9 poires.",
+          "tip": "Associer la ligne et la colonne.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel total indique la ligne C ?",
+          "choices": [
+            "12",
+            "18",
+            "20",
+            "21"
+          ],
+          "answer": 3,
+          "why": "Le total indiqué est 21.",
+          "tip": "Lire la dernière ligne.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "TABLEAU ET SCHÉMA — LES FRUITS",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien de pommes indique la ligne A ?",
+          "choices": [
+            "9",
+            "10",
+            "12",
+            "21"
+          ],
+          "answer": 2,
+          "why": "La ligne A indique 12 pommes.",
+          "tip": "Lire la colonne des quantités.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Combien de poires indique la ligne B ?",
+          "choices": [
+            "6",
+            "9",
+            "12",
+            "18"
+          ],
+          "answer": 1,
+          "why": "La ligne B indique 9 poires.",
+          "tip": "Associer la ligne et la colonne.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel total indique la ligne C ?",
+          "choices": [
+            "12",
+            "18",
+            "20",
+            "21"
+          ],
+          "answer": 3,
+          "why": "Le total indiqué est 21.",
+          "tip": "Lire la dernière ligne.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "inclinee",
+    "contentIdentical": true,
+    "A": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "floue",
+    "contentIdentical": true,
+    "A": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "faible-contraste",
+    "contentIdentical": true,
+    "A": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "cadre-serre",
+    "contentIdentical": true,
+    "A": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "caseId": "trois-photos",
+    "contentIdentical": true,
+    "A": {
+      "title": "TROIS PAGES DE CALCUL — CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Page A : 2 × 3 = ?",
+          "choices": [
+            "4",
+            "5",
+            "6",
+            "8"
+          ],
+          "answer": 2,
+          "why": "2 × 3 = 6.",
+          "tip": "Additionner 2 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Page B : 4 × 5 = ?",
+          "choices": [
+            "16",
+            "18",
+            "20",
+            "24"
+          ],
+          "answer": 2,
+          "why": "4 × 5 = 20.",
+          "tip": "Compter de 5 en 5.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Page C : 6 × 7 = ?",
+          "choices": [
+            "36",
+            "40",
+            "42",
+            "48"
+          ],
+          "answer": 2,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "TROIS PAGES DE CALCUL — CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Page A : 2 × 3 = ?",
+          "choices": [
+            "4",
+            "5",
+            "6",
+            "8"
+          ],
+          "answer": 2,
+          "why": "2 × 3 = 6.",
+          "tip": "Additionner 2 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Page B : 4 × 5 = ?",
+          "choices": [
+            "16",
+            "18",
+            "20",
+            "24"
+          ],
+          "answer": 2,
+          "why": "4 × 5 = 20.",
+          "tip": "Compter de 5 en 5.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Page C : 6 × 7 = ?",
+          "choices": [
+            "36",
+            "40",
+            "42",
+            "48"
+          ],
+          "answer": 2,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "calcul",
+    "contentIdentical": true,
+    "A": {
+      "title": "FICHE DE CALCUL — CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "3 × 4 = ?",
+          "choices": [
+            "10",
+            "12",
+            "14",
+            "16"
+          ],
+          "answer": 1,
+          "why": "3 × 4 = 12.",
+          "tip": "Répéter 4 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "2 × 5 = ?",
+          "choices": [
+            "8",
+            "10",
+            "12",
+            "15"
+          ],
+          "answer": 1,
+          "why": "2 × 5 = 10.",
+          "tip": "Compter de 5 en 5.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "4 × 4 = ?",
+          "choices": [
+            "12",
+            "14",
+            "16",
+            "20"
+          ],
+          "answer": 2,
+          "why": "4 × 4 = 16.",
+          "tip": "Utiliser le double de 8.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "FICHE DE CALCUL — CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "3 × 4 = ?",
+          "choices": [
+            "10",
+            "12",
+            "14",
+            "16"
+          ],
+          "answer": 1,
+          "why": "3 × 4 = 12.",
+          "tip": "Répéter 4 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "2 × 5 = ?",
+          "choices": [
+            "8",
+            "10",
+            "12",
+            "15"
+          ],
+          "answer": 1,
+          "why": "2 × 5 = 10.",
+          "tip": "Compter de 5 en 5.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "4 × 4 = ?",
+          "choices": [
+            "12",
+            "14",
+            "16",
+            "20"
+          ],
+          "answer": 2,
+          "why": "4 × 4 = 16.",
+          "tip": "Utiliser le double de 8.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "fractions-exposants",
+    "contentIdentical": true,
+    "A": {
+      "title": "FRACTIONS ET EXPOSANTS — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "1/2 + 1/4 = ?",
+          "choices": [
+            "1/6",
+            "2/6",
+            "3/4",
+            "1"
+          ],
+          "answer": 2,
+          "why": "1/2 = 2/4, donc 2/4 + 1/4 = 3/4.",
+          "tip": "Mettre au même dénominateur.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "2³ = ?",
+          "choices": [
+            "5",
+            "6",
+            "8",
+            "9"
+          ],
+          "answer": 2,
+          "why": "2³ = 2 × 2 × 2 = 8.",
+          "tip": "L’exposant indique trois facteurs.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "3/4 × 2 = ?",
+          "choices": [
+            "3/8",
+            "1",
+            "3/2",
+            "2"
+          ],
+          "answer": 2,
+          "why": "3/4 × 2 = 6/4 = 3/2.",
+          "tip": "Multiplier le numérateur par 2.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "FRACTIONS ET EXPOSANTS — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "1/2 + 1/4 = ?",
+          "choices": [
+            "1/6",
+            "2/6",
+            "3/4",
+            "1"
+          ],
+          "answer": 2,
+          "why": "1/2 = 2/4, donc 2/4 + 1/4 = 3/4.",
+          "tip": "Mettre au même dénominateur.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "2³ = ?",
+          "choices": [
+            "5",
+            "6",
+            "8",
+            "9"
+          ],
+          "answer": 2,
+          "why": "2³ = 2 × 2 × 2 = 8.",
+          "tip": "L’exposant indique trois facteurs.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "3/4 × 2 = ?",
+          "choices": [
+            "3/8",
+            "1",
+            "3/2",
+            "2"
+          ],
+          "answer": 2,
+          "why": "3/4 × 2 = 6/4 = 3/2.",
+          "tip": "Multiplier le numérateur par 2.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "francais-dense",
+    "contentIdentical": true,
+    "A": {
+      "title": "FRANÇAIS — LECTURE ET GRAMMAIRE",
+      "subject": "Français",
+      "questions": [
+        {
+          "q": "Quel est le verbe conjugué de la phrase A ?",
+          "choices": [
+            "enfants",
+            "jouent",
+            "cour",
+            "dans"
+          ],
+          "answer": 1,
+          "why": "Le verbe conjugué est « jouent ».",
+          "tip": "Chercher l’action de la phrase.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le sujet du verbe dans la phrase B ?",
+          "choices": [
+            "Le chien",
+            "dort",
+            "une pomme",
+            "lentement"
+          ],
+          "answer": 0,
+          "why": "« Le chien » est le sujet de « dort ».",
+          "tip": "Demander qui fait l’action.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel verbe est conjugué à la première personne du pluriel dans C ?",
+          "choices": [
+            "nous",
+            "devoirs",
+            "finissons",
+            "finir"
+          ],
+          "answer": 2,
+          "why": "Avec « nous », le verbe est « finissons ».",
+          "tip": "Repérer le pronom « nous ».",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "FRANÇAIS — LECTURE ET GRAMMAIRE",
+      "subject": "Français",
+      "questions": [
+        {
+          "q": "Quel est le verbe conjugué de la phrase A ?",
+          "choices": [
+            "enfants",
+            "jouent",
+            "cour",
+            "dans"
+          ],
+          "answer": 1,
+          "why": "Le verbe conjugué est « jouent ».",
+          "tip": "Chercher l’action de la phrase.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Quel est le sujet du verbe dans la phrase B ?",
+          "choices": [
+            "Le chien",
+            "dort",
+            "une pomme",
+            "lentement"
+          ],
+          "answer": 0,
+          "why": "« Le chien » est le sujet de « dort ».",
+          "tip": "Demander qui fait l’action.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel verbe est conjugué à la première personne du pluriel dans C ?",
+          "choices": [
+            "nous",
+            "devoirs",
+            "finissons",
+            "finir"
+          ],
+          "answer": 2,
+          "why": "Avec « nous », le verbe est « finissons ».",
+          "tip": "Repérer le pronom « nous ».",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "tableaux-schemas",
+    "contentIdentical": true,
+    "A": {
+      "title": "TABLEAU ET SCHÉMA — LES FRUITS",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien de pommes indique la ligne A ?",
+          "choices": [
+            "9",
+            "10",
+            "12",
+            "21"
+          ],
+          "answer": 2,
+          "why": "La ligne A indique 12 pommes.",
+          "tip": "Lire la colonne des quantités.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Combien de poires indique la ligne B ?",
+          "choices": [
+            "6",
+            "9",
+            "12",
+            "18"
+          ],
+          "answer": 1,
+          "why": "La ligne B indique 9 poires.",
+          "tip": "Associer la ligne et la colonne.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel total indique la ligne C ?",
+          "choices": [
+            "12",
+            "18",
+            "20",
+            "21"
+          ],
+          "answer": 3,
+          "why": "Le total indiqué est 21.",
+          "tip": "Lire la dernière ligne.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "TABLEAU ET SCHÉMA — LES FRUITS",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Combien de pommes indique la ligne A ?",
+          "choices": [
+            "9",
+            "10",
+            "12",
+            "21"
+          ],
+          "answer": 2,
+          "why": "La ligne A indique 12 pommes.",
+          "tip": "Lire la colonne des quantités.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Combien de poires indique la ligne B ?",
+          "choices": [
+            "6",
+            "9",
+            "12",
+            "18"
+          ],
+          "answer": 1,
+          "why": "La ligne B indique 9 poires.",
+          "tip": "Associer la ligne et la colonne.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Quel total indique la ligne C ?",
+          "choices": [
+            "12",
+            "18",
+            "20",
+            "21"
+          ],
+          "answer": 3,
+          "why": "Le total indiqué est 21.",
+          "tip": "Lire la dernière ligne.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "inclinee",
+    "contentIdentical": true,
+    "A": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "floue",
+    "contentIdentical": true,
+    "A": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "faible-contraste",
+    "contentIdentical": true,
+    "A": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "cadre-serre",
+    "contentIdentical": true,
+    "A": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "CALCUL MENTAL — CM1",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "6 × 7 = ?",
+          "choices": [
+            "36",
+            "42",
+            "48",
+            "56"
+          ],
+          "answer": 1,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "8 × 4 = ?",
+          "choices": [
+            "24",
+            "28",
+            "32",
+            "36"
+          ],
+          "answer": 2,
+          "why": "8 × 4 = 32.",
+          "tip": "Prendre le double de 16.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "9 × 3 = ?",
+          "choices": [
+            "18",
+            "24",
+            "27",
+            "36"
+          ],
+          "answer": 2,
+          "why": "9 × 3 = 27.",
+          "tip": "Compter 9 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "caseId": "trois-photos",
+    "contentIdentical": true,
+    "A": {
+      "title": "TROIS PAGES DE CALCUL — CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Page A : 2 × 3 = ?",
+          "choices": [
+            "4",
+            "5",
+            "6",
+            "8"
+          ],
+          "answer": 2,
+          "why": "2 × 3 = 6.",
+          "tip": "Additionner 2 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Page B : 4 × 5 = ?",
+          "choices": [
+            "16",
+            "18",
+            "20",
+            "24"
+          ],
+          "answer": 2,
+          "why": "4 × 5 = 20.",
+          "tip": "Compter de 5 en 5.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Page C : 6 × 7 = ?",
+          "choices": [
+            "36",
+            "40",
+            "42",
+            "48"
+          ],
+          "answer": 2,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    },
+    "B": {
+      "title": "TROIS PAGES DE CALCUL — CE2",
+      "subject": "Maths",
+      "questions": [
+        {
+          "q": "Page A : 2 × 3 = ?",
+          "choices": [
+            "4",
+            "5",
+            "6",
+            "8"
+          ],
+          "answer": 2,
+          "why": "2 × 3 = 6.",
+          "tip": "Additionner 2 trois fois.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "A"
+        },
+        {
+          "q": "Page B : 4 × 5 = ?",
+          "choices": [
+            "16",
+            "18",
+            "20",
+            "24"
+          ],
+          "answer": 2,
+          "why": "4 × 5 = 20.",
+          "tip": "Compter de 5 en 5.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "B"
+        },
+        {
+          "q": "Page C : 6 × 7 = ?",
+          "choices": [
+            "36",
+            "40",
+            "42",
+            "48"
+          ],
+          "answer": 2,
+          "why": "6 × 7 = 42.",
+          "tip": "Utiliser 5 × 7 puis ajouter 7.",
+          "contentClassification": {
+            "level": "SIMPLE",
+            "justification": "Question textuelle synthétique."
+          },
+          "sourceId": "C"
+        }
+      ]
+    }
+  }
+]

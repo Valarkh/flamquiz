@@ -2,14 +2,12 @@ name: M198.X photo compression benchmark
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - test/mistral-eu-auth-20270102
-    paths:
-      - .github/workflows/m198x-photo-compression-benchmark.yml
-      - runtime-app/test/m198x/**
-      - runtime-app/public/shared/image-sanitizer.js
-      - backend/src/ai.js
+    inputs:
+      allow_real_generation:
+        description: "Autoriser explicitement les 36 appels Mistral réels et consommables"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -69,13 +67,14 @@ jobs:
   benchmark:
     name: 36 real sequential Small 4 generations
     needs: preflight
+    if: inputs.allow_real_generation
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment:
       name: mistral-test
     env:
       MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
-      M198X_ALLOW_REAL_GENERATION: '1'
+      M198X_ALLOW_REAL_GENERATION: ${{ inputs.allow_real_generation && '1' || '' }}
       M198X_PASSES: '2'
       M198X_MAX_CALLS: '36'
       M198X_ARTIFACT_DIR: /tmp/m198x-artifacts

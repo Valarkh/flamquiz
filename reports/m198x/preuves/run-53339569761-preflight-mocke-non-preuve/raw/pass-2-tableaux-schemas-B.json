@@ -1,0 +1,34 @@
+{
+  "dryRun": true,
+  "callIndex": 25,
+  "requestId": "dry-run-25",
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 1100,
+    "outputTokens": 500,
+    "totalTokens": 1600,
+    "raw": {
+      "prompt_tokens": 1100,
+      "completion_tokens": 500,
+      "total_tokens": 1600
+    }
+  },
+  "rawResponse": {
+    "id": "dry-run-25",
+    "model": "mistral-small-2603",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "message": {
+          "content": "{\"title\":\"TABLEAU ET SCHÉMA — LES FRUITS\",\"subject\":\"Maths\",\"questions\":[{\"q\":\"Combien de pommes indique la ligne A ?\",\"choices\":[\"9\",\"10\",\"12\",\"21\"],\"answer\":2,\"why\":\"La ligne A indique 12 pommes.\",\"tip\":\"Lire la colonne des quantités.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"A\"},{\"q\":\"Combien de poires indique la ligne B ?\",\"choices\":[\"6\",\"9\",\"12\",\"18\"],\"answer\":1,\"why\":\"La ligne B indique 9 poires.\",\"tip\":\"Associer la ligne et la colonne.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"B\"},{\"q\":\"Quel total indique la ligne C ?\",\"choices\":[\"12\",\"18\",\"20\",\"21\"],\"answer\":3,\"why\":\"Le total indiqué est 21.\",\"tip\":\"Lire la dernière ligne.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"C\"}]}"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1100,
+      "completion_tokens": 500,
+      "total_tokens": 1600
+    }
+  },
+  "error": null
+}

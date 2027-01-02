@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 2,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 2325,
+    "outputTokens": 465,
+    "totalTokens": 2790,
+    "raw": {
+      "prompt_tokens": 2325,
+      "total_tokens": 2790,
+      "completion_tokens": 465,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "eb79261a72d54dbe94137d23eaa1a567",
+    "created": 1798914727,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 2325,
+      "total_tokens": 2790,
+      "completion_tokens": 465,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Calculs de multiplication CE2\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Combien font 3 × 4 ?\",\n      \"choices\": [\"10\", \"12\", \"14\", \"16\"],\n      \"answer\": 1,\n      \"why\": \"3 multiplié par 4 donne 12 car 3 groupes de 4 objets font 12 objets au total.\",\n      \"tip\": \"Compte 4 trois fois : 4 + 4 + 4 = 12.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul direct sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Combien font 2 × 5 ?\",\n      \"choices\": [\"8\", \"10\", \"12\", \"14\"],\n      \"answer\": 1,\n      \"why\": \"2 multiplié par 5 donne 10 car 2 groupes de 5 objets font 10 objets au total.\",\n      \"tip\": \"Compte 5 deux fois : 5 + 5 = 10.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul direct sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Combien font 4 × 4 ?\",\n      \"choices\": [\"12\", \"14\", \"16\", \"18\"],\n      \"answer\": 2,\n      \"why\": \"4 multiplié par 4 donne 16 car 4 groupes de 4 objets font 16 objets au total.\",\n      \"tip\": \"Compte 4 quatre fois : 4 + 4 + 4 + 4 = 16.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul direct sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

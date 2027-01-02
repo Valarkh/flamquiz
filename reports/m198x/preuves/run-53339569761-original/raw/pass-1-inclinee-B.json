@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 10,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 2327,
+    "outputTokens": 450,
+    "totalTokens": 2777,
+    "raw": {
+      "prompt_tokens": 2327,
+      "total_tokens": 2777,
+      "completion_tokens": 450,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "dd8b6865471c4b5091b47b08d363319e",
+    "created": 1798914779,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 2327,
+      "total_tokens": 2777,
+      "completion_tokens": 450,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Calcul mental CM1 - Multiplications\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Combien font 6 multiplié par 7 ?\",\n      \"choices\": [\"36\", \"42\", \"48\", \"54\"],\n      \"answer\": 1,\n      \"why\": \"6 × 7 = 42, c'est une multiplication de base à connaître.\",\n      \"tip\": \"Tu peux compter 6 fois 7 ou 7 fois 6 pour vérifier.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question directe sur une multiplication simple, sans support visuel ni interaction.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Quel est le résultat de 8 multiplié par 4 ?\",\n      \"choices\": [\"24\", \"28\", \"32\", \"36\"],\n      \"answer\": 2,\n      \"why\": \"8 × 4 = 32, c'est une multiplication courante en calcul mental.\",\n      \"tip\": \"Pense à 4 groupes de 8 ou 8 groupes de 4 pour trouver la réponse.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question directe sur une multiplication simple, sans support visuel ni interaction.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Calcule 9 multiplié par 3.\",\n      \"choices\": [\"18\", \"24\", \"27\", \"30\"],\n      \"answer\": 2,\n      \"why\": \"9 × 3 = 27, c'est une multiplication de base à maîtriser.\",\n      \"tip\": \"Tu peux additionner 9 trois fois ou utiliser la table de multiplication.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question directe sur une multiplication simple, sans support visuel ni interaction.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

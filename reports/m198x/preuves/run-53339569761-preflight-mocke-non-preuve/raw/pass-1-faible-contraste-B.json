@@ -1,0 +1,34 @@
+{
+  "dryRun": true,
+  "callIndex": 14,
+  "requestId": "dry-run-14",
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 1100,
+    "outputTokens": 500,
+    "totalTokens": 1600,
+    "raw": {
+      "prompt_tokens": 1100,
+      "completion_tokens": 500,
+      "total_tokens": 1600
+    }
+  },
+  "rawResponse": {
+    "id": "dry-run-14",
+    "model": "mistral-small-2603",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "message": {
+          "content": "{\"title\":\"CALCUL MENTAL — CM1\",\"subject\":\"Maths\",\"questions\":[{\"q\":\"6 × 7 = ?\",\"choices\":[\"36\",\"42\",\"48\",\"56\"],\"answer\":1,\"why\":\"6 × 7 = 42.\",\"tip\":\"Utiliser 5 × 7 puis ajouter 7.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"A\"},{\"q\":\"8 × 4 = ?\",\"choices\":[\"24\",\"28\",\"32\",\"36\"],\"answer\":2,\"why\":\"8 × 4 = 32.\",\"tip\":\"Prendre le double de 16.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"B\"},{\"q\":\"9 × 3 = ?\",\"choices\":[\"18\",\"24\",\"27\",\"36\"],\"answer\":2,\"why\":\"9 × 3 = 27.\",\"tip\":\"Compter 9 trois fois.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"C\"}]}"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1100,
+      "completion_tokens": 500,
+      "total_tokens": 1600
+    }
+  },
+  "error": null
+}

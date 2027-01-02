@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 9,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 3034,
+    "outputTokens": 477,
+    "totalTokens": 3511,
+    "raw": {
+      "prompt_tokens": 3034,
+      "total_tokens": 3511,
+      "completion_tokens": 477,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "c54a12b43e4a4deabb94997a019853cc",
+    "created": 1798914771,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 3034,
+      "total_tokens": 3511,
+      "completion_tokens": 477,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Calcul mental CM1\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Combien font 6 multiplié par 7 ?\",\n      \"choices\": [\"36\", \"42\", \"48\", \"56\"],\n      \"answer\": 1,\n      \"why\": \"6 × 7 = 42, car 6 fois 7 est égal à 42.\",\n      \"tip\": \"Tu peux calculer 6 × 7 en additionnant 7 six fois : 7 + 7 + 7 + 7 + 7 + 7 = 42.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul mental simple sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Quel est le résultat de 8 multiplié par 4 ?\",\n      \"choices\": [\"24\", \"32\", \"36\", \"40\"],\n      \"answer\": 1,\n      \"why\": \"8 × 4 = 32, car 8 fois 4 est égal à 32.\",\n      \"tip\": \"Pense à la table de 4 : 4 × 8 = 32.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul mental simple sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Calcule 9 multiplié par 3.\",\n      \"choices\": [\"18\", \"24\", \"27\", \"30\"],\n      \"answer\": 2,\n      \"why\": \"9 × 3 = 27, car 9 fois 3 est égal à 27.\",\n      \"tip\": \"Utilise la table de 3 : 3 × 9 = 27.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul mental simple sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

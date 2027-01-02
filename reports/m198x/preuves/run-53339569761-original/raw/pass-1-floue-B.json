@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 12,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 2328,
+    "outputTokens": 486,
+    "totalTokens": 2814,
+    "raw": {
+      "prompt_tokens": 2328,
+      "total_tokens": 2814,
+      "completion_tokens": 486,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "9b9aafce64054ec3b82a0038670dd729",
+    "created": 1798914790,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 2328,
+      "total_tokens": 2814,
+      "completion_tokens": 486,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Calcul mental CM1\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Combien font 6 multiplié par 7 ?\",\n      \"choices\": [\"36\", \"42\", \"48\", \"56\"],\n      \"answer\": 1,\n      \"why\": \"6 × 7 = 42 car 6 groupes de 7 objets font 42 objets en tout.\",\n      \"tip\": \"Compte de 7 en 7 six fois : 7, 14, 21, 28, 35, 42.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question simple de multiplication sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Quel est le résultat de 8 multiplié par 4 ?\",\n      \"choices\": [\"24\", \"28\", \"32\", \"36\"],\n      \"answer\": 2,\n      \"why\": \"8 × 4 = 32 car 8 groupes de 4 objets font 32 objets en tout.\",\n      \"tip\": \"Double 8 deux fois : 8 × 2 = 16, puis 16 × 2 = 32.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question simple de multiplication sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Calcule 9 multiplié par 3.\",\n      \"choices\": [\"18\", \"21\", \"24\", \"27\"],\n      \"answer\": 3,\n      \"why\": \"9 × 3 = 27 car 9 groupes de 3 objets font 27 objets en tout.\",\n      \"tip\": \"Ajoute 9 trois fois : 9 + 9 + 9 = 27.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question simple de multiplication sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

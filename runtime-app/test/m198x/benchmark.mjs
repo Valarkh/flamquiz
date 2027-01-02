@@ -275,7 +275,7 @@ async function executeCall({ caseDefinition, profile, pass, callIndex, images, d
 }
 
 function writeReviewInput(directory, records) {
-  const lines = ['# Revue pédagogique humaine — entrée', ''];
+  const lines = ['# Revue pédagogique manuelle non indépendante — entrée', ''];
   for (const record of records.filter(item => !item.dryRun)) {
     lines.push(`## Appel ${record.callIndex} — ${record.caseId} — passage ${record.pass} — profil ${record.profile}`, '');
     lines.push(`Statut automatique : ${record.quality.status}; HTTP ${record.httpStatus ?? 'n/a'}; erreur : ${record.error?.code ?? 'aucune'}.`, '');

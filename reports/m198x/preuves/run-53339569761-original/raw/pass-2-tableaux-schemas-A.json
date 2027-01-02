@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 26,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 3039,
+    "outputTokens": 422,
+    "totalTokens": 3461,
+    "raw": {
+      "prompt_tokens": 3039,
+      "total_tokens": 3461,
+      "completion_tokens": 422,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "71c8d5e4500f4a51ae70100e87d064c6",
+    "created": 1798915131,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 3039,
+      "total_tokens": 3461,
+      "completion_tokens": 422,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Lire un tableau de quantités de fruits\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Combien de pommes sont indiquées dans le tableau ?\",\n      \"choices\": [\"8\", \"12\", \"15\", \"21\"],\n      \"answer\": 1,\n      \"why\": \"Le tableau montre que la quantité de pommes (ID A) est 12.\",\n      \"tip\": \"Cherche la ligne avec l'ID A dans le tableau.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Lecture directe d'une donnée numérique dans un tableau.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Combien de poires sont indiquées dans le tableau ?\",\n      \"choices\": [\"6\", \"9\", \"12\", \"18\"],\n      \"answer\": 1,\n      \"why\": \"Le tableau montre que la quantité de poires (ID B) est 9.\",\n      \"tip\": \"Cherche la ligne avec l'ID B dans le tableau.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Lecture directe d'une donnée numérique dans un tableau.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Quel est le total de fruits indiqué dans le tableau ?\",\n      \"choices\": [\"18\", \"21\", \"24\", \"30\"],\n      \"answer\": 1,\n      \"why\": \"Le tableau montre que le total (ID C) est 21.\",\n      \"tip\": \"Cherche la ligne avec l'ID C dans le tableau.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Lecture directe d'une donnée numérique dans un tableau.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

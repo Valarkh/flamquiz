@@ -1,0 +1,34 @@
+{
+  "dryRun": true,
+  "callIndex": 3,
+  "requestId": "dry-run-3",
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 1100,
+    "outputTokens": 500,
+    "totalTokens": 1600,
+    "raw": {
+      "prompt_tokens": 1100,
+      "completion_tokens": 500,
+      "total_tokens": 1600
+    }
+  },
+  "rawResponse": {
+    "id": "dry-run-3",
+    "model": "mistral-small-2603",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "message": {
+          "content": "{\"title\":\"FRACTIONS ET EXPOSANTS — CM1\",\"subject\":\"Maths\",\"questions\":[{\"q\":\"1/2 + 1/4 = ?\",\"choices\":[\"1/6\",\"2/6\",\"3/4\",\"1\"],\"answer\":2,\"why\":\"1/2 = 2/4, donc 2/4 + 1/4 = 3/4.\",\"tip\":\"Mettre au même dénominateur.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"A\"},{\"q\":\"2³ = ?\",\"choices\":[\"5\",\"6\",\"8\",\"9\"],\"answer\":2,\"why\":\"2³ = 2 × 2 × 2 = 8.\",\"tip\":\"L’exposant indique trois facteurs.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"B\"},{\"q\":\"3/4 × 2 = ?\",\"choices\":[\"3/8\",\"1\",\"3/2\",\"2\"],\"answer\":2,\"why\":\"3/4 × 2 = 6/4 = 3/2.\",\"tip\":\"Multiplier le numérateur par 2.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"C\"}]}"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1100,
+      "completion_tokens": 500,
+      "total_tokens": 1600
+    }
+  },
+  "error": null
+}

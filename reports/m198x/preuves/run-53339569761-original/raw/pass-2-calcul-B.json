@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 19,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 2325,
+    "outputTokens": 456,
+    "totalTokens": 2781,
+    "raw": {
+      "prompt_tokens": 2325,
+      "total_tokens": 2781,
+      "completion_tokens": 456,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "91b3775152df46c9aa3dca149dc22b5a",
+    "created": 1798914989,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 2325,
+      "total_tokens": 2781,
+      "completion_tokens": 456,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Calculs de multiplication CE2\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Combien font 3 multiplié par 4 ?\",\n      \"choices\": [\"10\", \"12\", \"14\", \"16\"],\n      \"answer\": 1,\n      \"why\": \"3 × 4 = 12 car 3 groupes de 4 objets font 12 objets au total.\",\n      \"tip\": \"Compte 4 trois fois : 4, 8, 12.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul direct sans support visuel ni interaction physique.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Quel est le résultat de 2 multiplié par 5 ?\",\n      \"choices\": [\"7\", \"9\", \"10\", \"12\"],\n      \"answer\": 2,\n      \"why\": \"2 × 5 = 10 car 2 groupes de 5 objets font 10 objets au total.\",\n      \"tip\": \"Compte 5 deux fois : 5, 10.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul direct sans support visuel ni interaction physique.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Calcule 4 multiplié par 4.\",\n      \"choices\": [\"12\", \"14\", \"16\", \"18\"],\n      \"answer\": 2,\n      \"why\": \"4 × 4 = 16 car 4 groupes de 4 objets font 16 objets au total.\",\n      \"tip\": \"Compte 4 quatre fois : 4, 8, 12, 16.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul direct sans support visuel ni interaction physique.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

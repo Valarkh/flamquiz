@@ -89,6 +89,7 @@ test('M198.X les agrégats distinguent réduction de poids et évolution des tok
     caseId: caseDefinition.id,
     pass: 1,
     dryRun: false,
+    httpStatus: 200,
     latencyMs: 1000,
     quality: { automatedPass: true, validQuestionCount: 3 }
   };
@@ -112,8 +113,8 @@ test('M198.X une régression automatique de B vers A est comptabilisée', () => 
     }
   };
   const records = [
-    { caseId: caseDefinition.id, pass: 1, profile: 'A', dryRun: false, quality: { automatedPass: true, validQuestionCount: 3 } },
-    { caseId: caseDefinition.id, pass: 1, profile: 'B', dryRun: false, quality: { automatedPass: false, validQuestionCount: 0 } }
+    { caseId: caseDefinition.id, pass: 1, profile: 'A', dryRun: false, httpStatus: 200, quality: { automatedPass: true, validQuestionCount: 3 } },
+    { caseId: caseDefinition.id, pass: 1, profile: 'B', dryRun: false, httpStatus: 200, quality: { automatedPass: false, validQuestionCount: 0 } }
   ];
   const summary = aggregateResults([caseDefinition], compression, records);
   assert.equal(summary.overall.qualityLossCount, 1);
@@ -148,4 +149,58 @@ test('M198.X le rapport mocké ne peut pas être confondu avec une preuve réell
   });
   assert.match(report, /DRY RUN ENTIÈREMENT MOCKÉ/);
   assert.match(report, /PENDING/);
+});
+
+test('M198.X les formulations mathématiques équivalentes observées sont reconnues', () => {
+  const ids = ['calcul', 'fractions-exposants', 'inclinee', 'floue', 'faible-contraste', 'cadre-serre', 'trois-photos'];
+  for (const id of ids) {
+    const caseDefinition = cases.find(candidate => candidate.id === id);
+    const raw = mockRawQuiz(caseDefinition);
+    for (const question of raw.questions) {
+      if (id === 'fractions-exposants' && question.sourceId === 'B') question.q = 'Calcule 2 exposant 3.';
+      else question.q = question.q.replace(/ × /g, ' multiplié par ');
+    }
+    const result = evaluateQuiz(caseDefinition, normalizedQuiz(raw), raw);
+    assert.equal(result.automatedPass, true, id);
+    assert.equal(result.checks.questionsMatchVisibleData, true, id);
+  }
+});
+
+test('M198.X les tokens absents restent null et les timeouts ne sont pas des pertes de qualité', () => {
+  const caseDefinition = cases[0];
+  const compression = {
+    [caseDefinition.id]: {
+      A: { images: [{ width: 1600, height: 1200, bytes: 1000 }] },
+      B: { images: [{ width: 1280, height: 960, bytes: 500 }] }
+    }
+  };
+  const records = ['A', 'B'].map(profile => ({
+    caseId: caseDefinition.id,
+    pass: 1,
+    profile,
+    dryRun: false,
+    httpStatus: null,
+    latencyMs: 60000,
+    usage: { inputTokens: null, outputTokens: null, totalTokens: null },
+    error: { code: 'AI_PROVIDER_TIMEOUT' },
+    quality: { automatedPass: false, validQuestionCount: 0 }
+  }));
+  const summary = aggregateResults([caseDefinition], compression, records);
+  assert.equal(summary.perCase[0].deltas.inputTokenReductionPercent, null);
+  assert.equal(summary.perCase[0].deltas.successfulLatencyEvolutionPercent, null);
+  assert.equal(summary.overall.timeoutCount, 2);
+  assert.equal(summary.overall.missingEvidenceCount, 1);
+  assert.equal(summary.overall.qualityLossCount, 0);
+});
+
+test('M198.X les fractions équivalentes ne peuvent pas cohabiter dans les choix', () => {
+  const caseDefinition = cases.find(candidate => candidate.id === 'fractions-exposants');
+  const raw = mockRawQuiz(caseDefinition);
+  const quiz = normalizedQuiz(raw);
+  quiz.questions[2].choices = ['3/8', '6/4', '1 1/2', '3/2'];
+  quiz.questions[2].answer = 1;
+  const result = evaluateQuiz(caseDefinition, quiz, raw);
+  assert.equal(result.automatedPass, false);
+  assert.equal(result.checks.choicesSemanticallyDistinct, false);
+  assert.equal(result.details[2].choicesSemanticallyDistinct, false);
 });

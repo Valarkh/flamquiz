@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 1,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 3032,
+    "outputTokens": 464,
+    "totalTokens": 3496,
+    "raw": {
+      "prompt_tokens": 3032,
+      "total_tokens": 3496,
+      "completion_tokens": 464,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "d05d79e1e59f402480b42ef8909705a0",
+    "created": 1798914711,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 3032,
+      "total_tokens": 3496,
+      "completion_tokens": 464,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Calculs de multiplications CE2\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Combien font 3 multiplié par 4 ?\",\n      \"choices\": [\"7\", \"10\", \"12\", \"14\"],\n      \"answer\": 2,\n      \"why\": \"3 × 4 signifie 3 groupes de 4 éléments, soit 4 + 4 + 4 = 12.\",\n      \"tip\": \"Compte 4 trois fois : 4, 8, 12.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question textuelle simple sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Quel est le résultat de 2 multiplié par 5 ?\",\n      \"choices\": [\"7\", \"9\", \"10\", \"12\"],\n      \"answer\": 2,\n      \"why\": \"2 × 5 signifie 2 groupes de 5 éléments, soit 5 + 5 = 10.\",\n      \"tip\": \"Compte 5 deux fois : 5, 10.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question textuelle simple sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Calcule 4 multiplié par 4.\",\n      \"choices\": [\"8\", \"12\", \"16\", \"20\"],\n      \"answer\": 2,\n      \"why\": \"4 × 4 signifie 4 groupes de 4 éléments, soit 4 + 4 + 4 + 4 = 16.\",\n      \"tip\": \"Compte 4 quatre fois : 4, 8, 12, 16.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question textuelle simple sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

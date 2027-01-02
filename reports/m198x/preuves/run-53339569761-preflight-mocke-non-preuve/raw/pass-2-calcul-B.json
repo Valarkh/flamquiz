@@ -1,0 +1,34 @@
+{
+  "dryRun": true,
+  "callIndex": 19,
+  "requestId": "dry-run-19",
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 1100,
+    "outputTokens": 500,
+    "totalTokens": 1600,
+    "raw": {
+      "prompt_tokens": 1100,
+      "completion_tokens": 500,
+      "total_tokens": 1600
+    }
+  },
+  "rawResponse": {
+    "id": "dry-run-19",
+    "model": "mistral-small-2603",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "message": {
+          "content": "{\"title\":\"FICHE DE CALCUL — CE2\",\"subject\":\"Maths\",\"questions\":[{\"q\":\"3 × 4 = ?\",\"choices\":[\"10\",\"12\",\"14\",\"16\"],\"answer\":1,\"why\":\"3 × 4 = 12.\",\"tip\":\"Répéter 4 trois fois.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"A\"},{\"q\":\"2 × 5 = ?\",\"choices\":[\"8\",\"10\",\"12\",\"15\"],\"answer\":1,\"why\":\"2 × 5 = 10.\",\"tip\":\"Compter de 5 en 5.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"B\"},{\"q\":\"4 × 4 = ?\",\"choices\":[\"12\",\"14\",\"16\",\"20\"],\"answer\":2,\"why\":\"4 × 4 = 16.\",\"tip\":\"Utiliser le double de 8.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"C\"}]}"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1100,
+      "completion_tokens": 500,
+      "total_tokens": 1600
+    }
+  },
+  "error": null
+}

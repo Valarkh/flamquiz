@@ -1,0 +1,447 @@
+{
+  "perCase": [
+    {
+      "caseId": "calcul",
+      "profiles": {
+        "A": {
+          "weightBytes": 32308,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 4,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 23284,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 1,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 27.93116256035657,
+        "inputTokenReductionPercent": 0,
+        "totalTokenEvolutionPercent": 0,
+        "latencyEvolutionPercent": -75
+      }
+    },
+    {
+      "caseId": "fractions-exposants",
+      "profiles": {
+        "A": {
+          "weightBytes": 46789,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 1,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 34303,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 1,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 26.685759473380493,
+        "inputTokenReductionPercent": 0,
+        "totalTokenEvolutionPercent": 0,
+        "latencyEvolutionPercent": 0
+      }
+    },
+    {
+      "caseId": "francais-dense",
+      "profiles": {
+        "A": {
+          "weightBytes": 80100,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 1.5,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 56654,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 1,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 29.270911360799,
+        "inputTokenReductionPercent": 0,
+        "totalTokenEvolutionPercent": 0,
+        "latencyEvolutionPercent": -33.33333333333333
+      }
+    },
+    {
+      "caseId": "tableaux-schemas",
+      "profiles": {
+        "A": {
+          "weightBytes": 61985,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 1.5,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 46609,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 1,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 24.806001451964185,
+        "inputTokenReductionPercent": 0,
+        "totalTokenEvolutionPercent": 0,
+        "latencyEvolutionPercent": -33.33333333333333
+      }
+    },
+    {
+      "caseId": "inclinee",
+      "profiles": {
+        "A": {
+          "weightBytes": 40696,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 1,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 29548,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 0,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 27.393355612345193,
+        "inputTokenReductionPercent": 0,
+        "totalTokenEvolutionPercent": 0,
+        "latencyEvolutionPercent": -100
+      }
+    },
+    {
+      "caseId": "floue",
+      "profiles": {
+        "A": {
+          "weightBytes": 29241,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 0,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 21202,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 0.5,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 27.492219828323243,
+        "inputTokenReductionPercent": 0,
+        "totalTokenEvolutionPercent": 0,
+        "latencyEvolutionPercent": null
+      }
+    },
+    {
+      "caseId": "faible-contraste",
+      "profiles": {
+        "A": {
+          "weightBytes": 26661,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 0.5,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 18685,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 1,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 29.916357225910506,
+        "inputTokenReductionPercent": 0,
+        "totalTokenEvolutionPercent": 0,
+        "latencyEvolutionPercent": 100
+      }
+    },
+    {
+      "caseId": "cadre-serre",
+      "profiles": {
+        "A": {
+          "weightBytes": 23588,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 800
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 0.5,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 17856,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 640
+            }
+          ],
+          "averageInputTokens": 1100,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1600,
+          "averageLatencyMs": 0.5,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 24.300491775479056,
+        "inputTokenReductionPercent": 0,
+        "totalTokenEvolutionPercent": 0,
+        "latencyEvolutionPercent": 0
+      }
+    },
+    {
+      "caseId": "trois-photos",
+      "profiles": {
+        "A": {
+          "weightBytes": 113403,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            },
+            {
+              "width": 1600,
+              "height": 1200
+            },
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 1300,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1800,
+          "averageLatencyMs": 2,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 77422,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            },
+            {
+              "width": 1280,
+              "height": 960
+            },
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 1300,
+          "averageOutputTokens": 500,
+          "averageTotalTokens": 1800,
+          "averageLatencyMs": 1,
+          "sampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 31.728437519289614,
+        "inputTokenReductionPercent": 0,
+        "totalTokenEvolutionPercent": 0,
+        "latencyEvolutionPercent": -50
+      }
+    }
+  ],
+  "overall": {
+    "realCallCount": 0,
+    "automatedPasses": 0,
+    "automatedValidationRatePercent": null,
+    "averageWeightReductionPercent": 27.724966311983096,
+    "averageInputTokenReductionPercent": 0,
+    "averageTotalTokenEvolutionPercent": 0,
+    "averageLatencyEvolutionPercent": -23.958333333333332,
+    "qualityLossCount": 0,
+    "qualityLosses": [],
+    "manualReviewStatus": "NOT_APPLICABLE_MOCKED"
+  },
+  "run": {
+    "dryRun": true,
+    "headSha": "cde2f144c11fa781eb5a7560daff4ab015f26a02",
+    "referenceSha": "99a16cc114b82749b8ae431baf01f40d9df7d790",
+    "expectedCalls": 36,
+    "attemptedCalls": 36,
+    "realCallCount": 0,
+    "completed": true,
+    "stopReason": null
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "dryRun": true,
+  "callIndex": 5,
+  "requestId": "dry-run-5",
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 1100,
+    "outputTokens": 500,
+    "totalTokens": 1600,
+    "raw": {
+      "prompt_tokens": 1100,
+      "completion_tokens": 500,
+      "total_tokens": 1600
+    }
+  },
+  "rawResponse": {
+    "id": "dry-run-5",
+    "model": "mistral-small-2603",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "message": {
+          "content": "{\"title\":\"FRANÇAIS — LECTURE ET GRAMMAIRE\",\"subject\":\"Français\",\"questions\":[{\"q\":\"Quel est le verbe conjugué de la phrase A ?\",\"choices\":[\"enfants\",\"jouent\",\"cour\",\"dans\"],\"answer\":1,\"why\":\"Le verbe conjugué est « jouent ».\",\"tip\":\"Chercher l’action de la phrase.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"A\"},{\"q\":\"Quel est le sujet du verbe dans la phrase B ?\",\"choices\":[\"Le chien\",\"dort\",\"une pomme\",\"lentement\"],\"answer\":0,\"why\":\"« Le chien » est le sujet de « dort ».\",\"tip\":\"Demander qui fait l’action.\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"B\"},{\"q\":\"Quel verbe est conjugué à la première personne du pluriel dans C ?\",\"choices\":[\"nous\",\"devoirs\",\"finissons\",\"finir\"],\"answer\":2,\"why\":\"Avec « nous », le verbe est « finissons ».\",\"tip\":\"Repérer le pronom « nous ».\",\"contentClassification\":{\"level\":\"SIMPLE\",\"justification\":\"Question textuelle synthétique.\"},\"sourceId\":\"C\"}]}"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1100,
+      "completion_tokens": 500,
+      "total_tokens": 1600
+    }
+  },
+  "error": null
+}

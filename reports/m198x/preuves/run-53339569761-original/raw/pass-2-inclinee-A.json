@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 28,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 3034,
+    "outputTokens": 433,
+    "totalTokens": 3467,
+    "raw": {
+      "prompt_tokens": 3034,
+      "total_tokens": 3467,
+      "completion_tokens": 433,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "111a3f2cf53749c9ad6545365a257b54",
+    "created": 1798915142,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 3034,
+      "total_tokens": 3467,
+      "completion_tokens": 433,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Calcul mental CM1 : multiplications\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Combien font 6 multiplié par 7 ?\",\n      \"choices\": [\"36\", \"42\", \"48\", \"54\"],\n      \"answer\": 1,\n      \"why\": \"6 × 7 = 42, c'est une multiplication de base à connaître.\",\n      \"tip\": \"Tu peux compter 7 six fois ou utiliser la table de 6.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question textuelle simple sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Quel est le résultat de 8 multiplié par 4 ?\",\n      \"choices\": [\"24\", \"28\", \"32\", \"36\"],\n      \"answer\": 2,\n      \"why\": \"8 × 4 = 32, c'est une multiplication classique à retenir.\",\n      \"tip\": \"Pense à 4 groupes de 8 ou à la table de 8.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question textuelle simple sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Calcule 9 multiplié par 3.\",\n      \"choices\": [\"18\", \"21\", \"27\", \"30\"],\n      \"answer\": 2,\n      \"why\": \"9 × 3 = 27, résultat d'une multiplication simple.\",\n      \"tip\": \"Tu peux additionner 9 trois fois ou utiliser la table de 9.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question textuelle simple sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

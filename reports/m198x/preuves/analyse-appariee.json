@@ -1,0 +1,313 @@
+{
+  "sourceRunId": "53339569761",
+  "newApiCalls": 0,
+  "manualReviewedAt": "2027-01-02T18:48:29.626Z",
+  "profiles": {
+    "A": {
+      "calls": 18,
+      "http200": 13,
+      "timeouts": 5,
+      "automatedPasses": 11,
+      "finalPasses": 10,
+      "finalPassRateAmongHttp200Percent": 76.92307692307693,
+      "medianHttp200LatencyMs": 7558
+    },
+    "B": {
+      "calls": 18,
+      "http200": 15,
+      "timeouts": 3,
+      "automatedPasses": 14,
+      "finalPasses": 14,
+      "finalPassRateAmongHttp200Percent": 93.33333333333333,
+      "medianHttp200LatencyMs": 5017
+    }
+  },
+  "overall": {
+    "calls": 36,
+    "http200": 28,
+    "finalPasses": 24,
+    "finalPassRatePercent": 66.66666666666666,
+    "finalPassRateAmongHttp200Percent": 85.71428571428571
+  },
+  "medianHttp200LatencyEvolutionPercent": -33.620005292405395,
+  "paired": {
+    "completeHttp200Pairs": 13,
+    "incompletePairs": 5,
+    "qualityCounts": {
+      "BOTH_FAIL": 1,
+      "BOTH_PASS": 10,
+      "B_GAIN": 2,
+      "MISSING_EVIDENCE": 5
+    },
+    "metrics": {
+      "inputTokens": {
+        "A": 38685,
+        "B": 29714,
+        "pooledEvolutionPercent": -23.189866873465167,
+        "meanPairEvolutionPercent": -23.158807497455616,
+        "medianPairEvolutionPercent": -23.29489291598023
+      },
+      "outputTokens": {
+        "A": 6205,
+        "B": 6243,
+        "pooledEvolutionPercent": 0.6124093473005641,
+        "meanPairEvolutionPercent": 0.7679520598472359,
+        "medianPairEvolutionPercent": -2.564102564102564
+      },
+      "totalTokens": {
+        "A": 44890,
+        "B": 35957,
+        "pooledEvolutionPercent": -19.899754956560482,
+        "meanPairEvolutionPercent": -19.908094711265896,
+        "medianPairEvolutionPercent": -20.234768026830633
+      },
+      "latencyMs": {
+        "A": 186585,
+        "B": 70591,
+        "pooledEvolutionPercent": -62.16684085001474,
+        "meanPairEvolutionPercent": -27.890485405913907,
+        "medianPairEvolutionPercent": -28.64072659717205
+      }
+    },
+    "pairs": [
+      {
+        "caseId": "cadre-serre",
+        "pass": 1,
+        "callA": 15,
+        "callB": 16,
+        "statusA": "PASS",
+        "statusB": "PASS",
+        "classification": "BOTH_PASS",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "cadre-serre",
+        "pass": 2,
+        "callA": 34,
+        "callB": 33,
+        "statusA": "NOT_EVALUABLE",
+        "statusB": "NOT_EVALUABLE",
+        "classification": "MISSING_EVIDENCE",
+        "completeHttp200Pair": false
+      },
+      {
+        "caseId": "calcul",
+        "pass": 1,
+        "callA": 1,
+        "callB": 2,
+        "statusA": "PASS",
+        "statusB": "PASS",
+        "classification": "BOTH_PASS",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "calcul",
+        "pass": 2,
+        "callA": 20,
+        "callB": 19,
+        "statusA": "PASS",
+        "statusB": "PASS",
+        "classification": "BOTH_PASS",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "faible-contraste",
+        "pass": 1,
+        "callA": 13,
+        "callB": 14,
+        "statusA": "PASS",
+        "statusB": "PASS",
+        "classification": "BOTH_PASS",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "faible-contraste",
+        "pass": 2,
+        "callA": 32,
+        "callB": 31,
+        "statusA": "NOT_EVALUABLE",
+        "statusB": "PASS",
+        "classification": "MISSING_EVIDENCE",
+        "completeHttp200Pair": false
+      },
+      {
+        "caseId": "floue",
+        "pass": 1,
+        "callA": 11,
+        "callB": 12,
+        "statusA": "PASS",
+        "statusB": "PASS",
+        "classification": "BOTH_PASS",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "floue",
+        "pass": 2,
+        "callA": 30,
+        "callB": 29,
+        "statusA": "PASS",
+        "statusB": "PASS",
+        "classification": "BOTH_PASS",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "fractions-exposants",
+        "pass": 1,
+        "callA": 3,
+        "callB": 4,
+        "statusA": "FAIL",
+        "statusB": "PASS",
+        "classification": "B_GAIN",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "fractions-exposants",
+        "pass": 2,
+        "callA": 22,
+        "callB": 21,
+        "statusA": "FAIL",
+        "statusB": "FAIL",
+        "classification": "BOTH_FAIL",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "francais-dense",
+        "pass": 1,
+        "callA": 5,
+        "callB": 6,
+        "statusA": "FAIL",
+        "statusB": "PASS",
+        "classification": "B_GAIN",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "francais-dense",
+        "pass": 2,
+        "callA": 24,
+        "callB": 23,
+        "statusA": "NOT_EVALUABLE",
+        "statusB": "PASS",
+        "classification": "MISSING_EVIDENCE",
+        "completeHttp200Pair": false
+      },
+      {
+        "caseId": "inclinee",
+        "pass": 1,
+        "callA": 9,
+        "callB": 10,
+        "statusA": "PASS",
+        "statusB": "PASS",
+        "classification": "BOTH_PASS",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "inclinee",
+        "pass": 2,
+        "callA": 28,
+        "callB": 27,
+        "statusA": "PASS",
+        "statusB": "PASS",
+        "classification": "BOTH_PASS",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "tableaux-schemas",
+        "pass": 1,
+        "callA": 7,
+        "callB": 8,
+        "statusA": "PASS",
+        "statusB": "PASS",
+        "classification": "BOTH_PASS",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "tableaux-schemas",
+        "pass": 2,
+        "callA": 26,
+        "callB": 25,
+        "statusA": "PASS",
+        "statusB": "PASS",
+        "classification": "BOTH_PASS",
+        "completeHttp200Pair": true
+      },
+      {
+        "caseId": "trois-photos",
+        "pass": 1,
+        "callA": 17,
+        "callB": 18,
+        "statusA": "NOT_EVALUABLE",
+        "statusB": "NOT_EVALUABLE",
+        "classification": "MISSING_EVIDENCE",
+        "completeHttp200Pair": false
+      },
+      {
+        "caseId": "trois-photos",
+        "pass": 2,
+        "callA": 36,
+        "callB": 35,
+        "statusA": "NOT_EVALUABLE",
+        "statusB": "NOT_EVALUABLE",
+        "classification": "MISSING_EVIDENCE",
+        "completeHttp200Pair": false
+      }
+    ]
+  },
+  "automaticAggregate": {
+    "realCallCount": 36,
+    "http200Count": 28,
+    "timeoutCount": 8,
+    "automatedPasses": 25,
+    "automatedValidationRatePercent": 69.44444444444444,
+    "automatedValidationRateAmongHttp200Percent": 89.28571428571429,
+    "averageWeightReductionPercent": 27.724966311983096,
+    "averageInputTokenReductionPercent": 23.076621334852288,
+    "averageTotalTokenEvolutionPercent": -19.896933878247843,
+    "averageLatencyEvolutionPercent": -39.7180963723184,
+    "averageSuccessfulLatencyEvolutionPercent": -31.70919225273039,
+    "qualityLossCount": 0,
+    "qualityGainCount": 1,
+    "qualityLosses": [],
+    "qualityGains": [
+      {
+        "caseId": "fractions-exposants",
+        "pass": 1,
+        "profileA": "FAIL_AUTOMATED",
+        "profileB": "PASS_AUTOMATED"
+      }
+    ],
+    "missingEvidenceCount": 5,
+    "missingEvidence": [
+      {
+        "caseId": "francais-dense",
+        "pass": 2,
+        "profileA": "AI_PROVIDER_TIMEOUT",
+        "profileB": 200
+      },
+      {
+        "caseId": "faible-contraste",
+        "pass": 2,
+        "profileA": "AI_PROVIDER_TIMEOUT",
+        "profileB": 200
+      },
+      {
+        "caseId": "cadre-serre",
+        "pass": 2,
+        "profileA": "AI_PROVIDER_TIMEOUT",
+        "profileB": "AI_PROVIDER_TIMEOUT"
+      },
+      {
+        "caseId": "trois-photos",
+        "pass": 1,
+        "profileA": "AI_PROVIDER_TIMEOUT",
+        "profileB": "AI_PROVIDER_TIMEOUT"
+      },
+      {
+        "caseId": "trois-photos",
+        "pass": 2,
+        "profileA": "AI_PROVIDER_TIMEOUT",
+        "profileB": "AI_PROVIDER_TIMEOUT"
+      }
+    ],
+    "manualReviewStatus": "PENDING"
+  }
+}

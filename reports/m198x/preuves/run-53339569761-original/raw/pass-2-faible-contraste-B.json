@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 31,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 2327,
+    "outputTokens": 509,
+    "totalTokens": 2836,
+    "raw": {
+      "prompt_tokens": 2327,
+      "total_tokens": 2836,
+      "completion_tokens": 509,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "56058032cbb54e599db22bf16a2c79c4",
+    "created": 1798915168,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 2327,
+      "total_tokens": 2836,
+      "completion_tokens": 509,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Calcul mental CM1 - Multiplications\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Combien font 6 multiplié par 7 ?\",\n      \"choices\": [\"36\", \"42\", \"48\", \"54\"],\n      \"answer\": 1,\n      \"why\": \"6 × 7 = 42 car 6 groupes de 7 font 42.\",\n      \"tip\": \"Compte de 7 en 7 : 7, 14, 21, 28, 35, 42.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul mental direct sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Quel est le résultat de 8 multiplié par 4 ?\",\n      \"choices\": [\"24\", \"28\", \"32\", \"36\"],\n      \"answer\": 2,\n      \"why\": \"8 × 4 = 32 car 8 groupes de 4 font 32.\",\n      \"tip\": \"Utilise la table de 4 : 4, 8, 12, 16, 20, 24, 28, 32.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul mental direct sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Calcule 9 multiplié par 3.\",\n      \"choices\": [\"18\", \"24\", \"27\", \"30\"],\n      \"answer\": 2,\n      \"why\": \"9 × 3 = 27 car 9 groupes de 3 font 27.\",\n      \"tip\": \"Ajoute 3 à chaque fois : 3, 6, 9, 12, 15, 18, 21, 24, 27.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Question de calcul mental direct sans support visuel ou interactif.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

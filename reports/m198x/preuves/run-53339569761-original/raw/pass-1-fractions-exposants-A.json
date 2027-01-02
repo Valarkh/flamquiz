@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 3,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 3038,
+    "outputTokens": 498,
+    "totalTokens": 3536,
+    "raw": {
+      "prompt_tokens": 3038,
+      "total_tokens": 3536,
+      "completion_tokens": 498,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "3e4c833128754470bd8b78e7c258cf0b",
+    "created": 1798914732,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 3038,
+      "total_tokens": 3536,
+      "completion_tokens": 498,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Fractions et exposants CM1\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Calcule 1/2 + 1/4.\",\n      \"choices\": [\"1/6\", \"2/6\", \"3/4\", \"1/8\"],\n      \"answer\": 2,\n      \"why\": \"Pour additionner des fractions de même dénominateur, on additionne les numérateurs. 1/2 = 2/4, donc 2/4 + 1/4 = 3/4.\",\n      \"tip\": \"Pense à transformer 1/2 en 2/4 pour avoir le même dénominateur.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Calcul direct de fractions avec dénominateurs différents après conversion.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Calcule 2 exposant 3.\",\n      \"choices\": [\"5\", \"6\", \"8\", \"9\"],\n      \"answer\": 2,\n      \"why\": \"2 exposant 3 signifie 2 multiplié par lui-même 3 fois : 2 × 2 × 2 = 8.\",\n      \"tip\": \"Rappelle-toi que l'exposant indique combien de fois tu multiplies le nombre par lui-même.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Calcul direct d'une puissance simple.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Calcule 3/4 multiplié par 2.\",\n      \"choices\": [\"3/8\", \"6/4\", \"1 1/2\", \"3/2\"],\n      \"answer\": 1,\n      \"why\": \"Pour multiplier une fraction par un nombre entier, on multiplie le numérateur par ce nombre : (3 × 2)/4 = 6/4.\",\n      \"tip\": \"Multiplie seulement le haut de la fraction, le dénominateur reste le même.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Multiplication d'une fraction par un entier.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

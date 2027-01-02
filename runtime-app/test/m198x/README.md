@@ -18,7 +18,7 @@ Les mêmes octets originaux sont traités par les deux vrais compresseurs dans C
 
 ## Exécution et budget
 
-Le workflow exécute d’abord un preflight Chromium avec 36 réponses entièrement mockées. Aucune clé n’est fournie à ce job. Le job réel ne démarre que si ce preflight réussit.
+Le workflow est uniquement déclenchable manuellement (`workflow_dispatch`), sans trigger `push`. Le preflight Chromium exécute 36 réponses entièrement mockées sans clé. Le job réel ne démarre que si ce preflight réussit **et** si l’entrée `allow_real_generation` est explicitement cochée ; toute exécution réelle exige une autorisation de budget distincte.
 
 Le job réel est limité à :
 
@@ -38,7 +38,7 @@ M198X_ALLOW_REAL_GENERATION=1 M198X_PASSES=2 M198X_MAX_CALLS=36 \
   node runtime-app/test/m198x/benchmark.mjs
 ```
 
-La seconde commande nécessite le secret `MISTRAL_API_KEY` dans l’environnement GitHub `mistral-test`. Elle ne doit pas être utilisée avec une clé locale ou dans un environnement de production.
+La seconde commande nécessite le secret `MISTRAL_API_KEY` dans l’environnement GitHub `mistral-test`. Elle ne doit pas être utilisée avec une clé locale ou dans un environnement de production. Les 36 appels du run `53339569761` constituent le budget déjà consommé pour ce benchmark ; la réévaluation et le rapport ne relancent aucune génération.
 
 ## Preuves et revue
 
@@ -50,11 +50,11 @@ Les artefacts contiennent :
 - `results.json` et `results.csv` : usage, latence, erreurs et contrôles ;
 - `raw/` : réponses fournisseur brutes synthétiques ;
 - `differences.json` : contenus A/B par passage ;
-- `review-input.md` : support de revue pédagogique humaine ;
+- `review-input.md` : support de revue pédagogique manuelle non indépendante ;
 - `report-auto.md` : tableaux automatiques, sans verdict pédagogique final ;
 - `security-scan.json` et `SHA256SUMS` : scan et empreintes.
 
-`PENDING_MANUAL_REVIEW` ne signifie pas « qualité validée ». La pertinence des distracteurs, la cohérence des explications, les inventions éventuelles et les pertes A/B doivent être examinées dans les réponses brutes avant de recommander le profil B.
+`PENDING_MANUAL_REVIEW` ne signifie pas « qualité validée ». La pertinence des distracteurs, la cohérence des explications, les inventions éventuelles et les pertes A/B doivent être examinées dans les réponses brutes avant de recommander le profil B. Une revue par Vibe est manuelle mais non indépendante ; elle ne remplace pas une validation humaine externe.
 
 Tests locaux sans API :
 

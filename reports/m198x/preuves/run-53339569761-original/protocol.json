@@ -1,0 +1,24 @@
+{
+  "dryRun": false,
+  "headSha": "cde2f144c11fa781eb5a7560daff4ab015f26a02",
+  "referenceSha": "99a16cc114b82749b8ae431baf01f40d9df7d790",
+  "referenceCompressorSha256": "654cde82aba326c0abe5efe799ae290a71351488c2bb607a182a8bd7dd403566",
+  "candidateCompressorSha256": "daf7d0578dae77a424097c1325d7ea26d1f938ab8801a294c402c3d60ae62d7c",
+  "backendAdapterSha256": "336d9a9fbe49cf96c2555914ddbaf00d42aa9b190921f65280336d2ca2a89c8c",
+  "model": "mistral-small-2603",
+  "endpoint": "https://api.eu.mistral.ai/v1/chat/completions",
+  "temperature": 0.2,
+  "timeoutMs": 60000,
+  "passes": 2,
+  "expectedCalls": 36,
+  "profiles": {
+    "A": {
+      "maxDimension": 1600,
+      "jpegQuality": 0.85
+    },
+    "B": {
+      "maxDimension": 1280,
+      "jpegQuality": 0.82
+    }
+  }
+}

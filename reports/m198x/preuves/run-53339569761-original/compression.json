@@ -1,0 +1,450 @@
+{
+  "calcul": {
+    "original": [
+      {
+        "file": "calcul.png",
+        "width": 2400,
+        "height": 1800,
+        "bytes": 35576,
+        "sha256": "17c80a3de308a0ae06ef4cc2d9e74c89a3dda15274c711eefeae9074de4b8c9a",
+        "path": "images/calcul/original/calcul.png"
+      }
+    ],
+    "A": {
+      "images": [
+        {
+          "file": "calcul.jpg",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 32308,
+          "type": "image/jpeg",
+          "sha256": "875d2fcf8935dcfc1f09b6e67f1be1046d655a96a76df18ef80e9d9e36ebe6c4",
+          "path": "images/calcul/A/calcul.jpg"
+        }
+      ],
+      "moduleSha256": "654cde82aba326c0abe5efe799ae290a71351488c2bb607a182a8bd7dd403566",
+      "maxDimension": 1600,
+      "jpegQuality": 0.85
+    },
+    "B": {
+      "images": [
+        {
+          "file": "calcul.jpg",
+          "width": 1280,
+          "height": 960,
+          "bytes": 23284,
+          "type": "image/jpeg",
+          "sha256": "9cf4179833cb6d1d7cd3140951b7efcf48b91bc2a9c08ba9a372bd9c352f40a3",
+          "path": "images/calcul/B/calcul.jpg"
+        }
+      ],
+      "moduleSha256": "daf7d0578dae77a424097c1325d7ea26d1f938ab8801a294c402c3d60ae62d7c",
+      "maxDimension": 1280,
+      "jpegQuality": 0.82
+    }
+  },
+  "fractions-exposants": {
+    "original": [
+      {
+        "file": "fractions-exposants.png",
+        "width": 2400,
+        "height": 1800,
+        "bytes": 51432,
+        "sha256": "dde241236202c7639b62262abd8863e625caafc107e814b705aa3dde31ce99b2",
+        "path": "images/fractions-exposants/original/fractions-exposants.png"
+      }
+    ],
+    "A": {
+      "images": [
+        {
+          "file": "fractions-exposants.jpg",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 46789,
+          "type": "image/jpeg",
+          "sha256": "6a61be42b9f479130280e1e810e0af418a2cac19cb2ff2ef411124c1b9081b30",
+          "path": "images/fractions-exposants/A/fractions-exposants.jpg"
+        }
+      ],
+      "moduleSha256": "654cde82aba326c0abe5efe799ae290a71351488c2bb607a182a8bd7dd403566",
+      "maxDimension": 1600,
+      "jpegQuality": 0.85
+    },
+    "B": {
+      "images": [
+        {
+          "file": "fractions-exposants.jpg",
+          "width": 1280,
+          "height": 960,
+          "bytes": 34303,
+          "type": "image/jpeg",
+          "sha256": "f26a66e95d1e384397888937498e9bd4ca61fde1b707ea68b9d405a205e53758",
+          "path": "images/fractions-exposants/B/fractions-exposants.jpg"
+        }
+      ],
+      "moduleSha256": "daf7d0578dae77a424097c1325d7ea26d1f938ab8801a294c402c3d60ae62d7c",
+      "maxDimension": 1280,
+      "jpegQuality": 0.82
+    }
+  },
+  "francais-dense": {
+    "original": [
+      {
+        "file": "francais-dense.png",
+        "width": 2400,
+        "height": 1800,
+        "bytes": 72842,
+        "sha256": "aeb364e3820ebc2b996c2e042185251ca702240d584e3517b8722b3fc3056f55",
+        "path": "images/francais-dense/original/francais-dense.png"
+      }
+    ],
+    "A": {
+      "images": [
+        {
+          "file": "francais-dense.jpg",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 80100,
+          "type": "image/jpeg",
+          "sha256": "989e0b2742ccb225261e9de046b8addfc206038c3e155bca0da90b654f421184",
+          "path": "images/francais-dense/A/francais-dense.jpg"
+        }
+      ],
+      "moduleSha256": "654cde82aba326c0abe5efe799ae290a71351488c2bb607a182a8bd7dd403566",
+      "maxDimension": 1600,
+      "jpegQuality": 0.85
+    },
+    "B": {
+      "images": [
+        {
+          "file": "francais-dense.jpg",
+          "width": 1280,
+          "height": 960,
+          "bytes": 56654,
+          "type": "image/jpeg",
+          "sha256": "3b7175631a26e5c122d92ffcbd60c02108818f59e2e663e22ac42471b1893723",
+          "path": "images/francais-dense/B/francais-dense.jpg"
+        }
+      ],
+      "moduleSha256": "daf7d0578dae77a424097c1325d7ea26d1f938ab8801a294c402c3d60ae62d7c",
+      "maxDimension": 1280,
+      "jpegQuality": 0.82
+    }
+  },
+  "tableaux-schemas": {
+    "original": [
+      {
+        "file": "tableaux-schemas.png",
+        "width": 2400,
+        "height": 1800,
+        "bytes": 49609,
+        "sha256": "67e585d288ec20a06ecde03bef46ef27b1bfc227f4ffdf65b248526ab87fcf21",
+        "path": "images/tableaux-schemas/original/tableaux-schemas.png"
+      }
+    ],
+    "A": {
+      "images": [
+        {
+          "file": "tableaux-schemas.jpg",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 61985,
+          "type": "image/jpeg",
+          "sha256": "f1980cf04df3a3ab7aa56d7c84c70d900e720f0e62c53d0b0acf3c03b33baf3d",
+          "path": "images/tableaux-schemas/A/tableaux-schemas.jpg"
+        }
+      ],
+      "moduleSha256": "654cde82aba326c0abe5efe799ae290a71351488c2bb607a182a8bd7dd403566",
+      "maxDimension": 1600,
+      "jpegQuality": 0.85
+    },
+    "B": {
+      "images": [
+        {
+          "file": "tableaux-schemas.jpg",
+          "width": 1280,
+          "height": 960,
+          "bytes": 46609,
+          "type": "image/jpeg",
+          "sha256": "2ba5f7ff9779eeff16264b49e8b6ee454ff5a27f5898c423c970534198070086",
+          "path": "images/tableaux-schemas/B/tableaux-schemas.jpg"
+        }
+      ],
+      "moduleSha256": "daf7d0578dae77a424097c1325d7ea26d1f938ab8801a294c402c3d60ae62d7c",
+      "maxDimension": 1280,
+      "jpegQuality": 0.82
+    }
+  },
+  "inclinee": {
+    "original": [
+      {
+        "file": "inclinee.png",
+        "width": 2400,
+        "height": 1800,
+        "bytes": 85504,
+        "sha256": "39f3e47a4ac396f80f00c48f5ef9734db99abf52f3dc5016eee5d6343c7d8e34",
+        "path": "images/inclinee/original/inclinee.png"
+      }
+    ],
+    "A": {
+      "images": [
+        {
+          "file": "inclinee.jpg",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 40696,
+          "type": "image/jpeg",
+          "sha256": "4121a0ff59799dadffb07052dca38f66f48ac4a487f5cf05f9268738de9265a4",
+          "path": "images/inclinee/A/inclinee.jpg"
+        }
+      ],
+      "moduleSha256": "654cde82aba326c0abe5efe799ae290a71351488c2bb607a182a8bd7dd403566",
+      "maxDimension": 1600,
+      "jpegQuality": 0.85
+    },
+    "B": {
+      "images": [
+        {
+          "file": "inclinee.jpg",
+          "width": 1280,
+          "height": 960,
+          "bytes": 29548,
+          "type": "image/jpeg",
+          "sha256": "8de1391bd8648aa61352cb897a868b0950a87e78fd77b1af3869d0d099feae34",
+          "path": "images/inclinee/B/inclinee.jpg"
+        }
+      ],
+      "moduleSha256": "daf7d0578dae77a424097c1325d7ea26d1f938ab8801a294c402c3d60ae62d7c",
+      "maxDimension": 1280,
+      "jpegQuality": 0.82
+    }
+  },
+  "floue": {
+    "original": [
+      {
+        "file": "floue.png",
+        "width": 2400,
+        "height": 1800,
+        "bytes": 74385,
+        "sha256": "b1bd14ab48ccdff0912f7e207288d83cc0ceacfaecfe1ec239ce72548dd944c2",
+        "path": "images/floue/original/floue.png"
+      }
+    ],
+    "A": {
+      "images": [
+        {
+          "file": "floue.jpg",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 29241,
+          "type": "image/jpeg",
+          "sha256": "ac66c3b4a933132863ad6ae895de78b1df7f75e6ba1214723075d5c8aa0adcc9",
+          "path": "images/floue/A/floue.jpg"
+        }
+      ],
+      "moduleSha256": "654cde82aba326c0abe5efe799ae290a71351488c2bb607a182a8bd7dd403566",
+      "maxDimension": 1600,
+      "jpegQuality": 0.85
+    },
+    "B": {
+      "images": [
+        {
+          "file": "floue.jpg",
+          "width": 1280,
+          "height": 960,
+          "bytes": 21202,
+          "type": "image/jpeg",
+          "sha256": "edad890b8ab1c3c38eafab6f845827276104133aa3c02a89636de85e5b0a0623",
+          "path": "images/floue/B/floue.jpg"
+        }
+      ],
+      "moduleSha256": "daf7d0578dae77a424097c1325d7ea26d1f938ab8801a294c402c3d60ae62d7c",
+      "maxDimension": 1280,
+      "jpegQuality": 0.82
+    }
+  },
+  "faible-contraste": {
+    "original": [
+      {
+        "file": "faible-contraste.png",
+        "width": 2400,
+        "height": 1800,
+        "bytes": 36063,
+        "sha256": "cbb2af3ae069df4a27d8681993616b25b4b46fac149632a424a7c0c17f3e2f66",
+        "path": "images/faible-contraste/original/faible-contraste.png"
+      }
+    ],
+    "A": {
+      "images": [
+        {
+          "file": "faible-contraste.jpg",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 26661,
+          "type": "image/jpeg",
+          "sha256": "21abb8da9b63c64ea3e241d532c7c09b7742bc5063c64ca43eac8310a28bf996",
+          "path": "images/faible-contraste/A/faible-contraste.jpg"
+        }
+      ],
+      "moduleSha256": "654cde82aba326c0abe5efe799ae290a71351488c2bb607a182a8bd7dd403566",
+      "maxDimension": 1600,
+      "jpegQuality": 0.85
+    },
+    "B": {
+      "images": [
+        {
+          "file": "faible-contraste.jpg",
+          "width": 1280,
+          "height": 960,
+          "bytes": 18685,
+          "type": "image/jpeg",
+          "sha256": "26c0bd81cf83f48cb02d9bd0b9f3e0c044cd16b7ab01ef2b2fd9b44b81dfcffe",
+          "path": "images/faible-contraste/B/faible-contraste.jpg"
+        }
+      ],
+      "moduleSha256": "daf7d0578dae77a424097c1325d7ea26d1f938ab8801a294c402c3d60ae62d7c",
+      "maxDimension": 1280,
+      "jpegQuality": 0.82
+    }
+  },
+  "cadre-serre": {
+    "original": [
+      {
+        "file": "cadre-serre.png",
+        "width": 1740,
+        "height": 870,
+        "bytes": 22590,
+        "sha256": "2b75ab9f6cba70a5671dae851a49e991f743c021ad3fa8835cbd4431da33aa05",
+        "path": "images/cadre-serre/original/cadre-serre.png"
+      }
+    ],
+    "A": {
+      "images": [
+        {
+          "file": "cadre-serre.jpg",
+          "width": 1600,
+          "height": 800,
+          "bytes": 23588,
+          "type": "image/jpeg",
+          "sha256": "25577ff86e88c8a28de231ecb1203e413538a2aa4a48bbbdd91bb36c2b40441a",
+          "path": "images/cadre-serre/A/cadre-serre.jpg"
+        }
+      ],
+      "moduleSha256": "654cde82aba326c0abe5efe799ae290a71351488c2bb607a182a8bd7dd403566",
+      "maxDimension": 1600,
+      "jpegQuality": 0.85
+    },
+    "B": {
+      "images": [
+        {
+          "file": "cadre-serre.jpg",
+          "width": 1280,
+          "height": 640,
+          "bytes": 17856,
+          "type": "image/jpeg",
+          "sha256": "ec6af41409406f66808470045a49ac4562c3ddf4702a7f73517b69434a0142b2",
+          "path": "images/cadre-serre/B/cadre-serre.jpg"
+        }
+      ],
+      "moduleSha256": "daf7d0578dae77a424097c1325d7ea26d1f938ab8801a294c402c3d60ae62d7c",
+      "maxDimension": 1280,
+      "jpegQuality": 0.82
+    }
+  },
+  "trois-photos": {
+    "original": [
+      {
+        "file": "multi-1.png",
+        "width": 2400,
+        "height": 1800,
+        "bytes": 38172,
+        "sha256": "a4b6354a14363654b22232f5f5b213d2d7bdca355bf443f4c2d46c6d44b6590d",
+        "path": "images/trois-photos/original/multi-1.png"
+      },
+      {
+        "file": "multi-2.png",
+        "width": 2400,
+        "height": 1800,
+        "bytes": 37525,
+        "sha256": "5c2c787ed191d0e69df5b7186e382dc90d2d0d9bafce1ff52493cb28369a2304",
+        "path": "images/trois-photos/original/multi-2.png"
+      },
+      {
+        "file": "multi-3.png",
+        "width": 2400,
+        "height": 1800,
+        "bytes": 38385,
+        "sha256": "d38c4282d47d5eeb058ee4fc780cb5b02edc0bee7df22abb0f3724e813bfd194",
+        "path": "images/trois-photos/original/multi-3.png"
+      }
+    ],
+    "A": {
+      "images": [
+        {
+          "file": "multi-1.jpg",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 37858,
+          "type": "image/jpeg",
+          "sha256": "26780107d72097875ecc0bd3ac9b88e35db2002b8e9fef1711f9a67f16960d4b",
+          "path": "images/trois-photos/A/multi-1.jpg"
+        },
+        {
+          "file": "multi-2.jpg",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 37831,
+          "type": "image/jpeg",
+          "sha256": "db6cdf39b7cb459a8870aad1e7d96464b6d9f93321a8253f30857101328d2b01",
+          "path": "images/trois-photos/A/multi-2.jpg"
+        },
+        {
+          "file": "multi-3.jpg",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 37714,
+          "type": "image/jpeg",
+          "sha256": "fbdeba9ca85878be67b805b2a86317f66dccf9b2665b6cde6a4aa80e9ea7aa95",
+          "path": "images/trois-photos/A/multi-3.jpg"
+        }
+      ],
+      "moduleSha256": "654cde82aba326c0abe5efe799ae290a71351488c2bb607a182a8bd7dd403566",
+      "maxDimension": 1600,
+      "jpegQuality": 0.85
+    },
+    "B": {
+      "images": [
+        {
+          "file": "multi-1.jpg",
+          "width": 1280,
+          "height": 960,
+          "bytes": 25941,
+          "type": "image/jpeg",
+          "sha256": "9afd91e7e7ac632bb5b27a718ec22b039a3826d599a264fe962f60b7035c421a",
+          "path": "images/trois-photos/B/multi-1.jpg"
+        },
+        {
+          "file": "multi-2.jpg",
+          "width": 1280,
+          "height": 960,
+          "bytes": 25670,
+          "type": "image/jpeg",
+          "sha256": "6ce0ffa0d0086523c8e992f9e158b0dd28b1b4b7dbae42e8dbb0487de31567de",
+          "path": "images/trois-photos/B/multi-2.jpg"
+        },
+        {
+          "file": "multi-3.jpg",
+          "width": 1280,
+          "height": 960,
+          "bytes": 25811,
+          "type": "image/jpeg",
+          "sha256": "25b3b0cd01d291ad96a5e0e9217b6b2ee8b6e665c988bbf6c821d8c5d99eb5e0",
+          "path": "images/trois-photos/B/multi-3.jpg"
+        }
+      ],
+      "moduleSha256": "daf7d0578dae77a424097c1325d7ea26d1f938ab8801a294c402c3d60ae62d7c",
+      "maxDimension": 1280,
+      "jpegQuality": 0.82
+    }
+  }
+}

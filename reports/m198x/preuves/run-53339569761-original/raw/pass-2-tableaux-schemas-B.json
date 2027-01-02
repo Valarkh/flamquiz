@@ -1,0 +1,53 @@
+{
+  "dryRun": false,
+  "callIndex": 25,
+  "requestId": null,
+  "httpStatus": 200,
+  "usage": {
+    "inputTokens": 2332,
+    "outputTokens": 404,
+    "totalTokens": 2736,
+    "raw": {
+      "prompt_tokens": 2332,
+      "total_tokens": 2736,
+      "completion_tokens": 404,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  },
+  "rawResponse": {
+    "id": "f2ec95c91f694b74bbdb44d2954fbd98",
+    "created": 1798915127,
+    "model": "mistral-small-2603",
+    "usage": {
+      "prompt_tokens": 2332,
+      "total_tokens": 2736,
+      "completion_tokens": 404,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "tool_calls": null,
+          "content": "{\n  \"title\": \"Lecture de tableau : les fruits\",\n  \"subject\": \"Maths\",\n  \"questions\": [\n    {\n      \"q\": \"Combien de pommes sont représentées dans le tableau ?\",\n      \"choices\": [\"8\", \"10\", \"12\", \"15\"],\n      \"answer\": 2,\n      \"why\": \"Le tableau indique 12 pommes pour l'identifiant A.\",\n      \"tip\": \"Cherche la ligne marquée A dans le tableau.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Lecture directe d'une valeur numérique dans un tableau.\"\n      },\n      \"sourceId\": \"A\"\n    },\n    {\n      \"q\": \"Combien de poires sont représentées dans le tableau ?\",\n      \"choices\": [\"6\", \"9\", \"11\", \"14\"],\n      \"answer\": 1,\n      \"why\": \"Le tableau indique 9 poires pour l'identifiant B.\",\n      \"tip\": \"Repère la ligne marquée B dans le tableau.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Lecture directe d'une valeur numérique dans un tableau.\"\n      },\n      \"sourceId\": \"B\"\n    },\n    {\n      \"q\": \"Quel est le total de fruits représentés dans le tableau ?\",\n      \"choices\": [\"18\", \"20\", \"21\", \"24\"],\n      \"answer\": 2,\n      \"why\": \"Le tableau indique un total de 21 fruits pour l'identifiant C.\",\n      \"tip\": \"Cherche la ligne marquée C dans le tableau.\",\n      \"contentClassification\": {\n        \"level\": \"SIMPLE\",\n        \"justification\": \"Lecture directe d'une valeur numérique dans un tableau.\"\n      },\n      \"sourceId\": \"C\"\n    }\n  ]\n}"
+        }
+      }
+    ]
+  },
+  "error": null
+}

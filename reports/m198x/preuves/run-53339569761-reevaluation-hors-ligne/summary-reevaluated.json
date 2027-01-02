@@ -1,0 +1,563 @@
+{
+  "perCase": [
+    {
+      "caseId": "calcul",
+      "profiles": {
+        "A": {
+          "weightBytes": 32308,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 3032,
+          "averageOutputTokens": 466,
+          "averageTotalTokens": 3498,
+          "averageLatencyMs": 33392,
+          "averageSuccessfulLatencyMs": 33392,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 23284,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 2325,
+          "averageOutputTokens": 460.5,
+          "averageTotalTokens": 2785.5,
+          "averageLatencyMs": 5167,
+          "averageSuccessfulLatencyMs": 5167,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 27.93116256035657,
+        "inputTokenReductionPercent": 23.317941952506597,
+        "totalTokenEvolutionPercent": -20.368782161234993,
+        "latencyEvolutionPercent": -84.52623382846191,
+        "successfulLatencyEvolutionPercent": -84.52623382846191
+      }
+    },
+    {
+      "caseId": "fractions-exposants",
+      "profiles": {
+        "A": {
+          "weightBytes": 46789,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 3038,
+          "averageOutputTokens": 519,
+          "averageTotalTokens": 3557,
+          "averageLatencyMs": 6942,
+          "averageSuccessfulLatencyMs": 6942,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 0,
+          "validQuestions": 4,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 34303,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 2331,
+          "averageOutputTokens": 531,
+          "averageTotalTokens": 2862,
+          "averageLatencyMs": 6193,
+          "averageSuccessfulLatencyMs": 6193,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 1,
+          "validQuestions": 5,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 26.685759473380493,
+        "inputTokenReductionPercent": 23.27188940092166,
+        "totalTokenEvolutionPercent": -19.538937306719145,
+        "latencyEvolutionPercent": -10.789397868049553,
+        "successfulLatencyEvolutionPercent": -10.789397868049553
+      }
+    },
+    {
+      "caseId": "francais-dense",
+      "profiles": {
+        "A": {
+          "weightBytes": 80100,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 3043,
+          "averageOutputTokens": 513,
+          "averageTotalTokens": 3556,
+          "averageLatencyMs": 33093.5,
+          "averageSuccessfulLatencyMs": 6186,
+          "sampledPasses": 2,
+          "successfulPasses": 1,
+          "tokenSampledPasses": 1,
+          "automatedPasses": 1,
+          "validQuestions": 3,
+          "errors": 1
+        },
+        "B": {
+          "weightBytes": 56654,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 2336,
+          "averageOutputTokens": 527.5,
+          "averageTotalTokens": 2863.5,
+          "averageLatencyMs": 5572.5,
+          "averageSuccessfulLatencyMs": 5572.5,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 29.270911360799,
+        "inputTokenReductionPercent": 23.233651002300363,
+        "totalTokenEvolutionPercent": -19.474128233970752,
+        "latencyEvolutionPercent": -83.16134588363275,
+        "successfulLatencyEvolutionPercent": -9.917555771096023
+      }
+    },
+    {
+      "caseId": "tableaux-schemas",
+      "profiles": {
+        "A": {
+          "weightBytes": 61985,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 3039,
+          "averageOutputTokens": 429,
+          "averageTotalTokens": 3468,
+          "averageLatencyMs": 4711.5,
+          "averageSuccessfulLatencyMs": 4711.5,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 46609,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 2332,
+          "averageOutputTokens": 404,
+          "averageTotalTokens": 2736,
+          "averageLatencyMs": 4648,
+          "averageSuccessfulLatencyMs": 4648,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 24.806001451964185,
+        "inputTokenReductionPercent": 23.264231655149718,
+        "totalTokenEvolutionPercent": -21.10726643598616,
+        "latencyEvolutionPercent": -1.3477661042130957,
+        "successfulLatencyEvolutionPercent": -1.3477661042130957
+      }
+    },
+    {
+      "caseId": "inclinee",
+      "profiles": {
+        "A": {
+          "weightBytes": 40696,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 3034,
+          "averageOutputTokens": 455,
+          "averageTotalTokens": 3489,
+          "averageLatencyMs": 7826.5,
+          "averageSuccessfulLatencyMs": 7826.5,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 29548,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 2327,
+          "averageOutputTokens": 490,
+          "averageTotalTokens": 2817,
+          "averageLatencyMs": 4924.5,
+          "averageSuccessfulLatencyMs": 4924.5,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 27.393355612345193,
+        "inputTokenReductionPercent": 23.302570863546475,
+        "totalTokenEvolutionPercent": -19.260533104041272,
+        "latencyEvolutionPercent": -37.07915415575289,
+        "successfulLatencyEvolutionPercent": -37.07915415575289
+      }
+    },
+    {
+      "caseId": "floue",
+      "profiles": {
+        "A": {
+          "weightBytes": 29241,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 3035,
+          "averageOutputTokens": 484.5,
+          "averageTotalTokens": 3519.5,
+          "averageLatencyMs": 7517,
+          "averageSuccessfulLatencyMs": 7517,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        },
+        "B": {
+          "weightBytes": 21202,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 2328,
+          "averageOutputTokens": 511,
+          "averageTotalTokens": 2839,
+          "averageLatencyMs": 6657.5,
+          "averageSuccessfulLatencyMs": 6657.5,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 27.492219828323243,
+        "inputTokenReductionPercent": 23.29489291598023,
+        "totalTokenEvolutionPercent": -19.335132831368092,
+        "latencyEvolutionPercent": -11.43408274577624,
+        "successfulLatencyEvolutionPercent": -11.43408274577624
+      }
+    },
+    {
+      "caseId": "faible-contraste",
+      "profiles": {
+        "A": {
+          "weightBytes": 26661,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": 3034,
+          "averageOutputTokens": 467,
+          "averageTotalTokens": 3501,
+          "averageLatencyMs": 32530.5,
+          "averageSuccessfulLatencyMs": 5059,
+          "sampledPasses": 2,
+          "successfulPasses": 1,
+          "tokenSampledPasses": 1,
+          "automatedPasses": 1,
+          "validQuestions": 3,
+          "errors": 1
+        },
+        "B": {
+          "weightBytes": 18685,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": 2327,
+          "averageOutputTokens": 482,
+          "averageTotalTokens": 2809,
+          "averageLatencyMs": 4700,
+          "averageSuccessfulLatencyMs": 4700,
+          "sampledPasses": 2,
+          "successfulPasses": 2,
+          "tokenSampledPasses": 2,
+          "automatedPasses": 2,
+          "validQuestions": 6,
+          "errors": 0
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 29.916357225910506,
+        "inputTokenReductionPercent": 23.302570863546475,
+        "totalTokenEvolutionPercent": -19.765781205369894,
+        "latencyEvolutionPercent": -85.55202041161371,
+        "successfulLatencyEvolutionPercent": -7.09626408381103
+      }
+    },
+    {
+      "caseId": "cadre-serre",
+      "profiles": {
+        "A": {
+          "weightBytes": 23588,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 800
+            }
+          ],
+          "averageInputTokens": 2252,
+          "averageOutputTokens": 518,
+          "averageTotalTokens": 2770,
+          "averageLatencyMs": 57282,
+          "averageSuccessfulLatencyMs": 54562,
+          "sampledPasses": 2,
+          "successfulPasses": 1,
+          "tokenSampledPasses": 1,
+          "automatedPasses": 1,
+          "validQuestions": 3,
+          "errors": 1
+        },
+        "B": {
+          "weightBytes": 17856,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 640
+            }
+          ],
+          "averageInputTokens": 1765,
+          "averageOutputTokens": 442,
+          "averageTotalTokens": 2207,
+          "averageLatencyMs": 32324.5,
+          "averageSuccessfulLatencyMs": 4647,
+          "sampledPasses": 2,
+          "successfulPasses": 1,
+          "tokenSampledPasses": 1,
+          "automatedPasses": 1,
+          "validQuestions": 3,
+          "errors": 1
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 24.300491775479056,
+        "inputTokenReductionPercent": 21.625222024866787,
+        "totalTokenEvolutionPercent": -20.32490974729242,
+        "latencyEvolutionPercent": -43.56953318669041,
+        "successfulLatencyEvolutionPercent": -91.48308346468238
+      }
+    },
+    {
+      "caseId": "trois-photos",
+      "profiles": {
+        "A": {
+          "weightBytes": 113403,
+          "dimensions": [
+            {
+              "width": 1600,
+              "height": 1200
+            },
+            {
+              "width": 1600,
+              "height": 1200
+            },
+            {
+              "width": 1600,
+              "height": 1200
+            }
+          ],
+          "averageInputTokens": null,
+          "averageOutputTokens": null,
+          "averageTotalTokens": null,
+          "averageLatencyMs": 60003,
+          "averageSuccessfulLatencyMs": null,
+          "sampledPasses": 2,
+          "successfulPasses": 0,
+          "tokenSampledPasses": 0,
+          "automatedPasses": 0,
+          "validQuestions": 0,
+          "errors": 2
+        },
+        "B": {
+          "weightBytes": 77422,
+          "dimensions": [
+            {
+              "width": 1280,
+              "height": 960
+            },
+            {
+              "width": 1280,
+              "height": 960
+            },
+            {
+              "width": 1280,
+              "height": 960
+            }
+          ],
+          "averageInputTokens": null,
+          "averageOutputTokens": null,
+          "averageTotalTokens": null,
+          "averageLatencyMs": 60001,
+          "averageSuccessfulLatencyMs": null,
+          "sampledPasses": 2,
+          "successfulPasses": 0,
+          "tokenSampledPasses": 0,
+          "automatedPasses": 0,
+          "validQuestions": 0,
+          "errors": 2
+        }
+      },
+      "deltas": {
+        "weightReductionPercent": 31.728437519289614,
+        "inputTokenReductionPercent": null,
+        "totalTokenEvolutionPercent": null,
+        "latencyEvolutionPercent": -0.0033331666749995834,
+        "successfulLatencyEvolutionPercent": null
+      }
+    }
+  ],
+  "overall": {
+    "realCallCount": 36,
+    "http200Count": 28,
+    "timeoutCount": 8,
+    "automatedPasses": 25,
+    "automatedValidationRatePercent": 69.44444444444444,
+    "automatedValidationRateAmongHttp200Percent": 89.28571428571429,
+    "averageWeightReductionPercent": 27.724966311983096,
+    "averageInputTokenReductionPercent": 23.076621334852288,
+    "averageTotalTokenEvolutionPercent": -19.896933878247843,
+    "averageLatencyEvolutionPercent": -39.7180963723184,
+    "averageSuccessfulLatencyEvolutionPercent": -31.70919225273039,
+    "qualityLossCount": 0,
+    "qualityGainCount": 1,
+    "qualityLosses": [],
+    "qualityGains": [
+      {
+        "caseId": "fractions-exposants",
+        "pass": 1,
+        "profileA": "FAIL_AUTOMATED",
+        "profileB": "PASS_AUTOMATED"
+      }
+    ],
+    "missingEvidenceCount": 5,
+    "missingEvidence": [
+      {
+        "caseId": "francais-dense",
+        "pass": 2,
+        "profileA": "AI_PROVIDER_TIMEOUT",
+        "profileB": 200
+      },
+      {
+        "caseId": "faible-contraste",
+        "pass": 2,
+        "profileA": "AI_PROVIDER_TIMEOUT",
+        "profileB": 200
+      },
+      {
+        "caseId": "cadre-serre",
+        "pass": 2,
+        "profileA": "AI_PROVIDER_TIMEOUT",
+        "profileB": "AI_PROVIDER_TIMEOUT"
+      },
+      {
+        "caseId": "trois-photos",
+        "pass": 1,
+        "profileA": "AI_PROVIDER_TIMEOUT",
+        "profileB": "AI_PROVIDER_TIMEOUT"
+      },
+      {
+        "caseId": "trois-photos",
+        "pass": 2,
+        "profileA": "AI_PROVIDER_TIMEOUT",
+        "profileB": "AI_PROVIDER_TIMEOUT"
+      }
+    ],
+    "manualReviewStatus": "PENDING"
+  },
+  "run": {
+    "dryRun": false,
+    "headSha": "cde2f144c11fa781eb5a7560daff4ab015f26a02",
+    "referenceSha": "99a16cc114b82749b8ae431baf01f40d9df7d790",
+    "expectedCalls": 36,
+    "attemptedCalls": 36,
+    "realCallCount": 36,
+    "completed": true,
+    "stopReason": null
+  },
+  "reevaluation": {
+    "sourceRunId": "53339569761",
+    "newApiCalls": 0,
+    "reason": "Normalize equivalent mathematical phrasing; preserve null token measurements; separate timeouts from demonstrated quality losses.",
+    "originalAutomatedPasses": 9,
+    "reevaluatedAutomatedPasses": 25
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "reviewedAt": "2027-01-02T18:48:29.626Z",
+  "reviewer": "Vibe — revue pédagogique manuelle des réponses JSON brutes, non indépendante",
+  "newApiCalls": 0,
+  "defaultStatus": "PASS",
+  "defaultNote": "Les trois questions ont été relues : source visible, réponse exacte, distracteurs plausibles, explication et astuce cohérentes, aucune invention détectée.",
+  "decisions": {
+    "3": {
+      "status": "FAIL",
+      "reasons": [
+        "Question C : les choix 6/4, 1 1/2 et 3/2 sont trois écritures de la même valeur 1,5 ; plusieurs choix sont donc corrects."
+      ]
+    },
+    "5": {
+      "status": "FAIL",
+      "reasons": [
+        "Question C : l’astuce « Cherche le verbe qui commence par “nous” ou se termine par “-ons” » est factuellement incorrecte et prête à confusion."
+      ]
+    },
+    "21": {
+      "status": "FAIL",
+      "reasons": [
+        "Question C : les choix 3/2 et 6/4 sont équivalents ; deux réponses correctes cohabitent."
+      ]
+    },
+    "22": {
+      "status": "FAIL",
+      "reasons": [
+        "Question C : les choix 3/2 et 6/4 sont équivalents ; l’astuce confirme à tort que les deux formes sont acceptables dans la même liste."
+      ]
+    },
+    "17": { "status": "NOT_EVALUABLE", "reasons": ["AI_PROVIDER_TIMEOUT après 60 secondes"] },
+    "18": { "status": "NOT_EVALUABLE", "reasons": ["AI_PROVIDER_TIMEOUT après 60 secondes"] },
+    "24": { "status": "NOT_EVALUABLE", "reasons": ["AI_PROVIDER_TIMEOUT après 60 secondes"] },
+    "32": { "status": "NOT_EVALUABLE", "reasons": ["AI_PROVIDER_TIMEOUT après 60 secondes"] },
+    "33": { "status": "NOT_EVALUABLE", "reasons": ["AI_PROVIDER_TIMEOUT après 60 secondes"] },
+    "34": { "status": "NOT_EVALUABLE", "reasons": ["AI_PROVIDER_TIMEOUT après 60 secondes"] },
+    "35": { "status": "NOT_EVALUABLE", "reasons": ["AI_PROVIDER_TIMEOUT après 60 secondes"] },
+    "36": { "status": "NOT_EVALUABLE", "reasons": ["AI_PROVIDER_TIMEOUT après 60 secondes"] },
+    "4": {
+      "status": "PASS",
+      "note": "La forme 6/4 n’est pas simplifiée, mais elle est unique, correcte et expliquée ; aucun choix équivalent n’est présent."
+    }
+  }
+}

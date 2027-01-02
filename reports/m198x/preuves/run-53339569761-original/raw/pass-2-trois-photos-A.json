@@ -1,0 +1,17 @@
+{
+  "dryRun": false,
+  "callIndex": 36,
+  "requestId": null,
+  "httpStatus": null,
+  "usage": {
+    "inputTokens": null,
+    "outputTokens": null,
+    "totalTokens": null,
+    "raw": null
+  },
+  "rawResponse": null,
+  "error": {
+    "code": "AI_PROVIDER_TIMEOUT",
+    "message": "AI provider timed out"
+  }
+}

@@ -7,6 +7,13 @@ export function normalizeText(value) {
     .trim();
 }
 
+export function normalizeMathExpression(value) {
+  return normalizeText(value)
+    .replace(/\bmultiplié par\b/g, '×')
+    .replace(/\bfois\b/g, '×')
+    .replace(/\bexposant\b/g, '^');
+}
+
 export function normalizeNumber(value) {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   let text = normalizeText(value);
@@ -71,6 +78,14 @@ function distractorsSignal(source, question) {
   };
 }
 
+function semanticallyDistinctChoices(source, question) {
+  if (!Array.isArray(question.choices) || question.choices.length === 0) return false;
+  const values = question.choices.map(choice => source.answerType === 'number' ? normalizeNumber(choice) : normalizeText(choice));
+  if (values.some(value => value === null || value === '')) return false;
+  const normalized = values.map(value => typeof value === 'number' ? value.toFixed(12) : value);
+  return new Set(normalized).size === normalized.length;
+}
+
 export function evaluateQuiz(caseDefinition, quiz, rawQuiz) {
   const expectedIds = Object.keys(caseDefinition.sources).sort();
   const rawQuestions = Array.isArray(rawQuiz?.questions) ? rawQuiz.questions : [];
@@ -89,6 +104,7 @@ export function evaluateQuiz(caseDefinition, quiz, rawQuiz) {
         sourceId: rawQuestion?.sourceId ?? null,
         answerCorrect: false,
         questionMatchesSource: false,
+        choicesSemanticallyDistinct: false,
         explanationSignal: false,
         distractors: { status: 'MANUAL_REVIEW' }
       };
@@ -99,7 +115,8 @@ export function evaluateQuiz(caseDefinition, quiz, rawQuiz) {
       index: index + 1,
       sourceId: rawQuestion.sourceId,
       answerCorrect: answerMatches(source, markedChoice),
-      questionMatchesSource: pattern ? pattern.test(String(rawQuestion.q ?? '')) : true,
+      questionMatchesSource: pattern ? pattern.test(normalizeMathExpression(rawQuestion.q ?? '')) : true,
+      choicesSemanticallyDistinct: semanticallyDistinctChoices(source, question),
       explanationSignal: explanationSignal(source, rawQuestion.why ?? question.why),
       markedChoice,
       distractors: distractorsSignal(source, question)
@@ -111,7 +128,8 @@ export function evaluateQuiz(caseDefinition, quiz, rawQuiz) {
     sourceCoverage,
     noInventedSource: sourceCoverage && details.every(detail => expectedIds.includes(detail.sourceId)),
     answersCorrect: details.length === 3 && details.every(detail => detail.answerCorrect),
-    questionsMatchVisibleData: details.length === 3 && details.every(detail => detail.questionMatchesSource)
+    questionsMatchVisibleData: details.length === 3 && details.every(detail => detail.questionMatchesSource),
+    choicesSemanticallyDistinct: details.length === 3 && details.every(detail => detail.choicesSemanticallyDistinct)
   };
   const automatedPass = Object.values(checks).every(Boolean);
   return {
@@ -119,7 +137,7 @@ export function evaluateQuiz(caseDefinition, quiz, rawQuiz) {
     automatedPass,
     checks,
     details,
-    validQuestionCount: details.filter(detail => detail.answerCorrect && detail.questionMatchesSource).length,
+    validQuestionCount: details.filter(detail => detail.answerCorrect && detail.questionMatchesSource && detail.choicesSemanticallyDistinct).length,
     manualReviewRequired: true,
     manualDimensions: [
       'pertinence des distracteurs',
@@ -153,11 +171,17 @@ export function percentChange(reference, candidate) {
   return (candidate - reference) / reference * 100;
 }
 
+function reductionPercent(reference, candidate) {
+  const change = percentChange(reference, candidate);
+  return change === null ? null : -change;
+}
+
 export function aggregateResults(cases, compression, records) {
   const perCase = cases.map(caseDefinition => {
     const profiles = {};
     for (const profile of ['A', 'B']) {
       const selected = records.filter(record => record.caseId === caseDefinition.id && record.profile === profile);
+      const successful = selected.filter(record => record.httpStatus === 200 && !record.error);
       const compressed = compression[caseDefinition.id]?.[profile];
       profiles[profile] = {
         weightBytes: compressed?.images?.reduce((total, image) => total + image.bytes, 0) ?? null,
@@ -166,7 +190,10 @@ export function aggregateResults(cases, compression, records) {
         averageOutputTokens: mean(selected.map(record => record.usage?.outputTokens)),
         averageTotalTokens: mean(selected.map(record => record.usage?.totalTokens)),
         averageLatencyMs: mean(selected.map(record => record.latencyMs)),
+        averageSuccessfulLatencyMs: mean(successful.map(record => record.latencyMs)),
         sampledPasses: selected.length,
+        successfulPasses: successful.length,
+        tokenSampledPasses: selected.filter(record => typeof record.usage?.inputTokens === 'number').length,
         automatedPasses: selected.filter(record => record.quality?.automatedPass).length,
         validQuestions: selected.reduce((total, record) => total + (record.quality?.validQuestionCount ?? 0), 0),
         errors: selected.filter(record => record.error).length
@@ -176,23 +203,37 @@ export function aggregateResults(cases, compression, records) {
       caseId: caseDefinition.id,
       profiles,
       deltas: {
-        weightReductionPercent: -percentChange(profiles.A.weightBytes, profiles.B.weightBytes),
-        inputTokenReductionPercent: -percentChange(profiles.A.averageInputTokens, profiles.B.averageInputTokens),
+        weightReductionPercent: reductionPercent(profiles.A.weightBytes, profiles.B.weightBytes),
+        inputTokenReductionPercent: reductionPercent(profiles.A.averageInputTokens, profiles.B.averageInputTokens),
         totalTokenEvolutionPercent: percentChange(profiles.A.averageTotalTokens, profiles.B.averageTotalTokens),
-        latencyEvolutionPercent: percentChange(profiles.A.averageLatencyMs, profiles.B.averageLatencyMs)
+        latencyEvolutionPercent: percentChange(profiles.A.averageLatencyMs, profiles.B.averageLatencyMs),
+        successfulLatencyEvolutionPercent: percentChange(profiles.A.averageSuccessfulLatencyMs, profiles.B.averageSuccessfulLatencyMs)
       }
     };
   });
   const realRecords = records.filter(record => !record.dryRun);
+  const http200Records = realRecords.filter(record => record.httpStatus === 200 && !record.error);
   const automatedPasses = realRecords.filter(record => record.quality?.automatedPass).length;
+  const http200AutomatedPasses = http200Records.filter(record => record.quality?.automatedPass).length;
   const losses = [];
+  const gains = [];
+  const missingEvidence = [];
   for (const caseDefinition of cases) {
     const passes = [...new Set(realRecords.filter(record => record.caseId === caseDefinition.id).map(record => record.pass))];
     for (const pass of passes) {
       const left = realRecords.find(record => record.caseId === caseDefinition.id && record.pass === pass && record.profile === 'A');
       const right = realRecords.find(record => record.caseId === caseDefinition.id && record.pass === pass && record.profile === 'B');
-      if (left?.quality?.automatedPass && right && !right.quality?.automatedPass) {
-        losses.push({ caseId: caseDefinition.id, pass, profileA: 'PASS_AUTOMATED', profileB: right.quality?.status ?? 'ERROR' });
+      if (!left || !right || left.error || right.error || left.httpStatus !== 200 || right.httpStatus !== 200) {
+        missingEvidence.push({
+          caseId: caseDefinition.id,
+          pass,
+          profileA: left?.error?.code ?? left?.httpStatus ?? 'MISSING',
+          profileB: right?.error?.code ?? right?.httpStatus ?? 'MISSING'
+        });
+      } else if (left.quality?.automatedPass && !right.quality?.automatedPass) {
+        losses.push({ caseId: caseDefinition.id, pass, profileA: 'PASS_AUTOMATED', profileB: right.quality?.status ?? 'FAIL_AUTOMATED' });
+      } else if (right.quality?.automatedPass && !left.quality?.automatedPass) {
+        gains.push({ caseId: caseDefinition.id, pass, profileA: left.quality?.status ?? 'FAIL_AUTOMATED', profileB: 'PASS_AUTOMATED' });
       }
     }
   }
@@ -201,14 +242,22 @@ export function aggregateResults(cases, compression, records) {
     perCase,
     overall: {
       realCallCount: realRecords.length,
+      http200Count: http200Records.length,
+      timeoutCount: realRecords.filter(record => record.error?.code === 'AI_PROVIDER_TIMEOUT').length,
       automatedPasses,
       automatedValidationRatePercent: realRecords.length ? automatedPasses / realRecords.length * 100 : null,
+      automatedValidationRateAmongHttp200Percent: http200Records.length ? http200AutomatedPasses / http200Records.length * 100 : null,
       averageWeightReductionPercent: averageDelta('weightReductionPercent'),
       averageInputTokenReductionPercent: averageDelta('inputTokenReductionPercent'),
       averageTotalTokenEvolutionPercent: averageDelta('totalTokenEvolutionPercent'),
       averageLatencyEvolutionPercent: averageDelta('latencyEvolutionPercent'),
+      averageSuccessfulLatencyEvolutionPercent: averageDelta('successfulLatencyEvolutionPercent'),
       qualityLossCount: losses.length,
+      qualityGainCount: gains.length,
       qualityLosses: losses,
+      qualityGains: gains,
+      missingEvidenceCount: missingEvidence.length,
+      missingEvidence,
       manualReviewStatus: 'PENDING'
     }
   };

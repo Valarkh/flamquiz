@@ -1,0 +1,80 @@
+{
+  "schema": "m198x-verification-securite-v1",
+  "status": "PASS",
+  "newApiCallsDuringReevaluationAndReport": 0,
+  "globalManifest": {
+    "path": "reports/m198x/preuves/SHA256SUMS",
+    "entries": 168,
+    "verified": 168,
+    "sha256": "7667cf4e5d8af34db38c60106d92f30293abfad97a4846285d2ebb564654225c",
+    "exclusions": [
+      "reports/m198x/preuves/SHA256SUMS",
+      "reports/m198x/preuves/verification-securite.json"
+    ],
+    "exclusionReason": "Eviter l’auto-référence du manifeste et du relevé de vérification."
+  },
+  "localManifests": [
+    {
+      "directory": "preuves/run-53339569761-original",
+      "entries": 78,
+      "verified": 78
+    },
+    {
+      "directory": "preuves/run-53339569761-preflight-mocke-non-preuve",
+      "entries": 78,
+      "verified": 78
+    },
+    {
+      "directory": "preuves/run-53339569761-reevaluation-hors-ligne",
+      "entries": 5,
+      "verified": 5
+    }
+  ],
+  "consolidatedScan": {
+    "textScanner": {
+      "filesScanned": 117,
+      "findingGroups": 0,
+      "valuesDisplayed": false
+    },
+    "artifactScanner": {
+      "filesScanned": 164,
+      "findings": 0,
+      "keyValueDisplayed": false,
+      "manifestEntriesInTemporaryCopy": 167
+    },
+    "scope": [
+      "reports/m198x",
+      ".github/workflows/m198x-photo-compression-benchmark.yml",
+      "runtime-app/test/m198x"
+    ],
+    "binaryLimit": "Les images JPEG/PNG sont exclues du scan texte et couvertes par SHA-256."
+  },
+  "originalRealArtifact": {
+    "runId": 53339569761,
+    "artifactId": 18483011802,
+    "filesScanned": 77,
+    "findings": 0,
+    "manifestEntries": 78,
+    "manifestVerified": 78,
+    "zipSha256": "a32bdc3a28cb64dbcac82ea8793a2865236961c8bd540548b62cd006fa1ef35a"
+  },
+  "mockedPreflight": {
+    "artifactId": 18481643905,
+    "filesScanned": 77,
+    "findings": 0,
+    "manifestEntries": 78,
+    "manifestVerified": 78,
+    "realProviderEvidence": false
+  },
+  "sourceSha256": {
+    ".github/workflows/m198x-photo-compression-benchmark.yml": "4abe9964a54312cba9a397d5db0c28550b3852c871cbd295c32a4de78bfdff3f",
+    "runtime-app/test/m198x/README.md": "6c757abbee2cf4f9da6b2fc80437ed46fa0332a7fa2621e7ee946d4584011426",
+    "runtime-app/test/m198x/benchmark.mjs": "993fd93621596f3fc8ab0b72cd48458abd2d32ce742ec57de227ed0c2dc8d0c7",
+    "runtime-app/test/m198x/quality.mjs": "0dab2db8ce0b5caf9f24ffb0fe271755aa43ecf5120f6c802a163d5a710f7d9b",
+    "runtime-app/test/m198x/quality.test.mjs": "a62a804cc25cf6c1df8fd0ff3656bfe56e8969a0f6aa7ba8f0f346018a029b46",
+    "runtime-app/test/m198x/report.mjs": "575b056d3552e6358d80df10f8afde243c06b47abe3d8491550567831eb6ecbf",
+    "runtime-app/test/m198x/reevaluate.mjs": "b3914ac174d8bf596411d2a716beda23b60817e15937ce59e6c96240b4a33600",
+    "runtime-app/test/m198x/manual-review.json": "5dcb7af73dd09e4a1d602fc0c080e5017ee5a717aabc6e7a8c9608c87d993d8d",
+    "runtime-app/test/m198x/paired_analysis.py": "dd66c386a10daaf976f1e9c24d59ccad9fd4fa63ca67d709ff2685b2d82f08d4"
+  }
+}

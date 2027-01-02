@@ -1,0 +1,39 @@
+{
+  "repository": "Valarkh/flamquiz",
+  "branch": "test/mistral-eu-auth-20270102",
+  "benchmarkHeadSha": "cde2f144c11fa781eb5a7560daff4ab015f26a02",
+  "referenceCompressorSha": "99a16cc114b82749b8ae431baf01f40d9df7d790",
+  "initialCandidateCompressorSha": "4a826a76b28a430ed73127011403e34f6dbd0cf5",
+  "realRun": {
+    "id": 53339569761,
+    "url": "https://github.com/Valarkh/flamquiz/actions/runs/53339569761",
+    "event": "push",
+    "conclusion": "failure",
+    "attempt": 1,
+    "preflightJobId": 165188682039,
+    "preflightConclusion": "success",
+    "realJobId": 165188927347,
+    "realJobConclusion": "failure",
+    "realArtifactId": 18483011802,
+    "realArtifactName": "m198x-real-53339569761-1",
+    "realArtifactBytes": 959204,
+    "realArtifactZipSha256": "a32bdc3a28cb64dbcac82ea8793a2865236961c8bd540548b62cd006fa1ef35a",
+    "preflightArtifactId": 18481643905,
+    "preflightArtifactName": "m198x-preflight-mocked-53339569761-1",
+    "preflightArtifactBytes": 942188
+  },
+  "regressionRun": {
+    "id": 53339569686,
+    "url": "https://github.com/Valarkh/flamquiz/actions/runs/53339569686",
+    "headSha": "cde2f144c11fa781eb5a7560daff4ab015f26a02",
+    "conclusion": "failure",
+    "l1L2JobId": 165188681505,
+    "l1L2Conclusion": "failure",
+    "l3E2EJobId": 165188681796,
+    "l3E2EConclusion": "success"
+  },
+  "realApiCalls": 36,
+  "newApiCallsDuringReevaluationAndReport": 0,
+  "mockedPreflightIsRealEvidence": false,
+  "manualReviewIsIndependentHumanValidation": false
+}
