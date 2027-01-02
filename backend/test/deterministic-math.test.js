@@ -54,7 +54,7 @@ test('deterministic maths: exhaustive arithmetic and choice uniqueness across ta
       const expected = table * (index + 1);
       assert.equal(question.choices[question.answer], String(expected));
       assert.equal(new Set(question.choices).size, 4);
-      assert.ok(question.choices.every(choice => /^\\d+$/.test(choice)));
+      assert.ok(question.choices.every(choice => /^\d+$/.test(choice)));
       assert.ok(question.choices.every(choice => Number(choice) >= 0));
     }
   }
