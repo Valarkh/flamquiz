@@ -1,54 +1,73 @@
-# Tableau de bord Flam’Quiz
+# Tableau de bord technique Flam’Quiz
 
-> Mis à jour le 2 janvier 2027 — photographie Git et documentaire, pas déclaration de lancement.
+> Mis à jour le 2 janvier 2027 — périmètre actif : plan technique uniquement. Le chantier pédagogique est conservé dans sa roadmap et mis en pause dans l'exécution immédiate.
 
-## Vue d'ensemble
+## État général
 
-| Chantier | État | Priorité suivante |
+<badge>Candidate identifiée — CI intégrée à confirmer</badge>
+
+| Domaine | État | Prochaine action |
 |---|---|---|
-| Socle technique | Avancé, nombreuses preuves automatisées | Consolider les branches/PR puis valider hébergement et parcours réels |
-| P9-R3/P9-R5 | **Terminé sur branche dédiée** | Ne pas rouvrir sans anomalie concrète ; intégrer selon la chaîne Git validée |
-| Français 6e | 29/66 rédigées | Fermer les corrections post-audit A/B |
-| Mathématiques 5e | Production étendue, consolidation inachevée | Terminer le socle et le référentiel canonique |
-| Mathématiques 6e | Corpus partiel (4 cours + 24 questions retrouvés, plus candidate M175/M177) | Préserver/inventorier puis audit croisé après 5e |
-| Autres matières/niveaux | Inventaire incomplet | Inventaire avant toute estimation ou rédaction |
+| Base de travail | Branche P9 @ `1a2d8a8…`, 52 commits devant l'intégration, 0 en retard | Éprouver le SHA exact |
+| PR #88–#91 | Chaîne empilée M197 → M200 → M201 → M198 ; workflows ciblés récents réussis sur M198 | Rejouer sur candidate P9 puis planifier intégration |
+| PR #87 M199 | Branche autonome ancienne, fonctionnalités reprises et évoluées dans la chaîne #88–#91 | Ne pas fusionner séparément ; conserver comme trace historique jusqu'à décision |
+| P9-R3/R5 | Validation locale confirmée, archivage final complet | Faire passer la CI intégrée sur la candidate |
+| Préproduction | Non configurée | Choisir hébergement et région UE |
+| Services réels | OAuth Google et fournisseur IA non validés | Configurer après candidate verte |
+| Appareils physiques | Pas de protocole complet réalisé | Essai sur deux appareils |
+| Bêta | Non démarrée | Après préproduction et acceptation |
 
-## Priorités opérationnelles immédiates
+## P0 — Candidate et intégration
 
-### P0 — Référentiel et branches
+- [x] Archivage final P9-R3/R5 : `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52`.
+- [x] Comparaison Git : candidate P9 descend de l'intégration (52 commits ahead, 0 behind).
+- [x] Vérifier la relation M198 → P9 (7 commits ahead, 0 behind).
+- [x] Identifier #87 comme branche indépendante ; #88–#91 forment la chaîne empilée.
+- [ ] Revue finale du diff de code entre candidate P9 et têtes #87–#91.
+- [ ] Exécuter les workflows applicables sur le SHA candidat exact.
+- [ ] Corriger seulement les échecs reproductibles sur cette candidate.
+- [ ] Produire la matrice unique fonctionnalité/commit/SHA/workflow/résultat.
+- [ ] Soumettre un plan d'intégration ordonné ; aucune fusion sans demande explicite.
 
-- [x] Archivage final P9-R3/P9-R5 sur `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52`.
-- [x] Séparation preuves du code `02047ce…`, dernière exécution `9544cdc…` et commit d'archivage `1a2d8a8…`.
-- [ ] Revue de dépendances des PR ouvertes #87–#91 et comparaison avec la branche P9 consolidée.
-- [ ] Désigner une branche candidate unique pour la suite, sans fusion automatique.
+## P1 — Préproduction
 
-### P1 — Technique
+- [ ] Choisir hébergement et région (préférence UE ; Cloudflare non présumé).
+- [ ] Configurer Supabase hébergé, migrations, RLS, secrets et stockage.
+- [ ] Tester OAuth Google réel et récupération de compte.
+- [ ] Tester le fournisseur IA réel, quotas, erreurs, coûts et retries.
+- [ ] Démontrer sauvegarde, restauration, export et suppression.
 
-- [ ] Rejouer les workflows applicables sur une base candidate unique et qualifier les éventuels échecs restants.
-- [ ] Choisir et configurer un hébergement de préproduction (région UE à privilégier).
-- [ ] Configurer Supabase hébergé, secrets et migrations ; démontrer sauvegarde/restauration.
-- [ ] Valider Google OAuth et fournisseur IA réels.
-- [ ] Exécuter le parcours familial sur deux appareils physiques.
-- [ ] Préparer revue UI/UX/accessibilité sur les écrans réels.
-- [ ] Lancer une bêta familiale contrôlée après les critères d'acceptation.
+## P2 — Essais réels
 
-### P1 — Pédagogie
+- [ ] Parcours parent/enfant complet sur deux appareils.
+- [ ] Synchronisation multi-appareils et hors ligne.
+- [ ] Photo et génération IA sur appareils réels.
+- [ ] Suppression de profil, révocation, absence de résurrection.
+- [ ] Revue UI/UX/accessibilité sur écrans réels.
 
-- [ ] Recevoir la livraison Claude des corrections post-audit français 6e ; vérifier commit, script, IDs, 29 JSON/pages et rapport.
-- [ ] Terminer le socle mathématiques 5e selon l'ordre déjà retenu.
-- [ ] Reprendre ensuite le croisement mathématiques 6e/5e et l'évaluation transversale.
-- [ ] Poursuivre français 6e lots C/D/E après fermeture A/B.
-- [ ] Préparer l'intégration des lots validés via M182/M180/M174, sans soumission/publication implicite.
+## P3 — Bêta
 
-## Dépendances et interdictions
+- [ ] Définir protocole et familles testeurs.
+- [ ] Préparer information vie privée, support et procédure incident.
+- [ ] Ouvrir une bêta privée après acceptation technique.
+- [ ] Produire le bilan et décider de la suite.
 
-- La branche française est actuellement séparée de la branche applicative ; ne pas la fusionner directement.
-- Les PR #87–#91 sont ouvertes en brouillon ; pas de merge implicite.
-- Hébergement Cloudflare retiré : ne pas réintroduire Cloudflare sans décision motivée.
-- Pas de fournisseur IA réel, OAuth Google réel, appareils physiques ou production validés.
-- Aucune validation enseignante n'est déclarée pour les contenus cités.
-- `main`, `preserved/`, PR #87–#91 et branches historiques restent protégés.
+## Résultats CI à interpréter correctement
 
-## Critères de mise à jour
+- Sur le SHA M198 `bc4fdbf…`, workflows M197, M199, M200 et M201 : SUCCESS.
+- Sur ce même SHA M198, workflow M171 : FAILURE dans les tests P9-R3/R5 utilisant encore des attentes de schéma antérieures à la correction P9.
+- Sur la branche P9 finale, preuves locales spécifiques R3/R5 et runtime passées ; aucune exécution GitHub Actions n'a été déclenchée sur le SHA final `1a2d8a8…`.
+- Le run autonome M199 #87 conserve des échecs historiques documentés (historical L2 94/97 et P9-R4 ancien sélecteur) ; il ne représente pas le dernier état de la chaîne #88–#91.
 
-Mettre à jour ce tableau uniquement à partir d'un commit, d'une preuve de test, d'un audit, d'une revue professionnelle ou d'une décision datée. Chaque ligne qui passe à « terminé » doit citer la preuve et le SHA correspondants.
+## Réserves externes connues
+
+- Pas d'hébergement de production/préproduction validé.
+- Pas d'OAuth Google réel validé sur appareil.
+- Pas de fournisseur IA externe réel validé.
+- Pas d'essai complet sur appareils physiques.
+- Pas de sauvegarde/restauration hébergée démontrée.
+- Pas de bêta familiale ni de production.
+
+## Protections
+
+`main`, `preserved/`, PR #87–#91 et branches historiques restent protégés. Pas de merge, déploiement, suppression ou publication sans demande explicite. Le chantier pédagogique reste documenté mais n'est pas le chantier actif de cette phase.
