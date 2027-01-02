@@ -707,7 +707,7 @@ test("HOME-NATIVE-V1 L2 : rechargement avec API indisponible, copie locale expli
   await page.route("**/profiles/*/snapshot**", route => route.abort("failed"));
   await page.route("**/profiles/*/documents**", route => route.abort("failed"));
   await page.reload();
-  await page.locator("#child-picker").waitFor();
+  await waitForChildPickerWithDiagnostics(page, "offline reload / API indisponible");
   await openNativeHome(page, PROFILE_A, "cache");
   assert.equal(await page.locator("[data-progression-stars]").textContent(), "7 étoiles historiques");
   assert.match(await page.locator("[data-projection-state]").textContent(), /copie locale.*pas revalidée hors ligne/);
