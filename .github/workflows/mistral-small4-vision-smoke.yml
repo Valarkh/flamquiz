@@ -352,6 +352,7 @@ jobs:
               failures++;
               console.log(JSON.stringify({
                 scenario, result: 'ERROR', code: error.code || error.name || 'unknown',
+                reason: error.message || 'no sanitized message',
                 latencyMs: Date.now() - started
               }));
             }
