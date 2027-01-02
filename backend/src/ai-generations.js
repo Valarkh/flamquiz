@@ -14,12 +14,13 @@ import {
   debitGuestReservation,
   guestCreditView,
   lockGuestAllocation,
+  readGuestAllocation,
   releaseGuestReservation,
   reserveGuestAllocation
 } from './guest-quota.js';
 import { publishQuizVersion } from './quizzes.js';
 import { getCatalogueOfficialQuizForCompletion } from './catalogue-authorizations.js';
-import { revisionFromDatabase } from './db.js';
+import { revisionFromDatabase, withTransaction } from './db.js';
 import { parseImages, assertProviderConfigured } from './ai.js';
 import { isValidQuizForStart } from '../../runtime/src/session-protocol.js';
 import {
@@ -639,10 +640,18 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
   }
 
   async function getQuota(principal) {
-    return await sql.begin(async tx => {
-      await lockAccount(tx, principal.accountId);
-      await lockActiveSession(tx, principal);
-      const allocation = await lockGuestAllocation(tx, principal);
+    return await withTransaction(sql, async tx => {
+      const sessions = await tx`
+        select sd.status as session_status, d.status as device_status
+        from flamquiz.session_devices sd
+        join flamquiz.devices d on d.device_id = sd.device_id
+        where sd.session_id = ${principal.sessionId}
+          and sd.account_id = ${principal.accountId}
+          and sd.device_id = ${principal.deviceId}
+      `;
+      assert(sessions[0], 401, 'SESSION_INVALID', 'session device is not enrolled');
+      assert(sessions[0].session_status === 'active' && sessions[0].device_status === 'active', 401, 'DEVICE_REVOKED', 'session or device is revoked');
+      const allocation = await readGuestAllocation(tx, principal);
       const active = await tx`
         select count(*)::int as n from flamquiz.ai_generations
         where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
@@ -653,7 +662,6 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       const rows = await tx`
         select debited_units, reserved_units from flamquiz.profile_ai_usage
         where family_id = ${principal.familyId} and profile_id = ${principal.profileId} and period_key = ${periodKey}
-        for update
       `;
       const debitedUnits = Number(rows[0]?.debited_units || 0);
       const reservedUnits = Number(rows[0]?.reserved_units || 0);
@@ -667,7 +675,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
         generationInProgress,
         transfer: null
       };
-    });
+    }, { readOnly: true, repeatableRead: true });
   }
 
   // Réconciliation au démarrage : aucun worker ne survit à un redémarrage. Les opérations

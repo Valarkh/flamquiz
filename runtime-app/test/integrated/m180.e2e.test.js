@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { createPrivateKey, createPublicKey, webcrypto } from "node:crypto";
 import { chromium } from "playwright";
 import { createDatabase } from "../../../backend/src/db.js";
+import { assertNoAiGeneration } from "./ai-request-contract.js";
 import { verifyRevisionResolution } from "../../../runtime/src/revision-offline.js";
 import {
   createParent, makeRuntime, seedRootRegistrar, PASSWORD, envValue
@@ -543,7 +544,7 @@ test("M180 — révision préproduite réelle sans IA dans le parcours enfant", 
     await capture(page, "07-revocation-historique-conserve.png");
   });
 
-  await t.test("la configuration Chromium est sans IA et aucun contenu réel ni appel externe n'a été utilisé", async () => {
+  await t.test("la configuration Chromium est sans génération IA et aucun contenu réel ni appel externe n'a été utilisé", async () => {
     const config = await (await fetch(APP_ORIGIN + "/runtime-config.json")).json();
     assert.equal(config.ai.provider, "unconfigured");
     if (publicKeyring) assert.deepEqual(config.revisionResources, { keyring: publicKeyring });
@@ -552,7 +553,7 @@ test("M180 — révision préproduite réelle sans IA dans le parcours enfant", 
     const candidate = JSON.parse(await readFile(new URL("../../../reports/m177/solides-volumes.m177.candidate.json", import.meta.url), "utf8"));
     assert.equal((await state.sql`select 1 from flamquiz.catalogue_submissions where editorial_key = ${candidate.editorialKey}`).length, 0);
     for (const current of state.contexts) {
-      assert.deepEqual(current.aiRequests, []);
+      assertNoAiGeneration(current.aiRequests);
       assert.deepEqual(current.externalRequests, []);
       assert.deepEqual(current.pageErrors, []);
       assert.ok(current.resolutionRequests.every(request => request.method === "POST"));

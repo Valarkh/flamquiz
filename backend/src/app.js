@@ -427,7 +427,9 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       }
 
       const aiMatch = /^\/profiles\/([0-9a-f-]{36})\/ai\/quiz$/.exec(path);
-      if (method === 'POST' && aiMatch) {
+      if (aiMatch) {
+        res.setHeader('allow', 'POST');
+        assert(method === 'POST', 405, 'METHOD_NOT_ALLOWED', 'only POST is allowed for AI generation');
         const body = await readJson(req, 18 * 1024 * 1024);
         const principal = await authenticator.authorize(req, aiMatch[1]);
         // M168 — l'annulation client est distinguée de l'arrêt réel du fournisseur : le signal
@@ -446,7 +448,9 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
       }
 
       const aiQuotaMatch = /^\/profiles\/([0-9a-f-]{36})\/ai\/quota$/.exec(path);
-      if (method === 'GET' && aiQuotaMatch) {
+      if (aiQuotaMatch) {
+        res.setHeader('allow', 'GET');
+        assert(method === 'GET', 405, 'METHOD_NOT_ALLOWED', 'only GET is allowed for quota consultation');
         const principal = await authenticator.authorize(req, aiQuotaMatch[1]);
         return sendJson(res, 200, { ok: true, quota: await aiGenerations.getQuota(principal) });
       }

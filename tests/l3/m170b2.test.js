@@ -119,7 +119,7 @@ async function apiAt(base, path, token, deviceId, method = 'GET', body = undefin
     body: body === undefined ? undefined : JSON.stringify(body),
     signal
   });
-  return { status: response.status, json: await response.json() };
+  return { status: response.status, json: await response.json(), headers: response.headers };
 }
 
 function api(path, token, deviceId, method = 'GET', body = undefined, signal = undefined) {
@@ -461,5 +461,67 @@ test('M170-B2 L3 — quota total, concurrence, récupération et transfert adult
     assert.equal(current.grantedUnits, 4, 'legacy overage is absorbed for accounting only');
     assert.equal(current.debitedUnits, 4);
     assert.equal(current.availableUnits, 0);
+  });
+
+  await t.test('6. GET quota en lecture seule, autorisations et méthodes refusées', async () => {
+    resetProvider(provider);
+    const guest = await makeGuest('read-only');
+    const other = await makeGuest('other-reader');
+    const path = `/profiles/${guest.profileId}/ai/quota`;
+    const snapshot = async () => ({
+      allocations: await sql`
+        select granted_units, debited_units, reserved_units, state
+        from flamquiz.guest_ai_allocations where account_id = ${guest.userId}
+      `,
+      usage: await sql`
+        select debited_units, reserved_units from flamquiz.profile_ai_usage
+        where family_id = ${guest.familyId} and profile_id = ${guest.profileId}
+      `,
+      generations: await sql`
+        select generation_id, status, quota_debited from flamquiz.ai_generations
+        where family_id = ${guest.familyId} and profile_id = ${guest.profileId}
+        order by generation_id
+      `
+    });
+
+    const before = await snapshot();
+    const anonymousResponse = await api(path, '', guest.deviceId);
+    assert.equal(anonymousResponse.status, 401);
+    const crossProfile = await api(path, other.token, other.deviceId);
+    assert.equal(crossProfile.status, 403);
+    assert.equal(crossProfile.json.code, 'PROFILE_FORBIDDEN');
+
+    for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+      const response = await api(path, guest.token, guest.deviceId, method, {});
+      assert.equal(response.status, 405);
+      assert.equal(response.json.code, 'METHOD_NOT_ALLOWED');
+      assert.equal(response.headers.get('allow'), 'GET');
+    }
+    const generationMethod = await api(`/profiles/${guest.profileId}/ai/quiz`, guest.token, guest.deviceId, 'GET');
+    assert.equal(generationMethod.status, 405);
+    assert.equal(generationMethod.json.code, 'METHOD_NOT_ALLOWED');
+    assert.equal(generationMethod.headers.get('allow'), 'POST');
+
+    const first = await quota(guest);
+    const second = await quota(guest);
+    assert.deepEqual(second, first);
+    assert.equal(first.availableUnits, 3);
+    assert.equal(provider.state.calls, 0);
+    assert.deepEqual(await snapshot(), before);
+
+    await sql`delete from flamquiz.guest_ai_allocations where account_id = ${guest.userId}`;
+    const beforeLegacyRead = await snapshot();
+    const legacy = await quota(guest);
+    assert.equal(legacy.grantedUnits, 3);
+    assert.equal(legacy.debitedUnits, 0);
+    assert.equal(legacy.availableUnits, 3);
+    assert.deepEqual(await snapshot(), beforeLegacyRead);
+    assert.equal((await sql`select count(*)::int as n from flamquiz.guest_ai_allocations where account_id = ${guest.userId}`)[0].n, 0);
+
+    const generated = await generateOk(guest, 'gen-b2-read-only-backfill');
+    assert.equal(provider.state.calls, 1);
+    assert.equal(generated.quota.availableUnits, 2);
+    assert.equal((await allocation(guest.userId)).debited_units, 1);
+    assert.equal((await allocation(guest.userId)).reserved_units, 0);
   });
 });

@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { createDatabase } from '../../../backend/src/db.js';
+import { assertNoAiGeneration } from './ai-request-contract.js';
 import {
   createParent, makeRuntime, seedRootRegistrar, authorisedQuizzes, PASSWORD
 } from '../../../tests/l3/catalogue-helpers.js';
@@ -77,7 +78,7 @@ async function newContext(label) {
     try {
       const url = new URL(request.url());
       if (!LOOPBACK_HOSTS.has(url.hostname) && !PUBLIC_FONT_HOSTS.has(url.hostname)) entry.externalRequests.push(request.url());
-      if (/\/ai(?:\/|$)/i.test(url.pathname) || /ai-generation|generate/i.test(url.pathname)) entry.aiRequests.push(request.url());
+      if (/\/ai(?:\/|$)/i.test(url.pathname) || /ai-generation|generate/i.test(url.pathname)) entry.aiRequests.push({ method: request.method(), url: request.url() });
     } catch {}
   });
   await page.route(url => PUBLIC_FONT_HOSTS.has(new URL(url).hostname), route => route.abort());
@@ -348,11 +349,11 @@ test('M175 — parcours enfant réel avec fixture synthétique et politique hors
     await capture(page, '05-revoked-global.png');
   });
 
-  await t.test('aucun appel IA, aucune requête externe et aucune erreur applicative', async () => {
+  await t.test('aucune génération IA, aucune requête externe et aucune erreur applicative', async () => {
     const aiFinal = (await state.sql`select count(*)::int as count from flamquiz.ai_generations`)[0].count;
     assert.equal(aiFinal, state.aiBaseline);
     for (const current of state.contexts) {
-      assert.deepEqual(current.aiRequests, []);
+      assertNoAiGeneration(current.aiRequests);
       assert.deepEqual(current.externalRequests, []);
       assert.deepEqual(current.pageErrors, []);
     }
