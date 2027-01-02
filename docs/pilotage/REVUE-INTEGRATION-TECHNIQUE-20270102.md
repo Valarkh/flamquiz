@@ -86,3 +86,14 @@ Comparaisons vérifiées : P9 → branche propre = 1 commit / 1 fichier ; ancien
 ## Limites
 
 Cette revue est une inspection GitHub des refs, blobs, fichiers et workflows, plus une campagne CI sur la branche candidate. Elle ne modifie aucune PR, ne fusionne aucune branche et ne déploie rien. Elle ne certifie pas les services hébergés, OAuth réel, fournisseur IA réel, appareils physiques ou production.
+
+
+## Addendum — runtime préproduction et confidentialité `/health` (2 janvier 2027)
+
+La branche `feat/preprod-runtime-bind-20270102` a été validée sur le SHA exact `c2a09635ab1765b1347e1d91bb8aaae3f63821cd` par le run [53298748869](https://github.com/Valarkh/flamquiz/actions/runs/53298748869) : job `validate` SUCCESS, 16/16 étapes SUCCESS. La campagne couvre Backend L1, Runtime L1, build/L2 Chromium, stack Supabase native jetable, L3 backend, backend + application intégrés, parcours M166/M168/M169/M170-B1/M170-B2/P9-R3/R4/R5, nettoyage et dépôt des artefacts.
+
+Le même SHA contient le durcissement de `/health` : la réponse publique ne renvoie plus les métriques internes ; `backend/test/health.test.js` vérifie la réponse JSON exacte et la conservation des compteurs internes côté serveur.
+
+Après la campagne, le filtre `push.branches` temporaire a été retiré dans un commit dédié `d69bd5becc419dbd674484524045a3073781b38a` ; `push` redevient général. Le filtre `pull_request.branches` préexistant a été conservé. Le commit `d69bd5b…` n'a pas encore de run CI confirmé au moment de cet addendum : ne pas lui attribuer les résultats de `c2a0963…`.
+
+Aucune PR créée, aucun merge, aucun déploiement, et `main`/`preserved/` restent hors périmètre. Les services hébergés, OAuth Google réel, fournisseur IA réel, sauvegardes/restaurations hébergées et appareils physiques restent à valider.
