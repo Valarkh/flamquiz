@@ -345,6 +345,7 @@ test('P9-R4 Chromium — découverte, identité, restauration et interruption r�
   const published = await browserApi(page, `/profiles/${guest.profile_id}/quizzes`, 'POST', {
     quizId,
     chapterId: 'investigation-p9-r4',
+    lessonId: 'investigation-p9-r4',
     title: 'Quiz synthétique P9-R4',
     subject: 'Maths',
     quizType: 'training',
@@ -355,6 +356,44 @@ test('P9-R4 Chromium — découverte, identité, restauration et interruption r�
   });
   assert.equal(published.status, 201);
   const quizVersion = published.body.quiz.quizVersion;
+  const document = await browserApi(page, `/profiles/${guest.profile_id}/documents/${quizId}`, 'PUT', {
+    baseRevision: 0,
+    data: {
+      id: quizId,
+      quizId,
+      quizVersion,
+      title: 'Quiz synthétique P9-R4',
+      subject: 'Maths',
+      subjectId: 'Maths',
+      level: '6e',
+      levelId: '6e',
+      chapterId: 'investigation-p9-r4',
+      chapitre: 'Investigation P9-R4',
+      lessonId: 'investigation-p9-r4',
+      quizType: 'training',
+      train: true,
+      questions: [
+        {
+          q: 'Combien font 2 + 2 ?',
+          choices: ['4', '5'],
+          answer: 0,
+          why: '2 + 2 = 4.',
+          tip: 'Fixture synthétique P9-R4.',
+          choiceIds: ['q1-c1', 'q1-c2']
+        },
+        {
+          q: 'Combien font 3 + 3 ?',
+          choices: ['5', '6'],
+          answer: 1,
+          why: '3 + 3 = 6.',
+          tip: 'Fixture synthétique P9-R4.',
+          choiceIds: ['q2-c1', 'q2-c2']
+        }
+      ],
+      best: null
+    }
+  });
+  assert.equal(document.status, 200);
   await page.locator('#open-guest-game').click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
   await page.waitForFunction(() => Boolean(window.__FLAMQUIZ_COMPAT__));
