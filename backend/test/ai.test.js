@@ -401,7 +401,7 @@ test('M199 compact system prompt is opt-in and preserves mandatory pedagogical c
     model: 'test-model',
     fetchImpl: makeFetch
   };
-  await createQuizGenerator(common)({ prompt: 'Leçon de fractions' });
+  await createQuizGenerator(common)({ prompt: 'Leçon de fractions', images: [jpeg] });
   await createQuizGenerator({ ...common, systemPromptVariant: 'compact' })({ prompt: 'Leçon de fractions' });
 
   const current = requests[0].messages.find(message => message.role === 'system').content;
