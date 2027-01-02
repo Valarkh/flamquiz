@@ -152,3 +152,67 @@ Si l'une de ces conditions échoue, garder Supabase séparé et basculer le back
 - Versions Node.js : https://www.hostinger.com/support/how-to-select-the-node-js-version-for-your-application/
 - Monorepos : https://www.hostinger.com/support/how-to-deploy-monorepos-with-npm-yarn-or-pnpm-on-hostinger/
 - Variables d'environnement : https://www.hostinger.com/support/how-to-edit-or-add-environment-variables-after-deployment/
+
+
+## 11. Audit frontend approfondi — URL API, configuration publique et offline shell
+
+Audit effectué sur la branche `ops/linux-preprod-package-20270102` (HEAD paquet documenté : `12cebc6c4373057e711b02e47d064d53620fc280`).
+
+### Configuration d'API et de Supabase
+
+- `runtime/src/config.js` valide une configuration runtime JSON chargée par `loadRuntimeConfig()` depuis `/runtime-config.json`.
+- `runtime/src/runtime.js` passe `config.api.baseUrl` au client HTTP ; les chemins API sont relatifs à cette base. Les appels Supabase navigateur utilisent séparément `config.supabase.url` et la clé anon/publishable publique.
+- Le navigateur n'a pas besoin de connaître la clé service-role, la connexion PostgreSQL ou la clé IA ; elles sont des secrets serveur.
+- `runtime-app/src/main.js` charge cette configuration avant de créer le runtime, puis demande au service worker de mettre en cache uniquement la configuration publique validée.
+- `runtime-app/.gitignore` exclut intentionnellement `public/runtime-config.json`. Le fichier réel n'est donc pas présent dans Git ; le dépôt fournit `public/runtime-config.example.json`.
+
+### Blocage trouvé : générateur de configuration limité au loopback
+
+Le script existant `runtime-app/scripts/write-runtime-config.mjs` est explicitement conçu pour les parcours E2E locaux : il impose HTTP et une URL loopback pour l'API et Supabase. Il refuse donc légitimement les URLs HTTPS Hostinger/Supabase distantes. Il ne faut pas le réutiliser tel quel pour la préproduction.
+
+**Action requise :** créer un générateur de configuration publique de déploiement, séparé du script E2E, qui :
+- exige HTTPS pour les origines distantes ;
+- accepte l'URL API Hostinger et l'URL Supabase ;
+- accepte uniquement la clé Supabase anon/publishable ;
+- conserve `ai.provider` à `unconfigured` tant qu'aucune décision IA n'est activée ;
+- valide et ne sérialise jamais `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `AI_API_KEY`, `PIN_PEPPER` ou clés privées ;
+- écrit `runtime-app/public/runtime-config.json` uniquement pendant le build, fichier toujours ignoré par Git ;
+- ajoute des tests positifs et négatifs (HTTP distant refusé, secret refusé, anon key invalide, HTTPS valide).
+
+### Service worker et API sur origines séparées
+
+- Le service worker est enregistré avec scope `/` et met en cache le shell statique, le manifeste et la configuration publique.
+- Il ignore explicitement les chemins API/auth/rest et n'intercepte pas les requêtes vers une autre origine.
+- Une API sur `https://api.<domaine>` est donc compatible en principe : le navigateur la contacte directement, avec CORS côté backend ; les opérations API ne sont pas mises en cache par le service worker.
+- Le cache offline conserve l'URL API et la configuration Supabase publiques ; en cas de perte réseau, les données familiales locales et le shell restent distincts des appels serveur.
+- Les routes SPA sont des navigations same-origin ; elles devront être testées avec le routage Vite/Hostinger et la réécriture automatique `.htaccess` de Hostinger.
+
+### Monorepo, répertoires racine et lockfiles
+
+- `runtime-app/package.json` importe de nombreux modules par chemins relatifs situés sous `../runtime/src/`. Le backend est dans `backend/`.
+- La documentation Hostinger permet de choisir le répertoire racine d'une application dans un monorepo et déploie chaque application choisie comme un site Node.js distinct. Il faut vérifier que le processus de build conserve l'accès aux modules partagés hors de `runtime-app/`. Ne pas supposer que le simple réglage Root directory suffit.
+- `backend/package-lock.json` est présent ; `runtime-app/package.json` est présent mais aucun `runtime-app/package-lock.json` n'a été trouvé dans le dépôt audité. Pour des builds reproductibles, ajouter/valider un lockfile frontend ou définir explicitement une stratégie npm reproductible.
+- Le script `write-runtime-config.mjs` existe mais le `build` de `runtime-app/package.json` ne l'appelle pas automatiquement. La commande de build de préproduction devra exécuter le générateur distant avant `vite build`.
+- Hostinger documente la possibilité de déployer chaque app d'un monorepo séparément et de renseigner la commande de build, le répertoire de sortie et le fichier d'entrée.
+
+### Backend Node.js et connexion PostgreSQL
+
+- `backend/src/server.js` utilise `listenServer(server, process.env)` et accepte `HOST`/`PORT`. Le port par défaut 43229 et l'hôte 127.0.0.1 sont des valeurs locales/VPS, pas une configuration Hostinger validée.
+- Hostinger gère le port et le cycle de vie de l'app. Le futur adaptateur devra écouter sur le port plateforme et une interface acceptée par Hostinger, sans supposer qu'un port fixe ou une adresse loopback est exposé au frontal Hostinger.
+- `backend/src/db.js` fixe `max: 12` connexions par processus. Rendre ce paramètre configurable avec validation stricte et valeur de préproduction basse avant d'exposer le backend.
+- `backend/package.json` ne déclare pas de script `start`, mais Hostinger propose un mode `Other` avec fichier d'entrée manuel. Il faudra valider le démarrage via le fichier `src/server.js` ou ajouter un script start explicite pour rendre le contrat de déploiement clair.
+- Le backend HTTP natif ne requiert pas Express ; ne pas réécrire le serveur simplement pour correspondre à un preset Hostinger.
+
+## 12. Conclusion de compatibilité après audit frontend
+
+**Verdict : faisable en principe, mais pas prêt à déployer.** Le frontend possède déjà une séparation propre entre configuration publique, API et secrets serveur, ainsi qu'un service worker qui évite de mettre en cache les appels API. C'est un bon point.
+
+Les bloqueurs à traiter avant tout déploiement :
+1. générateur runtime-config distant HTTPS (sans élargir le script E2E loopback) ;
+2. accès monorepo aux imports partagés `runtime/src` lors du build Hostinger ;
+3. lockfile reproductible du frontend ;
+4. port/runtime Node géré par Hostinger et script de démarrage backend explicite ;
+5. pool PostgreSQL configurable et conservateur ;
+6. tests CORS, routes SPA, service worker, mise à jour offline et requêtes cross-origin.
+
+Aucune modification de code applicatif n'a été effectuée pendant cet audit. Aucun accès au compte Hostinger, aucun site, sous-domaine, connexion GitHub, DNS, secret ou déploiement n'a été créé. Le site marchand reste intact.
