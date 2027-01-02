@@ -228,3 +228,10 @@ La tête actuelle de la branche paquet est `c50686a39ca03b8e5f850daf93c02da09ef8
 La campagne applicative M171 [53303808108](https://github.com/Valarkh/flamquiz/actions/runs/53303808108) est en cours sur le même SHA ; Backend L1 et Runtime L1 sont déjà réussis. Le run M171 précédent [53303574192](https://github.com/Valarkh/flamquiz/actions/runs/53303574192) a été annulé par les pushes successifs et n'est pas considéré comme une preuve.
 
 Le smoke test dédié utilise une API mock et n'est pas un déploiement réel. VM jetable, services hébergés, Google OAuth, IA externe et appareils physiques restent à valider. Aucun serveur cloud ni abonnement créé ; main et preserved/ restent intacts ; aucun merge ni déploiement.
+
+
+## Clôture M171 du paquet Linux — 2 janvier 2027
+
+La campagne applicative M171 [53303808108](https://github.com/Valarkh/flamquiz/actions/runs/53303808108) s'est terminée en **SUCCESS** sur le SHA exact `c50686a39ca03b8e5f850daf93c02da09ef8d7b2`. Les 16 étapes principales ont réussi, y compris les suites L1/L2/L3, la stack Supabase native jetable, l'intégration backend/application, les parcours M166/M168/M169/B1/B2/P9-R3/R4/R5 et le nettoyage/archivage des artefacts. La CI dédiée Nginx [53303808116](https://github.com/Valarkh/flamquiz/actions/runs/53303808116) est également **SUCCESS** sur ce même SHA.
+
+Statut : paquet préparatoire et campagnes CI validés. Prochaine validation distincte : installer le paquet sur une VM Linux jetable, démarrer le vrai backend via systemd, tester les redémarrages et le rollback, puis essayer sur appareils physiques. Les services hébergés, OAuth Google réel et IA externe restent non validés. Aucun déploiement réel ou provisionnement cloud n'a eu lieu ; `main` et `preserved/` restent intacts.
