@@ -4,16 +4,18 @@
 
 ## État général
 
-<badge>Candidate identifiée — CI intégrée à confirmer</badge>
+<badge>Candidate validée par CI — préproduction non validée</badge>
 
 | Domaine | État | Prochaine action |
 |---|---|---|
-| Base de travail | Branche P9 @ `1a2d8a8…`, 52 commits devant l'intégration, 0 en retard | Éprouver le SHA exact |
-| PR #88–#91 | Chaîne empilée M197 → M200 → M201 → M198 ; workflows ciblés récents réussis sur M198 | Rejouer sur candidate P9 puis planifier intégration |
-| PR #87 M199 | Branche autonome ancienne, fonctionnalités reprises et évoluées dans la chaîne #88–#91 | Ne pas fusionner séparément ; conserver comme trace historique jusqu'à décision |
-| P9-R3/R5 | Validation locale confirmée, archivage final complet | Faire passer la CI intégrée sur la candidate |
+| Base candidate | Branche `integration/candidate-validation-20270102` @ `476cdc239bbccac23517c5795df11d69653dafa0` | Préparer le plan d'intégration, sans fusion |
+| CI candidate | 11 workflows GitHub Actions / 11 SUCCESS sur le SHA exact | Conserver la matrice et traiter tout futur changement sur son propre SHA |
+| Correctif M170-B1 | Sélecteur E2E aligné sur la navigation native M197+ ; test vert | Aucun correctif supplémentaire requis |
+| PR #88–#91 | Chaîne empilée M197 → M200 → M201 → M198, reprise dans la candidate | Préparer l'ordre d'intégration |
+| PR #87 M199 | Branche autonome ancienne, fonctionnalités reprises et évoluées dans la chaîne #88–#91 | Ne pas fusionner séparément ; conserver comme trace historique |
+| P9-R3/R5 | Archivage final complet et suites intégrées/autonomes vertes en CI candidate | Réutiliser les preuves exactes, ne pas rouvrir sans anomalie |
 | Préproduction | Non configurée | Choisir hébergement et région UE |
-| Services réels | OAuth Google et fournisseur IA non validés | Configurer après candidate verte |
+| Services réels | OAuth Google et fournisseur IA non validés | Configurer après décision d'intégration |
 | Appareils physiques | Pas de protocole complet réalisé | Essai sur deux appareils |
 | Bêta | Non démarrée | Après préproduction et acceptation |
 
@@ -23,11 +25,29 @@
 - [x] Comparaison Git : candidate P9 descend de l'intégration (52 commits ahead, 0 behind).
 - [x] Vérifier la relation M198 → P9 (7 commits ahead, 0 behind).
 - [x] Identifier #87 comme branche indépendante ; #88–#91 forment la chaîne empilée.
-- [ ] Revue finale du diff de code entre candidate P9 et têtes #87–#91.
-- [ ] Exécuter les workflows applicables sur le SHA candidat exact.
-- [ ] Corriger seulement les échecs reproductibles sur cette candidate.
-- [ ] Produire la matrice unique fonctionnalité/commit/SHA/workflow/résultat.
+- [x] Créer une branche de validation dédiée depuis P9, sans toucher à `main` ni `preserved/`.
+- [x] Corriger le test M170-B1 devenu obsolète après la navigation native M197+ : attente de navigation native puis du titre de la vue quiz/révisions, au lieu de l'iframe legacy non montée avant lancement.
+- [x] Exécuter les workflows applicables sur le SHA exact `476cdc239bbccac23517c5795df11d69653dafa0` : 11/11 SUCCESS.
+- [x] Produire la matrice unique fonctionnalité/commit/SHA/workflow/résultat.
 - [ ] Soumettre un plan d'intégration ordonné ; aucune fusion sans demande explicite.
+
+### Matrice CI — SHA `476cdc239bbccac23517c5795df11d69653dafa0`
+
+| Workflow | Run GitHub Actions | Résultat |
+|---|---:|---|
+| Progression and runtime hardening tests | [53295107399](https://github.com/Valarkh/flamquiz/actions/runs/53295107399) | SUCCESS |
+| M201 AI quota contract | [53295107377](https://github.com/Valarkh/flamquiz/actions/runs/53295107377) | SUCCESS |
+| M197 native and legacy photo proof | [53295107438](https://github.com/Valarkh/flamquiz/actions/runs/53295107438) | SUCCESS |
+| M200 P9-R4 revisions | [53295107431](https://github.com/Valarkh/flamquiz/actions/runs/53295107431) | SUCCESS |
+| Runtime independent validation | [53295107477](https://github.com/Valarkh/flamquiz/actions/runs/53295107477) | SUCCESS |
+| P9-R2 photo fail-closed — L1/L2/L3 | [53295107546](https://github.com/Valarkh/flamquiz/actions/runs/53295107546) | SUCCESS |
+| M169 offline resilience | [53295107429](https://github.com/Valarkh/flamquiz/actions/runs/53295107429) | SUCCESS |
+| M199 offline application shell | [53295107439](https://github.com/Valarkh/flamquiz/actions/runs/53295107439) | SUCCESS |
+| M171 adaptive quiz | [53295107436](https://github.com/Valarkh/flamquiz/actions/runs/53295107436) | SUCCESS |
+| P9-R5 guest erasure | [53295107461](https://github.com/Valarkh/flamquiz/actions/runs/53295107461) | SUCCESS |
+| HOME-NATIVE-V1 | [53295107433](https://github.com/Valarkh/flamquiz/actions/runs/53295107433) | SUCCESS |
+
+**Lecture de la campagne :** les 11 runs sont associés au même head SHA `476cdc2…` et sont terminés avec conclusion `success`. La branche de validation contient le branchement CI nécessaire et le correctif du test E2E M170-B1 ; aucun changement fonctionnel de l'application n'a été apporté par cette correction de test. Le test M170-B1 attend désormais la navigation native, car l'iframe legacy est montée à la demande au lancement d'un quiz. Le skip conditionnel historique documenté dans certaines suites demeure un skip conditionnel, pas un échec.
 
 ## P1 — Préproduction
 
@@ -51,13 +71,6 @@
 - [ ] Préparer information vie privée, support et procédure incident.
 - [ ] Ouvrir une bêta privée après acceptation technique.
 - [ ] Produire le bilan et décider de la suite.
-
-## Résultats CI à interpréter correctement
-
-- Sur le SHA M198 `bc4fdbf…`, workflows M197, M199, M200 et M201 : SUCCESS.
-- Sur ce même SHA M198, workflow M171 : FAILURE dans les tests P9-R3/R5 utilisant encore des attentes de schéma antérieures à la correction P9.
-- Sur la branche P9 finale, preuves locales spécifiques R3/R5 et runtime passées ; aucune exécution GitHub Actions n'a été déclenchée sur le SHA final `1a2d8a8…`.
-- Le run autonome M199 #87 conserve des échecs historiques documentés (historical L2 94/97 et P9-R4 ancien sélecteur) ; il ne représente pas le dernier état de la chaîne #88–#91.
 
 ## Réserves externes connues
 
