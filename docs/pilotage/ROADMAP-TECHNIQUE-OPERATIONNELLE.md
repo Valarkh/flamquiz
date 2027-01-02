@@ -304,3 +304,19 @@ L'utilisateur dispose déjà d'un abonnement Hostinger Business Web Hosting, ave
 - [ ] N'effectuer aucune création de site, connexion GitHub Hostinger, modification DNS ou déploiement avant accord explicite.
 
 Aucun accès au compte Hostinger n'a été utilisé, aucun site ou sous-domaine n'a été créé, aucun secret n'a été saisi et aucun coût n'a été engagé. Le site e-commerce reste hors périmètre et inchangé. `main` et `preserved/` restent intacts.
+
+
+### Résultat de l'audit frontend Hostinger (2 janvier 2027)
+
+L'audit du client confirme que l'API est configurée par `runtime-config.json`, séparément de Supabase public ; le service worker met en cache le shell et la configuration publique, mais ignore les appels API/auth/rest. Une API sur une origine dédiée est donc envisageable sous réserve du CORS et des tests réels.
+
+Bloqueurs précis consignés dans `COMPATIBILITE-HOSTINGER-BUSINESS-20270102.md` :
+- le script existant `runtime-app/scripts/write-runtime-config.mjs` impose HTTP loopback pour E2E local et ne peut pas produire la configuration distante Hostinger ;
+- `runtime-app` importe `../runtime/src`, dont l'accessibilité depuis le répertoire racine de build Hostinger doit être vérifiée ;
+- aucun lockfile frontend `runtime-app/package-lock.json` n'a été trouvé ;
+- le build Vite n'appelle pas encore le générateur de configuration ;
+- `backend/package.json` ne déclare pas de script `start` (Hostinger propose toutefois un fichier d'entrée manuel « Other ») ;
+- pool PostgreSQL fixé à 12 connexions à rendre configurable ;
+- vérifier l'écoute sur le port plateforme, CORS cross-origin, routes SPA et service worker offline.
+
+**Statut : audit documentaire terminé ; compatibilité faisable en principe, non validée par déploiement.** La prochaine tâche est une branche technique dédiée qui traite ces points avec tests/CI avant toute connexion au compte Hostinger. Aucun site ou sous-domaine n'est créé et aucun déploiement automatique n'est autorisé.
