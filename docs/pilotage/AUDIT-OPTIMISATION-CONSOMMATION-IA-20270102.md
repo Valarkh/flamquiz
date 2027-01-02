@@ -183,3 +183,22 @@ Tests dédiés :
 Aucun appel Mistral n'a été effectué par ce chantier. Aucun schéma SQL ni donnée persistée n'a été modifié. La route existante `GET /profiles/:id/ai/metrics` renvoie simplement le nouvel objet `tokenUsage` dans ses métriques.
 
 Ce changement reste sur une branche dédiée, non fusionnée et non déployée.
+
+
+## 10. Audit du contrat d'appel Mistral — pistes prompt/sortie
+
+Inspection de `backend/src/ai.js` :
+- le prompt système est une instruction longue et dense qui regroupe le contrat JSON, les classifications SIMPLE/VISUEL/INTERACTIF, les règles de provenance, les révisions et le cas source illisible ;
+- le prompt utilisateur est ajouté séparément et peut atteindre 12 000 caractères ;
+- le chemin Mistral utilise JSON mode et température 0,2 ;
+- aucun `max_tokens` / plafond de sortie explicite n'est transmis dans le chemin Mistral/OpenAI ;
+- la réponse est ensuite validée strictement et les compteurs d'usage sont extraits.
+
+Piste à tester après le benchmark photo :
+1. mesurer le coût d'entrée du prompt système actuel sur chaque catégorie de demande ;
+2. factoriser les règles réellement communes et ne transmettre les règles VISUEL/INTERACTIF/révision que lorsque le contexte l'exige, uniquement si le contrat reste strictement équivalent ;
+3. établir la distribution des tokens de sortie pour 1 à 8 questions ;
+4. définir un plafond dynamique avec marge de sécurité, puis tester les cas longs et les refus/troncatures ;
+5. rejeter explicitement toute réponse tronquée, sans relance automatique ni publication partielle.
+
+Aucun plafond ne doit être ajouté sur la base d'une estimation arbitraire : une limite trop basse entraînerait des générations perdues et potentiellement des appels répétés. Le prompt ne doit pas être raccourci avant qu'une batterie d'équivalence couvre les cas photo, texte, révision, SIMPLE, VISUEL, INTERACTIF et source illisible.
