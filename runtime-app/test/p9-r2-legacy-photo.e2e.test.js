@@ -121,7 +121,9 @@ function installSample({ quiz, envelope }) {
     doc() {
       return {
         async set(data) {
-          window.__p9r2Stored.push(JSON.parse(JSON.stringify(data)));
+          if (data && Array.isArray(data.questions)) {
+            window.__p9r2Stored.push(JSON.parse(JSON.stringify(data)));
+          }
           return { document: { revision: 1 } };
         }
       };
