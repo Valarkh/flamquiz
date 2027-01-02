@@ -64,6 +64,15 @@
 
 Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-20270102.md). Le point technique prioritaire avant déploiement est le bind réseau du serveur Node, actuellement limité à `127.0.0.1`. Le choix des fournisseurs et des plans reste ouvert ; aucun service distant n'est configuré.
 
+### Durcissement arrêt backend — 2 janvier
+
+- [x] Bind `HOST`/`PORT` configurable et tests HTTP réels.
+- [x] Arrêt `SIGTERM`/`SIGINT` idempotent : serveur HTTP puis pool PostgreSQL ; 3 tests ajoutés.
+- [x] Backend L1 et Runtime L1 SUCCESS sur HEAD `d020187…` (run `53297844455`).
+- [ ] L2 Chromium et L3 intégrés sur ce même SHA : campagne encore en cours ; les runs précédents annulés ne valent pas validation finale.
+- [ ] Retirer le filtre push temporaire M171 après la fin de la campagne.
+- [ ] Réduire/protéger les compteurs actuellement exposés par `/health` avant exposition publique.
+
 ### Préparation runtime préproduction
 
 - [x] Isoler le bind réseau du backend dans `feat/preprod-runtime-bind-20270102` @ `3b2cf8c…` : HOST/PORT configurables, défaut local conservé, documentation corrigée.
