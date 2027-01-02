@@ -365,3 +365,5 @@ jobs:
           JS
 
 # Re-run the real vision matrix against the strengthened response contract.
+
+# Retry after fixing the system-prompt string syntax.
