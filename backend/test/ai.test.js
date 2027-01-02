@@ -329,6 +329,8 @@ test('M198.X fraction choices: equivalent fractions and mixed numbers are reject
   for (const choices of [
     ['6/4', '1 1/2', '3/2'],
     ['¾', '3/4', '1/2'],
+    ['1 ½', '3/2', '2'],
+    ['-0½', '-1/2', '1/2'],
     ['2/3', '4/6', '1/3']
   ]) {
     const equivalent = {
