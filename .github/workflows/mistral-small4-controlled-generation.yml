@@ -1,0 +1,146 @@
+name: Mistral Small 4 controlled text generation
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/mistral-eu-auth-20270102
+    paths:
+      - .github/workflows/mistral-small4-controlled-generation.yml
+
+permissions:
+  contents: read
+
+jobs:
+  controlled-generation:
+    name: One synthetic 8-question quiz generation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: mistral-test
+    steps:
+      - name: Generate once and validate strict JSON
+        shell: bash
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          set +x
+          if [ -z "${MISTRAL_API_KEY:-}" ]; then
+            echo "::error::MISTRAL_API_KEY is unavailable in environment mistral-test."
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          import urllib.error
+          import urllib.request
+
+          endpoint = "https://api.eu.mistral.ai/v1/chat/completions"
+          prompt = """
+          Tu es un générateur de quiz scolaire pour un test technique interne.
+          Produis exactement 8 questions de calcul mental niveau CE2, uniquement
+          sur des multiplications entières avec facteurs de 2 à 5 et produits
+          inférieurs ou égaux à 50. Chaque question doit être une multiplication
+          simple. Les quatre choix doivent être des chaînes contenant des entiers
+          distincts. Une seule réponse est correcte.
+          Retourne un objet JSON strict, sans Markdown ni texte autour, de forme :
+          {"questions":[{"question":"3 × 4 = ?","choices":["10","12","14","16"],"correctAnswerIndex":1,"explanation":"3 groupes de 4 font 12."}]}
+          Le tableau doit contenir exactement 8 objets. correctAnswerIndex est un
+          entier de 0 à 3. L'explication doit être courte et en français.
+          """
+
+          body = {
+              "model": "mistral-small-2603",
+              "temperature": 0.2,
+              "max_tokens": 2200,
+              "response_format": {"type": "json_object"},
+              "messages": [
+                  {"role": "system", "content": "Tu réponds uniquement avec un JSON valide."},
+                  {"role": "user", "content": prompt},
+              ],
+          }
+          request = urllib.request.Request(
+              endpoint,
+              data=json.dumps(body).encode("utf-8"),
+              headers={
+                  "Authorization": "Bearer " + os.environ["MISTRAL_API_KEY"],
+                  "Content-Type": "application/json",
+                  "Accept": "application/json",
+              },
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=90) as response:
+                  status = response.status
+                  request_id = response.headers.get("x-request-id", "unavailable")
+                  result = json.loads(response.read().decode("utf-8"))
+          except urllib.error.HTTPError as error:
+              print(f"Generation HTTP status: {error.code}")
+              print("Response body intentionally suppressed.")
+              sys.exit(1)
+          except Exception as error:
+              print(f"Generation failed: {type(error).__name__}")
+              sys.exit(1)
+
+          print(f"Generation HTTP status: {status}")
+          print(f"Request ID: {request_id}")
+          choices = result.get("choices")
+          if not isinstance(choices, list) or not choices:
+              raise SystemExit("FAIL: missing completion choices")
+          message = choices[0].get("message", {})
+          raw = message.get("content")
+          if not isinstance(raw, str):
+              raise SystemExit("FAIL: completion content is not text")
+          try:
+              quiz = json.loads(raw)
+          except json.JSONDecodeError as error:
+              raise SystemExit(f"FAIL: invalid JSON at line {error.lineno}, column {error.colno}")
+
+          if not isinstance(quiz, dict) or set(quiz) != {"questions"}:
+              raise SystemExit("FAIL: top-level schema mismatch")
+          questions = quiz["questions"]
+          if not isinstance(questions, list) or len(questions) != 8:
+              raise SystemExit("FAIL: expected exactly 8 questions")
+
+          expression = re.compile(r"^\s*(\d+)\s*[×x*]\s*(\d+)\s*=\s*\?\s*$")
+          for index, item in enumerate(questions, start=1):
+              if not isinstance(item, dict) or set(item) != {
+                  "question", "choices", "correctAnswerIndex", "explanation"
+              }:
+                  raise SystemExit(f"FAIL: question {index} schema mismatch")
+              if not isinstance(item["question"], str) or not isinstance(item["explanation"], str):
+                  raise SystemExit(f"FAIL: question {index} text fields invalid")
+              if not item["explanation"].strip():
+                  raise SystemExit(f"FAIL: question {index} explanation is empty")
+              match = expression.fullmatch(item["question"])
+              if not match:
+                  raise SystemExit(f"FAIL: question {index} is not a simple multiplication")
+              a, b = map(int, match.groups())
+              if not (2 <= a <= 5 and 2 <= b <= 5 and a * b <= 50):
+                  raise SystemExit(f"FAIL: question {index} is outside the requested scope")
+              options = item["choices"]
+              if not isinstance(options, list) or len(options) != 4:
+                  raise SystemExit(f"FAIL: question {index} must have 4 choices")
+              if any(not isinstance(option, str) or not option.strip() for option in options):
+                  raise SystemExit(f"FAIL: question {index} contains an invalid choice")
+              if len(set(options)) != 4:
+                  raise SystemExit(f"FAIL: question {index} contains duplicate choices")
+              answer_index = item["correctAnswerIndex"]
+              if isinstance(answer_index, bool) or not isinstance(answer_index, int) or not 0 <= answer_index < 4:
+                  raise SystemExit(f"FAIL: question {index} answer index is invalid")
+              try:
+                  numeric_options = [int(option) for option in options]
+              except ValueError:
+                  raise SystemExit(f"FAIL: question {index} choices must be integer strings")
+              if numeric_options[answer_index] != a * b:
+                  raise SystemExit(f"FAIL: question {index} answer is mathematically incorrect")
+              if numeric_options.count(a * b) != 1:
+                  raise SystemExit(f"FAIL: question {index} must contain exactly one correct answer")
+
+          print("PASS: strict JSON parsed")
+          print("PASS: exactly 8 questions")
+          print("PASS: schema, four distinct choices and explanation validated")
+          print("PASS: every multiplication and marked answer verified arithmetically")
+          print("Generated quiz content intentionally not printed.")
+          PY
