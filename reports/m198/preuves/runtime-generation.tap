@@ -1,0 +1,214 @@
+TAP version 13
+# Subtest: M168 sample.json: same intent keeps one generationId and clears the pending entry on success
+ok 1 - M168 sample.json: same intent keeps one generationId and clears the pending entry on success
+  ---
+  duration_ms: 6.023655
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: a retryable error keeps the pending intent for recovery
+ok 2 - M168 sample.json: a retryable error keeps the pending intent for recovery
+  ---
+  duration_ms: 0.966147
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: a different content is a new intent (new generationId)
+ok 3 - M168 sample.json: a different content is a new intent (new generationId)
+  ---
+  duration_ms: 0.599203
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: a definitive error closes the intent
+ok 4 - M168 sample.json: a definitive error closes the intent
+  ---
+  duration_ms: 0.428611
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: historical bare quizzes from 1, 2, 5, 7 and 8 questions keep working
+ok 5 - M168 sample.json: historical bare quizzes from 1, 2, 5, 7 and 8 questions keep working
+  ---
+  duration_ms: 1.263027
+  type: 'test'
+  ...
+# Subtest: M187 sample.json: exact-8 is additive, validated and included in the intent fingerprint
+ok 6 - M187 sample.json: exact-8 is additive, validated and included in the intent fingerprint
+  ---
+  duration_ms: 1.113065
+  type: 'test'
+  ...
+# Subtest: M187 sample.json: a response with the wrong question count is rejected and remains recoverable
+ok 7 - M187 sample.json: a response with the wrong question count is rejected and remains recoverable
+  ---
+  duration_ms: 0.515586
+  type: 'test'
+  ...
+# Subtest: M168 sample.getGeneration delegates scoped recovery to the runtime
+ok 8 - M168 sample.getGeneration delegates scoped recovery to the runtime
+  ---
+  duration_ms: 1.175412
+  type: 'test'
+  ...
+# Subtest: runtime config accepts public Supabase configuration and freezes it
+ok 9 - runtime config accepts public Supabase configuration and freezes it
+  ---
+  duration_ms: 1.513301
+  type: 'test'
+  ...
+# Subtest: runtime config rejects service-role secrets recursively
+ok 10 - runtime config rejects service-role secrets recursively
+  ---
+  duration_ms: 0.376087
+  type: 'test'
+  ...
+# Subtest: runtime config rejects service-role JWTs even when the role is base64 encoded
+ok 11 - runtime config rejects service-role JWTs even when the role is base64 encoded
+  ---
+  duration_ms: 0.600013
+  type: 'test'
+  ...
+# Subtest: runtime config rejects non-HTTPS remote endpoints and embedded credentials
+ok 12 - runtime config rejects non-HTTPS remote endpoints and embedded credentials
+  ---
+  duration_ms: 0.868586
+  type: 'test'
+  ...
+# Subtest: runtime config allows local HTTP endpoints only for local development
+ok 13 - runtime config allows local HTTP endpoints only for local development
+  ---
+  duration_ms: 0.49219
+  type: 'test'
+  ...
+# Subtest: runtime config rejects unsupported AI providers rather than silently selecting one
+ok 14 - runtime config rejects unsupported AI providers rather than silently selecting one
+  ---
+  duration_ms: 0.229396
+  type: 'test'
+  ...
+# Subtest: API client sends bearer and enrolled device headers for protected requests
+ok 15 - API client sends bearer and enrolled device headers for protected requests
+  ---
+  duration_ms: 30.416007
+  type: 'test'
+  ...
+# Subtest: API client omits device header only for the enrollment endpoint
+ok 16 - API client omits device header only for the enrollment endpoint
+  ---
+  duration_ms: 0.463577
+  type: 'test'
+  ...
+# Subtest: API client refuses protected requests before parent sign-in
+ok 17 - API client refuses protected requests before parent sign-in
+  ---
+  duration_ms: 0.485017
+  type: 'test'
+  ...
+# Subtest: API errors are typed and never include bearer credentials
+ok 18 - API errors are typed and never include bearer credentials
+  ---
+  duration_ms: 0.581048
+  type: 'test'
+  ...
+# Subtest: API client converts network failures into retryable typed errors
+ok 19 - API client converts network failures into retryable typed errors
+  ---
+  duration_ms: 0.343345
+  type: 'test'
+  ...
+# Subtest: API client validates relative API paths
+ok 20 - API client validates relative API paths
+  ---
+  duration_ms: 0.151469
+  type: 'test'
+  ...
+# Subtest: Supabase auth wrapper persists sessions and delegates password auth
+ok 21 - Supabase auth wrapper persists sessions and delegates password auth
+  ---
+  duration_ms: 0.310773
+  type: 'test'
+  ...
+# Subtest: Supabase auth wrapper refuses weak passwords before provider calls
+ok 22 - Supabase auth wrapper refuses weak passwords before provider calls
+  ---
+  duration_ms: 0.227835
+  type: 'test'
+  ...
+# Subtest: runtime enrolls device without device header and then requires it for family creation
+ok 23 - runtime enrolls device without device header and then requires it for family creation
+  ---
+  duration_ms: 1.917303
+  type: 'test'
+  ...
+# Subtest: runtime reads the catalogue through the enrolled profile route
+ok 24 - runtime reads the catalogue through the enrolled profile route
+  ---
+  duration_ms: 0.655612
+  type: 'test'
+  ...
+# Subtest: runtime generation preserves duplicate revisions and adds exact-8 only when requested
+ok 25 - runtime generation preserves duplicate revisions and adds exact-8 only when requested
+  ---
+  duration_ms: 1.364231
+  type: 'test'
+  ...
+# Subtest: M179 runtime revision refuse les images et omet le champ images vide dans la requête
+ok 26 - M179 runtime revision refuse les images et omet le champ images vide dans la requête
+  ---
+  duration_ms: 2.13929
+  type: 'test'
+  ...
+# Subtest: runtime does not call protected API without an authenticated session
+ok 27 - runtime does not call protected API without an authenticated session
+  ---
+  duration_ms: 0.366178
+  type: 'test'
+  ...
+# Subtest: Supabase auth wrapper delegates password recovery and password reset
+ok 28 - Supabase auth wrapper delegates password recovery and password reset
+  ---
+  duration_ms: 0.29108
+  type: 'test'
+  ...
+# Subtest: legacy compatibility adapter scopes documents to one family and profile
+ok 29 - legacy compatibility adapter scopes documents to one family and profile
+  ---
+  duration_ms: 14.560573
+  type: 'test'
+  ...
+# Subtest: legacy compatibility adapter emits snapshots and surfaces remote document conflicts
+ok 30 - legacy compatibility adapter emits snapshots and surfaces remote document conflicts
+  ---
+  duration_ms: 0.733459
+  type: 'test'
+  ...
+# Subtest: legacy compatibility adapter converts browser image blobs and sends active profile scope
+ok 31 - legacy compatibility adapter converts browser image blobs and sends active profile scope
+  ---
+  duration_ms: 2.442453
+  type: 'test'
+  ...
+# Subtest: compatibility completion is durable locally before sync and replays after connectivity returns
+ok 32 - compatibility completion is durable locally before sync and replays after connectivity returns
+  ---
+  duration_ms: 6.255463
+  type: 'test'
+  ...
+# Subtest: runtime annule une mutation PIN/conversion invalidée avant son envoi réseau
+ok 33 - runtime annule une mutation PIN/conversion invalidée avant son envoi réseau
+  ---
+  duration_ms: 1.190048
+  type: 'test'
+  ...
+# Subtest: runtime curateur transmet session, device, filtres et confirmations sur les routes dédiées
+ok 34 - runtime curateur transmet session, device, filtres et confirmations sur les routes dédiées
+  ---
+  duration_ms: 1.370491
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 359.960066

@@ -1,0 +1,125 @@
+TAP version 13
+# Subtest: Corpus cas 5/6/7 (plusieurs pages, répétitions) : questions dupliquées refusées avant publication
+ok 1 - Corpus cas 5/6/7 (plusieurs pages, répétitions) : questions dupliquées refusées avant publication
+  ---
+  duration_ms: 4.053093
+  type: 'test'
+  ...
+# Subtest: Corpus cas 15/22 (formules, ambiguïté) : choix numériquement équivalents refusés
+ok 2 - Corpus cas 15/22 (formules, ambiguïté) : choix numériquement équivalents refusés
+  ---
+  duration_ms: 0.637687
+  type: 'test'
+  ...
+# Subtest: Corpus cas 19/20/21 (hors sujet) : questions vides = source inutilisable, pas un quiz publiable
+ok 3 - Corpus cas 19/20/21 (hors sujet) : questions vides = source inutilisable, pas un quiz publiable
+  ---
+  duration_ms: 1.117012
+  type: 'test'
+  ...
+# Subtest: Corpus structure : 1 à 8 questions publiables, 9 refusé
+ok 4 - Corpus structure : 1 à 8 questions publiables, 9 refusé
+  ---
+  duration_ms: 1.373826
+  type: 'test'
+  ...
+# Subtest: Corpus structure : index de bonne réponse invalide, explication ou astuce absente = refus
+ok 5 - Corpus structure : index de bonne réponse invalide, explication ou astuce absente = refus
+  ---
+  duration_ms: 0.866062
+  type: 'test'
+  ...
+# Subtest: Corpus structure : JSON illisible distingué du schéma métier invalide
+ok 6 - Corpus structure : JSON illisible distingué du schéma métier invalide
+  ---
+  duration_ms: 0.618503
+  type: 'test'
+  ...
+# Subtest: Corpus structure : un quiz valide passe la validation (témoin négatif du refus)
+ok 7 - Corpus structure : un quiz valide passe la validation (témoin négatif du refus)
+  ---
+  duration_ms: 0.43404
+  type: 'test'
+  ...
+# Subtest: M171 L1 — 1, 2, 5, 7 et 8 questions valides sont conservées sans remplissage
+    # Subtest: 1 question
+    ok 1 - 1 question
+      ---
+      duration_ms: 5.673896
+      type: 'test'
+      ...
+    # Subtest: 2 questions
+    ok 2 - 2 questions
+      ---
+      duration_ms: 0.597097
+      type: 'test'
+      ...
+    # Subtest: 5 questions
+    ok 3 - 5 questions
+      ---
+      duration_ms: 0.466697
+      type: 'test'
+      ...
+    # Subtest: 7 questions
+    ok 4 - 7 questions
+      ---
+      duration_ms: 0.466618
+      type: 'test'
+      ...
+    # Subtest: 8 questions
+    ok 5 - 8 questions
+      ---
+      duration_ms: 0.292396
+      type: 'test'
+      ...
+    1..5
+ok 8 - M171 L1 — 1, 2, 5, 7 et 8 questions valides sont conservées sans remplissage
+  ---
+  duration_ms: 8.380366
+  type: 'test'
+  ...
+# Subtest: M171 L1 — une source pauvre peut produire un quiz court
+ok 9 - M171 L1 — une source pauvre peut produire un quiz court
+  ---
+  duration_ms: 0.34646
+  type: 'test'
+  ...
+# Subtest: M171 L1 — zéro question reste la sortie source inexploitable et neuf est refusé
+ok 10 - M171 L1 — zéro question reste la sortie source inexploitable et neuf est refusé
+  ---
+  duration_ms: 0.666177
+  type: 'test'
+  ...
+# Subtest: M171 L1 — question incomplète et réponse invalide sont refusées
+ok 11 - M171 L1 — question incomplète et réponse invalide sont refusées
+  ---
+  duration_ms: 1.89823
+  type: 'test'
+  ...
+# Subtest: M171 L1 — choix équivalents et doublons exacts restent refusés
+ok 12 - M171 L1 — choix équivalents et doublons exacts restent refusés
+  ---
+  duration_ms: 0.637329
+  type: 'test'
+  ...
+# Subtest: M187 L1 — le contrat natif exige exactement 8 questions sans changer le mode adaptatif
+ok 13 - M187 L1 — le contrat natif exige exactement 8 questions sans changer le mode adaptatif
+  ---
+  duration_ms: 0.866492
+  type: 'test'
+  ...
+# Subtest: M171 L1 — les instructions OpenAI et Anthropic demandent des questions justifiées sans objectif de huit
+ok 14 - M171 L1 — les instructions OpenAI et Anthropic demandent des questions justifiées sans objectif de huit
+  ---
+  duration_ms: 0.805907
+  type: 'test'
+  ...
+1..14
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 275.410241

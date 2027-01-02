@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: M187 selection native : aperçu, retrait, limite de trois photos et aucune persistance image
+ok 1 - M187 selection native : aperçu, retrait, limite de trois photos et aucune persistance image
+  ---
+  duration_ms: 10.744496
+  type: 'test'
+  ...
+# Subtest: M187 sélection mixte invalide : aucun envoi partiel, aucun pending et aucun nom de fichier affiché
+ok 2 - M187 sélection mixte invalide : aucun envoi partiel, aucun pending et aucun nom de fichier affiché
+  ---
+  duration_ms: 0.760551
+  type: 'test'
+  ...
+# Subtest: M187 génération : contrat exact-8, anti-double-clic, résultat validé avant lancement
+ok 3 - M187 génération : contrat exact-8, anti-double-clic, résultat validé avant lancement
+  ---
+  duration_ms: 5.885495
+  type: 'test'
+  ...
+# Subtest: M187 réponse fournisseur invalide : aucun quiz accepté et aucune publication locale
+ok 4 - M187 réponse fournisseur invalide : aucun quiz accepté et aucune publication locale
+  ---
+  duration_ms: 0.436105
+  type: 'test'
+  ...
+# Subtest: M187 hors ligne : refus propre sans intention, puis reprise explicite sans double génération
+ok 5 - M187 hors ligne : refus propre sans intention, puis reprise explicite sans double génération
+  ---
+  duration_ms: 0.620783
+  type: 'test'
+  ...
+# Subtest: M187 retry avec le runtime réel : même generationId après échec retryable
+ok 6 - M187 retry avec le runtime réel : même generationId après échec retryable
+  ---
+  duration_ms: 11.952599
+  type: 'test'
+  ...
+# Subtest: M187 récupération après rechargement : GET scopé uniquement, quiz restauré et pending nettoyé
+ok 7 - M187 récupération après rechargement : GET scopé uniquement, quiz restauré et pending nettoyé
+  ---
+  duration_ms: 0.281843
+  type: 'test'
+  ...
+# Subtest: M187 changement de profil pendant une génération : réponse tardive ignorée et URLs révoquées
+ok 8 - M187 changement de profil pendant une génération : réponse tardive ignorée et URLs révoquées
+  ---
+  duration_ms: 1.615504
+  type: 'test'
+  ...
+# Subtest: M187 récupération incertaine ou échouée : pending conservé et aucun POST automatique
+ok 9 - M187 récupération incertaine ou échouée : pending conservé et aucun POST automatique
+  ---
+  duration_ms: 0.475597
+  type: 'test'
+  ...
+# Subtest: M187 isolation native : le pending et le résultat restent dans le profil courant
+ok 10 - M187 isolation native : le pending et le résultat restent dans le profil courant
+  ---
+  duration_ms: 0.498504
+  type: 'test'
+  ...
+# Subtest: M187 récupération défensive : identité étrangère ou pending illisible jamais écrasé
+ok 11 - M187 récupération défensive : identité étrangère ou pending illisible jamais écrasé
+  ---
+  duration_ms: 0.253881
+  type: 'test'
+  ...
+# Subtest: M190 photo native : une génération tardive est purgée après suppression et ne repart pas au redémarrage
+ok 12 - M190 photo native : une génération tardive est purgée après suppression et ne repart pas au redémarrage
+  ---
+  duration_ms: 1.315877
+  type: 'test'
+  ...
+# Subtest: M190 photo native : une récupération GET tardive ne restaure ni quiz ni pending après suppression
+ok 13 - M190 photo native : une récupération GET tardive ne restaure ni quiz ni pending après suppression
+  ---
+  duration_ms: 0.337495
+  type: 'test'
+  ...
+# Subtest: M190 photo native : une validation d’image tardive ne réarmé pas la sélection supprimée
+ok 14 - M190 photo native : une validation d’image tardive ne réarmé pas la sélection supprimée
+  ---
+  duration_ms: 0.249195
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163.97411

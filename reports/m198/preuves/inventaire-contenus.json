@@ -1,0 +1,49 @@
+{
+  "baseSha": "33650d4bf8bc5c468004249655f0e5a5e6a1a24e",
+  "method": "Lecture seule des fichiers versionnés et comptage des questions structurées ; aucune base de production consultée et aucun contenu modifié.",
+  "scopeLimits": "Inventaire ciblé des contenus pédagogiques cités par M175/M177/M182 et les documents 6e/5e courants, pas un inventaire exhaustif de toutes les archives preserved/ ni des données familiales réelles.",
+  "contents": [
+    {
+      "path": "reports/m175/solides-volumes.m175-1.candidate.json",
+      "questionPath": "questions",
+      "count": 8,
+      "status": "pending_human_review",
+      "officiallyPublished": false
+    },
+    {
+      "path": "reports/m175/solides-volumes.revue-humaine.json",
+      "questionPath": "proposedQuestions",
+      "count": 8,
+      "status": "pending_human_review",
+      "officiallyPublished": false
+    },
+    {
+      "path": "reports/m177/solides-volumes.m177.candidate.json",
+      "questionPath": "proposedQuestions et m174Payload.questions",
+      "count": 7,
+      "status": "pending_human_review",
+      "officiallyPublished": false
+    },
+    {
+      "path": "docs/pedagogie/mathematiques-6e/BANQUE-QUESTIONS-LOT02.md",
+      "count": 24,
+      "perCourse": {
+        "M6-NUM-01": 6,
+        "M6-DEC-01": 6,
+        "M6-FRA-01": 6,
+        "M6-CAL-01": 6
+      },
+      "status": "Brouillon récupéré, préproduction à contrôler, non publié"
+    },
+    {
+      "path": "docs/pedagogie/MATHEMATIQUES-5E-NOMBRES-RELATIFS-LECONS.md",
+      "lessons": [
+        { "id": "M5-NC-11", "correctedQuestions": 5 },
+        { "id": "M5-NC-16", "correctedQuestions": 5 },
+        { "id": "M5-NC-17", "correctedQuestions": 5 }
+      ],
+      "status": "Brouillons structurés revus éditorialement dans leur version, sans validation enseignant indépendante ni publication démontrée"
+    }
+  ],
+  "compatibilityConclusion": "Les nombres 5, 6, 7 et 8 existent déjà dans les contenus éditoriaux. Une limite IA de 1 à 8 ne impose aucune réécriture de ces fichiers ; une règle globale de 8 questions aurait un coût pédagogique et de migration. Les payloads éditoriaux généraux ne doivent pas être alignés artificiellement sur le contrat IA."
+}

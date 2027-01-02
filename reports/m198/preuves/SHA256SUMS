@@ -1,0 +1,7 @@
+d901ce0ead31270409691db8ebbf0b2cfef0ece67ac6b9f736c5c525580dba92  ./outils/inventaire-fallback-legacy.mjs
+27ca8b9f58380760677c252d9308953b8389199e460902aa33b3323ea6b8a624  ./preuves/backend-contrats.tap
+ea3aa830398447b15d9fc639f943140f4c2fb85205b82b6961fa96fd9141628a  ./preuves/inventaire-contenus.json
+b797e62c5d4e7e476e133791ab130216363e71d89c6ce3287dd6f1fd3815e605  ./preuves/legacy-fallback.json
+f2fca30536b32549acffa3e4cacdf43629fce2754d90c6dc5b081b7ba403df81  ./preuves/native-photo-unit.tap
+3d4f111fcc9d1e24a1f31ff8e28fc1756b0bef682717aa92975a2ad675deb101  ./preuves/runtime-generation.tap
+426b05bfbcdf7aa7a825929d6c9f8f89308d0a0bb9c18abb6d63001dab6305bc  ./RAPPORT-ARBITRAGE-GENERATION-IA.md
