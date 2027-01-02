@@ -29,12 +29,30 @@ export const TABLE_SCOPES = Object.freeze([
   { schema: 'flamquiz', table: 'profile_ai_usage', scope: 'profile', columns: ['family_id', 'profile_id'], required: true },
   { schema: 'flamquiz', table: 'guest_profiles', scope: 'account', columns: ['account_id'], required: true },
   { schema: 'flamquiz', table: 'conversion_intents', scope: 'account', columns: ['account_id'], required: true },
-  { schema: 'flamquiz', table: 'guest_ai_allocations', scope: 'account', columns: ['account_id'], required: true }
+  { schema: 'flamquiz', table: 'guest_ai_allocations', scope: 'account', columns: ['account_id'], required: true },
+  // Direct account references in immutable shared editorial history. Guest identities
+  // must never own these records; snapshots expose accidental cross-domain links.
+  { schema: 'flamquiz', table: 'catalogue_registrars', scope: 'account', columns: ['account_id'], required: true },
+  { schema: 'flamquiz', table: 'catalogue_contributions', scope: 'account', columns: ['contributor_account_id'], required: true },
+  { schema: 'flamquiz', table: 'catalogue_audit_events', scope: 'account', columns: ['account_id'], required: true },
+  { schema: 'flamquiz', table: 'catalogue_submissions', scope: 'account', columns: ['contributor_account_id'], required: true },
+  // M184 tombstones are scoped to a profile and cascade with their family.
+  { schema: 'flamquiz', table: 'profile_deletions', scope: 'profile', columns: ['family_id', 'profile_id'], required: true }
 ].map(entry => Object.freeze({ ...entry, columns: Object.freeze(entry.columns) })));
 
-export const FLAMQUIZ_TABLES = Object.freeze(
-  TABLE_SCOPES.filter(entry => entry.schema === 'flamquiz').map(entry => entry.table).sort()
-);
+// Complete set of Flam'Quiz base tables created by the checked-in migrations.
+// Shared catalogue tables are included here but are deliberately not guest-scoped.
+export const FLAMQUIZ_TABLES = Object.freeze([
+  'account_identities', 'ai_generations', 'attempts',
+  'catalogue_audit_events', 'catalogue_contributions', 'catalogue_question_validations',
+  'catalogue_quiz_authorizations', 'catalogue_registrar_permissions', 'catalogue_registrars',
+  'catalogue_submission_reviews', 'catalogue_submissions',
+  'conflicts', 'conversion_intents', 'devices', 'families', 'family_aggregates',
+  'guest_ai_allocations', 'guest_profiles', 'operations', 'parent_accounts',
+  'profile_aggregates', 'profile_ai_usage', 'profile_badges', 'profile_deletions',
+  'profile_documents', 'profile_pin_credentials', 'profile_pin_devices', 'profiles',
+  'quiz_versions', 'receipts', 'reward_events', 'session_devices'
+].sort());
 
 export function canonicalValue(value) {
   if (value === null) return null;

@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { createApp } from '../../backend/src/app.js';
 import { createDatabase } from '../../backend/src/db.js';
 import { createGuestErasureService } from '../../backend/src/guest-erasure.js';
-import { TABLE_SCOPES, fingerprint, fingerprintRows } from '../p9-r3/schema.mjs';
+import { FLAMQUIZ_TABLES, TABLE_SCOPES, fingerprint, fingerprintRows } from '../p9-r3/schema.mjs';
 
 const require = createRequire(new URL('../../backend/package.json', import.meta.url));
 const { createClient } = require('@supabase/supabase-js');
@@ -279,12 +279,55 @@ test('P9-R5 L3 inventaire réel et absence d’exposition client/admin', async (
   const triggers = await sql`select event_object_schema as schema, event_object_table as table, trigger_name as name from information_schema.triggers where trigger_schema not in ('pg_catalog', 'information_schema') order by 1, 2, 3`;
   const functions = await sql`select ns.nspname as schema, p.proname as name from pg_proc p join pg_namespace ns on ns.oid = p.pronamespace where ns.nspname = 'flamquiz' order by p.proname`;
   const storage = await sql`select table_schema, table_name from information_schema.tables where table_schema = 'storage' and table_type = 'BASE TABLE'`;
-  assert.equal(tables.length, 54);
-  assert.equal(fks.length, 52);
-  assert.equal(triggers.length, 14);
-  assert.deepEqual(functions.map(row => row.name), ['reject_immutable_mutation', 'touch_updated_at']);
+  const actualFlamquiz = tables
+    .filter(row => row.table_schema === 'flamquiz')
+    .map(row => row.table_name)
+    .sort();
+  assert.deepEqual(actualFlamquiz, [...FLAMQUIZ_TABLES].sort(), 'all migration-created FlamQuiz tables must be inventoried');
+
+  const requiredForeignKeys = [
+    ['flamquiz', 'catalogue_registrars', 'auth', 'users'],
+    ['flamquiz', 'catalogue_contributions', 'auth', 'users'],
+    ['flamquiz', 'catalogue_audit_events', 'auth', 'users'],
+    ['flamquiz', 'catalogue_submissions', 'auth', 'users'],
+    ['flamquiz', 'profile_deletions', 'flamquiz', 'families'],
+    ['flamquiz', 'profile_deletions', 'auth', 'users']
+  ];
+  for (const [childSchema, childTable, parentSchema, parentTable] of requiredForeignKeys) {
+    assert.ok(fks.some(row => row.child_schema === childSchema && row.child_table === childTable
+      && row.parent_schema === parentSchema && row.parent_table === parentTable),
+    `missing FK ${childSchema}.${childTable} -> ${parentSchema}.${parentTable}`);
+  }
+
+  const triggerNames = triggers.map(row => row.name);
+  for (const name of [
+    'quiz_versions_immutable',
+    'catalogue_contributions_immutable',
+    'catalogue_audit_events_immutable',
+    'catalogue_submission_reviews_immutable',
+    'catalogue_submissions_workflow_only',
+    'catalogue_registrars_revocation_only'
+  ]) assert.ok(triggerNames.includes(name), `missing integrity trigger ${name}`);
+
+  const functionNames = functions.map(row => row.name);
+  for (const name of [
+    'reject_immutable_mutation',
+    'touch_updated_at',
+    'reject_catalogue_history_mutation',
+    'catalogue_submission_workflow_only',
+    'catalogue_registrar_revocation_only'
+  ]) assert.ok(functionNames.includes(name), `missing integrity function ${name}`);
+
   assert.equal(storage.length, 0);
-  evidence.inventory = { tables: tables.length, foreignKeys: fks.length, triggers: triggers.length, functions: functions.map(row => row.name), storageObjects: storage.length, tableNames: tables.map(row => `${row.table_schema}.${row.table_name}`) };
+  evidence.inventory = {
+    tables: tables.length,
+    flamquizTables: actualFlamquiz,
+    foreignKeys: fks.length,
+    triggers: triggers.length,
+    functions: functionNames,
+    storageObjects: storage.length,
+    tableNames: tables.map(row => `${row.table_schema}.${row.table_name}`)
+  };
   const source = await readFile(new URL('../../backend/src/app.js', import.meta.url), 'utf8');
   assert.equal(source.includes('guest-erasure'), false);
   const statuses = {};
@@ -324,7 +367,24 @@ test('P9-R5 L3 invité peuplé, rollback SQL à chaque étape, isolation et reje
     assert.ok(beforeTarget[table].count > 0, `${table} must be populated`);
     assert.ok(beforeControl[table].count > 0, `control ${table} must be populated`);
   }
-  evidence.scenarios.populated = { target: publicScope(target), control: publicScope(control), beforeTargetCounts: Object.fromEntries(Object.entries(beforeTarget).map(([key, value]) => [key, value.count])), providerCalls };
+  const guestLinkedCatalogueTables = [
+    'flamquiz.catalogue_registrars',
+    'flamquiz.catalogue_contributions',
+    'flamquiz.catalogue_audit_events',
+    'flamquiz.catalogue_submissions'
+  ];
+  for (const table of guestLinkedCatalogueTables) {
+    assert.equal(beforeTarget[table]?.count, 0, `guest must not own immutable catalogue history: ${table}`);
+    assert.equal(beforeControl[table]?.count, 0, `control guest must not own immutable catalogue history: ${table}`);
+  }
+  assert.equal(beforeTarget['flamquiz.profile_deletions']?.count, 0, 'fresh guest must not have profile deletion tombstones');
+  evidence.scenarios.populated = {
+    target: publicScope(target),
+    control: publicScope(control),
+    beforeTargetCounts: Object.fromEntries(Object.entries(beforeTarget).map(([key, value]) => [key, value.count])),
+    guestLinkedCatalogueTables,
+    providerCalls
+  };
   const stages = ['identity_lock', 'scope_lock', 'reward_events', 'receipts', 'conflicts', 'profile_badges', 'attempts', 'operations', 'ai_generations', 'profile_ai_usage', 'profile_pin_devices', 'profile_pin_credentials', 'profile_documents', 'quiz_versions', 'profile_aggregates', 'guest_ai_allocations', 'guest_profiles', 'profiles', 'conversion_intents', 'family_aggregates', 'families', 'session_devices', 'devices', 'account_identities', 'auth_user', 'before_commit'];
   for (const stage of stages) {
     let sqlCode = null;
@@ -338,7 +398,7 @@ test('P9-R5 L3 invité peuplé, rollback SQL à chaque étape, isolation et reje
     evidence.rollback.push({ stage, sqlCode, rollbackVerified: true });
   }
   assert.deepEqual(await snapshotGuest(control), beforeControl);
-  await t.test('purge réussie et aucun résidu dans les 54 tables, JSON inclus', async () => {
+  await t.test('purge réussie et aucun résidu dans toutes les tables inventoriées, JSON inclus', async () => {
     const result = await service.purgeGuestAccount(target.userId);
     assert.equal(result.ok, true, JSON.stringify(result));
     const after = await snapshotGuest(target);

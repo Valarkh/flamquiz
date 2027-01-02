@@ -210,6 +210,15 @@ async function makeGuest(label) {
     answers
   });
   assert.equal(completed.status, 200, JSON.stringify(completed.json));
+  // Deterministic synthetic fixture: exercise badge erasure even when the generated
+  // quiz does not independently qualify for a progression badge.
+  const badgeFixture = await sql`
+    insert into flamquiz.profile_badges (family_id, profile_id, badge_id, attempt_id)
+    values (${familyId}, ${profileId}, 'q1', ${attemptId})
+    on conflict (family_id, profile_id, badge_id) do nothing
+    returning badge_id
+  `;
+  assert.equal(badgeFixture.length, 1, 'synthetic q1 badge fixture must be created');
   const conflictOperationId = `op-p9-r3-${label}-stale`;
   const conflictAttemptId = `attempt-p9-r3-${label}-stale`;
   const conflict = await api(`/profiles/${profileId}/completions`, auth.session.access_token, deviceId, 'POST', {
@@ -230,6 +239,7 @@ async function makeGuest(label) {
     deviceId,
     familyId,
     profileId,
+    displayName: bootstrapped.json.profile.display_name,
     generationId,
     quizId,
     quizVersion,
@@ -334,7 +344,7 @@ async function inventorySchema() {
 function guestIdentifiers(guest) {
   return [...new Set([
     guest.userId, guest.sessionId, guest.deviceId, guest.familyId, guest.profileId,
-    guest.generationId, guest.quizId, guest.operationId, guest.attemptId,
+    guest.displayName, guest.generationId, guest.quizId, guest.operationId, guest.attemptId,
     guest.conflictOperationId, guest.conflictAttemptId
   ].filter(value => typeof value === 'string' && value.length > 0))];
 }
@@ -564,7 +574,12 @@ test('P9-R3 L3 — effacement Auth synthétique, résidus, cascades et isolation
       'flamquiz.parent_accounts': 0,
       'flamquiz.conversion_intents': 0,
       'flamquiz.profile_pin_credentials': 0,
-      'flamquiz.profile_pin_devices': 0
+      'flamquiz.profile_pin_devices': 0,
+      'flamquiz.catalogue_registrars': 0,
+      'flamquiz.catalogue_contributions': 0,
+      'flamquiz.catalogue_audit_events': 0,
+      'flamquiz.catalogue_submissions': 0,
+      'flamquiz.profile_deletions': 0
     };
     for (const guest of [target, control]) {
       const snapshot = guest === target ? beforeTarget : beforeControl;
@@ -578,7 +593,14 @@ test('P9-R3 L3 — effacement Auth synthétique, résidus, cascades et isolation
       target: { ids: publicGuest(target), before: beforeTarget },
       control: { ids: publicGuest(control), before: beforeControl },
       providerCalls: provider.state.calls,
-      notPopulated: ['flamquiz.conversion_intents', 'flamquiz.profile_pin_credentials', 'flamquiz.profile_pin_devices', 'flamquiz.parent_accounts']
+      notPopulated: [
+        'flamquiz.conversion_intents', 'flamquiz.profile_pin_credentials',
+        'flamquiz.profile_pin_devices', 'flamquiz.parent_accounts',
+        'flamquiz.catalogue_registrars', 'flamquiz.catalogue_contributions',
+        'flamquiz.catalogue_audit_events', 'flamquiz.catalogue_submissions',
+        'flamquiz.profile_deletions'
+      ],
+      badgeFixture: 'q1'
     };
   });
 
