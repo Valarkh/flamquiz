@@ -2,7 +2,7 @@ name: M197 native and legacy photo proof
 
 on:
   push:
-    branches: [vibe/m197-p9-r2-photo-47ef92, vibe/m200-p9-r4-revisions-47ef92, vibe/m201-ai-quota-contract-47ef92, vibe/m198-generation-contract-47ef92]
+    branches: [vibe/m197-p9-r2-photo-47ef92, vibe/m200-p9-r4-revisions-47ef92, vibe/m201-ai-quota-contract-47ef92, vibe/m198-generation-contract-47ef92, integration/candidate-validation-20270102]
     paths:
       - "runtime-app/**"
       - "runtime/**"
