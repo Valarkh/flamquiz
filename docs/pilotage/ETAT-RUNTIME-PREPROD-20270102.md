@@ -74,3 +74,13 @@ Résultat : **PASS**. Ce test local n'est pas une VM isolée, ne démarre pas sy
 - Campagne applicative M171 sur le même SHA : run [53303574192](https://github.com/Valarkh/flamquiz/actions/runs/53303574192), en attente.
 
 Aucune conclusion de succès n'est revendiquée pour ces deux nouveaux runs tant qu'ils ne sont pas terminés. Aucun serveur réel, compte cloud, domaine ou abonnement n'a été créé ; aucune PR, fusion ou mise en production.
+
+
+## Mise à jour — validation paquet Linux (2 janvier 2027)
+
+- HEAD paquet : `ops/linux-preprod-package-20270102` @ `c50686a39ca03b8e5f850daf93c02da09ef8d7b2`.
+- CI dédiée paquet : [53303808116](https://github.com/Valarkh/flamquiz/actions/runs/53303808116) — **SUCCESS** sur ce SHA exact. Le validateur a réussi les assertions statiques, le test Nginx live, les routes API mockées, le fallback SPA, les assets, les règles `no-cache` du service worker/manifeste, la politique caméra same-origin et `systemd-analyze verify`.
+- Campagne applicative M171 : [53303808108](https://github.com/Valarkh/flamquiz/actions/runs/53303808108) — encore en cours au moment de la mise à jour, sur le même SHA exact. Backend L1 et Runtime L1 sont déjà réussis ; installation Chromium en cours. Ne pas annoncer la campagne complète avant conclusion.
+- Le run précédent [53303574192](https://github.com/Valarkh/flamquiz/actions/runs/53303574192) a été annulé par la concurrence des nouveaux pushes avant les suites applicatives ; il ne constitue pas un résultat de test.
+
+La validation dédiée ne démarre toujours pas le vrai backend sous systemd et n'est pas une installation VM. Aucun hébergement réel, compte cloud, domaine ou abonnement n'a été créé.
