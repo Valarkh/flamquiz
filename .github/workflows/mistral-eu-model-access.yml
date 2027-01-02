@@ -1,5 +1,5 @@
 name: Mistral EU model access check
-# Re-run after the MISTRAL_API_KEY environment secret was refreshed.
+# Re-run after correcting the GitHub Actions environment name to mistral-test.
 
 on:
   workflow_dispatch:
