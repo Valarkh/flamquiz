@@ -65,6 +65,26 @@ test('OpenAI adapter sends images server-side and accepts eight questions as the
   assert.deepEqual(result.usage, { inputTokens: 12, outputTokens: 34 });
 });
 
+test('GPT-6 Luna uses explicit no-reasoning mode compatible with deterministic temperature', async () => {
+  let request;
+  const generate = createQuizGenerator({
+    provider: 'openai',
+    apiKey: 'server-side-test-secret',
+    model: 'gpt-6-luna',
+    fetchImpl: async (url, options) => {
+      request = { url, options };
+      return openAiQuiz();
+    }
+  });
+  const result = await generate({ prompt: 'Create a quiz', images: [tinyJpeg] });
+  const body = JSON.parse(request.options.body);
+  assert.equal(result.questions.length, 8);
+  assert.equal(body.model, 'gpt-6-luna');
+  assert.equal(body.reasoning_effort, 'none');
+  assert.equal(body.temperature, 0.2);
+  assert.deepEqual(body.response_format, { type: 'json_object' });
+});
+
 test('Anthropic adapter validates provider JSON and keeps credentials in server headers', async () => {
   let request;
   const generate = createQuizGenerator({
