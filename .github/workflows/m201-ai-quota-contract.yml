@@ -52,6 +52,9 @@ jobs:
         run: |
           (cd backend && npm ci --no-audit --no-fund)
           (cd runtime-app && npm install --no-package-lock --no-audit --no-fund && npx playwright install --with-deps chromium)
+      - name: AI provider unit tests (mocked, no external API)
+        working-directory: backend
+        run: node --test --test-concurrency=1 test/ai.test.js test/ai-provider-error-boundaries.test.js
       - name: Disposable native Supabase stack
         working-directory: backend
         run: |
