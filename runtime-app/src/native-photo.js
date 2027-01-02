@@ -182,10 +182,18 @@ export function createNativePhotoController({
       emit();
       return false;
     }
+    const pendingItems = state.items.filter(item => !item.valid || !item.sanitized);
+    if (pendingItems.length === 0) {
+      state.status = "ready";
+      state.message = `${state.items.length} photo${state.items.length > 1 ? "s" : ""} validée${state.items.length > 1 ? "s" : ""}. Tu peux lancer la création.`;
+      state.retryable = false;
+      emit();
+      return true;
+    }
     state.status = "validating";
-    state.message = "Validation des photos sur cet appareil…";
+    state.message = "Optimisation des photos sur cet appareil…";
     emit();
-    const results = await Promise.allSettled(state.items.map(item => sanitizeImpl(item.file)));
+    const results = await Promise.allSettled(pendingItems.map(item => sanitizeImpl(item.file)));
     if (deletedLocally()) {
       handleDeleted();
       return false;
@@ -193,7 +201,7 @@ export function createNativePhotoController({
     if (state.destroyed || version !== state.selectionVersion || !isCurrent()) return false;
     let valid = true;
     results.forEach((result, index) => {
-      const item = state.items[index];
+      const item = pendingItems[index];
       item.sanitized = result.status === "fulfilled" ? result.value : null;
       item.valid = result.status === "fulfilled";
       if (!item.valid) valid = false;
