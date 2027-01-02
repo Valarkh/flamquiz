@@ -189,3 +189,14 @@ Une première correction préparatoire a été poussée sur `feat/preprod-runtim
 **Vérification disponible :** les 5 tests ciblés du module de configuration ont été exécutés localement sur les contenus ajoutés et réussissent (5/5). Aucun run GitHub Actions n'est associé au SHA `3b2cf8c…` ; ne pas déclarer la branche validée par CI. La modification du workflow utilisée pour tenter un déclenchement a été annulée : aucun changement de workflow ne reste dans le diff final.
 
 Cette branche reste séparée de la candidate et de la branche de consolidation ; aucune PR, intégration ou mise en production n'a été effectuée. Étape suivante : obtenir une exécution CI sur le SHA exact, puis ajouter un smoke test réel du bind réseau avant de proposer l'intégration.
+
+## 10. Vérification CI du bind HTTP — campagne en cours
+
+- SHA testé : `2b7cb49304b67214fb8fa4b213a0ab1c39e0d6a3` sur `feat/preprod-runtime-bind-20270102`.
+- Workflow M171 : run `53297470260` — [suivre la campagne](https://github.com/Valarkh/flamquiz/actions/runs/53297470260).
+- Backend L1 : **SUCCESS**, incluant syntaxe et suite de tests unitaires (les nouveaux tests de bind HTTP sont exécutés dans `test/*.test.js`).
+- Runtime L1 : **SUCCESS**.
+- Installation app/Chromium et étapes L2/L3 : encore en cours au moment de cette mise à jour ; aucune conclusion globale ne doit être annoncée avant la fin.
+- Run précédent `53297364550` sur SHA `7b529a5…` : échec limité à une assertion du nouveau test de port invalide (le validateur lance une exception synchrone). Les tests HTTP réels et d'interface avaient réussi. Correction faite dans `2b7cb49…` en utilisant `assert.throws`; le Backend L1 repasse ensuite.
+
+La branche de fonctionnalité conserve provisoirement le filtre push du workflow M171 afin de permettre cette campagne ciblée. Après la fin du run, retirer ce filtre temporaire dans un commit dédié et ne pas confondre le SHA de campagne avec le HEAD final documentaire.
