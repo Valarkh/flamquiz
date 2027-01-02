@@ -8,7 +8,8 @@
 
 | Domaine | État | Prochaine action |
 |---|---|---|
-| Base candidate | Branche `integration/candidate-validation-20270102` @ `476cdc239bbccac23517c5795df11d69653dafa0` | Préparer le plan d'intégration, sans fusion |
+| Base candidate | Branche `integration/candidate-validation-20270102` @ `476cdc239bbccac23517c5795df11d69653dafa0` | CI 11/11 SUCCESS ; conserver comme preuve |
+| Consolidation propre | `integration/consolidation-ready-20270102` @ `c9bb922bb1a50e355f1ffe60ff715522a75253de` | P9 + seul correctif M170-B1 ; créer une PR unique après décision, CI de ce SHA à déclencher |
 | CI candidate | 11 workflows GitHub Actions / 11 SUCCESS sur le SHA exact | Conserver la matrice et traiter tout futur changement sur son propre SHA |
 | Correctif M170-B1 | Sélecteur E2E aligné sur la navigation native M197+ ; test vert | Aucun correctif supplémentaire requis |
 | PR #88–#91 | Chaîne empilée M197 → M200 → M201 → M198, reprise dans la candidate | Préparer l'ordre d'intégration |
@@ -29,7 +30,9 @@
 - [x] Corriger le test M170-B1 devenu obsolète après la navigation native M197+ : attente de navigation native puis du titre de la vue quiz/révisions, au lieu de l'iframe legacy non montée avant lancement.
 - [x] Exécuter les workflows applicables sur le SHA exact `476cdc239bbccac23517c5795df11d69653dafa0` : 11/11 SUCCESS.
 - [x] Produire la matrice unique fonctionnalité/commit/SHA/workflow/résultat.
-- [ ] Soumettre un plan d'intégration ordonné ; aucune fusion sans demande explicite.
+- [x] Revue d'ascendance PR : #88–#91 déjà incluses dans P9 ; #87 divergente mais code M199 utile repris/évolué.
+- [x] Préparer une branche propre P9 + correctif M170-B1, sans modifications des filtres CI.
+- [ ] Créer une seule PR de consolidation vers la branche d'intégration, après décision explicite ; aucune fusion sans demande explicite.
 
 ### Matrice CI — SHA `476cdc239bbccac23517c5795df11d69653dafa0`
 
