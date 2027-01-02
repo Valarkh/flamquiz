@@ -221,3 +221,42 @@ Aucune modification de code applicatif n'a été effectuée pendant cet audit. A
 ### Précision sur le générateur existant
 
 Le script `runtime-app/scripts/write-runtime-config.mjs` écrit bien le fichier exclu de Git `runtime-app/public/runtime-config.json`, et il vérifie aussi le type de clé Supabase, les clés publiques Ed25519 et l'absence de secrets dans le schéma. Son verrouillage loopback est volontaire pour l'E2E et doit rester en place. Il ne faut donc pas le modifier en affaiblissant ses validations : créer un mode de génération distant explicitement distinct, avec tests dédiés, ou un script Hostinger séparé partageant les validateurs sûrs.
+
+
+## 13. Première adaptation technique livrée — 2 janvier 2027
+
+Branche technique dédiée : `feat/hostinger-business-runtime-20270102`.
+
+SHA exact validé par la CI dédiée : `e79e8a85d7104a446db2012aa36e2ad64909d21a`.
+
+Changements livrés :
+- `backend/src/db.js` : nouveau paramètre `DATABASE_POOL_MAX`, entier de 1 à 12, valeur historique 12 par défaut pour préserver les déploiements VPS.
+- `backend/src/server.js` : applique cette valeur au pool PostgreSQL.
+- `backend/src/server-config.js` : si la plateforme injecte `PORT` sans `HOST`, écoute sur `0.0.0.0) ; sans `PORT`, conserve le défaut local loopback. `HOST` explicite reste prioritaire.
+- `backend/package.json` : script `start` standard `node src/server.js`.
+- Tests dédiés pool et binding plateforme.
+- `runtime-app/scripts/hostinger-runtime-config.js) : validateurs d'origines HTTPS et refus de présence de secrets serveur dans l'environnement de build frontend.
+- `runtime-app/scripts/write-hostinger-runtime-config.mjs) : générateur séparé du générateur E2E loopback ; accepte API/Supabase HTTPS et clé anon publique uniquement, conserve la configuration IA à `unconfigured` par défaut, ne traite que les clés publiques de révision.
+- `runtime-app/package.json) : commande `build:hostinger) qui génère la configuration publique puis lance Vite.
+- Tests unitaires de validation HTTPS et d'exclusion des secrets.
+- Workflow dédié `.github/workflows/hostinger-business-runtime.yml).
+
+### Résultats CI
+
+Run GitHub Actions `53308298679`, conclusion **SUCCESS**, SHA exact `e79e8a85d7104a446db2012aa36e2ad64909d21a` :
+- backend : dépendances, vérifications syntaxiques, tests unitaires, vérification du script `npm start) — succès ;
+- frontend/runtime : installation dépendances, tests runtime, tests unitaires frontend, syntaxe des scripts Hostinger, build Vite offline-capable — succès.
+
+Run : https://github.com/Valarkh/flamquiz/actions/runs/53308298679
+
+### Limites restantes
+
+Cette validation s'est déroulée sur GitHub Actions, pas sur l'infrastructure Hostinger. Elle ne prouve pas encore :
+- que Hostinger fournit les variables et l'interface réseau attendues dans le runtime réel ;
+- que le monorepo et les imports partagés sont correctement compilés par son processus de build ;
+- que les requêtes cross-origin passent la politique CORS sur le domaine réel ;
+- que le service worker, les routes SPA et les redémarrages fonctionnent derrière son frontal ;
+- que le pool PostgreSQL dimensionné à 3 connexions est adapté en situation réelle ;
+- que les timeouts IA restent sous 120 secondes.
+
+Le générateur Hostinger n'a pas encore été exécuté avec des valeurs réelles et aucun déploiement n'a été tenté. Aucun secret n'a été créé ou communiqué. Le site e-commerce reste intact.
