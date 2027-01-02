@@ -39,3 +39,4 @@ Ne pas modifier `main` ni `preserved/`. Ne pas supprimer de branche ou de fichie
 ## Historique
 
 La précédente `docs/ROADMAP.md`, datée du 31 décembre 2026, est conservée à l'identique dans [archives/ROADMAP-20261231.md](../archives/ROADMAP-20261231.md).
+- [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-20270102.md) — cadrage frontend statique, API Node, Supabase UE, OAuth, IA et sauvegardes.
