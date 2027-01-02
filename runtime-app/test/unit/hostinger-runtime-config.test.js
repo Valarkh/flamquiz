@@ -28,6 +28,8 @@ test('frontend build refuses server-only secrets in its environment', () => {
     'SUPABASE_SERVICE_ROLE_KEY',
     'DATABASE_URL',
     'AI_API_KEY',
+    'GEMINI_API_KEY',
+    'GOOGLE_API_KEY',
     'PIN_PEPPER',
     'REVISION_OFFLINE_PRIVATE_KEY',
     'REVISION_OFFLINE_KEYRING'
