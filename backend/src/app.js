@@ -85,7 +85,7 @@ export function createApp({ sql, supabaseUrl, serviceRoleKey, aiConfig = {}, fet
 
     try {
       if (method === 'GET' && path === '/health') {
-        return sendJson(res, 200, { ok: true, service: 'flamquiz-m159-reconstruction', metrics });
+        return sendJson(res, 200, { ok: true, service: 'flamquiz-m159-reconstruction' });
       }
 
       if (method === 'GET' && path === '/revision-keyring') {
