@@ -323,3 +323,45 @@ test('OpenAI keeps its image_url object shape while Mistral uses a string', asyn
   assert.equal(typeof requests[0].messages[1].content[1].image_url, 'object');
   assert.equal(typeof requests[1].messages[1].content[1].image_url, 'string');
 });
+
+
+test('M198.X fraction choices: equivalent fractions and mixed numbers are rejected', async () => {
+  for (const choices of [
+    ['6/4', '1 1/2', '3/2'],
+    ['¾', '3/4', '1/2'],
+    ['2/3', '4/6', '1/3']
+  ]) {
+    const equivalent = {
+      title: 'T',
+      subject: 'Maths',
+      questions: quiz.questions.map((question, index) => index === 0
+        ? { ...question, choices }
+        : question)
+    };
+    const generate = createQuizGenerator({
+      provider: 'mistral',
+      apiKey: 'server-side-test-secret',
+      model: 'mistral-small-2603',
+      fetchImpl: async () => openAiQuiz(equivalent)
+    });
+    await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error => error.code === 'AI_QUIZ_INVALID');
+  }
+});
+
+test('M198.X distinct fraction choices remain accepted', async () => {
+  const distinct = {
+    title: 'T',
+    subject: 'Maths',
+    questions: quiz.questions.map((question, index) => index === 0
+      ? { ...question, choices: ['1/2', '2/3', '3/4'] }
+      : question)
+  };
+  const generate = createQuizGenerator({
+    provider: 'mistral',
+    apiKey: 'server-side-test-secret',
+    model: 'mistral-small-2603',
+    fetchImpl: async () => openAiQuiz(distinct)
+  });
+  const result = await generate({ prompt: 'p', images: [tinyJpeg] });
+  assert.equal(result.questions.length, 8);
+});
