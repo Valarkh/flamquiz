@@ -281,3 +281,7 @@ CI dédiée Hostinger #16 : SUCCESS sur SHA exact `e0129aba62ecbc213f0efc68d93c3
 https://github.com/Valarkh/flamquiz/actions/runs/53308621333
 
 La validation est faite avec un faux client HTTP en tests automatisés ; aucune requête réelle n'a été envoyée à Google, aucune clé réelle n'a été utilisée et aucune dépense IA n'a été engagée. La prochaine étape est de choisir/valider le modèle et les quotas, puis de configurer la clé dans un secret backend uniquement lorsque l'utilisateur autorisera la configuration de la plateforme.
+
+
+Complément sécurité après revue : le garde-fou de compilation frontend refuse également les variables `GEMINI_API_KEY` et `GOOGLE_API_KEY`, avec tests dédiés. Validation finale de ce durcissement : SHA `1a86859c7dbf87d7b7ee943cc7555f204bca16e5`, CI Hostinger #18 SUCCESS (backend et frontend) :
+https://github.com/Valarkh/flamquiz/actions/runs/53308735084
