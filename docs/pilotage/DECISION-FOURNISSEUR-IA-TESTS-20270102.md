@@ -4,17 +4,20 @@
 
 ## 1. Décision immédiate
 
-**Ne pas activer Gemini Developer API dans le runtime de Flam’Quiz accessible aux enfants, même avec une facturation activée.** Les conditions supplémentaires Gemini API interdisent l'utilisation du service dans un site, une application ou un service dirigé vers des moins de 18 ans ou susceptible d'être consulté par eux. Le passage au palier payant ne lève pas cette restriction.
+**Décision de pilotage : ne pas attendre le fournisseur IA définitif pour tester l'application.** Flam’Quiz adopte une catégorie explicite « fournisseur IA temporaire de développement » : un fournisseur peut être utilisé pour les essais internes même s'il ne satisfait pas encore tous les critères finaux, à condition que le scénario précis de test soit permis par ses conditions et qu'il reste isolé des utilisateurs/enfants et des données réelles.
 
-Le projet conserve l'adaptateur Gemini livré dans le backend comme capacité technique non activée. Aucune clé réelle n'a été saisie dans le dépôt, le frontend, Hostinger ou le chat ; aucun appel externe réel n'a été exécuté.
+**Gemini Developer API n'est pas autorisé dans le runtime de Flam’Quiz accessible aux enfants** selon les conditions supplémentaires consultées ; le palier payant ne lève pas cette restriction. Son adaptateur reste disponible techniquement. Un éventuel usage interne adulte, isolé et avec données synthétiques doit être vérifié au regard des conditions applicables avant un appel réel : notre règle de non-blocage ne permet pas d'ignorer une interdiction contractuelle.
+
+Aucune clé réelle n'a été saisie dans le dépôt, le frontend, Hostinger ou le chat ; aucun appel externe réel n'a été exécuté.
 
 ## 2. Séparer trois usages
 
 | Usage | Position de travail |
 |---|---|
 | Essais techniques ponctuels, exécutés par un adulte dans AI Studio / environnement isolé, avec données synthétiques | À étudier sous le compte et les quotas applicables ; ne pas connecter le runtime enfant. |
-| Préparation de contenus pédagogiques par un adulte, puis contrôle et intégration manuels dans le catalogue statique | Interprétation contractuelle à confirmer auprès de Google avant industrialisation ; ne pas envoyer de données d'enfants. |
-| Génération à la demande dans l'application enfant, ou appels serveur déclenchés par un enfant | Non autorisé par les conditions Gemini API consultées ; ne pas activer. |
+| Tests d'intégration de l'application par un adulte, sur un environnement de développement fermé, avec données et images synthétiques | Usage temporaire possible si les conditions du fournisseur autorisent ce scénario précis ; l'environnement ne doit pas être accessible aux enfants ni traiter leurs données. Tracer les réserves dans REG-01. |
+| Préparation de contenus pédagogiques par un adulte, puis contrôle et intégration manuels dans le catalogue statique | Usage temporaire possible uniquement si les conditions du fournisseur couvrent cette finalité ; confirmation écrite à obtenir si l'interprétation reste incertaine. Ne pas envoyer de données d'enfants. |
+| Génération à la demande dans l'application enfant, ou appels serveur déclenchés par un enfant | Pour Gemini Developer API, ne pas activer au regard des conditions consultées. Pour tout autre fournisseur, décision distincte avant activation externe. |
 
 L'exception éventuelle pour un outil interne d'auteur n'est pas considérée comme acquise pour les contenus qui seraient ensuite livrés dans l'application. Demander une confirmation écrite à Google si cette chaîne de production doit reposer sur Gemini.
 
@@ -90,6 +93,16 @@ Architecture d'essai : poste local adulte → Ollama lié à localhost uniquemen
 
 Avant de télécharger un modèle, demander uniquement la configuration du PC qui servira aux essais : système d'exploitation, processeur, RAM installée, carte graphique et VRAM (ou absence de GPU dédié), espace disque libre. Ne pas lancer un modèle lourd à l'aveugle.
 
+## 5.4 Catégorie officielle — fournisseur IA temporaire de développement
+
+Cette catégorie sert à faire avancer l'opérationnalisation sans confondre fournisseur de test et fournisseur final.
+
+**Périmètre autorisé pour les essais :** développeurs/testeurs adultes uniquement ; environnement fermé non accessible aux enfants ; comptes et contenus synthétiques ; aucune donnée personnelle, photo réelle d'enfant, résultat scolaire nominatif ou donnée familiale ; clé stockée uniquement dans un secret backend ; plafond de dépense et quota configurés avant tout appel ; possibilité de désactiver ou remplacer le fournisseur sans modifier le contrat métier de génération.
+
+**Acceptation temporaire :** le fournisseur peut ne pas satisfaire les critères finaux de résidence, DPA, rétention, coût à l'échelle ou garanties de production. Ces écarts deviennent des alertes explicites et ne bloquent pas les tests internes. En revanche, les conditions d'utilisation doivent autoriser le scénario interne réellement exécuté : un fournisseur dont les conditions interdisent ce scénario n'est pas utilisé, même temporairement.
+
+**Sortie de la catégorie :** avant bêta externe ou publication, le fournisseur est soit remplacé par un fournisseur validé, soit réévalué et accepté pour le périmètre concerné ; les alertes pertinentes sont levées. Le code doit conserver un mode mock/simulation pour que les tests fonctionnels restent exécutables sans fournisseur externe.
+
 ## 6. Garde-fous Flam’Quiz
 
 1. Aucun secret fournisseur dans le navigateur, le dépôt, les artefacts de build frontend ou les journaux.
@@ -98,16 +111,18 @@ Avant de télécharger un modèle, demander uniquement la configuration du PC qu
 4. Le pipeline d'auteur, s'il est autorisé, est réservé à un adulte et utilise des données synthétiques ; toute production est vérifiée (exactitude disciplinaire, niveau, huit questions, distracteurs, correction, conformité programme) puis validée humainement avant intégration.
 5. Conserver un fournisseur interchangeable ; ne pas coder une dépendance Gemini dans le frontend ou le format pédagogique.
 6. Mesurer les coûts/quota par génération réussie et appliquer des plafonds côté backend avant tout test fournisseur réel.
-7. Toute activation en préproduction ou production exige un arbitrage séparé sur les conditions du fournisseur, le traitement des données, les coûts et le consentement.
+7. Tout fournisseur temporaire utilisé en développement doit être autorisé pour le scénario précis, limité aux adultes et aux données synthétiques, isolé des utilisateurs/enfants, plafonné en coût et remplaçable. Son acceptation temporaire ne vaut pas validation pour la bêta externe ou la publication.
 
 ## 7. Prochaines étapes
 
 - [x] Confirmer la CI de l'adaptateur Gemini : run 53308735084, SUCCESS sur le SHA exact `1a86859c7dbf87d7b7ee943cc7555f204bca16e5`. Cette CI valide le code et les tests, pas un appel réel à Google.
 - [x] Documenter la séparation entre essai interne et runtime enfant.
-- [ ] Demander à Google une confirmation écrite sur l'utilisation interne de l'API pour préparer des contenus qui pourraient ensuite être distribués dans une application enfant.
-- [ ] Compléter la comparaison technique d'un fournisseur autorisé pour le runtime enfant, avec conformité mineurs, traitement UE, rétention, prix et qualité vision/JSON.
-- [ ] Relever la configuration matérielle du poste de benchmark, puis tester Qwen3-VL 4B Instruct en premier ; comparer 2B/8B et LFM3-VL-2B si les ressources le permettent, sur le protocole défini en sections 5.1–5.3.
-- [ ] N'activer aucune clé ni facturation sans décision explicite et sans levée des points contractuels.
+- [ ] Sélectionner un fournisseur IA temporaire dont les conditions autorisent explicitement les tests internes adultes, fermés et synthétiques ; consigner ses écarts aux critères finaux dans REG-01.
+- [ ] Configurer son secret exclusivement côté backend, un plafond budgétaire bas, une limite de concurrence et un mécanisme d'arrêt immédiat ; ne pas activer de facturation sans accord explicite.
+- [ ] Exécuter les tests d'intégration réels de génération (succès, erreur, timeout, retry, quota, JSON, image) sur l'environnement fermé ; conserver le mode mock pour la CI.
+- [ ] En parallèle, compléter la comparaison technique d'un fournisseur destiné à la bêta/publication, avec conditions mineurs, traitement UE, rétention, prix et qualité vision/JSON.
+- [ ] Obtenir la confirmation de Google avant tout usage Gemini réel dont la finalité ou le périmètre interne resterait incertain ; ne pas utiliser Gemini dans le runtime enfant.
+- [ ] Relever la configuration matérielle avant tout benchmark local ; ce benchmark reste facultatif et ne conditionne pas les tests applicatifs.
 
 ## 8. État des opérations
 
