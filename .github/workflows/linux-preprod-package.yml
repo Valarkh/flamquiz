@@ -1,0 +1,26 @@
+name: Linux preproduction package validation
+
+on:
+  push:
+    branches:
+      - ops/linux-preprod-package-20270102
+  pull_request:
+    branches:
+      - ops/linux-preprod-package-20270102
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-linux-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Linux validators
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes nginx openssl systemd
+      - name: Validate deployment contract, Nginx and systemd
+        run: bash deploy/scripts/validate.sh
