@@ -182,7 +182,7 @@ Cette recommandation est conditionnelle : OVH VPS est non managé et implique ad
 
 ### Paquet Linux
 
-- Branche indépendante : `ops/linux-preprod-package-20270102`, HEAD `d7bf8b2991a2a753acadc6d698ac2bb13874a4b9`.
+- Branche indépendante : `ops/linux-preprod-package-20270102`, HEAD `bb5a0366728d06e4c0b72608e958e591e73b20df`.
 - Contenu : runbook, unité systemd non privilégiée, modèle Nginx, exemple d'environnement sans secrets, script et workflow CI dédiés.
 - Run [53301093929](https://github.com/Valarkh/flamquiz/actions/runs/53301093929) : **SUCCESS** sur le SHA exact `d7bf8b2991a2a753acadc6d698ac2bb13874a4b9`.
 - Contrôles : invariants de routes API, upstream loopback, absence d'écoute publique sur le port Node, placeholders de secrets, `nginx -t` avec certificat temporaire et ports non privilégiés, `systemd-analyze verify`.
@@ -196,3 +196,16 @@ Cette recommandation est conditionnelle : OVH VPS est non managé et implique ad
 4. Détruire la VM de test après archivage des résultats ; ne pas créer de service cloud durable sans arbitrage explicite du fournisseur et de la région UE.
 
 Aucun fournisseur, abonnement, serveur ou domaine n'a été sélectionné ni créé. Pas de PR, merge ou déploiement ; `main` et `preserved/` restent protégés.
+
+
+### Addendum — fiabilité du test PIN et campagne applicative
+
+Le run M171 déclenché sur le paquet initial avait isolé un faux positif dans `backend/test/pin.test.js` : la recherche de la séquence `2468` comme sous-chaîne dans un sel/hash hexadécimal aléatoire pouvait échouer par collision fortuite. Le test vérifie désormais la structure JSON et l'absence de valeur PIN brute, sans recherche probabiliste sur l'hexadécimal.
+
+- Branche runtime : correctif `e03b4339ba51eec3c1209b6d87d6a51ade8a5b46`.
+- Branche packaging : correctif `bb5a0366728d06e4c0b72608e958e591e73b20df`.
+- Backend L1 et Runtime L1 : SUCCESS sur les deux nouveaux SHAs.
+- CI dédiée Linux : [53301442548](https://github.com/Valarkh/flamquiz/actions/runs/53301442548), SUCCESS sur le SHA packaging exact.
+- Campagnes applicatives M171 : runtime [53301437839](https://github.com/Valarkh/flamquiz/actions/runs/53301437839) et packaging [53301442547](https://github.com/Valarkh/flamquiz/actions/runs/53301442547), en cours au dernier contrôle. Ne pas revendiquer leur succès avant conclusion GitHub Actions.
+
+La CI dédiée du paquet ne dépend pas du workflow M171 : elle vérifie la configuration Nginx/systemd et les invariants de déploiement. La validation sur VM jetable demeure nécessaire après les campagnes applicatives.
