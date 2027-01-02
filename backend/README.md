@@ -49,3 +49,19 @@ Les clés locales Supabase sont des secrets d'environnement. Ne jamais les commi
 Le backend vise à démontrer avec de vraies instances locales Auth et PostgreSQL : isolation de familles/profils, enrôlement et révocation d'appareils, calcul de score serveur, atomicité, CAS, révisions DEC-035, idempotence, détection des collisions, reçus durables, snapshots et rollback.
 
 Les récompenses utilisent des seuils de fixture de test seulement. Cette reconstruction ne déploie rien et ne migre aucune donnée réelle.
+
+
+## Fournisseur IA Google Gemini
+
+Le backend prend en charge les fournisseurs `openai`, `anthropic` et `gemini`. Pour Gemini, utiliser les variables d'environnement **du backend uniquement** :
+
+- `AI_PROVIDER=gemini`
+- `AI_API_KEY` : clé API Google AI Studio, stockée comme secret runtime côté serveur ;
+- `AI_MODEL` : identifiant exact d'un modèle Gemini multimodal disponible pour le projet ;
+- `AI_BASE_URL` : facultatif, par défaut `https://generativelanguage.googleapis.com/v1beta`.
+
+Le connecteur utilise l'API REST `generateContent), transmet la clé dans l'en-tête `x-goog-api-key), les images en `inlineData`, et demande une réponse JSON. La clé n'est jamais placée dans l'URL, le frontend ou la configuration runtime publique. Les erreurs fournisseur sont normalisées sans renvoyer le corps d'erreur ni les identifiants sensibles.
+
+Le fournisseur ne s'active que si le backend possède les variables complètes et si la configuration runtime publique du frontend indique `ai.provider=server`. Les clés et identifiants du modèle ne doivent jamais être passés à Vite sous forme de variables `VITE_*`.
+
+Ne pas activer les appels payants ou la préproduction réelle avant d'avoir défini le modèle, le budget/quota, les limites de concurrence et la politique de facturation Google.
