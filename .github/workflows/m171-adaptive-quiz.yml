@@ -82,6 +82,8 @@ jobs:
           if [ -f /tmp/m171-vite.pid ]; then kill "$(cat /tmp/m171-vite.pid)" 2>/dev/null || true; fi
       - name: Stack Supabase native jetable
         working-directory: backend
+        env:
+          SUPABASE_DB_PORT: '55432'
         run: |
           show_sanitized_failure() {
             python - "$1" <<'PY'
