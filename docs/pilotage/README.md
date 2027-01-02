@@ -5,7 +5,7 @@
 ## Documents de pilotage
 
 - [Roadmap technique opérationnelle](ROADMAP-TECHNIQUE-OPERATIONNELLE.md) — candidate, intégration, CI, préproduction, appareils réels et bêta.
-- [Revue des branches et workflows techniques](REVUE-INTEGRATION-TECHNIQUE-20270102.md) — état vérifié des PR #87–#91, SHA, résultats CI et prochaine étape.
+- [Revue des branches et workflows techniques](REVUE-INTEGRATION-TECHNIQUE-20270102.md) — état vérifié des PR #87–#91, campagne CI candidate 11/11 et prochaine étape.
 - [Tableau de bord technique](TABLEAU-DE-BORD.md) — priorités et résultats attendus.
 - [Roadmap pédagogique opérationnelle](ROADMAP-PEDAGOGIQUE-OPERATIONNELLE.md) — conservée comme référence, chantier en pause dans l'exécution immédiate.
 
@@ -25,10 +25,11 @@
 |---|---|---|
 | `main` | `7c66278daa1d6be77b0b0ef79eaebc4660657147` | Référence historique protégée |
 | `integration/progression-hardening-m171-20261229` | `6b1be45a22837bd2140772a947c9cbb13e3f2873` | Ancienne base d'intégration |
-| `fix/p9-r3-r5-schema-modernization-20270102` | `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52` | Candidate technique à éprouver, non fusionnée |
+| `fix/p9-r3-r5-schema-modernization-20270102` | `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52` | Base P9 consolidée, non fusionnée |
+| `integration/candidate-validation-20270102` | `476cdc239bbccac23517c5795df11d69653dafa0` | Candidate validée par CI : 11 workflows / 11 SUCCESS, non fusionnée |
 | `pedagogy/francais-college-6e-3e` | `b319d77744e093dd1c7f4a4eefa885e4b4e5e491` | Corpus français 6e, hors périmètre actif |
 
-La candidate P9 est en avance de 52 commits sur l'ancienne branche d'intégration et de 7 commits sur M198. Cela n'équivaut ni à une fusion ni à une validation CI sur le SHA final.
+La candidate P9 est en avance de 52 commits sur l'ancienne branche d'intégration et de 7 commits sur M198. La branche de validation dérivée de P9 a passé 11 workflows GitHub Actions sur 11 au SHA exact `476cdc2…`. Cela n'équivaut ni à une fusion ni à une validation en préproduction.
 
 ## Préservation
 
