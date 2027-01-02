@@ -1,6 +1,6 @@
 import { createApp } from './app.js';
 import { createDatabase } from './db.js';
-import { resolveServerBinding } from './server-config.js';
+import { listenServer } from './server-config.js';
 
 const required = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'DATABASE_URL'];
 for (const name of required) {
@@ -46,12 +46,8 @@ const { server, reconcileAiGenerations } = createApp({
 // relance aveugle d'un appel fournisseur interrompu par un redémarrage.
 const reconciliation = await reconcileAiGenerations();
 console.log(JSON.stringify({ ok: true, event: 'ai-generations-reconciled', reconciled: reconciliation.reconciled }));
-const { host, port } = resolveServerBinding(process.env);
-
-server.listen(port, host, () => {
-  const address = server.address();
-  console.log(JSON.stringify({ ok: true, host, port: address.port }));
-});
+const binding = await listenServer(server, process.env);
+console.log(JSON.stringify({ ok: true, ...binding }));
 
 async function shutdown() {
   server.close(async () => {
