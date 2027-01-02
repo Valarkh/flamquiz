@@ -233,3 +233,51 @@ test('M168 zero retry: exactly one provider call per generation, even on retryab
   await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error => error.code === 'AI_PROVIDER_UNAVAILABLE');
   assert.equal(calls, 1);
 });
+
+
+test('Mistral adapter uses the EU endpoint, bearer auth, image data URLs, JSON mode and usage', async () => {
+  let request;
+  const generate = createQuizGenerator({
+    provider: 'mistral',
+    apiKey: 'server-side-test-secret',
+    model: 'mistral-small-2603',
+    fetchImpl: async (url, options) => {
+      request = { url, options };
+      return openAiOk({
+        choices: [{ message: { content: JSON.stringify(quiz) }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 4025, completion_tokens: 2000 }
+      });
+    }
+  });
+  const result = await generate({ prompt: 'Create a quiz', images: [tinyJpeg, png] });
+  assert.equal(result.questions.length, 8);
+  assert.equal(request.url, 'https://api.eu.mistral.ai/v1/chat/completions');
+  assert.equal(request.options.headers.authorization, 'Bearer server-side-test-secret');
+  const body = JSON.parse(request.options.body);
+  assert.equal(body.model, 'mistral-small-2603');
+  assert.equal(body.temperature, 0.2);
+  assert.deepEqual(body.response_format, { type: 'json_object' });
+  assert.equal(body.messages[1].content[1].image_url.url, tinyJpeg);
+  assert.equal(body.messages[1].content[2].image_url.url, png);
+  assert.deepEqual(result.usage, { inputTokens: 4025, outputTokens: 2000 });
+});
+
+test('Mistral adapter accepts an explicitly configured EU-compatible endpoint', async () => {
+  let requestUrl;
+  const generate = createQuizGenerator({
+    provider: 'mistral',
+    apiKey: 'server-side-test-secret',
+    model: 'mistral-large-4-0',
+    baseUrl: 'https://api.eu.mistral.ai/v1/chat/completions',
+    fetchImpl: async (url) => { requestUrl = url; return openAiQuiz(); }
+  });
+  await generate({ prompt: 'Create a quiz', images: [tinyJpeg] });
+  assert.equal(requestUrl, 'https://api.eu.mistral.ai/v1/chat/completions');
+});
+
+test('AI adapter rejects unknown providers without making a network request', async () => {
+  let called = false;
+  const generate = createQuizGenerator({ provider: 'unknown', apiKey: 'server-side-test-secret', model: 'm', fetchImpl: async () => { called = true; } });
+  await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error => error.code === 'AI_PROVIDER_NOT_CONFIGURED');
+  assert.equal(called, false);
+});
