@@ -242,3 +242,37 @@ Statut : paquet préparatoire et campagnes CI validés. Prochaine validation dis
 Un script de smoke test post-installation en lecture seule a été ajouté : `deploy/scripts/smoke-installed.sh`. Il vérifie service systemd, vrai backend local, bind loopback exclusif, santé publique HTTPS, en-têtes de sécurité, revalidation `no-cache` du shell offline et fallback SPA. Le guide de déploiement explique comment l'utiliser sur une VM isolée. La CI dédiée [53304467431](https://github.com/Valarkh/flamquiz/actions/runs/53304467431) est **SUCCESS** sur le SHA `52cece8bbc83b0e489d16d6f8907d28d3fb01dc8`. La campagne M171 [53304467426](https://github.com/Valarkh/flamquiz/actions/runs/53304467426) est en cours sur ce SHA ; ne pas lui attribuer les résultats de la campagne précédente.
 
 Aucune VM n'a été créée ni aucun coût engagé. La prochaine étape est l'approbation du provisionnement d'une VM Linux jetable, puis exécution de ce script et des vérifications fonctionnelles ciblées. `main` et `preserved/` restent intacts.
+
+
+
+## Mise à jour — correction des en-têtes de sécurité Nginx (2 janvier 2027, 13:43 UTC)
+
+Cette section remplace les références de tête de paquet et de statut de campagne des addenda antérieurs ci-dessus ; les historiques restent conservés pour traçabilité.
+
+### Correctif livré
+
+La revue du paquet a relevé un point d'héritage Nginx : lorsqu'un bloc `location` définit son propre `add_header`, les en-têtes définis au niveau serveur ne sont pas automatiquement hérités dans ce bloc. Le `location` des assets statiques (JS, CSS, polices et images) répétait `Cache-Control` et pouvait donc ne pas exposer toutes les protections attendues.
+
+- [x] Répéter explicitement sur les assets statiques `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), microphone=(), geolocation=()` et `X-Frame-Options: DENY`.
+- [x] Étendre `deploy/scripts/validate.sh` pour contrôler les en-têtes de sécurité sur la réponse réelle de l'asset `app.js` servi par Nginx pendant le smoke test.
+- [x] Mettre à jour `deploy/README.md` pour décrire cette couverture.
+
+### Références et preuves exactes
+
+- Branche paquet : `ops/linux-preprod-package-20270102`.
+- HEAD actuel du paquet : `12cebc6c4373057e711b02e47d064d53620fc280`.
+- Correctif Nginx et assertions du validateur : commit [2fb1d02d1eafc7443a3f06825612116067e4ee37](https://github.com/Valarkh/flamquiz/commit/2fb1d02d1eafc7443a3f06825612116067e4ee37).
+- Complément README : commit [12cebc6c4373057e711b02e47d064d53620fc280](https://github.com/Valarkh/flamquiz/commit/12cebc6c4373057e711b02e47d064d53620fc280).
+- CI dédiée Linux [53305526824](https://github.com/Valarkh/flamquiz/actions/runs/53305526824) : **SUCCESS** sur le SHA exact `12cebc6c4373057e711b02e47d064d53620fc280`.
+- Campagne applicative M171 [53305526800](https://github.com/Valarkh/flamquiz/actions/runs/53305526800) : **en cours** au moment de cette mise à jour, sur ce même SHA exact. Aucun résultat M171 n'est anticipé ni emprunté à un SHA antérieur.
+
+### Limites et prochaine barrière
+
+La CI dédiée valide le paquet Nginx/systemd et son smoke test avec API mock sur runner Linux ; elle ne constitue pas une installation réelle du backend. Le smoke test post-installation `deploy/scripts/smoke-installed.sh` est préparé, mais il n'a pas encore été exécuté sur une VM.
+
+- [ ] Attendre la conclusion de M171 sur le SHA exact `12cebc6…` et enregistrer son résultat.
+- [ ] Obtenir l'accord explicite avant tout provisionnement payant ou création de ressource distante.
+- [ ] Après accord, installer le paquet sur une VM Linux jetable et isolée, démarrer le vrai backend via systemd, exécuter le smoke test post-installation, tester arrêt/redémarrage et rollback, puis détruire la VM et archiver les preuves.
+- [ ] Après validation VM, poursuivre vers les services hébergés UE, OAuth Google réel, fournisseur IA réel et essais sur appareils physiques selon les décisions de configuration.
+
+Aucune VM, ressource cloud, abonnement ou domaine n'a été créé et aucun coût n'a été engagé. Aucun merge, déploiement ou changement de `main`/ `preserved/` n'a été effectué.
