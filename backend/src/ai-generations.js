@@ -232,6 +232,34 @@ function revisionPrompt(source, prompt) {
   return combined;
 }
 
+export function aggregateTokenUsage(rows, completedCount) {
+  const valid = value => value !== null && value !== undefined
+    && Number.isSafeInteger(Number(value)) && Number(value) >= 0;
+  const inputRows = rows.filter(row => valid(row.input_tokens));
+  const outputRows = rows.filter(row => valid(row.output_tokens));
+  const pairedRows = rows.filter(row => valid(row.input_tokens) && valid(row.output_tokens));
+  const sum = (items, key) => items.reduce((total, row) => total + Number(row[key]), 0);
+  const observedInputTokens = inputRows.length ? sum(inputRows, 'input_tokens') : null;
+  const observedOutputTokens = outputRows.length ? sum(outputRows, 'output_tokens') : null;
+  const observedTotalTokens = pairedRows.length
+    ? pairedRows.reduce((total, row) => total + Number(row.input_tokens) + Number(row.output_tokens), 0)
+    : null;
+  const coverageCount = pairedRows.length;
+  const coverageRate = completedCount ? coverageCount / completedCount : 0;
+  const complete = completedCount > 0 && coverageCount === completedCount;
+  return {
+    measuredGenerationCount: coverageCount,
+    coverageRate,
+    observedInputTokens,
+    observedOutputTokens,
+    observedTotalTokens,
+    inputTokens: complete ? observedInputTokens : null,
+    outputTokens: complete ? observedOutputTokens : null,
+    totalTokens: complete ? observedTotalTokens : null,
+    averageTotalTokensPerGeneration: coverageCount ? observedTotalTokens / coverageCount : null
+  };
+}
+
 export function createAiGenerationService({ sql, generateQuiz, providerConfig = {}, quotaLimit = null, quotaPeriod = 'all', maxConcurrent = 1, random = Math.random }) {
   const limit = Number.isSafeInteger(quotaLimit) && quotaLimit > 0 ? quotaLimit : null;
   const concurrentMax = Number.isSafeInteger(maxConcurrent) && maxConcurrent > 0 ? maxConcurrent : 1;
@@ -578,34 +606,6 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       });
     return { generation: view, quiz: document.payload };
   }
-
-  export function aggregateTokenUsage(rows, completedCount) {
-  const valid = value => value !== null && value !== undefined
-    && Number.isSafeInteger(Number(value)) && Number(value) >= 0;
-  const inputRows = rows.filter(row => valid(row.input_tokens));
-  const outputRows = rows.filter(row => valid(row.output_tokens));
-  const pairedRows = rows.filter(row => valid(row.input_tokens) && valid(row.output_tokens));
-  const sum = (items, key) => items.reduce((total, row) => total + Number(row[key]), 0);
-  const observedInputTokens = inputRows.length ? sum(inputRows, 'input_tokens') : null;
-  const observedOutputTokens = outputRows.length ? sum(outputRows, 'output_tokens') : null;
-  const observedTotalTokens = pairedRows.length
-    ? pairedRows.reduce((total, row) => total + Number(row.input_tokens) + Number(row.output_tokens), 0)
-    : null;
-  const coverageCount = pairedRows.length;
-  const coverageRate = completedCount ? coverageCount / completedCount : 0;
-  const complete = completedCount > 0 && coverageCount === completedCount;
-  return {
-    measuredGenerationCount: coverageCount,
-    coverageRate,
-    observedInputTokens,
-    observedOutputTokens,
-    observedTotalTokens,
-    inputTokens: complete ? observedInputTokens : null,
-    outputTokens: complete ? observedOutputTokens : null,
-    totalTokens: complete ? observedTotalTokens : null,
-    averageTotalTokensPerGeneration: coverageCount ? observedTotalTokens / coverageCount : null
-  };
-}
 
 async function getMetrics(principal) {
     const rows = await sql`
