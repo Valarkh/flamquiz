@@ -106,3 +106,15 @@ Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-2027010
 ## Protections
 
 `main`, `preserved/`, PR #87–#91 et branches historiques restent protégés. Pas de merge, déploiement, suppression ou publication sans demande explicite. Le chantier pédagogique reste documenté mais n'est pas le chantier actif de cette phase.
+
+
+### Incident CI Supabase — diagnostic et correction
+
+- [x] Identifier la cause du run `53297844455` : le port PostgreSQL local `127.0.0.1:54322` ne peut pas être réservé lors du démarrage Supabase natif.
+- [x] Vérifier que Backend L1 (113/113), Runtime L1 et L2 Chromium sont SUCCESS sur `d020187…`.
+- [x] Ajouter `SUPABASE_DB_PORT=55432` au seul step de démarrage Supabase dans le workflow M171, commit `bbc930559e98dd448ae01c0e7a1a6eae656bfef4`.
+- [ ] Obtenir un run CI sur le SHA `bbc9305…` : aucune exécution n'a été déclenchée par le commit API.
+- [ ] Confirmer que la stack démarre, puis obtenir les résultats L3 backend et E2E intégrés sur le même SHA.
+- [ ] Après campagne complète, retirer le filtre push temporaire et documenter le SHA final.
+
+**Statut exact :** campagne `d020187…` = FAILURE à l'étape stack Supabase ; L3/E2E non exécutés. Le correctif `bbc9305…` est poussé mais non testé par CI. Pas de validation globale revendiquée.
