@@ -219,3 +219,12 @@ La configuration Nginx du paquet préparatoire autorise désormais l'accès cam�
 Les premières exécutions ont isolé deux défauts du validateur (assertion trop stricte sur les noms des fichiers puis remappage IPv6 incomplet) ; les deux corrections sont présentes dans le SHA `6a260fed8fb88c1da85135a4ae256aafc4ad16c2`. CI dédiée run [53303574201](https://github.com/Valarkh/flamquiz/actions/runs/53303574201) et campagne M171 run [53303574192](https://github.com/Valarkh/flamquiz/actions/runs/53303574192) sont en cours sur ce SHA. Les runs précédents en échec ne sont pas masqués et ne sont pas assimilés à des validations réussies.
 
 Aucun hébergement, serveur, compte cloud, domaine ou abonnement n'a été créé. main et preserved/ restent intacts ; aucun merge ni déploiement n'a été réalisé.
+
+
+## Mise à jour de la campagne paquet Linux — 2 janvier 2027
+
+La tête actuelle de la branche paquet est `c50686a39ca03b8e5f850daf93c02da09ef8d7b2`. La CI dédiée du paquet [53303808116](https://github.com/Valarkh/flamquiz/actions/runs/53303808116) est **SUCCESS** sur ce SHA exact. Elle a exercé Nginx en service temporaire, redirection HTTPS, proxy API mock local, fallback SPA, asset statique, service worker/manifeste avec `Cache-Control: no-cache`, Permissions-Policy caméra same-origin et vérification systemd.
+
+La campagne applicative M171 [53303808108](https://github.com/Valarkh/flamquiz/actions/runs/53303808108) est en cours sur le même SHA ; Backend L1 et Runtime L1 sont déjà réussis. Le run M171 précédent [53303574192](https://github.com/Valarkh/flamquiz/actions/runs/53303574192) a été annulé par les pushes successifs et n'est pas considéré comme une preuve.
+
+Le smoke test dédié utilise une API mock et n'est pas un déploiement réel. VM jetable, services hébergés, Google OAuth, IA externe et appareils physiques restent à valider. Aucun serveur cloud ni abonnement créé ; main et preserved/ restent intacts ; aucun merge ni déploiement.
