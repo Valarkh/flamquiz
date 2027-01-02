@@ -61,7 +61,6 @@ sudo install -d -o flamquiz -g flamquiz -m 0750 /var/lib/flamquiz
 
 Adapter les permissions des binaires et liens symboliques si une installation Node locale spécifique l'exige. Le service ne doit pas écrire dans son répertoire de release ; seules les données explicitement prévues dans `/var/lib/flamquiz` peuvent être modifiables.
 
-
 ## Configuration des secrets
 
 Créer `/etc/flamquiz/backend.env` à partir de `backend.env.example`, remplacer chaque valeur et appliquer :
@@ -84,6 +83,8 @@ La clé service-role est strictement serveur. Les clés privées, pepper et clé
 - Activer le service après avoir vérifié les permissions du compte système non privilégié `flamquiz`.
 - Ouvrir publiquement uniquement 80/443 ; le port 43229 reste loopback et ne doit pas être ouvert au pare-feu.
 - Configurer TLS (par exemple ACME) et renouvellement avant toute exposition.
+- La politique navigateur autorise la caméra uniquement pour la même origine (`camera=(self)`) et refuse microphone/géolocalisation par défaut. Toute évolution doit être justifiée par une fonctionnalité explicite.
+- `/sw.js` et `/offline-shell-manifest.json` sont servis avec `Cache-Control: no-cache` pour permettre la revalidation du shell offline à chaque visite ; les autres assets versionnés gardent un cache long.
 - Vérifier les en-têtes de sécurité, limites de corps, timeouts, journaux et politique de conservation avant usage réel.
 
 ## Contrôles après installation
@@ -107,9 +108,8 @@ La clé service-role est strictement serveur. Les clés privées, pepper et clé
 
 Ce paquet ne provisionne rien et ne valide pas : fournisseur/région, DNS, TLS réel, Supabase hébergé, Google OAuth, fournisseur IA, politiques de sauvegarde/restauration, supervision externe, tests appareils réels, conformité juridique, ni capacité de charge. La préproduction ne doit pas accueillir de données réelles avant validation de ces points.
 
-
 ## Validation automatisée du paquet
 
-Le workflow `.github/workflows/linux-preprod-package.yml` exécute `deploy/scripts/validate.sh` sur un runner Linux Ubuntu. Il contrôle les prérequis, les racines de routes API, le proxy loopback, les placeholders de secrets, la syntaxe Nginx avec un certificat auto-signé temporaire et la syntaxe de l'unité avec `systemd-analyze verify`. Le test remappe les ports HTTP(S) vers des ports non privilégiés et crée un alias temporaire vers le Node du runner pour satisfaire la vérification de chemin systemd.
+Le workflow `.github/workflows/linux-preprod-package.yml` exécute `deploy/scripts/validate.sh` sur un runner Linux Ubuntu. Le validateur contrôle les prérequis, les racines API, le proxy loopback, les placeholders de secrets, la politique caméra same-origin, puis démarre réellement Nginx avec certificat auto-signé temporaire et un serveur Node mock sur loopback. Il vérifie la redirection HTTP→HTTPS, le proxy live de `/health` et `/guest/bootstrap`, le fallback SPA, un asset statique, les réponses de `sw.js` et `offline-shell-manifest.json`, leurs en-têtes `Cache-Control: no-cache`, les en-têtes de sécurité et enfin `systemd-analyze verify`.
 
-Cette CI valide les fichiers de configuration et quelques invariants statiques ; elle ne démarre pas le service dans systemd, ne teste pas les permissions effectives sur une installation complète et ne remplace pas un essai d'installation sur VM jetable. Les avertissements Nginx concernant la forme historique `listen ... http2` sont conservés pour compatibilité avec des versions Nginx plus anciennes ; ils ne sont pas des erreurs de syntaxe.
+Le smoke test API utilise volontairement un mock local : il valide le routage Nginx, pas le vrai backend ni Supabase hébergé. Le script ne démarre pas le service sous systemd et ne remplace pas un essai d'installation sur VM jetable. Les avertissements Nginx concernant la forme historique `listen ... http2` sont conservés pour compatibilité avec des versions Nginx plus anciennes ; ils ne sont pas des erreurs de syntaxe.
