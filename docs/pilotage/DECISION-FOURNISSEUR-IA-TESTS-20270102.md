@@ -40,7 +40,7 @@ Points techniques et données à intégrer à l'évaluation :
 - Les données envoyées à l'API OpenAI ne sont pas utilisées pour entraîner les modèles par défaut.
 - Les journaux de surveillance des abus peuvent être conservés jusqu'à 30 jours par défaut.
 - Les contrôles Zero Data Retention / Modified Abuse Monitoring sont soumis à approbation et à l'éligibilité des endpoints ; ils ne sont pas présumés disponibles.
-- Les données personnelles d'enfants de moins de 13 ans ne doivent pas être traitées via les services OpenAI sans mise en place préalable du Zero Data Retention API exigé par la documentation.
+- Les données personnelles d'enfants de moins de 13 ans ou n'ayant pas atteint l'âge applicable de consentement numérique ne doivent pas être traitées via les services OpenAI sans mise en place préalable du Zero Data Retention API exigé par la documentation.
 - L'API est facturée séparément de ChatGPT. Ne pas présumer que l'abonnement ChatGPT Free ou la simple création d'une clé fournit un crédit API gratuit.
 
 Sources OpenAI :
