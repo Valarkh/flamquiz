@@ -1,10 +1,10 @@
 export const IMAGE_REJECTED = 'image_rejected';
-export const MAX_IMAGE_DIMENSION = 1600;
+export const MAX_IMAGE_DIMENSION = 1280;
 export const MAX_SOURCE_DIMENSION = 12000;
 export const MAX_SOURCE_PIXELS = 40000000;
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 export const IMAGE_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp']);
-export const JPEG_QUALITY = 0.85;
+export const JPEG_QUALITY = 0.82;
 
 export class ImageRejectedError extends Error {
   constructor() {
