@@ -1,9 +1,7 @@
-// M166 — génère runtime-app/public/runtime-config.json pour le parcours E2E intégré.
-// Fichier TEMPORAIRE : exclu du commit, supprimé au nettoyage du workflow.
-// Ne contient QUE des valeurs publiques loopback : jamais de service_role, DATABASE_URL
-// ou PIN_PEPPER (ces secrets restent dans l'environnement des processus Node backend/setup).
+// Génère runtime-app/public/runtime-config.json pour un build Hostinger distant.
+// Séparé du générateur E2E loopback ; seules les origines HTTPS et la clé anon publique sont écrites.
 import { writeFileSync } from 'node:fs';
-import { createHash, createPrivateKey, createPublicKey } from 'node:crypto';
+import { createHash, createPublicKey } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseRevisionKeyring } from '../../runtime/src/revision-keyring.js';
@@ -38,13 +36,11 @@ if (anonKey.startsWith('eyJ')) {
 
 // Le fournisseur IA est activé uniquement par configuration publique explicite ; les clés IA restent côté backend.
 const aiProvider = envValue('AI_RUNTIME_PROVIDER') === 'server' ? 'server' : 'unconfigured';
-const revisionPrivateKey = '';
-const revisionServerKeyring = '';
 const revisionPublicKeyringRaw = envValue('REVISION_OFFLINE_PUBLIC_KEYRING');
 let revisionPublicKey = envValue('REVISION_OFFLINE_PUBLIC_KEY') || null;
 let revisionKeyring = null;
 if (revisionPublicKeyringRaw) {
-  if (revisionPrivateKey || revisionServerKeyring || revisionPublicKey) {
+  if (revisionPublicKey) {
     throw new Error('public keyring build must not receive legacy or private revision keys');
   }
   try {
@@ -59,13 +55,6 @@ if (revisionPublicKeyringRaw) {
   } catch {
     throw new Error('invalid revision public keyring');
   }
-}
-if (revisionPrivateKey && !revisionKeyring) {
-  const privateKey = createPrivateKey({ key: Buffer.from(revisionPrivateKey, 'base64url'), format: 'der', type: 'pkcs8' });
-  if (privateKey.asymmetricKeyType !== 'ed25519') throw new Error('revision offline key must be Ed25519');
-  const derivedPublicKey = Buffer.from(createPublicKey(privateKey).export({ format: 'der', type: 'spki' })).toString('base64url');
-  if (revisionPublicKey && revisionPublicKey !== derivedPublicKey) throw new Error('revision offline public and private keys differ');
-  revisionPublicKey = derivedPublicKey;
 }
 if (revisionPublicKey && !revisionKeyring) {
   const publicKey = createPublicKey({ key: Buffer.from(revisionPublicKey, 'base64url'), format: 'der', type: 'spki' });
