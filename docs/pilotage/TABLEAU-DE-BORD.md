@@ -79,7 +79,9 @@ Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-2027010
 - [x] Tests ciblés de configuration : 5/5 en exécution locale.
 - [x] CI GitHub Actions complète sur le SHA exact `46960d8f8ea906e2c76b1d431844777c2f944694` : run `53300039110`, 16/16 étapes SUCCESS.
 - [x] Préparer `ops/linux-preprod-package-20270102` : runbook, unité systemd non privilégiée, Nginx et exemple de secrets sans valeur réelle.
-- [x] CI de validation Nginx/systemd/statique sur le SHA exact `d7bf8b2991a2a753acadc6d698ac2bb13874a4b9` : run `53301093929`, SUCCESS.
+- [x] CI de validation Nginx/systemd/statique sur le SHA exact `bb5a0366728d06e4c0b72608e958e591e73b20df` : run `53301442548`, SUCCESS.
+- [x] Corriger le faux positif probabiliste du test PIN dans `backend/test/pin.test.js` ; Backend L1 et Runtime L1 repassent sur les nouveaux SHAs.
+- [ ] Campagne applicative complète M171 après ce correctif : runs runtime `53301437839` et packaging `53301442547` en cours au dernier contrôle.
 - [ ] Installation effective et vérification opérationnelle sur VM Linux jetable ; aucune PR ni intégration à ce stade.
 
 ## P2 — Essais réels
@@ -137,8 +139,8 @@ Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-2027010
 ### État préproduction — validation du paquet Linux (2 janvier 2027)
 
 - [x] Runtime Node : CI complète sur `46960d8f8ea906e2c76b1d431844777c2f944694`, run [53300039110](https://github.com/Valarkh/flamquiz/actions/runs/53300039110), 16/16 étapes SUCCESS.
-- [x] Paquet Linux : branche `ops/linux-preprod-package-20270102` @ `d7bf8b2991a2a753acadc6d698ac2bb13874a4b9`.
-- [x] Nginx `nginx -t`, invariants de routes API, exemple sans secrets et `systemd-analyze verify` : run [53301093929](https://github.com/Valarkh/flamquiz/actions/runs/53301093929), SUCCESS sur le SHA exact.
+- [x] Paquet Linux : branche `ops/linux-preprod-package-20270102` @ `bb5a0366728d06e4c0b72608e958e591e73b20df`.
+- [x] Nginx `nginx -t`, invariants de routes API, exemple sans secrets et `systemd-analyze verify` : run [53301442548](https://github.com/Valarkh/flamquiz/actions/runs/53301442548), SUCCESS sur le SHA exact.
 - [ ] Essai d'installation sur VM jetable (permissions, lancement systemd, health check, proxy TLS, arrêt, rollback).
 - [ ] Choix explicite du fournisseur et de la région UE ; aucune ressource cloud créée.
 
