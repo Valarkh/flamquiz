@@ -1,0 +1,90 @@
+name: M199 paired prompt benchmark (EU)
+
+on:
+  push:
+    branches:
+      - feat/m199-prompt-compact-20270102
+    paths:
+      - .github/workflows/m199-paired-prompt-benchmark.yml
+      - backend/scripts/m199-prompt-paired-benchmark.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m199-paired-prompt-benchmark
+  cancel-in-progress: false
+
+jobs:
+  paired-benchmark:
+    name: Three synthetic lessons × current and compact prompt
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: mistral-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Create synthetic lesson images
+        run: |
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          cases = [
+              ("MATHÉMATIQUES — CM1", [
+                  "Fractions simples",
+                  "Une fraction partage une unité en parts égales.",
+                  "1/2 signifie une part sur deux parts égales.",
+                  "3/4 signifie trois parts sur quatre parts égales."
+              ]),
+              ("FRANÇAIS — CE2", [
+                  "Le verbe dans la phrase",
+                  "Dans « Les enfants jouent dans la cour »,",
+                  "« jouent » est le verbe conjugué.",
+                  "« Les enfants » est le sujet du verbe."
+              ]),
+              ("SCIENCES — CM1", [
+                  "Les états de l'eau",
+                  "À pression normale, l'eau gèle à 0 °C.",
+                  "À pression normale, l'eau bout à 100 °C.",
+                  "La glace est de l'eau à l'état solide."
+              ])
+          ]
+          font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+          bold_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          for name, lines in cases:
+              image = Image.new("RGB", (1200, 760), "white")
+              draw = ImageDraw.Draw(image)
+              draw.text((70, 55), name, fill="black", font=ImageFont.truetype(bold_path, 42))
+              draw.line((70, 125, 1120, 125), fill="black", width=3)
+              for i, line in enumerate(lines):
+                  draw.text((85, 205 + i * 105), line, fill="black", font=ImageFont.truetype(font_path, 31))
+              filename = {
+                  "MATHÉMATIQUES — CM1": "/tmp/m199-fractions.png",
+                  "FRANÇAIS — CE2": "/tmp/m199-grammaire.png",
+                  "SCIENCES — CM1": "/tmp/m199-eau.png"
+              }[name]
+              image.save(filename, "PNG")
+          PY
+      - name: Run paired Mistral Small 4 generations
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          set +x
+          test -n "${MISTRAL_API_KEY:-}" || { echo "::error::MISTRAL_API_KEY unavailable in mistral-test"; exit 1; }
+          node backend/scripts/m199-prompt-paired-benchmark.mjs
+      - name: Upload synthetic benchmark results for blind pedagogical review
+        if: always() && hashFiles('/tmp/m199-paired-results.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: m199-paired-prompt-results
+          path: /tmp/m199-paired-results.json
+          if-no-files-found: warn
+          retention-days: 14
