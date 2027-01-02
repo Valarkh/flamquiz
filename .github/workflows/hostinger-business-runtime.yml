@@ -1,0 +1,62 @@
+name: Hostinger Business runtime compatibility
+
+on:
+  push:
+    branches:
+      - feat/hostinger-business-runtime-20270102
+    paths:
+      - "backend/**"
+      - "runtime/**"
+      - "runtime-app/**"
+      - ".github/workflows/hostinger-business-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hostinger-business-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Backend syntax checks
+        working-directory: backend
+        run: npm run check
+      - name: Backend unit tests
+        working-directory: backend
+        run: npm run test:unit
+      - name: Verify standard Node start script
+        working-directory: backend
+        run: node -e "const p=require('./package.json'); if(p.scripts.start!=='node src/server.js') process.exit(1)"
+
+  frontend-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+      - name: Install frontend dependencies
+        working-directory: runtime-app
+        run: npm install --no-audit --no-fund
+      - name: Runtime unit tests
+        working-directory: runtime
+        run: npm test
+      - name: Frontend unit tests
+        working-directory: runtime-app
+        run: npm run test:unit
+      - name: Build offline-capable frontend
+        working-directory: runtime-app
+        run: npm run build
