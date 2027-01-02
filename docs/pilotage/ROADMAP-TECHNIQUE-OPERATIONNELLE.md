@@ -4,9 +4,11 @@
 
 ## 1. Verdict technique actuel
 
-**Socle avancé ; candidate de consolidation identifiée ; validation CI intégrée sur son SHA exact encore à effectuer.** Les fonctionnalités majeures ont des preuves ciblées, mais aucune version n'est déclarée prête pour préproduction : la branche candidate doit passer les suites intégrées, puis les services hébergés et les appareils réels doivent être validés.
+**Candidate technique validée par la campagne CI GitHub Actions sur son SHA exact `476cdc239bbccac23517c5795df11d69653dafa0` : 11 workflows sur 11 en SUCCESS.** Cela clôt T0 côté CI candidate. La version n'est pas déclarée prête pour préproduction : les services hébergés, OAuth réel, fournisseur IA réel et appareils physiques restent à valider.
 
 ### Références Git vérifiées
+
+| Branche de validation CI | `integration/candidate-validation-20270102` @ `476cdc239bbccac23517c5795df11d69653dafa0` | Candidate P9 éprouvée ; 11/11 workflows SUCCESS sur ce SHA exact |
 
 | Référence | SHA | Constat |
 |---|---|---|
@@ -49,16 +51,16 @@ Les comparaisons GitHub confirment que la branche P9 est un descendant linéaire
 
 ### T0 — Verrouiller la candidate et ses preuves
 
-**Priorité immédiate — en cours.**
+**CI candidate clôturée — intégration toujours en attente de décision.**
 
 1. Prendre `fix/p9-r3-r5-schema-modernization-20270102` @ `1a2d8a8…` comme candidate de travail, sans fusionner les PR.
 2. Faire une revue finale des différences de code entre la candidate et les têtes #87–#91 ; vérifier qu'aucune fonctionnalité M199 utile n'est absente et que les variantes plus anciennes ne sont pas réintroduites.
-3. Déclencher/rejouer sur le SHA candidat exact les workflows applicables : HOME-NATIVE, M169, M171, M197, M199, M200, M201, M198 et suites P9-R3/R5.
-4. Si un workflow échoue, diagnostiquer uniquement les échecs de cette exécution, corriger la cause et rejouer les suites impactées ; ne pas relancer tout le projet sans nécessité.
-5. Produire une matrice `fonctionnalité → commit → SHA testé → workflow → résultat → réserve`.
-6. Une fois la candidate verte, établir un plan d'intégration ordonné des PR empilées et de la branche P9. Toute fusion effective attend une instruction explicite du propriétaire.
+3. [x] Exécuter les workflows applicables sur le SHA candidat exact : 11 runs GitHub Actions terminés en SUCCESS (matrice détaillée ci-dessous et dans le tableau de bord).
+4. [x] Corriger le test E2E M170-B1 obsolète : navigation native M197+ au lieu d'attendre l'iframe legacy avant le lancement d'un quiz. Ce correctif concerne le test, pas le code applicatif.
+5. [x] Produire la matrice `fonctionnalité → commit → SHA testé → workflow → résultat`.
+6. [ ] Établir un plan d'intégration ordonné des PR empilées et de la branche P9. Toute fusion effective attend une instruction explicite du propriétaire.
 
-**Critère de sortie :** une candidate unique, code/tests cohérents, workflows applicables verts ou écarts résiduels explicitement qualifiés et acceptés.
+**Critère de sortie atteint pour la validation CI :** une candidate unique, 11/11 workflows applicables verts sur le SHA exact `476cdc2…`. Cela ne vaut ni intégration par merge ni acceptation préproduction.
 
 ### T1 — Préproduction et services réels
 
@@ -106,6 +108,30 @@ Les comparaisons GitHub confirment que la branche P9 est un descendant linéaire
 - Recueillir retours, corriger les blocages et décider explicitement de l'ouverture.
 
 **Critère de sortie :** rapport bêta, anomalies triées et décision de lancement documentée.
+
+
+
+### Résultats de la campagne CI candidate — 2 janvier 2027
+
+SHA testé : `476cdc239bbccac23517c5795df11d69653dafa0`, branche `integration/candidate-validation-20270102`.
+
+| Workflow | Run | Conclusion |
+|---|---:|---|
+| Progression and runtime hardening tests | [53295107399](https://github.com/Valarkh/flamquiz/actions/runs/53295107399) | SUCCESS |
+| M201 AI quota contract | [53295107377](https://github.com/Valarkh/flamquiz/actions/runs/53295107377) | SUCCESS |
+| M197 native and legacy photo proof | [53295107438](https://github.com/Valarkh/flamquiz/actions/runs/53295107438) | SUCCESS |
+| M200 P9-R4 revisions | [53295107431](https://github.com/Valarkh/flamquiz/actions/runs/53295107431) | SUCCESS |
+| Runtime independent validation | [53295107477](https://github.com/Valarkh/flamquiz/actions/runs/53295107477) | SUCCESS |
+| P9-R2 photo fail-closed | [53295107546](https://github.com/Valarkh/flamquiz/actions/runs/53295107546) | SUCCESS |
+| M169 offline resilience | [53295107429](https://github.com/Valarkh/flamquiz/actions/runs/53295107429) | SUCCESS |
+| M199 offline application shell | [53295107439](https://github.com/Valarkh/flamquiz/actions/runs/53295107439) | SUCCESS |
+| M171 adaptive quiz | [53295107436](https://github.com/Valarkh/flamquiz/actions/runs/53295107436) | SUCCESS |
+| P9-R5 guest erasure | [53295107461](https://github.com/Valarkh/flamquiz/actions/runs/53295107461) | SUCCESS |
+| HOME-NATIVE-V1 | [53295107433](https://github.com/Valarkh/flamquiz/actions/runs/53295107433) | SUCCESS |
+
+Le premier passage avait révélé un sélecteur M170-B1 obsolète. Le test attendait « Mes révisions » dans l'iframe legacy, alors que depuis M197 l'espace enfant utilise la navigation native et que l'iframe n'est montée qu'au lancement d'un quiz. Le test a été corrigé pour cliquer la navigation native puis attendre le titre de la vue « Mes quiz / Révisions ». Sur le SHA final ci-dessus, M171, M169, HOME-NATIVE, M197, M199, M200, M201, P9-R2, P9-R5, progression/runtime hardening et runtime independent validation sont tous SUCCESS. Le skip conditionnel historique reste qualifié comme tel.
+
+La branche de validation est dérivée de P9 et contient les adaptations nécessaires aux filtres CI ainsi que ce correctif de test. Aucun code applicatif, migration ou donnée utilisateur n'a été modifié dans le correctif M170-B1. La validation CI ne certifie pas les services hébergés, OAuth Google réel, fournisseur IA externe, appareils physiques ou production.
 
 ## 4. Définition de clôture du plan technique
 
