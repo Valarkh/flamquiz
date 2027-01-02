@@ -1,0 +1,546 @@
+{
+  "kind": "P9-R4 Chromium investigation baseline; not a target specification",
+  "externalRequestPolicy": "Non-loopback HTTP requests are logged without query and aborted; loopback traffic is not mocked",
+  "phases": {
+    "discovery": {
+      "configRequests": 1,
+      "authRequests": 0,
+      "businessApiRequests": 1,
+      "externalOrigins": []
+    },
+    "guestStart": {
+      "authPaths": [
+        {
+          "method": "POST",
+          "path": "/auth/v1/signup",
+          "status": 200
+        }
+      ],
+      "api": [
+        {
+          "method": "POST",
+          "path": "/devices/enroll",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/family/snapshot",
+          "status": 403
+        }
+      ]
+    },
+    "bootstrap": {
+      "api": [
+        {
+          "method": "POST",
+          "path": "/guest/bootstrap",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/profiles/:uuid/ai/quota",
+          "status": 200
+        }
+      ]
+    },
+    "restore": {
+      "auth": [],
+      "api": [
+        {
+          "method": "GET",
+          "path": "/revision-keyring",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/family/snapshot",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/family/deletions",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/profiles/:uuid/ai/quota",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/family/snapshot",
+          "status": 200
+        }
+      ]
+    }
+  },
+  "storage": {
+    "discovery": {
+      "localStorage": [
+        {
+          "key": "hashed-key",
+          "keySha256": "edb1c818bc9dce1bc1b6908d382a558b2c8bc46b527a47697a87ec4d182f5d31",
+          "valueLength": 453,
+          "valueSha256": "c18a97d89d0ba99c5fb3c5dcd33d5fa7634280661dbe5d70957c7faf8d9239a4"
+        }
+      ],
+      "hasAuthSession": false,
+      "hasDeviceId": false,
+      "hasConversionIntent": false,
+      "indexedDBCount": 0,
+      "indexedDBNameHashes": [],
+      "nonShellServiceWorkerCount": 0,
+      "shellServiceWorkerCount": 1
+    },
+    "guestStart": {
+      "localStorage": [
+        {
+          "key": "flamquiz.device-id.v1",
+          "keySha256": null,
+          "valueLength": 36,
+          "valueSha256": "26b0477e69dc997e3abdc1e6f016b843a52153f79d42eae601c5905fbe959f82"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "edb1c818bc9dce1bc1b6908d382a558b2c8bc46b527a47697a87ec4d182f5d31",
+          "valueLength": 453,
+          "valueSha256": "c18a97d89d0ba99c5fb3c5dcd33d5fa7634280661dbe5d70957c7faf8d9239a4"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "9c3238f21d539e047f16919f6307f39e5c74b47569ec4ac034a8cf969ee0a9bd",
+          "valueLength": 17,
+          "valueSha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "supabase.auth-storage",
+          "keySha256": null,
+          "valueLength": 1111,
+          "valueSha256": "10096125074d80e1cceb90b31dea5256e89a7ca0606ddb1e269e0074a81c74ab"
+        }
+      ],
+      "hasAuthSession": true,
+      "hasDeviceId": true,
+      "hasConversionIntent": false,
+      "indexedDBCount": 0,
+      "indexedDBNameHashes": [],
+      "nonShellServiceWorkerCount": 0,
+      "shellServiceWorkerCount": 1
+    },
+    "restore": {
+      "localStorage": [
+        {
+          "key": "flamquiz.device-id.v1",
+          "keySha256": null,
+          "valueLength": 36,
+          "valueSha256": "26b0477e69dc997e3abdc1e6f016b843a52153f79d42eae601c5905fbe959f82"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "edb1c818bc9dce1bc1b6908d382a558b2c8bc46b527a47697a87ec4d182f5d31",
+          "valueLength": 453,
+          "valueSha256": "c18a97d89d0ba99c5fb3c5dcd33d5fa7634280661dbe5d70957c7faf8d9239a4"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "84a4f19afffecbb63871d3cc69845080fcd2dc14dfe06177a361b52abfeecd32",
+          "valueLength": 630,
+          "valueSha256": "2592447c6f5709a84a64b92acd4b008a0d901d5de21587dfb9f3fc11ca15ba68"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "9c3238f21d539e047f16919f6307f39e5c74b47569ec4ac034a8cf969ee0a9bd",
+          "valueLength": 17,
+          "valueSha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "supabase.auth-storage",
+          "keySha256": null,
+          "valueLength": 1111,
+          "valueSha256": "10096125074d80e1cceb90b31dea5256e89a7ca0606ddb1e269e0074a81c74ab"
+        }
+      ],
+      "hasAuthSession": true,
+      "hasDeviceId": true,
+      "hasConversionIntent": false,
+      "indexedDBCount": 0,
+      "indexedDBNameHashes": [],
+      "nonShellServiceWorkerCount": 0,
+      "shellServiceWorkerCount": 1
+    }
+  },
+  "databaseDeltas": {
+    "discovery": {
+      "auth_users": 0,
+      "families": 0,
+      "profiles": 0,
+      "devices": 0,
+      "guest_profiles": 0,
+      "allocations": 0
+    },
+    "guestStart": {
+      "auth_users": 1,
+      "families": 0,
+      "profiles": 0,
+      "devices": 1,
+      "guest_profiles": 0,
+      "allocations": 0
+    },
+    "bootstrap": {
+      "auth_users": 1,
+      "families": 1,
+      "profiles": 1,
+      "devices": 1,
+      "guest_profiles": 1,
+      "allocations": 1
+    },
+    "restore": {
+      "auth_users": 1,
+      "families": 1,
+      "profiles": 1,
+      "devices": 1,
+      "guest_profiles": 1,
+      "allocations": 1
+    }
+  },
+  "direct": {
+    "restoredSnapshot": {
+      "status": 200,
+      "access": {
+        "kind": "guest",
+        "state": "guest_active"
+      }
+    }
+  },
+  "offline": {},
+  "requests": [
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/",
+      "resourceType": "document",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-CDKWmaZ8.js",
+      "resourceType": "script",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-BtGku1Sm.css",
+      "resourceType": "stylesheet",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/runtime-config.json",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/revision-keyring",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "guest-start",
+      "method": "POST",
+      "origin": "http://127.0.0.1:54321",
+      "path": "/auth/v1/signup",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "guest-start",
+      "method": "POST",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/devices/enroll",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 201
+    },
+    {
+      "phase": "guest-start",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "guest-start",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 403
+    },
+    {
+      "phase": "guest-start",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "bootstrap",
+      "method": "POST",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/guest/bootstrap",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 201
+    },
+    {
+      "phase": "bootstrap",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "bootstrap",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/",
+      "resourceType": "document",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-BtGku1Sm.css",
+      "resourceType": "stylesheet",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-CDKWmaZ8.js",
+      "resourceType": "script",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/runtime-config.json",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/revision-keyring",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/deletions",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "POST",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/quizzes",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 201
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrorCounts": [
+    1
+  ]
+}

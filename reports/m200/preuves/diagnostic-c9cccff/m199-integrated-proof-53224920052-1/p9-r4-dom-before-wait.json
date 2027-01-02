@@ -1,0 +1,45 @@
+{
+  "name": "p9-r4-dom-before-wait",
+  "headSha": "c9cccff2eafd2cc96bb0a745d162c89a424fa9fe",
+  "runId": "53224920052",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T00:46:59.108Z",
+  "facts": {
+    "screen": "child-space",
+    "navigation": [
+      {
+        "view": "home",
+        "label": "Accueil",
+        "current": "page"
+      },
+      {
+        "view": "quizzes",
+        "label": "Mes quiz / Révisions",
+        "current": null
+      },
+      {
+        "view": "progression",
+        "label": "Progression",
+        "current": null
+      },
+      {
+        "view": "catalogue",
+        "label": "Catalogue",
+        "current": null
+      }
+    ],
+    "headings": [
+      "Bonjour Investigation R4 fdee71ba-f2a4-43f8-a49b-597253020d48",
+      "Ma progression",
+      "Mes activités",
+      "Création par photo"
+    ],
+    "quizIds": [],
+    "pausedQuizIds": [],
+    "gameFrameCount": 0,
+    "compatibilityBridge": true,
+    "offlineShell": "ready",
+    "navigatorOnLine": true,
+    "nativeContentExcerpt": "Niveau 6eBonjour Investigation R4 fdee71ba-f2a4-43f8-a49b-597253020d48Retrouve tes quiz et ta progression. Ma progressionServeur vérifié Progression vérifiée par le serveur : 0 / 19 badges acquis · 0 étoiles historiques 0 leçons explorées, 0 maîtrisées (meilleurs scores courants) Snapshot serveur vérifié pour ce profil. Mes activitésTous mes quiz Quiz à jour depuis le serveur. Aucun quiz enregistré pour le moment. Création par photo JPEG, PNG ou WebP · 4 Mo maximum par image · 12000 px par côté et 40 Mpx à la source · 1 à 3 photos · sortie JPEG limitée à 1600 px. Photos de la leçon JPEG, PNG ou WebP · 4 Mo maximum par image · 12000 px par côté et 40 Mpx à la source · 1 à 3 photos · sortie JPEG limitée à 1600 px. Lancer la création"
+  }
+}

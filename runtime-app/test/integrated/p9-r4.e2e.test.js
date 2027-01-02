@@ -48,11 +48,9 @@ function requestFact(request, phase) {
   };
 }
 
-async function newAppContext(t) {
-  const context = await state.browser.newContext();
-  const page = await context.newPage();
+async function wireAppPage(entry, page) {
+  entry.page = page;
   page.setDefaultTimeout(30000);
-  const entry = { context, page, phase: 'setup', records: [], requestRecords: new WeakMap(), pageErrors: [], consoleErrorCount: 0 };
   page.on('request', request => {
     if (!/^https?:$/.test(new URL(request.url()).protocol)) return;
     const record = requestFact(request, entry.phase);
@@ -69,7 +67,9 @@ async function newAppContext(t) {
   });
   page.on('pageerror', error => entry.pageErrors.push(error.message.slice(0, 300)));
   page.on('console', message => {
-    if (message.type() === 'error') entry.consoleErrorCount += 1;
+    if (message.type() !== 'error') return;
+    entry.consoleErrorCount += 1;
+    entry.consoleErrors.push({ phase: entry.phase, text: message.text().slice(0, 300) });
   });
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -79,9 +79,30 @@ async function newAppContext(t) {
     }
     await route.continue();
   });
+}
+
+async function newAppContext(t, contextOptions = {}) {
+  const context = await state.browser.newContext(contextOptions);
+  const entry = {
+    context,
+    page: null,
+    phase: 'setup',
+    records: [],
+    requestRecords: new WeakMap(),
+    pageErrors: [],
+    consoleErrorCount: 0,
+    consoleErrors: []
+  };
   state.contexts.push(entry);
   t.after(async () => { await context.close().catch(() => {}); });
+  await wireAppPage(entry, await context.newPage());
   return entry;
+}
+
+async function reopenAppPage(entry) {
+  const page = await entry.context.newPage();
+  await wireAppPage(entry, page);
+  return page;
 }
 
 async function databaseCounts() {
@@ -184,6 +205,58 @@ function apiRequests(entry, phase) {
   return phaseRequests(entry, phase).filter(record => record.origin === API_ORIGIN);
 }
 
+async function captureRevisionDom(page, name, frame = null) {
+  const facts = await (frame || page).evaluate(() => ({
+    screen: document.querySelector('[data-screen]')?.getAttribute('data-screen') || null,
+    navigation: [...document.querySelectorAll('[data-native-nav]')].map(button => ({
+      view: button.getAttribute('data-native-nav'),
+      label: button.textContent.trim(),
+      current: button.getAttribute('aria-current')
+    })),
+    headings: [...document.querySelectorAll('h1, h2')].map(heading => heading.textContent.trim()).slice(0, 30),
+    quizIds: [...document.querySelectorAll('[data-native-quiz][data-quiz-id]')].map(button => button.getAttribute('data-quiz-id')),
+    pausedQuizIds: [...document.querySelectorAll('[data-paused-quiz]')].map(section => section.getAttribute('data-paused-quiz')),
+    gameFrameCount: document.querySelectorAll('iframe.game-frame').length,
+    compatibilityBridge: Boolean(window.__FLAMQUIZ_COMPAT__),
+    offlineShell: document.documentElement.dataset.offlineShell || null,
+    navigatorOnLine: navigator.onLine,
+    nativeContentExcerpt: (document.querySelector('[data-native-content]')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500),
+    appExcerpt: (document.querySelector('#app')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500)
+  }));
+  const payload = {
+    name,
+    headSha: process.env.CI_HEAD_SHA || process.env.GITHUB_SHA || null,
+    runId: process.env.GITHUB_RUN_ID || null,
+    runAttempt: process.env.GITHUB_RUN_ATTEMPT || null,
+    capturedAt: new Date().toISOString(),
+    facts
+  };
+  mkdirSync(EVIDENCE_DIR, { recursive: true });
+  writeFileSync(`${EVIDENCE_DIR}/${name}.json`, JSON.stringify(payload, null, 2) + '\n', { mode: 0o600 });
+  if (frame) await frame.locator('#app').screenshot({ path: `${EVIDENCE_DIR}/${name}.png` });
+  else await page.screenshot({ path: `${EVIDENCE_DIR}/${name}.png`, fullPage: true });
+  evidence.dom ||= {};
+  evidence.dom[name] = payload;
+}
+
+async function openGuestChildSpace(page) {
+  await page.locator('#open-guest-game').waitFor({ timeout: 40000 });
+  await page.locator('#open-guest-game').click();
+  await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
+  await page.locator('.native-hero').waitFor({ timeout: 40000 });
+  await page.waitForFunction(() => Boolean(window.__FLAMQUIZ_COMPAT__));
+}
+
+async function showNativeQuiz(page, quizId, captureName) {
+  await page.locator('[data-native-nav=quizzes]').click();
+  await page.getByRole('heading', { name: 'Mes quiz / Révisions', exact: true }).waitFor({ timeout: 40000 });
+  const quizButton = page.locator(`[data-native-quiz][data-quiz-id="${quizId}"]`);
+  await quizButton.waitFor({ timeout: 40000 });
+  assert.match(await quizButton.innerText(), /Quiz synthétique P9-R4/);
+  await captureRevisionDom(page, captureName);
+  return quizButton;
+}
+
 async function attemptCount(profileId) {
   const rows = await state.sql`
     select count(*)::int as count from flamquiz.attempts where profile_id = ${profileId}
@@ -203,6 +276,7 @@ test.after(async () => {
   evidence.requests = state.contexts.flatMap(entry => entry.records);
   evidence.pageErrors = state.contexts.flatMap(entry => entry.pageErrors);
   evidence.consoleErrorCounts = state.contexts.map(entry => entry.consoleErrorCount);
+  evidence.consoleErrors = state.contexts.flatMap(entry => entry.consoleErrors);
   mkdirSync(EVIDENCE_DIR, { recursive: true });
   writeFileSync(`${EVIDENCE_DIR}/p9-r4-browser-evidence.json`, JSON.stringify(evidence, null, 2) + '\n', { mode: 0o600 });
 });
@@ -210,7 +284,8 @@ test.after(async () => {
 test('P9-R4 Chromium — découverte, identité, restauration et interruption réseau réelles', async t => {
   const baseline = await databaseCounts();
   const entry = await newAppContext(t);
-  const { page, context } = entry;
+  let page = entry.page;
+  const context = entry.context;
   const displayName = `Investigation R4 ${randomUUID()}`;
 
   entry.phase = 'discovery';
@@ -312,6 +387,7 @@ test('P9-R4 Chromium — découverte, identité, restauration et interruption r�
   const published = await browserApi(page, `/profiles/${guest.profile_id}/quizzes`, 'POST', {
     quizId,
     chapterId: 'investigation-p9-r4',
+    lessonId: 'investigation-p9-r4',
     title: 'Quiz synthétique P9-R4',
     subject: 'Maths',
     quizType: 'training',
@@ -322,10 +398,67 @@ test('P9-R4 Chromium — découverte, identité, restauration et interruption r�
   });
   assert.equal(published.status, 201);
   const quizVersion = published.body.quiz.quizVersion;
-  await page.locator('#open-guest-game').click();
-  await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
-  await page.frameLocator('iframe.game-frame').getByText('Mes révisions').waitFor({ timeout: 40000 });
-  await page.waitForFunction(() => Boolean(window.__FLAMQUIZ_COMPAT__));
+  const document = await browserApi(page, `/profiles/${guest.profile_id}/documents/${quizId}`, 'PUT', {
+    baseRevision: 0,
+    data: {
+      id: quizId,
+      quizId,
+      quizVersion,
+      title: 'Quiz synthétique P9-R4',
+      subject: 'Maths',
+      subjectId: 'Maths',
+      level: '6e',
+      levelId: '6e',
+      chapterId: 'investigation-p9-r4',
+      chapitre: 'Investigation P9-R4',
+      lessonId: 'investigation-p9-r4',
+      quizType: 'training',
+      train: true,
+      questions: [
+        {
+          q: 'Combien font 2 + 2 ?',
+          choices: ['4', '5'],
+          answer: 0,
+          why: '2 + 2 = 4.',
+          tip: 'Fixture synthétique P9-R4.',
+          choiceIds: ['q1-c1', 'q1-c2']
+        },
+        {
+          q: 'Combien font 3 + 3 ?',
+          choices: ['5', '6'],
+          answer: 1,
+          why: '3 + 3 = 6.',
+          tip: 'Fixture synthétique P9-R4.',
+          choiceIds: ['q2-c1', 'q2-c2']
+        }
+      ],
+      best: null
+    }
+  });
+  assert.equal(document.status, 200);
+  await openGuestChildSpace(page);
+  const quizButton = await showNativeQuiz(page, quizId, 'p9-r4-native-revisions-online');
+
+  await quizButton.click();
+  const gameFrame = page.frameLocator('iframe.game-frame');
+  await gameFrame.locator('canvas[role="img"]').first().waitFor({ timeout: 40000 });
+  await captureRevisionDom(page, 'p9-r4-native-quiz-launched');
+  const legacyFrame = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
+  assert.ok(legacyFrame, 'le parcours legacy doit être initialisé après le lancement du quiz');
+  await legacyFrame.evaluate(() => reviews());
+  await legacyFrame.getByText('Mes révisions', { exact: true }).waitFor({ timeout: 40000 });
+  assert.match(await legacyFrame.locator('#app').innerText(), /Quiz synthétique P9-R4/);
+  await captureRevisionDom(page, 'p9-r4-legacy-revisions-online', legacyFrame);
+
+  await page.locator('#native-game-home').click();
+  await page.locator(`[data-paused-quiz="${quizId}"]`).waitFor({ timeout: 40000 });
+  await page.locator('#abandon-quiz').click();
+  await page.locator(`[data-paused-quiz="${quizId}"]`).waitFor({ state: 'detached', timeout: 40000 });
+  await page.locator('[data-native-nav=home]').click();
+  await page.locator('.native-hero').waitFor({ timeout: 40000 });
+  await page.locator('[data-native-nav=quizzes]').click();
+  await quizButton.waitFor({ timeout: 40000 });
+  await captureRevisionDom(page, 'p9-r4-native-internal-navigation');
   await page.evaluate(async () => {
     await window.__FLAMQUIZ_COMPAT__.syncPendingCompletions();
     return true;
@@ -356,6 +489,41 @@ test('P9-R4 Chromium — découverte, identité, restauration et interruption r�
   assert.ok(evidence.storage.offline.indexedDBCount > 0);
   evidence.offline.during = { ...offlineResult, serverAttempts: attemptsOffline };
 
+  entry.phase = 'offline-reload';
+  const offlineReloadResponse = await page.reload({ waitUntil: 'domcontentloaded', timeout: 40000 });
+  assert.equal(offlineReloadResponse.status(), 200);
+  assert.equal(offlineReloadResponse.fromServiceWorker(), true);
+  assert.equal(await page.evaluate(() => navigator.onLine), false);
+  await openGuestChildSpace(page);
+  await showNativeQuiz(page, quizId, 'p9-r4-native-revisions-offline-reload');
+  assert.equal(await attemptCount(guest.profile_id), 0);
+  evidence.offline.reload = {
+    status: offlineReloadResponse.status(),
+    fromServiceWorker: offlineReloadResponse.fromServiceWorker(),
+    navigatorOnLine: false,
+    serverAttempts: 0
+  };
+
+  entry.phase = 'offline-reopen';
+  await page.close();
+  page = await reopenAppPage(entry);
+  const offlineReopenResponse = await page.goto(APP_ORIGIN + '/', { waitUntil: 'domcontentloaded', timeout: 40000 });
+  assert.equal(offlineReopenResponse.status(), 200);
+  assert.equal(offlineReopenResponse.fromServiceWorker(), true);
+  assert.equal(await page.evaluate(() => navigator.onLine), false);
+  await openGuestChildSpace(page);
+  await showNativeQuiz(page, quizId, 'p9-r4-native-revisions-offline-reopen');
+  assert.equal(await attemptCount(guest.profile_id), 0);
+  evidence.storage.offlineReopen = await storageFact(page);
+  assert.ok(evidence.storage.offlineReopen.indexedDBCount > 0);
+  evidence.offline.reopen = {
+    scope: 'page closed then reopened in the same Chromium context',
+    status: offlineReopenResponse.status(),
+    fromServiceWorker: offlineReopenResponse.fromServiceWorker(),
+    navigatorOnLine: false,
+    serverAttempts: 0
+  };
+
   entry.phase = 'reconnect';
   await context.setOffline(false);
   await page.evaluate(async () => {
@@ -363,7 +531,12 @@ test('P9-R4 Chromium — découverte, identité, restauration et interruption r�
     return true;
   });
   await waitForSql('reconnected attempt', () => attemptCount(guest.profile_id), count => count === 1);
+  await page.evaluate(async () => {
+    await window.__FLAMQUIZ_COMPAT__.syncPendingCompletions();
+    return true;
+  });
   const attemptsReconnected = await attemptCount(guest.profile_id);
+  assert.equal(attemptsReconnected, 1);
   const reconnectedDirect = await browserApi(page, '/family/snapshot');
   assert.equal(reconnectedDirect.status, 200);
   evidence.offline.afterReconnect = {
@@ -374,10 +547,29 @@ test('P9-R4 Chromium — découverte, identité, restauration et interruption r�
       .map(record => record.status ?? null)
   };
   evidence.phases.offline = {
-    failedLoopbackRequests: phaseRequests(entry, 'offline').filter(record => record.failed).map(record => ({ method: record.method, origin: record.origin, path: record.path }))
+    failedLoopbackRequests: ['offline', 'offline-reload', 'offline-reopen']
+      .flatMap(phase => phaseRequests(entry, phase))
+      .filter(record => record.failed)
+      .map(record => ({ method: record.method, origin: record.origin, path: record.path }))
   };
   evidence.phases.reconnect = {
     api: apiRequests(entry, 'reconnect').map(record => ({ method: record.method, path: record.path, status: record.status ?? null }))
   };
-  assert.deepEqual(entry.pageErrors, []);
+
+  const storageState = await context.storageState();
+  await context.close();
+  const reopenedEntry = await newAppContext(t, { storageState });
+  reopenedEntry.phase = 'new-context-online';
+  const reopenedPage = reopenedEntry.page;
+  const newContextResponse = await reopenedPage.goto(APP_ORIGIN + '/', { waitUntil: 'domcontentloaded', timeout: 40000 });
+  assert.equal(newContextResponse.status(), 200);
+  await openGuestChildSpace(reopenedPage);
+  await showNativeQuiz(reopenedPage, quizId, 'p9-r4-native-revisions-new-context-online');
+  assert.equal(await attemptCount(guest.profile_id), 1);
+  evidence.offline.newContextOnline = {
+    scope: 'fresh Chromium context restored from storageState after reconnection',
+    status: newContextResponse.status(),
+    serverAttempts: 1
+  };
+  for (const appEntry of state.contexts) assert.deepEqual(appEntry.pageErrors, []);
 });

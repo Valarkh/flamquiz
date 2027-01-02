@@ -1,0 +1,41 @@
+{
+  "name": "p9-r4-native-quiz-launched",
+  "headSha": "05b8c8994f06fd4708d44eaff6f26181b5282255",
+  "runId": "53226831923",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T01:04:38.704Z",
+  "facts": {
+    "screen": "child-space",
+    "navigation": [
+      {
+        "view": "home",
+        "label": "Accueil",
+        "current": null
+      },
+      {
+        "view": "quizzes",
+        "label": "Mes quiz / Révisions",
+        "current": null
+      },
+      {
+        "view": "progression",
+        "label": "Progression",
+        "current": null
+      },
+      {
+        "view": "catalogue",
+        "label": "Catalogue",
+        "current": null
+      }
+    ],
+    "headings": [],
+    "quizIds": [],
+    "pausedQuizIds": [],
+    "gameFrameCount": 1,
+    "compatibilityBridge": true,
+    "offlineShell": "ready",
+    "navigatorOnLine": true,
+    "nativeContentExcerpt": "",
+    "appExcerpt": "Flam’Quiz Investigation R4 e00a1064-1675-4753-a22a-8e88a2fd3ff6 · Niveau 6e ← Espace invité Compte adulte Accueil Mes quiz / Révisions Progression Catalogue Crédits de découverte : 3 / 3 générations disponibles 0 génération(s) publiée(s). Lecteur de quizSauvegarder et revenir à l’accueil"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "01b-private-config-rejected",
+  "headSha": "0186d82de491b4fb375b21c930f2abbc7072a82f",
+  "runId": "53225987627",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T00:56:12.638Z",
+  "facts": {
+    "result": {
+      "reply": {
+        "ok": false,
+        "code": "PUBLIC_CONFIG_REJECTED"
+      },
+      "publicKeyPreserved": true
+    }
+  },
+  "screenshot": "01b-private-config-rejected.png"
+}
