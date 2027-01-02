@@ -184,6 +184,38 @@ function apiRequests(entry, phase) {
   return phaseRequests(entry, phase).filter(record => record.origin === API_ORIGIN);
 }
 
+async function captureRevisionDom(page, name) {
+  const facts = await page.evaluate(() => ({
+    screen: document.querySelector('[data-screen]')?.getAttribute('data-screen') || null,
+    navigation: [...document.querySelectorAll('[data-native-nav]')].map(button => ({
+      view: button.getAttribute('data-native-nav'),
+      label: button.textContent.trim(),
+      current: button.getAttribute('aria-current')
+    })),
+    headings: [...document.querySelectorAll('h1, h2')].map(heading => heading.textContent.trim()).slice(0, 30),
+    quizIds: [...document.querySelectorAll('[data-native-quiz][data-quiz-id]')].map(button => button.getAttribute('data-quiz-id')),
+    pausedQuizIds: [...document.querySelectorAll('[data-paused-quiz]')].map(section => section.getAttribute('data-paused-quiz')),
+    gameFrameCount: document.querySelectorAll('iframe.game-frame').length,
+    compatibilityBridge: Boolean(window.__FLAMQUIZ_COMPAT__),
+    offlineShell: document.documentElement.dataset.offlineShell || null,
+    navigatorOnLine: navigator.onLine,
+    nativeContentExcerpt: (document.querySelector('[data-native-content]')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500)
+  }));
+  const payload = {
+    name,
+    headSha: process.env.CI_HEAD_SHA || process.env.GITHUB_SHA || null,
+    runId: process.env.GITHUB_RUN_ID || null,
+    runAttempt: process.env.GITHUB_RUN_ATTEMPT || null,
+    capturedAt: new Date().toISOString(),
+    facts
+  };
+  mkdirSync(EVIDENCE_DIR, { recursive: true });
+  writeFileSync(`${EVIDENCE_DIR}/${name}.json`, JSON.stringify(payload, null, 2) + '\n', { mode: 0o600 });
+  await page.screenshot({ path: `${EVIDENCE_DIR}/${name}.png`, fullPage: true });
+  evidence.dom ||= {};
+  evidence.dom[name] = payload;
+}
+
 async function attemptCount(profileId) {
   const rows = await state.sql`
     select count(*)::int as count from flamquiz.attempts where profile_id = ${profileId}
@@ -324,6 +356,7 @@ test('P9-R4 Chromium — découverte, identité, restauration et interruption r�
   const quizVersion = published.body.quiz.quizVersion;
   await page.locator('#open-guest-game').click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
+  await captureRevisionDom(page, 'p9-r4-dom-before-wait');
   await page.frameLocator('iframe.game-frame').getByText('Mes révisions').waitFor({ timeout: 40000 });
   await page.waitForFunction(() => Boolean(window.__FLAMQUIZ_COMPAT__));
   await page.evaluate(async () => {
