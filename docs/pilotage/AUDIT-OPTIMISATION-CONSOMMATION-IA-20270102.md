@@ -157,3 +157,29 @@ Le champ `cost` reste explicitement `not_measured` tant que le tarif effectif ap
 4. Prototyper OCR local et génération déterministe séparément.
 
 Cette tâche d'agrégation des tokens est désormais le meilleur prochain chantier de code : elle transforme les données d'usage déjà acquises en indicateurs immédiatement exploitables, sans provoquer de consommation API additionnelle.
+
+
+## 9. Première optimisation de métriques livrée sur branche isolée
+
+Branche d'implémentation : `feat/ai-token-metrics-20270102`
+Commit : `136213d0001baaa9f03688287472560227a270bf`
+Workflow : `53339202986` — succès, 229 tests backend unitaires réussis, 0 échec.
+
+La fonction d'agrégation expose maintenant, pour le périmètre famille/profil déjà autorisé :
+- nombre de générations avec usage complet mesuré ;
+- taux de couverture des compteurs ;
+- totaux observés d'entrée et de sortie ;
+- total complet uniquement si toutes les générations terminées du périmètre disposent des deux compteurs ;
+- moyenne de tokens par génération mesurée.
+
+Règle de fiabilité : les usages absents restent `null`, jamais transformés en zéro. Les sommes partielles sont explicitement nommées `observed*` et ne sont pas présentées comme totaux complets. Le coût monétaire reste non mesuré, aucun tarif n'est supposé.
+
+Tests dédiés :
+- somme et moyenne sur plusieurs générations ;
+- compteurs absents ;
+- historique vide ;
+- compteurs partiels non appariés.
+
+Aucun appel Mistral n'a été effectué par ce chantier. Aucun schéma SQL ni donnée persistée n'a été modifié. La route existante `GET /profiles/:id/ai/metrics` renvoie simplement le nouvel objet `tokenUsage` dans ses métriques.
+
+Ce changement reste sur une branche dédiée, non fusionnée et non déployée.
