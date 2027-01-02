@@ -1,4 +1,6 @@
-# Procédure — fournisseur IA temporaire pour les tests Flam’Quiz
+# Procédure historique — fournisseur IA temporaire pour les tests Flam’Quiz
+
+> **Mise à jour du 2 janvier 2027 — décision remplacée :** la décision fournisseur a été prise en faveur de Mistral. Les passages historiques ci-dessous qui désignent OpenAI/GPT-6 Luna comme candidat temporaire sont conservés comme trace de la phase précédente et ne constituent plus la configuration cible. La décision active, le modèle de départ, l'endpoint UE et les réserves sont décrits dans [DECISION-FOURNISSEUR-IA-MISTRAL-20270102.md](DECISION-FOURNISSEUR-IA-MISTRAL-20270102.md). Pour les essais actuels, utiliser uniquement l'adaptateur Mistral ajouté sur la branche `feat/ai-mistral-primary-20270102`, avec des données synthétiques et sans PAYG.
 
 > Date : 2 janvier 2027. Procédure de développement interne ; ce document ne valide aucun fournisseur pour une bêta externe ou une publication publique.
 
