@@ -42,6 +42,10 @@ openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
   -subj '/CN=localhost' >/dev/null 2>&1
 sed \
   -e 's/flamquiz.example.invalid/localhost/g' \
+  -e 's/listen 80;/listen 18080;/g' \
+  -e 's/listen \[::\]:80;/listen [::]:18080;/g' \
+  -e 's/listen 443 ssl http2;/listen 18443 ssl http2;/g' \
+  -e 's/listen \[::\]:443 ssl http2;/listen [::]:18443 ssl http2;/g' \
   -e "s#/etc/letsencrypt/live/localhost/fullchain.pem#$TMP/cert.pem#g" \
   -e "s#/etc/letsencrypt/live/localhost/privkey.pem#$TMP/key.pem#g" \
   "$NGINX_CONF" > "$TMP/site.conf"
