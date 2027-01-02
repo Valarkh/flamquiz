@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveServerBinding } from '../src/server-config.js';
+import { createServer } from 'node:http';
+import { listenServer, resolveServerBinding } from '../src/server-config.js';
 
 test('backend keeps a loopback-only default for local development', () => {
   assert.deepEqual(resolveServerBinding({}), { host: '127.0.0.1', port: 43229 });
@@ -31,4 +32,32 @@ test('backend falls back to local host when HOST is blank', () => {
     resolveServerBinding({ HOST: '   ', PORT: '43230' }),
     { host: '127.0.0.1', port: 43230 }
   );
+});
+
+test('configured listener accepts an HTTP request on its actual bound port', async () => {
+  const server = createServer((request, response) => {
+    response.writeHead(200, { 'content-type': 'text/plain' });
+    response.end('ready');
+  });
+  const binding = await listenServer(server, { HOST: '127.0.0.1', PORT: '0' });
+  try {
+    assert.equal(binding.host, '127.0.0.1');
+    assert.ok(binding.port > 0);
+    const response = await fetch(`http://127.0.0.1:${binding.port}/health`);
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), 'ready');
+  } finally {
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+});
+
+test('configured listener uses the requested network interface', async () => {
+  const server = createServer();
+  const binding = await listenServer(server, { HOST: '127.0.0.1', PORT: '0' });
+  try {
+    assert.equal(server.address().address, '127.0.0.1');
+    assert.equal(binding.host, '127.0.0.1');
+  } finally {
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
 });
