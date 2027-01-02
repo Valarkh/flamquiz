@@ -1,0 +1,2585 @@
+{
+ "date": "2027-01-01",
+ "programme": "C3-2025",
+ "ids_figes": true,
+ "attendus": {
+  "LF1": {
+   "domaine": "lecture",
+   "reformulation": "lecture silencieuse et à voix haute avec phrasé adapté"
+  },
+  "LF2": {
+   "domaine": "lecture",
+   "reformulation": "tenir compte des groupes syntaxiques, de la ponctuation et des liaisons"
+  },
+  "LF3": {
+   "domaine": "lecture",
+   "reformulation": "viser 130 mots par minute en moyenne"
+  },
+  "LE1": {
+   "domaine": "lecture",
+   "reformulation": "lire 10 à 20 lignes avec expressivité en regardant l’auditoire"
+  },
+  "LE2": {
+   "domaine": "lecture",
+   "reformulation": "travailler la mise en voix"
+  },
+  "LE3": {
+   "domaine": "lecture",
+   "reformulation": "rendre les émotions des personnages et les intentions de l’auteur"
+  },
+  "LE4": {
+   "domaine": "lecture",
+   "reformulation": "rendre intonation, rythme et personnages du dialogue"
+  },
+  "LE5": {
+   "domaine": "lecture",
+   "reformulation": "prendre plaisir à lire et partager"
+  },
+  "LC1": {
+   "domaine": "lecture",
+   "reformulation": "dégager le sens global et devenir autonome"
+  },
+  "LC2": {
+   "domaine": "lecture",
+   "reformulation": "dégager les caractéristiques d’un texte et son genre"
+  },
+  "LC3": {
+   "domaine": "lecture",
+   "reformulation": "repérer des informations plus ou moins saillantes et inférer sur de larges extraits"
+  },
+  "LC4": {
+   "domaine": "lecture",
+   "reformulation": "repérer explicite, implicite, liens logiques, reprises nominales"
+  },
+  "LC5": {
+   "domaine": "lecture",
+   "reformulation": "justifier réponses et interprétations"
+  },
+  "LD1": {
+   "domaine": "lecture",
+   "reformulation": "identifier nature et source d’un document"
+  },
+  "LD2": {
+   "domaine": "lecture",
+   "reformulation": "rencontrer images, tableaux, schémas, articles"
+  },
+  "LD3": {
+   "domaine": "lecture",
+   "reformulation": "comparer des documents de genres différents"
+  },
+  "LD4": {
+   "domaine": "lecture",
+   "reformulation": "relier les informations d’un document composite"
+  },
+  "LD5": {
+   "domaine": "lecture",
+   "reformulation": "interpréter les éléments essentiels d’une image fixe"
+  },
+  "LO1": {
+   "domaine": "lecture",
+   "reformulation": "lire des œuvres intégrales en classe et en lecture cursive"
+  },
+  "LO2": {
+   "domaine": "lecture",
+   "reformulation": "développer sa culture littéraire et artistique"
+  },
+  "LO3": {
+   "domaine": "lecture",
+   "reformulation": "relier le texte à son expérience et à d’autres références"
+  },
+  "LO4": {
+   "domaine": "lecture",
+   "reformulation": "évoquer spontanément sa lecture"
+  },
+  "LO5": {
+   "domaine": "lecture",
+   "reformulation": "appuyer compréhension et interprétation sur des éléments précis"
+  },
+  "LO6": {
+   "domaine": "lecture",
+   "reformulation": "partager et débattre"
+  },
+  "LO7": {
+   "domaine": "lecture",
+   "reformulation": "prendre plaisir à lire et partager"
+  },
+  "LO8": {
+   "domaine": "lecture",
+   "reformulation": "s’engager et persévérer"
+  },
+  "CU1": {
+   "domaine": "culture",
+   "reformulation": "récits des origines : un texte fondateur, des mythes et contes étiologiques comparés"
+  },
+  "CU2": {
+   "domaine": "culture",
+   "reformulation": "poésie : images et pouvoir d’évocation, recueil ou groupement"
+  },
+  "CU3": {
+   "domaine": "culture",
+   "reformulation": "théâtre : la ruse et sa mise en scène"
+  },
+  "CU4": {
+   "domaine": "culture",
+   "reformulation": "aventure : ses ressorts, récits personnels"
+  },
+  "CU5": {
+   "domaine": "culture",
+   "reformulation": "monstres : altérité, visée d’un conte ou récit, création"
+  },
+  "EM1": {
+   "domaine": "ecriture",
+   "reformulation": "copier lisiblement sans erreur d’orthographe ni de ponctuation"
+  },
+  "EM2": {
+   "domaine": "ecriture",
+   "reformulation": "soigner lisibilité et mise en forme"
+  },
+  "EA1": {
+   "domaine": "ecriture",
+   "reformulation": "écrire pour résumer ou synthétiser"
+  },
+  "EA2": {
+   "domaine": "ecriture",
+   "reformulation": "écrire pour argumenter et justifier"
+  },
+  "EA3": {
+   "domaine": "ecriture",
+   "reformulation": "s’approprier l’essentiel d’une leçon"
+  },
+  "EA4": {
+   "domaine": "ecriture",
+   "reformulation": "hiérarchiser des idées"
+  },
+  "EA5": {
+   "domaine": "ecriture",
+   "reformulation": "écrits courts pour appliquer règles et lexique"
+  },
+  "EP1": {
+   "domaine": "ecriture",
+   "reformulation": "expérimenter des situations : résumer, synthétiser"
+  },
+  "EP2": {
+   "domaine": "ecriture",
+   "reformulation": "écrire très souvent des textes personnels : avis justifié, récit, explication d’une démarche"
+  },
+  "EP3": {
+   "domaine": "ecriture",
+   "reformulation": "utiliser le brouillon"
+  },
+  "EP4": {
+   "domaine": "ecriture",
+   "reformulation": "respecter les codes de l’écrit"
+  },
+  "EP5": {
+   "domaine": "ecriture",
+   "reformulation": "veiller à la cohérence"
+  },
+  "EP6": {
+   "domaine": "ecriture",
+   "reformulation": "améliorer son texte"
+  },
+  "EP7": {
+   "domaine": "ecriture",
+   "reformulation": "réviser selon les normes"
+  },
+  "OE1": {
+   "domaine": "oral",
+   "reformulation": "maintenir une écoute active orientée par un but"
+  },
+  "OE2": {
+   "domaine": "oral",
+   "reformulation": "comprendre le message d’un tiers ou d’un média"
+  },
+  "OE3": {
+   "domaine": "oral",
+   "reformulation": "reformuler l’explicite et l’implicite entendus"
+  },
+  "OE4": {
+   "domaine": "oral",
+   "reformulation": "identifier les genres de discours"
+  },
+  "OE5": {
+   "domaine": "oral",
+   "reformulation": "exprimer son ressenti"
+  },
+  "OD1": {
+   "domaine": "oral",
+   "reformulation": "produire un propos oral clair et organisé"
+  },
+  "OD2": {
+   "domaine": "oral",
+   "reformulation": "lire devant un public de façon claire et expressive"
+  },
+  "OD3": {
+   "domaine": "oral",
+   "reformulation": "utiliser l’oral pour réfléchir"
+  },
+  "OP1": {
+   "domaine": "oral",
+   "reformulation": "respecter les codes de la communication"
+  },
+  "OP2": {
+   "domaine": "oral",
+   "reformulation": "construire et ajuster son propos"
+  },
+  "OP3": {
+   "domaine": "oral",
+   "reformulation": "adapter son discours à la situation"
+  },
+  "OP4": {
+   "domaine": "oral",
+   "reformulation": "porter un regard critique sur l’oral"
+  },
+  "OP5": {
+   "domaine": "oral",
+   "reformulation": "tenir compte de ce qui a été dit"
+  },
+  "VE1": {
+   "domaine": "vocabulaire",
+   "reformulation": "vocabulaire spécifique de différents univers"
+  },
+  "VE2": {
+   "domaine": "vocabulaire",
+   "reformulation": "choisir une stratégie pour un mot inconnu"
+  },
+  "VR1": {
+   "domaine": "vocabulaire",
+   "reformulation": "composer et décomposer des mots"
+  },
+  "VR2": {
+   "domaine": "vocabulaire",
+   "reformulation": "différencier mots simples, dérivés, composés"
+  },
+  "VR3": {
+   "domaine": "vocabulaire",
+   "reformulation": "synonymes et antonymes de même classe"
+  },
+  "VR4": {
+   "domaine": "vocabulaire",
+   "reformulation": "étymologie et évolution du sens"
+  },
+  "VM1": {
+   "domaine": "vocabulaire",
+   "reformulation": "réemployer le vocabulaire spécifique en respectant le registre"
+  },
+  "VM2": {
+   "domaine": "vocabulaire",
+   "reformulation": "employer les mots polysémiques"
+  },
+  "VM3": {
+   "domaine": "vocabulaire",
+   "reformulation": "orthographier les mots fréquents en autonomie"
+  },
+  "GA1": {
+   "domaine": "grammaire",
+   "reformulation": "consolider l’analyse de la phrase simple"
+  },
+  "GA2": {
+   "domaine": "grammaire",
+   "reformulation": "identifier tous les constituants"
+  },
+  "GA3": {
+   "domaine": "grammaire",
+   "reformulation": "distinguer attribut du sujet et COD"
+  },
+  "GA4": {
+   "domaine": "grammaire",
+   "reformulation": "manipulations et construction du verbe"
+  },
+  "GN1": {
+   "domaine": "grammaire",
+   "reformulation": "identifier les pronoms personnels et leur fonction"
+  },
+  "GN2": {
+   "domaine": "grammaire",
+   "reformulation": "relier pronom et antécédent"
+  },
+  "GN3": {
+   "domaine": "grammaire",
+   "reformulation": "identifier le groupe nominal quelle que soit sa fonction"
+  },
+  "GN4": {
+   "domaine": "grammaire",
+   "reformulation": "distinguer épithète et complément du nom"
+  },
+  "GP1": {
+   "domaine": "grammaire",
+   "reformulation": "comprendre la notion de proposition"
+  },
+  "GP2": {
+   "domaine": "grammaire",
+   "reformulation": "distinguer phrase simple et complexe"
+  },
+  "GP3": {
+   "domaine": "grammaire",
+   "reformulation": "juxtaposition, coordination, subordination"
+  },
+  "GP4": {
+   "domaine": "grammaire",
+   "reformulation": "rôles des conjonctions de coordination et de subordination"
+  },
+  "OG1": {
+   "domaine": "orthographe",
+   "reformulation": "améliorer son orthographe grammaticale en écrivant"
+  },
+  "OG2": {
+   "domaine": "orthographe",
+   "reformulation": "maîtriser la chaîne d’accords du groupe nominal"
+  },
+  "OG3": {
+   "domaine": "orthographe",
+   "reformulation": "raisonner sur l’accord sujet-verbe"
+  },
+  "CJ1": {
+   "domaine": "conjugaison",
+   "reformulation": "composition du passé composé et du plus-que-parfait"
+  },
+  "CJ2": {
+   "domaine": "conjugaison",
+   "reformulation": "impératif et conditionnel présents des verbes usuels"
+  },
+  "CJ3": {
+   "domaine": "conjugaison",
+   "reformulation": "maîtriser le participe passé avec être"
+  },
+  "CJ4": {
+   "domaine": "conjugaison",
+   "reformulation": "accorder le participe passé avec un COD pronom antéposé"
+  },
+  "CJ5": {
+   "domaine": "conjugaison",
+   "reformulation": "connaître les marques des temps de CM1-CM2"
+  },
+  "CJ6": {
+   "domaine": "conjugaison",
+   "reformulation": "identifier les marques du conditionnel et de l’impératif"
+  },
+  "CJ7": {
+   "domaine": "conjugaison",
+   "reformulation": "maîtriser les radicaux variables du 1er groupe"
+  },
+  "CJ8": {
+   "domaine": "conjugaison",
+   "reformulation": "s’initier aux valeurs des temps"
+  }
+ },
+ "lecons": [
+  {
+   "id": "6e.francais.grammaire.manipulations-syntaxiques",
+   "domaine": "grammaire",
+   "chapitre": "Outils",
+   "titre": "Les manipulations syntaxiques",
+   "notions": [
+    "déplacement",
+    "suppression",
+    "substitution",
+    "addition",
+    "encadrement"
+   ],
+   "objectifs": [
+    "utiliser une manipulation pour prouver une analyse"
+   ],
+   "attendus": [
+    "GA4"
+   ],
+   "competences": [
+    "manipulations et construction du verbe"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "Classée 11e en tranche 1 : doit passer en premier.",
+   "ordre_recommande": 1,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.grammaire.classes-de-mots",
+   "domaine": "grammaire",
+   "chapitre": "Les mots",
+   "titre": "Les classes de mots : variables et invariables",
+   "notions": [
+    "nom",
+    "déterminant",
+    "adjectif",
+    "pronom",
+    "verbe",
+    "adverbe",
+    "préposition",
+    "conjonctions",
+    "variable et invariable"
+   ],
+   "objectifs": [
+    "nommer la classe d’un mot en contexte",
+    "distinguer nature et fonction"
+   ],
+   "attendus": [
+    "GA1",
+    "GN3"
+   ],
+   "competences": [
+    "consolider l’analyse de la phrase simple",
+    "identifier le groupe nominal quelle que soit sa fonction"
+   ],
+   "nature": "consolidation CM + terminologie 6e",
+   "prerequis": [
+    "6e.francais.grammaire.manipulations-syntaxiques"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 2,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.grammaire.verbe-et-sujet",
+   "domaine": "grammaire",
+   "chapitre": "La phrase simple",
+   "titre": "Le verbe conjugué, le sujet et leur accord",
+   "notions": [
+    "verbe conjugué",
+    "sujet",
+    "nom noyau",
+    "accord"
+   ],
+   "objectifs": [
+    "trouver verbe et sujet",
+    "accorder"
+   ],
+   "attendus": [
+    "GA1",
+    "OG3"
+   ],
+   "competences": [
+    "consolider l’analyse de la phrase simple",
+    "raisonner sur l’accord sujet-verbe"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.manipulations-syntaxiques"
+   ],
+   "liens": [
+    "6e.francais.orthographe.accord-sujet-verbe"
+   ],
+   "priorite": "P1",
+   "statut": "à enrichir",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "fichier": "lecons/6e/02-verbe-et-sujet.json",
+   "a_ajouter": [
+    "sujet pronom traité explicitement",
+    "verbe à un temps composé",
+    "personnes différentes coordonnées (toi et moi)",
+    "réponses attendues aux questions de compréhension"
+   ],
+   "ordre_recommande": 3,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.grammaire.groupe-verbal-et-construction",
+   "domaine": "grammaire",
+   "chapitre": "La phrase simple",
+   "titre": "Le groupe verbal et la construction du verbe",
+   "notions": [
+    "groupe sujet et groupe verbal",
+    "construction du verbe",
+    "compléments essentiels",
+    "verbe à deux compléments"
+   ],
+   "objectifs": [
+    "délimiter le groupe verbal",
+    "observer la construction d’un verbe"
+   ],
+   "attendus": [
+    "GA2",
+    "GA4"
+   ],
+   "competences": [
+    "identifier tous les constituants",
+    "manipulations et construction du verbe"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.verbe-et-sujet"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Ajout : aucun titre de tranche 1 ne porte la construction du verbe.",
+   "ordre_recommande": 4,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.grammaire.cod-coi",
+   "domaine": "grammaire",
+   "chapitre": "La phrase simple",
+   "titre": "Les compléments d’objet : COD et COI",
+   "notions": [
+    "COD",
+    "COI",
+    "pronominalisation"
+   ],
+   "objectifs": [
+    "identifier COD et COI"
+   ],
+   "attendus": [
+    "GA2"
+   ],
+   "competences": [
+    "identifier tous les constituants"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.groupe-verbal-et-construction",
+    "6e.francais.grammaire.verbe-et-sujet"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à enrichir",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "fichier": "lecons/6e/03-cod-coi.json",
+   "a_ajouter": [
+    "verbe à deux compléments : un exercice dédié",
+    "pratique de en et y",
+    "remplacer le distracteur « Je y téléphone », forme deux fois fautive donc trop facile",
+    "réponses attendues aux questions de compréhension"
+   ],
+   "ordre_recommande": 5,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.grammaire.attribut-du-sujet",
+   "domaine": "grammaire",
+   "chapitre": "La phrase simple",
+   "titre": "L’attribut du sujet et le COD",
+   "notions": [
+    "verbes attributifs",
+    "attribut",
+    "accord"
+   ],
+   "objectifs": [
+    "distinguer attribut et COD"
+   ],
+   "attendus": [
+    "GA3"
+   ],
+   "competences": [
+    "distinguer attribut du sujet et COD"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.cod-coi"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à enrichir",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "fichier": "lecons/6e/04-attribut-du-sujet.json",
+   "a_ajouter": [
+    "natures possibles de l’attribut (adjectif, nom, pronom)",
+    "contraste attribut / épithète",
+    "réponses attendues aux questions de compréhension"
+   ],
+   "ordre_recommande": 6,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom",
+   "domaine": "grammaire",
+   "chapitre": "Le groupe nominal",
+   "titre": "Le groupe nominal : épithète et complément du nom",
+   "notions": [
+    "noyau",
+    "épithète",
+    "groupe adjectival",
+    "complément du nom prépositionnel"
+   ],
+   "objectifs": [
+    "distinguer épithète et complément du nom"
+   ],
+   "attendus": [
+    "GN3",
+    "GN4"
+   ],
+   "competences": [
+    "identifier le groupe nominal quelle que soit sa fonction",
+    "distinguer épithète et complément du nom"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.classes-de-mots"
+   ],
+   "liens": [
+    "6e.francais.orthographe.accord-dans-le-groupe-nominal"
+   ],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 7,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.grammaire.pronoms-personnels",
+   "domaine": "grammaire",
+   "chapitre": "Les mots",
+   "titre": "Les pronoms personnels, leur fonction et leur antécédent",
+   "notions": [
+    "pronoms sujets et compléments",
+    "fonction",
+    "antécédent"
+   ],
+   "objectifs": [
+    "identifier la fonction",
+    "retrouver l’antécédent"
+   ],
+   "attendus": [
+    "GN1",
+    "GN2"
+   ],
+   "competences": [
+    "identifier les pronoms personnels et leur fonction",
+    "relier pronom et antécédent"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.cod-coi"
+   ],
+   "liens": [
+    "6e.francais.lecture.reprises-et-liens-logiques",
+    "6e.francais.orthographe.participe-passe-avoir-cod-pronom"
+   ],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 8,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "domaine": "grammaire",
+   "chapitre": "La phrase complexe",
+   "titre": "Phrase simple, phrase complexe et propositions",
+   "notions": [
+    "proposition",
+    "phrase simple et complexe"
+   ],
+   "objectifs": [
+    "compter les propositions"
+   ],
+   "attendus": [
+    "GP1",
+    "GP2"
+   ],
+   "competences": [
+    "comprendre la notion de proposition",
+    "distinguer phrase simple et complexe"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.verbe-et-sujet"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à enrichir",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "fichier": "lecons/6e/06-phrase-simple-et-complexe.json",
+   "a_ajouter": [
+    "notions de proposition principale et subordonnée non définies",
+    "rôle différencié des deux types de conjonctions",
+    "retirer le distracteur « non verbale » (notion de 5e) dans q01",
+    "réponses attendues aux questions de compréhension"
+   ],
+   "ordre_recommande": 9,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.grammaire.juxtaposition-coordination-subordination",
+   "domaine": "grammaire",
+   "chapitre": "La phrase complexe",
+   "titre": "Juxtaposition, coordination, subordination",
+   "notions": [
+    "proposition principale et subordonnée",
+    "conjonction de coordination",
+    "conjonction de subordination",
+    "effets de sens"
+   ],
+   "objectifs": [
+    "expliquer le rôle de chaque conjonction",
+    "passer d’un mode à l’autre"
+   ],
+   "attendus": [
+    "GP3",
+    "GP4"
+   ],
+   "competences": [
+    "juxtaposition, coordination, subordination",
+    "rôles des conjonctions de coordination et de subordination"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.phrase-simple-et-complexe"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "Doublon partiel avec la leçon 06 : ne pas redéfinir les trois modes, approfondir.",
+   "ordre_recommande": 10,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.conjugaison.radical-terminaisons",
+   "domaine": "conjugaison",
+   "chapitre": "Le verbe",
+   "titre": "Radical, marque de temps, marque de personne",
+   "notions": [
+    "infinitif",
+    "groupes",
+    "radical",
+    "marques de temps et de personne"
+   ],
+   "objectifs": [
+    "décomposer une forme verbale"
+   ],
+   "attendus": [
+    "CJ5"
+   ],
+   "competences": [
+    "connaître les marques des temps de CM1-CM2"
+   ],
+   "nature": "terminologie 6e",
+   "prerequis": [
+    "6e.francais.grammaire.verbe-et-sujet"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 11,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.orthographe.accord-dans-le-groupe-nominal",
+   "domaine": "orthographe",
+   "chapitre": "Accords",
+   "titre": "Les accords dans le groupe nominal",
+   "notions": [
+    "donneur d’accord",
+    "genre",
+    "nombre"
+   ],
+   "objectifs": [
+    "appliquer la chaîne d’accords"
+   ],
+   "attendus": [
+    "OG2"
+   ],
+   "competences": [
+    "maîtriser la chaîne d’accords du groupe nominal"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.classes-de-mots"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 12,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.orthographe.accord-sujet-verbe",
+   "domaine": "orthographe",
+   "chapitre": "Accords",
+   "titre": "Raisonner sur l’accord sujet-verbe",
+   "notions": [
+    "sujet éloigné",
+    "sujet inversé",
+    "plusieurs sujets"
+   ],
+   "objectifs": [
+    "raisonner sur l’accord dans les cas plus difficiles"
+   ],
+   "attendus": [
+    "OG3"
+   ],
+   "competences": [
+    "raisonner sur l’accord sujet-verbe"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.verbe-et-sujet"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Ajout : approfondit la leçon 02 sans la répéter.",
+   "ordre_recommande": 13,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.vocabulaire.mots-simples-derives-composes",
+   "domaine": "vocabulaire",
+   "chapitre": "Former les mots",
+   "titre": "Mots simples, dérivés et composés",
+   "notions": [
+    "simple",
+    "dérivé",
+    "composé"
+   ],
+   "objectifs": [
+    "classer et composer"
+   ],
+   "attendus": [
+    "VR1",
+    "VR2"
+   ],
+   "competences": [
+    "composer et décomposer des mots",
+    "différencier mots simples, dérivés, composés"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 14,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.vocabulaire.prefixes-suffixes-familles",
+   "domaine": "vocabulaire",
+   "chapitre": "Former les mots",
+   "titre": "Préfixes, suffixes et familles de mots",
+   "notions": [
+    "radical",
+    "préfixe",
+    "suffixe",
+    "famille"
+   ],
+   "objectifs": [
+    "décomposer pour comprendre"
+   ],
+   "attendus": [
+    "VR1"
+   ],
+   "competences": [
+    "composer et décomposer des mots"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.vocabulaire.mots-simples-derives-composes"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 15,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.orthographe.orthographe-des-mots-frequents",
+   "domaine": "orthographe",
+   "chapitre": "Orthographe lexicale",
+   "titre": "Mémoriser l’orthographe des mots fréquents",
+   "notions": [
+    "mots fréquents",
+    "régularités",
+    "familles",
+    "lettres muettes"
+   ],
+   "objectifs": [
+    "écrire les mots fréquents en autonomie"
+   ],
+   "attendus": [
+    "VM3"
+   ],
+   "competences": [
+    "orthographier les mots fréquents en autonomie"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.vocabulaire.prefixes-suffixes-familles"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Lacune de tranche 1.",
+   "ordre_recommande": 16,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.vocabulaire.strategies-mot-inconnu",
+   "domaine": "vocabulaire",
+   "chapitre": "Stratégies",
+   "titre": "Comprendre un mot inconnu et utiliser le dictionnaire",
+   "notions": [
+    "contexte",
+    "morphologie",
+    "dictionnaire"
+   ],
+   "objectifs": [
+    "déduire puis vérifier"
+   ],
+   "attendus": [
+    "VE2"
+   ],
+   "competences": [
+    "choisir une stratégie pour un mot inconnu"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.vocabulaire.prefixes-suffixes-familles"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 17,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.lecture.sens-global",
+   "domaine": "lecture",
+   "chapitre": "Comprendre",
+   "titre": "Dégager le sens global d’un texte",
+   "notions": [
+    "idée d’ensemble",
+    "information principale et secondaire"
+   ],
+   "objectifs": [
+    "restituer le sens global"
+   ],
+   "attendus": [
+    "LC1",
+    "LC3"
+   ],
+   "competences": [
+    "dégager le sens global et devenir autonome",
+    "repérer des informations plus ou moins saillantes et inférer sur de larges extraits"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Lacune de tranche 1.",
+   "ordre_recommande": 18,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.lecture.explicite-implicite",
+   "domaine": "lecture",
+   "chapitre": "Comprendre",
+   "titre": "Informations explicites, implicites et inférences",
+   "notions": [
+    "explicite",
+    "implicite",
+    "inférence"
+   ],
+   "objectifs": [
+    "justifier une inférence"
+   ],
+   "attendus": [
+    "LC3",
+    "LC4"
+   ],
+   "competences": [
+    "repérer des informations plus ou moins saillantes et inférer sur de larges extraits",
+    "repérer explicite, implicite, liens logiques, reprises nominales"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.lecture.sens-global"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 19,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.lecture.reprises-et-liens-logiques",
+   "domaine": "lecture",
+   "chapitre": "Comprendre",
+   "titre": "Reprises nominales et liens logiques",
+   "notions": [
+    "reprises nominales et pronominales",
+    "connecteurs"
+   ],
+   "objectifs": [
+    "suivre qui est désigné"
+   ],
+   "attendus": [
+    "LC4"
+   ],
+   "competences": [
+    "repérer explicite, implicite, liens logiques, reprises nominales"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.pronoms-personnels"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 20,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.lecture.justifier-par-le-texte",
+   "domaine": "lecture",
+   "chapitre": "Comprendre",
+   "titre": "Justifier une réponse par le texte",
+   "notions": [
+    "preuve",
+    "citation",
+    "reformulation"
+   ],
+   "objectifs": [
+    "appuyer une réponse sur le texte"
+   ],
+   "attendus": [
+    "LC5",
+    "LO5"
+   ],
+   "competences": [
+    "justifier réponses et interprétations",
+    "appuyer compréhension et interprétation sur des éléments précis"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.lecture.explicite-implicite"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 21,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.ecriture.brouillon-et-revision",
+   "domaine": "ecriture",
+   "chapitre": "Processus",
+   "titre": "Préparer, réviser, améliorer",
+   "notions": [
+    "planifier",
+    "brouillon",
+    "réviser",
+    "normes"
+   ],
+   "objectifs": [
+    "améliorer un premier jet"
+   ],
+   "attendus": [
+    "EP3",
+    "EP6",
+    "EP7"
+   ],
+   "competences": [
+    "utiliser le brouillon",
+    "améliorer son texte",
+    "réviser selon les normes"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 22,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.ecriture.coherence-textuelle",
+   "domaine": "ecriture",
+   "chapitre": "Processus",
+   "titre": "La cohérence d’un texte",
+   "notions": [
+    "progression",
+    "reprises",
+    "temps",
+    "connecteurs"
+   ],
+   "objectifs": [
+    "assurer la cohérence"
+   ],
+   "attendus": [
+    "EP5",
+    "EP4"
+   ],
+   "competences": [
+    "veiller à la cohérence",
+    "respecter les codes de l’écrit"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.lecture.reprises-et-liens-logiques"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 23,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.ecriture.resumer-synthetiser",
+   "domaine": "ecriture",
+   "chapitre": "Écrits variés",
+   "titre": "Résumer et synthétiser",
+   "notions": [
+    "idées principales",
+    "reformulation"
+   ],
+   "objectifs": [
+    "résumer et synthétiser"
+   ],
+   "attendus": [
+    "EA1",
+    "EP1"
+   ],
+   "competences": [
+    "écrire pour résumer ou synthétiser",
+    "expérimenter des situations : résumer, synthétiser"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.lecture.sens-global"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 24,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.grammaire.phrase-types-et-formes",
+   "domaine": "grammaire",
+   "chapitre": "La phrase",
+   "titre": "La phrase : types et formes",
+   "notions": [
+    "types",
+    "formes",
+    "négation",
+    "définition de la phrase"
+   ],
+   "objectifs": [
+    "reconnaître et transformer"
+   ],
+   "attendus": [
+    "GA1"
+   ],
+   "competences": [
+    "consolider l’analyse de la phrase simple"
+   ],
+   "nature": "consolidation CM (terminologie 6e)",
+   "prerequis": [
+    "6e.francais.grammaire.verbe-et-sujet"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à enrichir",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "fichier": "lecons/6e/01-phrase-types-et-formes.json",
+   "a_ajouter": [
+    "définition de la phrase : unité typographique, sémantique et syntaxique",
+    "constructions de l’interrogation (intonation, est-ce que, inversion)",
+    "effets des types dans un texte",
+    "négations avec personne, ni",
+    "réponses attendues aux questions de compréhension"
+   ],
+   "ordre_recommande": 25,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.grammaire.complements-circonstanciels",
+   "domaine": "grammaire",
+   "chapitre": "La phrase simple",
+   "titre": "Les compléments circonstanciels de temps, lieu et cause",
+   "notions": [
+    "temps",
+    "lieu",
+    "cause",
+    "mobilité"
+   ],
+   "objectifs": [
+    "repérer et classer"
+   ],
+   "attendus": [
+    "GA2"
+   ],
+   "competences": [
+    "identifier tous les constituants"
+   ],
+   "nature": "étudié dès le CM, maîtrise attendue en fin de cycle 3",
+   "prerequis": [
+    "6e.francais.grammaire.verbe-et-sujet"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à enrichir",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "fichier": "lecons/6e/05-complements-circonstanciels.json",
+   "a_ajouter": [
+    "natures du complément (adverbe, groupe prépositionnel, proposition)",
+    "lien avec le cas du complément de lieu essentiel dans un exercice",
+    "réponses attendues aux questions de compréhension"
+   ],
+   "ordre_recommande": 26,
+   "lot": "Lot A"
+  },
+  {
+   "id": "6e.francais.conjugaison.present-indicatif",
+   "domaine": "conjugaison",
+   "chapitre": "Temps simples de l’indicatif",
+   "titre": "Le présent de l’indicatif",
+   "notions": [
+    "formation",
+    "verbes usuels",
+    "orthographe des terminaisons"
+   ],
+   "objectifs": [
+    "conjuguer au présent les verbes usuels"
+   ],
+   "attendus": [
+    "CJ5"
+   ],
+   "competences": [
+    "connaître les marques des temps de CM1-CM2"
+   ],
+   "nature": "consolidation (mémorisé au CM)",
+   "prerequis": [
+    "6e.francais.conjugaison.radical-terminaisons"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 27,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.conjugaison.imperatif-present",
+   "domaine": "conjugaison",
+   "chapitre": "Nouveaux temps de 6e",
+   "titre": "L’impératif présent",
+   "notions": [
+    "formation",
+    "personnes",
+    "cas du -s"
+   ],
+   "objectifs": [
+    "conjuguer et reconnaître"
+   ],
+   "attendus": [
+    "CJ2",
+    "CJ6"
+   ],
+   "competences": [
+    "impératif et conditionnel présents des verbes usuels",
+    "identifier les marques du conditionnel et de l’impératif"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.conjugaison.present-indicatif"
+   ],
+   "liens": [
+    "6e.francais.grammaire.phrase-types-et-formes"
+   ],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 28,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.conjugaison.imparfait",
+   "domaine": "conjugaison",
+   "chapitre": "Temps simples de l’indicatif",
+   "titre": "L’imparfait",
+   "notions": [
+    "formation",
+    "verbes usuels",
+    "orthographe des terminaisons"
+   ],
+   "objectifs": [
+    "isoler la marque de l’imparfait"
+   ],
+   "attendus": [
+    "CJ5"
+   ],
+   "competences": [
+    "connaître les marques des temps de CM1-CM2"
+   ],
+   "nature": "consolidation (mémorisé au CM)",
+   "prerequis": [
+    "6e.francais.conjugaison.radical-terminaisons"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 29,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.conjugaison.passe-compose-plus-que-parfait",
+   "domaine": "conjugaison",
+   "chapitre": "Temps composés",
+   "titre": "Passé composé et plus-que-parfait",
+   "notions": [
+    "auxiliaire",
+    "participe passé",
+    "passé composé",
+    "plus-que-parfait"
+   ],
+   "objectifs": [
+    "former les deux temps"
+   ],
+   "attendus": [
+    "CJ1"
+   ],
+   "competences": [
+    "composition du passé composé et du plus-que-parfait"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.conjugaison.present-indicatif",
+    "6e.francais.conjugaison.imparfait"
+   ],
+   "liens": [
+    "6e.francais.orthographe.participe-passe-avec-etre"
+   ],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 30,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.orthographe.participe-passe-avec-etre",
+   "domaine": "orthographe",
+   "chapitre": "Participe passé",
+   "titre": "Le participe passé avec être",
+   "notions": [
+    "accord avec le sujet"
+   ],
+   "objectifs": [
+    "maîtriser l’accord avec être"
+   ],
+   "attendus": [
+    "CJ3"
+   ],
+   "competences": [
+    "maîtriser le participe passé avec être"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.conjugaison.passe-compose-plus-que-parfait"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 31,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.conjugaison.futur-simple",
+   "domaine": "conjugaison",
+   "chapitre": "Temps simples de l’indicatif",
+   "titre": "Le futur simple",
+   "notions": [
+    "formation",
+    "verbes usuels",
+    "orthographe des terminaisons"
+   ],
+   "objectifs": [
+    "isoler la marque du futur"
+   ],
+   "attendus": [
+    "CJ5"
+   ],
+   "competences": [
+    "connaître les marques des temps de CM1-CM2"
+   ],
+   "nature": "consolidation (mémorisé au CM)",
+   "prerequis": [
+    "6e.francais.conjugaison.radical-terminaisons"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 32,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.conjugaison.conditionnel-present",
+   "domaine": "conjugaison",
+   "chapitre": "Nouveaux temps de 6e",
+   "titre": "Le conditionnel présent",
+   "notions": [
+    "formation",
+    "être, avoir, 1er et 2e groupes, sept irréguliers"
+   ],
+   "objectifs": [
+    "conjuguer et reconnaître"
+   ],
+   "attendus": [
+    "CJ2",
+    "CJ6"
+   ],
+   "competences": [
+    "impératif et conditionnel présents des verbes usuels",
+    "identifier les marques du conditionnel et de l’impératif"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.conjugaison.futur-simple",
+    "6e.francais.conjugaison.imparfait"
+   ],
+   "liens": [],
+   "priorite": "P1",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 33,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.conjugaison.passe-simple",
+   "domaine": "conjugaison",
+   "chapitre": "Temps simples de l’indicatif",
+   "titre": "Le passé simple",
+   "notions": [
+    "formation",
+    "verbes usuels",
+    "orthographe des terminaisons"
+   ],
+   "objectifs": [
+    "reconnaître et former le passé simple"
+   ],
+   "attendus": [
+    "CJ5"
+   ],
+   "competences": [
+    "connaître les marques des temps de CM1-CM2"
+   ],
+   "nature": "consolidation (mémorisé au CM)",
+   "prerequis": [
+    "6e.francais.conjugaison.radical-terminaisons"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 34,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.conjugaison.radicaux-variables-1er-groupe",
+   "domaine": "conjugaison",
+   "chapitre": "Régularités",
+   "titre": "Les variations du radical au 1er groupe",
+   "notions": [
+    "-cer",
+    "-ger",
+    "-yer",
+    "-eler",
+    "-eter",
+    "e ou é dans le radical"
+   ],
+   "objectifs": [
+    "choisir le bon radical"
+   ],
+   "attendus": [
+    "CJ7"
+   ],
+   "competences": [
+    "maîtriser les radicaux variables du 1er groupe"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.conjugaison.present-indicatif"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 35,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.conjugaison.valeurs-des-temps-initiation",
+   "domaine": "conjugaison",
+   "chapitre": "Emploi des temps",
+   "titre": "Temps verbal, temps réel et premières valeurs",
+   "notions": [
+    "temps réel et temps verbal",
+    "temps du discours puis du récit"
+   ],
+   "objectifs": [
+    "distinguer époque et temps verbal",
+    "observer quelques valeurs"
+   ],
+   "attendus": [
+    "CJ8"
+   ],
+   "competences": [
+    "s’initier aux valeurs des temps"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.conjugaison.imparfait",
+    "6e.francais.conjugaison.passe-simple",
+    "6e.francais.conjugaison.passe-compose-plus-que-parfait"
+   ],
+   "liens": [
+    "6e.francais.ecriture.recit"
+   ],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 36,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.orthographe.participe-passe-avoir-cod-pronom",
+   "domaine": "orthographe",
+   "chapitre": "Participe passé",
+   "titre": "Avoir et COD pronom placé avant",
+   "notions": [
+    "COD pronom antéposé"
+   ],
+   "objectifs": [
+    "accorder avec le COD placé avant"
+   ],
+   "attendus": [
+    "CJ4"
+   ],
+   "competences": [
+    "accorder le participe passé avec un COD pronom antéposé"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.pronoms-personnels",
+    "6e.francais.grammaire.cod-coi",
+    "6e.francais.conjugaison.passe-compose-plus-que-parfait"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 37,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.vocabulaire.synonymes-antonymes-homonymes",
+   "domaine": "vocabulaire",
+   "chapitre": "Relations entre les mots",
+   "titre": "Synonymes, antonymes, homonymes",
+   "notions": [
+    "synonyme",
+    "antonyme",
+    "homonyme"
+   ],
+   "objectifs": [
+    "respecter la classe grammaticale"
+   ],
+   "attendus": [
+    "VR3"
+   ],
+   "competences": [
+    "synonymes et antonymes de même classe"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.classes-de-mots"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 38,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.vocabulaire.polysemie",
+   "domaine": "vocabulaire",
+   "chapitre": "Relations entre les mots",
+   "titre": "La polysémie",
+   "notions": [
+    "sens multiples",
+    "contexte"
+   ],
+   "objectifs": [
+    "choisir le sens en contexte"
+   ],
+   "attendus": [
+    "VM2"
+   ],
+   "competences": [
+    "employer les mots polysémiques"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 39,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.vocabulaire.univers-de-reference-et-reemploi",
+   "domaine": "vocabulaire",
+   "chapitre": "Réemployer",
+   "titre": "Vocabulaire d’un univers et réemploi",
+   "notions": [
+    "corpus par entrée littéraire et discipline",
+    "registre de langue"
+   ],
+   "objectifs": [
+    "réemployer un vocabulaire précis"
+   ],
+   "attendus": [
+    "VE1",
+    "VM1"
+   ],
+   "competences": [
+    "vocabulaire spécifique de différents univers",
+    "réemployer le vocabulaire spécifique en respectant le registre"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.vocabulaire.polysemie"
+   ],
+   "liens": [
+    "6e.francais.culture.monstres",
+    "6e.francais.culture.aventure"
+   ],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Lacune de tranche 1.",
+   "ordre_recommande": 40,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.lecture.fluidite-silencieuse-et-groupes",
+   "domaine": "lecture",
+   "chapitre": "Lire avec fluidité",
+   "titre": "Lire avec fluidité",
+   "notions": [
+    "phrasé",
+    "groupes de sens",
+    "ponctuation",
+    "liaisons",
+    "vitesse"
+   ],
+   "objectifs": [
+    "segmenter et lire avec fluidité"
+   ],
+   "attendus": [
+    "LF1",
+    "LF2",
+    "LF3"
+   ],
+   "competences": [
+    "lecture silencieuse et à voix haute avec phrasé adapté",
+    "tenir compte des groupes syntaxiques, de la ponctuation et des liaisons",
+    "viser 130 mots par minute en moyenne"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Lacune. La vitesse exige une mesure réelle, pas un QCM.",
+   "ordre_recommande": 41,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.lecture.genres",
+   "domaine": "lecture",
+   "chapitre": "Genres",
+   "titre": "Reconnaître récit, poésie et théâtre",
+   "notions": [
+    "récit",
+    "poésie",
+    "théâtre"
+   ],
+   "objectifs": [
+    "rattacher un texte à un genre"
+   ],
+   "attendus": [
+    "LC2"
+   ],
+   "competences": [
+    "dégager les caractéristiques d’un texte et son genre"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.lecture.sens-global"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 42,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.lecture.documents-composites",
+   "domaine": "lecture",
+   "chapitre": "Documents",
+   "titre": "Documents, images et sources",
+   "notions": [
+    "nature",
+    "source",
+    "comparaison",
+    "mise en relation"
+   ],
+   "objectifs": [
+    "croiser des informations"
+   ],
+   "attendus": [
+    "LD1",
+    "LD2",
+    "LD3",
+    "LD4"
+   ],
+   "competences": [
+    "identifier nature et source d’un document",
+    "rencontrer images, tableaux, schémas, articles",
+    "comparer des documents de genres différents",
+    "relier les informations d’un document composite"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.lecture.sens-global"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 43,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.culture.recits-des-origines",
+   "domaine": "culture",
+   "chapitre": "Entrées littéraires",
+   "titre": "Créer, recréer le monde : récits des origines",
+   "notions": [
+    "genre de l’entrée",
+    "questionnement",
+    "texte du domaine public ou original"
+   ],
+   "objectifs": [
+    "lire et interpréter des textes de l’entrée",
+    "produire un écrit d’appropriation"
+   ],
+   "attendus": [
+    "CU1"
+   ],
+   "competences": [
+    "récits des origines : un texte fondateur, des mythes et contes étiologiques comparés"
+   ],
+   "nature": "entrée prescrite en 6e ; choix des œuvres libre",
+   "prerequis": [
+    "6e.francais.lecture.genres"
+   ],
+   "liens": [
+    "6e.francais.ecriture.recit"
+   ],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "Prévoir un projet de plusieurs séances, pas une seule fiche.",
+   "ordre_recommande": 44,
+   "lot": "Lot E"
+  },
+  {
+   "id": "6e.francais.culture.poesie-enchanter-le-monde",
+   "domaine": "culture",
+   "chapitre": "Entrées littéraires",
+   "titre": "Chanter et enchanter le monde : poésie",
+   "notions": [
+    "genre de l’entrée",
+    "questionnement",
+    "texte du domaine public ou original"
+   ],
+   "objectifs": [
+    "lire et interpréter des textes de l’entrée",
+    "produire un écrit d’appropriation"
+   ],
+   "attendus": [
+    "CU2"
+   ],
+   "competences": [
+    "poésie : images et pouvoir d’évocation, recueil ou groupement"
+   ],
+   "nature": "entrée prescrite en 6e ; choix des œuvres libre",
+   "prerequis": [
+    "6e.francais.lecture.genres"
+   ],
+   "liens": [
+    "6e.francais.vocabulaire.polysemie"
+   ],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "Prévoir un projet de plusieurs séances, pas une seule fiche.",
+   "ordre_recommande": 45,
+   "lot": "Lot E"
+  },
+  {
+   "id": "6e.francais.culture.theatre-ruses",
+   "domaine": "culture",
+   "chapitre": "Entrées littéraires",
+   "titre": "Se masquer, jouer, déjouer : la ruse au théâtre",
+   "notions": [
+    "genre de l’entrée",
+    "questionnement",
+    "texte du domaine public ou original"
+   ],
+   "objectifs": [
+    "lire et interpréter des textes de l’entrée",
+    "produire un écrit d’appropriation"
+   ],
+   "attendus": [
+    "CU3"
+   ],
+   "competences": [
+    "théâtre : la ruse et sa mise en scène"
+   ],
+   "nature": "entrée prescrite en 6e ; choix des œuvres libre",
+   "prerequis": [
+    "6e.francais.lecture.genres"
+   ],
+   "liens": [
+    "6e.francais.lecture.lecture-a-voix-haute"
+   ],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "Prévoir un projet de plusieurs séances, pas une seule fiche.",
+   "ordre_recommande": 46,
+   "lot": "Lot E"
+  },
+  {
+   "id": "6e.francais.culture.aventure",
+   "domaine": "culture",
+   "chapitre": "Entrées littéraires",
+   "titre": "Partir à l’aventure",
+   "notions": [
+    "genre de l’entrée",
+    "questionnement",
+    "texte du domaine public ou original"
+   ],
+   "objectifs": [
+    "lire et interpréter des textes de l’entrée",
+    "produire un écrit d’appropriation"
+   ],
+   "attendus": [
+    "CU4"
+   ],
+   "competences": [
+    "aventure : ses ressorts, récits personnels"
+   ],
+   "nature": "entrée prescrite en 6e ; choix des œuvres libre",
+   "prerequis": [
+    "6e.francais.lecture.genres"
+   ],
+   "liens": [
+    "6e.francais.ecriture.recit"
+   ],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "Prévoir un projet de plusieurs séances, pas une seule fiche.",
+   "ordre_recommande": 47,
+   "lot": "Lot E"
+  },
+  {
+   "id": "6e.francais.culture.monstres",
+   "domaine": "culture",
+   "chapitre": "Entrées littéraires",
+   "titre": "Rencontrer des monstres",
+   "notions": [
+    "genre de l’entrée",
+    "questionnement",
+    "texte du domaine public ou original"
+   ],
+   "objectifs": [
+    "lire et interpréter des textes de l’entrée",
+    "produire un écrit d’appropriation"
+   ],
+   "attendus": [
+    "CU5"
+   ],
+   "competences": [
+    "monstres : altérité, visée d’un conte ou récit, création"
+   ],
+   "nature": "entrée prescrite en 6e ; choix des œuvres libre",
+   "prerequis": [
+    "6e.francais.lecture.genres"
+   ],
+   "liens": [
+    "6e.francais.ecriture.decrire"
+   ],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "Prévoir un projet de plusieurs séances, pas une seule fiche.",
+   "ordre_recommande": 48,
+   "lot": "Lot E"
+  },
+  {
+   "id": "6e.francais.ecriture.recit",
+   "domaine": "ecriture",
+   "chapitre": "Écrits variés",
+   "titre": "Écrire un récit",
+   "notions": [
+    "situation",
+    "péripéties",
+    "temps du récit"
+   ],
+   "objectifs": [
+    "écrire un récit cohérent"
+   ],
+   "attendus": [
+    "EP2"
+   ],
+   "competences": [
+    "écrire très souvent des textes personnels : avis justifié, récit, explication d’une démarche"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.ecriture.coherence-textuelle"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 49,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.ecriture.avis-justifie",
+   "domaine": "ecriture",
+   "chapitre": "Écrits réflexifs",
+   "titre": "Donner un avis et le justifier",
+   "notions": [
+    "avis",
+    "raison",
+    "exemple"
+   ],
+   "objectifs": [
+    "donner et justifier un avis"
+   ],
+   "attendus": [
+    "EA2",
+    "EP2"
+   ],
+   "competences": [
+    "écrire pour argumenter et justifier",
+    "écrire très souvent des textes personnels : avis justifié, récit, explication d’une démarche"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 50,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.ecriture.decrire",
+   "domaine": "ecriture",
+   "chapitre": "Écrits variés",
+   "titre": "Décrire",
+   "notions": [
+    "organisation",
+    "expansions",
+    "sensations"
+   ],
+   "objectifs": [
+    "écrire une description"
+   ],
+   "attendus": [
+    "EP2"
+   ],
+   "competences": [
+    "écrire très souvent des textes personnels : avis justifié, récit, explication d’une démarche"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Situation citée dans les principes du cycle, pas en objectif propre à la 6e.",
+   "ordre_recommande": 51,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.ecriture.dialoguer",
+   "domaine": "ecriture",
+   "chapitre": "Écrits variés",
+   "titre": "Écrire un dialogue",
+   "notions": [
+    "ponctuation du dialogue",
+    "verbes de parole"
+   ],
+   "objectifs": [
+    "insérer un dialogue"
+   ],
+   "attendus": [
+    "EP2"
+   ],
+   "competences": [
+    "écrire très souvent des textes personnels : avis justifié, récit, explication d’une démarche"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.ecriture.recit"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Même remarque.",
+   "ordre_recommande": 52,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.ecriture.expliquer",
+   "domaine": "ecriture",
+   "chapitre": "Écrits variés",
+   "titre": "Expliquer une démarche",
+   "notions": [
+    "étapes",
+    "connecteurs",
+    "précision"
+   ],
+   "objectifs": [
+    "expliquer une démarche"
+   ],
+   "attendus": [
+    "EP2"
+   ],
+   "competences": [
+    "écrire très souvent des textes personnels : avis justifié, récit, explication d’une démarche"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.ecriture.coherence-textuelle"
+   ],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "",
+   "ordre_recommande": 53,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.ecriture.ecrits-pour-apprendre",
+   "domaine": "ecriture",
+   "chapitre": "Écrire pour apprendre",
+   "titre": "Écrire pour apprendre",
+   "notions": [
+    "trace de leçon",
+    "hiérarchie",
+    "écrits courts d’application"
+   ],
+   "objectifs": [
+    "noter l’essentiel et le hiérarchiser"
+   ],
+   "attendus": [
+    "EA3",
+    "EA4",
+    "EA5"
+   ],
+   "competences": [
+    "s’approprier l’essentiel d’une leçon",
+    "hiérarchiser des idées",
+    "écrits courts pour appliquer règles et lexique"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Lacune.",
+   "ordre_recommande": 54,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.oral.ecouter-comprendre",
+   "domaine": "oral",
+   "chapitre": "Écouter",
+   "titre": "Écouter pour comprendre",
+   "notions": [
+    "écoute orientée",
+    "message et média",
+    "genres de discours",
+    "ressenti"
+   ],
+   "objectifs": [
+    "reformuler ce qui a été entendu"
+   ],
+   "attendus": [
+    "OE1",
+    "OE2",
+    "OE3",
+    "OE4",
+    "OE5"
+   ],
+   "competences": [
+    "maintenir une écoute active orientée par un but",
+    "comprendre le message d’un tiers ou d’un média",
+    "reformuler l’explicite et l’implicite entendus",
+    "identifier les genres de discours",
+    "exprimer son ressenti"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "Nécessite un support audio.",
+   "ordre_recommande": 55,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.oral.prise-de-parole",
+   "domaine": "oral",
+   "chapitre": "Dire",
+   "titre": "Organiser une prise de parole",
+   "notions": [
+    "plan",
+    "clarté",
+    "adaptation",
+    "oral réflexif"
+   ],
+   "objectifs": [
+    "organiser un propos"
+   ],
+   "attendus": [
+    "OD1",
+    "OD3",
+    "OP2",
+    "OP3"
+   ],
+   "competences": [
+    "produire un propos oral clair et organisé",
+    "utiliser l’oral pour réfléchir",
+    "construire et ajuster son propos",
+    "adapter son discours à la situation"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P2",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "Évaluation automatique non fiable : prévoir grille d’auto-évaluation.",
+   "ordre_recommande": 56,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.orthographe.pluriels-et-feminins-particuliers",
+   "domaine": "orthographe",
+   "chapitre": "Formes des mots",
+   "titre": "Pluriels et féminins particuliers",
+   "notions": [
+    "pluriels en -x",
+    "-al/-aux",
+    "marques du féminin"
+   ],
+   "objectifs": [
+    "stabiliser les formes fréquentes"
+   ],
+   "attendus": [
+    "OG1"
+   ],
+   "competences": [
+    "améliorer son orthographe grammaticale en écrivant"
+   ],
+   "nature": "point de vigilance officiel",
+   "prerequis": [
+    "6e.francais.orthographe.accord-dans-le-groupe-nominal"
+   ],
+   "liens": [],
+   "priorite": "P3",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 57,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.orthographe.homophones-grammaticaux",
+   "domaine": "orthographe",
+   "chapitre": "Relecture",
+   "titre": "Les homophones grammaticaux (consolidation)",
+   "notions": [
+    "a/à",
+    "et/est",
+    "son/sont",
+    "on/ont"
+   ],
+   "objectifs": [
+    "choisir par substitution"
+   ],
+   "attendus": [
+    "OG1"
+   ],
+   "competences": [
+    "améliorer son orthographe grammaticale en écrivant"
+   ],
+   "nature": "proposition complémentaire (non nommée dans le texte de 6e)",
+   "prerequis": [
+    "6e.francais.grammaire.classes-de-mots"
+   ],
+   "liens": [],
+   "priorite": "P3",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "Reclassement : consolidation, pas un attendu 6e. L’appli a déjà un quiz « Homophones ».",
+   "ordre_recommande": 58,
+   "lot": "Lot B"
+  },
+  {
+   "id": "6e.francais.vocabulaire.etymologie",
+   "domaine": "vocabulaire",
+   "chapitre": "Histoire des mots",
+   "titre": "Étymologie et évolution du sens",
+   "notions": [
+    "origine",
+    "évolution du sens"
+   ],
+   "objectifs": [
+    "relier étymologie et sens"
+   ],
+   "attendus": [
+    "VR4"
+   ],
+   "competences": [
+    "étymologie et évolution du sens"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.vocabulaire.prefixes-suffixes-familles"
+   ],
+   "liens": [],
+   "priorite": "P3",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 59,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.lecture.lecture-a-voix-haute",
+   "domaine": "lecture",
+   "chapitre": "Lire avec expressivité",
+   "titre": "Lire à voix haute avec expressivité",
+   "notions": [
+    "intonation",
+    "rythme",
+    "dialogue",
+    "émotions"
+   ],
+   "objectifs": [
+    "mettre un texte en voix"
+   ],
+   "attendus": [
+    "LE1",
+    "LE2",
+    "LE3",
+    "LE4",
+    "LE5"
+   ],
+   "competences": [
+    "lire 10 à 20 lignes avec expressivité en regardant l’auditoire",
+    "travailler la mise en voix",
+    "rendre les émotions des personnages et les intentions de l’auteur",
+    "rendre intonation, rythme et personnages du dialogue",
+    "prendre plaisir à lire et partager"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.lecture.fluidite-silencieuse-et-groupes"
+   ],
+   "liens": [
+    "6e.francais.oral.prise-de-parole"
+   ],
+   "priorite": "P3",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 60,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.lecture.images-fixes",
+   "domaine": "lecture",
+   "chapitre": "Documents",
+   "titre": "Lire une image fixe",
+   "notions": [
+    "plan",
+    "cadrage",
+    "composition",
+    "interprétation"
+   ],
+   "objectifs": [
+    "interpréter les éléments essentiels"
+   ],
+   "attendus": [
+    "LD5"
+   ],
+   "competences": [
+    "interpréter les éléments essentiels d’une image fixe"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P3",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Lacune : absorbée sans titre dans « documents ».",
+   "ordre_recommande": 61,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.lecture.partager-et-debattre",
+   "domaine": "lecture",
+   "chapitre": "S’approprier une œuvre",
+   "titre": "Partager et débattre d’une lecture",
+   "notions": [
+    "évocation",
+    "avis",
+    "débat",
+    "carnet de lecture"
+   ],
+   "objectifs": [
+    "partager et confronter son jugement"
+   ],
+   "attendus": [
+    "LO4",
+    "LO6",
+    "LO7"
+   ],
+   "competences": [
+    "évoquer spontanément sa lecture",
+    "partager et débattre",
+    "prendre plaisir à lire et partager"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.lecture.justifier-par-le-texte"
+   ],
+   "liens": [
+    "6e.francais.oral.echanger"
+   ],
+   "priorite": "P3",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Lacune.",
+   "ordre_recommande": 62,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.lecture.relier-les-oeuvres",
+   "domaine": "lecture",
+   "chapitre": "S’approprier une œuvre",
+   "titre": "Relier ses lectures et persévérer",
+   "notions": [
+    "expérience",
+    "références",
+    "persévérance"
+   ],
+   "objectifs": [
+    "relier une lecture à d’autres références"
+   ],
+   "attendus": [
+    "LO1",
+    "LO2",
+    "LO3",
+    "LO8"
+   ],
+   "competences": [
+    "lire des œuvres intégrales en classe et en lecture cursive",
+    "développer sa culture littéraire et artistique",
+    "relier le texte à son expérience et à d’autres références",
+    "s’engager et persévérer"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P3",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Lacune. Lire des œuvres entières dépasse le quiz.",
+   "ordre_recommande": 63,
+   "lot": "Lot C"
+  },
+  {
+   "id": "6e.francais.ecriture.copier-et-presenter",
+   "domaine": "ecriture",
+   "chapitre": "Écrire à la main",
+   "titre": "Copier et présenter un texte",
+   "notions": [
+    "copie",
+    "lisibilité",
+    "mise en page"
+   ],
+   "objectifs": [
+    "copier sans erreur"
+   ],
+   "attendus": [
+    "EM1",
+    "EM2"
+   ],
+   "competences": [
+    "copier lisiblement sans erreur d’orthographe ni de ponctuation",
+    "soigner lisibilité et mise en forme"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [],
+   "liens": [],
+   "priorite": "P3",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "La qualité du geste n’est pas évaluable par quiz.",
+   "ordre_recommande": 64,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.oral.echanger",
+   "domaine": "oral",
+   "chapitre": "Échanger",
+   "titre": "Échanger et tenir compte de l’autre",
+   "notions": [
+    "codes",
+    "écoute d’autrui",
+    "débat"
+   ],
+   "objectifs": [
+    "intervenir en tenant compte des autres"
+   ],
+   "attendus": [
+    "OP1",
+    "OP5"
+   ],
+   "competences": [
+    "respecter les codes de la communication",
+    "tenir compte de ce qui a été dit"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.oral.prise-de-parole"
+   ],
+   "liens": [],
+   "priorite": "P3",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": true,
+   "remarque": "",
+   "ordre_recommande": 65,
+   "lot": "Lot D"
+  },
+  {
+   "id": "6e.francais.oral.regard-critique",
+   "domaine": "oral",
+   "chapitre": "Échanger",
+   "titre": "Porter un regard critique sur un oral",
+   "notions": [
+    "critères",
+    "auto-évaluation"
+   ],
+   "objectifs": [
+    "évaluer et améliorer un oral"
+   ],
+   "attendus": [
+    "OP4",
+    "OD2"
+   ],
+   "competences": [
+    "porter un regard critique sur l’oral",
+    "lire devant un public de façon claire et expressive"
+   ],
+   "nature": "attendu 6e",
+   "prerequis": [
+    "6e.francais.oral.prise-de-parole"
+   ],
+   "liens": [],
+   "priorite": "P3",
+   "statut": "à produire",
+   "dans_cartographie_tranche1": false,
+   "remarque": "Lacune.",
+   "ordre_recommande": 66,
+   "lot": "Lot D"
+  }
+ ]
+}
