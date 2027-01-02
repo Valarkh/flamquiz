@@ -26,7 +26,7 @@ Source brute : artefact GitHub Actions `m199-paired-prompt-results`, run 5335094
 
 Attention : le total brut du compact couvre six réponses, contre cinq pour le prompt actuel. Il ne faut donc pas comparer directement 11 862 et 11 087 comme si les deux variantes avaient produit le même nombre de quiz valides.
 
-Sur les cinq paires où les deux variantes ont répondu, le compact consomme 10 110 tokens contre 11 087 pour l'actuel, soit environ 8,8 % de moins sur cet échantillon apparié. La réduction des tokens d'entrée est constante : 1 687 contre 1 910 par appel (-11,7 %). Les tokens de sortie varient selon le quiz.
+Sur les cinq paires où les deux variantes ont répondu, le compact consomme 9 910 tokens contre 11 087 pour l'actuel, soit environ 10,6 % de moins sur cet échantillon apparié. La réduction des tokens d'entrée est constante : 1 687 contre 1 910 par appel (-11,7 %). Les tokens de sortie varient selon le quiz.
 
 Le prompt actuel a expiré sur la première répétition de la fiche Sciences (60 s) ; le compact a réussi sur cette même fiche. Ce résultat est intéressant, mais un seul timeout ne prouve pas une meilleure fiabilité générale.
 
