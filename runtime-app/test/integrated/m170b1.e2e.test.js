@@ -159,8 +159,12 @@ test('M170-B1 Chromium+backend réel : invité, niveau, refus parental, reprise 
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
   assert.equal(await page.locator('#pin-settings').count(), 0);
   assert.equal(await page.locator('#guest-conversion-game').count(), 1);
-  const frame = page.frameLocator('iframe.game-frame');
-  await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
+  // M197+ uses the native child shell; the legacy game iframe is created only when a quiz starts.
+  // Verify the current native revisions entry instead of waiting for a lazy, not-yet-mounted iframe.
+  const revisionsNavigation = page.locator('[data-native-nav="quizzes"]');
+  await revisionsNavigation.waitFor({ state: 'visible', timeout: 40000 });
+  await revisionsNavigation.click();
+  await page.locator('[data-native-content] h1').getByText('Mes quiz / Révisions').waitFor({ timeout: 40000 });
   await page.locator('#switch-profile').click();
   await page.locator('[data-screen=guest-space]').waitFor({ timeout: 40000 });
 
