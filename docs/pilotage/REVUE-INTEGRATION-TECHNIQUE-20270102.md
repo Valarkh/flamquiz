@@ -18,6 +18,12 @@ La campagne GitHub Actions a ensuite été exécutée sur la branche dédiée `i
 
 Toutes ces PR étaient ouvertes en brouillon au moment de la vérification ; aucune n'a été fusionnée.
 
+## Comparaison Git : ascendance des PR et M199
+
+La comparaison des têtes confirme que P9 est en avance sans retard sur #88 M197 (29 commits), #89 M200 (20), #90 M201 (15) et #91 M198 (7). Ces PR sont donc déjà intégrées dans l'ascendance de P9 : une consolidation de P9 suffit ; fusionner ces PR une à une créerait une intégration redondante.
+
+#87 M199 est divergente : quatre commits lui sont propres. Les vérifications de blobs montrent que `runtime-app/src/offline-shell.js`, `runtime-app/test/m199/offline-shell.e2e.test.js`, `runtime-app/test/unit/offline-shell.test.js` et `runtime-app/vite.config.js` sont identiques entre #87 et P9. En revanche `runtime-app/offline-shell-plugin.js` et `runtime-app/public/sw.js` ont des blobs différents : P9 contient les évolutions ultérieures (dont la prise en charge des ressources legacy). Les quatre commits spécifiques de #87 apportent son workflow autonome et son rapport/preuves dédiés ; les preuves M199 correspondantes sont également archivées dans la chaîne M198/P9. Conclusion : ne pas merger #87 séparément, ne pas réintroduire ses anciennes versions de plugin/service worker ; conserver la PR comme trace historique jusqu'à décision explicite.
+
 ## M199 : pourquoi ne pas fusionner #87 séparément
 
 La branche #87 contient une version autonome du shell offline. Les composants M199 sont présents dans la chaîne M197–M198 et dans la candidate P9. Le fichier `runtime-app/src/offline-shell.js` est identique entre #87 et P9 ; le plugin de build et le service worker ont évolué dans la chaîne ultérieure, notamment avec le filtrage de ressources legacy. Les tests M199 sont également présents. Sur M198, le workflow M199 est SUCCESS ; sur la tête autonome #87, le rapport de livraison conserve des échecs historiques L2 (94/97) et P9-R4 (0/1, ancien sélecteur). La PR #87 doit donc être traitée comme branche historique/supersédée, pas fusionnée en parallèle.
@@ -69,12 +75,14 @@ Cette campagne valide les workflows CI déclenchés sur le SHA exact de la branc
 
 ## Décision de travail recommandée
 
-1. Utiliser P9 @ `1a2d8a8…` comme candidate de test unique.
+1. Utiliser P9 @ `1a2d8a8…` comme base de consolidation ; la branche CI dérivée `integration/candidate-validation-20270102` @ `476cdc2…` prouve les tests sur le code/test final.
 2. [x] Rejouer les workflows applicables sur le SHA exact `476cdc2…` : 11/11 SUCCESS.
 3. [x] Corriger le sélecteur M170-B1 obsolète et vérifier la suite intégrée M171.
 4. [x] Produire la matrice de preuves dans le tableau de bord et la roadmap technique.
-5. [ ] Préparer ensuite un plan d'intégration ordonné. Ne pas merger de PR ni déployer sans demande explicite.
+5. [ ] Préparer une seule PR de consolidation P9 vers `integration/progression-hardening-m171-20261229`, avec le correctif M170-B1 ; ne pas merger les PR #88–#91 séparément et ne pas merger #87.
+6. [ ] Faire une dernière revue du diff de cette PR et des checks déclenchés sur l'événement `pull_request`.
+7. [ ] Après décision explicite d'intégration, mettre à jour la documentation des PR historiques ; ne pas les fermer automatiquement.
 
 ## Limites
 
-Cette revue est une inspection GitHub en lecture seule des refs, fichiers et workflows existants. Elle n'a pas exécuté le code localement, n'a pas lancé de workflow, n'a pas modifié de PR et ne certifie pas les services hébergés, OAuth réel, fournisseur IA réel, appareils physiques ou production.
+Cette revue est une inspection GitHub des refs, blobs, fichiers et workflows, plus une campagne CI sur la branche candidate. Elle ne modifie aucune PR, ne fusionne aucune branche et ne déploie rien. Elle ne certifie pas les services hébergés, OAuth réel, fournisseur IA réel, appareils physiques ou production.
