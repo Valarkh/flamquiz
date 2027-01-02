@@ -328,6 +328,7 @@ test('M170-B2 L3 — quota total, concurrence, récupération et transfert adult
       const early = await Promise.race([first, second]);
       assert.equal(early.status, 429, JSON.stringify(early.json));
       assert.equal(early.json.code, 'AI_QUOTA_EXCEEDED');
+      await waitFor('unique provider call started', () => concurrentProvider.state.calls, count => count === 1);
       assert.equal(concurrentProvider.state.calls, 1);
       concurrentProvider.state.behavior = 'ok';
       release();
