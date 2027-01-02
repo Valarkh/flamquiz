@@ -250,3 +250,45 @@ Le même SHA valide le correctif de confidentialité `/health` : réponse publiq
 Le filtre push temporaire a été retiré dans le commit distinct `d69bd5becc419dbd674484524045a3073781b38a` sur `feat/preprod-runtime-bind-20270102`. Le workflow a désormais `push:` sans liste de branches. Le filtre `pull_request.branches` est inchangé. Au premier contrôle après push, le nouveau commit était bien HEAD de la branche, mais aucun run n'était encore listé ; la validation CI de `d69bd5b…` reste donc à confirmer séparément. Les résultats du run `53298748869` ne doivent pas être transférés à ce nouveau SHA.
 
 Cette clôture CI ne vaut pas validation préproduction hébergée : aucun compte ou service cloud n'a été créé, aucun OAuth Google ni fournisseur IA réel n'a été testé, aucune sauvegarde/restauration hébergée ni aucun parcours sur appareil physique n'est certifié. Aucun PR, merge ou déploiement n'a été effectué.
+
+
+## 14. Comparatif préliminaire d'hébergement — 2 janvier 2027
+
+### Besoins retenus
+
+- Frontend Vite statique, servi en HTTPS ; backend Node persistant, secrets exclusivement côté serveur.
+- Supabase managé pour PostgreSQL/Auth (et Storage seulement si le besoin est confirmé), avec localisation UE explicite.
+- France privilégiée pour les services applicatifs ; budget de départ réduit ; pas d'exploitation d'une base PostgreSQL auto-hébergée dans cette première étape.
+
+### Options observées
+
+| Option | Localisation vérifiée | Prix public observé | Lecture pour Flam'Quiz |
+|---|---|---:|---|
+| OVHcloud VPS-1 | France | 4,57 € TTC/mois ; 2 vCores, 4 Go RAM, 40 Go NVMe, sauvegarde hebdomadaire annoncée | Meilleur coût d'infrastructure fixe observé ; contrôle complet, mais administration Linux, mises à jour, reverse proxy, pare-feu, supervision et sauvegardes applicatives à notre charge. |
+| Scaleway DEV1-S | Paris (PAR-1) | environ 6,55 €/mois ; 2 vCPU, 2 Go RAM | Alternative française cloud ; prix hors stockage et IPv4 publique, donc coût final à recalculer. |
+| Render | Francfort | 7 USD/mois pour 512 MB ; 25 USD/mois pour 1 CPU/2 GB | PaaS plus simple à exploiter, mais pas de région France dans la liste actuelle ; Francfort reste UE. |
+| Koyeb | Paris et Francfort listés dans la documentation régionale | Offre Pro affichée à 29 USD/mois + calcul | Région Paris disponible, mais coût plancher et conditions de service à clarifier ; pas retenu pour l'instant face au VPS français économique. |
+
+### Socle de données
+
+Supabase liste explicitement Paris `eu-west-3`, Francfort `eu-central-1` et Irlande `eu-west-1`. La base primaire, Auth et les objets Storage d'origine restent dans la région choisie ; les caches CDN Storage sont globaux et les Edge Functions sont globales sauf invocation régionale. Choisir Paris dès la création, et ne pas assimiler le seul choix de région à une conformité RGPD automatique.
+
+Le plan Supabase Pro est affiché à 25 USD/mois avant dépassements ; la documentation tarifaire indique 8 Go disque, 250 Go d'egress, sauvegardes quotidiennes conservées 7 jours et un crédit de calcul couvrant le palier Micro. À vérifier à nouveau au moment de souscrire, notamment les limites Auth, Storage, egress et les options de restauration.
+
+### Orientation recommandée — non approuvée / non provisionnée
+
+Pour une première préproduction/bêta technique à faible trafic, retenir comme scénario de chiffrage : **OVHcloud VPS-1 localisé en France + Supabase Pro Paris**. Ordre de grandeur initial : 4,57 € TTC/mois pour le VPS + 25 USD/mois pour Supabase Pro, hors domaine, éventuels dépassements/options et coûts du fournisseur IA. Le frontend statique peut être servi par le même VPS derrière un reverse proxy HTTPS au début, ou séparé ultérieurement si le besoin de CDN apparaît.
+
+Ce scénario est économique mais non managé : prévoir durcissement SSH, pare-feu, mises à jour automatiques contrôlées, reverse proxy TLS, service Node sous utilisateur dédié, secrets hors dépôt, journaux assainis, alertes disponibilité/disque/mémoire, export PostgreSQL indépendant et exercice de restauration. La sauvegarde hebdomadaire du VPS ne remplace pas une sauvegarde applicative cohérente de la base Supabase.
+
+**Aucune décision d'achat n'est prise.** Le fournisseur, la région de l'instance, le plan Supabase, les contrats de traitement, les sous-traitants, les règles de sauvegarde et le budget récurrent doivent être confirmés avant toute création de compte ou ressource.
+
+### Sources officielles consultées
+
+- Supabase régions : https://supabase.com/regions
+- Supabase régions et résidence des données : https://supabase.com/docs/guides/platform/regions
+- Supabase coût d'un projet Pro : https://supabase.com/kb/faqs/platform/database-only-cost
+- OVHcloud VPS France : https://www.ovhcloud.com/fr/vps/vps-france/
+- Scaleway Virtual Instances : https://www.scaleway.com/fr/tarifs/virtual-instances/
+- Render régions : https://render.com/docs/regions ; tarifs : https://render.com/pricing
+- Koyeb régions : https://www.koyeb.com/docs/reference/regions ; tarifs : https://www.koyeb.com/pricing
