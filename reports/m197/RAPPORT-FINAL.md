@@ -2,11 +2,11 @@
 
 ## 1. Verdict
 
-**VALIDÉE pour le périmètre M197 : séparation et rétablissement de la couverture photo P9-R2.**
+**PARTIELLE à la clôture du SHA de livraison `5c3ce7f6b74ee15173b7007138fbc63a5a227d43`.**
 
-Sur le SHA applicatif `cfaac56290678561fe14f44904412fb2b7beae45`, les trois anciens échecs P9-R2 sont réellement exercés dans les parcours natif et legacy standalone. Les suites natives, legacy, Chromium historiques, M168, M170-B2, M169 et M199 passent sans skip. Les protections contre les originaux refusés, les envois partiels, les intentions de génération et les fuites de données sont conservées.
+**Objectif photo P9-R2 : VALIDÉ.** Sur les SHA `cfaac56290678561fe14f44904412fb2b7beae45` et `5c3ce7f6b74ee15173b7007138fbc63a5a227d43`, les trois anciens échecs sont réellement exercés dans les parcours natif et legacy standalone. Les runs M197 dédiés sont verts en push et en pull_request, sans skip. Les protections contre les originaux refusés, les envois partiels, les intentions de génération et les fuites de données sont conservées.
 
-Ce verdict ne vaut pas validation de la CI globale ni des intégrations externes :
+**Non-régression globale : PARTIELLE.** Sur le SHA de livraison, les deux runs M199 affichent 108/109 dans `historical-l2` à cause du même timeout HOME `#child-picker`. Sa cause n’est pas déterminée ; le test n’est ni skippé ni modifié et aucun timeout n’est augmenté. Les autres points ouverts sont :
 
 - M180 conserve son ancienne assertion incompatible avec la consultation `GET /ai/quota` ;
 - P9-R4 conserve son ancienne attente `iframe.game-frame` ;
@@ -22,7 +22,8 @@ La PR [#88](https://github.com/Valarkh/flamquiz/pull/88) reste en brouillon. Auc
 - Base arbitrée : M190 `706d16cac0ec87155ecb0871be1529f07fafe049`.
 - Shell porté depuis M199 : `a61c7a500b8f94267ad109f27fe98741adf24749`.
 - Cible de PR : `vibe/m190-integration-47ef92`.
-- SHA applicatif testé documenté dans ce rapport : `cfaac56290678561fe14f44904412fb2b7beae45`.
+- SHA applicatif corrigé et testé : `cfaac56290678561fe14f44904412fb2b7beae45`.
+- SHA de livraison analysé dans l’addendum : `5c3ce7f6b74ee15173b7007138fbc63a5a227d43`.
 - `main`, `preserved/`, M190, M199 et les autres branches sources n’ont pas été modifiés.
 - Aucun test n’a été supprimé ou passé en skip. Aucune assertion M168 n’a été affaiblie.
 - `runtime-app/src/native-photo.js`, `backend/src/` et `runtime/src/` n’ont pas été modifiés par M197. La valeur existante `expectedQuestionCount: 8` est inchangée.
@@ -113,9 +114,10 @@ Les corps sont observés en mémoire et ne sont jamais écrits dans les artefact
 5. `c572efb241b134967e465c10b1955bc22c81fadc` — worker unique et deux caches M190/M199 ;
 6. `781c77722de2ed9cd436e81bfd37009b452879ac` — séparation des tests photo natif/legacy ;
 7. `20f509d45e16446912f80ee95b3dae1f805e7703` — workflows de preuves M197/M199 ;
-8. `cfaac56290678561fe14f44904412fb2b7beae45` — correction de l’ordre d’initialisation legacy.
+8. `cfaac56290678561fe14f44904412fb2b7beae45` — correction de l’ordre d’initialisation legacy ;
+9. `5c3ce7f6b74ee15173b7007138fbc63a5a227d43` — premier commit du rapport et des preuves, analysé dans l’addendum ci-dessous.
 
-Le commit ajoutant le présent rapport et ses preuves est distinct ; son SHA exact est consigné dans la description de la PR #88 et le bilan de livraison. Un fichier ne peut pas contenir le SHA de son propre commit sans modifier ce SHA. Le SHA-256 du diff binaire final est également consigné dans ces métadonnées de livraison.
+Le commit ajoutant le présent addendum est distinct ; son SHA exact est consigné dans la description de la PR #88 et le bilan de livraison. Un fichier ne peut pas contenir le SHA de son propre commit sans modifier ce SHA. Le SHA-256 du diff binaire final est également consigné dans ces métadonnées de livraison.
 
 ### 5.2 Fichiers fonctionnels, tests et workflows
 
@@ -211,13 +213,38 @@ Dans les deux runs : `unit`, `shell` et `historical-l2` réussissent ; `integrat
 
 Les résumés et diagnostics assainis sont dans [preuves/apres/m199-push](preuves/apres/m199-push/) et [preuves/apres/m199-pr](preuves/apres/m199-pr/). Les résultats M180/P9-R4 sont identiques avant et après le commit `cfaac56` ; la correction legacy n’y change aucun résultat.
 
+### 7.1 Addendum au SHA de livraison `5c3ce7f6b74ee15173b7007138fbc63a5a227d43`
+
+Le commit `5c3ce7f` ajoute uniquement des fichiers sous `reports/m197/` : **0 changement hors rapport** entre `cfaac56` et `5c3ce7f`. Les runs ci-dessous ont néanmoins été exécutés et examinés sur ce SHA exact, sans relance artificielle.
+
+| Workflow / run | Événement | Résultat détaillé |
+|---|---|---|
+| [M197 — 53219340118](https://github.com/Valarkh/flamquiz/actions/runs/53219340118) | push | **success** : natif 13/13, legacy 6/6, application 98/98, M168 L3 30/30, M168 E2E 8/8, M170-B2 2/2, 0 skip |
+| [M197 — 53219344187](https://github.com/Valarkh/flamquiz/actions/runs/53219344187) | pull_request | **success** : mêmes compteurs, 0 skip |
+| [M199 — 53219340105](https://github.com/Valarkh/flamquiz/actions/runs/53219340105) | push | **failure** : Runtime 185/185, backend 219/219, application 98/98, shell 12/12, M169 8/8 ; historique **108/109** ; M180 et P9-R4 toujours en échec |
+| [M199 — 53219344231](https://github.com/Valarkh/flamquiz/actions/runs/53219344231) | pull_request | **failure** : mêmes résultats, historique **108/109** |
+
+Dans les deux runs M199, le seul échec historique est `HOME-NATIVE-V1 L2 : rechargement avec API indisponible, copie locale explicitement non revalidée` (`runtime-app/test/home-native.e2e.test.js:672`). Après `page.reload()`, `#child-picker` ne devient pas visible dans le timeout existant de 30 secondes (`:680`). Les 108 autres tests passent et aucun skip n’est déclaré.
+
+Éléments de diagnostic :
+
+- le diff entre les deux SHA ne contient aucun fichier applicatif, de test ou de workflow ;
+- les assets sont identiques : `assets/index-CDKWmaZ8.js` et `assets/index-BtGku1Sm.css` ;
+- la version du worker est identique : `bbf94975da6e895681b1f4a7`, avec 78 ressources natives ([identité de build](preuves/livraison-5c3ce7f/build-identity.json)) ;
+- ces éléments écartent une modification du build entre les deux SHA, mais ne démontrent pas si le timeout révèle une course, un défaut latent ou une cause externe.
+
+**Cause du timeout HOME : NON DÉTERMINÉE.** Aucune modification du test HOME, de son timeout ou du produit n’est faite dans M197. Ce résultat empêche de déclarer la non-régression globale du SHA de livraison entièrement verte et motive le verdict **PARTIELLE**, sans remettre en cause les preuves photo M197 elles-mêmes.
+
+Preuves exactes : [M197 push](preuves/livraison-5c3ce7f/m197-push/), [M197 PR](preuves/livraison-5c3ce7f/m197-pr/), [M199 push](preuves/livraison-5c3ce7f/m199-push/) et [M199 PR](preuves/livraison-5c3ce7f/m199-pr/).
+
 ## 8. Sécurité des preuves
 
-- 9 manifestes locaux, **65/65 entrées valides** ;
-- manifeste global : **69/69 entrées valides** ;
-- scan des artefacts et journaux disponibles du SHA corrigé : **100 fichiers texte, 0 finding confirmé** ;
+- 14 manifestes locaux, **138/138 entrées valides** ;
+- manifeste global : **109/109 entrées valides** ;
+- scan des artefacts et journaux disponibles du SHA corrigé `cfaac56` : **100 fichiers texte, 0 finding confirmé** ;
+- scan des artefacts et journaux disponibles du SHA de livraison `5c3ce7f` : **100 fichiers texte, 0 finding confirmé** ;
 - scan du périmètre initial : **48 fichiers texte, 0 finding confirmé** après revue des faux positifs ;
-- scan des preuves copiées dans le dépôt : **60 fichiers texte, 0 finding** ;
+- scan des preuves copiées dans le dépôt : **100 fichiers texte, 0 finding** ;
 - six alertes initiales sur des noms de variables étaient le format `printf` `%s\n`, pas des valeurs ; elles ont été revues sans afficher les lignes sensibles ;
 - motifs recherchés : clés Supabase, JWT, clés privées PEM, tokens GitHub, URL avec identifiants et affectations de variables sensibles ;
 - le nouveau workflow M197 n’utilise ni `npx supabase start` brut ni `$GITHUB_ENV`. La stack native est jetable, les fichiers privés sont en chmod 600/700 et les valeurs locales sont masquées en défense supplémentaire ;
@@ -230,11 +257,12 @@ Limites explicites : les journaux privés détruits avec le runner, les images n
 ## 9. Validations non obtenues et limites
 
 1. **Fournisseur IA externe réel : NON VALIDÉ.** Les preuves M168/M170-B2 utilisent uniquement un simulateur HTTP sur `127.0.0.1:43330`. Aucune clé externe, aucun achat et aucune consommation réelle.
-2. **Cloudflare : NON VALIDÉ.** Le check automatique [build `b9d821cf-c3b9-42ef-b534-ddd336381104`](https://dash.cloudflare.com/e9d2be022e731238ac1c5abb18772323/workers/services/view/flamquiz/production/builds/b9d821cf-c3b9-42ef-b534-ddd336381104) est en échec sur le SHA corrigé. Les logs complets n’ont pas été obtenus dans M197 ; aucune cause racine n’est inventée. Ce point reste à M191.
+2. **Cloudflare : NON VALIDÉ.** Le check automatique [build `b9d821cf-c3b9-42ef-b534-ddd336381104`](https://dash.cloudflare.com/e9d2be022e731238ac1c5abb18772323/workers/services/view/flamquiz/production/builds/b9d821cf-c3b9-42ef-b534-ddd336381104) est en échec sur le SHA corrigé. Le [build `7e399cba-2cf4-458d-94ed-ca17cdc02341`](https://dash.cloudflare.com/e9d2be022e731238ac1c5abb18772323/workers/services/view/flamquiz/production/builds/7e399cba-2cf4-458d-94ed-ca17cdc02341) est également en échec sur le SHA de livraison `5c3ce7f`. Les logs complets n’ont pas été obtenus dans M197 ; aucune cause racine n’est inventée. Ce point reste à M191.
 3. **Contrat 1–8 / fallback strict à 8 : NON TRAITÉ.** Il reste à M198. Aucun fichier de génération n’a été modifié.
 4. **Appareil physique : NON VALIDÉ.** Les preuves sont Chromium sur runner GitHub, pas Android ou un appareil physique.
 5. **Build local après le correctif : non compté.** Le sandbox a atteint sa limite de processus (`errno=11`, `pids.current=2328`, `pids.max=2357`) et esbuild n’a pas pu créer un thread. Le build CI sur runner neuf réussit ; les anciens échecs de lancement Chromium locaux saturés ne sont pas présentés comme des résultats fonctionnels.
 6. **M180, P9-R4 et quota : ouverts.** Ils ne sont ni skippés ni réinterprétés en succès.
+7. **Timeout HOME sur le SHA de livraison : cause NON DÉTERMINÉE.** Les runs `53219340105` et `53219344231` affichent tous deux 108/109 avec le même timeout `#child-picker`. Le build est identique à celui du SHA précédent, mais cela ne suffit pas à conclure à une flake. Aucune relance artificielle, aucun skip et aucune augmentation de timeout.
 
 ## 10. Prochaines actions
 
@@ -242,6 +270,7 @@ Limites explicites : les journaux privés détruits avec le runner, les images n
 - Arbitrage produit quota : distinguer explicitement `GET /ai/quota` et `POST` de génération dans M180/M175/M177/M178/child-path.
 - Traiter P9-R4 selon le parcours de révisions réellement supporté, sans réintroduire artificiellement une iframe.
 - M191 : récupérer les logs Cloudflare complets et diagnostiquer la cause avant toute correction.
+- Investiguer séparément le timeout HOME `#child-picker` avec DOM, console et état du service worker au rechargement, sans le masquer dans M197.
 - M193 : exécuter un protocole fournisseur réel uniquement avec des secrets disponibles dans un environnement autorisé.
 - M194 : compléter sur appareil physique.
 
@@ -249,4 +278,4 @@ Limites explicites : les journaux privés détruits avec le runner, les images n
 
 Les trois échecs P9-R2 ne sont plus masqués par une attente DOM obsolète : ils sont couverts dans leurs parcours réels, avec des épreuves de corruption et d’échec de traitement effectivement atteintes. Le défaut legacy démontré est corrigé à sa source. Les résultats sont rattachés au SHA, aux runs, aux TAP, aux captures et aux manifestes listés ci-dessus.
 
-**Verdict M197 : VALIDÉE pour ce périmètre, avec les limites et échecs globaux explicitement ouverts ci-dessus.**
+**Verdict M197 : PARTIELLE.** L’objectif photo P9-R2 est validé sur les runs dédiés du SHA de livraison, mais la non-régression globale n’est pas entièrement verte : timeout HOME non résolu, M180, P9-R4 et Cloudflare restent ouverts. Aucun de ces échecs n’est masqué ou transformé en succès.

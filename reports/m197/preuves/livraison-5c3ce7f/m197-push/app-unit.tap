@@ -1,0 +1,600 @@
+TAP version 13
+# Subtest: worker unique — installe les caches natif et legacy séparés puis nettoie les anciennes versions
+ok 1 - worker unique — installe les caches natif et legacy séparés puis nettoie les anciennes versions
+  ---
+  duration_ms: 27.30866
+  type: 'test'
+  ...
+# Subtest: worker unique — un échec legacy supprime les nouveaux caches partiels et préserve l’ancienne version
+ok 2 - worker unique — un échec legacy supprime les nouveaux caches partiels et préserve l’ancienne version
+  ---
+  duration_ms: 2.186266
+  type: 'test'
+  ...
+# Subtest: worker unique — sert le shell natif et le document legacy lors de navigations hors ligne
+ok 3 - worker unique — sert le shell natif et le document legacy lors de navigations hors ligne
+  ---
+  duration_ms: 3.076909
+  type: 'test'
+  ...
+# Subtest: worker unique — mirror la configuration publique validée sans l’introduire dans le cache natif
+ok 4 - worker unique — mirror la configuration publique validée sans l’introduire dans le cache natif
+  ---
+  duration_ms: 3.914832
+  type: 'test'
+  ...
+# Subtest: curator escape le contenu éditorial avant insertion HTML
+ok 5 - curator escape le contenu éditorial avant insertion HTML
+  ---
+  duration_ms: 1.666603
+  type: 'test'
+  ...
+# Subtest: curator construit le payload depuis la leçon canonique sans identifiant client privé
+ok 6 - curator construit le payload depuis la leçon canonique sans identifiant client privé
+  ---
+  duration_ms: 0.310909
+  type: 'test'
+  ...
+# Subtest: curator rend la version du contrat pédagogique explicite sans changer les anciens payloads
+ok 7 - curator rend la version du contrat pédagogique explicite sans changer les anciens payloads
+  ---
+  duration_ms: 0.165129
+  type: 'test'
+  ...
+# Subtest: curator rend la production M178 explicite sans changer les anciens payloads
+ok 8 - curator rend la production M178 explicite sans changer les anciens payloads
+  ---
+  duration_ms: 0.349827
+  type: 'test'
+  ...
+# Subtest: curator refuse un contenu vide ou supérieur à cinquante questions
+ok 9 - curator refuse un contenu vide ou supérieur à cinquante questions
+  ---
+  duration_ms: 0.548306
+  type: 'test'
+  ...
+# Subtest: curator conserve la dernière décision append-only par question source
+ok 10 - curator conserve la dernière décision append-only par question source
+  ---
+  duration_ms: 0.196726
+  type: 'test'
+  ...
+# Subtest: curator distingue un JSON malformé et expose des erreurs métier lisibles
+ok 11 - curator distingue un JSON malformé et expose des erreurs métier lisibles
+  ---
+  duration_ms: 0.878244
+  type: 'test'
+  ...
+# Subtest: family cache round-trip is scoped by user and validates the payload hash
+ok 12 - family cache round-trip is scoped by user and validates the payload hash
+  ---
+  duration_ms: 8.74264
+  type: 'test'
+  ...
+# Subtest: family cache rejects stale and conflicting snapshots
+ok 13 - family cache rejects stale and conflicting snapshots
+  ---
+  duration_ms: 2.499708
+  type: 'test'
+  ...
+# Subtest: family cache rejects invalid access and profiles and removes only the targeted user
+ok 14 - family cache rejects invalid access and profiles and removes only the targeted user
+  ---
+  duration_ms: 1.972935
+  type: 'test'
+  ...
+# Subtest: family cache preserves guest access across a restart
+ok 15 - family cache preserves guest access across a restart
+  ---
+  duration_ms: 1.030824
+  type: 'test'
+  ...
+# Subtest: family refresh applies newer and identical server snapshots
+ok 16 - family refresh applies newer and identical server snapshots
+  ---
+  duration_ms: 0.883672
+  type: 'test'
+  ...
+# Subtest: family refresh preserves cached state for stale responses and conflicts when requested
+ok 17 - family refresh preserves cached state for stale responses and conflicts when requested
+  ---
+  duration_ms: 1.606081
+  type: 'test'
+  ...
+# Subtest: family refresh scheduler deduplicates calls and clears pending state
+ok 18 - family refresh scheduler deduplicates calls and clears pending state
+  ---
+  duration_ms: 0.712574
+  type: 'test'
+  ...
+# Subtest: M190 family cache filters deletions at read and write boundaries without losing the sibling
+ok 19 - M190 family cache filters deletions at read and write boundaries without losing the sibling
+  ---
+  duration_ms: 3.44868
+  type: 'test'
+  ...
+# Subtest: M190 family refresh never promotes a stale server response to the deletion revision
+ok 20 - M190 family refresh never promotes a stale server response to the deletion revision
+  ---
+  duration_ms: 1.645841
+  type: 'test'
+  ...
+# Subtest: M190 family cache fails closed on a malformed targeted tombstone
+ok 21 - M190 family cache fails closed on a malformed targeted tombstone
+  ---
+  duration_ms: 2.38746
+  type: 'test'
+  ...
+# Subtest: L1 JPEG et PNG sont décodés puis retournés uniquement comme Blob JPEG neuf et valide
+    # Subtest: image/jpeg
+    ok 1 - image/jpeg
+      ---
+      duration_ms: 2.212916
+      type: 'test'
+      ...
+    # Subtest: image/png
+    ok 2 - image/png
+      ---
+      duration_ms: 0.361345
+      type: 'test'
+      ...
+    1..2
+ok 22 - L1 JPEG et PNG sont décodés puis retournés uniquement comme Blob JPEG neuf et valide
+  ---
+  duration_ms: 3.427457
+  type: 'test'
+  ...
+# Subtest: L1 une image surdimensionnée est ramenée à 1600 px sans déformation du ratio
+ok 23 - L1 une image surdimensionnée est ramenée à 1600 px sans déformation du ratio
+  ---
+  duration_ms: 0.290608
+  type: 'test'
+  ...
+# Subtest: L1 une image portrait est limitée sur son plus long côté
+ok 24 - L1 une image portrait est limitée sur son plus long côté
+  ---
+  duration_ms: 0.276396
+  type: 'test'
+  ...
+# Subtest: L1 une petite image conserve ses dimensions et n’est pas agrandie
+ok 25 - L1 une petite image conserve ses dimensions et n’est pas agrandie
+  ---
+  duration_ms: 0.316167
+  type: 'test'
+  ...
+# Subtest: L1 un fichier corrompu est refusé sans retourner l’original
+ok 26 - L1 un fichier corrompu est refusé sans retourner l’original
+  ---
+  duration_ms: 0.65008
+  type: 'test'
+  ...
+# Subtest: L1 createImageBitmap indisponible produit image_rejected
+ok 27 - L1 createImageBitmap indisponible produit image_rejected
+  ---
+  duration_ms: 0.217928
+  type: 'test'
+  ...
+# Subtest: L1 des dimensions décodées invalides sont refusées et le Bitmap est fermé
+ok 28 - L1 des dimensions décodées invalides sont refusées et le Bitmap est fermé
+  ---
+  duration_ms: 0.472202
+  type: 'test'
+  ...
+# Subtest: L1 un contexte canvas absent produit image_rejected et ferme le Bitmap
+ok 29 - L1 un contexte canvas absent produit image_rejected et ferme le Bitmap
+  ---
+  duration_ms: 0.438671
+  type: 'test'
+  ...
+# Subtest: L1 une exception drawImage produit image_rejected et ferme le Bitmap
+ok 30 - L1 une exception drawImage produit image_rejected et ferme le Bitmap
+  ---
+  duration_ms: 0.335356
+  type: 'test'
+  ...
+# Subtest: L1 toBlob null produit image_rejected et ferme le Bitmap
+ok 31 - L1 toBlob null produit image_rejected et ferme le Bitmap
+  ---
+  duration_ms: 0.230237
+  type: 'test'
+  ...
+# Subtest: L1 toBlob qui lève une exception produit image_rejected et ferme le Bitmap
+ok 32 - L1 toBlob qui lève une exception produit image_rejected et ferme le Bitmap
+  ---
+  duration_ms: 0.93557
+  type: 'test'
+  ...
+# Subtest: L1 un Blob vide est refusé et le Bitmap est fermé
+ok 33 - L1 un Blob vide est refusé et le Bitmap est fermé
+  ---
+  duration_ms: 0.226301
+  type: 'test'
+  ...
+# Subtest: L1 un type de sortie incorrect est refusé
+ok 34 - L1 un type de sortie incorrect est refusé
+  ---
+  duration_ms: 0.303468
+  type: 'test'
+  ...
+# Subtest: L1 une signature JPEG incorrecte est refusée
+ok 35 - L1 une signature JPEG incorrecte est refusée
+  ---
+  duration_ms: 0.323918
+  type: 'test'
+  ...
+# Subtest: L1 un JPEG tronqué sans marqueur de fin est refusé
+ok 36 - L1 un JPEG tronqué sans marqueur de fin est refusé
+  ---
+  duration_ms: 0.295455
+  type: 'test'
+  ...
+# Subtest: L1 le fichier original ne peut jamais être retourné comme sortie toBlob
+ok 37 - L1 le fichier original ne peut jamais être retourné comme sortie toBlob
+  ---
+  duration_ms: 0.178188
+  type: 'test'
+  ...
+# Subtest: L1 un objet qui n’est pas un Blob est refusé
+ok 38 - L1 un objet qui n’est pas un Blob est refusé
+  ---
+  duration_ms: 0.167863
+  type: 'test'
+  ...
+# Subtest: L1 close est appelé en succès et une erreur de close reste structurée
+    # Subtest: succès
+    ok 1 - succès
+      ---
+      duration_ms: 0.213692
+      type: 'test'
+      ...
+    # Subtest: échec de close
+    ok 2 - échec de close
+      ---
+      duration_ms: 0.228034
+      type: 'test'
+      ...
+    1..2
+ok 39 - L1 close est appelé en succès et une erreur de close reste structurée
+  ---
+  duration_ms: 0.655399
+  type: 'test'
+  ...
+# Subtest: L1 les erreurs ne divulguent ni nom de fichier ni détail interne
+ok 40 - L1 les erreurs ne divulguent ni nom de fichier ni détail interne
+  ---
+  duration_ms: 0.250377
+  type: 'test'
+  ...
+# Subtest: progression native : validation défensive et valeurs certifiées
+ok 41 - progression native : validation défensive et valeurs certifiées
+  ---
+  duration_ms: 329.729425
+  type: 'test'
+  ...
+# Subtest: progression native hors ligne : un badge pédagogique éligible n'est pas acquis
+ok 42 - progression native hors ligne : un badge pédagogique éligible n'est pas acquis
+  ---
+  duration_ms: 0.808809
+  type: 'test'
+  ...
+# Subtest: progression native : cache certifié, fraîcheur et refus de remplacement périmé
+ok 43 - progression native : cache certifié, fraîcheur et refus de remplacement périmé
+  ---
+  duration_ms: 1.179208
+  type: 'test'
+  ...
+# Subtest: quiz natifs : documents réels validés, isolation et regroupement par matière
+ok 44 - quiz natifs : documents réels validés, isolation et regroupement par matière
+  ---
+  duration_ms: 2.0163
+  type: 'test'
+  ...
+# Subtest: quiz natifs : cache hors ligne validé et aucune donnée d’un autre profil
+ok 45 - quiz natifs : cache hors ligne validé et aucune donnée d’un autre profil
+  ---
+  duration_ms: 0.863402
+  type: 'test'
+  ...
+# Subtest: M177 cache personnel hors ligne : média intact, profil isolé et altération refusée
+ok 46 - M177 cache personnel hors ligne : média intact, profil isolé et altération refusée
+  ---
+  duration_ms: 5.102492
+  type: 'test'
+  ...
+# Subtest: catalogue natif : 56 références historiques et ajouts éditoriaux filtrés par niveau/profil
+ok 47 - catalogue natif : 56 références historiques et ajouts éditoriaux filtrés par niveau/profil
+  ---
+  duration_ms: 11.269319
+  type: 'test'
+  ...
+# Subtest: catalogue natif : seuls les contenus autorisés par le endpoint serveur sont normalisés
+ok 48 - catalogue natif : seuls les contenus autorisés par le endpoint serveur sont normalisés
+  ---
+  duration_ms: 0.982391
+  type: 'test'
+  ...
+# Subtest: catalogue natif : cache défensif, scopé profil/niveau et résistant aux données malformées
+ok 49 - catalogue natif : cache défensif, scopé profil/niveau et résistant aux données malformées
+  ---
+  duration_ms: 3.960791
+  type: 'test'
+  ...
+# Subtest: catalogue officiel : identité exacte et reprise sur le contenu frais revalidé
+ok 50 - catalogue officiel : identité exacte et reprise sur le contenu frais revalidé
+  ---
+  duration_ms: 1.157205
+  type: 'test'
+  ...
+# Subtest: M187 selection native : aperçu, retrait, limite de trois photos et aucune persistance image
+ok 51 - M187 selection native : aperçu, retrait, limite de trois photos et aucune persistance image
+  ---
+  duration_ms: 2.888054
+  type: 'test'
+  ...
+# Subtest: M187 sélection mixte invalide : aucun envoi partiel, aucun pending et aucun nom de fichier affiché
+ok 52 - M187 sélection mixte invalide : aucun envoi partiel, aucun pending et aucun nom de fichier affiché
+  ---
+  duration_ms: 0.80272
+  type: 'test'
+  ...
+# Subtest: M187 génération : contrat exact-8, anti-double-clic, résultat validé avant lancement
+ok 53 - M187 génération : contrat exact-8, anti-double-clic, résultat validé avant lancement
+  ---
+  duration_ms: 6.997299
+  type: 'test'
+  ...
+# Subtest: M187 réponse fournisseur invalide : aucun quiz accepté et aucune publication locale
+ok 54 - M187 réponse fournisseur invalide : aucun quiz accepté et aucune publication locale
+  ---
+  duration_ms: 0.808629
+  type: 'test'
+  ...
+# Subtest: M187 hors ligne : refus propre sans intention, puis reprise explicite sans double génération
+ok 55 - M187 hors ligne : refus propre sans intention, puis reprise explicite sans double génération
+  ---
+  duration_ms: 1.162021
+  type: 'test'
+  ...
+# Subtest: M187 retry avec le runtime réel : même generationId après échec retryable
+ok 56 - M187 retry avec le runtime réel : même generationId après échec retryable
+  ---
+  duration_ms: 2.990047
+  type: 'test'
+  ...
+# Subtest: M187 récupération après rechargement : GET scopé uniquement, quiz restauré et pending nettoyé
+ok 57 - M187 récupération après rechargement : GET scopé uniquement, quiz restauré et pending nettoyé
+  ---
+  duration_ms: 0.416027
+  type: 'test'
+  ...
+# Subtest: M187 changement de profil pendant une génération : réponse tardive ignorée et URLs révoquées
+ok 58 - M187 changement de profil pendant une génération : réponse tardive ignorée et URLs révoquées
+  ---
+  duration_ms: 2.389413
+  type: 'test'
+  ...
+# Subtest: M187 récupération incertaine ou échouée : pending conservé et aucun POST automatique
+ok 59 - M187 récupération incertaine ou échouée : pending conservé et aucun POST automatique
+  ---
+  duration_ms: 0.737532
+  type: 'test'
+  ...
+# Subtest: M187 isolation native : le pending et le résultat restent dans le profil courant
+ok 60 - M187 isolation native : le pending et le résultat restent dans le profil courant
+  ---
+  duration_ms: 0.686355
+  type: 'test'
+  ...
+# Subtest: M187 récupération défensive : identité étrangère ou pending illisible jamais écrasé
+ok 61 - M187 récupération défensive : identité étrangère ou pending illisible jamais écrasé
+  ---
+  duration_ms: 0.38492
+  type: 'test'
+  ...
+# Subtest: M190 photo native : une génération tardive est purgée après suppression et ne repart pas au redémarrage
+ok 62 - M190 photo native : une génération tardive est purgée après suppression et ne repart pas au redémarrage
+  ---
+  duration_ms: 1.919795
+  type: 'test'
+  ...
+# Subtest: M190 photo native : une récupération GET tardive ne restaure ni quiz ni pending après suppression
+ok 63 - M190 photo native : une récupération GET tardive ne restaure ni quiz ni pending après suppression
+  ---
+  duration_ms: 0.489468
+  type: 'test'
+  ...
+# Subtest: M190 photo native : une validation d’image tardive ne réarmé pas la sélection supprimée
+ok 64 - M190 photo native : une validation d’image tardive ne réarmé pas la sélection supprimée
+  ---
+  duration_ms: 0.425071
+  type: 'test'
+  ...
+# Subtest: M199 manifest — ressources statiques uniquement, version déterministe et worker synchronisé
+ok 65 - M199 manifest — ressources statiques uniquement, version déterministe et worker synchronisé
+  ---
+  duration_ms: 34.142132
+  type: 'test'
+  ...
+# Subtest: M199 manifest — exclut configuration, legacy, worker et fichiers non statiques
+ok 66 - M199 manifest — exclut configuration, legacy, worker et fichiers non statiques
+  ---
+  duration_ms: 0.221855
+  type: 'test'
+  ...
+# Subtest: M199 registration — état unsupported sans service worker
+ok 67 - M199 registration — état unsupported sans service worker
+  ---
+  duration_ms: 1.161942
+  type: 'test'
+  ...
+# Subtest: M199 registration — enregistrement racine et état ready
+ok 68 - M199 registration — enregistrement racine et état ready
+  ---
+  duration_ms: 0.911895
+  type: 'test'
+  ...
+# Subtest: M199 registration — configuration publique transmise après activation
+ok 69 - M199 registration — configuration publique transmise après activation
+  ---
+  duration_ms: 1.227982
+  type: 'test'
+  ...
+# Subtest: M199 registration — échec explicite sans contrôleur existant
+ok 70 - M199 registration — échec explicite sans contrôleur existant
+  ---
+  duration_ms: 0.269707
+  type: 'test'
+  ...
+# Subtest: M181 controller — le mode legacy reste utilisable tant que le serveur n’a pas de trousseau
+ok 71 - M181 controller — le mode legacy reste utilisable tant que le serveur n’a pas de trousseau
+  ---
+  duration_ms: 1.765321
+  type: 'test'
+  ...
+# Subtest: M181 controller — rotation normale, caches isolés et ancien statique incapable de revenir en arrière
+ok 72 - M181 controller — rotation normale, caches isolés et ancien statique incapable de revenir en arrière
+  ---
+  duration_ms: 11.007775
+  type: 'test'
+  ...
+# Subtest: M181 controller — conflit de version et tombstone survivent au redémarrage
+ok 73 - M181 controller — conflit de version et tombstone survivent au redémarrage
+  ---
+  duration_ms: 4.262371
+  type: 'test'
+  ...
+# Subtest: M181 controller — coupure puis révocation fraîche : purge sélective sans toucher au pending
+ok 74 - M181 controller — coupure puis révocation fraîche : purge sélective sans toucher au pending
+  ---
+  duration_ms: 3.106403
+  type: 'test'
+  ...
+# Subtest: M181 controller — une réponse fraîche invalide interdit le repli legacy après redémarrage
+ok 75 - M181 controller — une réponse fraîche invalide interdit le repli legacy après redémarrage
+  ---
+  duration_ms: 1.993095
+  type: 'test'
+  ...
+# Subtest: M181 controller — les synchronisations concurrentes sont coalescées
+ok 76 - M181 controller — les synchronisations concurrentes sont coalescées
+  ---
+  duration_ms: 2.38094
+  type: 'test'
+  ...
+# Subtest: M176 — le miroir inline conserve exactement les 19 IDs et les cinq seuils pédagogiques
+ok 77 - M176 — le miroir inline conserve exactement les 19 IDs et les cinq seuils pédagogiques
+  ---
+  duration_ms: 2.44727
+  type: 'test'
+  ...
+# Subtest: M176 — les mécanismes de combo, série punitive et récupération de flamme sont absents des parcours enfant
+ok 78 - M176 — les mécanismes de combo, série punitive et récupération de flamme sont absents des parcours enfant
+  ---
+  duration_ms: 4.012819
+  type: 'test'
+  ...
+# Subtest: M176 — seules les projections avec acquiredBadges certifié alimentent les badges acquis du jeu
+ok 79 - M176 — seules les projections avec acquiredBadges certifié alimentent les badges acquis du jeu
+  ---
+  duration_ms: 0.443619
+  type: 'test'
+  ...
+# Subtest: writes only the public allowlisted shape and defaults AI to unconfigured
+ok 80 - writes only the public allowlisted shape and defaults AI to unconfigured
+  ---
+  duration_ms: 43.807403
+  type: 'test'
+  ...
+# Subtest: accepts the documented legacy aliases and only enables the explicit server AI value
+ok 81 - accepts the documented legacy aliases and only enables the explicit server AI value
+  ---
+  duration_ms: 40.508144
+  type: 'test'
+  ...
+# Subtest: rejects a missing public key without creating a config file
+ok 82 - rejects a missing public key without creating a config file
+  ---
+  duration_ms: 39.8885
+  type: 'test'
+  ...
+# Subtest: rejects secret-style Supabase keys without creating a config file
+ok 83 - rejects secret-style Supabase keys without creating a config file
+  ---
+  duration_ms: 41.762936
+  type: 'test'
+  ...
+# Subtest: rejects a legacy JWT whose role is not anon
+ok 84 - rejects a legacy JWT whose role is not anon
+  ---
+  duration_ms: 38.988589
+  type: 'test'
+  ...
+# Subtest: rejects remote, credentialed, queried, and fragmented API URLs
+ok 85 - rejects remote, credentialed, queried, and fragmented API URLs
+  ---
+  duration_ms: 205.28212
+  type: 'test'
+  ...
+# Subtest: rejects a non-loopback Supabase URL
+ok 86 - rejects a non-loopback Supabase URL
+  ---
+  duration_ms: 38.191577
+  type: 'test'
+  ...
+# Subtest: accepts a legacy JWT only when its decoded role is anon
+ok 87 - accepts a legacy JWT only when its decoded role is anon
+  ---
+  duration_ms: 39.571563
+  type: 'test'
+  ...
+# Subtest: rejects a malformed legacy JWT payload without creating a config file
+ok 88 - rejects a malformed legacy JWT payload without creating a config file
+  ---
+  duration_ms: 40.140455
+  type: 'test'
+  ...
+# Subtest: unknown AI provider values remain unconfigured
+ok 89 - unknown AI provider values remain unconfigured
+  ---
+  duration_ms: 37.933558
+  type: 'test'
+  ...
+# Subtest: rejects Supabase URLs containing credentials, query, or fragment
+ok 90 - rejects Supabase URLs containing credentials, query, or fragment
+  ---
+  duration_ms: 112.365234
+  type: 'test'
+  ...
+# Subtest: writes an Ed25519 public revision key without requiring the private key
+ok 91 - writes an Ed25519 public revision key without requiring the private key
+  ---
+  duration_ms: 41.098399
+  type: 'test'
+  ...
+# Subtest: accepts a matching key pair and rejects mismatched revision keys
+ok 92 - accepts a matching key pair and rejects mismatched revision keys
+  ---
+  duration_ms: 80.387606
+  type: 'test'
+  ...
+# Subtest: writes a validated public keyring without any private key
+ok 93 - writes a validated public keyring without any private key
+  ---
+  duration_ms: 43.651438
+  type: 'test'
+  ...
+# Subtest: rejects private inputs and private fields in public keyring builds
+ok 94 - rejects private inputs and private fields in public keyring builds
+  ---
+  duration_ms: 73.564494
+  type: 'test'
+  ...
+1..94
+# tests 98
+# suites 0
+# pass 98
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2069.530005

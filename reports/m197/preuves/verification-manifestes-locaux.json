@@ -64,6 +64,41 @@
       "verified": 6,
       "returncode": 0,
       "failures": []
+    },
+    {
+      "manifest": "livraison-5c3ce7f/SHA256SUMS",
+      "entries": 39,
+      "verified": 39,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "livraison-5c3ce7f/m197-pr/SHA256SUMS",
+      "entries": 7,
+      "verified": 7,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "livraison-5c3ce7f/m197-push/SHA256SUMS",
+      "entries": 7,
+      "verified": 7,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "livraison-5c3ce7f/m199-pr/SHA256SUMS",
+      "entries": 9,
+      "verified": 9,
+      "returncode": 0,
+      "failures": []
+    },
+    {
+      "manifest": "livraison-5c3ce7f/m199-push/SHA256SUMS",
+      "entries": 11,
+      "verified": 11,
+      "returncode": 0,
+      "failures": []
     }
   ]
 }

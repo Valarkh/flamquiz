@@ -30,5 +30,14 @@
     "Les journaux Cloudflare externes ne sont pas accessibles via gh et ne sont pas inclus.",
     "Ce résultat ne démontre pas l'absence de fuite dans des éléments non examinés."
   ],
-  "scanner": "outils/scanner-secrets.py"
+  "scanner": "outils/scanner-secrets.py",
+  "delivery_sha": "5c3ce7f6b74ee15173b7007138fbc63a5a227d43",
+  "delivery_text_files_scanned": 100,
+  "delivery_confirmed_secret_findings": 0,
+  "delivery_runs_logs_examined": [
+    "53219340118",
+    "53219344187",
+    "53219340105",
+    "53219344231"
+  ]
 }
