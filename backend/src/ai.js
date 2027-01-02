@@ -122,6 +122,13 @@ function numericChoiceValue(value) {
   };
   if (Object.hasOwn(vulgarFractions, raw)) return vulgarFractions[raw];
 
+  const mixedVulgar = raw.match(/^([+-]?\d+)\s*([¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])$/);
+  if (mixedVulgar) {
+    const whole = Number(mixedVulgar[1]);
+    const fraction = vulgarFractions[mixedVulgar[2]];
+    return whole < 0 || mixedVulgar[1].startsWith('-') ? whole - fraction : whole + fraction;
+  }
+
   const mixed = raw.match(/^([+-]?\d+)\s+(\d+)\/(\d+)$/);
   if (mixed) {
     const whole = Number(mixed[1]);
