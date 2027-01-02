@@ -14,11 +14,11 @@
 Branche indépendante créée depuis le SHA runtime :
 
 - Branche : `ops/linux-preprod-package-20270102`
-- HEAD actuel : `d7bf8b2991a2a753acadc6d698ac2bb13874a4b9`
+- HEAD actuel : `bb5a0366728d06e4c0b72608e958e591e73b20df`
 - Répertoire `deploy/` : runbook de préproduction, unité systemd non privilégiée, modèle Nginx frontend/API, exemple d'environnement sans secrets, script de validation et workflow CI dédié.
 - Fichiers de validation : `deploy/scripts/validate.sh` et `.github/workflows/linux-preprod-package.yml`.
-- Run de validation du paquet : [53301093929](https://github.com/Valarkh/flamquiz/actions/runs/53301093929)
-- SHA exact testé : `d7bf8b2991a2a753acadc6d698ac2bb13874a4b9`
+- Run de validation du paquet : [53301442548](https://github.com/Valarkh/flamquiz/actions/runs/53301442548)
+- SHA exact testé : `bb5a0366728d06e4c0b72608e958e591e73b20df`
 - Conclusion : **SUCCESS**. Les contrôles statiques des routes API et des protections systemd, la syntaxe Nginx avec certificat auto-signé temporaire et ports non privilégiés, ainsi que `systemd-analyze verify` ont réussi.
 - Deux premières exécutions du validateur ont échoué sur des contraintes du runner (accès aux journaux/ports privilégiés, puis chemin Node absent dans l'image). Le script a été corrigé ; le run réussi est celui du SHA exact ci-dessus.
 - Cette CI valide les fichiers de configuration et quelques invariants statiques. Elle ne démarre pas le service dans systemd, ne valide pas les permissions d'une installation complète et ne remplace pas un essai d'installation sur VM Linux jetable.
@@ -36,3 +36,12 @@ Branche indépendante créée depuis le SHA runtime :
 ## Protection du dépôt
 
 Aucun merge, PR, déploiement ou modification de `main` / `preserved/` n'a été effectué dans cette étape.
+
+
+## Campagnes applicatives après correction du test PIN
+
+- Correctif du test déterministe `backend/test/pin.test.js` : branche runtime @ `e03b4339ba51eec3c1209b6d87d6a51ade8a5b46`, branche packaging @ `bb5a0366728d06e4c0b72608e958e591e73b20df`.
+- Le défaut corrigé était uniquement un test aléatoire : la présence fortuite de `2468` dans une chaîne hexadécimale de sel/hash pouvait provoquer un échec alors qu'aucun PIN brut n'était stocké.
+- Backend L1 et Runtime L1 : SUCCESS sur les deux nouveaux SHAs.
+- Campagne applicative complète M171 : runtime run [53301437839](https://github.com/Valarkh/flamquiz/actions/runs/53301437839), packaging run [53301442547](https://github.com/Valarkh/flamquiz/actions/runs/53301442547) — en cours au moment de cette mise à jour. Ne pas annoncer de validation complète avant leur conclusion.
+- CI dédiée paquet Linux : run [53301442548](https://github.com/Valarkh/flamquiz/actions/runs/53301442548), SUCCESS sur le SHA packaging exact `bb5a0366728d06e4c0b72608e958e591e73b20df`.
