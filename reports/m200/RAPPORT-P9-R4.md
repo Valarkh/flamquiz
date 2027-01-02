@@ -1,20 +1,23 @@
 # M200 — P9-R4 : restauration du parcours de révision
 
-## 1. Verdict provisoire de ce commit
+## 1. Verdict
 
-**P9-R4 est corrigé et démontré sur le SHA applicatif et de test `0186d82de491b4fb375b21c930f2abbc7072a82f`, puis sur le SHA de workflow `e540d4321f9abc9c30bf581b7521636dc88a6ad8`.** Le verdict consolidé du SHA de livraison et les runs push/pull_request seront ajoutés dans l’addendum final ; ce commit ne prétend pas encore les avoir examinés.
+**PARTIELLE à la clôture du SHA analysé `05b8c8994f06fd4708d44eaff6f26181b5282255`.**
 
-L’ancien échec ne venait pas d’une perte démontrée des révisions : il attendait une `iframe.game-frame` automatiquement présente dans l’accueil natif, alors que cette architecture n’expose plus cette iframe avant le lancement d’un quiz. La nouvelle couverture exerce les parcours natif et legacy réels, puis le rechargement et la réouverture hors ligne.
+**Objectif P9-R4 : VALIDÉ.** Sur ce SHA, P9-R4 passe en push et en pull_request, avec les parcours natif et legacy, le rechargement hors ligne, la réouverture de page hors ligne et une seule tentative SQL après reconnexion. M197 est vert dans les deux événements et M166 passe 6/6.
 
-La CI globale n’est pas artificiellement verte : M180 et Child Path conservent leur ancienne assertion incompatible avec `GET /ai/quota`. Cet arbitrage est hors périmètre M200 et reste visible.
+**Non-régression globale : PARTIELLE.** Le run pull_request M199 affiche 108/109 à cause du timeout HOME `#child-picker` déjà observé dans M197, alors que le push du même SHA affiche 109/109. Sa cause n’est pas déterminée et aucune relance artificielle n’a été faite. M180 et Child Path conservent aussi leur ancienne assertion incompatible avec `GET /ai/quota`. Cloudflare reste en échec.
+
+L’ancien échec P9-R4 ne venait pas d’une perte démontrée des révisions : il attendait une `iframe.game-frame` automatiquement présente dans l’accueil natif, alors que cette architecture n’expose plus cette iframe avant le lancement d’un quiz. La nouvelle couverture exerce les parcours natif et legacy réels, puis le rechargement et la réouverture hors ligne.
 
 ## 2. Références et gouvernance
 
 - Branche : `vibe/m200-p9-r4-revisions-47ef92`.
 - Base : M197 `80e34c7ac939911d60c20393ed7d0f700eef4c78`.
-- Cible prévue de la PR draft : `vibe/m197-p9-r2-photo-47ef92`.
+- PR draft : [#89](https://github.com/Valarkh/flamquiz/pull/89), cible `vibe/m197-p9-r2-photo-47ef92`.
 - SHA applicatif/test avec parcours hors ligne complet : `0186d82de491b4fb375b21c930f2abbc7072a82f`.
 - SHA du workflow ciblé examiné : `e540d4321f9abc9c30bf581b7521636dc88a6ad8`.
+- SHA de livraison analysé dans l’addendum : `05b8c8994f06fd4708d44eaff6f26181b5282255`.
 - `main`, `preserved/`, M197, M199 et les autres branches sources n’ont pas été modifiés.
 - Aucun merge, aucun déploiement, aucune suppression de test, aucun skip ajouté et aucune réécriture d’historique.
 - Aucun fichier applicatif de `runtime-app/src/`, `runtime/src/` ou `backend/src/` n’a été modifié dans M200.
@@ -138,8 +141,9 @@ Preuves : [M197 photo](preuves/apres-0186d82/m197-photo-proof-53225987746-1/), [
 
 À la préparation de ce commit :
 
-- 78 fichiers texte scannés avec les motifs Supabase, JWT, clés privées, tokens GitHub, URL avec identifiants et affectations sensibles : **0 finding** ;
-- 105/105 entrées des manifestes SHA-256 d’origine vérifiées avec `sha256sum -c` ;
+- 212 fichiers texte scannés avec les motifs Supabase, JWT, clés privées, tokens GitHub, URL avec identifiants et affectations sensibles : **0 finding** ;
+- 299/299 entrées des 23 manifestes SHA-256 locaux vérifiées avec `sha256sum -c` ;
+- 300/300 entrées du manifeste global vérifiées avec `sha256sum -c` ;
 - captures native relues visuellement : quiz présent avec mention `Hors ligne · derniers quiz synchronisés` ;
 - les TAP intégrés bruts et les fichiers d’environnement restent dans le répertoire privé éphémère du runner ; seuls les résumés et diagnostics assainis sont publiés ;
 - le nouveau workflow n’utilise ni `npx supabase start` brut ni `$GITHUB_ENV`.
@@ -153,11 +157,48 @@ Limites : les journaux privés détruits avec le runner, les binaires PNG non an
 1. **M180 et Child Path / quota : NON ARBITRÉS.** Aucun comportement GET/POST et aucun test de quota n’a été modifié.
 2. **Contrat IA 1–8 questions et fallback strict à 8 : NON TRAITÉ**, réservé à M198.
 3. **Fournisseur IA externe réel : NON VALIDÉ.** Les suites utilisent des fixtures et simulateurs loopback.
-4. **Cloudflare : NON TRAITÉ dans M200.**
+4. **Cloudflare : NON VALIDÉ et non traité dans M200.** Le check automatique [build `abb27d0e-7387-4b9e-8c40-047f6cbdf58d`](https://dash.cloudflare.com/e9d2be022e731238ac1c5abb18772323/workers/services/view/flamquiz/production/builds/abb27d0e-7387-4b9e-8c40-047f6cbdf58d) est en échec sur le SHA analysé ; ses logs complets n’ont pas été récupérés dans cette mission.
 5. **Appareil physique : NON VALIDÉ.** Les preuves sont Chromium sur runners GitHub.
 6. **Redémarrage du navigateur hors ligne avec révisions métier : NON DÉMONTRÉ dans M200.** Seuls le rechargement et la réouverture de page hors ligne sont démontrés ici ; le redémarrage persistant M199 concerne le shell.
 7. **Authentification Google, synchronisation de suppression et corpus pédagogique : non modifiés.**
+8. **Timeout HOME en pull_request : cause NON DÉTERMINÉE.** `runtime-app/test/home-native.e2e.test.js:680` attend `#child-picker` pendant 30 s après rechargement avec API indisponible. Le push du même SHA réussit ce test ; aucune conclusion de flake ou de régression n’est tirée sans preuve supplémentaire.
 
-## 10. Addendum du SHA de livraison
+## 10. Addendum au SHA analysé `05b8c8994f06fd4708d44eaff6f26181b5282255`
 
-À compléter après les runs push et pull_request du SHA de livraison. Un fichier ne peut pas contenir le SHA de son propre commit sans modifier ce SHA ; le SHA final et les liens de runs seront donc aussi consignés dans la description de la PR et le bilan de livraison.
+Les six runs ci-dessous testent tous le SHA exact `05b8c8994f06fd4708d44eaff6f26181b5282255`, tentative 1. Les résumés d’artefacts portent le même `headSha`, le même `runId` et `runAttempt: "1"`.
+
+| Workflow / run | Événement | Résultat définitif |
+|---|---|---|
+| [M200 — 53226787767](https://github.com/Valarkh/flamquiz/actions/runs/53226787767) | push | **failure** : P9-R4 1/1, M166 6/6, Child Path 1/5 sur le quota, 0 skip |
+| [M199 — 53226787775](https://github.com/Valarkh/flamquiz/actions/runs/53226787775) | push | **failure** : `integrated` rouge pour M180 ; `unit`, `shell` et `historical-l2` verts, 109/109 |
+| [M197 — 53226787789](https://github.com/Valarkh/flamquiz/actions/runs/53226787789) | push | **success** : photo et intégré verts |
+| [M200 — 53226831964](https://github.com/Valarkh/flamquiz/actions/runs/53226831964) | pull_request | **failure** : P9-R4 1/1, M166 6/6, Child Path 1/5 sur le quota, 0 skip |
+| [M199 — 53226831923](https://github.com/Valarkh/flamquiz/actions/runs/53226831923) | pull_request | **failure** : `integrated` rouge pour M180 ; `historical-l2` 108/109 sur HOME ; `unit` et `shell` verts |
+| [M197 — 53226831929](https://github.com/Valarkh/flamquiz/actions/runs/53226831929) | pull_request | **success** : photo et intégré verts |
+
+### 10.1 Compteurs consolidés sur ce SHA
+
+| Suite | Push | Pull request | Skips |
+|---|---:|---:|---:|
+| P9-R4 | 1/1 | 1/1 | 0 |
+| P9-R2 natif / legacy | 13/13 et 6/6 | 13/13 et 6/6 | 0 |
+| Runtime | 185/185 | 185/185 | 0 |
+| Backend | 219/219 | 219/219 | 0 |
+| Application | 98/98 | 98/98 | 0 |
+| M168 L3 / E2E | 30/30 et 8/8 | 30/30 et 8/8 | 0 |
+| M170-B2 | 2/2 | 2/2 | 0 |
+| Chromium historique | 109/109 | **108/109** | 0 |
+| Shell M199 | 12/12 | 12/12 | 0 |
+| M169 | 8/8 | 8/8 | 0 |
+| M166 | 6/6 | 6/6 | 0 |
+| M180 | 9/11, échec quota connu | 9/11, échec quota connu | 0 |
+| Child Path | 1/5, échec quota connu | 1/5, échec quota connu | 0 |
+| Build Vite | réussi | réussi | — |
+
+Le seul échec historique du pull_request est `HOME-NATIVE-V1 L2 : rechargement avec API indisponible, copie locale explicitement non revalidée` (`runtime-app/test/home-native.e2e.test.js:672`). Après `page.reload()`, `#child-picker` ne devient pas visible dans le timeout existant de 30 secondes (`:680`). Le test de changement de profil juste après passe. Le push du même SHA réussit les 109 tests. **Cause non déterminée**, sans relance et sans modification du test.
+
+Preuves exactes : [push](preuves/livraison-05b8c89/push/) et [pull_request](preuves/livraison-05b8c89/pull_request/). Pour ces six runs : **194/194 entrées SHA-256 valides** et **132 fichiers texte scannés, 0 finding**.
+
+Le commit portant le présent addendum est distinct. Un fichier ne peut pas contenir le SHA de son propre commit sans modifier ce SHA ; le SHA final, ses runs et le diff de livraison sont consignés dans la description de la [PR #89](https://github.com/Valarkh/flamquiz/pull/89) et le bilan final.
+
+**Verdict final à ce stade : PARTIELLE.** Le défaut P9-R4 est résolu et reproductible sur le SHA analysé, mais la validation globale reste partielle à cause du timeout HOME en pull_request, des arbitrages quota M180/Child Path et de Cloudflare. Aucun de ces échecs n’est masqué ou transformé en succès.
