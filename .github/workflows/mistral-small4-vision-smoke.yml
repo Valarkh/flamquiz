@@ -270,7 +270,7 @@ jobs:
               images: [blankImage]
             });
           } catch (error) {
-            console.error('BACKEND_BLANK_IMAGE_FAIL:', error.code || error.name || 'unknown');
+            console.error('BACKEND_BLANK_IMAGE_FAIL:', error.code || error.name || 'unknown', error.message || '');
             process.exit(1);
           }
           if (!Array.isArray(blankQuiz.questions) || blankQuiz.questions.length !== 0) {
