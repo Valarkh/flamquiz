@@ -178,3 +178,14 @@ Le run M171 précédent [53303574192](https://github.com/Valarkh/flamquiz/action
 - [ ] Services hébergés, OAuth Google réel et IA externe.
 
 La campagne CI ne vaut pas déploiement ni test sur VM réelle.
+
+
+### Préparation test VM
+
+- [x] Ajouter `deploy/scripts/smoke-installed.sh`, contrôle post-installation en lecture seule du vrai service systemd/backend/Nginx, du bind loopback, des en-têtes, du shell offline et du fallback SPA.
+- [x] Documenter l'usage dans `deploy/README.md`.
+- [x] CI dédiée du paquet [53304467431](https://github.com/Valarkh/flamquiz/actions/runs/53304467431) : **SUCCESS** sur SHA `52cece8bbc83b0e489d16d6f8907d28d3fb01dc8`.
+- [ ] Campagne M171 [53304467426](https://github.com/Valarkh/flamquiz/actions/runs/53304467426) sur ce SHA : en cours.
+- [ ] Exécuter le smoke test sur une VM Linux jetable après approbation explicite du provisionnement.
+
+Aucun hébergement ni coût engagé. `main` et `preserved/` intacts.
