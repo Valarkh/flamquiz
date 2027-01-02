@@ -175,3 +175,17 @@ Aucun choix commercial n'est arrêté ici. Les décisions à confirmer avant cr�
 - Aucune migration appliquée à un service distant.
 - Aucun déploiement, merge ou changement de `main`/ `preserved/`.
 - Aucun test sur données familiales réelles.
+
+## 9. Préparation technique du bind réseau — branche isolée
+
+Une première correction préparatoire a été poussée sur `feat/preprod-runtime-bind-20270102`, basée sur la branche de consolidation propre `integration/consolidation-ready-20270102` @ `c9bb922…`.
+
+- HEAD actuel : `3b2cf8c2510dc605c3c9d6aece7490319c6e400f`.
+- Fichiers modifiés : `backend/src/server.js`, `backend/src/server-config.js` (nouveau), `backend/test/server-config.test.js` (nouveau), `backend/package.json`, `backend/README.md`.
+- `HOST` et `PORT` sont désormais résolus dans un module testable ; le défaut local reste `127.0.0.1:43229`, et le déploiement peut configurer `HOST=0.0.0.0` avec le port injecté.
+- Le contrôle de configuration couvre le défaut local, l'interface/port de plateforme, les espaces autour de l'hôte, le port éphémère et les ports invalides.
+- Le README décrit maintenant la valeur effective `enable_confirmations: true` de la configuration locale au lieu d'annoncer l'inverse.
+
+**Vérification disponible :** les 5 tests ciblés du module de configuration ont été exécutés localement sur les contenus ajoutés et réussissent (5/5). Aucun run GitHub Actions n'est associé au SHA `3b2cf8c…` ; ne pas déclarer la branche validée par CI. La modification du workflow utilisée pour tenter un déclenchement a été annulée : aucun changement de workflow ne reste dans le diff final.
+
+Cette branche reste séparée de la candidate et de la branche de consolidation ; aucune PR, intégration ou mise en production n'a été effectuée. Étape suivante : obtenir une exécution CI sur le SHA exact, puis ajouter un smoke test réel du bind réseau avant de proposer l'intégration.
