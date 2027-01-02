@@ -281,3 +281,26 @@ test('AI adapter rejects unknown providers without making a network request', as
   await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error => error.code === 'AI_PROVIDER_NOT_CONFIGURED');
   assert.equal(called, false);
 });
+
+
+test('Mistral provider errors normalize rate limits without exposing provider payloads', async () => {
+  const generate = createQuizGenerator({
+    provider: 'mistral',
+    apiKey: 'server-side-test-secret',
+    model: 'mistral-small-2603',
+    fetchImpl: async () => ({
+      ok: false,
+      status: 429,
+      headers: { get: name => name === 'retry-after' ? '12' : null },
+      json: async () => ({ detail: 'private provider diagnostic' })
+    })
+  });
+  await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error => {
+    assert.equal(error.code, 'AI_PROVIDER_RATE_LIMITED');
+    assert.equal(error.status, 429);
+    assert.equal(error.retryable, true);
+    assert.equal(error.details.retryAfterSeconds, 12);
+    assert.ok(!JSON.stringify(error).includes('private provider diagnostic'));
+    return true;
+  });
+});
