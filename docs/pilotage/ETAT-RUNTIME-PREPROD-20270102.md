@@ -91,3 +91,12 @@ La validation dédiée ne démarre toujours pas le vrai backend sous systemd et 
 **Résultat final : SUCCESS sur le SHA exact `c50686a39ca03b8e5f850daf93c02da09ef8d7b2`.** Run [53303808108](https://github.com/Valarkh/flamquiz/actions/runs/53303808108). Les 16 étapes principales sont réussies : Backend L1, Runtime L1, installation Chromium, syntaxe/photo L1, build et L2 Chromium, arrêt preview, stack Supabase native jetable, alias loopback, L3 backend M160 à B2 et P9-R3/R4/R5, intégration backend/application, parcours M166/M168/M169/B1/B2/P9, nettoyage et artefacts. La CI dédiée du paquet [53303808116](https://github.com/Valarkh/flamquiz/actions/runs/53303808116) est également SUCCESS sur ce SHA.
 
 La branche paquet est donc validée par la campagne applicative M171 et le validateur Nginx dédié. Cela ne remplace pas l'installation sur une vraie VM Linux : le test Nginx dédié utilise une API mock, et les jobs applicatifs tournent sur l'environnement CI jetable. Restent à faire : installation sur VM jetable, démarrage du vrai backend sous systemd, tests de redémarrage/rollback et essais sur appareils physiques. Services hébergés, Google OAuth réel et IA externe non validés. Aucun déploiement réel ni provisionnement cloud.
+
+
+## Préparation de la validation sur VM — 2 janvier 2027
+
+Après la clôture M171 sur `c50686a39ca03b8e5f850daf93c02da09ef8d7b2`, ajout d'un contrôle post-installation non destructif dans la branche `ops/linux-preprod-package-20270102` : `deploy/scripts/smoke-installed.sh`. Il contrôle systemd actif, santé du vrai backend sur `127.0.0.1:43229`, absence d'écoute non-loopback, health HTTPS via Nginx, en-têtes navigateur, `no-cache` du service worker/manifeste et fallback SPA. Le README documente son invocation sur VM de test sans données réelles.
+
+HEAD paquet actuel : `52cece8bbc83b0e489d16d6f8907d28d3fb01dc8`. CI dédiée du paquet [53304467431](https://github.com/Valarkh/flamquiz/actions/runs/53304467431) : **SUCCESS** sur ce SHA exact, y compris validation de syntaxe du nouveau script. Campagne M171 [53304467426](https://github.com/Valarkh/flamquiz/actions/runs/53304467426) : en cours sur ce même SHA au moment de cette note ; elle doit finir avant d'attacher les preuves applicatives au nouveau commit.
+
+Le smoke test VM est préparé mais pas exécuté : aucune VM, aucun fournisseur cloud et aucun abonnement n'ont été provisionnés. `main` et `preserved/` restent intacts.
