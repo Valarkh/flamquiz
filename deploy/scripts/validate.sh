@@ -30,7 +30,7 @@ assert.ok(!/listen\s+[^;]*43229/.test(nginx), 'Backend port must not be exposed 
 assert.ok(nginx.indexOf('location ~ ^/') < nginx.indexOf('location / {'), 'API proxy must precede SPA fallback');
 assert.ok(nginx.includes('camera=(self), microphone=(), geolocation=()'), 'Camera must be allowed only for same-origin application use');
 for (const file of ['sw.js', 'offline-shell-manifest.json']) {
-  assert.ok(nginx.includes(file), 'Missing explicit no-cache rule for ' + file);
+  assert.ok(nginx.includes(file === 'sw.js' ? 'sw[.]js' : file), 'Missing explicit no-cache rule for ' + file);
 }
 assert.ok(unit.includes('User=flamquiz') && unit.includes('Group=flamquiz'), 'systemd must use the dedicated unprivileged account');
 assert.ok(unit.includes('NoNewPrivileges=true') && unit.includes('ProtectSystem=strict'), 'systemd hardening directives missing');
