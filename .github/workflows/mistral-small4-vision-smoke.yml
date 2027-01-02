@@ -363,3 +363,5 @@ jobs:
           }
           console.log(`ROBUSTNESS_MATRIX: all ${cases.length} image variants returned structurally valid results`);
           JS
+
+# Re-run the real vision matrix against the strengthened response contract.
