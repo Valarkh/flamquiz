@@ -260,3 +260,24 @@ Cette validation s'est déroulée sur GitHub Actions, pas sur l'infrastructure H
 - que les timeouts IA restent sous 120 secondes.
 
 Le générateur Hostinger n'a pas encore été exécuté avec des valeurs réelles et aucun déploiement n'a été tenté. Aucun secret n'a été créé ou communiqué. Le site e-commerce reste intact.
+
+
+## 14. Fournisseur Google Gemini ajouté au backend — 2 janvier 2027
+
+À la suite de la création d'une clé Google AI Studio par l'utilisateur, un adaptateur Gemini natif a été ajouté dans la branche technique `feat/hostinger-business-runtime-20270102`.
+
+- `backend/src/ai.js) prend maintenant en charge `AI_PROVIDER=gemini`.
+- Appel REST `generateContent) sur l'API Gemini, authentification via en-tête `x-goog-api-key` (jamais dans l'URL).
+- Images transmises en `inlineData) et génération structurée demandée avec `responseMimeType=application/json`.
+- Extraction de texte et normalisation des compteurs de tokens Gemini.
+- Réponses bloquées par les contrôles de sécurité et réponses incomplètes traitées comme réponses invalides.
+- `AI_MODEL) reste configurable ; aucun modèle ni tarif n'est imposé par le code.
+- La clé est une variable secrète du backend uniquement. Elle n'est ni demandée dans le chat, ni ajoutée à Git, ni intégrée à la configuration frontend.
+- Documentation et exemple de variables backend mis à jour.
+
+Tests ajoutés : payload multimodal, en-tête secret, absence de clé dans l'URL, réponse JSON, comptage des tokens, réponse bloquée, base URL personnalisée.
+
+CI dédiée Hostinger #16 : SUCCESS sur SHA exact `e0129aba62ecbc213f0efc68d93c3ea4cc3a3a41`, run `53308621333` :
+https://github.com/Valarkh/flamquiz/actions/runs/53308621333
+
+La validation est faite avec un faux client HTTP en tests automatisés ; aucune requête réelle n'a été envoyée à Google, aucune clé réelle n'a été utilisée et aucune dépense IA n'a été engagée. La prochaine étape est de choisir/valider le modèle et les quotas, puis de configurer la clé dans un secret backend uniquement lorsque l'utilisateur autorisera la configuration de la plateforme.
