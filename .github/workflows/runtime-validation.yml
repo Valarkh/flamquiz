@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/runtime-independent-20261228
+      - integration/candidate-validation-20270102
     paths:
       - "runtime/**"
       - "runtime-app/**"
