@@ -1,4 +1,5 @@
 name: Hostinger Business runtime compatibility
+# Validates the shared backend pool configuration and platform PORT binding.
 
 on:
   push:
