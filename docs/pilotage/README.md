@@ -27,6 +27,7 @@
 | `integration/progression-hardening-m171-20261229` | `6b1be45a22837bd2140772a947c9cbb13e3f2873` | Ancienne base d'intégration |
 | `fix/p9-r3-r5-schema-modernization-20270102` | `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52` | Base P9 consolidée, non fusionnée |
 | `integration/candidate-validation-20270102` | `476cdc239bbccac23517c5795df11d69653dafa0` | Candidate validée par CI : 11 workflows / 11 SUCCESS, non fusionnée |
+| `integration/consolidation-ready-20270102` | `c9bb922bb1a50e355f1ffe60ff715522a75253de` | Branche propre préparée pour une PR unique ; CI à déclencher sur son SHA, non fusionnée |
 | `pedagogy/francais-college-6e-3e` | `b319d77744e093dd1c7f4a4eefa885e4b4e5e491` | Corpus français 6e, hors périmètre actif |
 
 La candidate P9 est en avance de 52 commits sur l'ancienne branche d'intégration et de 7 commits sur M198. La branche de validation dérivée de P9 a passé 11 workflows GitHub Actions sur 11 au SHA exact `476cdc2…`. Cela n'équivaut ni à une fusion ni à une validation en préproduction.
