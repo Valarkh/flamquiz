@@ -1,0 +1,33 @@
+name: AI token metrics — isolated unit validation
+
+on:
+  push:
+    branches: [feat/ai-token-metrics-20270102]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-token-metrics-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  backend-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Installation backend
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Vérifications statiques
+        working-directory: backend
+        run: npm run check
+      - name: Tests unitaires backend
+        working-directory: backend
+        run: npm run test:unit
