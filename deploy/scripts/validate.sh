@@ -67,7 +67,7 @@ sed \
   -e 's/listen \[::\]:80;/listen [::]:18080;/g' \
   -e 's/listen 443 ssl http2;/listen 18443 ssl http2;/g' \
   -e 's/listen \[::\]:443 ssl http2;/listen [::]:18443 ssl http2;/g' \
-  -e 's#https://\\$host\\$request_uri;#https://$host:18443$request_uri;#' \
+  -e 's#https://\$host\$request_uri;#https://$host:18443$request_uri;#' \
   -e "s#/etc/letsencrypt/live/localhost/fullchain.pem#$TMP/cert.pem#g" \
   -e "s#/etc/letsencrypt/live/localhost/privkey.pem#$TMP/key.pem#g" \
   -e "s#/var/www/flamquiz/current#$TMP/www#g" \
@@ -107,7 +107,7 @@ for _ in $(seq 1 40); do
   sleep 0.2
 done
 
-REDIRECT="$(curl -sSI http://127.0.0.1:18080/ | tr -d '\\r')"
+REDIRECT="$(curl -sSI http://127.0.0.1:18080/ | tr -d '\r')"
 grep -q '301 Moved Permanently' <<<"$REDIRECT"
 grep -q 'Location: https://127.0.0.1:18443/' <<<"$REDIRECT"
 
