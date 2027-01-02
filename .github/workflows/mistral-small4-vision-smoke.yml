@@ -288,3 +288,76 @@ jobs:
             usage: blankQuiz.usage
           }, null, 2));
           JS
+
+      - name: Stress-test real lesson photos (rotation, blur, contrast, crop)
+        shell: bash
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          set +x
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
+          base = Image.new("RGB", (1100, 800), "white")
+          draw = ImageDraw.Draw(base)
+          try:
+              title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 42)
+              body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 36)
+          except OSError:
+              title = body = ImageFont.load_default()
+          draw.text((70, 55), "MATHEMATIQUES - CM1", fill="black", font=title)
+          draw.text((70, 170), "Calcul mental : multiplie.", fill="black", font=body)
+          for y, line in zip((270, 370, 470), ("6 x 7 = ?", "8 x 4 = ?", "9 x 3 = ?")):
+              draw.text((120, y), line, fill="black", font=body)
+          variants = {
+              "rotated_7deg": base.rotate(7, expand=False, fillcolor="white"),
+              "mild_blur": base.filter(ImageFilter.GaussianBlur(radius=1.2)),
+              "low_contrast": ImageEnhance.Contrast(base).enhance(0.38),
+              "tight_crop": base.crop((40, 130, 1050, 650)).resize((1100, 800))
+          }
+          for name, image in variants.items():
+              image.save(f"/tmp/flamquiz-{name}.png", format="PNG")
+          PY
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { createQuizGenerator } from './backend/src/ai.js';
+          const generate = createQuizGenerator({
+            provider: 'mistral',
+            apiKey: process.env.MISTRAL_API_KEY,
+            model: 'mistral-small-2603'
+          });
+          const cases = ['rotated_7deg', 'mild_blur', 'low_contrast', 'tight_crop'];
+          let failures = 0;
+          for (const scenario of cases) {
+            const image = 'data:image/png;base64,' + readFileSync(`/tmp/flamquiz-${scenario}.png`).toString('base64');
+            const started = Date.now();
+            try {
+              const quiz = await generate({
+                prompt: 'Cette photo montre une fiche de mathématiques CM1 avec trois multiplications visibles : 6 x 7, 8 x 4 et 9 x 3. Crée une question par opération réellement lisible, sans inventer ni compléter artificiellement. Sujet exact : Maths.',
+                images: [image]
+              });
+              const validShape = quiz.subject === 'Maths'
+                && Array.isArray(quiz.questions)
+                && quiz.questions.length >= 1
+                && quiz.questions.length <= 3;
+              if (!validShape) failures++;
+              console.log(JSON.stringify({
+                scenario, result: validShape ? 'PASS' : 'FAIL',
+                subject: quiz.subject, questionCount: quiz.questions?.length ?? null,
+                latencyMs: Date.now() - started, usage: quiz.usage,
+                sample: quiz.questions
+              }));
+            } catch (error) {
+              failures++;
+              console.log(JSON.stringify({
+                scenario, result: 'ERROR', code: error.code || error.name || 'unknown',
+                latencyMs: Date.now() - started
+              }));
+            }
+          }
+          if (failures) {
+            console.error(`ROBUSTNESS_MATRIX: ${failures}/${cases.length} scenarios failed contract checks`);
+            process.exit(1);
+          }
+          console.log(`ROBUSTNESS_MATRIX: all ${cases.length} image variants returned structurally valid results`);
+          JS
