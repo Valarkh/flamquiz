@@ -1,5 +1,6 @@
 import { createApp } from './app.js';
 import { createDatabase } from './db.js';
+import { resolveServerBinding } from './server-config.js';
 
 const required = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'DATABASE_URL'];
 for (const name of required) {
@@ -45,12 +46,11 @@ const { server, reconcileAiGenerations } = createApp({
 // relance aveugle d'un appel fournisseur interrompu par un redémarrage.
 const reconciliation = await reconcileAiGenerations();
 console.log(JSON.stringify({ ok: true, event: 'ai-generations-reconciled', reconciled: reconciliation.reconciled }));
-const port = Number(process.env.PORT || 43229);
-if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('PORT is invalid');
+const { host, port } = resolveServerBinding(process.env);
 
-server.listen(port, '127.0.0.1', () => {
+server.listen(port, host, () => {
   const address = server.address();
-  console.log(JSON.stringify({ ok: true, host: '127.0.0.1', port: address.port }));
+  console.log(JSON.stringify({ ok: true, host, port: address.port }));
 });
 
 async function shutdown() {
