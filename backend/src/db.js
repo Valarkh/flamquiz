@@ -2,9 +2,21 @@ import postgres from 'postgres';
 
 export const MAX_REVISION = Number.MAX_SAFE_INTEGER;
 
-export function createDatabase(connectionString) {
+export function resolveDatabasePoolMax(env = process.env) {
+  const raw = env.DATABASE_POOL_MAX;
+  const max = raw === undefined || raw === '' ? 12 : Number(raw);
+  if (!Number.isSafeInteger(max) || max < 1 || max > 12) {
+    throw new Error('DATABASE_POOL_MAX must be an integer between 1 and 12');
+  }
+  return max;
+}
+
+export function createDatabase(connectionString, { max = resolveDatabasePoolMax() } = {}) {
+  if (!Number.isSafeInteger(max) || max < 1 || max > 12) {
+    throw new Error('database pool max must be an integer between 1 and 12');
+  }
   return postgres(connectionString, {
-    max: 12,
+    max,
     idle_timeout: 10,
     connect_timeout: 15,
     onnotice: () => {}
