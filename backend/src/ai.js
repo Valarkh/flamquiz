@@ -342,7 +342,7 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
         const parts = [{ text: prompt }];
         for (const image of parsed) parts.push({ inlineData: { mimeType: image.mediaType, data: image.data } });
         const endpoint = baseUrl || 'https://generativelanguage.googleapis.com/v1beta';
-        response = await fetchImpl(endpoint.replace(/\\/$/, '') + '/models/' + encodeURIComponent(model) + ':generateContent', {
+        response = await fetchImpl(endpoint.replace(/\/$/, '') + '/models/' + encodeURIComponent(model) + ':generateContent', {
           ...common,
           headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify({
