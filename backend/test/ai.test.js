@@ -387,3 +387,38 @@ test('M198.X distinct fraction choices remain accepted', async () => {
   const result = await generate({ prompt: 'p', images: [tinyJpeg] });
   assert.equal(result.questions.length, 8);
 });
+
+
+test('M199 compact system prompt is opt-in and preserves mandatory pedagogical constraints', async () => {
+  const requests = [];
+  const makeFetch = async (_url, init) => {
+    requests.push(JSON.parse(init.body));
+    return openAiQuiz();
+  };
+  const common = {
+    provider: 'openai',
+    apiKey: 'test-key-not-real',
+    model: 'test-model',
+    fetchImpl: makeFetch
+  };
+  await createQuizGenerator(common)({ prompt: 'Leçon de fractions' });
+  await createQuizGenerator({ ...common, systemPromptVariant: 'compact' })({ prompt: 'Leçon de fractions' });
+
+  const current = requests[0].messages.find(message => message.role === 'system').content;
+  const compact = requests[1].messages.find(message => message.role === 'system').content;
+  assert.ok(compact.length < current.length, 'compact prompt must be shorter');
+  for (const required of [
+    'title', 'subject', 'questions', 'Maths', 'Français', 'Histoire', 'Géographie',
+    'Sciences', 'Anglais', 'Autres', 'exactement 4', 'answer', 'why', 'tip',
+    'SIMPLE', 'VISUEL', 'INTERACTIF', 'M177', 'physical-manipulation',
+    'transferCheck', 'sourceRefs', 'provenance', 'questions:[ ]'
+  ]) {
+    if (required === 'questions:[ ]') {
+      assert.match(compact, /questions:\[\]/);
+    } else {
+      assert.ok(compact.includes(required), 'compact prompt missing: ' + required);
+    }
+  }
+  assert.ok(current.includes('n’invente aucune animation'));
+  assert.ok(compact.includes('aucune animation inventée'));
+});
