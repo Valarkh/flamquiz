@@ -20,8 +20,7 @@ const unit = readFileSync(root + '/deploy/systemd/flamquiz-api.service', 'utf8')
 const env = readFileSync(root + '/deploy/backend.env.example', 'utf8');
 
 const apiRoots = ['health', 'revision-keyring', 'devices', 'guest', 'account', 'family', 'profiles', 'curator', 'sessions'];
-const location = nginx.match(/location ~ \^\\\/(\([^\n]+?\))\(\\\/\|\$\)/);
-assert.ok(location || nginx.includes(apiRoots.join('|')), 'Nginx API route allow-list is missing or unexpectedly shaped');
+assert.ok(nginx.includes('location ~ ^/(' + apiRoots.join('|') + ')(/|$)'), 'Nginx API route allow-list is missing or unexpectedly shaped');
 for (const rootName of apiRoots) {
   assert.ok(app.includes('/' + rootName), 'Backend route root missing: ' + rootName);
   assert.ok(nginx.includes(rootName), 'Nginx does not proxy backend route root: ' + rootName);
