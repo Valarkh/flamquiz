@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: mistral-qualification-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   l1-l2:
