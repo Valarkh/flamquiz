@@ -255,6 +255,27 @@ test('AI system prompt requires question-grounded, semantically safe tips', asyn
   assert.match(system, /ne jamais contredire le contenu fourni/);
 });
 
+test('M199 grounded prompt is opt-in and guards table referents and diagram sequence', async () => {
+  let request;
+  const generate = createQuizGenerator({
+    provider: 'mistral',
+    apiKey: 'server-side-test-secret',
+    model: 'mistral-small-2603',
+    systemPromptVariant: 'grounded',
+    fetchImpl: async (url, options) => {
+      request = JSON.parse(options.body);
+      return openAiQuiz();
+    }
+  });
+  await generate({ prompt: 'Create a quiz', images: [tinyJpeg] });
+  const system = request.messages.find(message => message.role === 'system')?.content ?? '';
+  assert.match(system, /nomme explicitement la ligne, la ville, la catégorie ou l’objet comparé/);
+  assert.match(system, /ne dis jamais « cette ville »/);
+  assert.match(system, /respecte strictement l’ordre des flèches et les relations cause-effet/);
+  assert.match(system, /distingue le phénomène de ce qu’il produit/);
+  assert.match(system, /un enfant doit pouvoir identifier exactement l’objet demandé/);
+});
+
 test('Mistral adapter uses the EU endpoint, bearer auth, image data URLs, JSON mode and usage', async () => {
   let request;
   const generate = createQuizGenerator({
