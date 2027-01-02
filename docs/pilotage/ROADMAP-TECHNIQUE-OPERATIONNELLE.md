@@ -354,3 +354,8 @@ Une décision de pilotage dédiée est consignée dans [DECISION-FOURNISSEUR-IA-
 - Alternative à étudier : OpenAI API documente des garde-fous pour les applications servant des mineurs, mais elle est facturée séparément de ChatGPT et les exigences de rétention/données doivent être évaluées ; ce n'est pas présumé gratuit.
 - Évaluer en parallèle un modèle local/open-weight, en tenant compte du coût matériel/maintenance et de la qualité vision/JSON.
 - Aucune clé réelle, aucun appel fournisseur, aucune facturation ou déploiement n'a été activé. La CI Gemini #18 [53308735084](https://github.com/Valarkh/flamquiz/actions/runs/53308735084) est SUCCESS sur le SHA exact `1a86859c7dbf87d7b7ee943cc7555f204bca16e5`, mais valide uniquement le code et ses tests.
+
+
+### Benchmark IA locale — prochaine étape
+
+La décision IA détaille maintenant une présélection documentaire : Qwen3-VL 4B Instruct comme premier candidat, 2B/8B comme témoins selon le matériel, et LFM3-VL-2B comme candidat secondaire avec réserve sur le raisonnement complexe et sa licence. Ollama permet l'entrée image et la sortie contrainte par JSON Schema. Aucun modèle n'a été téléchargé ou exécuté. Avant le benchmark, relever OS, CPU, RAM, GPU/VRAM et espace disque ; ensuite exécuter le protocole de 30 images synthétiques/non personnelles décrit dans [DECISION-FOURNISSEUR-IA-TESTS-20270102.md](./DECISION-FOURNISSEUR-IA-TESTS-20270102.md). Aucun modèle local ne devient fournisseur retenu avant mesures de qualité pédagogique, conformité JSON, latence et mémoire.
