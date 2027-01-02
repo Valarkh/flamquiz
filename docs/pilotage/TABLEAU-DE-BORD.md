@@ -60,6 +60,10 @@
 - [ ] Tester le fournisseur IA réel, quotas, erreurs, coûts et retries.
 - [ ] Démontrer sauvegarde, restauration, export et suppression.
 
+### Détail du cadrage préproduction
+
+Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-20270102.md). Le point technique prioritaire avant déploiement est le bind réseau du serveur Node, actuellement limité à `127.0.0.1`. Le choix des fournisseurs et des plans reste ouvert ; aucun service distant n'est configuré.
+
 ## P2 — Essais réels
 
 - [ ] Parcours parent/enfant complet sur deux appareils.
