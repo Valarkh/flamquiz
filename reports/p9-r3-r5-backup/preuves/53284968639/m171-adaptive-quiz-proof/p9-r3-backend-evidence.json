@@ -1,0 +1,38 @@
+{
+  "schema": "p9-r3-evidence-v1",
+  "inventory": null,
+  "guests": {},
+  "deletion": {
+    "admin": {
+      "ok": false,
+      "error": {
+        "name": "AuthRetryableFetchError",
+        "code": null,
+        "message": "Database error deleting user"
+      }
+    },
+    "adminRollbackVerified": true,
+    "direct": {
+      "ok": false,
+      "error": {
+        "name": "PostgresError",
+        "code": "23503",
+        "message": "update or delete on table \"operations\" violates foreign key constraint \"attempts_family_id_profile_id_operation_id_fkey\" on table \"attempts\""
+      }
+    },
+    "directRollbackVerified": true,
+    "orderedPurge": {
+      "ok": true,
+      "alreadyAbsent": false,
+      "manual": {
+        "reward_events": 1,
+        "receipts": 1,
+        "conflicts": 1,
+        "attempts": 1
+      },
+      "deleted": 1
+    }
+  },
+  "residuals": {},
+  "cleanup": []
+}

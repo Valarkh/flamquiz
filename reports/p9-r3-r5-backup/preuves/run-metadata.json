@@ -1,0 +1,64 @@
+{
+  "base": {
+    "branch": "vibe/m198-generation-contract-47ef92",
+    "sha": "bc4fdbfd9220ef413aaaee6e1a1f729b473c556b"
+  },
+  "backupBranch": "vibe/p9-r3-r5-backup-47ef92",
+  "copyMethod": "Copie byte-for-byte des artefacts GitHub Actions téléchargés pendant M198 ; aucune réexécution de test.",
+  "runs": [
+    {
+      "runId": "53284968639",
+      "event": "push",
+      "workflow": ".github/workflows/m171-adaptive-quiz.yml",
+      "headBranch": "vibe/m198-generation-contract-47ef92",
+      "headSha": "bc4fdbfd9220ef413aaaee6e1a1f729b473c556b",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Valarkh/flamquiz/actions/runs/53284968639",
+      "artifact": {
+        "id": "18460632793",
+        "name": "m171-adaptive-quiz-proof",
+        "expiredAtInventory": false
+      },
+      "copiedFiles": [
+        "m171-app-l1.tap",
+        "m171-backend-l1.tap",
+        "m171-l2.tap",
+        "m171-l3.tap",
+        "m171-runtime-l1.tap",
+        "p9-r3-backend-evidence.json",
+        "p9-r5-backend-evidence.json"
+      ]
+    },
+    {
+      "runId": "53284973745",
+      "event": "pull_request",
+      "workflow": ".github/workflows/m171-adaptive-quiz.yml",
+      "headBranch": "vibe/m198-generation-contract-47ef92",
+      "headSha": "bc4fdbfd9220ef413aaaee6e1a1f729b473c556b",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Valarkh/flamquiz/actions/runs/53284973745",
+      "artifact": {
+        "id": "18459649491",
+        "name": "m171-adaptive-quiz-proof",
+        "expiredAtInventory": false
+      },
+      "copiedFiles": [
+        "m171-app-l1.tap",
+        "m171-backend-l1.tap",
+        "m171-l2.tap",
+        "m171-l3.tap",
+        "m171-runtime-l1.tap",
+        "p9-r3-backend-evidence.json",
+        "p9-r5-backend-evidence.json"
+      ]
+    }
+  ],
+  "exclusions": [
+    "p9-r4-backend-evidence.json : fichier présent dans les artefacts M171 mais hors du périmètre P9-R3/P9-R5.",
+    "Journaux bruts, sorties d'outils et artefacts M199/HOME-NATIVE-V1 : redondants ou hors périmètre, sans implémentation P9-R3/P9-R5 distincte."
+  ]
+}

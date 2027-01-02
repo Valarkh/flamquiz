@@ -1,0 +1,273 @@
+{
+  "schema": "p9-r5-evidence-v1",
+  "inventory": null,
+  "exposure": {},
+  "scenarios": {
+    "empty": {
+      "result": {
+        "ok": true,
+        "status": "purged"
+      },
+      "oldTokenStatus": 401,
+      "residual": {
+        "tablesExamined": 63,
+        "jsonColumnsExamined": 29,
+        "residuals": []
+      }
+    },
+    "populated": {
+      "target": {
+        "label": "target",
+        "scopeSha256": "4bfa37df58ca172e1f96a4c009a43e6063645bc3786de308d73c2481805cd597"
+      },
+      "control": {
+        "label": "control",
+        "scopeSha256": "ed6b394c96750d94a773e5a8ddc234335d84d359efa53693175a2d71e4a9b0bd"
+      },
+      "beforeTargetCounts": {
+        "auth.users": 1,
+        "auth.identities": 0,
+        "auth.sessions": 1,
+        "auth.refresh_tokens": 1,
+        "auth.mfa_factors": 0,
+        "auth.one_time_tokens": 0,
+        "flamquiz.parent_accounts": 0,
+        "flamquiz.account_identities": 1,
+        "flamquiz.families": 1,
+        "flamquiz.family_aggregates": 1,
+        "flamquiz.profiles": 1,
+        "flamquiz.profile_aggregates": 1,
+        "flamquiz.devices": 1,
+        "flamquiz.session_devices": 1,
+        "flamquiz.quiz_versions": 1,
+        "flamquiz.operations": 2,
+        "flamquiz.attempts": 1,
+        "flamquiz.reward_events": 1,
+        "flamquiz.receipts": 1,
+        "flamquiz.conflicts": 1,
+        "flamquiz.profile_documents": 2,
+        "flamquiz.profile_pin_credentials": 0,
+        "flamquiz.profile_pin_devices": 0,
+        "flamquiz.profile_badges": 0,
+        "flamquiz.ai_generations": 1,
+        "flamquiz.profile_ai_usage": 1,
+        "flamquiz.guest_profiles": 1,
+        "flamquiz.conversion_intents": 0,
+        "flamquiz.guest_ai_allocations": 1
+      },
+      "providerCalls": 2,
+      "after": {
+        "remaining": {},
+        "residual": {
+          "tablesExamined": 63,
+          "jsonColumnsExamined": 29,
+          "residuals": []
+        },
+        "orphans": [],
+        "oldTokenStatus": 401,
+        "refreshStatus": 400,
+        "replayStatus": 401,
+        "repeated": {
+          "ok": false,
+          "status": "already_absent",
+          "code": "GUEST_IDENTITY_NOT_FOUND"
+        }
+      }
+    },
+    "refusals": {
+      "adult": {
+        "ok": false,
+        "status": "adult_forbidden",
+        "code": "ADULT_ERASURE_FORBIDDEN"
+      },
+      "converted": {
+        "ok": false,
+        "status": "conversion_forbidden",
+        "code": "CONVERTED_GUEST_ERASURE_FORBIDDEN"
+      },
+      "pending": {
+        "ok": false,
+        "status": "conversion_forbidden",
+        "code": "CONVERTED_GUEST_ERASURE_FORBIDDEN"
+      },
+      "reservedProfile": {
+        "ok": false,
+        "status": "operation_in_progress",
+        "code": "GUEST_OPERATION_IN_PROGRESS"
+      },
+      "ambiguous": {
+        "ok": false,
+        "status": "ambiguous_scope",
+        "code": "GUEST_SCOPE_AMBIGUOUS"
+      }
+    },
+    "activeProvider": {
+      "refused": {
+        "ok": false,
+        "status": "operation_in_progress",
+        "code": "GUEST_OPERATION_IN_PROGRESS"
+      },
+      "finalStatus": "completed",
+      "purged": {
+        "ok": true,
+        "status": "purged"
+      },
+      "providerCalls": 3
+    },
+    "concurrency": {
+      "statuses": [
+        "already_absent",
+        "purged"
+      ],
+      "repeated": {
+        "ok": false,
+        "status": "already_absent",
+        "code": "GUEST_IDENTITY_NOT_FOUND"
+      },
+      "freshCollision": false,
+      "freshPurged": "purged"
+    }
+  },
+  "rollback": [
+    {
+      "stage": "identity_lock",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "scope_lock",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "reward_events",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "receipts",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "conflicts",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_badges",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "attempts",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "operations",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "ai_generations",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_ai_usage",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_pin_devices",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_pin_credentials",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_documents",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "quiz_versions",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profile_aggregates",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "guest_ai_allocations",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "guest_profiles",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "profiles",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "conversion_intents",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "family_aggregates",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "families",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "session_devices",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "devices",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "account_identities",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "auth_user",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    },
+    {
+      "stage": "before_commit",
+      "sqlCode": "42P01",
+      "rollbackVerified": true
+    }
+  ],
+  "residuals": {
+    "target": {
+      "tablesExamined": 63,
+      "jsonColumnsExamined": 29,
+      "residuals": []
+    },
+    "foreignKeyOrphans": [],
+    "controlUnchanged": true
+  },
+  "cleanup": []
+}
