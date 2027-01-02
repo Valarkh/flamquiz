@@ -202,3 +202,26 @@ Piste à tester après le benchmark photo :
 5. rejeter explicitement toute réponse tronquée, sans relance automatique ni publication partielle.
 
 Aucun plafond ne doit être ajouté sur la base d'une estimation arbitraire : une limite trop basse entraînerait des générations perdues et potentiellement des appels répétés. Le prompt ne doit pas être raccourci avant qu'une batterie d'équivalence couvre les cas photo, texte, révision, SIMPLE, VISUEL, INTERACTIF et source illisible.
+
+
+## 11. Prototype local déterministe — tables de multiplication
+
+Branche isolée : `feat/deterministic-multiplication-20270102`
+Commit final du prototype : `21a9312da72c3f7f54e0e9bae13e49d6480edaa5`
+Workflow : `53339533702` — succès, 229 tests backend unitaires réussis, 0 échec.
+
+Fichiers :
+- `backend/src/deterministic-math.js`
+- `backend/test/deterministic-math.test.js`
+- `backend/package.json` (contrôle syntaxique ajouté)
+- `.github/workflows/ai-deterministic-math-unit.yml`
+
+Comportement du prototype :
+- reconnaît uniquement une demande explicite et bornée pour une table de multiplication de 2 à 10 ;
+- produit jusqu'à huit questions, quatre choix distincts, réponse exacte, explication et astuce ;
+- renvoie `null` pour une demande vague, hors périmètre ou un paramètre invalide ;
+- marque la provenance `deterministic-local` et l'usage fournisseur `null`.
+
+Limite importante : ce prototype n'est PAS encore raccordé à la route de génération ni à l'interface. Il ne réduit donc pas encore la consommation réelle. Le raccordement nécessite d'abord un parcours de génération sans photo, avec hash/idempotence, quota, type de quiz, classification et publication cohérents. Il ne doit jamais ignorer une photo ou substituer silencieusement des exercices qui ne répondent pas à la leçon photographiée.
+
+Aucun appel Mistral n'a été effectué. Aucun fichier photo/compresseur n'a été modifié. Pas de fusion ni déploiement.
