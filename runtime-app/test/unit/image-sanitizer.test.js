@@ -76,21 +76,21 @@ test('L1 JPEG et PNG sont décodés puis retournés uniquement comme Blob JPEG n
   }
 });
 
-test('L1 une image surdimensionnée est ramenée à 1600 px sans déformation du ratio', async () => {
+test('L1 une image surdimensionnée est ramenée à 1280 px sans déformation du ratio', async () => {
   const harness = makeHarness({ width: 3200, height: 1800 });
   const output = await sanitizeImage(jpegBlob(), harness.env);
   assert.ok(output instanceof Blob);
   assert.equal(harness.state.canvas.width, MAX_IMAGE_DIMENSION);
-  assert.equal(harness.state.canvas.height, 900);
-  assert.deepEqual(harness.state.draws[0].slice(1), [0, 0, 1600, 900]);
+  assert.equal(harness.state.canvas.height, 720);
+  assert.deepEqual(harness.state.draws[0].slice(1), [0, 0, 1280, 720]);
   assert.equal(harness.state.closes, 1);
 });
 
 test('L1 une image portrait est limitée sur son plus long côté', async () => {
   const harness = makeHarness({ width: 1200, height: 2400 });
   await sanitizeImage(jpegBlob(), harness.env);
-  assert.equal(harness.state.canvas.width, 800);
-  assert.equal(harness.state.canvas.height, 1600);
+  assert.equal(harness.state.canvas.width, 640);
+  assert.equal(harness.state.canvas.height, 1280);
 });
 
 test('L1 une petite image conserve ses dimensions et n’est pas agrandie', async () => {
