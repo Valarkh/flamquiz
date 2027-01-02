@@ -1,0 +1,13 @@
+{
+  "name": "native-limit-three",
+  "headSha": "cfaac56290678561fe14f44904412fb2b7beae45",
+  "runId": "53218530882",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-01T23:48:37.063Z",
+  "facts": {
+    "state": "ready",
+    "previews": 3,
+    "aiPosts": 0
+  },
+  "screenshot": "native-limit-three.png"
+}

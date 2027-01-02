@@ -1,0 +1,7 @@
+7a193978a3c7c2dd2e75cafa8f592cd5d9cabdce0b52969d0296cd61fd5d696c  ./app-unit.tap
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./integrated-diagnostics.txt
+a5587c43e620db1bf941719c825127f900ef512e92dad4434d20f42379129367  ./integrated-summary.json
+ac307a060809405ba5dbeb69de162aab15a5ec41ff9c3e4cdb9e916e5653533e  ./p9-r2-legacy.tap
+4688e4bb60f7052df153d0778d26aed1edc81f9a25378a1fcb0a33bdc6641aad  ./p9-r2-native.tap
+fbcfdabecaae3c2e335b8f391d33854eac4076d88170c5ce63129d6a6519d692  ./run-identity.txt
+908aa3f247427eccbf2ee52b9ad260bad9f250336c0b1569c5c056e81f34bb36  ./vite-build.log

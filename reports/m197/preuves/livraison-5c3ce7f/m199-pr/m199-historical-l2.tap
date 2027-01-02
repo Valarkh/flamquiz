@@ -1,0 +1,676 @@
+TAP version 13
+# Subtest: renders the complete level, subject, chapter and lesson hierarchy
+ok 1 - renders the complete level, subject, chapter and lesson hierarchy
+  ---
+  duration_ms: 1.387731
+  type: 'test'
+  ...
+# Subtest: filters a complete unique path without losing hierarchy and keeps counts coherent
+ok 2 - filters a complete unique path without losing hierarchy and keeps counts coherent
+  ---
+  duration_ms: 0.226041
+  type: 'test'
+  ...
+# Subtest: rejects incomplete hierarchical renderer paths
+ok 3 - rejects incomplete hierarchical renderer paths
+  ---
+  duration_ms: 0.270789
+  type: 'test'
+  ...
+# Subtest: search normalize accents and internal whitespace while preserving hierarchy
+ok 4 - search normalize accents and internal whitespace while preserving hierarchy
+  ---
+  duration_ms: 0.285891
+  type: 'test'
+  ...
+# Subtest: escapes untrusted catalogue data, statuses, attributes and queries
+ok 5 - escapes untrusted catalogue data, statuses, attributes and queries
+  ---
+  duration_ms: 0.17967
+  type: 'test'
+  ...
+# Subtest: shows an empty state and zero count for no results
+ok 6 - shows an empty state and zero count for no results
+  ---
+  duration_ms: 0.085499
+  type: 'test'
+  ...
+# Subtest: delegates lesson, level, clear and search actions and removes listeners
+ok 7 - delegates lesson, level, clear and search actions and removes listeners
+  ---
+  duration_ms: 4.038797
+  type: 'test'
+  ...
+# Subtest: delegates subject and chapter actions with their complete hierarchy path
+ok 8 - delegates subject and chapter actions with their complete hierarchy path
+  ---
+  duration_ms: 0.234353
+  type: 'test'
+  ...
+# Subtest: ignores outside click and input events
+ok 9 - ignores outside click and input events
+  ---
+  duration_ms: 0.285701
+  type: 'test'
+  ...
+# Subtest: rejects a root without event support
+ok 10 - rejects a root without event support
+  ---
+  duration_ms: 0.231288
+  type: 'test'
+  ...
+# Subtest: starts with the full catalogue and coherent counts
+ok 11 - starts with the full catalogue and coherent counts
+  ---
+  duration_ms: 0.9885
+  type: 'test'
+  ...
+# Subtest: cascading filters reset incompatible dependent selections
+ok 12 - cascading filters reset incompatible dependent selections
+  ---
+  duration_ms: 0.750821
+  type: 'test'
+  ...
+# Subtest: rejects global, unknown and repeated-subject selections across levels
+ok 13 - rejects global, unknown and repeated-subject selections across levels
+  ---
+  duration_ms: 0.16534
+  type: 'test'
+  ...
+# Subtest: rejects a subject duplicated within one level even when titles match
+ok 14 - rejects a subject duplicated within one level even when titles match
+  ---
+  duration_ms: 0.10629
+  type: 'test'
+  ...
+# Subtest: rejects a chapter duplicated within one subject
+ok 15 - rejects a chapter duplicated within one subject
+  ---
+  duration_ms: 0.133742
+  type: 'test'
+  ...
+# Subtest: rejects incomplete chapter paths and accepts one valid unique path
+ok 16 - rejects incomplete chapter paths and accepts one valid unique path
+  ---
+  duration_ms: 0.14569
+  type: 'test'
+  ...
+# Subtest: normalizes search accents and spaces, clears hidden selection and enforces the limit
+ok 17 - normalizes search accents and spaces, clears hidden selection and enforces the limit
+  ---
+  duration_ms: 0.767737
+  type: 'test'
+  ...
+# Subtest: selects only visible unique lessons
+ok 18 - selects only visible unique lessons
+  ---
+  duration_ms: 0.18545
+  type: 'test'
+  ...
+# Subtest: clear restores the catalogue and notifies with coherent counts
+ok 19 - clear restores the catalogue and notifies with coherent counts
+  ---
+  duration_ms: 0.288345
+  type: 'test'
+  ...
+# Subtest: rejects an invalid model or callback
+ok 20 - rejects an invalid model or callback
+  ---
+  duration_ms: 0.408516
+  type: 'test'
+  ...
+# Subtest: mount routes actions, preserves search focus and cursor, and destroys listeners
+ok 21 - mount routes actions, preserves search focus and cursor, and destroys listeners
+  ---
+  duration_ms: 1.002311
+  type: 'test'
+  ...
+# Subtest: getState returns a defensive snapshot
+ok 22 - getState returns a defensive snapshot
+  ---
+  duration_ms: 0.071949
+  type: 'test'
+  ...
+# Subtest: getView mutations cannot modify the source model or later views
+ok 23 - getView mutations cannot modify the source model or later views
+  ---
+  duration_ms: 0.104487
+  type: 'test'
+  ...
+# Subtest: onChange mutations cannot modify the source model or later views
+ok 24 - onChange mutations cannot modify the source model or later views
+  ---
+  duration_ms: 0.089344
+  type: 'test'
+  ...
+# Subtest: onLessonSelect receives a defensive object
+ok 25 - onLessonSelect receives a defensive object
+  ---
+  duration_ms: 0.195624
+  type: 'test'
+  ...
+# Subtest: mount ignores outside input events and keeps normal input functional
+ok 26 - mount ignores outside input events and keeps normal input functional
+  ---
+  duration_ms: 0.211759
+  type: 'test'
+  ...
+# Subtest: builds a canonical hierarchy and excludes ambiguous duplicates
+ok 27 - builds a canonical hierarchy and excludes ambiguous duplicates
+  ---
+  duration_ms: 5.997859
+  type: 'test'
+  ...
+# Subtest: accepts 94 canonical backend lessons, including thirty-seven editorial 5e additions
+ok 28 - accepts 94 canonical backend lessons, including thirty-seven editorial 5e additions
+  ---
+  duration_ms: 44.170289
+  type: 'test'
+  ...
+# Subtest: rejects incomplete, contradictory and malformed entries in all three APIs
+ok 29 - rejects incomplete, contradictory and malformed entries in all three APIs
+  ---
+  duration_ms: 0.718593
+  type: 'test'
+  ...
+# Subtest: rejects padded identifiers instead of normalizing them
+ok 30 - rejects padded identifiers instead of normalizing them
+  ---
+  duration_ms: 0.17282
+  type: 'test'
+  ...
+# Subtest: distinguishes invalid, unknown and ambiguous lesson identifiers
+ok 31 - distinguishes invalid, unknown and ambiguous lesson identifiers
+  ---
+  duration_ms: 0.254994
+  type: 'test'
+  ...
+# Subtest: rejects contradictory hierarchy labels instead of choosing the first label
+ok 32 - rejects contradictory hierarchy labels instead of choosing the first label
+  ---
+  duration_ms: 0.129285
+  type: 'test'
+  ...
+# Subtest: quiz resolution requires an exact valid profile and ignores malformed quizzes
+ok 33 - quiz resolution requires an exact valid profile and ignores malformed quizzes
+  ---
+  duration_ms: 0.144608
+  type: 'test'
+  ...
+# Subtest: quiz resolution rejects metadata that contradicts the canonical lesson
+ok 34 - quiz resolution rejects metadata that contradicts the canonical lesson
+  ---
+  duration_ms: 0.109966
+  type: 'test'
+  ...
+# Subtest: accepts valid profile identifiers and rejects malformed profile arguments
+ok 35 - accepts valid profile identifiers and rejects malformed profile arguments
+  ---
+  duration_ms: 0.367664
+  type: 'test'
+  ...
+# Subtest: generation context rejects level and every pre-existing metadata conflict
+ok 36 - generation context rejects level and every pre-existing metadata conflict
+  ---
+  duration_ms: 0.365171
+  type: 'test'
+  ...
+# Subtest: accepts only a complete certified progression and preserves unavailable as distinct
+ok 37 - accepts only a complete certified progression and preserves unavailable as distinct
+  ---
+  duration_ms: 0.603119
+  type: 'test'
+  ...
+# Subtest: keeps the complete 94-lesson progression certified in filtered views
+ok 38 - keeps the complete 94-lesson progression certified in filtered views
+  ---
+  duration_ms: 2.329751
+  type: 'test'
+  ...
+# Subtest: rejects partial, empty, unknown, duplicate, invalid and contradictory progression snapshots
+ok 39 - rejects partial, empty, unknown, duplicate, invalid and contradictory progression snapshots
+  ---
+  duration_ms: 0.369126
+  type: 'test'
+  ...
+# Subtest: normalizes accents and internal whitespace in search and renderers
+ok 40 - normalizes accents and internal whitespace in search and renderers
+  ---
+  duration_ms: 0.603139
+  type: 'test'
+  ...
+# Subtest: escapes renderer data and rejects incomplete hierarchical filter paths
+ok 41 - escapes renderer data and rejects incomplete hierarchical filter paths
+  ---
+  duration_ms: 0.273542
+  type: 'test'
+  ...
+# Subtest: delegated events ignore outside click and input targets and clean up
+ok 42 - delegated events ignore outside click and input targets and clean up
+  ---
+  duration_ms: 0.194563
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : accueil réel, profil, progression certifiée, quiz et captures
+ok 43 - HOME-NATIVE-V1 L2 : accueil réel, profil, progression certifiée, quiz et captures
+  ---
+  duration_ms: 934.061278
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : changement de profil pendant une génération bloque la réponse tardive
+ok 44 - HOME-NATIVE-V1 L2 : changement de profil pendant une génération bloque la réponse tardive
+  ---
+  duration_ms: 1022.51123
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : catalogue natif, navigation hiérarchique, recherche et leçon référencée
+ok 45 - HOME-NATIVE-V1 L2 : catalogue natif, navigation hiérarchique, recherche et leçon référencée
+  ---
+  duration_ms: 785.394954
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : catalogue isolé par profil et cache disponible hors ligne
+ok 46 - HOME-NATIVE-V1 L2 : catalogue isolé par profil et cache disponible hors ligne
+  ---
+  duration_ms: 878.324546
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : catalogue vide et erreur sans cache restent honnêtes
+ok 47 - HOME-NATIVE-V1 L2 : catalogue vide et erreur sans cache restent honnêtes
+  ---
+  duration_ms: 673.051393
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : une leçon affiche et lance ses contenus autorisés exacts
+ok 48 - HOME-NATIVE-V1 L2 : une leçon affiche et lance ses contenus autorisés exacts
+  ---
+  duration_ms: 806.568704
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : un quiz personnel avec lessonId reste hors catalogue mais jouable dans Mes quiz
+ok 49 - HOME-NATIVE-V1 L2 : un quiz personnel avec lessonId reste hors catalogue mais jouable dans Mes quiz
+  ---
+  duration_ms: 801.591978
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : le catalogue refuse les associations autorisées contradictoires
+ok 50 - HOME-NATIVE-V1 L2 : le catalogue refuse les associations autorisées contradictoires
+  ---
+  duration_ms: 652.54189
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : une réponse autorisation falsifiée invalide tout le lot sans repli personnel
+ok 51 - HOME-NATIVE-V1 L2 : une réponse autorisation falsifiée invalide tout le lot sans repli personnel
+  ---
+  duration_ms: 640.119976
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : un quiz de catalogue obsolète ne se lance pas après un changement de profil
+ok 52 - HOME-NATIVE-V1 L2 : un quiz de catalogue obsolète ne se lance pas après un changement de profil
+  ---
+  duration_ms: 856.600673
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : autorisations non cachées hors ligne et quiz personnel caché préservé
+ok 53 - HOME-NATIVE-V1 L2 : autorisations non cachées hors ligne et quiz personnel caché préservé
+  ---
+  duration_ms: 1457.301083
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : lancement, sauvegarde, reprise, fin et retour à l’accueil
+ok 54 - HOME-NATIVE-V1 L2 : lancement, sauvegarde, reprise, fin et retour à l’accueil
+  ---
+  duration_ms: 1435.362485
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : rechargement avec API indisponible, copie locale explicitement non revalidée
+not ok 55 - HOME-NATIVE-V1 L2 : rechargement avec API indisponible, copie locale explicitement non revalidée
+  ---
+  duration_ms: 30472.041716
+  type: 'test'
+  location: '/home/runner/work/flamquiz/flamquiz/runtime-app/test/home-native.e2e.test.js:672:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    locator.waitFor: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('#child-picker') to be visible
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/flamquiz/flamquiz/runtime-app/test/home-native.e2e.test.js:680:39)
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : changement de profil sans fuite de quiz ou de progression
+ok 56 - HOME-NATIVE-V1 L2 : changement de profil sans fuite de quiz ou de progression
+  ---
+  duration_ms: 617.985993
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : refreshFamily ignore une réponse obsolète après un second changement de profil
+ok 57 - HOME-NATIVE-V1 L2 : refreshFamily ignore une réponse obsolète après un second changement de profil
+  ---
+  duration_ms: 588.367382
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : END différé n'efface pas la session après invalidation par changement de profil
+ok 58 - HOME-NATIVE-V1 L2 : END différé n'efface pas la session après invalidation par changement de profil
+  ---
+  duration_ms: 840.601985
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : une déconnexion tardive ne remplace pas un profil ouvert ensuite
+ok 59 - HOME-NATIVE-V1 L2 : une déconnexion tardive ne remplace pas un profil ouvert ensuite
+  ---
+  duration_ms: 509.362715
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : une ouverture de profil lente ne remplace pas le profil choisi ensuite
+ok 60 - HOME-NATIVE-V1 L2 : une ouverture de profil lente ne remplace pas le profil choisi ensuite
+  ---
+  duration_ms: 552.914087
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : une action PIN en attente ne réouvre pas les réglages après retour à l’espace enfant
+ok 61 - HOME-NATIVE-V1 L2 : une action PIN en attente ne réouvre pas les réglages après retour à l’espace enfant
+  ---
+  duration_ms: 646.223205
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : le lecteur refuse un START mal formé puis accepte un START valide
+ok 62 - HOME-NATIVE-V1 L2 : le lecteur refuse un START mal formé puis accepte un START valide
+  ---
+  duration_ms: 884.651141
+  type: 'test'
+  ...
+# Subtest: HOME-NATIVE-V1 L2 : une suppression PIN parentale tardive ne remplace pas le profil ouvert
+ok 63 - HOME-NATIVE-V1 L2 : une suppression PIN parentale tardive ne remplace pas le profil ouvert
+  ---
+  duration_ms: 590.053305
+  type: 'test'
+  ...
+# Subtest: L2 jeu historique raccordé : accueil, quiz réel, explication, fin hors ligne durable, isolation des profils
+ok 64 - L2 jeu historique raccordé : accueil, quiz réel, explication, fin hors ligne durable, isolation des profils
+  ---
+  duration_ms: 1254.718627
+  type: 'test'
+  ...
+# Subtest: L2 déconnexion et changement de profil pendant un quiz : pas de fuite, opérations conservées
+ok 65 - L2 déconnexion et changement de profil pendant un quiz : pas de fuite, opérations conservées
+  ---
+  duration_ms: 997.230915
+  type: 'test'
+  ...
+# Subtest: L2 changement de profil pendant un quiz puis reprise fidèle : question, réponses, score, une seule tentative
+ok 66 - L2 changement de profil pendant un quiz puis reprise fidèle : question, réponses, score, une seule tentative
+  ---
+  duration_ms: 1679.50781
+  type: 'test'
+  ...
+# Subtest: L2 rechargement de la page pendant un quiz : reprise à la même question avec les réponses conservées
+ok 67 - L2 rechargement de la page pendant un quiz : reprise à la même question avec les réponses conservées
+  ---
+  duration_ms: 1692.377431
+  type: 'test'
+  ...
+# Subtest: L2 interruption réseau : sauvegarde locale, rechargement, reprise hors ligne puis resynchronisation
+ok 68 - L2 interruption réseau : sauvegarde locale, rechargement, reprise hors ligne puis resynchronisation
+  ---
+  duration_ms: 1686.697331
+  type: 'test'
+  ...
+# Subtest: L2 une session terminée ne se relance pas comme active après rechargement
+ok 69 - L2 une session terminée ne se relance pas comme active après rechargement
+  ---
+  duration_ms: 1492.714551
+  type: 'test'
+  ...
+# Subtest: L2 abandon d’un quiz : la session ne ressuscite pas après rechargement
+ok 70 - L2 abandon d’un quiz : la session ne ressuscite pas après rechargement
+  ---
+  duration_ms: 1130.582045
+  type: 'test'
+  ...
+# Subtest: L2 isolation du canal : messages forgés ignorés (source, profil, schéma)
+ok 71 - L2 isolation du canal : messages forgés ignorés (source, profil, schéma)
+  ---
+  duration_ms: 1718.370135
+  type: 'test'
+  ...
+# Subtest: L2 écran badges du jeu : projection certifiée serveur, pas les badges locaux forgés
+ok 72 - L2 écran badges du jeu : projection certifiée serveur, pas les badges locaux forgés
+  ---
+  duration_ms: 751.498037
+  type: 'test'
+  ...
+# Subtest: L2 opérations en attente signalées distinctement des récompenses certifiées
+ok 73 - L2 opérations en attente signalées distinctement des récompenses certifiées
+  ---
+  duration_ms: 715.453886
+  type: 'test'
+  ...
+# Subtest: L2 hors ligne : dernière projection certifiée synchronisée affichée après rechargement
+ok 74 - L2 hors ligne : dernière projection certifiée synchronisée affichée après rechargement
+  ---
+  duration_ms: 990.087981
+  type: 'test'
+  ...
+# Subtest: L2 M176 hors ligne : un badge pédagogique éligible reste distinct des badges acquis
+ok 75 - L2 M176 hors ligne : un badge pédagogique éligible reste distinct des badges acquis
+  ---
+  duration_ms: 1050.950669
+  type: 'test'
+  ...
+# Subtest: L2 M176 sans projection : les anciennes valeurs locales ne sont jamais présentées comme acquises
+ok 76 - L2 M176 sans projection : les anciennes valeurs locales ne sont jamais présentées comme acquises
+  ---
+  duration_ms: 720.213522
+  type: 'test'
+  ...
+# Subtest: L2 espace parent : niveau du profil affiché et changé via la route serveur contrôlée
+ok 77 - L2 espace parent : niveau du profil affiché et changé via la route serveur contrôlée
+  ---
+  duration_ms: 505.438115
+  type: 'test'
+  ...
+# Subtest: L2 panneau de progression : valeurs certifiées serveur, jamais les valeurs locales
+ok 78 - L2 panneau de progression : valeurs certifiées serveur, jamais les valeurs locales
+  ---
+  duration_ms: 569.749652
+  type: 'test'
+  ...
+# Subtest: L2 entraînement réel : le lessonId stable est publié avec la version immuable du quiz
+ok 79 - L2 entraînement réel : le lessonId stable est publié avec la version immuable du quiz
+  ---
+  duration_ms: 1952.29912
+  type: 'test'
+  ...
+# Subtest: M167 L2 : aucun débordement horizontal sur téléphone étroit et large (écrans parent et enfant)
+ok 80 - M167 L2 : aucun débordement horizontal sur téléphone étroit et large (écrans parent et enfant)
+  ---
+  duration_ms: 1383.589852
+  type: 'test'
+  ...
+# Subtest: M167 L2 : continuité nuit entre shell et jeu, contraste des contrôles de session, focus visible
+ok 81 - M167 L2 : continuité nuit entre shell et jeu, contraste des contrôles de session, focus visible
+  ---
+  duration_ms: 620.331285
+  type: 'test'
+  ...
+# Subtest: M167 L2 : les 74 illustrations historiques sont présentes et les principales se chargent
+ok 82 - M167 L2 : les 74 illustrations historiques sont présentes et les principales se chargent
+  ---
+  duration_ms: 2131.085954
+  type: 'test'
+  ...
+# Subtest: M167 L2 : prefers-reduced-motion respecté (aucune animation décorative persistante)
+ok 83 - M167 L2 : prefers-reduced-motion respecté (aucune animation décorative persistante)
+  ---
+  duration_ms: 197.632255
+  type: 'test'
+  ...
+# Subtest: L2 legacy standalone — sélection multiple, aperçus et retrait sans génération
+ok 84 - L2 legacy standalone — sélection multiple, aperçus et retrait sans génération
+  ---
+  duration_ms: 763.902133
+  type: 'test'
+  ...
+# Subtest: L2 legacy standalone — maximum trois photos puis retrait et nouvel ajout
+ok 85 - L2 legacy standalone — maximum trois photos puis retrait et nouvel ajout
+  ---
+  duration_ms: 640.056377
+  type: 'test'
+  ...
+# Subtest: L2 legacy standalone toBlob null — aucun sample.json, POST ou original transmis
+ok 86 - L2 legacy standalone toBlob null — aucun sample.json, POST ou original transmis
+  ---
+  duration_ms: 818.450539
+  type: 'test'
+  ...
+# Subtest: L2 legacy standalone createImageBitmap en échec — aucun original ni génération
+ok 87 - L2 legacy standalone createImageBitmap en échec — aucun original ni génération
+  ---
+  duration_ms: 853.557493
+  type: 'test'
+  ...
+# Subtest: L2 legacy standalone — plusieurs photos avec une corrompue : aucun envoi partiel
+ok 88 - L2 legacy standalone — plusieurs photos avec une corrompue : aucun envoi partiel
+  ---
+  duration_ms: 481.598203
+  type: 'test'
+  ...
+# Subtest: L2 legacy standalone — type MIME invalide refusé sans transmission
+ok 89 - L2 legacy standalone — type MIME invalide refusé sans transmission
+  ---
+  duration_ms: 762.064581
+  type: 'test'
+  ...
+# Subtest: L2 module réel Chromium : JPEG, PNG, dimensions et suppression EXIF/GPS
+    # Subtest: L2 image/jpeg valide est réencodé en JPEG
+    ok 1 - L2 image/jpeg valide est réencodé en JPEG
+      ---
+      duration_ms: 87.387249
+      type: 'test'
+      ...
+    # Subtest: L2 image/png valide est réencodé en JPEG
+    ok 2 - L2 image/png valide est réencodé en JPEG
+      ---
+      duration_ms: 29.725997
+      type: 'test'
+      ...
+    # Subtest: L2 une grande image est limitée à 1600 px
+    ok 3 - L2 une grande image est limitée à 1600 px
+      ---
+      duration_ms: 58.535091
+      type: 'test'
+      ...
+    # Subtest: L2 une petite image n’est pas agrandie
+    ok 4 - L2 une petite image n’est pas agrandie
+      ---
+      duration_ms: 12.097908
+      type: 'test'
+      ...
+    # Subtest: L2 les marqueurs EXIF/GPS injectés sont absents des octets de sortie
+    ok 5 - L2 les marqueurs EXIF/GPS injectés sont absents des octets de sortie
+      ---
+      duration_ms: 21.175256
+      type: 'test'
+      ...
+    1..5
+ok 90 - L2 module réel Chromium : JPEG, PNG, dimensions et suppression EXIF/GPS
+  ---
+  duration_ms: 383.327678
+  type: 'test'
+  ...
+# Subtest: L2 toBlob null : le vrai parcours natif n’émet ni intention ni API
+ok 91 - L2 toBlob null : le vrai parcours natif n’émet ni intention ni API
+  ---
+  duration_ms: 713.632273
+  type: 'test'
+  ...
+# Subtest: L2 échec createImageBitmap : aucun original ni appel de génération
+ok 92 - L2 échec createImageBitmap : aucun original ni appel de génération
+  ---
+  duration_ms: 681.180308
+  type: 'test'
+  ...
+# Subtest: L2 plusieurs photos avec une seule corrompue : aucun envoi partiel
+ok 93 - L2 plusieurs photos avec une seule corrompue : aucun envoi partiel
+  ---
+  duration_ms: 729.720385
+  type: 'test'
+  ...
+# Subtest: L2 parcours natif — sélection multiple, aperçus et retrait sans génération
+ok 94 - L2 parcours natif — sélection multiple, aperçus et retrait sans génération
+  ---
+  duration_ms: 845.544176
+  type: 'test'
+  ...
+# Subtest: L2 parcours natif — maximum trois photos, erreur de sélection et récupération par retrait
+ok 95 - L2 parcours natif — maximum trois photos, erreur de sélection et récupération par retrait
+  ---
+  duration_ms: 811.950301
+  type: 'test'
+  ...
+# Subtest: L2 parcours natif — type MIME invalide refusé sans transmission de l’original
+ok 96 - L2 parcours natif — type MIME invalide refusé sans transmission de l’original
+  ---
+  duration_ms: 500.076797
+  type: 'test'
+  ...
+# Subtest: L2 parcours natif — dimension source excessive refusée sans génération
+ok 97 - L2 parcours natif — dimension source excessive refusée sans génération
+  ---
+  duration_ms: 499.188292
+  type: 'test'
+  ...
+# Subtest: L2 sélecteur : sans PIN ouverture directe, avec PIN écran code, annulation sans fuite
+ok 98 - L2 sélecteur : sans PIN ouverture directe, avec PIN écran code, annulation sans fuite
+  ---
+  duration_ms: 690.252561
+  type: 'test'
+  ...
+# Subtest: L2 verrouillage après 5 erreurs, persistant après rechargement
+ok 99 - L2 verrouillage après 5 erreurs, persistant après rechargement
+  ---
+  duration_ms: 1184.054707
+  type: 'test'
+  ...
+# Subtest: L2 changement de profil : pause durable, reprise après rechargement, attribution au profil d'origine
+ok 100 - L2 changement de profil : pause durable, reprise après rechargement, attribution au profil d'origine
+  ---
+  duration_ms: 960.403369
+  type: 'test'
+  ...
+# Subtest: L2 gestion PIN enfant puis suppression parentale avec réauthentification
+ok 101 - L2 gestion PIN enfant puis suppression parentale avec réauthentification
+  ---
+  duration_ms: 912.466828
+  type: 'test'
+  ...
+# Subtest: browser app presents parent login and account creation without requiring provider setup
+ok 102 - browser app presents parent login and account creation without requiring provider setup
+  ---
+  duration_ms: 322.607518
+  type: 'test'
+  ...
+# Subtest: parent login opens the native home inside the selected child profile
+ok 103 - parent login opens the native home inside the selected child profile
+  ---
+  duration_ms: 420.710773
+  type: 'test'
+  ...
+# Subtest: M185 — une navigation pendant la réactualisation familiale préserve le cache et l’écran
+ok 104 - M185 — une navigation pendant la réactualisation familiale préserve le cache et l’écran
+  ---
+  duration_ms: 1072.34962
+  type: 'test'
+  ...
+1..104
+# tests 109
+# suites 0
+# pass 108
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87777.208363

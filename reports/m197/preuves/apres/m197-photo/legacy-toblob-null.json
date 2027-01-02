@@ -1,0 +1,13 @@
+{
+  "name": "legacy-toblob-null",
+  "headSha": "cfaac56290678561fe14f44904412fb2b7beae45",
+  "runId": "53218530882",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-01T23:48:41.437Z",
+  "facts": {
+    "sampleCalls": 0,
+    "aiPosts": 0,
+    "pending": 0
+  },
+  "screenshot": "legacy-toblob-null.png"
+}

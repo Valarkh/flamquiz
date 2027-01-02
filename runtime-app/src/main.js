@@ -20,6 +20,7 @@ import { createRevisionKeyringController } from "./revision-keyring-controller.j
 import { PROFILE_DELETION_CONFIRMATION, reconcileFamilyDeletions, listLocalProfileDeletions, isProfileDeletedLocally, hasMalformedLocalProfileDeletions } from "../../runtime/src/profile-deletion.js";
 import { writeFamilyCache, removeFamilyCache, resolveFamilyRefresh, createFamilyRefreshScheduler, applyFamilyDeletionsToSnapshot, purgeFamilyCacheDeletions, familyDeletionRevision } from "./family-cache.js";
 import { createNativePhotoController } from "./native-photo.js";
+import { registerOfflineShell } from "./offline-shell.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -2911,19 +2912,10 @@ async function signOut() {
   }
 }
 
-async function registerAppShell() {
-  if (!__FLAMQUIZ_APP_SHELL_ENABLED__ || !import.meta.env.PROD || !("serviceWorker" in navigator)) return null;
-  const registration = await navigator.serviceWorker.register("./app-sw.js", {
-    scope: "./", updateViaCache: "none"
-  });
-  if (navigator.onLine) await registration.update();
-  return registration;
-}
-
 async function boot() {
-  void registerAppShell().catch(error => console.error("Application shell registration failed", error));
   try {
     const config = await loadRuntimeConfig();
+    void registerOfflineShell({ config });
     state.runtime = createFlamQuizRuntime({
       config,
       createSupabaseClient: createClient,

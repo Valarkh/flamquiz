@@ -1,0 +1,8 @@
+cc60c5be106e25acbb8e14e95c57e12ee4d095a21d49d327e73a311398dcbe21  ./integrated-diagnostics.txt
+0828d6a7cda22e1d15b1a3c21b45bbf5d99599412b07bc2e477e6623835058a7  ./integrated-summary.json
+5e65ee8f80ddc5a693477f0a38cdab1062dc48f9b055c18d36bf2d1e464808c0  ./m199-backend.tap
+416e994cc91a34ec4b2e54f7c222e16bffba3c5456b7da21e66c220ff849d6a5  ./m199-browser.tap
+ebe7709784d6d12ec0ed892d22bd78cc74455ba39187f91b8af0a73ee730a7fd  ./m199-historical-l2.tap
+1d9a802002536b9b4bbcbf2326848ccbabf194b504c9b9434340ee32eb05958d  ./m199-runtime.tap
+3b72d45464c5dc8775814afc23c6b8e817460d39a8e4e1e7775af0ed11b87d08  ./p9-r4-browser-evidence.json
+d16401225d72825abff21e43bcbff0aca0af227edd6ab28ba5a28ba210c700fe  ./SHA256SUMS.integrated-artifact

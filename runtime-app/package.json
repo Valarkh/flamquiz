@@ -7,7 +7,9 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test:e2e": "node --test test/*.test.js"
+    "test:e2e": "node --test test/*.test.js",
+    "test:unit": "node --test --test-concurrency=1 test/unit/*.test.js",
+    "test:m199": "node --test --test-concurrency=1 test/m199/*.test.js"
   },
   "dependencies": {
     "@noble/hashes": "1.8.0",

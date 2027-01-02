@@ -1,0 +1,15 @@
+{
+  "previous_sha": "cfaac56290678561fe14f44904412fb2b7beae45",
+  "delivery_sha": "5c3ce7f6b74ee15173b7007138fbc63a5a227d43",
+  "non_report_changes_between_shas": 0,
+  "previous_run": "53218530836",
+  "delivery_run": "53219340105",
+  "previous_worker_version": "bbf94975da6e895681b1f4a7",
+  "delivery_worker_version": "bbf94975da6e895681b1f4a7",
+  "worker_versions_identical": true,
+  "javascript_asset": "assets/index-CDKWmaZ8.js",
+  "css_asset": "assets/index-BtGku1Sm.css",
+  "asset_names_identical": true,
+  "native_resource_count": 78,
+  "interpretation_limit": "L’identité du build écarte une modification applicative entre ces deux SHA. Elle ne démontre pas à elle seule si le timeout HOME est une course, un défaut latent ou une cause externe."
+}
