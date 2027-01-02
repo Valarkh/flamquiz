@@ -1,6 +1,6 @@
 on:
   push:
-    branches: [vibe/p9-r5-guest-erasure-634a74]
+    branches: [vibe/p9-r5-guest-erasure-634a74, integration/candidate-validation-20270102]
   workflow_dispatch:
 
 permissions:
