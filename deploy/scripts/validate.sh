@@ -1,4 +1,3 @@
-grep -qi '^Permissions-Policy: camera=(self), microphone=(), geolocation=()' <<<"$HEADERS"
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -125,6 +124,7 @@ MANIFEST_HEADERS="$(curl -ksSI https://127.0.0.1:18443/offline-shell-manifest.js
 grep -qi '^Cache-Control: no-cache' <<<"$SW_HEADERS"
 grep -qi '^Cache-Control: no-cache' <<<"$MANIFEST_HEADERS"
 HEADERS="$(curl -ksSI https://127.0.0.1:18443/)"
+grep -qi '^Permissions-Policy: camera=(self), microphone=(), geolocation=()' <<<"$HEADERS"
 grep -qi '^X-Frame-Options: DENY' <<<"$HEADERS"
 grep -qi '^X-Content-Type-Options: nosniff' <<<"$HEADERS"
 
