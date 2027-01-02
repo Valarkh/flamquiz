@@ -26,8 +26,12 @@ for (const rootName of apiRoots) {
   assert.ok(nginx.includes(rootName), 'Nginx does not proxy backend route root: ' + rootName);
 }
 assert.ok(nginx.includes('proxy_pass http://127.0.0.1:43229;'), 'API upstream must remain loopback-only');
-assert.ok(!/listen\s+[^;]*43229/.test(nginx), 'Backend port must not be exposed by Nginx');
+assert.ok(!/listen\\s+[^;]*43229/.test(nginx), 'Backend port must not be exposed by Nginx');
 assert.ok(nginx.indexOf('location ~ ^/') < nginx.indexOf('location / {'), 'API proxy must precede SPA fallback');
+assert.ok(nginx.includes('camera=(self), microphone=(), geolocation=()'), 'Camera must be allowed only for same-origin application use');
+for (const file of ['sw.js', 'offline-shell-manifest.json']) {
+  assert.ok(nginx.includes(file), 'Missing explicit no-cache rule for ' + file);
+}
 assert.ok(unit.includes('User=flamquiz') && unit.includes('Group=flamquiz'), 'systemd must use the dedicated unprivileged account');
 assert.ok(unit.includes('NoNewPrivileges=true') && unit.includes('ProtectSystem=strict'), 'systemd hardening directives missing');
 assert.ok(env.includes('REPLACE_WITH_SERVER_ONLY_SECRET') && env.includes('YOUR_PROJECT.supabase.co'), 'Environment example must retain safe placeholders');
@@ -49,7 +53,9 @@ mkdir -p "$TMP/www"
 chmod 0755 "$TMP/www"
 printf '<!doctype html><title>FlamQuiz proxy test</title><h1>SPA shell OK</h1>' > "$TMP/www/index.html"
 printf 'console.log("asset ok")' > "$TMP/www/app.js"
-chmod 0644 "$TMP/www/index.html" "$TMP/www/app.js"
+printf '/* service worker test */' > "$TMP/www/sw.js"
+printf '{"version":"test"}' > "$TMP/www/offline-shell-manifest.json"
+chmod 0644 "$TMP/www/index.html" "$TMP/www/app.js" "$TMP/www/sw.js" "$TMP/www/offline-shell-manifest.json"
 
 openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
   -keyout "$TMP/key.pem" -out "$TMP/cert.pem" \
@@ -58,9 +64,9 @@ openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
 sed \
   -e 's/flamquiz.example.invalid/localhost/g' \
   -e 's/listen 80;/listen 18080;/g' \
-  -e 's/listen \[::\]:80;/listen [::]:18080;/g' \
+  -e 's/listen \\[::\\]:80;/listen [::]:18080;/g' \
   -e 's/listen 443 ssl http2;/listen 18443 ssl http2;/g' \
-  -e 's/listen \[::\]:443 ssl http2;/listen [::]:18443 ssl http2;/g' \
+  -e 's/listen \\[::\\]:443 ssl http2;/listen [::]:18443 ssl http2;/g' \
   -e 's#https://$host$request_uri;#https://$host:18443$request_uri;#' \
   -e "s#/etc/letsencrypt/live/localhost/fullchain.pem#$TMP/cert.pem#g" \
   -e "s#/etc/letsencrypt/live/localhost/privkey.pem#$TMP/key.pem#g" \
@@ -101,7 +107,7 @@ for _ in $(seq 1 40); do
   sleep 0.2
 done
 
-REDIRECT="$(curl -sSI http://127.0.0.1:18080/ | tr -d '\r')"
+REDIRECT="$(curl -sSI http://127.0.0.1:18080/ | tr -d '\\r')"
 grep -q '301 Moved Permanently' <<<"$REDIRECT"
 grep -q 'Location: https://127.0.0.1:18443/' <<<"$REDIRECT"
 
@@ -111,6 +117,13 @@ GUEST="$(curl -kfsS https://127.0.0.1:18443/guest/bootstrap)"
 grep -q '"path":"/guest/bootstrap"' <<<"$GUEST"
 curl -kfsS https://127.0.0.1:18443/parent/dashboard | grep -q 'SPA shell OK'
 curl -kfsS https://127.0.0.1:18443/app.js | grep -q 'asset ok'
+curl -kfsS https://127.0.0.1:18443/sw.js | grep -q 'service worker test'
+curl -kfsS https://127.0.0.1:18443/offline-shell-manifest.json | grep -q '"version":"test"'
+SW_HEADERS="$(curl -ksSI https://127.0.0.1:18443/sw.js)"
+MANIFEST_HEADERS="$(curl -ksSI https://127.0.0.1:18443/offline-shell-manifest.json)"
+grep -qi '^Cache-Control: no-cache' <<<"$SW_HEADERS"
+grep -qi '^Cache-Control: no-cache' <<<"$MANIFEST_HEADERS"
+grep -qi '^Permissions-Policy: camera=(self), microphone=(), geolocation=()' <<<"$HEADERS"
 HEADERS="$(curl -ksSI https://127.0.0.1:18443/)"
 grep -qi '^X-Frame-Options: DENY' <<<"$HEADERS"
 grep -qi '^X-Content-Type-Options: nosniff' <<<"$HEADERS"
@@ -123,4 +136,4 @@ if [ ! -x /usr/bin/node ]; then
 fi
 systemd-analyze verify "$UNIT"
 
-echo "Nginx syntax, HTTPS redirect, API proxy, SPA/static delivery and systemd unit verification: PASS"
+echo "Nginx syntax, HTTPS redirect, API proxy, SPA/static delivery, service-worker no-cache headers, camera policy and systemd unit verification: PASS"
