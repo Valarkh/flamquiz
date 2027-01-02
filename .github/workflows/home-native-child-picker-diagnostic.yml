@@ -1,0 +1,50 @@
+name: HOME-NATIVE child-picker diagnostics
+
+on:
+  push:
+    branches: [diag/chromium-child-picker-20270102]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: home-native-child-picker-diagnostic
+  cancel-in-progress: true
+
+jobs:
+  child-picker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HOME_NATIVE_ARTIFACT_DIR: /tmp/home-native-child-picker-artifacts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install application and Chromium
+        working-directory: runtime-app
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Build and start preview
+        working-directory: runtime-app
+        run: |
+          mkdir -p "$HOME_NATIVE_ARTIFACT_DIR"
+          npm run build
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/home-native-child-picker-vite.log 2>&1 &
+          echo $! > /tmp/home-native-child-picker-vite.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/home-native-child-picker-vite.log
+          exit 1
+      - name: Run HOME-NATIVE Chromium suite with failure diagnostics
+        working-directory: runtime-app
+        run: node --test --test-concurrency=1 test/home-native.e2e.test.js
+      - name: Stop preview
+        if: always()
+        run: |
+          if [ -f /tmp/home-native-child-picker-vite.pid ]; then kill "$(cat /tmp/home-native-child-picker-vite.pid)" 2>/dev/null || true; fi
