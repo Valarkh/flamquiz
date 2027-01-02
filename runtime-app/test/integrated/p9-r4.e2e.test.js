@@ -48,8 +48,8 @@ function requestFact(request, phase) {
   };
 }
 
-async function newAppContext(t) {
-  const context = await state.browser.newContext();
+async function newAppContext(t, contextOptions = {}) {
+  const context = await state.browser.newContext(contextOptions);
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
   const entry = { context, page, phase: 'setup', records: [], requestRecords: new WeakMap(), pageErrors: [], consoleErrorCount: 0 };
@@ -184,8 +184,8 @@ function apiRequests(entry, phase) {
   return phaseRequests(entry, phase).filter(record => record.origin === API_ORIGIN);
 }
 
-async function captureRevisionDom(page, name) {
-  const facts = await page.evaluate(() => ({
+async function captureRevisionDom(page, name, frame = null) {
+  const facts = await (frame || page).evaluate(() => ({
     screen: document.querySelector('[data-screen]')?.getAttribute('data-screen') || null,
     navigation: [...document.querySelectorAll('[data-native-nav]')].map(button => ({
       view: button.getAttribute('data-native-nav'),
@@ -199,7 +199,8 @@ async function captureRevisionDom(page, name) {
     compatibilityBridge: Boolean(window.__FLAMQUIZ_COMPAT__),
     offlineShell: document.documentElement.dataset.offlineShell || null,
     navigatorOnLine: navigator.onLine,
-    nativeContentExcerpt: (document.querySelector('[data-native-content]')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500)
+    nativeContentExcerpt: (document.querySelector('[data-native-content]')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500),
+    appExcerpt: (document.querySelector('#app')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500)
   }));
   const payload = {
     name,
@@ -356,9 +357,34 @@ test('P9-R4 Chromium — découverte, identité, restauration et interruption r�
   const quizVersion = published.body.quiz.quizVersion;
   await page.locator('#open-guest-game').click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
-  await captureRevisionDom(page, 'p9-r4-dom-before-wait');
-  await page.frameLocator('iframe.game-frame').getByText('Mes révisions').waitFor({ timeout: 40000 });
   await page.waitForFunction(() => Boolean(window.__FLAMQUIZ_COMPAT__));
+  await page.locator('[data-native-nav=quizzes]').click();
+  await page.getByRole('heading', { name: 'Mes quiz / Révisions', exact: true }).waitFor({ timeout: 40000 });
+  const quizButton = page.locator(`[data-native-quiz][data-quiz-id="${quizId}"]`);
+  await quizButton.waitFor({ timeout: 40000 });
+  assert.match(await quizButton.innerText(), /Quiz synthétique P9-R4/);
+  await captureRevisionDom(page, 'p9-r4-native-revisions-online');
+
+  await quizButton.click();
+  const gameFrame = page.frameLocator('iframe.game-frame');
+  await gameFrame.locator('canvas[role="img"]').first().waitFor({ timeout: 40000 });
+  await captureRevisionDom(page, 'p9-r4-native-quiz-launched');
+  const legacyFrame = page.frames().find(candidate => candidate.url().includes('/legacy/index.html'));
+  assert.ok(legacyFrame, 'le parcours legacy doit être initialisé après le lancement du quiz');
+  await legacyFrame.evaluate(() => reviews());
+  await legacyFrame.getByText('Mes révisions', { exact: true }).waitFor({ timeout: 40000 });
+  assert.match(await legacyFrame.locator('#app').innerText(), /Quiz synthétique P9-R4/);
+  await captureRevisionDom(page, 'p9-r4-legacy-revisions-online', legacyFrame);
+
+  await page.locator('#native-game-home').click();
+  await page.locator(`[data-paused-quiz="${quizId}"]`).waitFor({ timeout: 40000 });
+  await page.locator('#abandon-quiz').click();
+  await page.locator(`[data-paused-quiz="${quizId}"]`).waitFor({ state: 'detached', timeout: 40000 });
+  await page.locator('[data-native-nav=home]').click();
+  await page.locator('.native-hero').waitFor({ timeout: 40000 });
+  await page.locator('[data-native-nav=quizzes]').click();
+  await quizButton.waitFor({ timeout: 40000 });
+  await captureRevisionDom(page, 'p9-r4-native-internal-navigation');
   await page.evaluate(async () => {
     await window.__FLAMQUIZ_COMPAT__.syncPendingCompletions();
     return true;
