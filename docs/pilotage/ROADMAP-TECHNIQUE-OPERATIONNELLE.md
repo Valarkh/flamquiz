@@ -139,6 +139,10 @@ Le premier passage avait révélé un sélecteur M170-B1 obsolète. Le test atte
 
 La branche de validation est dérivée de P9 et contient les adaptations nécessaires aux filtres CI ainsi que ce correctif de test. Aucun code applicatif, migration ou donnée utilisateur n'a été modifié dans le correctif M170-B1. La validation CI ne certifie pas les services hébergés, OAuth Google réel, fournisseur IA externe, appareils physiques ou production.
 
+### Complément T1 — architecture de préproduction
+
+Le cadrage détaillé est consigné dans [ARCHITECTURE-PREPRODUCTION-20270102.md](./ARCHITECTURE-PREPRODUCTION-20270102.md). Il confirme que le frontend Vite peut être hébergé en statique et que le backend Node doit rester un service persistant séparé de Supabase. Un blocage concret a été repéré : `backend/src/server.js` écoute actuellement sur `127.0.0.1`; il faudra rendre l'interface d'écoute configurable et compatible avec le proxy de l'hébergeur, avec tests. Le document relève aussi une incohérence entre le README backend (confirmations email locales annoncées désactivées) et `backend/supabase/config.jsonc` (`enable_confirmations: true`). Les fournisseurs, régions, coûts et DPA restent à décider ; aucune ressource distante n'a été créée.
+
 ## 4. Définition de clôture du plan technique
 
 Le plan de construction est clôturé lorsque :
