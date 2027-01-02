@@ -359,3 +359,40 @@ Une décision de pilotage dédiée est consignée dans [DECISION-FOURNISSEUR-IA-
 ### Benchmark IA locale — prochaine étape
 
 La décision IA détaille maintenant une présélection documentaire : Qwen3-VL 4B Instruct comme premier candidat, 2B/8B comme témoins selon le matériel, et LFM3-VL-2B comme candidat secondaire avec réserve sur le raisonnement complexe et sa licence. Ollama permet l'entrée image et la sortie contrainte par JSON Schema. Aucun modèle n'a été téléchargé ou exécuté. Avant le benchmark, relever OS, CPU, RAM, GPU/VRAM et espace disque ; ensuite exécuter le protocole de 30 images synthétiques/non personnelles décrit dans [DECISION-FOURNISSEUR-IA-TESTS-20270102.md](./DECISION-FOURNISSEUR-IA-TESTS-20270102.md). Aucun modèle local ne devient fournisseur retenu avant mesures de qualité pédagogique, conformité JSON, latence et mémoire.
+
+
+## Règle permanente de pilotage — alertes réglementaires sans blocage du développement (2 janvier 2027)
+
+**Décision produit : un sujet législatif, réglementaire ou contractuel non résolu ne doit pas bloquer les travaux de conception, de développement, les tests automatisés ni les essais internes contrôlés.** Il doit être inscrit comme une alerte traçable dans la roadmap, avec une action de résolution et une échéance située avant toute publication publique.
+
+Cette règle ne signifie pas que le sujet est déjà conforme, ni qu'une restriction contractuelle peut être ignorée. Elle sépare explicitement la poursuite du travail technique de l'autorisation de mise à disposition publique.
+
+### Règles d'application
+
+- [x] Consigner les incertitudes légales, réglementaires, contractuelles et de protection des données comme **alertes ouvertes**, et non comme motifs d'arrêt général du projet.
+- [x] Continuer les développements et les tests en environnement local, synthétique ou contrôlé, sans données personnelles réelles d'enfants lorsque le cadre applicable n'est pas encore validé.
+- [x] Maintenir une architecture interchangeable afin de pouvoir remplacer un fournisseur, un service ou un flux non autorisé sans refonte de l'application.
+- [ ] Pour chaque alerte, documenter : périmètre concerné, risque, décision attendue, action corrective, preuve de résolution et responsable de suivi.
+- [ ] À la préparation de la bêta externe, effectuer une revue dédiée des alertes qui concernent les testeurs, leurs données et les services effectivement activés.
+- [ ] Avant publication publique, obtenir une décision documentée pour chaque alerte : résolue, hors périmètre avec justification, ou bloquante pour la fonction/publication concernée.
+- [ ] Ne pas activer en public une fonction, un fournisseur ou un traitement dont l'autorisation ou les garanties nécessaires ne sont pas établies. La date de correction peut être reportée jusqu'à la phase de publication, mais pas au-delà de son ouverture effective.
+
+### Registre initial des alertes à suivre
+
+| ID | Alerte | Traitement pendant le développement | Échéance / critère de levée |
+|---|---|---|---|
+| REG-01 | Conditions d'utilisation des fournisseurs IA, notamment restrictions d'âge, usages autorisés et droits sur les contenus | Poursuivre les adaptateurs, tests unitaires et simulations avec données synthétiques ; garder chaque fournisseur interchangeable et désactivé tant que son usage public n'est pas validé | Avant activation du fournisseur dans une bêta externe ou une version publique : conditions applicables vérifiées et usage Flam’Quiz explicitement compatible |
+| REG-02 | Protection des données des enfants et des familles : base juridique, information, consentement/autorisation parentale le cas échéant, minimisation, droits et suppression | Continuer le modèle de données et les tests avec comptes/données synthétiques ; ne pas collecter de données réelles non nécessaires | Avant collecte auprès de familles externes : parcours d'information, base juridique, autorisations et exercice des droits documentés |
+| REG-03 | Contrats et traitements des sous-traitants : hébergeur, base de données, IA, stockage, support et transferts éventuels hors EEE | Continuer l'intégration derrière des interfaces ; ne pas engager de service payant ou transférer de données réelles sans accord explicite | Avant bêta externe/publication selon le service activé : contrats, localisation, sous-traitants ultérieurs, transferts et garanties examinés |
+| REG-04 | Photos, images envoyées ou générées : données personnelles éventuelles, droits d'utilisation, conservation, réutilisation et suppression | Tester avec images synthétiques ou autorisées ; conserver les garde-fous techniques et le principe de non-réutilisation | Avant ouverture de la fonction à des utilisateurs externes : règles d'information, droits, durée de conservation, suppression et fournisseur validés |
+| REG-05 | Transparence sur les contenus générés par IA, exactitude pédagogique, modération et signalement | Continuer le moteur, les validations de schéma, les contrôles de qualité et la revue humaine des contenus | Avant publication : règles de transparence et de sécurité définies, parcours de signalement et responsabilités opérationnels |
+| REG-06 | Mesure d'audience, cookies/traceurs, publicité et communications commerciales éventuelles | Continuer sans publicité comportementale ni traceurs non nécessaires ; les fonctions commerciales peuvent rester désactivées | Avant activation de mesure non essentielle, publicité ou campagnes publiques : obligations d'information, consentement et paramétrage vérifiés |
+| REG-07 | Informations publiques du service : mentions légales, politique de confidentialité, conditions d'utilisation, support et contact | Développer et tester l'application sans attendre la rédaction finale des pages publiques | Avant publication du site/service : documents finalisés, cohérents avec les traitements et accessibles aux familles |
+
+**État initial :** alertes ouvertes à instruire ; aucune conclusion de conformité n'est présumée. Ce registre est un outil de pilotage et ne remplace pas une revue juridique adaptée au périmètre réel du lancement.
+
+### Conséquence pour le choix du fournisseur IA
+
+La restriction identifiée dans les conditions Gemini Developer API reste enregistrée dans REG-01. Elle ne bloque pas la poursuite des travaux techniques de Flam’Quiz, du benchmark ni de la préparation d'alternatives. En revanche, elle interdit de traiter l'adaptateur Gemini comme automatiquement autorisé pour le runtime destiné aux enfants : le fournisseur utilisé en bêta externe ou en public devra être validé pour cet usage avant activation. Les essais internes doivent rester dans le périmètre effectivement autorisé par les conditions du fournisseur.
+
+Cette règle s'applique à toutes les prochaines mises à jour des roadmaps technique et pédagogique : **alerter, tracer, poursuivre le travail ; lever les alertes pertinentes avant l'exposition publique.**
