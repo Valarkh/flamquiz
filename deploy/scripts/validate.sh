@@ -118,6 +118,10 @@ GUEST="$(curl -kfsS https://127.0.0.1:18443/guest/bootstrap)"
 grep -q '"path":"/guest/bootstrap"' <<<"$GUEST"
 curl -kfsS https://127.0.0.1:18443/parent/dashboard | grep -q 'SPA shell OK'
 curl -kfsS https://127.0.0.1:18443/app.js | grep -q 'asset ok'
+ASSET_HEADERS="$(curl -ksSI https://127.0.0.1:18443/app.js)"
+grep -qi '^X-Frame-Options: DENY' <<<"$ASSET_HEADERS"
+grep -qi '^X-Content-Type-Options: nosniff' <<<"$ASSET_HEADERS"
+grep -qi '^Permissions-Policy: camera=(self), microphone=(), geolocation=()' <<<"$ASSET_HEADERS"
 curl -kfsS https://127.0.0.1:18443/sw.js | grep -q 'service worker test'
 curl -kfsS https://127.0.0.1:18443/offline-shell-manifest.json | grep -q '"version":"test"'
 SW_HEADERS="$(curl -ksSI https://127.0.0.1:18443/sw.js)"
