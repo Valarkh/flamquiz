@@ -10,6 +10,7 @@ for command in nginx openssl systemd-analyze node curl; do
   command -v "$command" >/dev/null || { echo "Missing required validator: $command" >&2; exit 1; }
 done
 
+bash -n "$ROOT/deploy/scripts/smoke-installed.sh"
 node --input-type=module - "$ROOT" <<'NODE'
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
