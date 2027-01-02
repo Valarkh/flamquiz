@@ -26,7 +26,7 @@ for (const rootName of apiRoots) {
   assert.ok(nginx.includes(rootName), 'Nginx does not proxy backend route root: ' + rootName);
 }
 assert.ok(nginx.includes('proxy_pass http://127.0.0.1:43229;'), 'API upstream must remain loopback-only');
-assert.ok(!/listen\\s+[^;]*43229/.test(nginx), 'Backend port must not be exposed by Nginx');
+assert.ok(!/listen\s+[^;]*43229/.test(nginx), 'Backend port must not be exposed by Nginx');
 assert.ok(nginx.indexOf('location ~ ^/') < nginx.indexOf('location / {'), 'API proxy must precede SPA fallback');
 assert.ok(nginx.includes('camera=(self), microphone=(), geolocation=()'), 'Camera must be allowed only for same-origin application use');
 for (const file of ['sw.js', 'offline-shell-manifest.json']) {
