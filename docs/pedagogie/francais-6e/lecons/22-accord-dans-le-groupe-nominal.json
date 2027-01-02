@@ -1,0 +1,246 @@
+{
+ "id": "6e.francais.orthographe.accord-dans-le-groupe-nominal",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "orthographe",
+ "chapitre": "Accords",
+ "ordre": 22,
+ "titre": "Les accords dans le groupe nominal",
+ "objectif": "Accorder déterminants et adjectifs avec le nom noyau.",
+ "attendus": "OG : maîtriser la chaîne d’accords dans le groupe nominal.",
+ "prerequis": [
+  "6e.francais.grammaire.classes-de-mots",
+  "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom"
+ ],
+ "cours": [
+  "Le nom noyau donne son genre (masculin ou féminin) et son nombre (singulier ou pluriel).",
+  "Le déterminant et les adjectifs qui le complètent reçoivent ces marques : une petite table ronde ; des petites tables rondes.",
+  "Les marques ne s’entendent pas toujours : il faut raisonner.",
+  "Un complément du nom a son propre nombre : des sacs de sable.",
+  "Un adjectif qui décrit à la fois un nom masculin et un nom féminin se met au masculin pluriel : un pull et une veste neufs."
+ ],
+ "definitions": {
+  "donneur d’accord": "mot qui impose son genre et son nombre, ici le nom",
+  "chaîne d’accords": "ensemble des mots qui portent ces marques"
+ },
+ "regles": [
+  "Déterminant et adjectifs s’accordent avec le nom noyau."
+ ],
+ "exemples": [
+  {
+   "phrase": "de grandes fenêtres ouvertes",
+   "explication": "féminin pluriel partout."
+  },
+  {
+   "phrase": "une assiette de fraises",
+   "explication": "« fraises » a son propre pluriel."
+  },
+  {
+   "phrase": "un garçon et une fille polis",
+   "explication": "masculin pluriel."
+  }
+ ],
+ "methode": [
+  "Trouve le noyau.",
+  "Détermine genre et nombre.",
+  "Relie chaque déterminant et adjectif à son nom.",
+  "Ajoute les marques et relis."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Accorder seulement le nom : « des fleur rouge ».",
+   "origine": "Les marques muettes sont oubliées."
+  },
+  {
+   "erreur": "Accorder avec le complément du nom.",
+   "origine": "Le nom le plus proche attire l’adjectif."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Quel mot donne les marques d’accord dans un groupe nominal ?",
+   "reponse_attendue": "Le nom noyau.",
+   "explication": "Les autres mots reçoivent ses marques.",
+   "criteres_de_correction": [
+    "répond le noyau"
+   ]
+  },
+  {
+   "question": "Comment accorde-t-on un adjectif qui décrit un nom masculin et un nom féminin ?",
+   "reponse_attendue": "Au masculin pluriel.",
+   "explication": "C’est la règle scolaire en usage.",
+   "criteres_de_correction": [
+    "dit masculin",
+    "dit pluriel"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 4,
+  "questions": [
+   {
+    "id": "6e.francais.orthographe.accord-dans-le-groupe-nominal:ev1",
+    "enonce": "« des robes ___ » (bleu)",
+    "reponse_attendue": "bleues",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.orthographe.accord-dans-le-groupe-nominal:ev2",
+    "enonce": "« des pots de ___ » (confiture)",
+    "reponse_attendue": "confiture",
+    "points": 2
+   },
+   {
+    "id": "6e.francais.orthographe.accord-dans-le-groupe-nominal:ev3",
+    "enonce": "« la petite fille » au pluriel",
+    "reponse_attendue": "les petites filles",
+    "points": 1
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "accorder",
+   "enonce": "« des histoires ___ » (amusant)",
+   "choix": [
+    "amusantes",
+    "amusants",
+    "amusante"
+   ],
+   "reponse": 0,
+   "explication": "féminin pluriel.",
+   "retours_erreurs": {
+    "1": "« histoires » est féminin.",
+    "2": "Il manque le pluriel."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q05",
+   "id": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q01",
+   "lecon": "6e.francais.orthographe.accord-dans-le-groupe-nominal",
+   "niveau": "6e",
+   "notion": "Les accords dans le groupe nominal",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "déterminant",
+   "enonce": "« ___ belle journée »",
+   "choix": [
+    "Cet",
+    "Cette",
+    "Ces"
+   ],
+   "reponse": 1,
+   "explication": "féminin singulier.",
+   "retours_erreurs": {
+    "0": "« Cet » s’emploie devant un masculin commençant par voyelle ou h muet.",
+    "2": "« Ces » est pluriel."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q05",
+   "id": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q02",
+   "lecon": "6e.francais.orthographe.accord-dans-le-groupe-nominal",
+   "niveau": "6e",
+   "notion": "Les accords dans le groupe nominal",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "noyau",
+   "enonce": "« Les portes du garage sont ___ . » (fermé)",
+   "choix": [
+    "fermé",
+    "fermés",
+    "fermées"
+   ],
+   "reponse": 2,
+   "explication": "c’est « portes » qui est décrit.",
+   "retours_erreurs": {
+    "0": "Aucune marque n’est portée.",
+    "1": "« garage » n’est pas le noyau et « portes » est féminin."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q05",
+   "id": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q03",
+   "lecon": "6e.francais.orthographe.accord-dans-le-groupe-nominal",
+   "niveau": "6e",
+   "notion": "Les accords dans le groupe nominal",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "deux noms",
+   "enonce": "« une jupe et un manteau ___ » (noir, les deux)",
+   "choix": [
+    "noirs",
+    "noires",
+    "noir"
+   ],
+   "reponse": 0,
+   "explication": "masculin pluriel.",
+   "retours_erreurs": {
+    "1": "« manteau » est masculin.",
+    "2": "Deux vêtements : pluriel."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q05",
+   "id": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q04",
+   "lecon": "6e.francais.orthographe.accord-dans-le-groupe-nominal",
+   "niveau": "6e",
+   "notion": "Les accords dans le groupe nominal",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "mettre au pluriel",
+   "enonce": "« un vieux livre abîmé »",
+   "reponse_attendue": [
+    "de vieux livres abîmés",
+    "des vieux livres abîmés (langue courante)"
+   ],
+   "explication": "Devant un adjectif, l’écrit soigné emploie « de ».",
+   "difficulte": 2,
+   "id": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q05",
+   "lecon": "6e.francais.orthographe.accord-dans-le-groupe-nominal",
+   "niveau": "6e",
+   "notion": "Les accords dans le groupe nominal",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Décris deux animaux en deux phrases, avec au moins quatre adjectifs.",
+   "reponse_attendue": [
+    "Réponses variées."
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "quatre adjectifs",
+    "tous accordés avec leur nom"
+   ],
+   "id": "6e.francais.orthographe.accord-dans-le-groupe-nominal:q06",
+   "lecon": "6e.francais.orthographe.accord-dans-le-groupe-nominal",
+   "niveau": "6e",
+   "notion": "Les accords dans le groupe nominal",
+   "source": "C3-2025"
+  }
+ ]
+}

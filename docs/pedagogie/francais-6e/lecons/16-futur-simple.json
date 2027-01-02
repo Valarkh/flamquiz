@@ -1,0 +1,247 @@
+{
+ "id": "6e.francais.conjugaison.futur-simple",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "conjugaison",
+ "chapitre": "Temps simples",
+ "ordre": 16,
+ "titre": "Le futur simple",
+ "objectif": "Former le futur simple et reconnaître la marque -r-.",
+ "attendus": "CJ : connaître les marques des temps.",
+ "prerequis": [
+  "6e.francais.conjugaison.present-indicatif"
+ ],
+ "cours": [
+  "Terminaisons : -ai, -as, -a, -ons, -ez, -ont.",
+  "Pour beaucoup de verbes, on les ajoute à l’infinitif : je chanterai, tu finiras.",
+  "Les verbes en -re perdent le e : prendre → je prendrai ; dire → je dirai.",
+  "Le -r- précède toujours la terminaison.",
+  "Radicaux irréguliers : être → ser-, avoir → aur-, aller → ir-, faire → fer-, venir → viendr-, pouvoir → pourr-, voir → verr-, vouloir → voudr-.",
+  "Même quand on n’entend pas le e, il s’écrit : je jouerai, il pliera."
+ ],
+ "definitions": {
+  "futur simple": "temps qui situe le plus souvent l’action à venir"
+ },
+ "regles": [
+  "Tous les verbes ont les mêmes terminaisons au futur."
+ ],
+ "exemples": [
+  {
+   "phrase": "Je jouerai.",
+   "explication": "infinitif jouer + -ai."
+  },
+  {
+   "phrase": "Nous viendrons.",
+   "explication": "radical viendr-."
+  },
+  {
+   "phrase": "Elles pourront.",
+   "explication": "deux r dans pourr-."
+  }
+ ],
+ "methode": [
+  "Cherche si le verbe a un radical irrégulier.",
+  "Sinon prends l’infinitif (sans le e des verbes en -re).",
+  "Ajoute la terminaison."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « je jourai ».",
+   "origine": "Le e muet est oublié."
+  },
+  {
+   "erreur": "Écrire « je courerai ».",
+   "origine": "courir fait je courrai, sans e."
+  },
+  {
+   "erreur": "Confondre « je chanterai » et « je chanterais ».",
+   "origine": "Le second est un conditionnel."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Quelle lettre retrouve-t-on avant la terminaison au futur ?",
+   "reponse_attendue": "La lettre r.",
+   "explication": "chante-r-ai, se-r-ai.",
+   "criteres_de_correction": [
+    "répond r"
+   ]
+  },
+  {
+   "question": "Comment forme-t-on le futur de « prendre » ?",
+   "reponse_attendue": "On retire le e de l’infinitif et on ajoute la terminaison : je prendrai.",
+   "explication": "C’est le cas des verbes en -re.",
+   "criteres_de_correction": [
+    "retire le e",
+    "donne une forme juste"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 4,
+  "questions": [
+   {
+    "id": "6e.francais.conjugaison.futur-simple:ev1",
+    "enonce": "« Il ___ » (avoir)",
+    "reponse_attendue": "aura",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.futur-simple:ev2",
+    "enonce": "« Je ___ » (jouer)",
+    "reponse_attendue": "jouerai",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.futur-simple:ev3",
+    "enonce": "« Elles ___ » (venir)",
+    "reponse_attendue": "viendront",
+    "points": 2
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "former",
+   "enonce": "« Demain, je ___ tôt. » (arriver)",
+   "choix": [
+    "arrivrai",
+    "arriverai",
+    "arriverais"
+   ],
+   "reponse": 1,
+   "explication": "arriver + -ai.",
+   "retours_erreurs": {
+    "0": "Il manque le e de l’infinitif.",
+    "2": "-ais indique le conditionnel."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.futur-simple:q05",
+   "id": "6e.francais.conjugaison.futur-simple:q01",
+   "lecon": "6e.francais.conjugaison.futur-simple",
+   "niveau": "6e",
+   "notion": "Le futur simple",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.futur-simple:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "irréguliers",
+   "enonce": "« Vous ___ contents. » (être)",
+   "choix": [
+    "êtrez",
+    "seriez",
+    "serez"
+   ],
+   "reponse": 2,
+   "explication": "radical ser- + -ez.",
+   "retours_erreurs": {
+    "0": "Le radical est irrégulier.",
+    "1": "« seriez » est un conditionnel."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.futur-simple:q05",
+   "id": "6e.francais.conjugaison.futur-simple:q02",
+   "lecon": "6e.francais.conjugaison.futur-simple",
+   "niveau": "6e",
+   "notion": "Le futur simple",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.futur-simple:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "irréguliers",
+   "enonce": "« Nous ___ la mer. » (voir)",
+   "choix": [
+    "verrons",
+    "voirons",
+    "verons"
+   ],
+   "reponse": 0,
+   "explication": "radical verr-.",
+   "retours_erreurs": {
+    "1": "Le radical change.",
+    "2": "Il faut deux r."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.futur-simple:q05",
+   "id": "6e.francais.conjugaison.futur-simple:q03",
+   "lecon": "6e.francais.conjugaison.futur-simple",
+   "niveau": "6e",
+   "notion": "Le futur simple",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.futur-simple:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "reconnaître",
+   "enonce": "Quelle forme est au futur simple ?",
+   "choix": [
+    "ils prenaient",
+    "ils prendront",
+    "ils prennent"
+   ],
+   "reponse": 1,
+   "explication": "-r- + -ont.",
+   "retours_erreurs": {
+    "0": "Imparfait.",
+    "2": "Présent."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.futur-simple:q05",
+   "id": "6e.francais.conjugaison.futur-simple:q04",
+   "lecon": "6e.francais.conjugaison.futur-simple",
+   "niveau": "6e",
+   "notion": "Le futur simple",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.futur-simple:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "transformer",
+   "enonce": "Mets au futur : « Tu fais ton sac et tu vas à la gare. »",
+   "reponse_attendue": [
+    "Tu feras ton sac et tu iras à la gare."
+   ],
+   "explication": "radicaux fer- et ir-.",
+   "difficulte": 2,
+   "id": "6e.francais.conjugaison.futur-simple:q05",
+   "lecon": "6e.francais.conjugaison.futur-simple",
+   "niveau": "6e",
+   "notion": "Le futur simple",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris trois résolutions avec « je », « nous » et « ils » au futur.",
+   "reponse_attendue": [
+    "Réponses variées."
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "trois verbes au futur",
+    "dont un irrégulier"
+   ],
+   "id": "6e.francais.conjugaison.futur-simple:q06",
+   "lecon": "6e.francais.conjugaison.futur-simple",
+   "niveau": "6e",
+   "notion": "Le futur simple",
+   "source": "C3-2025"
+  }
+ ]
+}

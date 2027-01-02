@@ -1,0 +1,242 @@
+{
+ "id": "6e.francais.orthographe.orthographe-des-mots-frequents",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "orthographe",
+ "chapitre": "Orthographe lexicale",
+ "ordre": 28,
+ "titre": "Mémoriser l’orthographe des mots fréquents",
+ "objectif": "Utiliser des stratégies pour écrire et retenir les mots fréquents.",
+ "attendus": "VE/VM : orthographier en autonomie les mots les plus fréquents.",
+ "prerequis": [],
+ "cours": [
+  "L’orthographe lexicale est la façon d’écrire le mot lui-même.",
+  "La famille aide à trouver une lettre muette : grand → grande ; lait → laitier.",
+  "Devant m, b, p, on écrit m au lieu de n : chambre, compter, emmener (exception fréquente : bonbon).",
+  "Des mots invariables s’apprennent par cœur : toujours, beaucoup, longtemps, aujourd’hui, parmi, malgré.",
+  "Pour mémoriser : observer, cacher, écrire, vérifier ; recommencer quelques jours plus tard."
+ ],
+ "definitions": {
+  "lettre muette": "lettre écrite qu’on n’entend pas",
+  "mot invariable": "mot qui ne change jamais de forme"
+ },
+ "regles": [
+  "La famille est un indice, pas une preuve : on vérifie en cas de doute."
+ ],
+ "exemples": [
+  {
+   "phrase": "un chant, chanter",
+   "explication": "le t se justifie."
+  },
+  {
+   "phrase": "impossible",
+   "explication": "m devant p."
+  },
+  {
+   "phrase": "parmi",
+   "explication": "pas de s."
+  }
+ ],
+ "methode": [
+  "Observe le mot et repère sa difficulté.",
+  "Cherche un mot de la famille.",
+  "Cache et écris.",
+  "Compare et corrige.",
+  "Réécris plus tard."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « parmis ».",
+   "origine": "On ajoute un s par analogie."
+  },
+  {
+   "erreur": "Écrire « toujour ».",
+   "origine": "Le s final ne s’entend pas."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Comment trouver la lettre muette de « petit » ?",
+   "reponse_attendue": "On forme le féminin « petite ».",
+   "explication": "La famille ou le féminin fait entendre la lettre.",
+   "criteres_de_correction": [
+    "propose le féminin ou un mot de la famille"
+   ]
+  },
+  {
+   "question": "Quelle consonne écrit-on devant b ou p ?",
+   "reponse_attendue": "La lettre m.",
+   "explication": "Avec quelques exceptions.",
+   "criteres_de_correction": [
+    "répond m"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 3,
+  "questions": [
+   {
+    "id": "6e.francais.orthographe.orthographe-des-mots-frequents:ev1",
+    "enonce": "Écris le féminin qui aide pour « gris »",
+    "reponse_attendue": "grise",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.orthographe.orthographe-des-mots-frequents:ev2",
+    "enonce": "m ou n : « co_pter »",
+    "reponse_attendue": "compter",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.orthographe.orthographe-des-mots-frequents:ev3",
+    "enonce": "Orthographe de « toujour_ »",
+    "reponse_attendue": "toujours",
+    "points": 1
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "lettre muette",
+   "enonce": "Quel mot est bien écrit ? (famille : « bordure »)",
+   "choix": [
+    "bor",
+    "bord",
+    "bort"
+   ],
+   "reponse": 1,
+   "explication": "le d s’entend dans bordure.",
+   "retours_erreurs": {
+    "0": "lettre muette oubliée.",
+    "2": "aucun mot de la famille n’a de t."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.orthographe-des-mots-frequents:q05",
+   "id": "6e.francais.orthographe.orthographe-des-mots-frequents:q01",
+   "lecon": "6e.francais.orthographe.orthographe-des-mots-frequents",
+   "niveau": "6e",
+   "notion": "Mémoriser l’orthographe des mots fréquents",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.orthographe-des-mots-frequents:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "m devant p",
+   "enonce": "Choisis l’orthographe juste.",
+   "choix": [
+    "tempête",
+    "tenpête",
+    "tempètte"
+   ],
+   "reponse": 0,
+   "explication": "m devant p.",
+   "retours_erreurs": {
+    "1": "devant p : m.",
+    "2": "accent circonflexe et un seul t."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.orthographe-des-mots-frequents:q05",
+   "id": "6e.francais.orthographe.orthographe-des-mots-frequents:q02",
+   "lecon": "6e.francais.orthographe.orthographe-des-mots-frequents",
+   "niveau": "6e",
+   "notion": "Mémoriser l’orthographe des mots fréquents",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.orthographe-des-mots-frequents:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "invariables",
+   "enonce": "Choisis l’orthographe juste.",
+   "choix": [
+    "beaucou",
+    "baucoup",
+    "beaucoup"
+   ],
+   "reponse": 2,
+   "explication": "beau + coup.",
+   "retours_erreurs": {
+    "0": "p muet oublié.",
+    "1": "on retrouve « beau »."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.orthographe-des-mots-frequents:q05",
+   "id": "6e.francais.orthographe.orthographe-des-mots-frequents:q03",
+   "lecon": "6e.francais.orthographe.orthographe-des-mots-frequents",
+   "niveau": "6e",
+   "notion": "Mémoriser l’orthographe des mots fréquents",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.orthographe-des-mots-frequents:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "stratégie",
+   "enonce": "Quelle stratégie aide le mieux à retenir un mot ?",
+   "choix": [
+    "le regarder une seule fois, très rapidement",
+    "le cacher, l’écrire, vérifier, puis recommencer",
+    "le recopier plusieurs fois de suite sans le lire"
+   ],
+   "reponse": 1,
+   "explication": "on récupère le mot de mémoire puis on corrige.",
+   "retours_erreurs": {
+    "0": "la trace reste faible.",
+    "2": "on ne mémorise pas sans attention."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.orthographe-des-mots-frequents:q05",
+   "id": "6e.francais.orthographe.orthographe-des-mots-frequents:q04",
+   "lecon": "6e.francais.orthographe.orthographe-des-mots-frequents",
+   "niveau": "6e",
+   "notion": "Mémoriser l’orthographe des mots fréquents",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.orthographe-des-mots-frequents:q06"
+  },
+  {
+   "type": "identification",
+   "palier": "reinvestissement",
+   "competence": "justifier",
+   "enonce": "Justifie la dernière lettre de « long » et « vent ».",
+   "reponse_attendue": [
+    "longue (g)",
+    "venteux (t)"
+   ],
+   "explication": "un mot de la famille fait entendre la lettre.",
+   "difficulte": 2,
+   "id": "6e.francais.orthographe.orthographe-des-mots-frequents:q05",
+   "lecon": "6e.francais.orthographe.orthographe-des-mots-frequents",
+   "niveau": "6e",
+   "notion": "Mémoriser l’orthographe des mots fréquents",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris deux phrases avec « aujourd’hui », « longtemps » et « parmi ».",
+   "reponse_attendue": [
+    "« Aujourd’hui, j’ai longtemps cherché mon livre parmi les autres. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "les trois mots bien écrits"
+   ],
+   "id": "6e.francais.orthographe.orthographe-des-mots-frequents:q06",
+   "lecon": "6e.francais.orthographe.orthographe-des-mots-frequents",
+   "niveau": "6e",
+   "notion": "Mémoriser l’orthographe des mots fréquents",
+   "source": "C3-2025"
+  }
+ ]
+}

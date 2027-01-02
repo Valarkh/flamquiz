@@ -1,0 +1,244 @@
+{
+ "id": "6e.francais.conjugaison.passe-compose-plus-que-parfait",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "conjugaison",
+ "chapitre": "Temps composés",
+ "ordre": 19,
+ "titre": "Le passé composé et le plus-que-parfait",
+ "objectif": "Former les deux temps composés avec le bon auxiliaire.",
+ "attendus": "CJ : connaître la composition du passé composé et du plus-que-parfait.",
+ "prerequis": [
+  "6e.francais.conjugaison.imparfait"
+ ],
+ "cours": [
+  "Un temps composé = auxiliaire (avoir ou être) + participe passé.",
+  "Passé composé : auxiliaire au présent (j’ai chanté ; je suis parti).",
+  "Plus-que-parfait : auxiliaire à l’imparfait (j’avais chanté ; j’étais parti).",
+  "Beaucoup de verbes prennent avoir. aller, venir, arriver, partir, naître, mourir, rester, tomber prennent être, ainsi que les verbes pronominaux.",
+  "Participes : chanter → chanté ; finir → fini ; prendre → pris ; faire → fait ; voir → vu ; venir → venu.",
+  "Le plus-que-parfait marque souvent une action passée avant une autre : « Il avait fermé la porte quand le vent se leva. »"
+ ],
+ "definitions": {
+  "auxiliaire": "avoir ou être servant à former un temps composé",
+  "participe passé": "forme du verbe utilisée dans les temps composés"
+ },
+ "regles": [
+  "La négation entoure l’auxiliaire : je n’ai pas vu."
+ ],
+ "exemples": [
+  {
+   "phrase": "Nous avons fini.",
+   "explication": "passé composé."
+  },
+  {
+   "phrase": "Elle était partie.",
+   "explication": "plus-que-parfait avec être."
+  },
+  {
+   "phrase": "J’avais pris mon sac.",
+   "explication": "auxiliaire à l’imparfait."
+  }
+ ],
+ "methode": [
+  "Choisis l’auxiliaire.",
+  "Conjugue-le au présent ou à l’imparfait.",
+  "Ajoute le participe.",
+  "Accorde si nécessaire (voir les leçons d’accord)."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « j’ai tombé ».",
+   "origine": "tomber se construit ici avec être."
+  },
+  {
+   "erreur": "Écrire « il a prit ».",
+   "origine": "Le participe est « pris », pas la forme du passé simple."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Quelle différence de formation entre les deux temps ?",
+   "reponse_attendue": "L’auxiliaire est au présent pour le passé composé, à l’imparfait pour le plus-que-parfait.",
+   "explication": "Le participe ne change pas de temps.",
+   "criteres_de_correction": [
+    "cite les deux temps de l’auxiliaire"
+   ]
+  },
+  {
+   "question": "À quoi sert souvent le plus-que-parfait ?",
+   "reponse_attendue": "À dire qu’une action s’est passée avant une autre action passée.",
+   "explication": "C’est une antériorité.",
+   "criteres_de_correction": [
+    "exprime l’antériorité"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 4,
+  "questions": [
+   {
+    "id": "6e.francais.conjugaison.passe-compose-plus-que-parfait:ev1",
+    "enonce": "PQP de « il part »",
+    "reponse_attendue": "il était parti",
+    "points": 2
+   },
+   {
+    "id": "6e.francais.conjugaison.passe-compose-plus-que-parfait:ev2",
+    "enonce": "Passé composé de « nous voyons »",
+    "reponse_attendue": "nous avons vu",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.passe-compose-plus-que-parfait:ev3",
+    "enonce": "Auxiliaire de « venir »",
+    "reponse_attendue": "être",
+    "points": 1
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "reconnaître",
+   "enonce": "« Nous avions compris. » est au :",
+   "choix": [
+    "passé composé",
+    "imparfait",
+    "plus-que-parfait"
+   ],
+   "reponse": 2,
+   "explication": "auxiliaire à l’imparfait + participe.",
+   "retours_erreurs": {
+    "0": "Il faudrait « avons ».",
+    "1": "L’imparfait serait « nous comprenions »."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q05",
+   "id": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q01",
+   "lecon": "6e.francais.conjugaison.passe-compose-plus-que-parfait",
+   "niveau": "6e",
+   "notion": "Le passé composé et le plus-que-parfait",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "auxiliaire",
+   "enonce": "« Elle ___ arrivée tôt. » (passé composé)",
+   "choix": [
+    "est",
+    "a",
+    "était"
+   ],
+   "reponse": 0,
+   "explication": "arriver se conjugue avec être.",
+   "retours_erreurs": {
+    "1": "« a » est l’auxiliaire avoir.",
+    "2": "« était » donne un plus-que-parfait."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q05",
+   "id": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q02",
+   "lecon": "6e.francais.conjugaison.passe-compose-plus-que-parfait",
+   "niveau": "6e",
+   "notion": "Le passé composé et le plus-que-parfait",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "participe",
+   "enonce": "« J’ai ___ le bus. » (prendre)",
+   "choix": [
+    "prit",
+    "pris",
+    "prendu"
+   ],
+   "reponse": 1,
+   "explication": "participe : pris.",
+   "retours_erreurs": {
+    "0": "« prit » est un passé simple.",
+    "2": "Forme inexistante."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q05",
+   "id": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q03",
+   "lecon": "6e.francais.conjugaison.passe-compose-plus-que-parfait",
+   "niveau": "6e",
+   "notion": "Le passé composé et le plus-que-parfait",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "former le PQP",
+   "enonce": "Plus-que-parfait de « tu finis » :",
+   "choix": [
+    "tu as fini",
+    "tu finissais",
+    "tu avais fini"
+   ],
+   "reponse": 2,
+   "explication": "avoir à l’imparfait + fini.",
+   "retours_erreurs": {
+    "0": "Passé composé.",
+    "1": "Imparfait."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q05",
+   "id": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q04",
+   "lecon": "6e.francais.conjugaison.passe-compose-plus-que-parfait",
+   "niveau": "6e",
+   "notion": "Le passé composé et le plus-que-parfait",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "transformer",
+   "enonce": "Mets au passé composé : « Je fais mes devoirs puis je vais dehors. »",
+   "reponse_attendue": [
+    "J’ai fait mes devoirs puis je suis allé (allée) dehors."
+   ],
+   "explication": "faire avec avoir, aller avec être.",
+   "difficulte": 2,
+   "id": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q05",
+   "lecon": "6e.francais.conjugaison.passe-compose-plus-que-parfait",
+   "niveau": "6e",
+   "notion": "Le passé composé et le plus-que-parfait",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris une phrase qui montre qu’une action a eu lieu avant une autre.",
+   "reponse_attendue": [
+    "« Nous avions déjà mangé quand elle est arrivée. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "un plus-que-parfait",
+    "un second temps du passé"
+   ],
+   "id": "6e.francais.conjugaison.passe-compose-plus-que-parfait:q06",
+   "lecon": "6e.francais.conjugaison.passe-compose-plus-que-parfait",
+   "niveau": "6e",
+   "notion": "Le passé composé et le plus-que-parfait",
+   "source": "C3-2025"
+  }
+ ]
+}

@@ -1,0 +1,246 @@
+{
+ "id": "6e.francais.conjugaison.radical-terminaisons",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "conjugaison",
+ "chapitre": "Le verbe",
+ "ordre": 13,
+ "titre": "Radical, marque de temps et marque de personne",
+ "objectif": "Découper une forme verbale et donner l’infinitif et le groupe d’un verbe.",
+ "attendus": "CJ : connaître les marques des temps ; terminologie : verbe, groupes, radical.",
+ "prerequis": [
+  "6e.francais.grammaire.verbe-et-sujet"
+ ],
+ "cours": [
+  "Un verbe a un infinitif : chanter, finir, prendre. On le trouve avec « il faut… » ou « en train de… ».",
+  "Le radical porte le sens : chant- dans chantons.",
+  "La terminaison peut contenir une marque de temps et une marque de personne : dans « chantions », -i- signale l’imparfait et -ons la 1re personne du pluriel.",
+  "Au présent, il n’y a souvent qu’une marque de personne : chant-ons.",
+  "On classe les verbes en trois groupes : 1er en -er (sauf aller) ; 2e en -ir avec -issons à « nous » (finir, finissons) ; 3e : tous les autres (aller, venir, prendre, voir).",
+  "Certains verbes changent de radical : je vais, nous allons, j’irai."
+ ],
+ "definitions": {
+  "infinitif": "forme du verbe non conjuguée, qui le nomme",
+  "radical": "partie qui porte le sens",
+  "marque de temps": "élément qui signale le temps",
+  "marque de personne": "élément final qui signale la personne et le nombre"
+ },
+ "regles": [
+  "Le groupe se détermine à partir de l’infinitif et, pour -ir, de la forme « nous »."
+ ],
+ "exemples": [
+  {
+   "phrase": "nous chant-i-ons",
+   "explication": "radical, marque de l’imparfait, marque de personne"
+  },
+  {
+   "phrase": "tu fini-r-as",
+   "explication": "fini-, -r- du futur, -as de la 2e personne"
+  },
+  {
+   "phrase": "partir → nous partons",
+   "explication": "en -ir mais sans -iss- : 3e groupe"
+  }
+ ],
+ "methode": [
+  "Trouve l’infinitif.",
+  "Conjugue à « nous » au présent pour les verbes en -ir.",
+  "Sépare la marque de personne (à la fin), puis la marque de temps."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Classer « aller » dans le 1er groupe.",
+   "origine": "Son infinitif finit par -er, mais sa conjugaison est différente."
+  },
+  {
+   "erreur": "Classer « partir » dans le 2e groupe.",
+   "origine": "On s’arrête à la terminaison -ir sans tester « nous »."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Comment distinguer un verbe en -ir du 2e groupe d’un verbe du 3e ?",
+   "reponse_attendue": "On regarde « nous » au présent : le 2e groupe fait -issons.",
+   "explication": "finir → finissons ; partir → partons.",
+   "criteres_de_correction": [
+    "cite la forme « nous »",
+    "cite -issons"
+   ]
+  },
+  {
+   "question": "Que porte le radical ?",
+   "reponse_attendue": "Le sens du verbe.",
+   "explication": "La terminaison renseigne sur le temps et la personne.",
+   "criteres_de_correction": [
+    "répond le sens"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 5,
+  "questions": [
+   {
+    "id": "6e.francais.conjugaison.radical-terminaisons:ev1",
+    "enonce": "Infinitif de « ils venaient » ?",
+    "reponse_attendue": "venir",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.radical-terminaisons:ev2",
+    "enonce": "Groupe de « choisir » ? Justifie.",
+    "reponse_attendue": "2e : nous choisissons",
+    "points": 2
+   },
+   {
+    "id": "6e.francais.conjugaison.radical-terminaisons:ev3",
+    "enonce": "Découpe « tu chantais ».",
+    "reponse_attendue": "chant- / -ai- / -s",
+    "points": 2
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "trouver l’infinitif",
+   "enonce": "Quel est l’infinitif de « nous prenions » ?",
+   "choix": [
+    "prendre",
+    "prener",
+    "prenir"
+   ],
+   "reponse": 0,
+   "explication": "On dit « il faut prendre ».",
+   "retours_erreurs": {
+    "1": "« prener » n’existe pas : le radical « pren- » varie.",
+    "2": "« prenir » n’existe pas."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.radical-terminaisons:q05",
+   "id": "6e.francais.conjugaison.radical-terminaisons:q01",
+   "lecon": "6e.francais.conjugaison.radical-terminaisons",
+   "niveau": "6e",
+   "notion": "Radical, marque de temps et marque de personne",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.radical-terminaisons:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier le groupe",
+   "enonce": "Quel verbe est du 2e groupe ?",
+   "choix": [
+    "dormir",
+    "grandir",
+    "courir"
+   ],
+   "reponse": 1,
+   "explication": "nous grandissons.",
+   "retours_erreurs": {
+    "0": "nous dormons : 3e groupe.",
+    "2": "nous courons : 3e groupe."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.radical-terminaisons:q05",
+   "id": "6e.francais.conjugaison.radical-terminaisons:q02",
+   "lecon": "6e.francais.conjugaison.radical-terminaisons",
+   "niveau": "6e",
+   "notion": "Radical, marque de temps et marque de personne",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.radical-terminaisons:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "découper",
+   "enonce": "Dans « vous chantiez », quelle lettre marque l’imparfait ?",
+   "choix": [
+    "le z final",
+    "le t",
+    "le i"
+   ],
+   "reponse": 2,
+   "explication": "chant-i-ez : -i- signale l’imparfait, -ez la personne.",
+   "retours_erreurs": {
+    "0": "-ez est la marque de « vous ».",
+    "1": "Le t appartient au radical."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.radical-terminaisons:q05",
+   "id": "6e.francais.conjugaison.radical-terminaisons:q03",
+   "lecon": "6e.francais.conjugaison.radical-terminaisons",
+   "niveau": "6e",
+   "notion": "Radical, marque de temps et marque de personne",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.radical-terminaisons:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "distinguer",
+   "enonce": "Quel verbe en -er n’appartient pas au 1er groupe ?",
+   "choix": [
+    "aller",
+    "jouer",
+    "marcher"
+   ],
+   "reponse": 0,
+   "explication": "Sa conjugaison est irrégulière : je vais, j’irai.",
+   "retours_erreurs": {
+    "1": "« jouer » suit le modèle du 1er groupe.",
+    "2": "« marcher » suit le modèle du 1er groupe."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.radical-terminaisons:q05",
+   "id": "6e.francais.conjugaison.radical-terminaisons:q04",
+   "lecon": "6e.francais.conjugaison.radical-terminaisons",
+   "niveau": "6e",
+   "notion": "Radical, marque de temps et marque de personne",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.radical-terminaisons:q06"
+  },
+  {
+   "type": "identification",
+   "palier": "reinvestissement",
+   "competence": "découper",
+   "enonce": "Découpe « nous finirons » en radical, marque de temps, marque de personne.",
+   "reponse_attendue": [
+    "fini- / -r- / -ons"
+   ],
+   "explication": "-r- signale le futur.",
+   "difficulte": 2,
+   "id": "6e.francais.conjugaison.radical-terminaisons:q05",
+   "lecon": "6e.francais.conjugaison.radical-terminaisons",
+   "niveau": "6e",
+   "notion": "Radical, marque de temps et marque de personne",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Choisis un verbe de chaque groupe et justifie son groupe.",
+   "reponse_attendue": [
+    "Exemple : jouer (1er) ; choisir, nous choisissons (2e) ; voir (3e)."
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "trois verbes bien classés",
+    "une justification par verbe"
+   ],
+   "id": "6e.francais.conjugaison.radical-terminaisons:q06",
+   "lecon": "6e.francais.conjugaison.radical-terminaisons",
+   "niveau": "6e",
+   "notion": "Radical, marque de temps et marque de personne",
+   "source": "C3-2025"
+  }
+ ]
+}

@@ -1,0 +1,243 @@
+{
+ "id": "6e.francais.conjugaison.passe-simple",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "conjugaison",
+ "chapitre": "Temps simples",
+ "ordre": 17,
+ "titre": "Le passé simple",
+ "objectif": "Reconnaître et former le passé simple, surtout aux 3es personnes.",
+ "attendus": "CJ : connaître les marques des temps (mémorisé au CM).",
+ "prerequis": [
+  "6e.francais.conjugaison.imparfait"
+ ],
+ "cours": [
+  "Le passé simple s’emploie surtout à l’écrit, dans les récits. Les 3es personnes sont les plus fréquentes.",
+  "1er groupe : -ai, -as, -a, -âmes, -âtes, -èrent (il chanta, ils chantèrent). aller suit ce modèle : il alla.",
+  "2e groupe et certains verbes du 3e : -is, -is, -it, -îmes, -îtes, -irent (il finit, ils prirent, ils firent, ils dirent, ils virent).",
+  "D’autres verbes : -us, -us, -ut, -ûmes, -ûtes, -urent (il fut, il eut, il put, ils voulurent).",
+  "venir et tenir : il vint, ils vinrent ; il tint.",
+  "« il finit » peut être un présent ou un passé simple : le reste du texte permet de choisir."
+ ],
+ "definitions": {
+  "passé simple": "temps du récit écrit pour des actions passées présentées comme achevées"
+ },
+ "regles": [
+  "Aucun -t à la 3e personne du singulier au 1er groupe : il chanta."
+ ],
+ "exemples": [
+  {
+   "phrase": "Soudain, la porte claqua.",
+   "explication": "action brève du récit."
+  },
+  {
+   "phrase": "Ils eurent peur.",
+   "explication": "avoir : eurent."
+  },
+  {
+   "phrase": "Elle prit sa lampe et sortit.",
+   "explication": "deux actions successives."
+  }
+ ],
+ "methode": [
+  "Repère la personne.",
+  "Identifie la série (a, i, u, in).",
+  "Ajoute la terminaison."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « il chantat ».",
+   "origine": "Confusion avec les verbes en -it ou -ut."
+  },
+  {
+   "erreur": "Écrire « ils prendirent ».",
+   "origine": "prendre : ils prirent."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Dans quel type de texte rencontre-t-on surtout le passé simple ?",
+   "reponse_attendue": "Dans les récits écrits.",
+   "explication": "À l’oral on emploie plutôt le passé composé.",
+   "criteres_de_correction": [
+    "répond récit",
+    "mentionne l’écrit"
+   ]
+  },
+  {
+   "question": "Comment savoir si « il finit » est au passé simple ?",
+   "reponse_attendue": "On regarde les autres verbes et le contexte.",
+   "explication": "La forme est la même qu’au présent.",
+   "criteres_de_correction": [
+    "cite le contexte"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 4,
+  "questions": [
+   {
+    "id": "6e.francais.conjugaison.passe-simple:ev1",
+    "enonce": "« Il ___ » (être)",
+    "reponse_attendue": "fut",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.passe-simple:ev2",
+    "enonce": "« Ils ___ » (venir)",
+    "reponse_attendue": "vinrent",
+    "points": 2
+   },
+   {
+    "id": "6e.francais.conjugaison.passe-simple:ev3",
+    "enonce": "« Elle ___ » (dire)",
+    "reponse_attendue": "dit",
+    "points": 1
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "1er groupe",
+   "enonce": "« Le chat ___ sur le mur. » (sauter, passé simple)",
+   "choix": [
+    "sauta",
+    "sautat",
+    "sautit"
+   ],
+   "reponse": 0,
+   "explication": "1er groupe : -a.",
+   "retours_erreurs": {
+    "1": "Pas de -t au 1er groupe.",
+    "2": "-it n’est pas la série du 1er groupe."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.passe-simple:q05",
+   "id": "6e.francais.conjugaison.passe-simple:q01",
+   "lecon": "6e.francais.conjugaison.passe-simple",
+   "niveau": "6e",
+   "notion": "Le passé simple",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.passe-simple:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "pluriel",
+   "enonce": "« Ils ___ la porte. » (fermer)",
+   "choix": [
+    "fermaient",
+    "fermèrent",
+    "ferment"
+   ],
+   "reponse": 1,
+   "explication": "-èrent.",
+   "retours_erreurs": {
+    "0": "Imparfait.",
+    "2": "Présent."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.passe-simple:q05",
+   "id": "6e.francais.conjugaison.passe-simple:q02",
+   "lecon": "6e.francais.conjugaison.passe-simple",
+   "niveau": "6e",
+   "notion": "Le passé simple",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.passe-simple:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "série u",
+   "enonce": "« Soudain, il ___ peur. » (avoir)",
+   "choix": [
+    "avat",
+    "ait",
+    "eut"
+   ],
+   "reponse": 2,
+   "explication": "avoir : il eut.",
+   "retours_erreurs": {
+    "0": "Forme inexistante.",
+    "1": "« ait » est une forme du subjonctif."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.passe-simple:q05",
+   "id": "6e.francais.conjugaison.passe-simple:q03",
+   "lecon": "6e.francais.conjugaison.passe-simple",
+   "niveau": "6e",
+   "notion": "Le passé simple",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.passe-simple:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "irréguliers",
+   "enonce": "« Elles ___ leur travail. » (faire)",
+   "choix": [
+    "firent",
+    "faisèrent",
+    "fairent"
+   ],
+   "reponse": 0,
+   "explication": "faire : elles firent.",
+   "retours_erreurs": {
+    "1": "Forme inexistante.",
+    "2": "Forme inexistante."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.passe-simple:q05",
+   "id": "6e.francais.conjugaison.passe-simple:q04",
+   "lecon": "6e.francais.conjugaison.passe-simple",
+   "niveau": "6e",
+   "notion": "Le passé simple",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.passe-simple:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "réécrire",
+   "enonce": "Mets au passé simple : « Il entre, voit le coffre et l’ouvre. »",
+   "reponse_attendue": [
+    "Il entra, vit le coffre et l’ouvrit."
+   ],
+   "explication": "entrer : -a ; voir : vit ; ouvrir : ouvrit.",
+   "difficulte": 2,
+   "id": "6e.francais.conjugaison.passe-simple:q05",
+   "lecon": "6e.francais.conjugaison.passe-simple",
+   "niveau": "6e",
+   "notion": "Le passé simple",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris le début d’un conte en trois phrases avec deux verbes à l’imparfait et deux au passé simple.",
+   "reponse_attendue": [
+    "Exemple : « La nuit tombait et le vent soufflait. Soudain, une lumière brilla et l’enfant sortit. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "deux imparfaits",
+    "deux passés simples"
+   ],
+   "id": "6e.francais.conjugaison.passe-simple:q06",
+   "lecon": "6e.francais.conjugaison.passe-simple",
+   "niveau": "6e",
+   "notion": "Le passé simple",
+   "source": "C3-2025"
+  }
+ ]
+}

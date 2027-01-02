@@ -1,0 +1,246 @@
+{
+ "id": "6e.francais.conjugaison.valeurs-des-temps-initiation",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "conjugaison",
+ "chapitre": "Emploi des temps",
+ "ordre": 27,
+ "titre": "Temps verbal, époque et premières valeurs",
+ "objectif": "Distinguer l’époque (passé, présent, futur) du temps verbal et observer quelques emplois.",
+ "attendus": "CJ : s’initier à l’étude des valeurs des temps.",
+ "prerequis": [
+  "6e.francais.conjugaison.imparfait",
+  "6e.francais.conjugaison.passe-simple",
+  "6e.francais.conjugaison.passe-compose-plus-que-parfait"
+ ],
+ "cours": [
+  "L’époque est le moment dont on parle ; le temps verbal est la forme employée.",
+  "Le présent peut parler du moment actuel (« Je lis »), d’une habitude (« Je lis chaque soir »), d’un futur proche (« Je pars demain ») ou d’une vérité générale (« L’eau bout à 100 degrés au niveau de la mer »).",
+  "Dans un récit au passé, l’imparfait décrit le décor et les habitudes ; le passé simple fait avancer l’action.",
+  "Quand on raconte à quelqu’un ce qu’on a vécu, on emploie souvent le passé composé ; dans un récit écrit, souvent le passé simple.",
+  "Le plus-que-parfait revient sur ce qui s’est passé avant."
+ ],
+ "definitions": {
+  "valeur d’un temps": "sens particulier que prend un temps dans une phrase",
+  "époque": "passé, présent ou futur dont on parle"
+ },
+ "regles": [
+  "Le contexte décide de la valeur."
+ ],
+ "exemples": [
+  {
+   "phrase": "Demain, je prends le train.",
+   "explication": "présent pour un futur."
+  },
+  {
+   "phrase": "La forêt était sombre. Soudain, un cri retentit.",
+   "explication": "décor puis événement."
+  },
+  {
+   "phrase": "Hier, j’ai vu un renard.",
+   "explication": "on raconte à quelqu’un."
+  }
+ ],
+ "methode": [
+  "Repère les mots qui datent (hier, demain, chaque jour).",
+  "Nomme le temps.",
+  "Demande à quoi il sert ici."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Croire que le présent parle toujours de maintenant.",
+   "origine": "Le nom du temps est confondu avec l’époque."
+  },
+  {
+   "erreur": "Mettre tout un récit à l’imparfait.",
+   "origine": "Les actions qui se succèdent ne ressortent plus."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Un verbe au présent parle-t-il toujours du moment présent ?",
+   "reponse_attendue": "Non : il peut exprimer une habitude, un futur proche ou une vérité générale.",
+   "explication": "Le temps et l’époque diffèrent.",
+   "criteres_de_correction": [
+    "répond non",
+    "donne un emploi"
+   ]
+  },
+  {
+   "question": "Dans un récit, quel temps décrit le décor ?",
+   "reponse_attendue": "L’imparfait.",
+   "explication": "Le passé simple porte les actions.",
+   "criteres_de_correction": [
+    "répond imparfait"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 4,
+  "questions": [
+   {
+    "id": "6e.francais.conjugaison.valeurs-des-temps-initiation:ev1",
+    "enonce": "Époque de « Je reviens dans une heure » ?",
+    "reponse_attendue": "futur",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.valeurs-des-temps-initiation:ev2",
+    "enonce": "Temps qui décrit le décor dans un récit passé ?",
+    "reponse_attendue": "imparfait",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.valeurs-des-temps-initiation:ev3",
+    "enonce": "Temps d’une action antérieure à un récit à l’imparfait ?",
+    "reponse_attendue": "plus-que-parfait",
+    "points": 2
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "valeur du présent",
+   "enonce": "« Nous déménageons le mois prochain. » Le présent exprime :",
+   "choix": [
+    "une habitude",
+    "un fait futur",
+    "une vérité générale"
+   ],
+   "reponse": 1,
+   "explication": "« le mois prochain » situe dans le futur.",
+   "retours_erreurs": {
+    "0": "Rien ne se répète.",
+    "2": "Cela ne vaut pas pour tout le monde et toujours."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.valeurs-des-temps-initiation:q05",
+   "id": "6e.francais.conjugaison.valeurs-des-temps-initiation:q01",
+   "lecon": "6e.francais.conjugaison.valeurs-des-temps-initiation",
+   "niveau": "6e",
+   "notion": "Temps verbal, époque et premières valeurs",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.valeurs-des-temps-initiation:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "vérité générale",
+   "enonce": "Quelle phrase énonce une vérité générale ?",
+   "choix": [
+    "Ce midi, je mange une pomme verte.",
+    "Mon oncle arrive demain par le train.",
+    "La Terre tourne autour du Soleil."
+   ],
+   "reponse": 2,
+   "explication": "vraie en tout temps.",
+   "retours_erreurs": {
+    "0": "Action du moment.",
+    "1": "Futur proche."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.valeurs-des-temps-initiation:q05",
+   "id": "6e.francais.conjugaison.valeurs-des-temps-initiation:q02",
+   "lecon": "6e.francais.conjugaison.valeurs-des-temps-initiation",
+   "niveau": "6e",
+   "notion": "Temps verbal, époque et premières valeurs",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.valeurs-des-temps-initiation:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "récit",
+   "enonce": "« Le roi dormait quand un messager ___. »",
+   "choix": [
+    "entra",
+    "entrait",
+    "entrera"
+   ],
+   "reponse": 0,
+   "explication": "action soudaine : passé simple.",
+   "retours_erreurs": {
+    "1": "L’imparfait présenterait une action en cours, moins adaptée à l’événement.",
+    "2": "Le futur ne convient pas dans ce récit."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.valeurs-des-temps-initiation:q05",
+   "id": "6e.francais.conjugaison.valeurs-des-temps-initiation:q03",
+   "lecon": "6e.francais.conjugaison.valeurs-des-temps-initiation",
+   "niveau": "6e",
+   "notion": "Temps verbal, époque et premières valeurs",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.valeurs-des-temps-initiation:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "habitude",
+   "enonce": "Dans quelle phrase l’imparfait exprime-t-il une habitude ?",
+   "choix": [
+    "Soudain, il pleuvait.",
+    "Chaque été, nous campions.",
+    "La nuit était froide."
+   ],
+   "reponse": 1,
+   "explication": "« Chaque été » marque la répétition.",
+   "retours_erreurs": {
+    "0": "Ici il s’agit d’une action en cours.",
+    "2": "C’est une description."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.valeurs-des-temps-initiation:q05",
+   "id": "6e.francais.conjugaison.valeurs-des-temps-initiation:q04",
+   "lecon": "6e.francais.conjugaison.valeurs-des-temps-initiation",
+   "niveau": "6e",
+   "notion": "Temps verbal, époque et premières valeurs",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.valeurs-des-temps-initiation:q06"
+  },
+  {
+   "type": "identification",
+   "palier": "reinvestissement",
+   "competence": "analyser",
+   "enonce": "Donne le temps et son rôle : « La mer était calme. Un bateau apparut. »",
+   "reponse_attendue": [
+    "était : imparfait, description",
+    "apparut : passé simple, événement"
+   ],
+   "explication": "décor puis action.",
+   "difficulte": 2,
+   "id": "6e.francais.conjugaison.valeurs-des-temps-initiation:q05",
+   "lecon": "6e.francais.conjugaison.valeurs-des-temps-initiation",
+   "niveau": "6e",
+   "notion": "Temps verbal, époque et premières valeurs",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris une phrase au présent qui parle du futur et une qui énonce une habitude.",
+   "reponse_attendue": [
+    "« Samedi, je vais au cinéma. » « Je me lève à sept heures. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "un indice de futur",
+    "un indice d’habitude"
+   ],
+   "id": "6e.francais.conjugaison.valeurs-des-temps-initiation:q06",
+   "lecon": "6e.francais.conjugaison.valeurs-des-temps-initiation",
+   "niveau": "6e",
+   "notion": "Temps verbal, époque et premières valeurs",
+   "source": "C3-2025"
+  }
+ ]
+}

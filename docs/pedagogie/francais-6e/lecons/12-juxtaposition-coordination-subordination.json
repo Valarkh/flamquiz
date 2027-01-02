@@ -1,0 +1,268 @@
+{
+ "id": "6e.francais.grammaire.juxtaposition-coordination-subordination",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "grammaire",
+ "chapitre": "La phrase complexe",
+ "ordre": 12,
+ "titre": "Relier des propositions : effets et transformations",
+ "objectif": "Choisir un mode de liaison et un mot qui exprime le bon sens, et expliquer son rôle.",
+ "attendus": "GP3 et GP4 : identifier les modes de liaison et le rôle des conjonctions.",
+ "prerequis": [
+  "6e.francais.grammaire.phrase-simple-et-complexe"
+ ],
+ "cours": [
+  "Cette leçon prolonge « Phrase simple, phrase complexe » : on sait déjà reconnaître les trois modes. On apprend à choisir le bon.",
+  "Juxtaposer, c’est laisser le lecteur deviner le lien : « Il pleut ; je reste. »",
+  "Coordonner, c’est relier deux éléments de même niveau en précisant le lien : « mais » oppose, « ou » propose un choix, « et » ajoute, « donc » annonce une conséquence, « car » donne une cause.",
+  "Subordonner, c’est faire dépendre une proposition d’une autre : « parce que » (cause), « quand » et « lorsque » (temps), « si » (condition), « comme » en tête (cause).",
+  "La conjonction de coordination peut aussi relier des mots : « du pain et du fromage ». La conjonction de subordination introduit une proposition avec un verbe conjugué.",
+  "Le sens doit rester logique : « Il est fatigué, donc il se couche » et non « parce qu’il se couche »."
+ ],
+ "definitions": {
+  "lien logique": "rapport de sens entre deux idées : cause, conséquence, opposition, temps, condition"
+ },
+ "regles": [
+  "Une subordonnée de cause, de temps ou de condition placée en tête est suivie d’une virgule.",
+  "Changer de conjonction peut inverser le sens."
+ ],
+ "exemples": [
+  {
+   "phrase": "Il fait nuit, donc j’allume.",
+   "explication": "Conséquence."
+  },
+  {
+   "phrase": "J’allume parce qu’il fait nuit.",
+   "explication": "Cause : la même situation, présentée dans l’autre sens."
+  },
+  {
+   "phrase": "J’ai faim, mais je patiente.",
+   "explication": "Opposition."
+  },
+  {
+   "phrase": "Si tu veux, nous jouerons.",
+   "explication": "Condition."
+  }
+ ],
+ "methode": [
+  "Demande quel lien unit les deux idées.",
+  "Choisis coordination ou subordination.",
+  "Choisis le mot qui exprime ce lien.",
+  "Relis : qui est la cause, qui est la conséquence ?",
+  "Ponctue."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Inverser cause et conséquence.",
+   "origine": "« donc » et « parce que » relient les mêmes faits en sens inverse."
+  },
+  {
+   "erreur": "Ajouter « mais » avec « parce que » là où un seul mot suffit.",
+   "origine": "On empile des liens."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Quel rôle joue « parce que » ?",
+   "reponse_attendue": "Il introduit une proposition subordonnée qui donne la cause.",
+   "explication": "Il subordonne et donne un sens.",
+   "criteres_de_correction": [
+    "dit qu’il introduit une subordonnée",
+    "dit la cause"
+   ]
+  },
+  {
+   "question": "Que fait le lecteur quand deux propositions sont seulement juxtaposées ?",
+   "reponse_attendue": "Il doit deviner le lien entre elles.",
+   "explication": "La ponctuation ne nomme pas le lien.",
+   "criteres_de_correction": [
+    "dit que le lien n’est pas exprimé"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Relier 4 paires de phrases avec le lien demandé et expliquer le choix.",
+ "references": [
+  "C3-2025 : Sixième, Grammaire"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "exprimer une cause",
+   "enonce": "« Nous rentrons ___ l’orage approche. »",
+   "choix": [
+    "c’est pourquoi",
+    "et pourtant",
+    "parce que"
+   ],
+   "reponse": 2,
+   "explication": "L’orage est la cause du retour.",
+   "retours_erreurs": {
+    "0": "L’orage deviendrait la conséquence du retour.",
+    "1": "Il n’y a aucune opposition entre rentrer et l’orage qui approche."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.juxtaposition-coordination-subordination:q06",
+   "id": "6e.francais.grammaire.juxtaposition-coordination-subordination:q01",
+   "lecon": "6e.francais.grammaire.juxtaposition-coordination-subordination",
+   "niveau": "6e",
+   "notion": "Relier des propositions : effets et transformations",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.juxtaposition-coordination-subordination:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "exprimer une conséquence",
+   "enonce": "« J’ai oublié mon parapluie, ___ je suis trempé. »",
+   "choix": [
+    "donc",
+    "ou",
+    "parce que"
+   ],
+   "reponse": 0,
+   "explication": "Être trempé découle de l’oubli.",
+   "retours_erreurs": {
+    "1": "« ou » propose un choix.",
+    "2": "La phrase dirait que l’oubli vient du fait d’être trempé."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.juxtaposition-coordination-subordination:q06",
+   "id": "6e.francais.grammaire.juxtaposition-coordination-subordination:q02",
+   "lecon": "6e.francais.grammaire.juxtaposition-coordination-subordination",
+   "niveau": "6e",
+   "notion": "Relier des propositions : effets et transformations",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.juxtaposition-coordination-subordination:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "exprimer une opposition",
+   "enonce": "Quel mot convient : « Il est petit, ___ il court très vite. »",
+   "choix": [
+    "car",
+    "mais",
+    "donc"
+   ],
+   "reponse": 1,
+   "explication": "On attendrait moins de vitesse : opposition.",
+   "retours_erreurs": {
+    "0": "La vitesse n’est pas la cause de la petite taille.",
+    "2": "La vitesse n’est pas présentée comme conséquence de la taille."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.juxtaposition-coordination-subordination:q06",
+   "id": "6e.francais.grammaire.juxtaposition-coordination-subordination:q03",
+   "lecon": "6e.francais.grammaire.juxtaposition-coordination-subordination",
+   "niveau": "6e",
+   "notion": "Relier des propositions : effets et transformations",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.juxtaposition-coordination-subordination:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "rôle des conjonctions",
+   "enonce": "Dans quelle phrase « et » relie-t-il deux mots et non deux propositions ?",
+   "choix": [
+    "Il chante et il danse.",
+    "Nous avons un chat et un lapin.",
+    "Tu pars et je reste."
+   ],
+   "reponse": 1,
+   "explication": "Il relie « un chat » et « un lapin », avec un seul verbe.",
+   "retours_erreurs": {
+    "0": "Deux verbes : deux propositions.",
+    "2": "Deux verbes : deux propositions."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.juxtaposition-coordination-subordination:q06",
+   "id": "6e.francais.grammaire.juxtaposition-coordination-subordination:q04",
+   "lecon": "6e.francais.grammaire.juxtaposition-coordination-subordination",
+   "niveau": "6e",
+   "notion": "Relier des propositions : effets et transformations",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.juxtaposition-coordination-subordination:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "reinvestissement",
+   "competence": "exprimer une condition",
+   "enonce": "« ___ tu ranges ta chambre, nous ferons un jeu. »",
+   "choix": [
+    "Car",
+    "Donc",
+    "Si"
+   ],
+   "reponse": 2,
+   "explication": "Le jeu dépend d’une condition.",
+   "retours_erreurs": {
+    "0": "« Car » ne se place pas en tête de cette façon.",
+    "1": "« Donc » annonce la suite d’une idée déjà dite."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.juxtaposition-coordination-subordination:q06",
+   "id": "6e.francais.grammaire.juxtaposition-coordination-subordination:q05",
+   "lecon": "6e.francais.grammaire.juxtaposition-coordination-subordination",
+   "niveau": "6e",
+   "notion": "Relier des propositions : effets et transformations",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.juxtaposition-coordination-subordination:q08"
+  },
+  {
+   "type": "transformation",
+   "palier": "application",
+   "competence": "inverser la liaison",
+   "enonce": "Récris avec « parce que » : « La route est glissante, donc le car roule lentement. »",
+   "reponse_attendue": [
+    "Le car roule lentement parce que la route est glissante."
+   ],
+   "explication": "La cause suit « parce que ».",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.juxtaposition-coordination-subordination:q06",
+   "lecon": "6e.francais.grammaire.juxtaposition-coordination-subordination",
+   "niveau": "6e",
+   "notion": "Relier des propositions : effets et transformations",
+   "source": "C3-2025"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "varier",
+   "enonce": "Relie « Le soleil se couche. La rue s’éclaire. » par juxtaposition puis par subordination de temps.",
+   "reponse_attendue": [
+    "Le soleil se couche, la rue s’éclaire.",
+    "Quand le soleil se couche, la rue s’éclaire."
+   ],
+   "explication": "Le second choix dit le lien de temps.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.juxtaposition-coordination-subordination:q07",
+   "lecon": "6e.francais.grammaire.juxtaposition-coordination-subordination",
+   "niveau": "6e",
+   "notion": "Relier des propositions : effets et transformations",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "argumenter",
+   "enonce": "Explique en deux phrases pourquoi tu aimes une activité : une cause en subordonnée, une opposition en coordination.",
+   "reponse_attendue": [
+    "Exemple : « J’aime nager parce que l’eau me détend. C’est fatigant, mais je continue. »"
+   ],
+   "explication": "Deux liens différents.",
+   "difficulte": 3,
+   "criteres": [
+    "une subordonnée de cause",
+    "une coordination d’opposition"
+   ],
+   "id": "6e.francais.grammaire.juxtaposition-coordination-subordination:q08",
+   "lecon": "6e.francais.grammaire.juxtaposition-coordination-subordination",
+   "niveau": "6e",
+   "notion": "Relier des propositions : effets et transformations",
+   "source": "C3-2025"
+  }
+ ]
+}

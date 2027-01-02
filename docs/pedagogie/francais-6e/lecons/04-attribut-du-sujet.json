@@ -1,0 +1,263 @@
+{
+ "id": "6e.francais.grammaire.attribut-du-sujet",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "grammaire",
+ "chapitre": "La phrase",
+ "ordre": 4,
+ "titre": "L’attribut du sujet et le COD",
+ "objectif": "Reconnaître l’attribut du sujet, l’accorder et le distinguer du COD.",
+ "attendus": "Opposer et distinguer attribut du sujet et COD.",
+ "prerequis": [
+  "6e.francais.grammaire.cod-coi"
+ ],
+ "cours": [
+  "Après certains verbes (être, sembler, devenir, paraître, rester, avoir l’air), un mot ou un groupe dit ce qu’est ou comment est le sujet : c’est l’attribut du sujet.",
+  "L’attribut désigne ou qualifie la même personne ou la même chose que le sujet : « Marc est médecin » : Marc = médecin.",
+  "Le COD désigne en général autre chose que le sujet : « Marc appelle un médecin ».",
+  "L’adjectif attribut s’accorde avec le sujet : « Les fleurs sont fanées. »"
+ ],
+ "definitions": {
+  "verbe attributif": "verbe qui relie le sujet à son attribut",
+  "attribut du sujet": "mot ou groupe qui qualifie ou identifie le sujet à travers un verbe attributif"
+ },
+ "regles": [
+  "L’adjectif attribut s’accorde en genre et en nombre avec le sujet.",
+  "Pour tester, remplace le verbe par « être » : si le sens reste proche, cherche un attribut."
+ ],
+ "exemples": [
+  {
+   "phrase": "La rue semble calme.",
+   "explication": "« calme » qualifie « la rue »."
+  },
+  {
+   "phrase": "Ils deviennent des champions.",
+   "explication": "Attribut : ils = des champions."
+  },
+  {
+   "phrase": "Ils rencontrent des champions.",
+   "explication": "COD : ceux qui rencontrent ne sont pas les champions rencontrés."
+  }
+ ],
+ "methode": [
+  "Repère le verbe.",
+  "Demande si le groupe parle du sujet lui-même.",
+  "Essaie de remplacer le verbe par « être ».",
+  "Accorde l’adjectif avec le sujet."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Analyser tout groupe après le verbe comme COD.",
+   "origine": "La place est la même ; c’est le lien avec le sujet qui diffère."
+  },
+  {
+   "erreur": "Oublier l’accord : « Elles sont content ».",
+   "origine": "On n’entend pas toujours le « s »."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Pourquoi « médecin » n’est-il pas un COD dans « Marc est médecin » ?",
+   "reponse_attendue": "Parce qu’il désigne le sujet lui-même, après le verbe attributif « être » : c’est un attribut du sujet.",
+   "explication": "Marc et le médecin sont la même personne.",
+   "criteres_de_correction": [
+    "mentionne que le groupe désigne le sujet",
+    "nomme l’attribut ou le verbe attributif"
+   ]
+  },
+  {
+   "question": "Avec quoi s’accorde l’adjectif attribut du sujet ?",
+   "reponse_attendue": "Avec le sujet, en genre et en nombre.",
+   "explication": "« Les fleurs sont fanées » : féminin pluriel comme « les fleurs ».",
+   "criteres_de_correction": [
+    "répond le sujet",
+    "mentionne genre et nombre"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Distinguer attribut et COD dans 5 phrases et accorder 3 attributs.",
+ "references": [
+  "C3-2025 : Sixième, Grammaire et orthographe grammaticale"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier l’attribut",
+   "enonce": "« Le ciel devient sombre. » « sombre » est :",
+   "choix": [
+    "attribut du sujet",
+    "COD",
+    "complément circonstanciel"
+   ],
+   "reponse": 0,
+   "explication": "Il qualifie « le ciel » après un verbe attributif.",
+   "retours_erreurs": {
+    "1": "« devenir » ne se construit pas avec un COD.",
+    "2": "Il ne dit ni où, ni quand, ni pourquoi."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.attribut-du-sujet:q06",
+   "id": "6e.francais.grammaire.attribut-du-sujet:q01",
+   "lecon": "6e.francais.grammaire.attribut-du-sujet",
+   "niveau": "6e",
+   "notion": "L’attribut du sujet et le COD",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.attribut-du-sujet:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "distinguer",
+   "enonce": "Dans quelle phrase « un artiste » est-il attribut du sujet ?",
+   "choix": [
+    "Tom admire un artiste.",
+    "Tom restera un artiste.",
+    "Tom dessine un artiste."
+   ],
+   "reponse": 1,
+   "explication": "Tom = un artiste.",
+   "retours_erreurs": {
+    "0": "Tom et l’artiste admiré sont deux êtres différents : COD.",
+    "2": "L’artiste est ce qui est dessiné : COD."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.attribut-du-sujet:q06",
+   "id": "6e.francais.grammaire.attribut-du-sujet:q02",
+   "lecon": "6e.francais.grammaire.attribut-du-sujet",
+   "niveau": "6e",
+   "notion": "L’attribut du sujet et le COD",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.attribut-du-sujet:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "accorder",
+   "enonce": "Ces histoires semblent ___ .",
+   "choix": [
+    "vrai",
+    "vrais",
+    "vraies"
+   ],
+   "reponse": 2,
+   "explication": "« histoires » est féminin pluriel.",
+   "retours_erreurs": {
+    "0": "L’adjectif doit s’accorder avec le sujet.",
+    "1": "Le pluriel est bon, mais il manque la marque du féminin."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.attribut-du-sujet:q06",
+   "id": "6e.francais.grammaire.attribut-du-sujet:q03",
+   "lecon": "6e.francais.grammaire.attribut-du-sujet",
+   "niveau": "6e",
+   "notion": "L’attribut du sujet et le COD",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.attribut-du-sujet:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "verbes attributifs",
+   "enonce": "Quel verbe peut introduire un attribut du sujet ?",
+   "choix": [
+    "manger",
+    "sembler",
+    "pousser"
+   ],
+   "reponse": 1,
+   "explication": "« sembler » relie le sujet à une qualité.",
+   "retours_erreurs": {
+    "0": "« manger » appelle un COD.",
+    "2": "« pousser quelque chose » appelle un COD."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.attribut-du-sujet:q06",
+   "id": "6e.francais.grammaire.attribut-du-sujet:q04",
+   "lecon": "6e.francais.grammaire.attribut-du-sujet",
+   "niveau": "6e",
+   "notion": "L’attribut du sujet et le COD",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.attribut-du-sujet:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "reinvestissement",
+   "competence": "analyser",
+   "enonce": "« Les enfants restent silencieux. » Avec quel mot « silencieux » s’accorde-t-il ?",
+   "choix": [
+    "le verbe « restent »",
+    "le déterminant seul",
+    "le sujet « les enfants »"
+   ],
+   "reponse": 2,
+   "explication": "L’attribut suit le genre et le nombre du sujet.",
+   "retours_erreurs": {
+    "0": "Un adjectif ne s’accorde pas avec un verbe.",
+    "1": "Le déterminant porte lui aussi l’accord du nom : c’est le nom noyau qui commande."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.attribut-du-sujet:q06",
+   "id": "6e.francais.grammaire.attribut-du-sujet:q05",
+   "lecon": "6e.francais.grammaire.attribut-du-sujet",
+   "niveau": "6e",
+   "notion": "L’attribut du sujet et le COD",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.attribut-du-sujet:q08"
+  },
+  {
+   "type": "classement",
+   "palier": "application",
+   "competence": "classer",
+   "enonce": "Attribut ou COD : « Elle est la capitaine. » ; « Elle félicite la capitaine. »",
+   "reponse_attendue": [
+    "attribut du sujet",
+    "COD"
+   ],
+   "explication": "Même personne dans la première phrase, deux personnes dans la seconde.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.attribut-du-sujet:q06",
+   "lecon": "6e.francais.grammaire.attribut-du-sujet",
+   "niveau": "6e",
+   "notion": "L’attribut du sujet et le COD",
+   "source": "C3-2025"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "accorder",
+   "enonce": "Remplace « Le garçon » par « Les filles » : « Le garçon paraît fatigué. »",
+   "reponse_attendue": [
+    "Les filles paraissent fatiguées."
+   ],
+   "explication": "Verbe et attribut s’accordent avec le sujet.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.attribut-du-sujet:q07",
+   "lecon": "6e.francais.grammaire.attribut-du-sujet",
+   "niveau": "6e",
+   "notion": "L’attribut du sujet et le COD",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Décris un paysage en deux phrases avec un verbe attributif différent dans chacune.",
+   "reponse_attendue": [
+    "Exemple : « La colline semble douce. Les prés restent verts. »"
+   ],
+   "explication": "Chaque attribut qualifie son sujet.",
+   "difficulte": 3,
+   "criteres": [
+    "deux verbes attributifs différents",
+    "attributs correctement accordés"
+   ],
+   "id": "6e.francais.grammaire.attribut-du-sujet:q08",
+   "lecon": "6e.francais.grammaire.attribut-du-sujet",
+   "niveau": "6e",
+   "notion": "L’attribut du sujet et le COD",
+   "source": "C3-2025"
+  }
+ ]
+}

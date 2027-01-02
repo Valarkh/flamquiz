@@ -1,0 +1,244 @@
+{
+ "id": "6e.francais.orthographe.accord-sujet-verbe",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "orthographe",
+ "chapitre": "Accords",
+ "ordre": 23,
+ "titre": "Raisonner sur l’accord sujet-verbe",
+ "objectif": "Accorder dans les cas plus difficiles : sujet éloigné, inversé, multiple ou trompeur.",
+ "attendus": "OG : raisonner sur l’accord entre le sujet et le verbe.",
+ "prerequis": [
+  "6e.francais.grammaire.verbe-et-sujet"
+ ],
+ "cours": [
+  "Cette leçon prolonge « Le verbe conjugué, le sujet et leur accord ».",
+  "Sujet éloigné : « Les élèves, après une longue journée, rentrent. »",
+  "Plusieurs verbes pour un sujet : « Les chiens courent, sautent et aboient. »",
+  "Sujet inversé : « Sur la branche chantaient deux merles. »",
+  "« on », « chacun », « personne », « tout le monde » commandent la 3e personne du singulier : « Tout le monde est là. »",
+  "Des sujets singuliers coordonnés par « et » donnent le pluriel."
+ ],
+ "definitions": {
+  "sujet éloigné": "sujet séparé du verbe par d’autres mots",
+  "sujet inversé": "sujet placé après le verbe"
+ },
+ "regles": [
+  "On accorde avec le sujet, même lointain ou placé après."
+ ],
+ "exemples": [
+  {
+   "phrase": "Chacun prend son sac.",
+   "explication": "singulier."
+  },
+  {
+   "phrase": "Dans la nuit brillent des étoiles.",
+   "explication": "sujet inversé."
+  },
+  {
+   "phrase": "Mon oncle, avec ses trois chiens, arrive.",
+   "explication": "le sujet est « Mon oncle » : le groupe entre virgules ne s’y ajoute pas."
+  }
+ ],
+ "methode": [
+  "Repère chaque verbe.",
+  "Pose « qui est-ce qui ? » pour chacun.",
+  "Écarte ce qui se supprime.",
+  "Accorde."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « tout le monde sont ».",
+   "origine": "Le sens collectif suggère un pluriel."
+  },
+  {
+   "erreur": "Oublier le pluriel du second verbe.",
+   "origine": "On n’accorde que le premier."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Pourquoi écrit-on « Chacun apporte » ?",
+   "reponse_attendue": "« Chacun » commande le singulier, même si plusieurs personnes sont concernées.",
+   "explication": "L’accord suit le mot sujet.",
+   "criteres_de_correction": [
+    "cite « chacun »",
+    "dit singulier"
+   ]
+  },
+  {
+   "question": "Que fais-tu d’un groupe placé entre le sujet et le verbe ?",
+   "reponse_attendue": "On le met de côté pour voir le sujet et le verbe.",
+   "explication": "Il ne commande pas l’accord.",
+   "criteres_de_correction": [
+    "propose de l’écarter"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 5,
+  "questions": [
+   {
+    "id": "6e.francais.orthographe.accord-sujet-verbe:ev1",
+    "enonce": "« Personne ne ___ » (savoir)",
+    "reponse_attendue": "sait",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.orthographe.accord-sujet-verbe:ev2",
+    "enonce": "« Dans le ciel ___ des oiseaux » (passer)",
+    "reponse_attendue": "passent",
+    "points": 2
+   },
+   {
+    "id": "6e.francais.orthographe.accord-sujet-verbe:ev3",
+    "enonce": "« Toi et moi ___ » (être)",
+    "reponse_attendue": "sommes",
+    "points": 2
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "collectif",
+   "enonce": "« Tout le monde ___ content. »",
+   "choix": [
+    "sont",
+    "est",
+    "êtes"
+   ],
+   "reponse": 1,
+   "explication": "3e personne du singulier.",
+   "retours_erreurs": {
+    "0": "Le sens est collectif mais le sujet est singulier.",
+    "2": "« êtes » va avec « vous »."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.accord-sujet-verbe:q05",
+   "id": "6e.francais.orthographe.accord-sujet-verbe:q01",
+   "lecon": "6e.francais.orthographe.accord-sujet-verbe",
+   "niveau": "6e",
+   "notion": "Raisonner sur l’accord sujet-verbe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.accord-sujet-verbe:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "inversion",
+   "enonce": "« Au fond du jardin ___ deux vieux pommiers. »",
+   "choix": [
+    "pousse",
+    "pousses",
+    "poussent"
+   ],
+   "reponse": 2,
+   "explication": "le sujet est « deux vieux pommiers ».",
+   "retours_erreurs": {
+    "0": "« Au fond du jardin » n’est pas le sujet.",
+    "1": "-es va avec « tu »."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.orthographe.accord-sujet-verbe:q05",
+   "id": "6e.francais.orthographe.accord-sujet-verbe:q02",
+   "lecon": "6e.francais.orthographe.accord-sujet-verbe",
+   "niveau": "6e",
+   "notion": "Raisonner sur l’accord sujet-verbe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.accord-sujet-verbe:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "sujet éloigné",
+   "enonce": "« La gardienne des deux immeubles ___ tôt. »",
+   "choix": [
+    "commence",
+    "commencent",
+    "commences"
+   ],
+   "reponse": 0,
+   "explication": "noyau « gardienne ».",
+   "retours_erreurs": {
+    "1": "accord avec « immeubles ».",
+    "2": "va avec « tu »."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.orthographe.accord-sujet-verbe:q05",
+   "id": "6e.francais.orthographe.accord-sujet-verbe:q03",
+   "lecon": "6e.francais.orthographe.accord-sujet-verbe",
+   "niveau": "6e",
+   "notion": "Raisonner sur l’accord sujet-verbe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.accord-sujet-verbe:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "plusieurs verbes",
+   "enonce": "« Les enfants chantent et ___ . »",
+   "choix": [
+    "danse",
+    "dansent",
+    "danser"
+   ],
+   "reponse": 1,
+   "explication": "même sujet pluriel.",
+   "retours_erreurs": {
+    "0": "Le second verbe a le même sujet.",
+    "2": "Le second verbe doit être conjugué."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.accord-sujet-verbe:q05",
+   "id": "6e.francais.orthographe.accord-sujet-verbe:q04",
+   "lecon": "6e.francais.orthographe.accord-sujet-verbe",
+   "niveau": "6e",
+   "notion": "Raisonner sur l’accord sujet-verbe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.accord-sujet-verbe:q06"
+  },
+  {
+   "type": "identification",
+   "palier": "reinvestissement",
+   "competence": "justifier",
+   "enonce": "Justifie l’accord : « Ce soir arrivent nos voisins. »",
+   "reponse_attendue": [
+    "sujet « nos voisins », placé après ; 3e personne du pluriel"
+   ],
+   "explication": "On encadre : ce sont nos voisins qui arrivent.",
+   "difficulte": 2,
+   "id": "6e.francais.orthographe.accord-sujet-verbe:q05",
+   "lecon": "6e.francais.orthographe.accord-sujet-verbe",
+   "niveau": "6e",
+   "notion": "Raisonner sur l’accord sujet-verbe",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris une phrase avec « chacun » et une phrase à sujet inversé.",
+   "reponse_attendue": [
+    "« Chacun choisit un livre. Devant nous s’étend la mer. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "deux accords justes"
+   ],
+   "id": "6e.francais.orthographe.accord-sujet-verbe:q06",
+   "lecon": "6e.francais.orthographe.accord-sujet-verbe",
+   "niveau": "6e",
+   "notion": "Raisonner sur l’accord sujet-verbe",
+   "source": "C3-2025"
+  }
+ ]
+}

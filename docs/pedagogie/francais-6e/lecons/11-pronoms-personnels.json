@@ -1,0 +1,264 @@
+{
+ "id": "6e.francais.grammaire.pronoms-personnels",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "grammaire",
+ "chapitre": "Les mots",
+ "ordre": 11,
+ "titre": "Les pronoms personnels, leur fonction et leur antécédent",
+ "objectif": "Reconnaître un pronom personnel, donner sa fonction et retrouver ce qu’il désigne.",
+ "attendus": "GN1 et GN2 : identifier les pronoms personnels, leur fonction et leur antécédent.",
+ "prerequis": [
+  "6e.francais.grammaire.cod-coi"
+ ],
+ "cours": [
+  "Les pronoms personnels désignent la personne qui parle (je, nous), celle à qui l’on parle (tu, vous) ou ce dont on parle (il, elle, ils, elles).",
+  "Ils ont plusieurs formes : me, te, se, le, la, les, lui, leur, moi, toi, eux. « en » et « y » s’emploient aussi à la place d’un groupe.",
+  "Leur forme et leur place aident à trouver la fonction : « Il chante » (sujet) ; « Je le vois » (COD) ; « Je lui écris » (COI).",
+  "« nous » et « vous » peuvent être sujet ou complément : « Nous partons » ; « Il nous appelle ».",
+  "L’antécédent est le mot ou le groupe que le pronom reprend : « Lina a un chat. Elle le nourrit. » : « Elle » = Lina ; « le » = un chat.",
+  "« leur » pronom ne prend pas de « s » : « Je leur parle ». Le déterminant « leurs » peut en prendre : « leurs jouets »."
+ ],
+ "definitions": {
+  "pronom personnel": "pronom qui indique la personne",
+  "antécédent": "mot ou groupe repris par le pronom"
+ },
+ "regles": [
+  "Le pronom de reprise suit en général le genre et le nombre de son antécédent.",
+  "Si deux antécédents sont possibles, la phrase est ambiguë : il faut répéter le nom."
+ ],
+ "exemples": [
+  {
+   "phrase": "Les enfants arrivent ; ils ont faim.",
+   "explication": "« ils » = les enfants."
+  },
+  {
+   "phrase": "J’ai vu Paul et je lui ai parlé.",
+   "explication": "« lui » = à Paul, COI."
+  },
+  {
+   "phrase": "Paul dit à Marc qu’il est en retard.",
+   "explication": "Ambigu : « il » peut désigner Paul ou Marc."
+  }
+ ],
+ "methode": [
+  "Repère le pronom.",
+  "Trouve le verbe auquel il se rattache.",
+  "Remplace le pronom par un groupe nominal pour trouver la fonction.",
+  "Remonte dans le texte pour l’antécédent, et vérifie genre, nombre et sens."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Croire que le pronom placé avant le verbe est le sujet.",
+   "origine": "La place habituelle du sujet trompe."
+  },
+  {
+   "erreur": "Écrire « je leurs dis ».",
+   "origine": "Confusion avec le déterminant « leurs »."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Qu’est-ce que l’antécédent d’un pronom ?",
+   "reponse_attendue": "Le mot ou le groupe que le pronom reprend.",
+   "explication": "Il permet de savoir de qui l’on parle.",
+   "criteres_de_correction": [
+    "parle de reprise"
+   ]
+  },
+  {
+   "question": "Dans « Il les appelle », quel est le sujet ?",
+   "reponse_attendue": "« Il » ; « les » est COD.",
+   "explication": "On demande qui appelle.",
+   "criteres_de_correction": [
+    "désigne « Il »",
+    "ne désigne pas « les »"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Dans un court texte, relier 5 pronoms à leur antécédent et donner leur fonction.",
+ "references": [
+  "C3-2025 : Sixième, Grammaire"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "retrouver l’antécédent",
+   "enonce": "« Maya cueille des fraises et elle les lave. » Que désigne « les » ?",
+   "choix": [
+    "le prénom Maya",
+    "des fraises",
+    "le pronom elle"
+   ],
+   "reponse": 1,
+   "explication": "On lave les fraises.",
+   "retours_erreurs": {
+    "0": "« les » est pluriel ; Maya est une seule personne.",
+    "2": "« elle » désigne Maya, au singulier."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.pronoms-personnels:q06",
+   "id": "6e.francais.grammaire.pronoms-personnels:q01",
+   "lecon": "6e.francais.grammaire.pronoms-personnels",
+   "niveau": "6e",
+   "notion": "Les pronoms personnels, leur fonction et leur antécédent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.pronoms-personnels:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "donner la fonction COI",
+   "enonce": "Quelle est la fonction de « lui » dans « Tu lui réponds » ?",
+   "choix": [
+    "sujet",
+    "COD",
+    "COI"
+   ],
+   "reponse": 2,
+   "explication": "« répondre à quelqu’un ».",
+   "retours_erreurs": {
+    "0": "Le sujet est « Tu ».",
+    "1": "La construction demande « à »."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.pronoms-personnels:q06",
+   "id": "6e.francais.grammaire.pronoms-personnels:q02",
+   "lecon": "6e.francais.grammaire.pronoms-personnels",
+   "niveau": "6e",
+   "notion": "Les pronoms personnels, leur fonction et leur antécédent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.pronoms-personnels:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "donner la fonction COD",
+   "enonce": "Dans quelle phrase « nous » est-il COD ?",
+   "choix": [
+    "Nos voisins nous invitent.",
+    "Nous invitons nos voisins.",
+    "Nous chantons."
+   ],
+   "reponse": 0,
+   "explication": "Les voisins invitent qui ? nous.",
+   "retours_erreurs": {
+    "1": "Ici « Nous » est sujet.",
+    "2": "Ici « Nous » est sujet."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.pronoms-personnels:q06",
+   "id": "6e.francais.grammaire.pronoms-personnels:q03",
+   "lecon": "6e.francais.grammaire.pronoms-personnels",
+   "niveau": "6e",
+   "notion": "Les pronoms personnels, leur fonction et leur antécédent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.pronoms-personnels:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "repérer une ambiguïté",
+   "enonce": "Quelle phrase est ambiguë ?",
+   "choix": [
+    "Léo a perdu ses gants, il les cherche.",
+    "Sami appelle Hugo quand il rentre.",
+    "Emma lit un livre et elle le referme."
+   ],
+   "reponse": 1,
+   "explication": "« il » peut être Sami ou Hugo.",
+   "retours_erreurs": {
+    "0": "« il » désigne Léo ; « les », les gants.",
+    "2": "« elle » désigne Emma ; « le », le livre."
+   },
+   "difficulte": 3,
+   "consolidation": "6e.francais.grammaire.pronoms-personnels:q06",
+   "id": "6e.francais.grammaire.pronoms-personnels:q04",
+   "lecon": "6e.francais.grammaire.pronoms-personnels",
+   "niveau": "6e",
+   "notion": "Les pronoms personnels, leur fonction et leur antécédent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.pronoms-personnels:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "reinvestissement",
+   "competence": "choisir la forme",
+   "enonce": "« Mes cousins arrivent : je ___ prépare une surprise. »",
+   "choix": [
+    "leurs",
+    "les",
+    "leur"
+   ],
+   "reponse": 2,
+   "explication": "On prépare une surprise à quelqu’un : « leur », invariable.",
+   "retours_erreurs": {
+    "0": "Devant un verbe, le pronom « leur » ne prend pas de « s ».",
+    "1": "Le COD est déjà « une surprise »."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.pronoms-personnels:q06",
+   "id": "6e.francais.grammaire.pronoms-personnels:q05",
+   "lecon": "6e.francais.grammaire.pronoms-personnels",
+   "niveau": "6e",
+   "notion": "Les pronoms personnels, leur fonction et leur antécédent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.pronoms-personnels:q08"
+  },
+  {
+   "type": "transformation",
+   "palier": "application",
+   "competence": "pronominaliser",
+   "enonce": "Évite la répétition : « Le facteur arrive. Le facteur apporte un colis. »",
+   "reponse_attendue": [
+    "Le facteur arrive. Il apporte un colis."
+   ],
+   "explication": "« Il » reprend « Le facteur ».",
+   "difficulte": 1,
+   "id": "6e.francais.grammaire.pronoms-personnels:q06",
+   "lecon": "6e.francais.grammaire.pronoms-personnels",
+   "niveau": "6e",
+   "notion": "Les pronoms personnels, leur fonction et leur antécédent",
+   "source": "C3-2025"
+  },
+  {
+   "type": "identification",
+   "palier": "reinvestissement",
+   "competence": "analyser",
+   "enonce": "Pour chaque pronom, donne fonction et antécédent : « Nina voit son chien ; elle le caresse. »",
+   "reponse_attendue": [
+    "elle : sujet, Nina",
+    "le : COD, son chien"
+   ],
+   "explication": "Deux reprises.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.pronoms-personnels:q07",
+   "lecon": "6e.francais.grammaire.pronoms-personnels",
+   "niveau": "6e",
+   "notion": "Les pronoms personnels, leur fonction et leur antécédent",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "lever une ambiguïté",
+   "enonce": "Récris pour qu’on comprenne que c’est Hugo qui rentre : « Sami appelle Hugo quand il rentre. »",
+   "reponse_attendue": [
+    "Quand Hugo rentre, Sami l’appelle."
+   ],
+   "explication": "On nomme Hugo avec le verbe « rentre ».",
+   "difficulte": 3,
+   "criteres": [
+    "on sait sans hésiter qui rentre",
+    "la phrase reste correcte"
+   ],
+   "id": "6e.francais.grammaire.pronoms-personnels:q08",
+   "lecon": "6e.francais.grammaire.pronoms-personnels",
+   "niveau": "6e",
+   "notion": "Les pronoms personnels, leur fonction et leur antécédent",
+   "source": "C3-2025"
+  }
+ ]
+}

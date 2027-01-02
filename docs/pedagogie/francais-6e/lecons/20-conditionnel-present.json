@@ -1,0 +1,242 @@
+{
+ "id": "6e.francais.conjugaison.conditionnel-present",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "conjugaison",
+ "chapitre": "Nouveaux temps",
+ "ordre": 20,
+ "titre": "Le conditionnel présent",
+ "objectif": "Former et reconnaître le conditionnel présent.",
+ "attendus": "CJ : mémoriser et identifier le conditionnel présent.",
+ "prerequis": [
+  "6e.francais.conjugaison.futur-simple",
+  "6e.francais.conjugaison.imparfait"
+ ],
+ "cours": [
+  "Formation : radical du futur + terminaisons de l’imparfait : je chanter-ais, tu finir-ais, il prendr-ait, nous chanter-ions, vous chanter-iez, ils chanter-aient.",
+  "être : je serais. avoir : j’aurais. aller : j’irais. faire : je ferais. dire : je dirais. venir : je viendrais. pouvoir : je pourrais. voir : je verrais. vouloir : je voudrais. prendre : je prendrais.",
+  "Il exprime par exemple un souhait (« J’aimerais venir »), une demande polie (« Pourriez-vous m’aider ? ») ou un fait imaginé (« Avec des ailes, je volerais »).",
+  "Dans la terminologie scolaire actuelle, le conditionnel est rangé parmi les temps de l’indicatif."
+ ],
+ "definitions": {
+  "conditionnel présent": "forme en -r- + -ais, -ait…, pour le souhait, la politesse ou l’imaginaire"
+ },
+ "regles": [
+  "Après « si » exprimant une condition, on n’emploie pas le conditionnel : « Si j’avais le temps, je viendrais. »"
+ ],
+ "exemples": [
+  {
+   "phrase": "Je voudrais un renseignement.",
+   "explication": "politesse."
+  },
+  {
+   "phrase": "Nous irions sur la lune.",
+   "explication": "imaginaire."
+  },
+  {
+   "phrase": "Si tu venais, nous jouerions.",
+   "explication": "imparfait après « si », conditionnel ensuite."
+  }
+ ],
+ "methode": [
+  "Trouve le radical du futur.",
+  "Ajoute la terminaison de l’imparfait.",
+  "Distingue je -rai (futur) et je -rais (conditionnel) en changeant de personne : nous -rons / nous -rions."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « si j’aurais ».",
+   "origine": "Le conditionnel est mis dans la condition."
+  },
+  {
+   "erreur": "Confondre « je ferai » et « je ferais ».",
+   "origine": "Les deux se prononcent souvent de manière proche."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Comment forme-t-on le conditionnel présent ?",
+   "reponse_attendue": "Radical du futur et terminaisons de l’imparfait.",
+   "explication": "ser- + -ais.",
+   "criteres_de_correction": [
+    "cite le radical du futur",
+    "cite les terminaisons de l’imparfait"
+   ]
+  },
+  {
+   "question": "Comment hésiter entre « je jouerai » et « je jouerais » ?",
+   "reponse_attendue": "On remplace « je » par « nous » : jouerons ou jouerions.",
+   "explication": "La différence s’entend.",
+   "criteres_de_correction": [
+    "propose le changement de personne"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 5,
+  "questions": [
+   {
+    "id": "6e.francais.conjugaison.conditionnel-present:ev1",
+    "enonce": "« Il ___ » (être)",
+    "reponse_attendue": "serait",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.conditionnel-present:ev2",
+    "enonce": "« Vous ___ » (faire)",
+    "reponse_attendue": "feriez",
+    "points": 2
+   },
+   {
+    "id": "6e.francais.conjugaison.conditionnel-present:ev3",
+    "enonce": "« Si tu voulais, tu ___ » (voir)",
+    "reponse_attendue": "verrais",
+    "points": 2
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "former",
+   "enonce": "« Nous ___ volontiers. » (venir, conditionnel)",
+   "choix": [
+    "viendrions",
+    "viendrons",
+    "venions"
+   ],
+   "reponse": 0,
+   "explication": "viendr- + -ions.",
+   "retours_erreurs": {
+    "1": "Futur.",
+    "2": "Imparfait."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.conditionnel-present:q05",
+   "id": "6e.francais.conjugaison.conditionnel-present:q01",
+   "lecon": "6e.francais.conjugaison.conditionnel-present",
+   "niveau": "6e",
+   "notion": "Le conditionnel présent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.conditionnel-present:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "irréguliers",
+   "enonce": "« Tu ___ le faire. » (pouvoir)",
+   "choix": [
+    "pouvais",
+    "pourrais",
+    "pourras"
+   ],
+   "reponse": 1,
+   "explication": "pourr- + -ais.",
+   "retours_erreurs": {
+    "0": "Imparfait.",
+    "2": "Futur."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.conditionnel-present:q05",
+   "id": "6e.francais.conjugaison.conditionnel-present:q02",
+   "lecon": "6e.francais.conjugaison.conditionnel-present",
+   "niveau": "6e",
+   "notion": "Le conditionnel présent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.conditionnel-present:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "condition",
+   "enonce": "« Si j’avais un vélo, je ___ à l’école. » (aller)",
+   "choix": [
+    "irai",
+    "allais",
+    "irais"
+   ],
+   "reponse": 2,
+   "explication": "imparfait après si, conditionnel ensuite.",
+   "retours_erreurs": {
+    "0": "Le futur va avec « si » + présent.",
+    "1": "On attend la conséquence imaginée."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.conditionnel-present:q05",
+   "id": "6e.francais.conjugaison.conditionnel-present:q03",
+   "lecon": "6e.francais.conjugaison.conditionnel-present",
+   "niveau": "6e",
+   "notion": "Le conditionnel présent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.conditionnel-present:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "valeur",
+   "enonce": "Quelle phrase est une demande polie ?",
+   "choix": [
+    "Ouvre la porte.",
+    "Pourrais-tu ouvrir la porte ?",
+    "Tu ouvriras la porte."
+   ],
+   "reponse": 1,
+   "explication": "le conditionnel atténue la demande.",
+   "retours_erreurs": {
+    "0": "Impératif : ordre direct.",
+    "2": "Futur : consigne ferme."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.conditionnel-present:q05",
+   "id": "6e.francais.conjugaison.conditionnel-present:q04",
+   "lecon": "6e.francais.conjugaison.conditionnel-present",
+   "niveau": "6e",
+   "notion": "Le conditionnel présent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.conditionnel-present:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "atténuer",
+   "enonce": "Rends polie : « Je veux un verre d’eau. »",
+   "reponse_attendue": [
+    "Je voudrais un verre d’eau."
+   ],
+   "explication": "vouloir : voudr- + -ais.",
+   "difficulte": 2,
+   "id": "6e.francais.conjugaison.conditionnel-present:q05",
+   "lecon": "6e.francais.conjugaison.conditionnel-present",
+   "niveau": "6e",
+   "notion": "Le conditionnel présent",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Commence par « Si j’étais invisible… » et écris deux phrases.",
+   "reponse_attendue": [
+    "« Si j’étais invisible, je visiterais le musée la nuit. Je pourrais tout observer. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "deux conditionnels",
+    "pas de conditionnel après « si »"
+   ],
+   "id": "6e.francais.conjugaison.conditionnel-present:q06",
+   "lecon": "6e.francais.conjugaison.conditionnel-present",
+   "niveau": "6e",
+   "notion": "Le conditionnel présent",
+   "source": "C3-2025"
+  }
+ ]
+}

@@ -1,0 +1,243 @@
+{
+ "id": "6e.francais.conjugaison.radicaux-variables-1er-groupe",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "conjugaison",
+ "chapitre": "Régularités",
+ "ordre": 18,
+ "titre": "Les variations du radical au 1er groupe",
+ "objectif": "Choisir le bon radical pour les verbes en -cer, -ger, -yer, -eler, -eter et en e/é + consonne.",
+ "attendus": "CJ : maîtriser les radicaux variables au 1er groupe.",
+ "prerequis": [
+  "6e.francais.conjugaison.present-indicatif"
+ ],
+ "cours": [
+  "-cer : ç devant a et o (nous lançons, je lançais).",
+  "-ger : ge devant a et o (nous mangeons, je mangeais).",
+  "-oyer et -uyer : y devient i devant un e muet (j’emploie, il essuie). -ayer : les deux sont possibles (je paie ou je paye).",
+  "appeler et jeter doublent la consonne devant un e muet : j’appelle, tu jettes. D’autres prennent un è : il gèle, j’achète.",
+  "lever, peser : e devient è (je lève). espérer, préférer : é devient è (je préfère).",
+  "À « nous » et « vous » au présent, la syllabe suivante n’est pas muette : nous appelons, nous achetons, nous levons."
+ ],
+ "definitions": {
+  "e muet": "e qui ne se prononce pas ou à peine en fin de forme, comme dans « j’appelle »"
+ },
+ "regles": [
+  "Observe la lettre qui suit le radical avant de choisir l’orthographe.",
+  "Les rectifications de 1990 admettent è pour la plupart des verbes en -eler et -eter, sauf appeler, jeter et leurs composés."
+ ],
+ "exemples": [
+  {
+   "phrase": "Nous plaçons.",
+   "explication": "ç devant o."
+  },
+  {
+   "phrase": "Il nettoie.",
+   "explication": "y → i."
+  },
+  {
+   "phrase": "Vous jetez.",
+   "explication": "pas de doublement."
+  }
+ ],
+ "methode": [
+  "Écris l’infinitif.",
+  "Regarde la terminaison à ajouter.",
+  "Applique la variation si la lettre suivante l’exige."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « nous mangons ».",
+   "origine": "Le e qui garde le son j est oublié."
+  },
+  {
+   "erreur": "Écrire « nous appellons ».",
+   "origine": "On étend le doublement à toutes les personnes."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Pourquoi écrit-on « nous mangeons » ?",
+   "reponse_attendue": "Le e garde au g le son j devant o.",
+   "explication": "Sans e, on lirait « mangon » avec un g dur.",
+   "criteres_de_correction": [
+    "mentionne le son j",
+    "mentionne o"
+   ]
+  },
+  {
+   "question": "Pourquoi « j’appelle » a-t-il deux l et « nous appelons » un seul ?",
+   "reponse_attendue": "Le doublement se fait devant un e muet seulement.",
+   "explication": "À « nous », la terminaison se prononce.",
+   "criteres_de_correction": [
+    "cite le e muet"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 4,
+  "questions": [
+   {
+    "id": "6e.francais.conjugaison.radicaux-variables-1er-groupe:ev1",
+    "enonce": "« Nous ___ » (ranger)",
+    "reponse_attendue": "rangeons",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.radicaux-variables-1er-groupe:ev2",
+    "enonce": "« J’___ » (acheter)",
+    "reponse_attendue": "achète",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.radicaux-variables-1er-groupe:ev3",
+    "enonce": "« Tu ___ » (nettoyer)",
+    "reponse_attendue": "nettoies",
+    "points": 2
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "-cer",
+   "enonce": "« Nous ___ à lire. » (commencer)",
+   "choix": [
+    "commencons",
+    "commençons",
+    "commenceons"
+   ],
+   "reponse": 1,
+   "explication": "ç devant o.",
+   "retours_erreurs": {
+    "0": "c se lirait k.",
+    "2": "Le e ne sert pas après c ici."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q05",
+   "id": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q01",
+   "lecon": "6e.francais.conjugaison.radicaux-variables-1er-groupe",
+   "niveau": "6e",
+   "notion": "Les variations du radical au 1er groupe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "-yer",
+   "enonce": "« Il ___ la table. » (essuyer)",
+   "choix": [
+    "essuye",
+    "essui",
+    "essuie"
+   ],
+   "reponse": 2,
+   "explication": "y devient i devant e muet.",
+   "retours_erreurs": {
+    "0": "Pour -uyer, le y ne reste pas.",
+    "1": "Il manque le e du 1er groupe."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q05",
+   "id": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q02",
+   "lecon": "6e.francais.conjugaison.radicaux-variables-1er-groupe",
+   "niveau": "6e",
+   "notion": "Les variations du radical au 1er groupe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "-eler",
+   "enonce": "« Tu ___ ton chien. » (appeler)",
+   "choix": [
+    "appelles",
+    "appeles",
+    "appèles"
+   ],
+   "reponse": 0,
+   "explication": "appeler double le l.",
+   "retours_erreurs": {
+    "1": "Il manque un l.",
+    "2": "appeler garde le doublement."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q05",
+   "id": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q03",
+   "lecon": "6e.francais.conjugaison.radicaux-variables-1er-groupe",
+   "niveau": "6e",
+   "notion": "Les variations du radical au 1er groupe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "e devient è",
+   "enonce": "« Elle ___ la main. » (lever)",
+   "choix": [
+    "leve",
+    "lève",
+    "lêve"
+   ],
+   "reponse": 1,
+   "explication": "e → è devant syllabe muette.",
+   "retours_erreurs": {
+    "0": "Il manque l’accent grave.",
+    "2": "L’accent est grave, pas circonflexe."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q05",
+   "id": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q04",
+   "lecon": "6e.francais.conjugaison.radicaux-variables-1er-groupe",
+   "niveau": "6e",
+   "notion": "Les variations du radical au 1er groupe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "changer de personne",
+   "enonce": "Passe à « nous » : « Je nage et je préfère le soir. »",
+   "reponse_attendue": [
+    "Nous nageons et nous préférons le soir."
+   ],
+   "explication": "ge devant o ; é conservé à « nous ».",
+   "difficulte": 2,
+   "id": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q05",
+   "lecon": "6e.francais.conjugaison.radicaux-variables-1er-groupe",
+   "niveau": "6e",
+   "notion": "Les variations du radical au 1er groupe",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris deux phrases avec « jeter » : une avec « je », une avec « nous ».",
+   "reponse_attendue": [
+    "« Je jette le papier. » « Nous jetons les cartons. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "deux formes justes"
+   ],
+   "id": "6e.francais.conjugaison.radicaux-variables-1er-groupe:q06",
+   "lecon": "6e.francais.conjugaison.radicaux-variables-1er-groupe",
+   "niveau": "6e",
+   "notion": "Les variations du radical au 1er groupe",
+   "source": "C3-2025"
+  }
+ ]
+}

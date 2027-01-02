@@ -1,0 +1,245 @@
+{
+ "id": "6e.francais.orthographe.participe-passe-avoir-cod-pronom",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "orthographe",
+ "chapitre": "Participe passé",
+ "ordre": 25,
+ "titre": "Avoir et COD pronom placé avant",
+ "objectif": "Accorder le participe passé avec avoir quand le COD pronom est placé avant.",
+ "attendus": "CJ : accorder le participe passé avec un complément d’objet direct antéposé.",
+ "prerequis": [
+  "6e.francais.grammaire.cod-coi",
+  "6e.francais.grammaire.pronoms-personnels",
+  "6e.francais.orthographe.participe-passe-avec-etre"
+ ],
+ "cours": [
+  "Avec avoir, le participe ne s’accorde pas avec le sujet : elles ont chanté.",
+  "Il s’accorde avec le COD seulement si ce COD est placé avant le verbe.",
+  "Pronoms COD fréquents : le, la, les, l’.",
+  "« J’ai rangé les clés » : COD après, pas d’accord. « Je les ai rangées » : « les » = les clés, placé avant, accord.",
+  "Pour trouver le genre de « l’ » ou « les », remonte à l’antécédent.",
+  "Un COI placé avant (lui, leur) ne provoque pas d’accord : « Je leur ai parlé »."
+ ],
+ "definitions": {
+  "antéposé": "placé avant"
+ },
+ "regles": [
+  "COD avant : accord avec lui. COD après ou absent : pas d’accord."
+ ],
+ "exemples": [
+  {
+   "phrase": "La lettre, je l’ai lue.",
+   "explication": "l’ = la lettre : -e."
+  },
+  {
+   "phrase": "Mes amis, tu les as vus.",
+   "explication": "masculin pluriel."
+  },
+  {
+   "phrase": "Elle a mangé une pomme.",
+   "explication": "COD après : pas d’accord."
+  }
+ ],
+ "methode": [
+  "Vérifie l’auxiliaire avoir.",
+  "Cherche le COD.",
+  "Regarde sa place.",
+  "S’il est avant, cherche son antécédent et accorde."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Accorder avec le sujet.",
+   "origine": "On applique la règle d’être."
+  },
+  {
+   "erreur": "Accorder avec « leur » ou « lui ».",
+   "origine": "Le COI est pris pour un COD."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Quand le participe passé avec avoir s’accorde-t-il avec le COD ?",
+   "reponse_attendue": "Quand le COD est placé avant le verbe.",
+   "explication": "Sinon il reste invariable.",
+   "criteres_de_correction": [
+    "cite la place du COD"
+   ]
+  },
+  {
+   "question": "Dans « Je les ai vues », comment connaître le genre de « les » ?",
+   "reponse_attendue": "En cherchant ce que « les » reprend.",
+   "explication": "C’est son antécédent.",
+   "criteres_de_correction": [
+    "cite l’antécédent"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 4,
+  "questions": [
+   {
+    "id": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:ev1",
+    "enonce": "« Ces chansons, il les a ___ » (apprendre)",
+    "reponse_attendue": "apprises",
+    "points": 2
+   },
+   {
+    "id": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:ev2",
+    "enonce": "« Elles ont ___ » (courir)",
+    "reponse_attendue": "couru",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:ev3",
+    "enonce": "« La porte, tu l’as ___ » (fermer)",
+    "reponse_attendue": "fermée",
+    "points": 1
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "COD après",
+   "enonce": "« Nous avons ___ des crêpes. » (préparer)",
+   "choix": [
+    "préparé",
+    "préparées",
+    "préparés"
+   ],
+   "reponse": 0,
+   "explication": "COD après : pas d’accord.",
+   "retours_erreurs": {
+    "1": "Le COD suit le verbe.",
+    "2": "Ni le sujet ni le COD placé après ne commandent."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q05",
+   "id": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q01",
+   "lecon": "6e.francais.orthographe.participe-passe-avoir-cod-pronom",
+   "niveau": "6e",
+   "notion": "Avoir et COD pronom placé avant",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "COD avant",
+   "enonce": "« Les photos ? Je les ai ___ . » (prendre)",
+   "choix": [
+    "pris",
+    "prises",
+    "prise"
+   ],
+   "reponse": 1,
+   "explication": "les = les photos, féminin pluriel.",
+   "retours_erreurs": {
+    "0": "Le COD est avant : il faut accorder.",
+    "2": "Il manque le pluriel."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q05",
+   "id": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q02",
+   "lecon": "6e.francais.orthographe.participe-passe-avoir-cod-pronom",
+   "niveau": "6e",
+   "notion": "Avoir et COD pronom placé avant",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "l’",
+   "enonce": "« Ta valise, je l’ai ___ . » (ouvrir)",
+   "choix": [
+    "ouvert",
+    "ouverts",
+    "ouverte"
+   ],
+   "reponse": 2,
+   "explication": "l’ = ta valise.",
+   "retours_erreurs": {
+    "0": "Féminin oublié.",
+    "1": "La valise est au singulier et féminine."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q05",
+   "id": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q03",
+   "lecon": "6e.francais.orthographe.participe-passe-avoir-cod-pronom",
+   "niveau": "6e",
+   "notion": "Avoir et COD pronom placé avant",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "COI",
+   "enonce": "« Mes cousines, je leur ai ___ . » (écrire)",
+   "choix": [
+    "écrit",
+    "écrites",
+    "écrits"
+   ],
+   "reponse": 0,
+   "explication": "« leur » est COI.",
+   "retours_erreurs": {
+    "1": "Pas d’accord avec un COI.",
+    "2": "Pas d’accord avec un COI."
+   },
+   "difficulte": 3,
+   "consolidation": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q05",
+   "id": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q04",
+   "lecon": "6e.francais.orthographe.participe-passe-avoir-cod-pronom",
+   "niveau": "6e",
+   "notion": "Avoir et COD pronom placé avant",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "pronominaliser",
+   "enonce": "Remplace le COD par un pronom : « Léa a fermé les fenêtres. »",
+   "reponse_attendue": [
+    "Léa les a fermées."
+   ],
+   "explication": "les = les fenêtres.",
+   "difficulte": 2,
+   "id": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q05",
+   "lecon": "6e.francais.orthographe.participe-passe-avoir-cod-pronom",
+   "niveau": "6e",
+   "notion": "Avoir et COD pronom placé avant",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris deux phrases sur des objets perdus puis retrouvés, avec un pronom COD avant le verbe.",
+   "reponse_attendue": [
+    "« Mes clés, je les ai retrouvées. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "un pronom COD antéposé",
+    "un accord juste"
+   ],
+   "id": "6e.francais.orthographe.participe-passe-avoir-cod-pronom:q06",
+   "lecon": "6e.francais.orthographe.participe-passe-avoir-cod-pronom",
+   "niveau": "6e",
+   "notion": "Avoir et COD pronom placé avant",
+   "source": "C3-2025"
+  }
+ ]
+}

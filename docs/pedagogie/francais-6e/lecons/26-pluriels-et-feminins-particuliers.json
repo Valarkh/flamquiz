@@ -1,0 +1,243 @@
+{
+ "id": "6e.francais.orthographe.pluriels-et-feminins-particuliers",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "orthographe",
+ "chapitre": "Formes des mots",
+ "ordre": 26,
+ "titre": "Pluriels et féminins particuliers",
+ "objectif": "Former les pluriels et féminins fréquents qui ne suivent pas la règle générale.",
+ "attendus": "Point de vigilance du programme : pluriels irréguliers (-x ; -al/-aux) et féminin.",
+ "prerequis": [
+  "6e.francais.orthographe.accord-dans-le-groupe-nominal"
+ ],
+ "cours": [
+  "Règle générale : +s au pluriel, +e au féminin. Les mots en -s, -x, -z ne changent pas au pluriel.",
+  "Les mots en -au, -eau, -eu prennent souvent -x : des tuyaux, des bateaux, des jeux (mais des pneus, des bleus, des landaus).",
+  "La plupart des mots en -al font -aux : un cheval, des chevaux (mais des bals, des carnavals, des festivals).",
+  "Les mots en -ail prennent souvent -s (des détails) ; certains font -aux (un travail, des travaux).",
+  "Sept noms en -ou prennent -x : bijoux, cailloux, choux, genoux, hiboux, joujoux, poux.",
+  "Féminins fréquents : -er → -ère (boulanger, boulangère) ; -f → -ve (vif, vive) ; -x → -se (heureux, heureuse) ; -en → -enne ; -el → -elle ; -eur → -euse ou -trice (danseur, danseuse ; directeur, directrice)."
+ ],
+ "definitions": {
+  "pluriel irrégulier": "pluriel qui ne se forme pas seulement avec -s"
+ },
+ "regles": [
+  "En cas de doute, on vérifie dans un dictionnaire."
+ ],
+ "exemples": [
+  {
+   "phrase": "un journal, des journaux",
+   "explication": "-al → -aux."
+  },
+  {
+   "phrase": "un nez, des nez",
+   "explication": "inchangé."
+  },
+  {
+   "phrase": "sportif, sportive",
+   "explication": "-f → -ve."
+  }
+ ],
+ "methode": [
+  "Observe la fin du mot.",
+  "Pense à la famille de terminaisons.",
+  "Vérifie les exceptions.",
+  "Consulte le dictionnaire."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « des chevals ».",
+   "origine": "La règle générale est appliquée."
+  },
+  {
+   "erreur": "Écrire « des pneux ».",
+   "origine": "On étend le -x à tort."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Quels mots ne changent pas au pluriel ?",
+   "reponse_attendue": "Ceux qui finissent par -s, -x ou -z.",
+   "explication": "un bois, des bois.",
+   "criteres_de_correction": [
+    "cite les trois lettres"
+   ]
+  },
+  {
+   "question": "Comment fait-on souvent le pluriel des noms en -al ?",
+   "reponse_attendue": "En -aux, avec quelques exceptions comme bals.",
+   "explication": "cheval, chevaux.",
+   "criteres_de_correction": [
+    "cite -aux",
+    "signale des exceptions"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 3,
+  "questions": [
+   {
+    "id": "6e.francais.orthographe.pluriels-et-feminins-particuliers:ev1",
+    "enonce": "un genou, des ___",
+    "reponse_attendue": "genoux",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.orthographe.pluriels-et-feminins-particuliers:ev2",
+    "enonce": "féminin de « fermier »",
+    "reponse_attendue": "fermière",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.orthographe.pluriels-et-feminins-particuliers:ev3",
+    "enonce": "un détail, des ___",
+    "reponse_attendue": "détails",
+    "points": 1
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "-al",
+   "enonce": "un animal, des ___",
+   "choix": [
+    "animals",
+    "animaux",
+    "animaus"
+   ],
+   "reponse": 1,
+   "explication": "-al → -aux.",
+   "retours_erreurs": {
+    "0": "règle générale appliquée à tort.",
+    "2": "il faut un x."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q05",
+   "id": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q01",
+   "lecon": "6e.francais.orthographe.pluriels-et-feminins-particuliers",
+   "niveau": "6e",
+   "notion": "Pluriels et féminins particuliers",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "exception",
+   "enonce": "un festival, des ___",
+   "choix": [
+    "festivals",
+    "festivaux",
+    "festivales"
+   ],
+   "reponse": 0,
+   "explication": "exception en -s.",
+   "retours_erreurs": {
+    "1": "festival ne suit pas -aux.",
+    "2": "le e n’a pas de raison d’être."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q05",
+   "id": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q02",
+   "lecon": "6e.francais.orthographe.pluriels-et-feminins-particuliers",
+   "niveau": "6e",
+   "notion": "Pluriels et féminins particuliers",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "-eau",
+   "enonce": "un gâteau, des ___",
+   "choix": [
+    "gâteaus",
+    "gâteaux",
+    "gâteau"
+   ],
+   "reponse": 1,
+   "explication": "-eau → -x.",
+   "retours_erreurs": {
+    "0": "il faut un x.",
+    "2": "le pluriel doit être marqué."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q05",
+   "id": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q03",
+   "lecon": "6e.francais.orthographe.pluriels-et-feminins-particuliers",
+   "niveau": "6e",
+   "notion": "Pluriels et féminins particuliers",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "féminin",
+   "enonce": "Le féminin de « courageux » est :",
+   "choix": [
+    "courageuxe",
+    "courageusse",
+    "courageuse"
+   ],
+   "reponse": 2,
+   "explication": "-x → -se.",
+   "retours_erreurs": {
+    "0": "on n’ajoute pas e après x.",
+    "1": "un seul s."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q05",
+   "id": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q04",
+   "lecon": "6e.francais.orthographe.pluriels-et-feminins-particuliers",
+   "niveau": "6e",
+   "notion": "Pluriels et féminins particuliers",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "mettre au pluriel",
+   "enonce": "« un vieux bateau et un caillou »",
+   "reponse_attendue": [
+    "de vieux bateaux et des cailloux"
+   ],
+   "explication": "vieux est inchangé.",
+   "difficulte": 2,
+   "id": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q05",
+   "lecon": "6e.francais.orthographe.pluriels-et-feminins-particuliers",
+   "niveau": "6e",
+   "notion": "Pluriels et féminins particuliers",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris une phrase avec deux pluriels en -x ou -aux.",
+   "reponse_attendue": [
+    "« Les chevaux évitent les cailloux. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "deux pluriels justes"
+   ],
+   "id": "6e.francais.orthographe.pluriels-et-feminins-particuliers:q06",
+   "lecon": "6e.francais.orthographe.pluriels-et-feminins-particuliers",
+   "niveau": "6e",
+   "notion": "Pluriels et féminins particuliers",
+   "source": "C3-2025"
+  }
+ ]
+}

@@ -1,0 +1,241 @@
+{
+ "id": "6e.francais.orthographe.homophones-grammaticaux",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "orthographe",
+ "chapitre": "Relecture",
+ "ordre": 29,
+ "titre": "Les homophones grammaticaux (consolidation)",
+ "objectif": "Choisir entre a/à, et/est, son/sont, on/ont en remplaçant.",
+ "attendus": "Complément : non nommé dans le texte de 6e ; consolidation utile à la relecture.",
+ "prerequis": [
+  "6e.francais.grammaire.classes-de-mots"
+ ],
+ "cours": [
+  "Des homophones se prononcent de la même façon et s’écrivent différemment.",
+  "a (verbe avoir) : on peut dire « avait ». Sinon on écrit à (préposition).",
+  "est (verbe être) : on peut dire « était ». Sinon on écrit et, qui relie.",
+  "sont (verbe être) : on peut dire « étaient ». Sinon son, déterminant : « mon ».",
+  "ont (verbe avoir) : on peut dire « avaient ». Sinon on, pronom : « il »."
+ ],
+ "definitions": {
+  "homophones": "mots de même prononciation et d’écriture différente"
+ },
+ "regles": [
+  "La substitution doit donner une phrase correcte."
+ ],
+ "exemples": [
+  {
+   "phrase": "Il a faim.",
+   "explication": "il avait faim."
+  },
+  {
+   "phrase": "Son chat est là.",
+   "explication": "mon chat était là."
+  },
+  {
+   "phrase": "On a fini.",
+   "explication": "il a fini."
+  }
+ ],
+ "methode": [
+  "Repère l’homophone.",
+  "Essaie le remplacement.",
+  "Choisis l’écriture.",
+  "Relis."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Choisir « à l’oreille ».",
+   "origine": "Les deux formes se prononcent pareil."
+  },
+  {
+   "erreur": "Écrire « on-t-a » ou « ont » pour « on ».",
+   "origine": "La liaison fait entendre un son trompeur."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Comment distinguer « a » et « à » ?",
+   "reponse_attendue": "On remplace par « avait » : si la phrase reste correcte, on écrit « a ».",
+   "explication": "« à » ne se remplace pas ainsi.",
+   "criteres_de_correction": [
+    "cite « avait »"
+   ]
+  },
+  {
+   "question": "Comment distinguer « son » et « sont » ?",
+   "reponse_attendue": "On essaie « étaient » pour « sont », « mon » pour « son ».",
+   "explication": "Verbe ou déterminant.",
+   "criteres_de_correction": [
+    "cite un remplacement"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 3,
+  "questions": [
+   {
+    "id": "6e.francais.orthographe.homophones-grammaticaux:ev1",
+    "enonce": "« Il va ___ Paris »",
+    "reponse_attendue": "à",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.orthographe.homophones-grammaticaux:ev2",
+    "enonce": "« Les filles ___ là » (être)",
+    "reponse_attendue": "sont",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.orthographe.homophones-grammaticaux:ev3",
+    "enonce": "« Ils ___ gagné »",
+    "reponse_attendue": "ont",
+    "points": 1
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "a/à",
+   "enonce": "« Elle ___ un vélo. »",
+   "choix": [
+    "a",
+    "à",
+    "as"
+   ],
+   "reponse": 0,
+   "explication": "elle avait un vélo.",
+   "retours_erreurs": {
+    "1": "ici c’est le verbe avoir.",
+    "2": "« as » va avec « tu »."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.homophones-grammaticaux:q05",
+   "id": "6e.francais.orthographe.homophones-grammaticaux:q01",
+   "lecon": "6e.francais.orthographe.homophones-grammaticaux",
+   "niveau": "6e",
+   "notion": "Les homophones grammaticaux (consolidation)",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.homophones-grammaticaux:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "et/est",
+   "enonce": "« Le ciel ___ bleu. »",
+   "choix": [
+    "et",
+    "est",
+    "es"
+   ],
+   "reponse": 1,
+   "explication": "le ciel était bleu.",
+   "retours_erreurs": {
+    "0": "« et » relie, il ne remplace pas « être ».",
+    "2": "« es » va avec « tu »."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.homophones-grammaticaux:q05",
+   "id": "6e.francais.orthographe.homophones-grammaticaux:q02",
+   "lecon": "6e.francais.orthographe.homophones-grammaticaux",
+   "niveau": "6e",
+   "notion": "Les homophones grammaticaux (consolidation)",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.homophones-grammaticaux:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "son/sont",
+   "enonce": "« Ils ___ partis avec ___ chien. »",
+   "choix": [
+    "son / sont",
+    "sont / sont",
+    "sont / son"
+   ],
+   "reponse": 2,
+   "explication": "étaient partis ; mon chien.",
+   "retours_erreurs": {
+    "0": "les deux sont inversés.",
+    "1": "devant « chien », c’est un déterminant."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.orthographe.homophones-grammaticaux:q05",
+   "id": "6e.francais.orthographe.homophones-grammaticaux:q03",
+   "lecon": "6e.francais.orthographe.homophones-grammaticaux",
+   "niveau": "6e",
+   "notion": "Les homophones grammaticaux (consolidation)",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.homophones-grammaticaux:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "on/ont",
+   "enonce": "« ___ entend les oiseaux qui ___ faim. »",
+   "choix": [
+    "On / ont",
+    "Ont / on",
+    "On / on"
+   ],
+   "reponse": 0,
+   "explication": "il entend ; qui avaient faim.",
+   "retours_erreurs": {
+    "1": "les deux sont inversés.",
+    "2": "après « qui », c’est le verbe avoir."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.orthographe.homophones-grammaticaux:q05",
+   "id": "6e.francais.orthographe.homophones-grammaticaux:q04",
+   "lecon": "6e.francais.orthographe.homophones-grammaticaux",
+   "niveau": "6e",
+   "notion": "Les homophones grammaticaux (consolidation)",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.homophones-grammaticaux:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "corriger",
+   "enonce": "Corrige : « Il à prit son sac est sont manteau. »",
+   "reponse_attendue": [
+    "Il a pris son sac et son manteau."
+   ],
+   "explication": "a : avait ; pris : participe ; et relie ; son : mon.",
+   "difficulte": 2,
+   "id": "6e.francais.orthographe.homophones-grammaticaux:q05",
+   "lecon": "6e.francais.orthographe.homophones-grammaticaux",
+   "niveau": "6e",
+   "notion": "Les homophones grammaticaux (consolidation)",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris deux phrases utilisant a, à, et, est.",
+   "reponse_attendue": [
+    "« Il a un chien et il est ravi d’aller à la plage. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "les quatre mots bien employés"
+   ],
+   "id": "6e.francais.orthographe.homophones-grammaticaux:q06",
+   "lecon": "6e.francais.orthographe.homophones-grammaticaux",
+   "niveau": "6e",
+   "notion": "Les homophones grammaticaux (consolidation)",
+   "source": "C3-2025"
+  }
+ ]
+}

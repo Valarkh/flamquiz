@@ -1,0 +1,253 @@
+{
+ "id": "6e.francais.conjugaison.present-indicatif",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "conjugaison",
+ "chapitre": "Temps simples",
+ "ordre": 14,
+ "titre": "Le présent de l’indicatif",
+ "objectif": "Conjuguer au présent les verbes fréquents.",
+ "attendus": "CJ : connaître les marques des temps (consolidation du CM).",
+ "prerequis": [
+  "6e.francais.conjugaison.radical-terminaisons"
+ ],
+ "cours": [
+  "1er groupe : -e, -es, -e, -ons, -ez, -ent (je joue, tu joues, il joue).",
+  "2e groupe : -is, -is, -it, -issons, -issez, -issent (je finis).",
+  "Beaucoup de verbes du 3e groupe : -s, -s, -t, -ons, -ez, -ent (je pars, il part). Certains : -ds, -ds, -d (je prends, il prend). Pouvoir et vouloir : -x, -x, -t (je peux, il veut).",
+  "être : suis, es, est, sommes, êtes, sont. avoir : ai, as, a, avons, avez, ont.",
+  "aller : vais, vas, va, allons, allez, vont. faire : fais, fais, fait, faisons, faites, font. dire : dis, dis, dit, disons, dites, disent.",
+  "venir : viens, viens, vient, venons, venez, viennent."
+ ],
+ "definitions": {
+  "présent de l’indicatif": "temps qui situe souvent l’action au moment où l’on parle, mais pas seulement"
+ },
+ "regles": [
+  "Au 1er groupe, « je » et « il » s’écrivent de la même façon.",
+  "« faites » et « dites » ne finissent pas en -ez."
+ ],
+ "exemples": [
+  {
+   "phrase": "Tu chantes.",
+   "explication": "1er groupe : -es."
+  },
+  {
+   "phrase": "Nous rougissons.",
+   "explication": "2e groupe : -issons."
+  },
+  {
+   "phrase": "Vous faites un gâteau.",
+   "explication": "forme irrégulière."
+  },
+  {
+   "phrase": "Il attend le bus.",
+   "explication": "verbe en -dre : pas de -t."
+  }
+ ],
+ "methode": [
+  "Trouve l’infinitif et le groupe.",
+  "Repère la personne du sujet.",
+  "Ajoute la bonne terminaison.",
+  "Relis la terminaison muette."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « tu joue ».",
+   "origine": "Le -s ne s’entend pas."
+  },
+  {
+   "erreur": "Écrire « vous faisez » ou « vous disez ».",
+   "origine": "On applique la terminaison habituelle à un verbe irrégulier."
+  },
+  {
+   "erreur": "Écrire « il prendt ».",
+   "origine": "On ajoute -t après -d."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Pourquoi « il joue » ne prend-il pas de -t ?",
+   "reponse_attendue": "Les verbes du 1er groupe ont -e à la 3e personne du singulier.",
+   "explication": "La marque dépend du groupe.",
+   "criteres_de_correction": [
+    "cite le 1er groupe",
+    "cite la terminaison -e"
+   ]
+  },
+  {
+   "question": "Quelle forme de « faire » avec « vous » ?",
+   "reponse_attendue": "vous faites.",
+   "explication": "C’est une forme irrégulière.",
+   "criteres_de_correction": [
+    "écrit « faites »"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 3,
+  "questions": [
+   {
+    "id": "6e.francais.conjugaison.present-indicatif:ev1",
+    "enonce": "« Elles ___ » (venir)",
+    "reponse_attendue": "viennent",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.present-indicatif:ev2",
+    "enonce": "« Tu ___ » (pouvoir)",
+    "reponse_attendue": "peux",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.present-indicatif:ev3",
+    "enonce": "« Vous ___ » (être)",
+    "reponse_attendue": "êtes",
+    "points": 1
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "1er groupe",
+   "enonce": "« Tu ___ bien. » (chanter)",
+   "choix": [
+    "chante",
+    "chantes",
+    "chantent"
+   ],
+   "reponse": 1,
+   "explication": "tu → -es.",
+   "retours_erreurs": {
+    "0": "Sans -s, c’est la forme de « je » ou « il ».",
+    "2": "-ent correspond à « ils »."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.present-indicatif:q05",
+   "id": "6e.francais.conjugaison.present-indicatif:q01",
+   "lecon": "6e.francais.conjugaison.present-indicatif",
+   "niveau": "6e",
+   "notion": "Le présent de l’indicatif",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.present-indicatif:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "2e groupe",
+   "enonce": "« Nous ___ nos devoirs. » (finir)",
+   "choix": [
+    "finons",
+    "finisons",
+    "finissons"
+   ],
+   "reponse": 2,
+   "explication": "2e groupe : -issons.",
+   "retours_erreurs": {
+    "0": "Il manque -iss-.",
+    "1": "Il faut deux s."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.present-indicatif:q05",
+   "id": "6e.francais.conjugaison.present-indicatif:q02",
+   "lecon": "6e.francais.conjugaison.present-indicatif",
+   "niveau": "6e",
+   "notion": "Le présent de l’indicatif",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.present-indicatif:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "3e groupe",
+   "enonce": "« Il ___ son sac. » (prendre)",
+   "choix": [
+    "prend",
+    "prends",
+    "prent"
+   ],
+   "reponse": 0,
+   "explication": "prendre : il prend.",
+   "retours_erreurs": {
+    "1": "« prends » va avec « je » ou « tu ».",
+    "2": "Le d de l’infinitif reste."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.present-indicatif:q05",
+   "id": "6e.francais.conjugaison.present-indicatif:q03",
+   "lecon": "6e.francais.conjugaison.present-indicatif",
+   "niveau": "6e",
+   "notion": "Le présent de l’indicatif",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.present-indicatif:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "irréguliers",
+   "enonce": "« Vous ___ la vérité. » (dire)",
+   "choix": [
+    "disez",
+    "dites",
+    "dîtes"
+   ],
+   "reponse": 1,
+   "explication": "vous dites, sans accent.",
+   "retours_erreurs": {
+    "0": "Forme régularisée à tort.",
+    "2": "L’accent circonflexe n’appartient pas au présent."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.present-indicatif:q05",
+   "id": "6e.francais.conjugaison.present-indicatif:q04",
+   "lecon": "6e.francais.conjugaison.present-indicatif",
+   "niveau": "6e",
+   "notion": "Le présent de l’indicatif",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.present-indicatif:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "changer de personne",
+   "enonce": "Mets au pluriel : « Je vais à la piscine et je fais des longueurs. »",
+   "reponse_attendue": [
+    "Nous allons à la piscine et nous faisons des longueurs."
+   ],
+   "explication": "aller et faire sont irréguliers.",
+   "difficulte": 2,
+   "id": "6e.francais.conjugaison.present-indicatif:q05",
+   "lecon": "6e.francais.conjugaison.present-indicatif",
+   "niveau": "6e",
+   "notion": "Le présent de l’indicatif",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Décris ta matinée en trois phrases au présent avec les sujets « je », « nous » et « ils ».",
+   "reponse_attendue": [
+    "Réponses variées."
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "trois personnes",
+    "terminaisons justes"
+   ],
+   "id": "6e.francais.conjugaison.present-indicatif:q06",
+   "lecon": "6e.francais.conjugaison.present-indicatif",
+   "niveau": "6e",
+   "notion": "Le présent de l’indicatif",
+   "source": "C3-2025"
+  }
+ ]
+}

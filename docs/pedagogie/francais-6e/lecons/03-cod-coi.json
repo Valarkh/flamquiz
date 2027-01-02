@@ -1,0 +1,264 @@
+{
+ "id": "6e.francais.grammaire.cod-coi",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "grammaire",
+ "chapitre": "La phrase",
+ "ordre": 3,
+ "titre": "Les compléments d’objet : COD et COI",
+ "objectif": "Distinguer le complément d’objet direct et indirect.",
+ "attendus": "Identifier les compléments du verbe : COD et COI, à l’aide de manipulations.",
+ "prerequis": [
+  "6e.francais.grammaire.verbe-et-sujet"
+ ],
+ "cours": [
+  "Certains verbes sont complétés par un complément d’objet. On ne peut généralement ni le supprimer sans changer le sens du verbe, ni le déplacer librement.",
+  "Le COD est construit directement, sans préposition : « Je lis un roman. »",
+  "Le COI est introduit par une préposition, souvent « à » ou « de » : « Je parle à mon voisin. »",
+  "Un pronom peut les remplacer : le, la, les, l’ pour le COD ; lui, leur, en, y pour beaucoup de COI."
+ ],
+ "definitions": {
+  "COD": "complément du verbe construit sans préposition",
+  "COI": "complément du verbe introduit par une préposition"
+ },
+ "regles": [
+  "« du », « de la », « des » peuvent être des déterminants : « Je mange du pain » contient un COD.",
+  "On observe la construction du verbe : penser à, parler de, manger quelque chose."
+ ],
+ "exemples": [
+  {
+   "phrase": "Nina regarde la lune.",
+   "explication": "Nina la regarde : COD."
+  },
+  {
+   "phrase": "Nina obéit à son père.",
+   "explication": "Nina lui obéit : COI."
+  },
+  {
+   "phrase": "Il boit de l’eau.",
+   "explication": "« de l’ » est un déterminant : on boit quelque chose. COD."
+  }
+ ],
+ "methode": [
+  "Trouve le verbe et son sujet.",
+  "Demande comment le verbe se construit : « quelque chose / quelqu’un » ou « à, de quelque chose / quelqu’un ».",
+  "Remplace par un pronom pour contrôler.",
+  "Vérifie que le groupe n’indique pas plutôt un lieu ou un moment."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Prendre un complément de temps pour un COD : « Il travaille la nuit. »",
+   "origine": "La construction est directe, mais le groupe répond à « quand ? » et se déplace."
+  },
+  {
+   "erreur": "Croire que « de » signale toujours un COI.",
+   "origine": "« de » peut appartenir au déterminant."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Quelle différence de construction y a-t-il entre « regarder » et « obéir » ?",
+   "reponse_attendue": "On regarde quelqu’un ou quelque chose (construction directe) ; on obéit à quelqu’un (construction indirecte).",
+   "explication": "La préposition « à » introduit le COI ; le COD n’en a pas.",
+   "criteres_de_correction": [
+    "oppose direct et indirect",
+    "cite la préposition « à »"
+   ]
+  },
+  {
+   "question": "Pourquoi « du pain » est-il un COD dans « Je mange du pain » ?",
+   "reponse_attendue": "Parce que « du » est un déterminant et non une préposition : on mange quelque chose.",
+   "explication": "« manger » se construit directement.",
+   "criteres_de_correction": [
+    "identifie « du » comme déterminant",
+    "relie à « manger quelque chose »"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Identifier COD ou COI dans 5 phrases, dont un piège avec « du » ou un complément de temps.",
+ "references": [
+  "C3-2025 : Sixième, Grammaire et orthographe grammaticale"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier COD",
+   "enonce": "Quelle est la fonction de « un gâteau » dans « Léo prépare un gâteau » ?",
+   "choix": [
+    "COI",
+    "sujet",
+    "COD"
+   ],
+   "reponse": 2,
+   "explication": "« préparer quelque chose », sans préposition.",
+   "retours_erreurs": {
+    "0": "Aucune préposition n’introduit le groupe.",
+    "1": "C’est Léo qui prépare."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.cod-coi:q06",
+   "id": "6e.francais.grammaire.cod-coi:q01",
+   "lecon": "6e.francais.grammaire.cod-coi",
+   "niveau": "6e",
+   "notion": "Les compléments d’objet : COD et COI",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.cod-coi:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier COI",
+   "enonce": "« Elle pense à ses vacances. » « à ses vacances » est :",
+   "choix": [
+    "un COI",
+    "un COD",
+    "un attribut du sujet"
+   ],
+   "reponse": 0,
+   "explication": "« penser à quelque chose » : préposition « à ».",
+   "retours_erreurs": {
+    "1": "Le COD se construit sans préposition.",
+    "2": "« penser » n’attribue pas une qualité au sujet."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.cod-coi:q06",
+   "id": "6e.francais.grammaire.cod-coi:q02",
+   "lecon": "6e.francais.grammaire.cod-coi",
+   "niveau": "6e",
+   "notion": "Les compléments d’objet : COD et COI",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.cod-coi:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "piège du déterminant",
+   "enonce": "« Nous buvons du jus. » « du jus » est :",
+   "choix": [
+    "un COI",
+    "un COD",
+    "un complément de lieu"
+   ],
+   "reponse": 1,
+   "explication": "On boit quelque chose ; « du » est un article partitif.",
+   "retours_erreurs": {
+    "0": "Tu as pris « du » pour une préposition.",
+    "2": "Le groupe ne dit pas où."
+   },
+   "difficulte": 3,
+   "consolidation": "6e.francais.grammaire.cod-coi:q06",
+   "id": "6e.francais.grammaire.cod-coi:q03",
+   "lecon": "6e.francais.grammaire.cod-coi",
+   "niveau": "6e",
+   "notion": "Les compléments d’objet : COD et COI",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.cod-coi:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "reinvestissement",
+   "competence": "pronominaliser",
+   "enonce": "Remplace : « Je téléphone à mes cousins. »",
+   "choix": [
+    "Je les téléphone.",
+    "Je y téléphone.",
+    "Je leur téléphone."
+   ],
+   "reponse": 2,
+   "explication": "« téléphoner à quelqu’un » : « leur ».",
+   "retours_erreurs": {
+    "0": "« les » remplace un COD pluriel.",
+    "1": "« y » ne s’emploie pas ici pour des personnes, et « je » s’élide devant « y »."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.cod-coi:q06",
+   "id": "6e.francais.grammaire.cod-coi:q04",
+   "lecon": "6e.francais.grammaire.cod-coi",
+   "niveau": "6e",
+   "notion": "Les compléments d’objet : COD et COI",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.cod-coi:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "méthode",
+   "enonce": "Quel pronom peut signaler un COD ?",
+   "choix": [
+    "lui",
+    "la",
+    "leur"
+   ],
+   "reponse": 1,
+   "explication": "« la » remplace un COD féminin singulier.",
+   "retours_erreurs": {
+    "0": "« lui » remplace souvent un COI.",
+    "2": "« leur » remplace un COI pluriel."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.cod-coi:q06",
+   "id": "6e.francais.grammaire.cod-coi:q05",
+   "lecon": "6e.francais.grammaire.cod-coi",
+   "niveau": "6e",
+   "notion": "Les compléments d’objet : COD et COI",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.cod-coi:q08"
+  },
+  {
+   "type": "classement",
+   "palier": "application",
+   "competence": "classer",
+   "enonce": "COD ou COI : « Tu aides ta mère. » ; « Tu souris à ta mère. » ; « Il se souvient de ce jour. »",
+   "reponse_attendue": [
+    "COD : ta mère (aider quelqu’un)",
+    "COI : à ta mère",
+    "COI : de ce jour"
+   ],
+   "explication": "On regarde la construction du verbe.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.cod-coi:q06",
+   "lecon": "6e.francais.grammaire.cod-coi",
+   "niveau": "6e",
+   "notion": "Les compléments d’objet : COD et COI",
+   "source": "C3-2025"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "pronominaliser",
+   "enonce": "Évite la répétition : « J’ai un chien. Je promène mon chien et je parle à mon chien. »",
+   "reponse_attendue": [
+    "J’ai un chien. Je le promène et je lui parle."
+   ],
+   "explication": "« le » : COD ; « lui » : COI.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.cod-coi:q07",
+   "lecon": "6e.francais.grammaire.cod-coi",
+   "niveau": "6e",
+   "notion": "Les compléments d’objet : COD et COI",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris une phrase avec un COD et un COI sur la préparation d’un cadeau.",
+   "reponse_attendue": [
+    "Exemple : « J’offre un livre à ma tante. »"
+   ],
+   "explication": "Le COD suit directement le verbe, le COI est introduit par « à ».",
+   "difficulte": 3,
+   "criteres": [
+    "un complément sans préposition",
+    "un complément introduit par à ou de"
+   ],
+   "id": "6e.francais.grammaire.cod-coi:q08",
+   "lecon": "6e.francais.grammaire.cod-coi",
+   "niveau": "6e",
+   "notion": "Les compléments d’objet : COD et COI",
+   "source": "C3-2025"
+  }
+ ]
+}

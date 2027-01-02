@@ -1,0 +1,269 @@
+{
+ "id": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "grammaire",
+ "chapitre": "Le groupe nominal",
+ "ordre": 10,
+ "titre": "Le groupe nominal : épithète et complément du nom",
+ "objectif": "Trouver le nom noyau et distinguer l’adjectif épithète du complément du nom.",
+ "attendus": "GN3 et GN4 : identifier le groupe nominal ; distinguer épithète et complément du nom.",
+ "prerequis": [
+  "6e.francais.grammaire.classes-de-mots"
+ ],
+ "cours": [
+  "Un groupe nominal a pour centre un nom, le noyau, souvent précédé d’un déterminant : « un chapeau ».",
+  "On peut l’enrichir : « un vieux chapeau de paille ». Ces ajouts sont des expansions du nom.",
+  "L’épithète est un adjectif placé tout près du nom, sans verbe entre eux : « un chapeau noir ».",
+  "Le complément du nom est souvent un groupe introduit par une préposition : « un chapeau de paille », « une machine à coudre ».",
+  "L’adjectif épithète s’accorde avec le nom noyau. Le complément du nom a son propre nombre : « des pots de confiture », « un sac de billes ».",
+  "Le groupe nominal entier peut être sujet, COD, COI ou complément circonstanciel ; il reste un groupe nominal."
+ ],
+ "definitions": {
+  "nom noyau": "nom principal du groupe",
+  "épithète": "fonction d’un adjectif rattaché directement au nom",
+  "complément du nom": "fonction d’un groupe qui complète un nom, souvent avec une préposition"
+ },
+ "regles": [
+  "Supprimer une expansion laisse un groupe nominal correct.",
+  "L’épithète s’accorde en genre et en nombre avec le noyau."
+ ],
+ "exemples": [
+  {
+   "phrase": "La grande porte en bois grince.",
+   "explication": "« porte » : noyau ; « grande » : épithète ; « en bois » : complément du nom."
+  },
+  {
+   "phrase": "J’admire des maisons blanches.",
+   "explication": "« blanches » s’accorde avec « maisons »."
+  },
+  {
+   "phrase": "Les clés du garage sont perdues.",
+   "explication": "« du garage » complète « clés » ; le verbe suit « clés »."
+  }
+ ],
+ "methode": [
+  "Remplace le groupe par un pronom pour trouver ses limites.",
+  "Cherche le nom qu’on ne peut pas supprimer.",
+  "Pour chaque ajout : adjectif collé au nom ? épithète. Préposition ? complément du nom.",
+  "Vérifie l’accord de l’épithète."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Prendre un attribut pour une épithète : « Le ciel est bleu ».",
+   "origine": "Le verbe « est » sépare l’adjectif du nom."
+  },
+  {
+   "erreur": "Accorder le complément du nom avec le noyau.",
+   "origine": "Il a son propre sens et son propre nombre."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Quelle différence entre « la mer calme » et « la mer est calme » ?",
+   "reponse_attendue": "Dans la première, « calme » est épithète ; dans la seconde, attribut du sujet.",
+   "explication": "Le verbe « est » change la fonction.",
+   "criteres_de_correction": [
+    "nomme épithète",
+    "nomme attribut",
+    "mentionne le verbe"
+   ]
+  },
+  {
+   "question": "Comment reconnaître souvent un complément du nom ?",
+   "reponse_attendue": "Il suit le nom et commence par une préposition comme à, de, en.",
+   "explication": "« une tasse à café ».",
+   "criteres_de_correction": [
+    "mentionne la préposition",
+    "mentionne qu’il complète un nom"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Analyser 4 groupes nominaux et en enrichir 2.",
+ "references": [
+  "C3-2025 : Sixième, Grammaire"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "trouver le noyau",
+   "enonce": "Quel est le nom noyau de « le petit chien du fermier » ?",
+   "choix": [
+    "fermier",
+    "petit",
+    "chien"
+   ],
+   "reponse": 2,
+   "explication": "On parle d’un chien.",
+   "retours_erreurs": {
+    "0": "« du fermier » complète « chien ».",
+    "1": "« petit » est un adjectif."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q06",
+   "id": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q01",
+   "lecon": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom",
+   "niveau": "6e",
+   "notion": "Le groupe nominal : épithète et complément du nom",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier l’épithète",
+   "enonce": "Dans « une longue route de montagne », l’épithète est :",
+   "choix": [
+    "longue",
+    "route",
+    "de montagne"
+   ],
+   "reponse": 0,
+   "explication": "Adjectif rattaché directement à « route ».",
+   "retours_erreurs": {
+    "1": "C’est le noyau.",
+    "2": "C’est le complément du nom."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q06",
+   "id": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q02",
+   "lecon": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom",
+   "niveau": "6e",
+   "notion": "Le groupe nominal : épithète et complément du nom",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier le complément du nom",
+   "enonce": "Dans « une brosse à dents neuve », le complément du nom est :",
+   "choix": [
+    "neuve",
+    "à dents",
+    "une brosse"
+   ],
+   "reponse": 1,
+   "explication": "Introduit par « à », il précise la sorte de brosse.",
+   "retours_erreurs": {
+    "0": "« neuve » est épithète.",
+    "2": "Déterminant et noyau."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q06",
+   "id": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q03",
+   "lecon": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom",
+   "niveau": "6e",
+   "notion": "Le groupe nominal : épithète et complément du nom",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "épithète ou attribut",
+   "enonce": "Dans quelle phrase « froide » est-il épithète ?",
+   "choix": [
+    "L’eau semble froide.",
+    "L’eau reste froide.",
+    "Il boit une eau froide."
+   ],
+   "reponse": 2,
+   "explication": "L’adjectif est collé au nom, sans verbe entre eux.",
+   "retours_erreurs": {
+    "0": "Après « semble », c’est un attribut.",
+    "1": "Après « reste », c’est un attribut."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q06",
+   "id": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q04",
+   "lecon": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom",
+   "niveau": "6e",
+   "notion": "Le groupe nominal : épithète et complément du nom",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "reinvestissement",
+   "competence": "accorder",
+   "enonce": "« Des boîtes de chocolat ___ » : accorde l’adjectif « plein », qui décrit les boîtes.",
+   "choix": [
+    "pleines",
+    "plein",
+    "pleins"
+   ],
+   "reponse": 0,
+   "explication": "L’adjectif s’accorde avec « boîtes », féminin pluriel.",
+   "retours_erreurs": {
+    "1": "Tu as accordé avec « chocolat », alors que l’adjectif décrit les boîtes.",
+    "2": "Le pluriel est juste, mais « boîtes » est féminin."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q06",
+   "id": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q05",
+   "lecon": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom",
+   "niveau": "6e",
+   "notion": "Le groupe nominal : épithète et complément du nom",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q08"
+  },
+  {
+   "type": "identification",
+   "palier": "application",
+   "competence": "analyser",
+   "enonce": "Analyse : « les vieilles chaussures de randonnée »",
+   "reponse_attendue": [
+    "noyau : chaussures",
+    "déterminant : les",
+    "épithète : vieilles",
+    "complément du nom : de randonnée"
+   ],
+   "explication": "Quatre éléments.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q06",
+   "lecon": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom",
+   "niveau": "6e",
+   "notion": "Le groupe nominal : épithète et complément du nom",
+   "source": "C3-2025"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "enrichir",
+   "enonce": "Ajoute une épithète et un complément du nom à « un gâteau ».",
+   "reponse_attendue": [
+    "Exemple : « un délicieux gâteau aux pommes »"
+   ],
+   "explication": "L’adjectif s’accorde avec le noyau.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q07",
+   "lecon": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom",
+   "niveau": "6e",
+   "notion": "Le groupe nominal : épithète et complément du nom",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "décrire",
+   "enonce": "Décris un objet de ta chambre en deux phrases avec deux épithètes et un complément du nom, sans le nommer dans la première.",
+   "reponse_attendue": [
+    "Réponses variées."
+   ],
+   "explication": "Les expansions précisent l’objet.",
+   "difficulte": 3,
+   "criteres": [
+    "deux épithètes accordées",
+    "un complément du nom"
+   ],
+   "id": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom:q08",
+   "lecon": "6e.francais.grammaire.groupe-nominal-epithete-complement-du-nom",
+   "niveau": "6e",
+   "notion": "Le groupe nominal : épithète et complément du nom",
+   "source": "C3-2025"
+  }
+ ]
+}

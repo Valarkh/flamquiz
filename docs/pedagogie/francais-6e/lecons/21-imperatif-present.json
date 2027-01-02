@@ -1,0 +1,244 @@
+{
+ "id": "6e.francais.conjugaison.imperatif-present",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "conjugaison",
+ "chapitre": "Nouveaux temps",
+ "ordre": 21,
+ "titre": "L’impératif présent",
+ "objectif": "Former l’impératif aux trois personnes.",
+ "attendus": "CJ : mémoriser et identifier l’impératif présent.",
+ "prerequis": [
+  "6e.francais.conjugaison.present-indicatif"
+ ],
+ "cours": [
+  "L’impératif sert à ordonner, conseiller, interdire. Son sujet n’est pas écrit.",
+  "Il a trois personnes : chante, chantons, chantez.",
+  "Au 1er groupe, pas de -s à la 2e personne du singulier : « Range ta chambre. » On en ajoute un devant « y » et « en » pour la liaison : « vas-y », « manges-en ».",
+  "2e et 3e groupes : finis, prends, viens.",
+  "être : sois, soyons, soyez. avoir : aie, ayons, ayez. aller : va, allons, allez. faire : fais, faisons, faites. dire : dis, disons, dites. vouloir : veuille, veuillons, veuillez.",
+  "« pouvoir » n’a pas d’impératif en usage courant.",
+  "Le pronom placé après le verbe se lie par un trait d’union : « Donne-moi la main. »"
+ ],
+ "definitions": {
+  "impératif": "mode de l’ordre, du conseil et de l’interdiction"
+ },
+ "regles": [
+  "Forme négative : « Ne cours pas. »"
+ ],
+ "exemples": [
+  {
+   "phrase": "Écoute la consigne.",
+   "explication": "1er groupe : sans -s."
+  },
+  {
+   "phrase": "Soyons prudents.",
+   "explication": "être."
+  },
+  {
+   "phrase": "Prends-le.",
+   "explication": "trait d’union."
+  }
+ ],
+ "methode": [
+  "Identifie la personne visée.",
+  "Prends la forme du présent sans le sujet.",
+  "Retire le -s au 1er groupe et pour « va ».",
+  "Vérifie les irréguliers être, avoir, vouloir."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « Chantes une chanson ».",
+   "origine": "On garde le -s du présent."
+  },
+  {
+   "erreur": "Écrire « Sois » au pluriel « soyiez ».",
+   "origine": "Il n’y a pas de i : soyez."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Combien de personnes a l’impératif ?",
+   "reponse_attendue": "Trois.",
+   "explication": "2e du singulier, 1re et 2e du pluriel.",
+   "criteres_de_correction": [
+    "répond trois"
+   ]
+  },
+  {
+   "question": "Pourquoi écrit-on « vas-y » avec un s ?",
+   "reponse_attendue": "Le s permet la liaison avant « y ».",
+   "explication": "Sans « y », on écrit « va ».",
+   "criteres_de_correction": [
+    "cite la liaison ou « y »"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 4,
+  "questions": [
+   {
+    "id": "6e.francais.conjugaison.imperatif-present:ev1",
+    "enonce": "Impératif de « avoir » (tu)",
+    "reponse_attendue": "aie",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.imperatif-present:ev2",
+    "enonce": "Impératif de « aller » (nous)",
+    "reponse_attendue": "allons",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.imperatif-present:ev3",
+    "enonce": "Impératif de « manger » devant « en » (tu)",
+    "reponse_attendue": "manges-en",
+    "points": 2
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "1er groupe",
+   "enonce": "« ___ tes affaires. » (ranger, à un ami)",
+   "choix": [
+    "Range",
+    "Ranges",
+    "Rangez"
+   ],
+   "reponse": 0,
+   "explication": "pas de -s.",
+   "retours_erreurs": {
+    "1": "Le -s du présent disparaît.",
+    "2": "« Rangez » s’adresse à plusieurs personnes ou par politesse."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.imperatif-present:q05",
+   "id": "6e.francais.conjugaison.imperatif-present:q01",
+   "lecon": "6e.francais.conjugaison.imperatif-present",
+   "niveau": "6e",
+   "notion": "L’impératif présent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.imperatif-present:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "être",
+   "enonce": "« ___ sages ! » (à plusieurs enfants)",
+   "choix": [
+    "Êtes",
+    "Soyez",
+    "Soyiez"
+   ],
+   "reponse": 1,
+   "explication": "être : soyez.",
+   "retours_erreurs": {
+    "0": "C’est l’indicatif.",
+    "2": "Pas de i."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.imperatif-present:q05",
+   "id": "6e.francais.conjugaison.imperatif-present:q02",
+   "lecon": "6e.francais.conjugaison.imperatif-present",
+   "niveau": "6e",
+   "notion": "L’impératif présent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.imperatif-present:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "irréguliers",
+   "enonce": "« ___ attention. » (faire, à plusieurs)",
+   "choix": [
+    "Faisez",
+    "Fais",
+    "Faites"
+   ],
+   "reponse": 2,
+   "explication": "faire : faites.",
+   "retours_erreurs": {
+    "0": "Forme inexistante.",
+    "1": "« Fais » est au singulier."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.imperatif-present:q05",
+   "id": "6e.francais.conjugaison.imperatif-present:q03",
+   "lecon": "6e.francais.conjugaison.imperatif-present",
+   "niveau": "6e",
+   "notion": "L’impératif présent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.imperatif-present:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "reconnaître",
+   "enonce": "Quelle phrase contient un impératif ?",
+   "choix": [
+    "Partons maintenant.",
+    "Nous partons maintenant.",
+    "Partir maintenant est utile."
+   ],
+   "reponse": 0,
+   "explication": "pas de sujet exprimé.",
+   "retours_erreurs": {
+    "1": "Sujet « Nous » : indicatif.",
+    "2": "« Partir » est un infinitif."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.imperatif-present:q05",
+   "id": "6e.francais.conjugaison.imperatif-present:q04",
+   "lecon": "6e.francais.conjugaison.imperatif-present",
+   "niveau": "6e",
+   "notion": "L’impératif présent",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.imperatif-present:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "transformer",
+   "enonce": "Mets à l’impératif : « Tu vas à ta place et tu ouvres ton cahier. »",
+   "reponse_attendue": [
+    "Va à ta place et ouvre ton cahier."
+   ],
+   "explication": "pas de -s à va ni ouvre.",
+   "difficulte": 2,
+   "id": "6e.francais.conjugaison.imperatif-present:q05",
+   "lecon": "6e.francais.conjugaison.imperatif-present",
+   "niveau": "6e",
+   "notion": "L’impératif présent",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris trois consignes pour expliquer comment arroser une plante.",
+   "reponse_attendue": [
+    "« Remplis l’arrosoir. Verse doucement. Ne noie pas la plante. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "trois impératifs",
+    "une consigne négative"
+   ],
+   "id": "6e.francais.conjugaison.imperatif-present:q06",
+   "lecon": "6e.francais.conjugaison.imperatif-present",
+   "niveau": "6e",
+   "notion": "L’impératif présent",
+   "source": "C3-2025"
+  }
+ ]
+}

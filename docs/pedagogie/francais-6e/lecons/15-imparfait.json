@@ -1,0 +1,245 @@
+{
+ "id": "6e.francais.conjugaison.imparfait",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "conjugaison",
+ "chapitre": "Temps simples",
+ "ordre": 15,
+ "titre": "L’imparfait de l’indicatif",
+ "objectif": "Former l’imparfait et reconnaître sa marque.",
+ "attendus": "CJ : connaître les marques des temps.",
+ "prerequis": [
+  "6e.francais.conjugaison.present-indicatif"
+ ],
+ "cours": [
+  "Terminaisons pour tous les verbes : -ais, -ais, -ait, -ions, -iez, -aient.",
+  "Le radical est celui de « nous » au présent, sans -ons : nous finissons → je finissais ; nous prenons → je prenais.",
+  "Exception : être → j’étais.",
+  "Devant a, « g » devient « ge » et « c » devient « ç » : je mangeais, je lançais. On écrit pourtant nous mangions, nous lancions.",
+  "Le -i- reste à « nous » et « vous », même après i ou y : nous criions, vous payiez.",
+  "On l’emploie souvent pour décrire ou dire une habitude passée."
+ ],
+ "definitions": {
+  "imparfait": "temps simple du passé, fréquent pour la description et l’habitude"
+ },
+ "regles": [
+  "Les terminaisons sont les mêmes pour les trois groupes."
+ ],
+ "exemples": [
+  {
+   "phrase": "Nous criions.",
+   "explication": "cri- + -ions : deux i."
+  },
+  {
+   "phrase": "Il mangeait.",
+   "explication": "e après g devant a."
+  },
+  {
+   "phrase": "Vous étiez.",
+   "explication": "radical ét-."
+  }
+ ],
+ "methode": [
+  "Conjugue à « nous » au présent.",
+  "Retire -ons.",
+  "Ajoute la terminaison.",
+  "Vérifie g, c et le i."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « nous crions » pour l’imparfait.",
+   "origine": "Les deux i s’entendent mal : à distinguer du présent."
+  },
+  {
+   "erreur": "Écrire « il mangait ».",
+   "origine": "Le g serait prononcé dur."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Comment trouve-t-on le radical de l’imparfait ?",
+   "reponse_attendue": "On part de « nous » au présent et on retire -ons.",
+   "explication": "Exception : être.",
+   "criteres_de_correction": [
+    "cite « nous » au présent",
+    "retire -ons"
+   ]
+  },
+  {
+   "question": "Pourquoi écrit-on « il lançait » ?",
+   "reponse_attendue": "La cédille garde le son s devant a.",
+   "explication": "Devant i, elle est inutile.",
+   "criteres_de_correction": [
+    "mentionne le son",
+    "mentionne a"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 4,
+  "questions": [
+   {
+    "id": "6e.francais.conjugaison.imparfait:ev1",
+    "enonce": "« Vous ___ » (être)",
+    "reponse_attendue": "étiez",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.imparfait:ev2",
+    "enonce": "« Elle ___ » (manger)",
+    "reponse_attendue": "mangeait",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.conjugaison.imparfait:ev3",
+    "enonce": "« Nous ___ » (payer)",
+    "reponse_attendue": "payions",
+    "points": 2
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "former",
+   "enonce": "« Nous ___ au ballon. » (jouer, imparfait)",
+   "choix": [
+    "jouions",
+    "jouons",
+    "jouiions"
+   ],
+   "reponse": 0,
+   "explication": "jou- + -ions.",
+   "retours_erreurs": {
+    "1": "C’est le présent.",
+    "2": "Un seul i : le radical est « jou- »."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.conjugaison.imparfait:q05",
+   "id": "6e.francais.conjugaison.imparfait:q01",
+   "lecon": "6e.francais.conjugaison.imparfait",
+   "niveau": "6e",
+   "notion": "L’imparfait de l’indicatif",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.imparfait:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "orthographe",
+   "enonce": "« Tu ___ la balle. » (lancer)",
+   "choix": [
+    "lancais",
+    "lançais",
+    "lanceais"
+   ],
+   "reponse": 1,
+   "explication": "ç devant a.",
+   "retours_erreurs": {
+    "0": "Sans cédille, le c se prononcerait k.",
+    "2": "Le e après c ne sert pas ici."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.imparfait:q05",
+   "id": "6e.francais.conjugaison.imparfait:q02",
+   "lecon": "6e.francais.conjugaison.imparfait",
+   "niveau": "6e",
+   "notion": "L’imparfait de l’indicatif",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.imparfait:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "radical",
+   "enonce": "« Ils ___ le train. » (prendre)",
+   "choix": [
+    "prendaient",
+    "prenait",
+    "prenaient"
+   ],
+   "reponse": 2,
+   "explication": "nous prenons → pren- + -aient.",
+   "retours_erreurs": {
+    "0": "Le radical vient de « nous prenons ».",
+    "1": "« -ait » est singulier."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.conjugaison.imparfait:q05",
+   "id": "6e.francais.conjugaison.imparfait:q03",
+   "lecon": "6e.francais.conjugaison.imparfait",
+   "niveau": "6e",
+   "notion": "L’imparfait de l’indicatif",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.imparfait:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "distinguer présent et imparfait",
+   "enonce": "Quelle forme est à l’imparfait ?",
+   "choix": [
+    "nous copions",
+    "nous copiions",
+    "nous copierons"
+   ],
+   "reponse": 1,
+   "explication": "copi- + -ions.",
+   "retours_erreurs": {
+    "0": "C’est le présent.",
+    "2": "C’est le futur."
+   },
+   "difficulte": 3,
+   "consolidation": "6e.francais.conjugaison.imparfait:q05",
+   "id": "6e.francais.conjugaison.imparfait:q04",
+   "lecon": "6e.francais.conjugaison.imparfait",
+   "niveau": "6e",
+   "notion": "L’imparfait de l’indicatif",
+   "source": "C3-2025",
+   "transfert": "6e.francais.conjugaison.imparfait:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "transformer",
+   "enonce": "Mets à l’imparfait : « Je range et nous mangeons. »",
+   "reponse_attendue": [
+    "Je rangeais et nous mangions."
+   ],
+   "explication": "« ge » devant a seulement.",
+   "difficulte": 2,
+   "id": "6e.francais.conjugaison.imparfait:q05",
+   "lecon": "6e.francais.conjugaison.imparfait",
+   "niveau": "6e",
+   "notion": "L’imparfait de l’indicatif",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Raconte en trois phrases une habitude de quand tu étais plus jeune.",
+   "reponse_attendue": [
+    "Exemple : « Chaque soir, j’écoutais une histoire. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "trois verbes à l’imparfait",
+    "terminaisons justes"
+   ],
+   "id": "6e.francais.conjugaison.imparfait:q06",
+   "lecon": "6e.francais.conjugaison.imparfait",
+   "niveau": "6e",
+   "notion": "L’imparfait de l’indicatif",
+   "source": "C3-2025"
+  }
+ ]
+}

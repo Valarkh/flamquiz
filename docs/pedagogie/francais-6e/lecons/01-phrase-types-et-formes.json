@@ -1,0 +1,264 @@
+{
+ "id": "6e.francais.grammaire.phrase-types-et-formes",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "grammaire",
+ "chapitre": "La phrase",
+ "ordre": 1,
+ "titre": "La phrase : types et formes",
+ "objectif": "Reconnaître le type et la forme d’une phrase et passer de l’un à l’autre.",
+ "attendus": "Analyser la phrase ; terminologie du programme : types déclaratif, interrogatif, impératif ; formes négative et exclamative.",
+ "prerequis": [],
+ "cours": [
+  "Une phrase a un sens, commence par une majuscule et se termine par un point (. ? ! …).",
+  "Son TYPE dit ce que l’on fait avec elle : on informe (déclarative), on questionne (interrogative), on donne un ordre ou un conseil (impérative). Une phrase a un seul des trois types.",
+  "Sa FORME s’ajoute au type : elle peut être négative, exclamative, les deux, ou aucune.",
+  "La négation entoure souvent le verbe avec deux mots : ne … pas, ne … jamais, ne … plus, ne … rien."
+ ],
+ "definitions": {
+  "phrase déclarative": "phrase qui donne une information ou un avis",
+  "phrase interrogative": "phrase qui pose une question",
+  "phrase impérative": "phrase qui ordonne, interdit ou conseille",
+  "forme exclamative": "forme qui exprime une émotion forte",
+  "forme négative": "forme qui nie, à l’aide d’une négation"
+ },
+ "regles": [
+  "Un seul type par phrase ; les formes se combinent avec le type.",
+  "À l’écrit, la négation garde « ne » (ou « n’ »)."
+ ],
+ "exemples": [
+  {
+   "phrase": "Le train arrive.",
+   "explication": "Déclarative : on informe."
+  },
+  {
+   "phrase": "Viens-tu ?",
+   "explication": "Interrogative : question, sujet placé après le verbe."
+  },
+  {
+   "phrase": "Ne cours pas !",
+   "explication": "Impérative, négative et exclamative : trois renseignements, un seul type."
+  }
+ ],
+ "methode": [
+  "Demande : informe-t-on, questionne-t-on ou ordonne-t-on ? Tu as le type.",
+  "Cherche une négation : forme négative.",
+  "Regarde si la phrase exprime une émotion avec « ! » : forme exclamative."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Croire que « exclamative » est un type.",
+   "origine": "Le point d’exclamation est très visible ; ici c’est une forme qui s’ajoute au type."
+  },
+  {
+   "erreur": "Oublier « ne » à l’écrit (« Je sais pas »).",
+   "origine": "On écrit comme on parle ; l’écrit soigné garde les deux éléments."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Combien de types une phrase peut-elle avoir à la fois ?",
+   "reponse_attendue": "Un seul : déclaratif, interrogatif ou impératif.",
+   "explication": "Les formes négative et exclamative s’ajoutent au type, elles n’en créent pas un second.",
+   "criteres_de_correction": [
+    "répond un seul",
+    "ne compte pas « exclamative » comme un type"
+   ]
+  },
+  {
+   "question": "Comment transforme-t-on « Tu ranges. » en phrase impérative ?",
+   "reponse_attendue": "« Range. » On supprime le sujet et on retire le -s du verbe en -er.",
+   "explication": "À l’impératif, le sujet n’est pas exprimé ; « range » s’écrit sans -s.",
+   "criteres_de_correction": [
+    "écrit « Range » sans sujet",
+    "n’écrit pas de -s"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Identifier type et forme de 5 phrases nouvelles et en transformer 2 sans erreur.",
+ "references": [
+  "C3-2025 : Sixième, Grammaire et orthographe grammaticale"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier un type",
+   "enonce": "Quel est le type de « Ferme la fenêtre. » ?",
+   "choix": [
+    "déclaratif",
+    "impératif",
+    "interrogatif"
+   ],
+   "reponse": 1,
+   "explication": "La phrase donne un ordre.",
+   "retours_erreurs": {
+    "0": "Le point final ne suffit pas : on n’informe pas, on demande d’agir.",
+    "2": "Aucune question n’est posée."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.phrase-types-et-formes:q06",
+   "id": "6e.francais.grammaire.phrase-types-et-formes:q01",
+   "lecon": "6e.francais.grammaire.phrase-types-et-formes",
+   "niveau": "6e",
+   "notion": "La phrase : types et formes",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-types-et-formes:q07"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier un type",
+   "enonce": "Quel est le type de « Est-ce que la mer est loin ? » ?",
+   "choix": [
+    "interrogatif",
+    "déclaratif",
+    "impératif"
+   ],
+   "reponse": 0,
+   "explication": "C’est une question.",
+   "retours_erreurs": {
+    "1": "On demande une information au lieu d’en donner une.",
+    "2": "Personne ne reçoit d’ordre."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.phrase-types-et-formes:q06",
+   "id": "6e.francais.grammaire.phrase-types-et-formes:q02",
+   "lecon": "6e.francais.grammaire.phrase-types-et-formes",
+   "niveau": "6e",
+   "notion": "La phrase : types et formes",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-types-et-formes:q07"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier une forme",
+   "enonce": "« Je n’ai jamais vu la neige. » Cette phrase est :",
+   "choix": [
+    "impérative et négative",
+    "interrogative",
+    "déclarative et négative"
+   ],
+   "reponse": 2,
+   "explication": "Elle informe (déclarative) et nie avec « ne … jamais ».",
+   "retours_erreurs": {
+    "0": "Elle ne donne pas d’ordre.",
+    "1": "Elle ne pose pas de question."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.phrase-types-et-formes:q06",
+   "id": "6e.francais.grammaire.phrase-types-et-formes:q03",
+   "lecon": "6e.francais.grammaire.phrase-types-et-formes",
+   "niveau": "6e",
+   "notion": "La phrase : types et formes",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-types-et-formes:q07"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "distinguer type et forme",
+   "enonce": "Laquelle de ces étiquettes désigne une forme et non un type ?",
+   "choix": [
+    "exclamative",
+    "interrogative",
+    "impérative"
+   ],
+   "reponse": 0,
+   "explication": "Exclamative et négative sont des formes.",
+   "retours_erreurs": {
+    "1": "C’est l’un des trois types.",
+    "2": "C’est l’un des trois types."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.phrase-types-et-formes:q06",
+   "id": "6e.francais.grammaire.phrase-types-et-formes:q04",
+   "lecon": "6e.francais.grammaire.phrase-types-et-formes",
+   "niveau": "6e",
+   "notion": "La phrase : types et formes",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-types-et-formes:q07"
+  },
+  {
+   "type": "qcm",
+   "palier": "reinvestissement",
+   "competence": "analyser une phrase",
+   "enonce": "« Quel beau village ! » Que peut-on affirmer ?",
+   "choix": [
+    "c’est une question",
+    "elle est de forme négative",
+    "elle est de forme exclamative"
+   ],
+   "reponse": 2,
+   "explication": "Elle exprime une émotion, ici l’admiration.",
+   "retours_erreurs": {
+    "0": "« Quel » n’interroge pas ici : il n’y a pas de réponse attendue.",
+    "1": "Aucun mot de négation."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.phrase-types-et-formes:q06",
+   "id": "6e.francais.grammaire.phrase-types-et-formes:q05",
+   "lecon": "6e.francais.grammaire.phrase-types-et-formes",
+   "niveau": "6e",
+   "notion": "La phrase : types et formes",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-types-et-formes:q07"
+  },
+  {
+   "type": "transformation",
+   "palier": "application",
+   "competence": "transformer",
+   "enonce": "Mets à la forme négative, avec « plus » : « Le magasin est ouvert. »",
+   "reponse_attendue": [
+    "Le magasin n’est plus ouvert."
+   ],
+   "explication": "« n’ … plus » entoure le verbe ; « ne » s’élide devant une voyelle.",
+   "difficulte": 1,
+   "id": "6e.francais.grammaire.phrase-types-et-formes:q06",
+   "lecon": "6e.francais.grammaire.phrase-types-et-formes",
+   "niveau": "6e",
+   "notion": "La phrase : types et formes",
+   "source": "C3-2025"
+  },
+  {
+   "type": "transformation",
+   "palier": "transfert",
+   "competence": "changer de type",
+   "enonce": "Un ami oublie toujours son cahier. Écris-lui le même conseil sous forme impérative puis sous forme de question.",
+   "reponse_attendue": [
+    "Exemple : « Pense à ton cahier. » / « As-tu pensé à ton cahier ? »"
+   ],
+   "explication": "Le sens reste proche, le type change.",
+   "difficulte": 3,
+   "criteres": [
+    "une phrase impérative sans sujet exprimé",
+    "une phrase interrogative avec « ? »"
+   ],
+   "id": "6e.francais.grammaire.phrase-types-et-formes:q07",
+   "lecon": "6e.francais.grammaire.phrase-types-et-formes",
+   "niveau": "6e",
+   "notion": "La phrase : types et formes",
+   "source": "C3-2025"
+  },
+  {
+   "type": "classement",
+   "palier": "application",
+   "competence": "classer",
+   "enonce": "Classe par type : « Il pleut. » ; « Où vas-tu ? » ; « Attends-moi. »",
+   "reponse_attendue": [
+    "déclarative : Il pleut.",
+    "interrogative : Où vas-tu ?",
+    "impérative : Attends-moi."
+   ],
+   "explication": "On informe, on questionne, on ordonne.",
+   "difficulte": 1,
+   "id": "6e.francais.grammaire.phrase-types-et-formes:q08",
+   "lecon": "6e.francais.grammaire.phrase-types-et-formes",
+   "niveau": "6e",
+   "notion": "La phrase : types et formes",
+   "source": "C3-2025"
+  }
+ ]
+}

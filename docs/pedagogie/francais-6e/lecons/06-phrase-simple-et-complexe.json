@@ -1,0 +1,401 @@
+{
+ "id": "6e.francais.grammaire.phrase-simple-et-complexe",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "grammaire",
+ "chapitre": "La phrase",
+ "ordre": 6,
+ "titre": "Phrase simple, phrase complexe et propositions",
+ "objectif": "Compter les propositions d’une phrase, distinguer indépendante, principale et subordonnée, et nommer le lien entre propositions.",
+ "attendus": "GP1 : comprendre la notion de proposition ; GP2 : distinguer phrase simple et phrase complexe ; GP3 : identifier juxtaposition, coordination, subordination.",
+ "prerequis": [
+  "6e.francais.grammaire.verbe-et-sujet"
+ ],
+ "cours": [
+  "Une proposition est un groupe de mots organisé autour d’un verbe conjugué, avec son sujet. À l’impératif, le sujet n’est pas écrit : « Viens ».",
+  "Pour compter les propositions, on compte les verbes conjugués. Un temps composé compte pour un seul verbe ; un infinitif ne compte pas.",
+  "Une phrase simple contient une proposition. Une phrase complexe en contient au moins deux.",
+  "Une proposition indépendante ne dépend d’aucune autre et n’en fait dépendre aucune : « Le soleil se lève ».",
+  "Des indépendantes peuvent être juxtaposées (, ; :) ou coordonnées (mais, ou, et, donc, or, ni, car).",
+  "Dans la subordination, une proposition subordonnée dépend d’une autre. Elle commence ici par une conjonction de subordination : que, quand, lorsque, parce que, puisque, comme, si.",
+  "La proposition dont dépend la subordonnée s’appelle la proposition principale : « [Je reste à la maison] [parce qu’il pleut]. » La première est principale, la seconde subordonnée.",
+  "La subordonnée peut venir avant la principale : « [Quand la cloche sonne,] [nous sortons]. » L’ordre ne dit pas laquelle est principale : c’est le mot subordonnant qui signale la subordonnée.",
+  "Une principale peut être courte et avoir besoin de la subordonnée pour que le sens soit complet : « [Je pense] [que tu as raison]. »"
+ ],
+ "definitions": {
+  "proposition": "groupe organisé autour d’un verbe conjugué",
+  "phrase simple": "phrase d’une seule proposition",
+  "phrase complexe": "phrase d’au moins deux propositions",
+  "proposition indépendante": "proposition qui ne dépend d’aucune autre et dont aucune ne dépend",
+  "proposition subordonnée": "proposition qui dépend d’une autre et commence ici par un mot subordonnant",
+  "proposition principale": "proposition dont dépend une subordonnée",
+  "conjonction de coordination": "mot qui relie des éléments de même niveau",
+  "conjonction de subordination": "mot qui introduit une subordonnée"
+ },
+ "regles": [
+  "Autant de verbes conjugués, autant de propositions.",
+  "La subordonnée commence au mot subordonnant.",
+  "La principale ne commence pas forcément la phrase.",
+  "La longueur d’une phrase ne dit pas si elle est complexe."
+ ],
+ "exemples": [
+  {
+   "phrase": "Le vieux chien noir du voisin dort devant la porte.",
+   "explication": "Un verbe : phrase simple, malgré sa longueur."
+  },
+  {
+   "phrase": "Il pleut, je reste.",
+   "explication": "Deux indépendantes juxtaposées."
+  },
+  {
+   "phrase": "Il pleut, donc je reste.",
+   "explication": "Deux indépendantes coordonnées par « donc »."
+  },
+  {
+   "phrase": "Je reste parce qu’il pleut.",
+   "explication": "Principale « Je reste » ; subordonnée « parce qu’il pleut »."
+  },
+  {
+   "phrase": "Lorsque le film commence, la salle devient noire.",
+   "explication": "Subordonnée placée en tête, principale ensuite."
+  }
+ ],
+ "methode": [
+  "Souligne les verbes conjugués et compte-les.",
+  "Cherche le mot ou le signe qui relie.",
+  "S’il y a un subordonnant, mets entre crochets la subordonnée, depuis ce mot jusqu’à la fin de son groupe.",
+  "Ce qui la commande est la principale.",
+  "Sinon, les propositions sont indépendantes."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Compter l’auxiliaire et le participe comme deux verbes.",
+   "origine": "Deux mots pour une seule forme."
+  },
+  {
+   "erreur": "Appeler « principale » la première proposition.",
+   "origine": "Confusion entre la place et la dépendance."
+  },
+  {
+   "erreur": "Croire que « car » subordonne.",
+   "origine": "« car » et « parce que » ont un sens proche ; leur classe diffère."
+  },
+  {
+   "erreur": "Arrêter la subordonnée au subordonnant.",
+   "origine": "Le mot annonce la proposition, qui comprend aussi son sujet, son verbe et ses compléments."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Pourquoi « Il a mangé une pomme » ne contient-il qu’une proposition ?",
+   "reponse_attendue": "Parce qu’il n’y a qu’un verbe conjugué, « a mangé », à un temps composé.",
+   "explication": "L’auxiliaire et le participe forment un seul verbe.",
+   "criteres_de_correction": [
+    "dit qu’il y a un seul verbe",
+    "mentionne le temps composé ou l’auxiliaire"
+   ]
+  },
+  {
+   "question": "Quelle différence y a-t-il entre juxtaposition et coordination ?",
+   "reponse_attendue": "La juxtaposition relie par un signe de ponctuation seul ; la coordination emploie un mot coordonnant.",
+   "explication": "« Il neige, je rentre » / « Il neige, donc je rentre ».",
+   "criteres_de_correction": [
+    "cite la ponctuation",
+    "cite le mot coordonnant"
+   ]
+  },
+  {
+   "question": "Dans « Quand tu arriveras, nous mangerons », quelle est la principale ? Pourquoi ?",
+   "reponse_attendue": "« nous mangerons » : la proposition « Quand tu arriveras » en dépend et commence par un subordonnant.",
+   "explication": "La principale peut être placée après.",
+   "criteres_de_correction": [
+    "désigne « nous mangerons »",
+    "justifie par la dépendance ou le subordonnant, pas par la place"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Sur des phrases nouvelles : compter les propositions, délimiter principale et subordonnée, y compris quand la subordonnée est en tête, et nommer le lien.",
+ "references": [
+  "C3-2025 : Sixième, Grammaire et orthographe grammaticale"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "simple ou complexe",
+   "enonce": "« Mon petit frère a construit une immense tour avec ses cubes. » Cette phrase est :",
+   "choix": [
+    "complexe",
+    "simple",
+    "une suite de deux phrases"
+   ],
+   "reponse": 1,
+   "explication": "Un seul verbe conjugué : « a construit ».",
+   "retours_erreurs": {
+    "0": "La phrase est longue et le verbe a deux mots, mais il n’y a qu’une forme verbale.",
+    "2": "Il n’y a qu’une majuscule au début et un point à la fin : c’est une seule phrase."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.phrase-simple-et-complexe:q06",
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q01",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-simple-et-complexe:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "juxtaposition",
+   "enonce": "« Le vent souffle ; les volets claquent. » Les propositions sont :",
+   "choix": [
+    "juxtaposées",
+    "coordonnées",
+    "subordonnées"
+   ],
+   "reponse": 0,
+   "explication": "Seul le point-virgule les relie.",
+   "retours_erreurs": {
+    "1": "Il n’y a pas de mot coordonnant.",
+    "2": "Aucune ne dépend de l’autre par un subordonnant."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.phrase-simple-et-complexe:q06",
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q02",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-simple-et-complexe:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "coordination",
+   "enonce": "« Je voulais sortir, mais il neigeait. » Le mode de liaison est :",
+   "choix": [
+    "juxtaposition",
+    "subordination",
+    "coordination"
+   ],
+   "reponse": 2,
+   "explication": "« mais » est un coordonnant.",
+   "retours_erreurs": {
+    "0": "La virgule est accompagnée d’un mot de liaison : c’est lui qui coordonne.",
+    "1": "« mais » ne subordonne pas."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.phrase-simple-et-complexe:q06",
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q03",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-simple-et-complexe:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "subordination",
+   "enonce": "Quel mot introduit la proposition subordonnée dans « Nous partirons quand tu seras prêt » ?",
+   "choix": [
+    "Nous",
+    "quand",
+    "prêt"
+   ],
+   "reponse": 1,
+   "explication": "« quand » introduit la subordonnée « quand tu seras prêt ».",
+   "retours_erreurs": {
+    "0": "« Nous » est le sujet de la première proposition.",
+    "2": "« prêt » est un attribut du sujet."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.phrase-simple-et-complexe:q06",
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q04",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-simple-et-complexe:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "compter",
+   "enonce": "Combien de propositions dans « J’espère que tu viendras et que tu resteras. » ?",
+   "choix": [
+    "deux",
+    "une",
+    "trois"
+   ],
+   "reponse": 2,
+   "explication": "Trois verbes conjugués : espère, viendras, resteras.",
+   "retours_erreurs": {
+    "0": "La dernière proposition, après « et », a son propre verbe.",
+    "1": "Il y a plusieurs verbes conjugués."
+   },
+   "difficulte": 3,
+   "consolidation": "6e.francais.grammaire.phrase-simple-et-complexe:q06",
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q05",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-simple-et-complexe:q08"
+  },
+  {
+   "type": "classement",
+   "palier": "application",
+   "competence": "classer",
+   "enonce": "Simple ou complexe : « Les oiseaux partent vers le sud. » ; « Quand l’automne arrive, ils partent. »",
+   "reponse_attendue": [
+    "simple",
+    "complexe"
+   ],
+   "explication": "Un verbe, puis deux verbes conjugués.",
+   "difficulte": 1,
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q06",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "relier",
+   "enonce": "Relie de trois façons : « J’ai faim. Je prends une pomme. »",
+   "reponse_attendue": [
+    "J’ai faim, je prends une pomme.",
+    "J’ai faim donc je prends une pomme.",
+    "Comme j’ai faim, je prends une pomme."
+   ],
+   "explication": "Juxtaposition, coordination, subordination.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q07",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Raconte un départ en voyage en trois phrases : une simple, une avec coordination, une avec subordination.",
+   "reponse_attendue": [
+    "Exemple : « Le train entre en gare. Je prends ma valise et je monte. Je suis content parce que je vais voir la mer. »"
+   ],
+   "explication": "On vérifie les verbes conjugués et les liens.",
+   "difficulte": 3,
+   "criteres": [
+    "une phrase à un seul verbe conjugué",
+    "deux propositions reliées par un coordonnant",
+    "une subordonnée introduite par une conjonction"
+   ],
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q08",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier la principale",
+   "enonce": "Dans « Je dors quand la maison est calme », quelle est la proposition principale ?",
+   "choix": [
+    "quand la maison est calme",
+    "la maison",
+    "Je dors"
+   ],
+   "reponse": 2,
+   "explication": "La subordonnée commence à « quand » et dépend de « Je dors ».",
+   "retours_erreurs": {
+    "0": "C’est la subordonnée : elle commence par « quand ».",
+    "1": "Ce groupe n’a pas de verbe : ce n’est pas une proposition."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.phrase-simple-et-complexe:q06",
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q09",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-simple-et-complexe:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "délimiter la subordonnée",
+   "enonce": "« Comme il fait froid, Lila met un bonnet. » Quelle est la subordonnée ?",
+   "choix": [
+    "Comme il fait froid",
+    "Lila met un bonnet",
+    "Comme"
+   ],
+   "reponse": 0,
+   "explication": "Elle commence au subordonnant et comprend son sujet et son verbe.",
+   "retours_erreurs": {
+    "1": "C’est la principale.",
+    "2": "« Comme » introduit la subordonnée mais ne la forme pas à lui seul."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.phrase-simple-et-complexe:q06",
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q10",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-simple-et-complexe:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "distinguer les liens",
+   "enonce": "Quelle phrase contient une subordonnée ?",
+   "choix": [
+    "Il tousse, car il a pris froid.",
+    "Il tousse parce qu’il a pris froid.",
+    "Il a pris froid ; il tousse."
+   ],
+   "reponse": 1,
+   "explication": "« parce que » est une conjonction de subordination.",
+   "retours_erreurs": {
+    "0": "« car » coordonne deux indépendantes.",
+    "2": "Le point-virgule juxtapose."
+   },
+   "difficulte": 3,
+   "consolidation": "6e.francais.grammaire.phrase-simple-et-complexe:q06",
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q11",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.phrase-simple-et-complexe:q08"
+  },
+  {
+   "type": "identification",
+   "palier": "reinvestissement",
+   "competence": "analyser",
+   "enonce": "Mets les propositions entre crochets et nomme-les : « Lorsque la nuit tombe, les lampadaires s’allument. »",
+   "reponse_attendue": [
+    "[Lorsque la nuit tombe] : subordonnée",
+    "[les lampadaires s’allument] : principale"
+   ],
+   "explication": "La subordonnée précède ici la principale.",
+   "difficulte": 3,
+   "criteres": [
+    "deux propositions délimitées",
+    "noms principale et subordonnée bien attribués"
+   ],
+   "id": "6e.francais.grammaire.phrase-simple-et-complexe:q12",
+   "lecon": "6e.francais.grammaire.phrase-simple-et-complexe",
+   "niveau": "6e",
+   "notion": "Phrase simple, phrase complexe et propositions",
+   "source": "C3-2025"
+  }
+ ]
+}

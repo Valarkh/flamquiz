@@ -1,0 +1,370 @@
+{
+ "id": "6e.francais.grammaire.verbe-et-sujet",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "grammaire",
+ "chapitre": "La phrase",
+ "ordre": 2,
+ "titre": "Le verbe conjugué, le sujet et leur accord",
+ "objectif": "Trouver le verbe conjugué (à un temps simple ou composé) et son sujet, puis accorder en justifiant.",
+ "attendus": "GA1 : consolider l’analyse de la phrase simple ; OG3 : raisonner sur l’accord entre le sujet et le verbe.",
+ "prerequis": [
+  "6e.francais.grammaire.manipulations-syntaxiques"
+ ],
+ "cours": [
+  "Le verbe conjugué change quand on change le temps : « Les chiens jouent » devient « Les chiens jouaient ». On peut aussi l’encadrer par « ne … pas ».",
+  "À un temps composé, le verbe conjugué tient en deux mots : un auxiliaire (avoir ou être) et un participe passé. « Les chiens ont joué » contient un seul verbe, « ont joué ». La négation entoure l’auxiliaire : « Les chiens n’ont pas joué ».",
+  "Le sujet répond à la question « qui est-ce qui … ? » ou « qu’est-ce qui … ? ». On le vérifie en l’encadrant : « c’est … qui » ou « ce sont … qui ».",
+  "Le sujet peut être un pronom (il, nous), un nom propre, un groupe nominal, plusieurs groupes reliés, ou un infinitif (« Lire me détend »).",
+  "Le sujet est souvent avant le verbe, mais pas toujours : « Où va ce train ? », « Dans la cour jouent les enfants. »",
+  "Dans un groupe nominal sujet, c’est le nom noyau qui commande l’accord : « La boîte des crayons est vide ».",
+  "Un petit mot placé juste avant le verbe n’est pas forcément le sujet : dans « Je les vois », le sujet est « je » ; « les » est un complément.",
+  "Quand le sujet réunit plusieurs personnes : « toi et moi » équivaut à « nous » (Toi et moi partons) ; « toi et lui » équivaut à « vous » (Toi et lui partez)."
+ ],
+ "definitions": {
+  "verbe conjugué": "mot qui varie selon le temps et la personne",
+  "sujet": "mot ou groupe avec lequel le verbe s’accorde",
+  "nom noyau": "nom principal d’un groupe nominal",
+  "temps composé": "forme verbale faite d’un auxiliaire et d’un participe passé",
+  "pronom sujet": "pronom qui a la fonction de sujet"
+ },
+ "regles": [
+  "Le verbe, ou l’auxiliaire d’un temps composé, s’accorde en personne et en nombre avec son sujet.",
+  "Deux sujets singuliers reliés par « et » donnent ici un verbe au pluriel.",
+  "La place d’un mot ne prouve pas qu’il est sujet."
+ ],
+ "exemples": [
+  {
+   "phrase": "Mon frère et ma sœur chantent.",
+   "explication": "Deux groupes sujets : 3e personne du pluriel."
+  },
+  {
+   "phrase": "Au loin brille une lampe.",
+   "explication": "« C’est une lampe qui brille » : le sujet est après le verbe."
+  },
+  {
+   "phrase": "Les voisines ont préparé une tarte.",
+   "explication": "Un seul verbe, « ont préparé » ; l’auxiliaire s’accorde avec « les voisines »."
+  },
+  {
+   "phrase": "Il nous appelle.",
+   "explication": "Sujet « il » ; « nous » est complément, le verbe reste au singulier."
+  },
+  {
+   "phrase": "Toi et moi préparons le repas.",
+   "explication": "Toi + moi = nous."
+  }
+ ],
+ "methode": [
+  "Change le temps pour repérer le verbe ; prends l’auxiliaire avec le participe.",
+  "Pose « qui est-ce qui … ? » puis vérifie avec « c’est … qui ».",
+  "Cherche le nom noyau.",
+  "Remplace le sujet par un pronom (il, elle, nous, vous, ils, elles).",
+  "Accorde, puis relis."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Accorder avec le nom le plus proche.",
+   "origine": "Le nom placé près du verbe complète parfois le noyau sans être le sujet."
+  },
+  {
+   "erreur": "Accorder avec un pronom complément : « Je les voient ».",
+   "origine": "« les » précède le verbe et porte une marque de pluriel."
+  },
+  {
+   "erreur": "Compter deux verbes dans « a joué ».",
+   "origine": "La forme composée s’écrit en deux mots."
+  },
+  {
+   "erreur": "Confondre le -ent du verbe et le -s du nom.",
+   "origine": "Les deux signalent le pluriel, sur des classes de mots différentes."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Pourquoi « voisins » ne commande-t-il pas le verbe dans « Le chien des voisins aboie » ?",
+   "reponse_attendue": "Parce que le nom noyau du sujet est « chien » ; « des voisins » le complète.",
+   "explication": "C’est le chien qui aboie, pas les voisins.",
+   "criteres_de_correction": [
+    "nomme « chien » comme noyau",
+    "indique que « des voisins » complète ce nom"
+   ]
+  },
+  {
+   "question": "Comment vérifier un sujet placé après le verbe ?",
+   "reponse_attendue": "On l’encadre avec « c’est … qui » ou « ce sont … qui », ou on demande « qui est-ce qui … ? ».",
+   "explication": "« Dans la cour jouent les enfants » : ce sont les enfants qui jouent.",
+   "criteres_de_correction": [
+    "cite une manipulation",
+    "l’applique à un exemple ou l’explique"
+   ]
+  },
+  {
+   "question": "Dans « Nous avons fini », combien y a-t-il de verbes conjugués ?",
+   "reponse_attendue": "Un seul : « avons fini ».",
+   "explication": "« avons » est l’auxiliaire, « fini » le participe passé.",
+   "criteres_de_correction": [
+    "répond un",
+    "nomme l’auxiliaire et le participe comme une même forme"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Sur des phrases nouvelles : trouver verbe et sujet dans 5 phrases (dont un temps composé, un sujet inversé, un pronom complément) et justifier 3 accords.",
+ "references": [
+  "C3-2025 : Sixième, Grammaire et orthographe grammaticale"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier le verbe",
+   "enonce": "Dans « Les élèves rangent la classe », quel est le verbe conjugué ?",
+   "choix": [
+    "rangent",
+    "classe",
+    "élèves"
+   ],
+   "reponse": 0,
+   "explication": "On peut dire « rangeront » et « ne rangent pas ».",
+   "retours_erreurs": {
+    "1": "« classe » est précédé d’un déterminant : c’est un nom.",
+    "2": "« élèves » désigne ceux qui rangent : c’est le sujet."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.verbe-et-sujet:q06",
+   "id": "6e.francais.grammaire.verbe-et-sujet:q01",
+   "lecon": "6e.francais.grammaire.verbe-et-sujet",
+   "niveau": "6e",
+   "notion": "Le verbe conjugué, le sujet et leur accord",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.verbe-et-sujet:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "accorder",
+   "enonce": "La boîte des crayons ___ sur la table.",
+   "choix": [
+    "sont",
+    "est",
+    "êtes"
+   ],
+   "reponse": 1,
+   "explication": "Le noyau du sujet est « boîte », au singulier.",
+   "retours_erreurs": {
+    "0": "Tu as accordé avec « crayons », qui complète « boîte ».",
+    "2": "« êtes » correspond à « vous »."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.verbe-et-sujet:q06",
+   "id": "6e.francais.grammaire.verbe-et-sujet:q02",
+   "lecon": "6e.francais.grammaire.verbe-et-sujet",
+   "niveau": "6e",
+   "notion": "Le verbe conjugué, le sujet et leur accord",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.verbe-et-sujet:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "accorder",
+   "enonce": "Dans le jardin ___ deux oiseaux.",
+   "choix": [
+    "chante",
+    "chantes",
+    "chantent"
+   ],
+   "reponse": 2,
+   "explication": "Le sujet « deux oiseaux » est après le verbe.",
+   "retours_erreurs": {
+    "0": "« le jardin » n’est pas le sujet : il est introduit par « dans ».",
+    "1": "« -es » correspond à « tu »."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.verbe-et-sujet:q06",
+   "id": "6e.francais.grammaire.verbe-et-sujet:q03",
+   "lecon": "6e.francais.grammaire.verbe-et-sujet",
+   "niveau": "6e",
+   "notion": "Le verbe conjugué, le sujet et leur accord",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.verbe-et-sujet:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "méthode",
+   "enonce": "Quelle formule aide à repérer le sujet ?",
+   "choix": [
+    "avant … il y a",
+    "c’est … qui",
+    "très …"
+   ],
+   "reponse": 1,
+   "explication": "« C’est le chien qui aboie » isole le sujet.",
+   "retours_erreurs": {
+    "0": "La place ne suffit pas : le sujet peut suivre le verbe.",
+    "2": "Cette manipulation sert à repérer un adjectif, pas un sujet."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.verbe-et-sujet:q06",
+   "id": "6e.francais.grammaire.verbe-et-sujet:q04",
+   "lecon": "6e.francais.grammaire.verbe-et-sujet",
+   "niveau": "6e",
+   "notion": "Le verbe conjugué, le sujet et leur accord",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.verbe-et-sujet:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "reinvestissement",
+   "competence": "accorder",
+   "enonce": "Paul et Lina ___ tôt.",
+   "choix": [
+    "partent",
+    "partez",
+    "partons"
+   ],
+   "reponse": 0,
+   "explication": "Deux sujets coordonnés : 3e personne du pluriel.",
+   "retours_erreurs": {
+    "1": "« partez » correspond à « vous » ; ici on parle d’eux.",
+    "2": "« partons » correspond à « nous » ; celui qui parle n’est pas compris."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.verbe-et-sujet:q06",
+   "id": "6e.francais.grammaire.verbe-et-sujet:q05",
+   "lecon": "6e.francais.grammaire.verbe-et-sujet",
+   "niveau": "6e",
+   "notion": "Le verbe conjugué, le sujet et leur accord",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.verbe-et-sujet:q08"
+  },
+  {
+   "type": "identification",
+   "palier": "application",
+   "competence": "repérer le sujet",
+   "enonce": "Relève le sujet : « Chaque matin, le fils du boulanger ouvre la boutique. »",
+   "reponse_attendue": [
+    "le fils du boulanger"
+   ],
+   "explication": "« C’est le fils du boulanger qui ouvre ». « Chaque matin » se déplace : ce n’est pas le sujet.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.verbe-et-sujet:q06",
+   "lecon": "6e.francais.grammaire.verbe-et-sujet",
+   "niveau": "6e",
+   "notion": "Le verbe conjugué, le sujet et leur accord",
+   "source": "C3-2025"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "accorder la chaîne",
+   "enonce": "Mets le sujet au pluriel : « Le cheval du fermier galope. »",
+   "reponse_attendue": [
+    "Les chevaux du fermier galopent."
+   ],
+   "explication": "Cheval → chevaux ; le verbe suit le noyau.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.verbe-et-sujet:q07",
+   "lecon": "6e.francais.grammaire.verbe-et-sujet",
+   "niveau": "6e",
+   "notion": "Le verbe conjugué, le sujet et leur accord",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris deux phrases sur un sport : une avec un sujet suivi d’un complément au pluriel, une avec le sujet après le verbe.",
+   "reponse_attendue": [
+    "Exemples : « Le capitaine des joueurs salue. » « Sur le terrain courent les enfants. »"
+   ],
+   "explication": "On vérifie l’accord avec le noyau.",
+   "difficulte": 3,
+   "criteres": [
+    "verbe accordé avec le noyau dans les deux phrases"
+   ],
+   "id": "6e.francais.grammaire.verbe-et-sujet:q08",
+   "lecon": "6e.francais.grammaire.verbe-et-sujet",
+   "niveau": "6e",
+   "notion": "Le verbe conjugué, le sujet et leur accord",
+   "source": "C3-2025"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier un temps composé",
+   "enonce": "Dans « Les enfants ont rangé leurs affaires », quel est le verbe conjugué ?",
+   "choix": [
+    "ont rangé",
+    "rangé leurs",
+    "Les enfants"
+   ],
+   "reponse": 0,
+   "explication": "Auxiliaire « ont » et participe « rangé » forment une seule forme verbale.",
+   "retours_erreurs": {
+    "1": "« leurs » est un déterminant, et il manque l’auxiliaire.",
+    "2": "C’est le groupe sujet, pas le verbe."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.verbe-et-sujet:q06",
+   "id": "6e.francais.grammaire.verbe-et-sujet:q09",
+   "lecon": "6e.francais.grammaire.verbe-et-sujet",
+   "niveau": "6e",
+   "notion": "Le verbe conjugué, le sujet et leur accord",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.verbe-et-sujet:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "reinvestissement",
+   "competence": "ne pas confondre sujet et complément",
+   "enonce": "« Les histoires de Zoé, je les ___ toutes. » (verbe connaître au présent)",
+   "choix": [
+    "connaissent",
+    "connais",
+    "connaît"
+   ],
+   "reponse": 1,
+   "explication": "Le sujet est « je » ; « les » est un complément.",
+   "retours_erreurs": {
+    "0": "Tu as accordé avec « les » ou « les histoires ».",
+    "2": "« connaît » correspond à il ou elle."
+   },
+   "difficulte": 3,
+   "consolidation": "6e.francais.grammaire.verbe-et-sujet:q06",
+   "id": "6e.francais.grammaire.verbe-et-sujet:q10",
+   "lecon": "6e.francais.grammaire.verbe-et-sujet",
+   "niveau": "6e",
+   "notion": "Le verbe conjugué, le sujet et leur accord",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.verbe-et-sujet:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "accorder avec plusieurs personnes",
+   "enonce": "« Ton cousin et toi ___ demain. »",
+   "choix": [
+    "arrivez",
+    "arrivent",
+    "arrives"
+   ],
+   "reponse": 0,
+   "explication": "Ton cousin + toi = vous.",
+   "retours_erreurs": {
+    "1": "« ils » ne comprendrait pas la personne à qui l’on parle.",
+    "2": "Tu n’as accordé qu’avec « toi »."
+   },
+   "difficulte": 3,
+   "consolidation": "6e.francais.grammaire.verbe-et-sujet:q06",
+   "id": "6e.francais.grammaire.verbe-et-sujet:q11",
+   "lecon": "6e.francais.grammaire.verbe-et-sujet",
+   "niveau": "6e",
+   "notion": "Le verbe conjugué, le sujet et leur accord",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.verbe-et-sujet:q08"
+  }
+ ]
+}

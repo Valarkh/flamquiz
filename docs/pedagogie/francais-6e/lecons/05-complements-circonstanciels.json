@@ -1,0 +1,265 @@
+{
+ "id": "6e.francais.grammaire.complements-circonstanciels",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "grammaire",
+ "chapitre": "La phrase",
+ "ordre": 5,
+ "titre": "Les compléments circonstanciels de temps, lieu et cause",
+ "objectif": "Repérer un complément circonstanciel et dire s’il exprime le temps, le lieu ou la cause.",
+ "attendus": "Maîtriser en fin de cycle 3 la distinction des compléments circonstanciels de temps, lieu et cause.",
+ "prerequis": [
+  "6e.francais.grammaire.verbe-et-sujet"
+ ],
+ "cours": [
+  "Le complément circonstanciel précise les circonstances : quand, où, pourquoi.",
+  "Dans la phrase de base, il est généralement facultatif et souvent déplaçable : « Le soir, il lit. » / « Il lit le soir. »",
+  "Attention : certains compléments de lieu sont exigés par le verbe (« Je vais à Lyon »). Ils ne sont pas supprimables ; au collège, on les traite comme un cas à part.",
+  "Le sens compte : on demande « quand ? », « où ? », « pour quelle raison ? »."
+ ],
+ "definitions": {
+  "complément circonstanciel": "complément qui précise une circonstance de l’action"
+ },
+ "regles": [
+  "Tester la suppression et le déplacement.",
+  "La réponse à la question précise la sorte : temps, lieu ou cause."
+ ],
+ "exemples": [
+  {
+   "phrase": "Depuis lundi, il neige.",
+   "explication": "Temps ; déplaçable et supprimable."
+  },
+  {
+   "phrase": "Les enfants jouent dans la cour.",
+   "explication": "Lieu."
+  },
+  {
+   "phrase": "La route est fermée à cause du verglas.",
+   "explication": "Cause."
+  }
+ ],
+ "methode": [
+  "Supprime le groupe : la phrase reste-t-elle correcte ?",
+  "Déplace-le.",
+  "Pose la question : quand, où, pourquoi ?"
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Confondre complément circonstanciel et COD.",
+   "origine": "« Il mange le midi » : « le midi » dit quand, il ne dit pas quoi."
+  },
+  {
+   "erreur": "Reconnaître la sorte d’après la préposition seule.",
+   "origine": "« à » peut indiquer un lieu ou un temps."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Quelles manipulations aident à repérer un complément circonstanciel ?",
+   "reponse_attendue": "Le déplacer et le supprimer, puis poser la question où, quand ou pourquoi.",
+   "explication": "Il est généralement mobile et facultatif ; certains compléments de lieu exigés par le verbe font exception.",
+   "criteres_de_correction": [
+    "cite le déplacement ou la suppression",
+    "cite une question sur la circonstance"
+   ]
+  },
+  {
+   "question": "Pourquoi le mot « à » ne suffit-il pas pour savoir la sorte de complément ?",
+   "reponse_attendue": "Parce que « à » peut introduire un lieu (à la gare), un moment (à midi) ou un autre complément (à mon ami).",
+   "explication": "C’est le sens du groupe dans la phrase qui décide.",
+   "criteres_de_correction": [
+    "donne au moins deux emplois",
+    "dit que le sens décide"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Repérer et classer 6 compléments, en justifiant par une manipulation.",
+ "references": [
+  "C3-2025 : Sixième, Grammaire et orthographe grammaticale"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier le temps",
+   "enonce": "« Après le repas, nous sortons. » Que précise « Après le repas » ?",
+   "choix": [
+    "le lieu",
+    "le temps",
+    "la cause"
+   ],
+   "reponse": 1,
+   "explication": "Il répond à « quand ? ».",
+   "retours_erreurs": {
+    "0": "Un repas n’est pas ici un endroit.",
+    "2": "Le repas n’est pas présenté comme la raison de la sortie."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.complements-circonstanciels:q06",
+   "id": "6e.francais.grammaire.complements-circonstanciels:q01",
+   "lecon": "6e.francais.grammaire.complements-circonstanciels",
+   "niveau": "6e",
+   "notion": "Les compléments circonstanciels de temps, lieu et cause",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.complements-circonstanciels:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier la cause",
+   "enonce": "« Le match est annulé en raison de l’orage. » Le groupe « en raison de l’orage » exprime :",
+   "choix": [
+    "la cause",
+    "le lieu",
+    "le temps"
+   ],
+   "reponse": 0,
+   "explication": "Il répond à « pourquoi ? ».",
+   "retours_erreurs": {
+    "1": "L’orage n’est pas un endroit.",
+    "2": "« en raison de » annonce un motif, pas un moment."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.complements-circonstanciels:q06",
+   "id": "6e.francais.grammaire.complements-circonstanciels:q02",
+   "lecon": "6e.francais.grammaire.complements-circonstanciels",
+   "niveau": "6e",
+   "notion": "Les compléments circonstanciels de temps, lieu et cause",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.complements-circonstanciels:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "identifier le lieu",
+   "enonce": "« Sous le lit, le chat dort. » « Sous le lit » exprime :",
+   "choix": [
+    "le temps",
+    "la cause",
+    "le lieu"
+   ],
+   "reponse": 2,
+   "explication": "Il répond à « où ? ».",
+   "retours_erreurs": {
+    "0": "Il ne dit pas quand.",
+    "1": "Il ne donne pas de raison."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.complements-circonstanciels:q06",
+   "id": "6e.francais.grammaire.complements-circonstanciels:q03",
+   "lecon": "6e.francais.grammaire.complements-circonstanciels",
+   "niveau": "6e",
+   "notion": "Les compléments circonstanciels de temps, lieu et cause",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.complements-circonstanciels:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "méthode",
+   "enonce": "Que fait-on souvent pour reconnaître un complément circonstanciel ?",
+   "choix": [
+    "on le déplace ou on le supprime",
+    "on l’accorde avec le verbe",
+    "on le remplace par « qui »"
+   ],
+   "reponse": 0,
+   "explication": "Il est généralement mobile et facultatif.",
+   "retours_erreurs": {
+    "1": "Il ne commande aucun accord du verbe.",
+    "2": "« qui » sert à interroger sur une personne, souvent le sujet."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.complements-circonstanciels:q06",
+   "id": "6e.francais.grammaire.complements-circonstanciels:q04",
+   "lecon": "6e.francais.grammaire.complements-circonstanciels",
+   "niveau": "6e",
+   "notion": "Les compléments circonstanciels de temps, lieu et cause",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.complements-circonstanciels:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "reinvestissement",
+   "competence": "distinguer du COD",
+   "enonce": "Dans quelle phrase le groupe « la nuit » est-il un complément de temps ?",
+   "choix": [
+    "La chouette se réveille la nuit.",
+    "Cet enfant redoute la nuit.",
+    "Le peintre admire la nuit."
+   ],
+   "reponse": 0,
+   "explication": "« La nuit » dit quand la chouette se réveille ; le groupe peut se déplacer : « La nuit, la chouette se réveille. »",
+   "retours_erreurs": {
+    "1": "On redoute quelque chose : la nuit est ce qui fait peur, c’est un COD.",
+    "2": "On admire quelque chose : la nuit est ce qui est admiré, c’est un COD."
+   },
+   "difficulte": 3,
+   "consolidation": "6e.francais.grammaire.complements-circonstanciels:q06",
+   "id": "6e.francais.grammaire.complements-circonstanciels:q05",
+   "lecon": "6e.francais.grammaire.complements-circonstanciels",
+   "niveau": "6e",
+   "notion": "Les compléments circonstanciels de temps, lieu et cause",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.complements-circonstanciels:q08"
+  },
+  {
+   "type": "identification",
+   "palier": "application",
+   "competence": "repérer",
+   "enonce": "Relève les compléments : « Hier, à la gare, Sami a attendu son oncle à cause du retard. »",
+   "reponse_attendue": [
+    "Hier : temps",
+    "à la gare : lieu",
+    "à cause du retard : cause",
+    "(son oncle : COD, pas un complément circonstanciel)"
+   ],
+   "explication": "Chaque complément répond à une question différente.",
+   "difficulte": 3,
+   "id": "6e.francais.grammaire.complements-circonstanciels:q06",
+   "lecon": "6e.francais.grammaire.complements-circonstanciels",
+   "niveau": "6e",
+   "notion": "Les compléments circonstanciels de temps, lieu et cause",
+   "source": "C3-2025"
+  },
+  {
+   "type": "remise_en_ordre",
+   "palier": "reinvestissement",
+   "competence": "construire",
+   "enonce": "Range pour former une phrase : « le dimanche / au marché / achète / Mamie / des fraises »",
+   "reponse_attendue": [
+    "Le dimanche, Mamie achète des fraises au marché.",
+    "Au marché, le dimanche, Mamie achète des fraises."
+   ],
+   "explication": "Les compléments circonstanciels peuvent occuper plusieurs places.",
+   "difficulte": 1,
+   "id": "6e.francais.grammaire.complements-circonstanciels:q07",
+   "lecon": "6e.francais.grammaire.complements-circonstanciels",
+   "niveau": "6e",
+   "notion": "Les compléments circonstanciels de temps, lieu et cause",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "enrichir",
+   "enonce": "Enrichis « Nous restons. » avec un lieu, un temps et une cause.",
+   "reponse_attendue": [
+    "Exemple : « Ce soir, nous restons à la maison à cause du froid. »"
+   ],
+   "explication": "Trois circonstances distinctes.",
+   "difficulte": 2,
+   "criteres": [
+    "un temps",
+    "un lieu",
+    "une cause"
+   ],
+   "id": "6e.francais.grammaire.complements-circonstanciels:q08",
+   "lecon": "6e.francais.grammaire.complements-circonstanciels",
+   "niveau": "6e",
+   "notion": "Les compléments circonstanciels de temps, lieu et cause",
+   "source": "C3-2025"
+  }
+ ]
+}

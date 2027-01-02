@@ -1,0 +1,266 @@
+{
+ "id": "6e.francais.grammaire.manipulations-syntaxiques",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "grammaire",
+ "chapitre": "Outils",
+ "ordre": 7,
+ "titre": "Les manipulations syntaxiques",
+ "objectif": "Déplacer, supprimer, remplacer, ajouter et encadrer pour vérifier une analyse.",
+ "attendus": "GA4 : mettre en œuvre des manipulations syntaxiques.",
+ "prerequis": [],
+ "cours": [
+  "Une manipulation est un essai : on change la phrase, puis on regarde si elle reste correcte et si le sens change.",
+  "Le déplacement : « Le soir, il lit. » → « Il lit le soir. » Le groupe « le soir » peut changer de place.",
+  "La suppression : « Il lit le soir. » → « Il lit. » La phrase reste correcte.",
+  "La substitution, ou remplacement : « La petite fille chante. » → « Elle chante. » Tout le groupe est remplacé par un seul mot.",
+  "L’addition, ou ajout : « Il dort. » → « Il ne dort pas. » La négation encadre le verbe.",
+  "L’encadrement : « C’est Léa qui chante. » On entoure un groupe avec « c’est … qui » ou « c’est … que ».",
+  "Une seule manipulation ne suffit pas toujours : on en combine deux avant de conclure."
+ ],
+ "definitions": {
+  "manipulation syntaxique": "essai de transformation qui aide à analyser une phrase",
+  "substitution": "remplacement d’un mot ou d’un groupe par un autre de même rôle",
+  "encadrement": "mise en relief d’un groupe avec « c’est … qui » ou « c’est … que »"
+ },
+ "regles": [
+  "Après l’essai, on vérifie que la phrase reste possible en français.",
+  "Les mots qui se remplacent ensemble forment souvent un groupe."
+ ],
+ "exemples": [
+  {
+   "phrase": "Les deux chats du voisin miaulent. → Ils miaulent.",
+   "explication": "« Les deux chats du voisin » forme un seul groupe."
+  },
+  {
+   "phrase": "J’achète du pain à la boulangerie. → J’achète du pain.",
+   "explication": "Le lieu peut être supprimé ; « du pain » est nécessaire au sens."
+  },
+  {
+   "phrase": "C’est à la plage que nous allons.",
+   "explication": "L’encadrement isole « à la plage »."
+  }
+ ],
+ "methode": [
+  "Formule ce que tu veux vérifier (sujet ? groupe ? complément ?).",
+  "Choisis la manipulation.",
+  "Écris la phrase transformée en entier.",
+  "Juge : correcte ? même sens ?",
+  "Conclus avec une phrase : « J’ai pu…, donc… »."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Conclure sans relire la phrase transformée.",
+   "origine": "On applique la recette sans juger le résultat."
+  },
+  {
+   "erreur": "Remplacer seulement une partie du groupe : « La elle chante ».",
+   "origine": "Les limites du groupe n’ont pas été trouvées."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "À quoi sert une manipulation ?",
+   "reponse_attendue": "À vérifier une analyse en observant ce que devient la phrase.",
+   "explication": "On ne devine pas : on essaie.",
+   "criteres_de_correction": [
+    "parle de vérifier",
+    "parle d’observer la phrase transformée"
+   ]
+  },
+  {
+   "question": "Pourquoi le remplacement par « elle » montre-t-il que « La petite fille » est un groupe ?",
+   "reponse_attendue": "Parce qu’un seul pronom remplace tous ces mots ensemble.",
+   "explication": "Les mots fonctionnent comme un bloc.",
+   "criteres_de_correction": [
+    "dit que plusieurs mots sont remplacés ensemble"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Choisir et appliquer la manipulation adaptée dans 4 cas, puis formuler la conclusion.",
+ "references": [
+  "C3-2025 : Sixième, Grammaire"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "reconnaître une manipulation",
+   "enonce": "« Nous partons demain. » → « Demain, nous partons. » Quelle manipulation est utilisée ?",
+   "choix": [
+    "la suppression",
+    "le déplacement",
+    "la substitution"
+   ],
+   "reponse": 1,
+   "explication": "« demain » a changé de place.",
+   "retours_erreurs": {
+    "0": "Aucun mot n’a disparu.",
+    "2": "Aucun mot n’a été remplacé."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.manipulations-syntaxiques:q06",
+   "id": "6e.francais.grammaire.manipulations-syntaxiques:q01",
+   "lecon": "6e.francais.grammaire.manipulations-syntaxiques",
+   "niveau": "6e",
+   "notion": "Les manipulations syntaxiques",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.manipulations-syntaxiques:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "délimiter un groupe",
+   "enonce": "Quel groupe peut-on remplacer par « ils » dans « Les élèves de la classe rient » ?",
+   "choix": [
+    "de la classe rient",
+    "Les élèves de la",
+    "Les élèves de la classe"
+   ],
+   "reponse": 2,
+   "explication": "« Ils rient » remplace tout le groupe.",
+   "retours_erreurs": {
+    "0": "Ce groupe contient le verbe : « Les élèves ils » n’est pas possible.",
+    "1": "Il resterait « Ils classe rient », phrase impossible."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.manipulations-syntaxiques:q06",
+   "id": "6e.francais.grammaire.manipulations-syntaxiques:q02",
+   "lecon": "6e.francais.grammaire.manipulations-syntaxiques",
+   "niveau": "6e",
+   "notion": "Les manipulations syntaxiques",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.manipulations-syntaxiques:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "utiliser l’encadrement",
+   "enonce": "Quelle phrase encadre le sujet de « Mon père prépare la soupe » ?",
+   "choix": [
+    "C’est mon père qui prépare la soupe.",
+    "C’est la soupe que mon père prépare.",
+    "Mon père ne prépare pas la soupe."
+   ],
+   "reponse": 0,
+   "explication": "« c’est … qui » entoure « mon père ».",
+   "retours_erreurs": {
+    "1": "On encadre ici le complément d’objet.",
+    "2": "C’est une addition de négation."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.manipulations-syntaxiques:q06",
+   "id": "6e.francais.grammaire.manipulations-syntaxiques:q03",
+   "lecon": "6e.francais.grammaire.manipulations-syntaxiques",
+   "niveau": "6e",
+   "notion": "Les manipulations syntaxiques",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.manipulations-syntaxiques:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "interpréter un essai",
+   "enonce": "« Lina range sa chambre. » → « Lina range. » Le sens devient incomplet. Que peut-on en déduire ?",
+   "choix": [
+    "« sa chambre » n’apporte aucune information à la phrase",
+    "« sa chambre » complète le verbe de façon importante",
+    "« sa chambre » est le sujet du verbe de cette phrase"
+   ],
+   "reponse": 1,
+   "explication": "La suppression enlève ce sur quoi porte l’action.",
+   "retours_erreurs": {
+    "0": "Le sens a changé : le groupe apporte une information nécessaire ici.",
+    "2": "Le sujet est « Lina »."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.manipulations-syntaxiques:q06",
+   "id": "6e.francais.grammaire.manipulations-syntaxiques:q04",
+   "lecon": "6e.francais.grammaire.manipulations-syntaxiques",
+   "niveau": "6e",
+   "notion": "Les manipulations syntaxiques",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.manipulations-syntaxiques:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "reinvestissement",
+   "competence": "choisir la manipulation",
+   "enonce": "Tu veux savoir si « ce matin » peut changer de place. Que fais-tu ?",
+   "choix": [
+    "je le déplace en début ou en fin de phrase",
+    "je mets le verbe de la phrase au futur",
+    "je mets ce groupe de mots au pluriel"
+   ],
+   "reponse": 0,
+   "explication": "On essaie directement le déplacement.",
+   "retours_erreurs": {
+    "1": "Changer le temps sert à repérer le verbe.",
+    "2": "Le pluriel ne renseigne pas sur la place."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.manipulations-syntaxiques:q06",
+   "id": "6e.francais.grammaire.manipulations-syntaxiques:q05",
+   "lecon": "6e.francais.grammaire.manipulations-syntaxiques",
+   "niveau": "6e",
+   "notion": "Les manipulations syntaxiques",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.manipulations-syntaxiques:q08"
+  },
+  {
+   "type": "transformation",
+   "palier": "application",
+   "competence": "substituer",
+   "enonce": "Remplace le groupe sujet par un pronom : « La voiture rouge de ma tante démarre. »",
+   "reponse_attendue": [
+    "Elle démarre."
+   ],
+   "explication": "Tout le groupe est remplacé.",
+   "difficulte": 1,
+   "id": "6e.francais.grammaire.manipulations-syntaxiques:q06",
+   "lecon": "6e.francais.grammaire.manipulations-syntaxiques",
+   "niveau": "6e",
+   "notion": "Les manipulations syntaxiques",
+   "source": "C3-2025"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "combiner",
+   "enonce": "Dans « Le dimanche, Noé lave son vélo », montre par deux manipulations que « Le dimanche » peut bouger et disparaître.",
+   "reponse_attendue": [
+    "Noé lave son vélo le dimanche.",
+    "Noé lave son vélo."
+   ],
+   "explication": "Déplacement puis suppression.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.manipulations-syntaxiques:q07",
+   "lecon": "6e.francais.grammaire.manipulations-syntaxiques",
+   "niveau": "6e",
+   "notion": "Les manipulations syntaxiques",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "expliquer une analyse",
+   "enonce": "Invente une phrase et prouve par un remplacement que son sujet est un groupe.",
+   "reponse_attendue": [
+    "Exemple : « Le gros chien noir aboie. » → « Il aboie. »"
+   ],
+   "explication": "La preuve est la phrase transformée.",
+   "difficulte": 3,
+   "criteres": [
+    "un sujet d’au moins deux mots",
+    "une phrase transformée correcte",
+    "une conclusion en une phrase"
+   ],
+   "id": "6e.francais.grammaire.manipulations-syntaxiques:q08",
+   "lecon": "6e.francais.grammaire.manipulations-syntaxiques",
+   "niveau": "6e",
+   "notion": "Les manipulations syntaxiques",
+   "source": "C3-2025"
+  }
+ ]
+}

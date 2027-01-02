@@ -1,0 +1,241 @@
+{
+ "id": "6e.francais.orthographe.participe-passe-avec-etre",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "orthographe",
+ "chapitre": "Participe passé",
+ "ordre": 24,
+ "titre": "L’accord du participe passé avec être",
+ "objectif": "Accorder le participe passé employé avec être (verbes non pronominaux).",
+ "attendus": "CJ : maîtriser l’accord du participe passé avec l’auxiliaire être.",
+ "prerequis": [
+  "6e.francais.conjugaison.passe-compose-plus-que-parfait"
+ ],
+ "cours": [
+  "Avec l’auxiliaire être, le participe passé s’accorde en genre et en nombre avec le sujet.",
+  "Il est parti. Elle est partie. Ils sont partis. Elles sont parties.",
+  "La règle vaut à tous les temps composés : elle était venue.",
+  "Les verbes pronominaux (se laver…) ont des règles particulières, étudiées plus tard."
+ ],
+ "definitions": {
+  "participe passé": "forme du verbe qui suit l’auxiliaire"
+ },
+ "regles": [
+  "Avec être : accord avec le sujet."
+ ],
+ "exemples": [
+  {
+   "phrase": "Les filles sont arrivées.",
+   "explication": "féminin pluriel."
+  },
+  {
+   "phrase": "Mon père est resté.",
+   "explication": "masculin singulier."
+  },
+  {
+   "phrase": "Paul et Julie étaient sortis.",
+   "explication": "masculin pluriel."
+  }
+ ],
+ "methode": [
+  "Vérifie que l’auxiliaire est être.",
+  "Trouve le sujet.",
+  "Relève genre et nombre.",
+  "Ajoute -e, -s ou -es."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Écrire « elles sont parti ».",
+   "origine": "L’accord muet est oublié."
+  },
+  {
+   "erreur": "Accorder aussi avec avoir : « elles ont chantées ».",
+   "origine": "La règle d’être est étendue à tort."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Avec quoi s’accorde le participe passé employé avec être ?",
+   "reponse_attendue": "Avec le sujet.",
+   "explication": "En genre et en nombre.",
+   "criteres_de_correction": [
+    "répond le sujet"
+   ]
+  },
+  {
+   "question": "Quel est l’accord pour « Lina et Noé » ?",
+   "reponse_attendue": "Masculin pluriel.",
+   "explication": "Un féminin et un masculin réunis.",
+   "criteres_de_correction": [
+    "dit masculin pluriel"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Réussir l’évaluation sur des phrases nouvelles et justifier au moins une réponse.",
+ "evaluation": {
+  "bareme": 3,
+  "questions": [
+   {
+    "id": "6e.francais.orthographe.participe-passe-avec-etre:ev1",
+    "enonce": "« Elle est ___ » (rester)",
+    "reponse_attendue": "restée",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.orthographe.participe-passe-avec-etre:ev2",
+    "enonce": "« Nous (des filles) sommes ___ » (monter)",
+    "reponse_attendue": "montées",
+    "points": 1
+   },
+   {
+    "id": "6e.francais.orthographe.participe-passe-avec-etre:ev3",
+    "enonce": "« Les colis sont ___ » (arriver)",
+    "reponse_attendue": "arrivés",
+    "points": 1
+   }
+  ],
+  "seuil_indicatif": "au moins les trois quarts des points (choix éditorial non mesuré)"
+ },
+ "references": [
+  "C3-2025 : Sixième"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "féminin",
+   "enonce": "« Ma sœur est ___ . » (tomber)",
+   "choix": [
+    "tombé",
+    "tombée",
+    "tombés"
+   ],
+   "reponse": 1,
+   "explication": "féminin singulier.",
+   "retours_erreurs": {
+    "0": "Manque le -e.",
+    "2": "C’est un pluriel masculin."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.participe-passe-avec-etre:q05",
+   "id": "6e.francais.orthographe.participe-passe-avec-etre:q01",
+   "lecon": "6e.francais.orthographe.participe-passe-avec-etre",
+   "niveau": "6e",
+   "notion": "L’accord du participe passé avec être",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.participe-passe-avec-etre:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "pluriel",
+   "enonce": "« Les garçons sont ___ tard. » (rentrer)",
+   "choix": [
+    "rentrés",
+    "rentré",
+    "rentrées"
+   ],
+   "reponse": 0,
+   "explication": "masculin pluriel.",
+   "retours_erreurs": {
+    "1": "Manque le -s.",
+    "2": "Le sujet est masculin."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.participe-passe-avec-etre:q05",
+   "id": "6e.francais.orthographe.participe-passe-avec-etre:q02",
+   "lecon": "6e.francais.orthographe.participe-passe-avec-etre",
+   "niveau": "6e",
+   "notion": "L’accord du participe passé avec être",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.participe-passe-avec-etre:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "groupe mixte",
+   "enonce": "« Ma tante et mon oncle sont ___ . » (venir)",
+   "choix": [
+    "venues",
+    "venu",
+    "venus"
+   ],
+   "reponse": 2,
+   "explication": "masculin pluriel.",
+   "retours_erreurs": {
+    "0": "Un des deux est masculin.",
+    "1": "Ils sont deux."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.orthographe.participe-passe-avec-etre:q05",
+   "id": "6e.francais.orthographe.participe-passe-avec-etre:q03",
+   "lecon": "6e.francais.orthographe.participe-passe-avec-etre",
+   "niveau": "6e",
+   "notion": "L’accord du participe passé avec être",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.participe-passe-avec-etre:q06"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "auxiliaire",
+   "enonce": "Dans quelle phrase le participe s’accorde-t-il avec le sujet ?",
+   "choix": [
+    "Elles ont dansé.",
+    "Elles sont parties.",
+    "Elles ont fini."
+   ],
+   "reponse": 1,
+   "explication": "auxiliaire être.",
+   "retours_erreurs": {
+    "0": "Auxiliaire avoir.",
+    "2": "Auxiliaire avoir."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.orthographe.participe-passe-avec-etre:q05",
+   "id": "6e.francais.orthographe.participe-passe-avec-etre:q04",
+   "lecon": "6e.francais.orthographe.participe-passe-avec-etre",
+   "niveau": "6e",
+   "notion": "L’accord du participe passé avec être",
+   "source": "C3-2025",
+   "transfert": "6e.francais.orthographe.participe-passe-avec-etre:q06"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "changer de sujet",
+   "enonce": "« Il est allé au marché et il est revenu. » (avec « Elles »)",
+   "reponse_attendue": [
+    "Elles sont allées au marché et elles sont revenues."
+   ],
+   "explication": "féminin pluriel.",
+   "difficulte": 2,
+   "id": "6e.francais.orthographe.participe-passe-avec-etre:q05",
+   "lecon": "6e.francais.orthographe.participe-passe-avec-etre",
+   "niveau": "6e",
+   "notion": "L’accord du participe passé avec être",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Raconte en deux phrases la sortie de deux amies.",
+   "reponse_attendue": [
+    "« Emma et Sarah sont parties tôt. Elles sont arrivées au musée à midi. »"
+   ],
+   "explication": "On vérifie chaque critère.",
+   "difficulte": 3,
+   "criteres": [
+    "deux participes avec être",
+    "accord féminin pluriel"
+   ],
+   "id": "6e.francais.orthographe.participe-passe-avec-etre:q06",
+   "lecon": "6e.francais.orthographe.participe-passe-avec-etre",
+   "niveau": "6e",
+   "notion": "L’accord du participe passé avec être",
+   "source": "C3-2025"
+  }
+ ]
+}

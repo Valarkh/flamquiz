@@ -1,0 +1,267 @@
+{
+ "id": "6e.francais.grammaire.groupe-verbal-et-construction",
+ "niveau": "6e",
+ "matiere": "Français",
+ "domaine": "grammaire",
+ "chapitre": "La phrase simple",
+ "ordre": 9,
+ "titre": "Le groupe verbal et la construction du verbe",
+ "objectif": "Délimiter le groupe sujet et le groupe verbal et observer comment un verbe se construit.",
+ "attendus": "GA2 et GA4 : identifier les constituants ; construction du verbe.",
+ "prerequis": [
+  "6e.francais.grammaire.verbe-et-sujet",
+  "6e.francais.grammaire.manipulations-syntaxiques"
+ ],
+ "cours": [
+  "Une phrase simple s’organise souvent en un groupe sujet et un groupe verbal : [Mon voisin] [arrose ses tomates].",
+  "Le groupe verbal contient le verbe et ce qui le complète : complément d’objet ou attribut du sujet.",
+  "Les compléments circonstanciels déplaçables s’ajoutent à la phrase : « Le soir, [mon voisin] [arrose ses tomates]. »",
+  "Certains verbes se construisent sans complément : « Le bébé dort. »",
+  "D’autres avec un complément direct (« manger une pomme »), indirect (« penser à quelqu’un »), ou les deux : « Lou donne un livre à Sam » : « un livre » est COD, « à Sam » est COI.",
+  "Un même verbe peut changer de sens avec sa construction : « manquer le train » ; « manquer de sel »."
+ ],
+ "definitions": {
+  "groupe verbal": "ensemble formé du verbe et de ses compléments essentiels ou de l’attribut",
+  "construction du verbe": "manière dont le verbe se complète : sans complément, directement, avec une préposition"
+ },
+ "regles": [
+  "Le groupe sujet peut être remplacé par un pronom.",
+  "Pour connaître la construction, on se demande : faire quoi ? à qui ? de quoi ?, puis on vérifie dans un dictionnaire en cas de doute."
+ ],
+ "exemples": [
+  {
+   "phrase": "Les oiseaux chantent.",
+   "explication": "Groupe verbal réduit au verbe."
+  },
+  {
+   "phrase": "Nora écrit une lettre à son oncle.",
+   "explication": "Verbe + COD + COI."
+  },
+  {
+   "phrase": "Ce gâteau semble délicieux.",
+   "explication": "Verbe + attribut."
+  }
+ ],
+ "methode": [
+  "Trouve le verbe.",
+  "Isole le sujet par remplacement.",
+  "Déplace ou supprime les compléments circonstanciels.",
+  "Ce qui reste avec le verbe forme le groupe verbal.",
+  "Nomme la construction."
+ ],
+ "erreurs_frequentes": [
+  {
+   "erreur": "Mettre un complément de temps dans les compléments essentiels.",
+   "origine": "Il suit le verbe, comme un COD."
+  },
+  {
+   "erreur": "Dire qu’un verbe a toujours la même construction.",
+   "origine": "Un verbe a souvent plusieurs emplois."
+  }
+ ],
+ "questions_comprehension": [
+  {
+   "question": "Quelle différence entre « jouer au ballon » et « jouer du piano » ?",
+   "reponse_attendue": "La préposition change avec l’activité : « à » pour le jeu, « de » pour l’instrument.",
+   "explication": "La construction dépend de l’emploi du verbe.",
+   "criteres_de_correction": [
+    "cite les deux prépositions",
+    "relie au jeu et à l’instrument"
+   ]
+  },
+  {
+   "question": "Dans « Le soir, Tom lit un conte », quel groupe n’appartient pas au groupe verbal ?",
+   "reponse_attendue": "« Le soir », complément circonstanciel déplaçable.",
+   "explication": "Le groupe verbal est « lit un conte ».",
+   "criteres_de_correction": [
+    "cite « Le soir »",
+    "justifie par le déplacement ou la suppression"
+   ]
+  }
+ ],
+ "critere_de_comprehension": "Découper 4 phrases et nommer la construction de chaque verbe.",
+ "references": [
+  "C3-2025 : Sixième, Grammaire"
+ ],
+ "statut": "Contrôlé par IA",
+ "exercices": [
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "délimiter le groupe verbal",
+   "enonce": "Quel est le groupe verbal de « Mon grand frère répare son vélo » ?",
+   "choix": [
+    "répare son vélo",
+    "Mon grand frère",
+    "son vélo"
+   ],
+   "reponse": 0,
+   "explication": "Le verbe et son complément.",
+   "retours_erreurs": {
+    "1": "C’est le groupe sujet.",
+    "2": "Il manque le verbe."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.groupe-verbal-et-construction:q06",
+   "id": "6e.francais.grammaire.groupe-verbal-et-construction:q01",
+   "lecon": "6e.francais.grammaire.groupe-verbal-et-construction",
+   "niveau": "6e",
+   "notion": "Le groupe verbal et la construction du verbe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.groupe-verbal-et-construction:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "reconnaître une construction",
+   "enonce": "Dans quelle phrase le verbe n’a-t-il pas de complément d’objet ?",
+   "choix": [
+    "Léa mange une poire.",
+    "La neige tombe.",
+    "Il parle à son chien."
+   ],
+   "reponse": 1,
+   "explication": "« tombe » se suffit.",
+   "retours_erreurs": {
+    "0": "« une poire » est COD.",
+    "2": "« à son chien » est COI."
+   },
+   "difficulte": 1,
+   "consolidation": "6e.francais.grammaire.groupe-verbal-et-construction:q06",
+   "id": "6e.francais.grammaire.groupe-verbal-et-construction:q02",
+   "lecon": "6e.francais.grammaire.groupe-verbal-et-construction",
+   "niveau": "6e",
+   "notion": "Le groupe verbal et la construction du verbe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.groupe-verbal-et-construction:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "application",
+   "competence": "verbe à deux compléments",
+   "enonce": "Dans « Papi raconte une histoire à Zoé », « à Zoé » est :",
+   "choix": [
+    "COD",
+    "sujet",
+    "COI"
+   ],
+   "reponse": 2,
+   "explication": "Il est introduit par « à ».",
+   "retours_erreurs": {
+    "0": "Le COD est « une histoire ».",
+    "1": "C’est Papi qui raconte."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.groupe-verbal-et-construction:q06",
+   "id": "6e.francais.grammaire.groupe-verbal-et-construction:q03",
+   "lecon": "6e.francais.grammaire.groupe-verbal-et-construction",
+   "niveau": "6e",
+   "notion": "Le groupe verbal et la construction du verbe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.groupe-verbal-et-construction:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "comprehension",
+   "competence": "distinguer les constituants",
+   "enonce": "« Chaque matin, la boulangère ouvre sa boutique. » Quel groupe peut être déplacé ?",
+   "choix": [
+    "Chaque matin",
+    "sa boutique",
+    "ouvre"
+   ],
+   "reponse": 0,
+   "explication": "C’est un complément de temps.",
+   "retours_erreurs": {
+    "1": "Le COD reste après le verbe dans une phrase ordinaire.",
+    "2": "Le verbe ne se déplace pas ainsi."
+   },
+   "difficulte": 2,
+   "consolidation": "6e.francais.grammaire.groupe-verbal-et-construction:q06",
+   "id": "6e.francais.grammaire.groupe-verbal-et-construction:q04",
+   "lecon": "6e.francais.grammaire.groupe-verbal-et-construction",
+   "niveau": "6e",
+   "notion": "Le groupe verbal et la construction du verbe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.groupe-verbal-et-construction:q08"
+  },
+  {
+   "type": "qcm",
+   "palier": "reinvestissement",
+   "competence": "sens et construction",
+   "enonce": "Que signifie « manquer de farine » ?",
+   "choix": [
+    "rater la farine",
+    "ne pas avoir assez de farine",
+    "regretter la farine"
+   ],
+   "reponse": 1,
+   "explication": "La construction avec « de » exprime l’insuffisance.",
+   "retours_erreurs": {
+    "0": "« rater » correspond à « manquer quelque chose ».",
+    "2": "« la farine me manque » exprimerait plutôt cela."
+   },
+   "difficulte": 3,
+   "consolidation": "6e.francais.grammaire.groupe-verbal-et-construction:q06",
+   "id": "6e.francais.grammaire.groupe-verbal-et-construction:q05",
+   "lecon": "6e.francais.grammaire.groupe-verbal-et-construction",
+   "niveau": "6e",
+   "notion": "Le groupe verbal et la construction du verbe",
+   "source": "C3-2025",
+   "transfert": "6e.francais.grammaire.groupe-verbal-et-construction:q08"
+  },
+  {
+   "type": "identification",
+   "palier": "application",
+   "competence": "découper",
+   "enonce": "Mets entre crochets le groupe sujet et le groupe verbal : « La vieille horloge du salon sonne midi. »",
+   "reponse_attendue": [
+    "[La vieille horloge du salon]",
+    "[sonne midi]"
+   ],
+   "explication": "« Elle sonne midi. »",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.groupe-verbal-et-construction:q06",
+   "lecon": "6e.francais.grammaire.groupe-verbal-et-construction",
+   "niveau": "6e",
+   "notion": "Le groupe verbal et la construction du verbe",
+   "source": "C3-2025"
+  },
+  {
+   "type": "transformation",
+   "palier": "reinvestissement",
+   "competence": "compléter",
+   "enonce": "Construis « parler » avec « à » puis avec « de ».",
+   "reponse_attendue": [
+    "Exemples : « Je parle à ma sœur. » « Je parle de mon voyage. »"
+   ],
+   "explication": "« à » introduit la personne, « de » le sujet dont on parle.",
+   "difficulte": 2,
+   "id": "6e.francais.grammaire.groupe-verbal-et-construction:q07",
+   "lecon": "6e.francais.grammaire.groupe-verbal-et-construction",
+   "niveau": "6e",
+   "notion": "Le groupe verbal et la construction du verbe",
+   "source": "C3-2025"
+  },
+  {
+   "type": "production",
+   "palier": "transfert",
+   "competence": "réemployer",
+   "enonce": "Écris trois phrases avec des constructions différentes et nomme-les.",
+   "reponse_attendue": [
+    "Réponses variées."
+   ],
+   "explication": "Sans complément, avec COD, avec COI ou attribut.",
+   "difficulte": 3,
+   "criteres": [
+    "trois constructions différentes",
+    "chacune correctement nommée"
+   ],
+   "id": "6e.francais.grammaire.groupe-verbal-et-construction:q08",
+   "lecon": "6e.francais.grammaire.groupe-verbal-et-construction",
+   "niveau": "6e",
+   "notion": "Le groupe verbal et la construction du verbe",
+   "source": "C3-2025"
+  }
+ ]
+}
