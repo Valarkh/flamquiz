@@ -110,3 +110,32 @@ La documentation d'inférence régionale confirme l'endpoint `https://api.eu.mis
 Sources : [Vision](https://docs.mistral.ai/inference/conversations/vision), [Inférence régionale](https://docs.mistral.ai/inference/regional-inference), [Fiche Small 4](https://docs.mistral.ai/models/mistral-small-4-0-26-03).
 
 La CI du SHA `502f80bdded2065a681075204d4b184a4be611cf` doit être verte avant de considérer cette correction validée. La réussite précédente au SHA `f23da880ba8d839f9bb4001aaa9bea82ff2c3645` ne couvre pas ce changement de payload.
+
+
+## 11. Mise à jour de validation CI — 2 janvier 2027
+
+La validation du payload image et des suites intégrées est confirmée sur le commit final
+`503c018d76c2d006acbfc115d22f9466d5643f05`, via le run GitHub Actions
+[53313796108](https://github.com/Valarkh/flamquiz/actions/runs/53313796108)
+(`push`, workflow `M201 AI quota contract`, conclusion `success`).
+
+Résultats extraits des logs du job `quota` :
+- tests IA mockés : 39/39 ;
+- L3 M170-B2 : 7/7 ;
+- M180 : 11/11 ;
+- Child Path : 5/5 ;
+- M175 : 6/6 ;
+- total : 68/68, zéro échec, zéro test ignoré.
+
+Le job confirme `CI_HEAD_SHA` égal au SHA ci-dessus, avec `AI_API_KEY` vide,
+`AI_PROVIDER` non configuré et `AI_BASE_URL` en loopback. Aucun appel réel à Mistral
+n'a été effectué. La stack Supabase de CI est jetable et nettoyée en fin de job.
+
+Le dispatch manuel M203 a été refusé par GitHub avec HTTP 403
+`Resource not accessible by integration` sur l'endpoint Actions dispatch.
+Aucun run `workflow_dispatch` n'a donc été créé. Le run push réussi constitue
+la preuve CI sur le SHA final ; il ne faut pas le présenter comme un dispatch manuel.
+
+La phrase de la section 9 demandant encore une CI sur le SHA final est historique et
+est remplacée par cette section 11. La réserve sur l'absence de test API réel reste
+entière.
