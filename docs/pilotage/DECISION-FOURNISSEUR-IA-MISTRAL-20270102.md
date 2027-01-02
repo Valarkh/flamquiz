@@ -99,3 +99,14 @@ Ne conserver ni image, ni prompt, ni réponse brute dans le registre d'usage. Ra
 ## 9. État de livraison
 
 La présente décision n'autorise ni activation de secret, ni appel API réel, ni dépense supplémentaire, ni déploiement. L'adaptateur et les tests mockés sont livrés séparément sur la branche `feat/ai-mistral-primary-20270102`. Le résultat CI doit être vérifié sur le SHA final avant de déclarer le code validé.
+
+
+## 10. Vérification du format Vision et disponibilité régionale — 2 janvier 2027
+
+La documentation Vision officielle montre que Mistral attend `image_url` comme une chaîne contenant l'URL ou la data URL dans le contenu multimodal. L'adaptateur a été corrigé pour envoyer cette chaîne au fournisseur Mistral, tout en conservant la forme `{ url }` pour OpenAI. Les tests correspondants ont été corrigés pour vérifier le payload réel attendu.
+
+La documentation d'inférence régionale confirme l'endpoint `https://api.eu.mistral.ai/v1/chat/completions`, mais précise que les modèles disponibles varient selon la région. La liste régionale doit être interrogée via `GET https://api.eu.mistral.ai/v1/models` avec une authentification déjà disponible, avant toute génération. Ne pas basculer vers l'endpoint global en cas d'indisponibilité.
+
+Sources : [Vision](https://docs.mistral.ai/inference/conversations/vision), [Inférence régionale](https://docs.mistral.ai/inference/regional-inference), [Fiche Small 4](https://docs.mistral.ai/models/mistral-small-4-0-26-03).
+
+La CI du SHA `502f80bdded2065a681075204d4b184a4be611cf` doit être verte avant de considérer cette correction validée. La réussite précédente au SHA `f23da880ba8d839f9bb4001aaa9bea82ff2c3645` ne couvre pas ce changement de payload.
