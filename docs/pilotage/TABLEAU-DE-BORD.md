@@ -125,7 +125,7 @@ Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-2027010
 - [x] Correctif `/health` : suppression des métriques internes de la réponse publique et test dédié `backend/test/health.test.js`.
 - [x] CI complète sur le SHA exact `c2a09635ab1765b1347e1d91bb8aaae3f63821cd`, run `53298748869` : job unique SUCCESS, 16/16 étapes SUCCESS (Backend L1, Runtime L1, L2 Chromium, Supabase native, L3, intégration et parcours E2E M166/M168/M169/B1/B2/P9-R3/R4/R5, nettoyage et artefacts).
 - [x] Filtre push temporaire retiré dans le commit dédié `d69bd5becc419dbd674484524045a3073781b38a` ; le déclencheur `push` est désormais général. Le filtre `pull_request` existant est inchangé.
-- [ ] Vérifier le run déclenché sur `d69bd5becc419dbd674484524045a3073781b38a` : aucun run n'était encore visible immédiatement après le push.
+- [x] Vérifier le run déclenché sur le SHA exact `d69bd5becc419dbd674484524045a3073781b38a` : run `53299478867`, 16/16 étapes SUCCESS.
 - [ ] Essais sur appareils réels et services hébergés restent non réalisés.
 
-**État de preuve :** `c2a0963…` est validé en CI complète. `d69bd5b…` contient uniquement la restauration du déclenchement push et n'a pas encore de run CI confirmé. Aucune PR, fusion ou mise en production.
+**État de preuve :** `c2a0963…` et `d69bd5b…` sont chacun validés par leur propre campagne CI complète (runs `53298748869` et `53299478867`). Aucune PR, fusion ou mise en production.
