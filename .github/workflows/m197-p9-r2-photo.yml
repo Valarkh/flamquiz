@@ -2,21 +2,23 @@ name: M197 native and legacy photo proof
 
 on:
   push:
-    branches: [vibe/m197-p9-r2-photo-47ef92]
+    branches: [vibe/m197-p9-r2-photo-47ef92, vibe/m200-p9-r4-revisions-47ef92]
     paths:
       - "runtime-app/**"
       - "runtime/**"
       - "backend/**"
       - ".github/workflows/m197-p9-r2-photo.yml"
       - "reports/m197/**"
+      - "reports/m200/**"
   pull_request:
-    branches: [vibe/m190-integration-47ef92]
+    branches: [vibe/m190-integration-47ef92, vibe/m197-p9-r2-photo-47ef92]
     paths:
       - "runtime-app/**"
       - "runtime/**"
       - "backend/**"
       - ".github/workflows/m197-p9-r2-photo.yml"
       - "reports/m197/**"
+      - "reports/m200/**"
   workflow_dispatch:
 
 permissions:
