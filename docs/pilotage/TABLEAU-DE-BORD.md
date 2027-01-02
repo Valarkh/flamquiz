@@ -15,7 +15,7 @@
 | PR #88–#91 | Chaîne empilée M197 → M200 → M201 → M198, reprise dans la candidate | Préparer l'ordre d'intégration |
 | PR #87 M199 | Branche autonome ancienne, fonctionnalités reprises et évoluées dans la chaîne #88–#91 | Ne pas fusionner séparément ; conserver comme trace historique |
 | P9-R3/R5 | Archivage final complet et suites intégrées/autonomes vertes en CI candidate | Réutiliser les preuves exactes, ne pas rouvrir sans anomalie |
-| Préproduction | Non configurée | Choisir hébergement et région UE |
+| Préproduction | Paquet Linux préparé et CI validée ; VM/hébergement non validés | Valider sur VM jetable, puis arbitrer fournisseur/région UE |
 | Services réels | OAuth Google et fournisseur IA non validés | Configurer après décision d'intégration |
 | Appareils physiques | Pas de protocole complet réalisé | Essai sur deux appareils |
 | Bêta | Non démarrée | Après préproduction et acceptation |
@@ -62,7 +62,7 @@
 
 ### Détail du cadrage préproduction
 
-Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-20270102.md). Le point technique prioritaire avant déploiement est le bind réseau du serveur Node, actuellement limité à `127.0.0.1`. Le choix des fournisseurs et des plans reste ouvert ; aucun service distant n'est configuré.
+Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-20270102.md). Le bind réseau du serveur Node est désormais configurable (`HOST`/`PORT`) et validé par la CI runtime. Le paquet Linux systemd/Nginx possède également une CI dédiée verte ; il reste à l'essayer sur VM jetable. Le choix des fournisseurs et des plans reste ouvert ; aucun service distant n'est configuré.
 
 ### Durcissement arrêt backend — 2 janvier
 
@@ -75,9 +75,12 @@ Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-2027010
 
 ### Préparation runtime préproduction
 
-- [x] Isoler le bind réseau du backend dans `feat/preprod-runtime-bind-20270102` @ `3b2cf8c…` : HOST/PORT configurables, défaut local conservé, documentation corrigée.
+- [x] Isoler le bind réseau du backend dans `feat/preprod-runtime-bind-20270102` @ `46960d8f8ea906e2c76b1d431844777c2f944694` : HOST/PORT configurables, défaut local conservé, documentation et `/health` corrigés.
 - [x] Tests ciblés de configuration : 5/5 en exécution locale.
-- [ ] CI GitHub Actions sur le SHA exact et smoke test réseau réel ; aucune PR ni intégration à ce stade.
+- [x] CI GitHub Actions complète sur le SHA exact `46960d8f8ea906e2c76b1d431844777c2f944694` : run `53300039110`, 16/16 étapes SUCCESS.
+- [x] Préparer `ops/linux-preprod-package-20270102` : runbook, unité systemd non privilégiée, Nginx et exemple de secrets sans valeur réelle.
+- [x] CI de validation Nginx/systemd/statique sur le SHA exact `d7bf8b2991a2a753acadc6d698ac2bb13874a4b9` : run `53301093929`, SUCCESS.
+- [ ] Installation effective et vérification opérationnelle sur VM Linux jetable ; aucune PR ni intégration à ce stade.
 
 ## P2 — Essais réels
 
@@ -129,3 +132,14 @@ Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-2027010
 - [ ] Essais sur appareils réels et services hébergés restent non réalisés.
 
 **État de preuve :** `c2a0963…` et `d69bd5b…` sont chacun validés par leur propre campagne CI complète (runs `53298748869` et `53299478867`). Aucune PR, fusion ou mise en production.
+
+
+### État préproduction — validation du paquet Linux (2 janvier 2027)
+
+- [x] Runtime Node : CI complète sur `46960d8f8ea906e2c76b1d431844777c2f944694`, run [53300039110](https://github.com/Valarkh/flamquiz/actions/runs/53300039110), 16/16 étapes SUCCESS.
+- [x] Paquet Linux : branche `ops/linux-preprod-package-20270102` @ `d7bf8b2991a2a753acadc6d698ac2bb13874a4b9`.
+- [x] Nginx `nginx -t`, invariants de routes API, exemple sans secrets et `systemd-analyze verify` : run [53301093929](https://github.com/Valarkh/flamquiz/actions/runs/53301093929), SUCCESS sur le SHA exact.
+- [ ] Essai d'installation sur VM jetable (permissions, lancement systemd, health check, proxy TLS, arrêt, rollback).
+- [ ] Choix explicite du fournisseur et de la région UE ; aucune ressource cloud créée.
+
+Détail et limites : [État runtime et préproduction](./ETAT-RUNTIME-PREPROD-20270102.md).
