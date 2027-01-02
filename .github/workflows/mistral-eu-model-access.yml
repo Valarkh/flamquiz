@@ -1,6 +1,7 @@
 name: Mistral EU model access check
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - test/mistral-eu-auth-20270102
