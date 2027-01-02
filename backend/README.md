@@ -1,6 +1,6 @@
-# Backend M159 — reconstruction indépendante
+# Backend Flam’Quiz — API Node
 
-Ce backend est une nouvelle implémentation sur la branche `recovery/m159-independent-20261228`. Il ne s'agit pas d'une récupération des fichiers locaux Vibe perdus.
+Ce backend est l’API Node actuellement intégrée au runtime Flam’Quiz. Il constitue une reconstruction indépendante du backend historique M159 ; il ne s'agit pas d'une récupération des fichiers locaux Vibe perdus.
 
 ## Stack cible
 
@@ -39,8 +39,7 @@ Le runner L3 doit lire les paramètres de connexion fournis par `supabase status
 
 Pour le serveur HTTP, `PORT` est fourni par la plateforme et `HOST` définit l'interface d'écoute. En local, l'absence de `HOST` conserve `127.0.0.1`. Dans un conteneur ou un hébergement derrière proxy, configurer `HOST=0.0.0.0` si l'hébergeur l'exige. Ne jamais exposer directement le port sans HTTPS/proxy et règles réseau.
 
-
-Le serveur intercepte `SIGTERM` et `SIGINT` : il cesse d'accepter de nouvelles connexions, attend la fermeture HTTP, puis ferme le pool PostgreSQL. L'arrêt est idempotent (plusieurs signaux ne déclenchent pas plusieurs fermetures) et une erreur de fermeture est remontée avec un code de sortie non nul. La sonde `/health` actuelle retourne encore des compteurs internes ; elle doit être réduite à une réponse publique minimale ou protégée avant une exposition Internet.
+Le serveur intercepte `SIGTERM` et `SIGINT` : il cesse d'accepter de nouvelles connexions, attend la fermeture HTTP, puis ferme le pool PostgreSQL. L'arrêt est idempotent (plusieurs signaux ne déclenchent pas plusieurs fermetures) et une erreur de fermeture est remontée avec un code de sortie non nul. La sonde publique `/health` renvoie uniquement un état minimal (`ok` et identifiant de service) ; les compteurs internes ne sont pas inclus dans la réponse.
 ## Secrets
 
 Les clés locales Supabase sont des secrets d'environnement. Ne jamais les committer, afficher dans les logs, renvoyer dans les réponses HTTP ou inclure dans les artefacts TAP. La clé service-role reste uniquement côté serveur.
