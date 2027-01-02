@@ -87,7 +87,9 @@ Construire :
 Créer deux releases portant le même SHA, sans copier de secrets ni fichiers locaux :
 
 - frontend : `/var/www/flamquiz/releases/52cece8bbc83b0e489d16d6f8907d28d3fb01dc8/` depuis `runtime-app/dist/` ;
-- backend : `/opt/flamquiz/releases/52cece8bbc83b0e489d16d6f8907d28d3fb01dc8/backend/` depuis `backend/`, avec dépendances de production.
+- backend : créer le répertoire racine `/opt/flamquiz/releases/52cece8bbc83b0e489d16d6f8907d28d3fb01dc8/`, puis y installer le contenu de `backend/` dans son sous-répertoire `backend/`, avec les dépendances de production. Le chemin final doit donc être `/opt/flamquiz/releases/52cece8bbc83b0e489d16d6f8907d28d3fb01dc8/backend/src/server.js`.
+
+Le lien `/opt/flamquiz/current` doit pointer vers la racine de release `/opt/flamquiz/releases/52cece8bbc83b0e489d16d6f8907d28d3fb01dc8` (et non vers son sous-répertoire `backend/`), car l'unité systemd référence `/opt/flamquiz/current/backend/src/server.js` et `/opt/flamquiz/current/backend`.
 
 Permissions frontend : propriétaire root, groupe www-data, répertoires 0750 et fichiers 0640 ; vérifier que tous les répertoires parents sont traversables par Nginx. Permissions backend : propriétaire root, groupe flamquiz, répertoires 0750 et fichiers 0640. Le compte flamquiz ne doit pas pouvoir modifier le code de sa release.
 
