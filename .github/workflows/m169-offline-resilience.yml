@@ -2,7 +2,7 @@ name: M169 résilience hors ligne — L1/L2/L3 réels et parcours intégrés M16
 
 on:
   push:
-    branches: [feature/m169-offline-resilience-20261229]
+    branches: [feature/m169-offline-resilience-20261229, integration/candidate-validation-20270102]
   pull_request:
     branches: [integration/progression-hardening-m171-20261229]
     types: [opened, synchronize, reopened, ready_for_review]
