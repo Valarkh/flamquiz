@@ -97,3 +97,10 @@ Le même SHA contient le durcissement de `/health` : la réponse publique ne ren
 Après la campagne, le filtre `push.branches` temporaire a été retiré dans un commit dédié `d69bd5becc419dbd674484524045a3073781b38a` ; `push` redevient général. Le filtre `pull_request.branches` préexistant a été conservé. Le commit `d69bd5b…` n'a pas encore de run CI confirmé au moment de cet addendum : ne pas lui attribuer les résultats de `c2a0963…`.
 
 Aucune PR créée, aucun merge, aucun déploiement, et `main`/`preserved/` restent hors périmètre. Les services hébergés, OAuth Google réel, fournisseur IA réel, sauvegardes/restaurations hébergées et appareils physiques restent à valider.
+
+
+## Addendum — validation du déclenchement push général
+
+Le run [53299478867](https://github.com/Valarkh/flamquiz/actions/runs/53299478867) a terminé SUCCESS sur le SHA exact `d69bd5becc419dbd674484524045a3073781b38a` : 16/16 étapes SUCCESS, dont L2 Chromium, Supabase native, L3 backend, intégration et E2E M166/M168/M169/B1/B2/P9-R3/R4/R5. Le retrait du filtre `push.branches` temporaire est donc lui-même couvert par une campagne complète. Le filtre `pull_request.branches` est inchangé.
+
+La preuve de `c2a0963…` (run `53298748869`) reste attachée à ce SHA ; celle de `d69bd5b…` est attachée au run `53299478867`. Les deux validations sont distinctes. Aucun PR, merge, déploiement ou changement de `main`/`preserved/`.
