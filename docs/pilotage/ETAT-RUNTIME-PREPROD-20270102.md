@@ -84,3 +84,10 @@ Aucune conclusion de succès n'est revendiquée pour ces deux nouveaux runs tant
 - Le run précédent [53303574192](https://github.com/Valarkh/flamquiz/actions/runs/53303574192) a été annulé par la concurrence des nouveaux pushes avant les suites applicatives ; il ne constitue pas un résultat de test.
 
 La validation dédiée ne démarre toujours pas le vrai backend sous systemd et n'est pas une installation VM. Aucun hébergement réel, compte cloud, domaine ou abonnement n'a été créé.
+
+
+## Clôture de la campagne M171 sur le paquet Linux — 2 janvier 2027
+
+**Résultat final : SUCCESS sur le SHA exact `c50686a39ca03b8e5f850daf93c02da09ef8d7b2`.** Run [53303808108](https://github.com/Valarkh/flamquiz/actions/runs/53303808108). Les 16 étapes principales sont réussies : Backend L1, Runtime L1, installation Chromium, syntaxe/photo L1, build et L2 Chromium, arrêt preview, stack Supabase native jetable, alias loopback, L3 backend M160 à B2 et P9-R3/R4/R5, intégration backend/application, parcours M166/M168/M169/B1/B2/P9, nettoyage et artefacts. La CI dédiée du paquet [53303808116](https://github.com/Valarkh/flamquiz/actions/runs/53303808116) est également SUCCESS sur ce SHA.
+
+La branche paquet est donc validée par la campagne applicative M171 et le validateur Nginx dédié. Cela ne remplace pas l'installation sur une vraie VM Linux : le test Nginx dédié utilise une API mock, et les jobs applicatifs tournent sur l'environnement CI jetable. Restent à faire : installation sur VM jetable, démarrage du vrai backend sous systemd, tests de redémarrage/rollback et essais sur appareils physiques. Services hébergés, Google OAuth réel et IA externe non validés. Aucun déploiement réel ni provisionnement cloud.
