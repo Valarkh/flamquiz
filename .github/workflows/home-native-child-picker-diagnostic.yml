@@ -1,4 +1,4 @@
-name: HOME-NATIVE child-picker diagnostics
+name: HOME-NATIVE child-picker diagnostics (instrumented)
 
 on:
   push:
