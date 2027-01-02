@@ -31,10 +31,10 @@ test('backend rejects invalid ports', () => {
   }
 });
 
-test('backend falls back to local host when HOST is blank', () => {
+test('backend defaults to all interfaces when HOST is blank and PORT is supplied', () => {
   assert.deepEqual(
     resolveServerBinding({ HOST: '   ', PORT: '43230' }),
-    { host: '127.0.0.1', port: 43230 }
+    { host: '0.0.0.0', port: 43230 }
   );
 });
 
