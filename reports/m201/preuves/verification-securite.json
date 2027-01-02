@@ -11,7 +11,7 @@
     "tests/l3/m170b2.test.js",
     ".github/workflows/m201-ai-quota-contract.yml"
   ],
-  "files_scanned": 148,
+  "files_scanned": 288,
   "finding_groups": 0,
   "local_manifests_verified": 16,
   "local_entries_verified": 198,
@@ -24,6 +24,32 @@
   "candidate_artifacts": {
     "files_scanned": 138,
     "finding_groups": 0,
+    "entries_verified": 198,
+    "failed_manifests": 0
+  },
+  "delivery_report_sha": "906ac7489ada456abcd04c223e982bba31a8a303",
+  "delivery_report_merge_sha": "ad004cc4aed9ce924b274d2806d90ebf61bb4730",
+  "delivery_report_runs": {
+    "push": [53235795083, 53235795091, 53235795106, 53235795116],
+    "pull_request": [53235801659, 53235801662, 53235801669, 53235801690]
+  },
+  "delivery_report_result": {
+    "successful_runs": 7,
+    "failed_runs": 1,
+    "failed_run": 53235801662,
+    "failed_suite": "M199 historical Chromium L2",
+    "tests": 109,
+    "pass": 108,
+    "fail": 1,
+    "skipped": 0,
+    "push_and_pull_request_trees_identical": true,
+    "root_cause_demonstrated": false
+  },
+  "delivery_report_artifacts": {
+    "files_scanned": 138,
+    "github_logs_scanned": 8,
+    "finding_groups": 0,
+    "manifests_verified": 16,
     "entries_verified": 198,
     "failed_manifests": 0
   },

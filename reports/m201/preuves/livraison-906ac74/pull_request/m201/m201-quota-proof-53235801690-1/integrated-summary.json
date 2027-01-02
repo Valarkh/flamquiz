@@ -1,0 +1,53 @@
+{
+  "headSha": "906ac7489ada456abcd04c223e982bba31a8a303",
+  "runId": "53235801690",
+  "runAttempt": "1",
+  "suites": [
+    {
+      "suite": "l3-m170b2",
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "skipped": 0
+      },
+      "countsComplete": true,
+      "failures": []
+    },
+    {
+      "suite": "m180",
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "skipped": 0
+      },
+      "countsComplete": true,
+      "failures": []
+    },
+    {
+      "suite": "child-path",
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "skipped": 0
+      },
+      "countsComplete": true,
+      "failures": []
+    },
+    {
+      "suite": "m175",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "skipped": 0
+      },
+      "countsComplete": true,
+      "failures": []
+    }
+  ],
+  "diagnosticsFile": "integrated-diagnostics.txt",
+  "rawLogs": "retained in the runner private directory and not uploaded"
+}

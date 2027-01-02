@@ -1,0 +1,46 @@
+{
+  "name": "p9-r4-native-internal-navigation",
+  "headSha": "906ac7489ada456abcd04c223e982bba31a8a303",
+  "runId": "53235795106",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T02:28:08.007Z",
+  "facts": {
+    "screen": "child-space",
+    "navigation": [
+      {
+        "view": "home",
+        "label": "Accueil",
+        "current": null
+      },
+      {
+        "view": "quizzes",
+        "label": "Mes quiz / Révisions",
+        "current": "page"
+      },
+      {
+        "view": "progression",
+        "label": "Progression",
+        "current": null
+      },
+      {
+        "view": "catalogue",
+        "label": "Catalogue",
+        "current": null
+      }
+    ],
+    "headings": [
+      "Mes quiz / Révisions",
+      "Maths"
+    ],
+    "quizIds": [
+      "p9r4-93f883f5-243f-43c2-9ddb-53c955f3363d"
+    ],
+    "pausedQuizIds": [],
+    "gameFrameCount": 0,
+    "compatibilityBridge": true,
+    "offlineShell": "ready",
+    "navigatorOnLine": true,
+    "nativeContentExcerpt": "Mes quiz / RévisionsQuiz à jour depuis le serveur. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue.",
+    "appExcerpt": "Flam’Quiz Investigation R4 ff1b2aad-d4a4-4144-8501-ce3cc8aac277 · Niveau 6e ← Espace invité Compte adulte Accueil Mes quiz / Révisions Progression Catalogue Crédits de découverte : 3 / 3 générations disponibles 0 génération(s) publiée(s). Lecteur de quizSauvegarder et revenir à l’accueil Mes quiz / RévisionsQuiz à jour depuis le serveur. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue."
+  }
+}

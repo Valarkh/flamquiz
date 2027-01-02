@@ -1,10 +1,10 @@
 # M201 — Contrat GET/POST du quota IA
 
-## 1. Verdict provisoire
+## 1. Verdict du commit de rapport `906ac7489ada456abcd04c223e982bba31a8a303`
 
-**VALIDÉE pour le périmètre M201 sur le SHA candidat `5c071804864aca02f9b7d4d6098bbabebb7cf3e6`.** Les huit runs push/pull_request applicatifs sont verts sur ce SHA : M201, M180, Child Path, M175, M197, M199 et M200. Le check Cloudflare externe reste rouge et n’est pas présenté comme vert.
+**PARTIELLE sur ce SHA.** Le contrat fonctionnel M201 est validé : M201, M180, Child Path, M175 et L3 M170-B2 sont verts en push et en pull_request. Les huit runs applicatifs du SHA candidat `5c071804864aca02f9b7d4d6098bbabebb7cf3e6` étaient également tous verts.
 
-L’addendum du SHA de livraison sera complété après les runs du commit de rapport. Ce commit ne prétend pas encore avoir examiné ces runs futurs.
+Sur le présent commit, sept runs sur huit sont verts, mais le run pull_request M199 `53235801662` échoue dans un test Chromium historique hors périmètre (108/109, aucun skip). Ce résultat est conservé sans skip ni relance artificielle ; le verdict du SHA final de l’addendum sera consigné dans la PR #90. Le check Cloudflare externe reste rouge et la CI globale n’est pas présentée comme verte.
 
 ## 2. Références et gouvernance
 
@@ -164,18 +164,43 @@ Les tests L3/E2E fonctionnels sont exécutés sur runners GitHub avec Supabase/P
 
 Motifs recherchés : clés Supabase, JWT, clés privées, tokens GitHub, URL avec identifiants et affectations sensibles. Les TAP intégrés bruts et fichiers d’environnement restent dans le répertoire privé éphémère du runner ; seuls les résumés et diagnostics assainis sont publiés. Le nouveau workflow n’utilise ni `npx supabase start` brut ni `$GITHUB_ENV`.
 
-Registres : [manifeste global SHA-256](preuves/SHA256SUMS) — **199/199 entrées valides** — et [vérification de sécurité](preuves/verification-securite.json). Le scan consolidé du rapport et des fichiers modifiés couvre **148 fichiers texte, 0 finding**.
+Registres : [manifeste global SHA-256](preuves/SHA256SUMS) et [vérification de sécurité](preuves/verification-securite.json). Après l’ajout des preuves du commit de rapport, le scan consolidé couvre **288 fichiers texte, 0 finding** ; les 8 logs GitHub du commit de rapport sont aussi scannés avec 0 finding. Le manifeste global régénéré après cet addendum vérifie **397/397 entrées** ; les **32 manifestes locaux** cumulent **396/396 entrées valides**.
 
 Limites : journaux privés détruits avec le runner, contenu binaire des PNG et journaux Cloudflare externes non couverts par le scan texte. Aucune conclusion d’absence globale de fuite n’est tirée hors du périmètre examiné.
 
 ## 10. Tests non exécutés, non applicables et limites
 
-- **Cloudflare : NON VALIDÉ et hors périmètre.** Sur le SHA candidat, le [build `24887f04-c78a-40f8-b3aa-db11df0030cd`](https://dash.cloudflare.com/e9d2be022e731238ac1c5abb18772323/workers/services/view/flamquiz/production/builds/24887f04-c78a-40f8-b3aa-db11df0030cd) est en échec. La CI globale n’est donc pas déclarée verte.
+- **Cloudflare : NON VALIDÉ et hors périmètre.** Sur le SHA candidat, le [build `24887f04-c78a-40f8-b3aa-db11df0030cd`](https://dash.cloudflare.com/e9d2be022e731238ac1c5abb18772323/workers/services/view/flamquiz/production/builds/24887f04-c78a-40f8-b3aa-db11df0030cd) est en échec. Sur le commit de rapport `906ac748…`, le [build `25c46d0f-5588-497c-8b69-d809c1d73e40`](https://dash.cloudflare.com/e9d2be022e731238ac1c5abb18772323/workers/services/view/flamquiz/production/builds/25c46d0f-5588-497c-8b69-d809c1d73e40) est également en échec. La CI globale n’est donc pas déclarée verte.
 - **Fournisseur IA externe réel : NON UTILISÉ.** Les preuves utilisent les simulateurs loopback existants ; aucun achat, secret externe ou appel payant.
 - **M177/M178 : NON EXÉCUTÉS dans M201.** Leur ancien filtre `/ai` n’a pas été modifié, car le périmètre demandé est M180/Child Path avec M175 en non-régression. Le même arbitrage devra leur être appliqué lors de leur prochaine mission.
 - **Appareil physique : NON APPLICABLE / NON EXÉCUTÉ.** Les preuves sont Chromium et L3 sur runners.
-- **Contrat de questions, fallback, photo M197, révisions M200, shell M199, progression M165, Google OAuth : non modifiés.** Leurs suites demandées ont été exécutées sans régression.
+- **Contrat de questions, fallback, photo M197, révisions M200, shell M199, progression M165, Google OAuth : non modifiés.** Leurs suites demandées étaient vertes sur le SHA candidat ; l’échec Chromium ultérieur du commit de rapport est documenté en section 11 sans être masqué.
 
-## 11. Addendum du SHA de livraison
+## 11. Addendum du commit de rapport `906ac7489ada456abcd04c223e982bba31a8a303`
 
-À compléter après les runs push et pull_request du commit de rapport. Le SHA final et ses preuves seront aussi consignés dans la description de la PR #90, car un fichier ne peut pas contenir le SHA de son propre commit sans le modifier.
+### 11.1 Runs définitifs et identité
+
+| Workflow | Push | Pull request |
+|---|---|---|
+| M201 | [53235795083](https://github.com/Valarkh/flamquiz/actions/runs/53235795083) — success | [53235801690](https://github.com/Valarkh/flamquiz/actions/runs/53235801690) — success |
+| M197 | [53235795091](https://github.com/Valarkh/flamquiz/actions/runs/53235795091) — success | [53235801659](https://github.com/Valarkh/flamquiz/actions/runs/53235801659) — success |
+| M199 | [53235795116](https://github.com/Valarkh/flamquiz/actions/runs/53235795116) — success | [53235801662](https://github.com/Valarkh/flamquiz/actions/runs/53235801662) — **failure** |
+| M200 | [53235795106](https://github.com/Valarkh/flamquiz/actions/runs/53235795106) — success | [53235801669](https://github.com/Valarkh/flamquiz/actions/runs/53235801669) — success |
+
+Les huit runs sont terminés en tentative 1 et leur `headSha` API ainsi que les résumés d’artefacts correspondent à `906ac7489ada456abcd04c223e982bba31a8a303`. Le SHA de merge pull_request est `ad004cc4aed9ce924b274d2806d90ebf61bb4730`, dont les parents sont la base M200 `ff563f75e28c71ee67a8c74b1ec18c1c7518aefa` et le head M201. `git diff --quiet 906ac748… ad004cc4…` retourne 0 : les arbres testés en push et en pull_request sont identiques.
+
+### 11.2 Résultats et échec conservé
+
+Les compteurs M201 restent, dans les deux événements : L3 M170-B2 **7/7**, M180 **11/11**, Child Path **5/5**, M175 **6/6**, tous avec `countsComplete: true` et zéro skip. Les autres suites intégrées sont également vertes : M168 **30/30 et 8/8**, M170-B2 E2E **2/2**, P9-R2 **13/13 et 6/6**, P9-R4 **1/1**, M166 **6/6**, M169 **8/8**. Runtime **185/185**, backend **219/219**, application **98/98**, shell M199 **12/12** et builds Vite sont verts dans les deux événements.
+
+L’unique échec est le test `HOME-NATIVE-V1 L2 : rechargement avec API indisponible, copie locale explicitement non revalidée` (`runtime-app/test/home-native.e2e.test.js:672`) dans le job `historical-l2` du run pull_request `53235801662` : **108/109, 1 échec, 0 skip**. À la ligne 680, `locator('#child-picker').waitFor()` expire après 30 s après `page.reload()`. Le même test est vert dans le run push `53235795116` sur le même arbre, ainsi que dans les deux runs du SHA candidat. Le commit `906ac748…` ne modifie que `reports/m201/**` et aucun fichier `backend`, `runtime-app`, `tests` ou `.github` par rapport au candidat.
+
+La cause racine de ce timeout n’est **pas démontrée**. L’artefact historique contient le TAP et le build, mais aucune capture ou trace console permettant d’établir une cause applicative ou environnementale. Aucune modification du test, du timeout, du service worker ou du produit n’est donc justifiée dans M201. Cet aléa reste un risque ouvert et empêche de déclarer ce SHA entièrement validé.
+
+### 11.3 Artefacts et sécurité
+
+Preuves copiées : [livraison-906ac74](preuves/livraison-906ac74/). Les **16 manifestes locaux, 198/198 entrées SHA-256** sont valides, y compris ceux du run en échec. Les résumés intégrés portent le bon `headSha`, `runId` et `runAttempt`. Le scan texte couvre **138 fichiers d’artefacts et 8 logs GitHub complets**, avec **0 finding** pour les catégories documentées en section 9. Les limites restent les journaux privés détruits avec le runner, le contenu binaire des PNG et les logs Cloudflare externes.
+
+### 11.4 Verdict de ce SHA et suite
+
+**PARTIELLE pour `906ac748…`** : le contrat M201 et ses validations propres sont validés, mais la non-régression Chromium n’est pas verte dans les deux événements et Cloudflare reste en échec. Le présent addendum ne change ni le code ni les tests. Le SHA final, ses nouveaux runs push/pull_request, le hash du diff et le verdict actualisé seront consignés dans la description de la PR #90, car un fichier ne peut pas contenir le SHA de son propre commit sans le modifier.

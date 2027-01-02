@@ -1,0 +1,15 @@
+{
+  "name": "06a-missing-resource",
+  "headSha": "906ac7489ada456abcd04c223e982bba31a8a303",
+  "runId": "53235801662",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T02:28:07.300Z",
+  "facts": {
+    "result": {
+      "status": 503,
+      "code": "resource-missing",
+      "body": "Ressource statique indisponible hors ligne."
+    }
+  },
+  "screenshot": "06a-missing-resource.png"
+}
