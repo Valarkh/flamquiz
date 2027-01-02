@@ -320,3 +320,18 @@ Bloqueurs précis consignés dans `COMPATIBILITE-HOSTINGER-BUSINESS-20270102.md`
 - vérifier l'écoute sur le port plateforme, CORS cross-origin, routes SPA et service worker offline.
 
 **Statut : audit documentaire terminé ; compatibilité faisable en principe, non validée par déploiement.** La prochaine tâche est une branche technique dédiée qui traite ces points avec tests/CI avant toute connexion au compte Hostinger. Aucun site ou sous-domaine n'est créé et aucun déploiement automatique n'est autorisé.
+
+
+### Première adaptation Hostinger livrée et CI validée (2 janvier 2027)
+
+Branche technique dédiée : `feat/hostinger-business-runtime-20270102), SHA testé `e79e8a85d7104a446db2012aa36e2ad64909d21a). CI Hostinger dédiée #53308298679 : SUCCESS sur ce SHA exact.
+
+Livré :
+- pool PostgreSQL configurable par `DATABASE_POOL_MAX), borné 1–12, défaut historique 12 ;
+- binding sur `0.0.0.0` si `PORT` est injecté et `HOST` absent, sans changer le défaut loopback local ;
+- script backend `npm start) ;
+- générateur de configuration frontend Hostinger séparé de l'E2E loopback, HTTPS only, clés Supabase anon/publishable seulement, refus explicite des secrets serveur ;
+- commande `npm run build:hostinger) ;
+- tests unitaires et workflow CI dédié.
+
+**Statut :** adaptation initiale et CI GitHub validées. Aucun déploiement Hostinger ni test réel sur le compte n'a eu lieu. Les étapes suivantes restent : lockfile frontend reproductible, vérification du build monorepo Hostinger, configuration CORS, routes SPA/service worker, test de démarrage et de redémarrage sur le runtime Hostinger, pool 3 connexions, et test des limites 120 secondes. Ne pas provisionner ni modifier le domaine sans accord explicite.
