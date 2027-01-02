@@ -1,3 +1,4 @@
+# Controlled internal pilot only: exactly 12 synthetic-image calls, EU endpoint.
 name: M199-B controlled 12-call prompt pilot (EU)
 
 on:
