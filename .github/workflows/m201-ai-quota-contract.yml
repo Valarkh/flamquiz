@@ -10,6 +10,8 @@ on:
       - "tests/**"
       - ".github/workflows/m201-ai-quota-contract.yml"
       - "reports/m201/**"
+      - "docs/pilotage/DECISION-FOURNISSEUR-IA-MISTRAL-20270102.md"
+      - "docs/pilotage/PROCEDURE-TESTS-IA-TEMPORAIRE-20270102.md"
   pull_request:
     branches: [vibe/m200-p9-r4-revisions-47ef92]
     paths:
