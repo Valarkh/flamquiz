@@ -1,5 +1,5 @@
 import { createApp } from './app.js';
-import { createDatabase } from './db.js';
+import { createDatabase, resolveDatabasePoolMax } from './db.js';
 import { listenServer } from './server-config.js';
 import { createGracefulShutdown } from './shutdown.js';
 
@@ -8,7 +8,7 @@ for (const name of required) {
   if (!process.env[name]) throw new Error(`${name} is required`);
 }
 
-const sql = createDatabase(process.env.DATABASE_URL);
+const sql = createDatabase(process.env.DATABASE_URL, { max: resolveDatabasePoolMax(process.env) });
 // M168 — la VALEUR du quota pédagogique est une décision produit : lue depuis la configuration,
 // jamais codée en dur. Sans AI_QUOTA_LIMIT, les compteurs sont tenus mais aucun blocage
 // n'est appliqué (comportement antérieur préservé).
