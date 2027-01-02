@@ -64,6 +64,6 @@ test('configured listener uses the requested network interface', async () => {
 
 test('configured listener rejects an invalid port without opening a socket', async () => {
   const server = createServer();
-  await assert.rejects(listenServer(server, { HOST: '127.0.0.1', PORT: '70000' }), /PORT is invalid/);
+  assert.throws(() => listenServer(server, { HOST: '127.0.0.1', PORT: '70000' }), /PORT is invalid/);
   assert.equal(server.listening, false);
 });
