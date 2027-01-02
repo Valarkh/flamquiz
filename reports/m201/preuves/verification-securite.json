@@ -1,0 +1,43 @@
+{
+  "scope": [
+    "reports/m201",
+    "backend/src/ai-generations.js",
+    "backend/src/app.js",
+    "backend/src/guest-quota.js",
+    "runtime-app/test/integrated/ai-request-contract.js",
+    "runtime-app/test/integrated/child-path.e2e.test.js",
+    "runtime-app/test/integrated/m175.e2e.test.js",
+    "runtime-app/test/integrated/m180.e2e.test.js",
+    "tests/l3/m170b2.test.js",
+    ".github/workflows/m201-ai-quota-contract.yml"
+  ],
+  "files_scanned": 148,
+  "finding_groups": 0,
+  "local_manifests_verified": 16,
+  "local_entries_verified": 198,
+  "failed_manifests": 0,
+  "candidate_sha": "5c071804864aca02f9b7d4d6098bbabebb7cf3e6",
+  "candidate_runs": {
+    "push": [53235117156, 53235117159, 53235117160, 53235117168],
+    "pull_request": [53235122859, 53235122906, 53235122919, 53235122956]
+  },
+  "candidate_artifacts": {
+    "files_scanned": 138,
+    "finding_groups": 0,
+    "entries_verified": 198,
+    "failed_manifests": 0
+  },
+  "patterns": [
+    "Supabase secret and publishable keys",
+    "JWT",
+    "private keys",
+    "GitHub tokens",
+    "URLs with userinfo",
+    "sensitive assignments"
+  ],
+  "limits": [
+    "Private runner logs destroyed with the runner are not scanned",
+    "PNG contents are excluded from the text scanner",
+    "External Cloudflare logs are out of scope"
+  ]
+}
