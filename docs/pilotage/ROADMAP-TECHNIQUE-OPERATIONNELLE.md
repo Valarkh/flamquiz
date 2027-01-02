@@ -335,3 +335,8 @@ Livré :
 - tests unitaires et workflow CI dédié.
 
 **Statut :** adaptation initiale et CI GitHub validées. Aucun déploiement Hostinger ni test réel sur le compte n'a eu lieu. Les étapes suivantes restent : lockfile frontend reproductible, vérification du build monorepo Hostinger, configuration CORS, routes SPA/service worker, test de démarrage et de redémarrage sur le runtime Hostinger, pool 3 connexions, et test des limites 120 secondes. Ne pas provisionner ni modifier le domaine sans accord explicite.
+
+
+### Fournisseur Google Gemini (2 janvier 2027)
+
+L'utilisateur a créé une clé Google AI Studio. L'adaptateur backend `gemini` est livré et validé par la CI dédiée #16 sur SHA `e0129aba62ecbc213f0efc68d93c3ea4cc3a3a41` (SUCCESS). Il prend en charge les images multimodales, JSON structuré, en-tête `x-goog-api-key), erreurs normalisées et usage tokens. Modèle sélectionnable via `AI_MODEL). Aucun appel réel ni utilisation de clé réelle n'a encore eu lieu. Ne jamais placer la clé dans le frontend, Git ou le chat. Avant activation : vérifier modèle et coûts, définir quota et concurrence, puis configurer le secret backend sur une plateforme autorisée par l'utilisateur.
