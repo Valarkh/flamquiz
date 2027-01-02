@@ -218,7 +218,11 @@ async function makeGuest(label) {
     on conflict (family_id, profile_id, badge_id) do nothing
     returning badge_id
   `;
-  assert.equal(badgeFixture.length, 1, 'synthetic q1 badge fixture must be created');
+  const existingBadge = badgeFixture.length === 0 ? await sql`
+    select badge_id from flamquiz.profile_badges
+    where family_id = ${familyId} and profile_id = ${profileId} and badge_id = 'q1'
+  ` : badgeFixture;
+  assert.equal(existingBadge.length, 1, 'synthetic q1 badge fixture must exist');
   const conflictOperationId = `op-p9-r3-${label}-stale`;
   const conflictAttemptId = `attempt-p9-r3-${label}-stale`;
   const conflict = await api(`/profiles/${profileId}/completions`, auth.session.access_token, deviceId, 'POST', {

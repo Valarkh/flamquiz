@@ -16,6 +16,10 @@ test('P9-R3 L1 — le manifeste couvre toutes les tables flamquiz créées par l
     .filter((table, index, tables) => tables.indexOf(table) === index)
     .sort();
   assert.deepEqual(created, [...FLAMQUIZ_TABLES].sort());
+  assert.equal(new Set(FLAMQUIZ_TABLES).size, FLAMQUIZ_TABLES.length, 'table manifest must not contain duplicates');
+  for (const entry of TABLE_SCOPES.filter(candidate => candidate.schema === 'flamquiz')) {
+    assert.ok(FLAMQUIZ_TABLES.includes(entry.table), `scoped table ${entry.table} must be in the migration manifest`);
+  }
   assert.equal(new Set(TABLE_SCOPES.map(entry => `${entry.schema}.${entry.table}`)).size, TABLE_SCOPES.length);
   for (const entry of TABLE_SCOPES) {
     assert.ok(['account', 'family', 'profile'].includes(entry.scope));
