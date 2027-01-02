@@ -15,6 +15,36 @@ const USER_ID = "33333333-3333-4333-8333-333333333333";
 const PASSWORD = "parent-pass";
 const ARTIFACT_DIR = process.env.HOME_NATIVE_ARTIFACT_DIR || "/tmp/home-native-v1-artifacts";
 
+async function waitForChildPickerWithDiagnostics(page, label) {
+  const failedRequests = [];
+  const onRequestFailed = request => failedRequests.push({
+    method: request.method(),
+    url: request.url().replace(ORIGIN, "<origin>"),
+    failure: request.failure()?.errorText || "unknown"
+  });
+  page.on("requestfailed", onRequestFailed);
+  try {
+    await page.locator("#child-picker").waitFor({ timeout: 30000 });
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      url: location.pathname,
+      readyState: document.readyState,
+      title: document.title,
+      screens: [...document.querySelectorAll("[data-screen]")].map(node => node.getAttribute("data-screen")),
+      visibleTargets: ["#child-picker", "#auth-form", "#login-form", "[data-screen=profile-picker]"]
+        .map(selector => ({ selector, count: document.querySelectorAll(selector).length })),
+      localStorageKeys: Object.keys(localStorage)
+    })).catch(e => ({ diagnosticError: String(e) }));
+    error.message += `\\nChild-picker diagnostic (${label}): ${JSON.stringify({
+      state,
+      failedRequests: failedRequests.slice(-30)
+    })}`;
+    throw error;
+  } finally {
+    page.off("requestfailed", onRequestFailed);
+  }
+}
+
 function makeQuiz(id = "quiz-42", count = 4, title = "Quiz démo") {
   return {
     id,
@@ -259,7 +289,7 @@ async function login(page) {
   await page.locator("#auth-form input[name=email]").fill("parent@example.test");
   await page.locator("#auth-form input[name=password]").fill(PASSWORD);
   await page.locator("#auth-submit").click();
-  await page.locator("#child-picker").waitFor();
+  await waitForChildPickerWithDiagnostics(page, "offline reload");
 }
 
 async function openProfile(page, profileId) {
@@ -609,7 +639,7 @@ test("HOME-NATIVE-V1 L2 : autorisations non cachées hors ligne et quiz personne
   await page.route("**/profiles/*/snapshot**", route => route.abort("failed"));
   await page.route("**/profiles/*/documents**", route => route.abort("failed"));
   await page.reload();
-  await page.locator("#child-picker").waitFor();
+  await waitForChildPickerWithDiagnostics(page, "offline reload");
   await openNativeHome(page, PROFILE_A, "cache");
   world.offline = true;
   await page.locator("[data-native-nav=catalogue]").click();
