@@ -80,11 +80,17 @@ jobs:
           set +x
           test -n "${MISTRAL_API_KEY:-}" || { echo "::error::MISTRAL_API_KEY unavailable in mistral-test"; exit 1; }
           node backend/scripts/m199-prompt-paired-benchmark.mjs
+      - name: Stage benchmark results
+        if: always()
+        run: |
+          if [ -f /tmp/m199-paired-results.json ]; then
+            cp /tmp/m199-paired-results.json ./m199-paired-results.json
+          fi
       - name: Upload synthetic benchmark results for blind pedagogical review
-        if: always() && hashFiles('/tmp/m199-paired-results.json') != ''
+        if: always() && hashFiles('m199-paired-results.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: m199-paired-prompt-results
-          path: /tmp/m199-paired-results.json
+          path: m199-paired-results.json
           if-no-files-found: warn
           retention-days: 14
