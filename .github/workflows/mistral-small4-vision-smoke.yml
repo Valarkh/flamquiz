@@ -178,6 +178,7 @@ jobs:
           draw.text((100, 390), "2 x 5 = ?", fill="black", font=body)
           draw.text((100, 470), "4 x 4 = ?", fill="black", font=body)
           image.save("/tmp/flamquiz-mistral-lesson.png", format="PNG")
+          Image.new("RGB", (900, 650), "white").save("/tmp/flamquiz-mistral-blank.png", format="PNG")
           for index, operation in enumerate(("3 x 4 = ?", "2 x 5 = ?", "4 x 4 = ?"), 1):
               page = Image.new("RGB", (900, 650), "white")
               page_draw = ImageDraw.Draw(page)
@@ -259,5 +260,31 @@ jobs:
             latencyMs: Date.now() - multiStarted,
             usage: multiQuiz.usage,
             syntheticQuiz: { title: multiQuiz.title, questions: multiQuiz.questions }
+          }, null, 2));
+          const blankImage = 'data:image/png;base64,' + readFileSync('/tmp/flamquiz-mistral-blank.png').toString('base64');
+          const blankStarted = Date.now();
+          let blankQuiz;
+          try {
+            blankQuiz = await generate({
+              prompt: 'Analyse cette image. Si aucune leçon exploitable n’est visible, renvoie un quiz vide avec un titre court et le sujet Autres. N’invente aucune question.',
+              images: [blankImage]
+            });
+          } catch (error) {
+            console.error('BACKEND_BLANK_IMAGE_FAIL:', error.code || error.name || 'unknown');
+            process.exit(1);
+          }
+          if (!Array.isArray(blankQuiz.questions) || blankQuiz.questions.length !== 0) {
+            console.error('BACKEND_BLANK_IMAGE_FAIL: backend adapter did not preserve the empty-question refusal');
+            process.exit(1);
+          }
+          console.log(JSON.stringify({
+            result: 'PASS',
+            adapter: 'backend/src/ai.js createQuizGenerator',
+            scenario: 'blank image fail-closed',
+            subject: blankQuiz.subject,
+            questions: blankQuiz.questions.length,
+            images: blankQuiz.images.length,
+            latencyMs: Date.now() - blankStarted,
+            usage: blankQuiz.usage
           }, null, 2));
           JS
