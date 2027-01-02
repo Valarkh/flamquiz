@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: L2 legacy standalone — sélection multiple, aperçus et retrait sans génération
+ok 1 - L2 legacy standalone — sélection multiple, aperçus et retrait sans génération
+  ---
+  duration_ms: 1132.234197
+  type: 'test'
+  ...
+# Subtest: L2 legacy standalone — maximum trois photos puis retrait et nouvel ajout
+ok 2 - L2 legacy standalone — maximum trois photos puis retrait et nouvel ajout
+  ---
+  duration_ms: 989.084717
+  type: 'test'
+  ...
+# Subtest: L2 legacy standalone toBlob null — aucun sample.json, POST ou original transmis
+ok 3 - L2 legacy standalone toBlob null — aucun sample.json, POST ou original transmis
+  ---
+  duration_ms: 696.994055
+  type: 'test'
+  ...
+# Subtest: L2 legacy standalone createImageBitmap en échec — aucun original ni génération
+ok 4 - L2 legacy standalone createImageBitmap en échec — aucun original ni génération
+  ---
+  duration_ms: 1039.561712
+  type: 'test'
+  ...
+# Subtest: L2 legacy standalone — plusieurs photos avec une corrompue : aucun envoi partiel
+ok 5 - L2 legacy standalone — plusieurs photos avec une corrompue : aucun envoi partiel
+  ---
+  duration_ms: 796.754392
+  type: 'test'
+  ...
+# Subtest: L2 legacy standalone — type MIME invalide refusé sans transmission
+ok 6 - L2 legacy standalone — type MIME invalide refusé sans transmission
+  ---
+  duration_ms: 808.700669
+  type: 'test'
+  ...
+# Subtest: M198 L2 legacy bare quiz — 2 questions, métadonnées conservées et vrai fallback exécuté
+ok 7 - M198 L2 legacy bare quiz — 2 questions, métadonnées conservées et vrai fallback exécuté
+  ---
+  duration_ms: 1283.793988
+  type: 'test'
+  ...
+# Subtest: M198 L2 legacy published envelope — quiz court joué sans republication
+ok 8 - M198 L2 legacy published envelope — quiz court joué sans republication
+  ---
+  duration_ms: 1035.036536
+  type: 'test'
+  ...
+# Subtest: M198 L2 legacy bare quiz — questions dupliquées refusées sans stockage
+ok 9 - M198 L2 legacy bare quiz — questions dupliquées refusées sans stockage
+  ---
+  duration_ms: 946.301013
+  type: 'test'
+  ...
+# Subtest: M198 L2 legacy published envelope — 9 questions refusées sans stockage
+ok 10 - M198 L2 legacy published envelope — 9 questions refusées sans stockage
+  ---
+  duration_ms: 983.199873
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10192.650305

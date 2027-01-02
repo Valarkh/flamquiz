@@ -1,0 +1,41 @@
+TAP version 13
+# Subtest: CHANTIER 1 LOT 1 — parcours privé réel et autorisations officielles fail-closed
+    # Subtest: quiz privé publié par les routes réelles : reprise, explication, tentatives et progression
+    ok 1 - quiz privé publié par les routes réelles : reprise, explication, tentatives et progression
+      ---
+      duration_ms: 4749.752652
+      type: 'test'
+      ...
+    # Subtest: lancement officiel revalidé, refus après révocation et absence de copie privée
+    ok 2 - lancement officiel revalidé, refus après révocation et absence de copie privée
+      ---
+      duration_ms: 2234.13003
+      type: 'test'
+      ...
+    # Subtest: reprise officielle en ligne, refus hors ligne puis fermeture après révocation
+    ok 3 - reprise officielle en ligne, refus hors ligne puis fermeture après révocation
+      ---
+      duration_ms: 3547.074974
+      type: 'test'
+      ...
+    # Subtest: aucune génération IA pendant tout le lot
+    ok 4 - aucune génération IA pendant tout le lot
+      ---
+      duration_ms: 5.45292
+      type: 'test'
+      ...
+    1..4
+ok 1 - CHANTIER 1 LOT 1 — parcours privé réel et autorisations officielles fail-closed
+  ---
+  duration_ms: 11158.430422
+  type: 'test'
+  ...
+1..1
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11746.042801

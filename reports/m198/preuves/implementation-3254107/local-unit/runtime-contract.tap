@@ -1,0 +1,311 @@
+TAP version 13
+# Subtest: M198 AI question count matrix is distinct from the general start contract
+ok 1 - M198 AI question count matrix is distinct from the general start contract
+  ---
+  duration_ms: 1.676965
+  type: 'test'
+  ...
+# Subtest: M198 question count labels handle singular and plural
+ok 2 - M198 question count labels handle singular and plural
+  ---
+  duration_ms: 0.292972
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: same intent keeps one generationId and clears the pending entry on success
+ok 3 - M168 sample.json: same intent keeps one generationId and clears the pending entry on success
+  ---
+  duration_ms: 7.16728
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: a retryable error keeps the pending intent for recovery
+ok 4 - M168 sample.json: a retryable error keeps the pending intent for recovery
+  ---
+  duration_ms: 0.961232
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: a different content is a new intent (new generationId)
+ok 5 - M168 sample.json: a different content is a new intent (new generationId)
+  ---
+  duration_ms: 0.724963
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: a definitive error closes the intent
+ok 6 - M168 sample.json: a definitive error closes the intent
+  ---
+  duration_ms: 0.334995
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: historical bare quizzes from 1, 2, 5, 7 and 8 questions keep working
+ok 7 - M168 sample.json: historical bare quizzes from 1, 2, 5, 7 and 8 questions keep working
+  ---
+  duration_ms: 1.679878
+  type: 'test'
+  ...
+# Subtest: M198 sample.json: adaptive intent is versioned and the legacy field is refused without network
+ok 8 - M198 sample.json: adaptive intent is versioned and the legacy field is refused without network
+  ---
+  duration_ms: 0.655444
+  type: 'test'
+  ...
+# Subtest: M198 sample.json: bare and published responses enforce the 0/1/2/4/8/9 matrix
+    # Subtest: bare — 0 questions
+    ok 1 - bare — 0 questions
+      ---
+      duration_ms: 0.397629
+      type: 'test'
+      ...
+    # Subtest: bare — 1 questions
+    ok 2 - bare — 1 questions
+      ---
+      duration_ms: 0.30377
+      type: 'test'
+      ...
+    # Subtest: bare — 2 questions
+    ok 3 - bare — 2 questions
+      ---
+      duration_ms: 0.244381
+      type: 'test'
+      ...
+    # Subtest: bare — 4 questions
+    ok 4 - bare — 4 questions
+      ---
+      duration_ms: 0.226948
+      type: 'test'
+      ...
+    # Subtest: bare — 8 questions
+    ok 5 - bare — 8 questions
+      ---
+      duration_ms: 0.191595
+      type: 'test'
+      ...
+    # Subtest: bare — 9 questions
+    ok 6 - bare — 9 questions
+      ---
+      duration_ms: 0.156385
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 0 questions
+    ok 7 - enveloppe — 0 questions
+      ---
+      duration_ms: 0.164168
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 1 questions
+    ok 8 - enveloppe — 1 questions
+      ---
+      duration_ms: 0.12848
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 2 questions
+    ok 9 - enveloppe — 2 questions
+      ---
+      duration_ms: 0.153775
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 4 questions
+    ok 10 - enveloppe — 4 questions
+      ---
+      duration_ms: 0.195911
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 8 questions
+    ok 11 - enveloppe — 8 questions
+      ---
+      duration_ms: 0.141166
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 9 questions
+    ok 12 - enveloppe — 9 questions
+      ---
+      duration_ms: 0.192332
+      type: 'test'
+      ...
+    1..12
+ok 9 - M198 sample.json: bare and published responses enforce the 0/1/2/4/8/9 matrix
+  ---
+  duration_ms: 3.411853
+  type: 'test'
+  ...
+# Subtest: M198 sample.json: a legacy completed intent is recovered by GET without a silent new POST
+ok 10 - M198 sample.json: a legacy completed intent is recovered by GET without a silent new POST
+  ---
+  duration_ms: 0.42155
+  type: 'test'
+  ...
+# Subtest: M198 sample.json: a legacy failure needs an explicit new intent
+ok 11 - M198 sample.json: a legacy failure needs an explicit new intent
+  ---
+  duration_ms: 0.454812
+  type: 'test'
+  ...
+# Subtest: M168 sample.getGeneration delegates scoped recovery to the runtime
+ok 12 - M168 sample.getGeneration delegates scoped recovery to the runtime
+  ---
+  duration_ms: 1.072549
+  type: 'test'
+  ...
+# Subtest: runtime config accepts public Supabase configuration and freezes it
+ok 13 - runtime config accepts public Supabase configuration and freezes it
+  ---
+  duration_ms: 1.572493
+  type: 'test'
+  ...
+# Subtest: runtime config rejects service-role secrets recursively
+ok 14 - runtime config rejects service-role secrets recursively
+  ---
+  duration_ms: 0.38295
+  type: 'test'
+  ...
+# Subtest: runtime config rejects service-role JWTs even when the role is base64 encoded
+ok 15 - runtime config rejects service-role JWTs even when the role is base64 encoded
+  ---
+  duration_ms: 0.591276
+  type: 'test'
+  ...
+# Subtest: runtime config rejects non-HTTPS remote endpoints and embedded credentials
+ok 16 - runtime config rejects non-HTTPS remote endpoints and embedded credentials
+  ---
+  duration_ms: 0.890857
+  type: 'test'
+  ...
+# Subtest: runtime config allows local HTTP endpoints only for local development
+ok 17 - runtime config allows local HTTP endpoints only for local development
+  ---
+  duration_ms: 0.354768
+  type: 'test'
+  ...
+# Subtest: runtime config rejects unsupported AI providers rather than silently selecting one
+ok 18 - runtime config rejects unsupported AI providers rather than silently selecting one
+  ---
+  duration_ms: 0.217865
+  type: 'test'
+  ...
+# Subtest: API client sends bearer and enrolled device headers for protected requests
+ok 19 - API client sends bearer and enrolled device headers for protected requests
+  ---
+  duration_ms: 29.205266
+  type: 'test'
+  ...
+# Subtest: API client omits device header only for the enrollment endpoint
+ok 20 - API client omits device header only for the enrollment endpoint
+  ---
+  duration_ms: 0.479821
+  type: 'test'
+  ...
+# Subtest: API client refuses protected requests before parent sign-in
+ok 21 - API client refuses protected requests before parent sign-in
+  ---
+  duration_ms: 0.305542
+  type: 'test'
+  ...
+# Subtest: API errors are typed and never include bearer credentials
+ok 22 - API errors are typed and never include bearer credentials
+  ---
+  duration_ms: 0.633733
+  type: 'test'
+  ...
+# Subtest: API client converts network failures into retryable typed errors
+ok 23 - API client converts network failures into retryable typed errors
+  ---
+  duration_ms: 0.359933
+  type: 'test'
+  ...
+# Subtest: API client validates relative API paths
+ok 24 - API client validates relative API paths
+  ---
+  duration_ms: 0.161064
+  type: 'test'
+  ...
+# Subtest: Supabase auth wrapper persists sessions and delegates password auth
+ok 25 - Supabase auth wrapper persists sessions and delegates password auth
+  ---
+  duration_ms: 0.300141
+  type: 'test'
+  ...
+# Subtest: Supabase auth wrapper refuses weak passwords before provider calls
+ok 26 - Supabase auth wrapper refuses weak passwords before provider calls
+  ---
+  duration_ms: 0.152583
+  type: 'test'
+  ...
+# Subtest: runtime enrolls device without device header and then requires it for family creation
+ok 27 - runtime enrolls device without device header and then requires it for family creation
+  ---
+  duration_ms: 1.89591
+  type: 'test'
+  ...
+# Subtest: runtime reads the catalogue through the enrolled profile route
+ok 28 - runtime reads the catalogue through the enrolled profile route
+  ---
+  duration_ms: 0.716625
+  type: 'test'
+  ...
+# Subtest: runtime generation preserves duplicate revisions, supports short quizzes and refuses the legacy field
+ok 29 - runtime generation preserves duplicate revisions, supports short quizzes and refuses the legacy field
+  ---
+  duration_ms: 1.167096
+  type: 'test'
+  ...
+# Subtest: M179 runtime revision refuse les images et omet le champ images vide dans la requête
+ok 30 - M179 runtime revision refuse les images et omet le champ images vide dans la requête
+  ---
+  duration_ms: 1.982685
+  type: 'test'
+  ...
+# Subtest: runtime does not call protected API without an authenticated session
+ok 31 - runtime does not call protected API without an authenticated session
+  ---
+  duration_ms: 0.28431
+  type: 'test'
+  ...
+# Subtest: Supabase auth wrapper delegates password recovery and password reset
+ok 32 - Supabase auth wrapper delegates password recovery and password reset
+  ---
+  duration_ms: 0.299423
+  type: 'test'
+  ...
+# Subtest: legacy compatibility adapter scopes documents to one family and profile
+ok 33 - legacy compatibility adapter scopes documents to one family and profile
+  ---
+  duration_ms: 15.977917
+  type: 'test'
+  ...
+# Subtest: legacy compatibility adapter emits snapshots and surfaces remote document conflicts
+ok 34 - legacy compatibility adapter emits snapshots and surfaces remote document conflicts
+  ---
+  duration_ms: 0.659226
+  type: 'test'
+  ...
+# Subtest: legacy compatibility adapter converts browser image blobs and sends active profile scope
+ok 35 - legacy compatibility adapter converts browser image blobs and sends active profile scope
+  ---
+  duration_ms: 2.14299
+  type: 'test'
+  ...
+# Subtest: compatibility completion is durable locally before sync and replays after connectivity returns
+ok 36 - compatibility completion is durable locally before sync and replays after connectivity returns
+  ---
+  duration_ms: 4.814911
+  type: 'test'
+  ...
+# Subtest: runtime annule une mutation PIN/conversion invalidée avant son envoi réseau
+ok 37 - runtime annule une mutation PIN/conversion invalidée avant son envoi réseau
+  ---
+  duration_ms: 1.149983
+  type: 'test'
+  ...
+# Subtest: runtime curateur transmet session, device, filtres et confirmations sur les routes dédiées
+ok 38 - runtime curateur transmet session, device, filtres et confirmations sur les routes dédiées
+  ---
+  duration_ms: 1.516904
+  type: 'test'
+  ...
+1..38
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 487.917866

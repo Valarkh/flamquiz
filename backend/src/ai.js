@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { HttpError, assert } from './http.js';
 import { isValidQuizForStart } from '../../runtime/src/session-protocol.js';
 import { CONTENT_PRODUCTION_VERSION } from '../../runtime/src/content-classification.js';
+import { hasValidAiQuestionCount } from '../../runtime/src/ai-generation-contract.js';
 
 const SUBJECTS = new Set(['Maths', 'Français', 'Histoire', 'Géographie', 'Sciences', 'Anglais', 'Autres']);
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -141,11 +142,11 @@ function normalizeQuestionText(value) {
 
 const AI_OPTIONAL_QUESTION_FIELDS = [
   'questionId', 'questionVersion', 'mediaRequired', 'media', 'feedbackByChoice',
-  'transferCheck', 'sourceRefs', 'provenance', 'interaction'
+  'transferCheck', 'hasTransferCheck', 'transferCheckId', 'sourceRefs', 'provenance', 'interaction'
 ];
 const AI_PEDAGOGICAL_FIELDS = [
   'questionId', 'questionVersion', 'mediaRequired', 'media', 'feedbackByChoice',
-  'transferCheck', 'sourceRefs', 'provenance'
+  'transferCheck', 'hasTransferCheck', 'transferCheckId', 'sourceRefs', 'provenance'
 ];
 const DEFAULT_SIMPLE_CLASSIFICATION = Object.freeze({
   level: 'SIMPLE',
@@ -156,7 +157,7 @@ function cloneAiValue(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function validateQuiz(value, expectedQuestionCount = null) {
+function validateQuiz(value) {
   assert(value && typeof value === 'object' && !Array.isArray(value), 502, 'AI_RESPONSE_INVALID', 'AI response must be an object');
   const title = typeof value.title === 'string' ? value.title.trim() : '';
   const subject = SUBJECTS.has(value.subject) ? value.subject : 'Autres';
@@ -164,11 +165,7 @@ function validateQuiz(value, expectedQuestionCount = null) {
   assert(title.length <= 120, 502, 'AI_QUIZ_INVALID', 'AI response title exceeds the length limit');
   assert(Array.isArray(value.questions), 502, 'AI_RESPONSE_INVALID', 'AI response questions are missing');
   if (value.questions.length === 0) return { title, subject, questions: [] };
-  if (expectedQuestionCount !== null) {
-    assert(value.questions.length === expectedQuestionCount, 502, 'AI_QUIZ_INVALID', `AI response must contain exactly ${expectedQuestionCount} questions`);
-  } else {
-    assert(value.questions.length >= 1 && value.questions.length <= 8, 502, 'AI_QUIZ_INVALID', 'AI response must contain between one and eight questions');
-  }
+  assert(hasValidAiQuestionCount(value), 502, 'AI_QUIZ_INVALID', 'AI response must contain between one and eight questions');
   const seenQuestions = new Set();
   const questions = value.questions.map((question, index) => {
     assert(question && typeof question === 'object' && !Array.isArray(question), 502, 'AI_QUIZ_INVALID', 'question ' + (index + 1) + ' is invalid');
@@ -310,15 +307,14 @@ export function assertProviderConfigured({ provider, apiKey, model } = {}) {
 }
 
 export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_AI_TIMEOUT_MS }) {
-  return async function generateQuiz({ prompt, images, parsedImages, expectedQuestionCount = null, signal } = {}) {
+  return async function generateQuiz(options = {}) {
+    const { prompt, images, parsedImages, signal } = options;
+    assert(!Object.hasOwn(options, 'expectedQuestionCount'), 400, 'AI_QUESTION_COUNT_INVALID', 'expectedQuestionCount is no longer supported');
     assert(typeof prompt === 'string' && prompt.trim().length > 0 && prompt.length <= 12000, 400, 'AI_PROMPT_INVALID', 'quiz prompt is invalid');
-    assert(expectedQuestionCount === null || expectedQuestionCount === 8, 400, 'AI_QUESTION_COUNT_INVALID', 'expectedQuestionCount must be 8 when provided');
     const parsed = parsedImages || parseImages(images);
     assertProviderConfigured({ provider, apiKey, model });
     assert(typeof fetchImpl === 'function', 503, 'AI_PROVIDER_UNAVAILABLE', 'AI network client is unavailable');
-    const questionContract = expectedQuestionCount === 8
-      ? 'Produis exactement 8 questions publiables et justifiées par la source, sans en ajouter ni en retirer.'
-      : 'Produis entre 1 et 8 questions publiables, en adaptant leur nombre à la quantité de contenu réellement exploitable et à la qualité des questions possibles : une petite leçon peut donner un quiz court. Ne complète jamais artificiellement pour atteindre 8 et écarte toute question dont la réponse ne peut pas être justifiée par la source.';
+    const questionContract = 'Produis entre 1 et 8 questions publiables, en adaptant leur nombre à la quantité de contenu réellement exploitable et à la qualité des questions possibles : une petite leçon peut donner un quiz court. Ne complète jamais artificiellement pour atteindre 8 et écarte toute question dont la réponse ne peut pas être justifiée par la source.';
     const system = 'Tu es un assistant pédagogique pour enfants francophones. Analyse uniquement les leçons visibles dans les images ou la leçon textuelle explicitement fournie. Produis du JSON valide, sans markdown, avec title, subject (Maths, Français, Histoire, Géographie, Sciences, Anglais ou Autres) et questions. ' + questionContract + ' Chaque question contient q, choices (3 ou 4 réponses distinctes), answer (indice entier de la bonne réponse), why (explication courte), tip (astuce courte) et contentClassification avec level SIMPLE, VISUEL ou INTERACTIF et une justification pédagogique courte. SIMPLE est le défaut : aucun média ni appel supplémentaire. VISUEL exige un média PNG ou SVG utile, accessible et conforme au contrat M177 dans la même réponse. INTERACTIF exige interaction avec kind physical-manipulation, instruction et benefit identifiables ; n’invente aucune animation. Ajoute transferCheck seulement lorsqu’un transfert distinct est utile, ainsi que sourceRefs et provenance vérifiables lorsque le contrat M177 est utilisé. Ne génère aucun média par un appel séparé et n’invente pas de faits absents de la leçon. Pour une révision, produis uniquement des questions SIMPLE indépendantes sans recopier les questions sources. Si les images sont illisibles, ne montrent pas une leçon exploitable ou ne permettent aucune question fiable, renvoie questions:[] avec un titre court.';
 
     // M168 — timeout serveur borné + annulation client distinguée. L'abandon du navigateur ne
@@ -362,7 +358,7 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
       if (termination === 'max_tokens' || termination === 'length' || termination === 'content_filter' || termination === 'refusal') {
         fail(502, 'AI_RESPONSE_INVALID', 'AI provider did not complete an acceptable quiz response');
       }
-      const quiz = validateQuiz(extractJson(text), expectedQuestionCount);
+      const quiz = validateQuiz(extractJson(text));
       return { ...quiz, usage: usageFrom(provider, raw), images: parsed.map(image => ({ mediaType: image.mediaType, bytes: image.bytes, width: image.width, height: image.height })) };
     } catch (error) {
       if (error instanceof HttpError) throw error;

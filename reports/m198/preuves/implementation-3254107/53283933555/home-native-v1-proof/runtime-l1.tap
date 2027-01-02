@@ -1,0 +1,1325 @@
+TAP version 13
+# Subtest: fin hors ligne est durable et explicitement en attente, sans effet serveur
+ok 1 - fin hors ligne est durable et explicitement en attente, sans effet serveur
+  ---
+  duration_ms: 10.331725
+  type: 'test'
+  ...
+# Subtest: échec local after-enqueue ne retourne aucun succès et ne laisse aucun état partiel
+ok 2 - échec local after-enqueue ne retourne aucun succès et ne laisse aucun état partiel
+  ---
+  duration_ms: 0.797378
+  type: 'test'
+  ...
+# Subtest: échec local before-commit ne retourne aucun succès et ne laisse aucun état partiel
+ok 3 - échec local before-commit ne retourne aucun succès et ne laisse aucun état partiel
+  ---
+  duration_ms: 0.381861
+  type: 'test'
+  ...
+# Subtest: doublons locaux par opération et tentative sont dédupliqués sans écrasement
+ok 4 - doublons locaux par opération et tentative sont dédupliqués sans écrasement
+  ---
+  duration_ms: 1.486533
+  type: 'test'
+  ...
+# Subtest: redémarrage avant synchronisation conserve outbox et restaure avant envoi
+ok 5 - redémarrage avant synchronisation conserve outbox et restaure avant envoi
+  ---
+  duration_ms: 3.877732
+  type: 'test'
+  ...
+# Subtest: perte de réponse après commit puis rejeu ne crée aucun double effet
+ok 6 - perte de réponse après commit puis rejeu ne crée aucun double effet
+  ---
+  duration_ms: 1.789244
+  type: 'test'
+  ...
+# Subtest: snapshots 12 puis 10 ne font jamais régresser la projection locale
+ok 7 - snapshots 12 puis 10 ne font jamais régresser la projection locale
+  ---
+  duration_ms: 0.418117
+  type: 'test'
+  ...
+# Subtest: ancienne outbox est rebasée après restauration et ne remplace pas le serveur
+ok 8 - ancienne outbox est rebasée après restauration et ne remplace pas le serveur
+  ---
+  duration_ms: 1.805437
+  type: 'test'
+  ...
+# Subtest: nouvel appareil au cache vide restauré serveur sans aucun envoi
+ok 9 - nouvel appareil au cache vide restauré serveur sans aucun envoi
+  ---
+  duration_ms: 1.761082
+  type: 'test'
+  ...
+# Subtest: conflit attemptId conserve la copie locale et ne retente pas automatiquement
+ok 10 - conflit attemptId conserve la copie locale et ne retente pas automatiquement
+  ---
+  duration_ms: 3.26935
+  type: 'test'
+  ...
+# Subtest: conflit de révision conserve la copie puis rebase et rejoue avec succès
+ok 11 - conflit de révision conserve la copie puis rebase et rejoue avec succès
+  ---
+  duration_ms: 2.626642
+  type: 'test'
+  ...
+# Subtest: ACK ciblé ne supprime ni opération plus récente ni conflit existant
+ok 12 - ACK ciblé ne supprime ni opération plus récente ni conflit existant
+  ---
+  duration_ms: 1.285876
+  type: 'test'
+  ...
+# Subtest: snapshot serveur incohérent ne produit aucun ACK et conserve pending
+ok 13 - snapshot serveur incohérent ne produit aucun ACK et conserve pending
+  ---
+  duration_ms: 1.376151
+  type: 'test'
+  ...
+# Subtest: reçu incohérent est refusé et rollback aussi le snapshot associé
+ok 14 - reçu incohérent est refusé et rollback aussi le snapshot associé
+  ---
+  duration_ms: 2.219318
+  type: 'test'
+  ...
+# Subtest: cache local plus récent que le serveur bloque tout envoi sans écrasement
+ok 15 - cache local plus récent que le serveur bloque tout envoi sans écrasement
+  ---
+  duration_ms: 0.546244
+  type: 'test'
+  ...
+# Subtest: rejet métier conserve la copie locale avec son statut
+ok 16 - rejet métier conserve la copie locale avec son statut
+  ---
+  duration_ms: 0.690823
+  type: 'test'
+  ...
+# Subtest: stockage local non atomique est refusé par le contrat
+ok 17 - stockage local non atomique est refusé par le contrat
+  ---
+  duration_ms: 0.296535
+  type: 'test'
+  ...
+# Subtest: synchronisation invalidée pendant la restauration ne déclenche aucun envoi serveur
+ok 18 - synchronisation invalidée pendant la restauration ne déclenche aucun envoi serveur
+  ---
+  duration_ms: 0.504527
+  type: 'test'
+  ...
+# Subtest: M198 AI question count matrix is distinct from the general start contract
+ok 19 - M198 AI question count matrix is distinct from the general start contract
+  ---
+  duration_ms: 1.850051
+  type: 'test'
+  ...
+# Subtest: M198 question count labels handle singular and plural
+ok 20 - M198 question count labels handle singular and plural
+  ---
+  duration_ms: 0.366524
+  type: 'test'
+  ...
+# Subtest: services user/db : identité familiale et refus de scope étranger
+ok 21 - services user/db : identité familiale et refus de scope étranger
+  ---
+  duration_ms: 1.66125
+  type: 'test'
+  ...
+# Subtest: documents : une mise à jour best de quiz IA terminé ne republie pas sa version
+ok 22 - documents : une mise à jour best de quiz IA terminé ne republie pas sa version
+  ---
+  duration_ms: 1.989867
+  type: 'test'
+  ...
+# Subtest: documents : une sauvegarde IA ne peut modifier que best
+ok 23 - documents : une sauvegarde IA ne peut modifier que best
+  ---
+  duration_ms: 2.272314
+  type: 'test'
+  ...
+# Subtest: documents : set/get avec révision, conflit attaché au document distant
+ok 24 - documents : set/get avec révision, conflit attaché au document distant
+  ---
+  duration_ms: 0.596573
+  type: 'test'
+  ...
+# Subtest: documents : refuse toute copie privée d’un contenu officiel du catalogue
+ok 25 - documents : refuse toute copie privée d’un contenu officiel du catalogue
+  ---
+  duration_ms: 0.666828
+  type: 'test'
+  ...
+# Subtest: sample.json transmet profil, niveau et images au runtime
+ok 26 - sample.json transmet profil, niveau et images au runtime
+  ---
+  duration_ms: 1.63883
+  type: 'test'
+  ...
+# Subtest: completeQuiz : publication avec identité des choix conservée après mélange
+ok 27 - completeQuiz : publication avec identité des choix conservée après mélange
+  ---
+  duration_ms: 2.452864
+  type: 'test'
+  ...
+# Subtest: completeQuiz avec quizId/quizVersion : métadonnées sans republication
+ok 28 - completeQuiz avec quizId/quizVersion : métadonnées sans republication
+  ---
+  duration_ms: 0.884668
+  type: 'test'
+  ...
+# Subtest: sample.json : enveloppe completed malformée conserve la même intention de reprise
+ok 29 - sample.json : enveloppe completed malformée conserve la même intention de reprise
+  ---
+  duration_ms: 0.627228
+  type: 'test'
+  ...
+# Subtest: sample.json : outcome_unknown conserve la même clé d’idempotence
+ok 30 - sample.json : outcome_unknown conserve la même clé d’idempotence
+  ---
+  duration_ms: 0.822628
+  type: 'test'
+  ...
+# Subtest: sample.json : erreur de lecture et état JSON invalide bloquent toute nouvelle génération
+ok 31 - sample.json : erreur de lecture et état JSON invalide bloquent toute nouvelle génération
+  ---
+  duration_ms: 0.593187
+  type: 'test'
+  ...
+# Subtest: sample.json : quiz vide ou identifiants contradictoires conservent le pending
+ok 32 - sample.json : quiz vide ou identifiants contradictoires conservent le pending
+  ---
+  duration_ms: 0.771967
+  type: 'test'
+  ...
+# Subtest: sample.json : enveloppes completed valides conservent les nombres de questions 1, 2, 5, 7 et 8
+ok 33 - sample.json : enveloppes completed valides conservent les nombres de questions 1, 2, 5, 7 et 8
+  ---
+  duration_ms: 0.98429
+  type: 'test'
+  ...
+# Subtest: sample.json : not_found d’un autre generationId ne résout pas le pending
+ok 34 - sample.json : not_found d’un autre generationId ne résout pas le pending
+  ---
+  duration_ms: 0.691824
+  type: 'test'
+  ...
+# Subtest: sample.json : completed exige tous les identifiants obligatoires et cohérents
+ok 35 - sample.json : completed exige tous les identifiants obligatoires et cohérents
+  ---
+  duration_ms: 2.535363
+  type: 'test'
+  ...
+# Subtest: sample.json : completed malformé ne résout pas une intention incertaine
+ok 36 - sample.json : completed malformé ne résout pas une intention incertaine
+  ---
+  duration_ms: 0.763285
+  type: 'test'
+  ...
+# Subtest: sample.json : duplicate après échec de nettoyage restitue le quiz avec le même generationId
+ok 37 - sample.json : duplicate après échec de nettoyage restitue le quiz avec le même generationId
+  ---
+  duration_ms: 0.47555
+  type: 'test'
+  ...
+# Subtest: sample.json : une nouvelle demande ne remplace pas une intention outcome_unknown
+ok 38 - sample.json : une nouvelle demande ne remplace pas une intention outcome_unknown
+  ---
+  duration_ms: 0.414102
+  type: 'test'
+  ...
+# Subtest: sample.json : stockage durable indisponible bloque la requête avant génération
+ok 39 - sample.json : stockage durable indisponible bloque la requête avant génération
+  ---
+  duration_ms: 0.231277
+  type: 'test'
+  ...
+# Subtest: dispose pendant server.send : le store reste ouvert jusqu’à la réponse engagée
+ok 40 - dispose pendant server.send : le store reste ouvert jusqu’à la réponse engagée
+  ---
+  duration_ms: 9.855118
+  type: 'test'
+  ...
+# Subtest: dispose invalide une synchronisation en attente avant tout envoi de complétion
+ok 41 - dispose invalide une synchronisation en attente avant tout envoi de complétion
+  ---
+  duration_ms: 0.520107
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 browser cleanup never starts without exact server confirmation
+ok 42 - P9-R5 L1 browser cleanup never starts without exact server confirmation
+  ---
+  duration_ms: 3.906397
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 confirmation receives the scope and unavailable storage APIs fail closed
+ok 43 - P9-R5 L1 confirmation receives the scope and unavailable storage APIs fail closed
+  ---
+  duration_ms: 2.12562
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 confirmed cleanup removes only the target guest and preserves witnesses
+ok 44 - P9-R5 L1 confirmed cleanup removes only the target guest and preserves witnesses
+  ---
+  duration_ms: 0.768155
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 another Auth session is preserved without blocking target cleanup
+ok 45 - P9-R5 L1 another Auth session is preserved without blocking target cleanup
+  ---
+  duration_ms: 1.326673
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 target token with mismatched issuer or user is preserved and reported
+ok 46 - P9-R5 L1 target token with mismatched issuer or user is preserved and reported
+  ---
+  duration_ms: 1.283397
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 unreadable target Auth data and missing device scope fail closed
+ok 47 - P9-R5 L1 unreadable target Auth data and missing device scope fail closed
+  ---
+  duration_ms: 0.710274
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 blocked IndexedDB deletion reports local_incomplete after other cleanup
+ok 48 - P9-R5 L1 blocked IndexedDB deletion reports local_incomplete after other cleanup
+  ---
+  duration_ms: 11.051835
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 unknown scoped residues and failed allowlisted deletion prevent false success
+ok 49 - P9-R5 L1 unknown scoped residues and failed allowlisted deletion prevent false success
+  ---
+  duration_ms: 0.591548
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 historical IndexedDB names are exact and URI-encoded
+ok 50 - P9-R5 L1 historical IndexedDB names are exact and URI-encoded
+  ---
+  duration_ms: 0.345871
+  type: 'test'
+  ...
+# Subtest: B1 L1 Supabase wrapper delegates anonymous sign-in and session refresh
+ok 51 - B1 L1 Supabase wrapper delegates anonymous sign-in and session refresh
+  ---
+  duration_ms: 1.478123
+  type: 'test'
+  ...
+# Subtest: B1 L1 runtime guest bootstrap and conversion always use the enrolled device
+ok 52 - B1 L1 runtime guest bootstrap and conversion always use the enrolled device
+  ---
+  duration_ms: 24.663221
+  type: 'test'
+  ...
+# Subtest: B2 L1 runtime reads server quota and never serializes client counters
+ok 53 - B2 L1 runtime reads server quota and never serializes client counters
+  ---
+  duration_ms: 21.587652
+  type: 'test'
+  ...
+# Subtest: B2 L1 compatibility forwards server quota without letting a UI callback break publication
+ok 54 - B2 L1 compatibility forwards server quota without letting a UI callback break publication
+  ---
+  duration_ms: 2.852022
+  type: 'test'
+  ...
+# Subtest: L1 lesson-id : slugs déterministes, accents et ponctuation normalisés
+ok 55 - L1 lesson-id : slugs déterministes, accents et ponctuation normalisés
+  ---
+  duration_ms: 2.114757
+  type: 'test'
+  ...
+# Subtest: L1 lesson-id : le miroir inline du jeu historique ne dérive pas
+ok 56 - L1 lesson-id : le miroir inline du jeu historique ne dérive pas
+  ---
+  duration_ms: 2.569891
+  type: 'test'
+  ...
+# Subtest: L1 catalogue : 56 références historiques préservées et ajouts éditoriaux séparés
+ok 57 - L1 catalogue : 56 références historiques préservées et ajouts éditoriaux séparés
+  ---
+  duration_ms: 0.470791
+  type: 'test'
+  ...
+# Subtest: L1 catalogue : chaque lessonId du catalogue est reproduit par makeLessonId
+ok 58 - L1 catalogue : chaque lessonId du catalogue est reproduit par makeLessonId
+  ---
+  duration_ms: 0.661476
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: same intent keeps one generationId and clears the pending entry on success
+ok 59 - M168 sample.json: same intent keeps one generationId and clears the pending entry on success
+  ---
+  duration_ms: 3.564746
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: a retryable error keeps the pending intent for recovery
+ok 60 - M168 sample.json: a retryable error keeps the pending intent for recovery
+  ---
+  duration_ms: 1.028764
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: a different content is a new intent (new generationId)
+ok 61 - M168 sample.json: a different content is a new intent (new generationId)
+  ---
+  duration_ms: 0.823791
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: a definitive error closes the intent
+ok 62 - M168 sample.json: a definitive error closes the intent
+  ---
+  duration_ms: 0.327693
+  type: 'test'
+  ...
+# Subtest: M168 sample.json: historical bare quizzes from 1, 2, 5, 7 and 8 questions keep working
+ok 63 - M168 sample.json: historical bare quizzes from 1, 2, 5, 7 and 8 questions keep working
+  ---
+  duration_ms: 1.945684
+  type: 'test'
+  ...
+# Subtest: M198 sample.json: adaptive intent is versioned and the legacy field is refused without network
+ok 64 - M198 sample.json: adaptive intent is versioned and the legacy field is refused without network
+  ---
+  duration_ms: 0.644426
+  type: 'test'
+  ...
+# Subtest: M198 sample.json: bare and published responses enforce the 0/1/2/4/8/9 matrix
+    # Subtest: bare — 0 questions
+    ok 1 - bare — 0 questions
+      ---
+      duration_ms: 0.504589
+      type: 'test'
+      ...
+    # Subtest: bare — 1 questions
+    ok 2 - bare — 1 questions
+      ---
+      duration_ms: 0.327548
+      type: 'test'
+      ...
+    # Subtest: bare — 2 questions
+    ok 3 - bare — 2 questions
+      ---
+      duration_ms: 0.291384
+      type: 'test'
+      ...
+    # Subtest: bare — 4 questions
+    ok 4 - bare — 4 questions
+      ---
+      duration_ms: 0.259874
+      type: 'test'
+      ...
+    # Subtest: bare — 8 questions
+    ok 5 - bare — 8 questions
+      ---
+      duration_ms: 0.201051
+      type: 'test'
+      ...
+    # Subtest: bare — 9 questions
+    ok 6 - bare — 9 questions
+      ---
+      duration_ms: 0.179945
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 0 questions
+    ok 7 - enveloppe — 0 questions
+      ---
+      duration_ms: 0.195287
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 1 questions
+    ok 8 - enveloppe — 1 questions
+      ---
+      duration_ms: 0.119266
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 2 questions
+    ok 9 - enveloppe — 2 questions
+      ---
+      duration_ms: 0.178996
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 4 questions
+    ok 10 - enveloppe — 4 questions
+      ---
+      duration_ms: 0.241212
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 8 questions
+    ok 11 - enveloppe — 8 questions
+      ---
+      duration_ms: 0.192208
+      type: 'test'
+      ...
+    # Subtest: enveloppe — 9 questions
+    ok 12 - enveloppe — 9 questions
+      ---
+      duration_ms: 0.230356
+      type: 'test'
+      ...
+    1..12
+ok 65 - M198 sample.json: bare and published responses enforce the 0/1/2/4/8/9 matrix
+  ---
+  duration_ms: 3.921128
+  type: 'test'
+  ...
+# Subtest: M198 sample.json: a legacy completed intent is recovered by GET without a silent new POST
+ok 66 - M198 sample.json: a legacy completed intent is recovered by GET without a silent new POST
+  ---
+  duration_ms: 0.519408
+  type: 'test'
+  ...
+# Subtest: M198 sample.json: a legacy failure needs an explicit new intent
+ok 67 - M198 sample.json: a legacy failure needs an explicit new intent
+  ---
+  duration_ms: 0.412054
+  type: 'test'
+  ...
+# Subtest: M168 sample.getGeneration delegates scoped recovery to the runtime
+ok 68 - M168 sample.getGeneration delegates scoped recovery to the runtime
+  ---
+  duration_ms: 0.716428
+  type: 'test'
+  ...
+# Subtest: M169 L1 : pauses hors ligne resynchronisées au retour réseau, sans doublon ni perte
+ok 69 - M169 L1 : pauses hors ligne resynchronisées au retour réseau, sans doublon ni perte
+  ---
+  duration_ms: 14.367435
+  type: 'test'
+  ...
+# Subtest: M169 L1 : une session distante plus récente n'est jamais écrasée par une copie locale obsolète à la reconnexion
+ok 70 - M169 L1 : une session distante plus récente n'est jamais écrasée par une copie locale obsolète à la reconnexion
+  ---
+  duration_ms: 5.525115
+  type: 'test'
+  ...
+# Subtest: M169 L1 : resume() propage un marqueur cleared local vers le serveur (fin hors ligne)
+ok 71 - M169 L1 : resume() propage un marqueur cleared local vers le serveur (fin hors ligne)
+  ---
+  duration_ms: 6.201186
+  type: 'test'
+  ...
+# Subtest: M169 L1 : un marqueur cleared local n'écrase jamais une session distante active plus récente
+ok 72 - M169 L1 : un marqueur cleared local n'écrase jamais une session distante active plus récente
+  ---
+  duration_ms: 5.153858
+  type: 'test'
+  ...
+# Subtest: M169 L1 : une session cleared distante ne ressuscite pas à la reconnexion, même avec une copie locale active
+ok 73 - M169 L1 : une session cleared distante ne ressuscite pas à la reconnexion, même avec une copie locale active
+  ---
+  duration_ms: 0.495578
+  type: 'test'
+  ...
+# Subtest: M177 START versionne le nouveau contrat sans changer le protocole historique
+ok 74 - M177 START versionne le nouveau contrat sans changer le protocole historique
+  ---
+  duration_ms: 4.465693
+  type: 'test'
+  ...
+# Subtest: M177 les messages de transfert sont typés et ne transportent aucune correction
+ok 75 - M177 les messages de transfert sont typés et ne transportent aucune correction
+  ---
+  duration_ms: 1.012395
+  type: 'test'
+  ...
+# Subtest: M177 un START enfant ne contient ni énoncé ni corrigé du transfert
+ok 76 - M177 un START enfant ne contient ni énoncé ni corrigé du transfert
+  ---
+  duration_ms: 0.251855
+  type: 'test'
+  ...
+# Subtest: M178 les trois classifications justifiées traversent le START sans changer le protocole
+ok 77 - M178 les trois classifications justifiées traversent le START sans changer le protocole
+  ---
+  duration_ms: 6.78579
+  type: 'test'
+  ...
+# Subtest: M178 une promotion ou un enrichissement non justifié est refusé
+ok 78 - M178 une promotion ou un enrichissement non justifié est refusé
+  ---
+  duration_ms: 7.301192
+  type: 'test'
+  ...
+# Subtest: M178 la correction retire média et classification dans une nouvelle version candidate
+ok 79 - M178 la correction retire média et classification dans une nouvelle version candidate
+  ---
+  duration_ms: 1.034123
+  type: 'test'
+  ...
+# Subtest: M178 les payloads M177 legacy restent valides sans classification ajoutée
+ok 80 - M178 les payloads M177 legacy restent valides sans classification ajoutée
+  ---
+  duration_ms: 2.181365
+  type: 'test'
+  ...
+# Subtest: M179 sample.json transmet revisionOf, conserve la demande et accepte une révision SIMPLE traçable
+ok 81 - M179 sample.json transmet revisionOf, conserve la demande et accepte une révision SIMPLE traçable
+  ---
+  duration_ms: 3.544456
+  type: 'test'
+  ...
+# Subtest: M179 sample.json réutilise la même intention après une erreur réseau puis la termine
+ok 82 - M179 sample.json réutilise la même intention après une erreur réseau puis la termine
+  ---
+  duration_ms: 0.871954
+  type: 'test'
+  ...
+# Subtest: M179 sample.json refuse une révision altérée sans effacer la récupération
+ok 83 - M179 sample.json refuse une révision altérée sans effacer la récupération
+  ---
+  duration_ms: 0.545189
+  type: 'test'
+  ...
+# Subtest: M180 L1 — les anciens quiz restent valides et un lien officiel complet est accepté
+ok 84 - M180 L1 — les anciens quiz restent valides et un lien officiel complet est accepté
+  ---
+  duration_ms: 2.303062
+  type: 'test'
+  ...
+# Subtest: M180 L1 — les liens incohérents ou privés depuis une source officielle sont refusés
+ok 85 - M180 L1 — les liens incohérents ou privés depuis une source officielle sont refusés
+  ---
+  duration_ms: 0.633355
+  type: 'test'
+  ...
+# Subtest: M180 L1 — la configuration accepte seulement une clé publique explicite
+ok 86 - M180 L1 — la configuration accepte seulement une clé publique explicite
+  ---
+  duration_ms: 0.820956
+  type: 'test'
+  ...
+# Subtest: M180 L1 — le pending de reprise est scopé et refuse un source invalide
+ok 87 - M180 L1 — le pending de reprise est scopé et refuse un source invalide
+  ---
+  duration_ms: 0.838014
+  type: 'test'
+  ...
+# Subtest: M181 L1 — le trousseau public est strict, cryptographiquement vérifié et sans clé privée
+ok 88 - M181 L1 — le trousseau public est strict, cryptographiquement vérifié et sans clé privée
+  ---
+  duration_ms: 7.448904
+  type: 'test'
+  ...
+# Subtest: M181 L1 — les configurations incohérentes et les graces implicites ou excessives sont refusées
+ok 89 - M181 L1 — les configurations incohérentes et les graces implicites ou excessives sont refusées
+  ---
+  duration_ms: 1.419649
+  type: 'test'
+  ...
+# Subtest: M181 L1 — la sélection distingue active, previous, retired, revoked et unknown
+ok 90 - M181 L1 — la sélection distingue active, previous, retired, revoked et unknown
+  ---
+  duration_ms: 1.393716
+  type: 'test'
+  ...
+# Subtest: M181 L1 — le signer versionné refuse une clé pas encore active et préserve le signer legacy
+ok 91 - M181 L1 — le signer versionné refuse une clé pas encore active et préserve le signer legacy
+  ---
+  duration_ms: 1.312416
+  type: 'test'
+  ...
+# Subtest: M182 L1 — un lot synthétique valide compile les cours et questions sans publication ni IA
+ok 92 - M182 L1 — un lot synthétique valide compile les cours et questions sans publication ni IA
+  ---
+  duration_ms: 10.369203
+  type: 'test'
+  ...
+# Subtest: M182 L1 — le binding publié résout le contrat M180 sans inventer d’identité
+ok 93 - M182 L1 — le binding publié résout le contrat M180 sans inventer d’identité
+  ---
+  duration_ms: 6.931332
+  type: 'test'
+  ...
+# Subtest: M182 L1 — les schémas inconnus, versions de contrat et portées privées sont refusés
+ok 94 - M182 L1 — les schémas inconnus, versions de contrat et portées privées sont refusés
+  ---
+  duration_ms: 4.567995
+  type: 'test'
+  ...
+# Subtest: M182 L1 — les identifiants dupliqués sont refusés avec leur contenu et champ
+ok 95 - M182 L1 — les identifiants dupliqués sont refusés avec leur contenu et champ
+  ---
+  duration_ms: 1.848627
+  type: 'test'
+  ...
+# Subtest: M182 L1 — les références de notions, compétences et attendus manquants sont refusées
+ok 96 - M182 L1 — les références de notions, compétences et attendus manquants sont refusées
+  ---
+  duration_ms: 2.51959
+  type: 'test'
+  ...
+# Subtest: M182 L1 — une ressource corrective absente ou incohérente bloque le lot
+ok 97 - M182 L1 — une ressource corrective absente ou incohérente bloque le lot
+  ---
+  duration_ms: 3.046259
+  type: 'test'
+  ...
+# Subtest: M182 L1 — les sources manquantes et les attendus non officiels sont refusés
+ok 98 - M182 L1 — les sources manquantes et les attendus non officiels sont refusés
+  ---
+  duration_ms: 2.75561
+  type: 'test'
+  ...
+# Subtest: M182 L1 — une réponse unique exige exactement une bonne réponse existante
+ok 99 - M182 L1 — une réponse unique exige exactement une bonne réponse existante
+  ---
+  duration_ms: 3.062577
+  type: 'test'
+  ...
+# Subtest: M182 L1 — les doublons exacts sont détectés même avec des identifiants différents
+ok 100 - M182 L1 — les doublons exacts sont détectés même avec des identifiants différents
+  ---
+  duration_ms: 0.900227
+  type: 'test'
+  ...
+# Subtest: M182 L1 — une nouvelle version préserve l’ancien lot et exige des versions de question cohérentes
+ok 101 - M182 L1 — une nouvelle version préserve l’ancien lot et exige des versions de question cohérentes
+  ---
+  duration_ms: 9.622444
+  type: 'test'
+  ...
+# Subtest: M182 L1 — les statuts et droits déclarés ne provoquent aucune soumission automatique
+ok 102 - M182 L1 — les statuts et droits déclarés ne provoquent aucune soumission automatique
+  ---
+  duration_ms: 2.303551
+  type: 'test'
+  ...
+# Subtest: M182 L1 — la leçon canonique est obligatoire et une 5e inventée est refusée
+ok 103 - M182 L1 — la leçon canonique est obligatoire et une 5e inventée est refusée
+  ---
+  duration_ms: 1.325655
+  type: 'test'
+  ...
+# Subtest: M182 L1 — la classification SIMPLE est le défaut et tout enrichissement doit être justifié
+ok 104 - M182 L1 — la classification SIMPLE est le défaut et tout enrichissement doit être justifié
+  ---
+  duration_ms: 1.950864
+  type: 'test'
+  ...
+# Subtest: M182 L1 — les bindings inconnus, personnels et les soumissions trop grandes sont refusés ou bloqués
+ok 105 - M182 L1 — les bindings inconnus, personnels et les soumissions trop grandes sont refusés ou bloqués
+  ---
+  duration_ms: 5.544545
+  type: 'test'
+  ...
+# Subtest: M182 L1 — les structures imbriquées mal formées produisent des erreurs sans exception
+ok 106 - M182 L1 — les structures imbriquées mal formées produisent des erreurs sans exception
+  ---
+  duration_ms: 3.396493
+  type: 'test'
+  ...
+# Subtest: M182 L1 — les questions doivent être raccordées à la structure et les champs privatiés ne fuient pas
+ok 107 - M182 L1 — les questions doivent être raccordées à la structure et les champs privatiés ne fuient pas
+  ---
+  duration_ms: 2.074424
+  type: 'test'
+  ...
+# Subtest: browser auth storage finds the existing Supabase session without duplicating tokens
+ok 108 - browser auth storage finds the existing Supabase session without duplicating tokens
+  ---
+  duration_ms: 1.41928
+  type: 'test'
+  ...
+# Subtest: browser auth storage discovers a Supabase session persisted before adapter initialization
+ok 109 - browser auth storage discovers a Supabase session persisted before adapter initialization
+  ---
+  duration_ms: 0.354651
+  type: 'test'
+  ...
+# Subtest: browser auth storage ignores malformed or foreign values
+ok 110 - browser auth storage ignores malformed or foreign values
+  ---
+  duration_ms: 0.179999
+  type: 'test'
+  ...
+# Subtest: Supabase auth exposes the persisted session only through the explicit offline port
+ok 111 - Supabase auth exposes the persisted session only through the explicit offline port
+  ---
+  duration_ms: 1.201826
+  type: 'test'
+  ...
+# Subtest: une erreur révèle immédiatement la bonne réponse et un feedback adapté au distracteur
+ok 112 - une erreur révèle immédiatement la bonne réponse et un feedback adapté au distracteur
+  ---
+  duration_ms: 0.830146
+  type: 'test'
+  ...
+# Subtest: une bonne réponse reçoit une confirmation et l'explication de la notion
+ok 113 - une bonne réponse reçoit une confirmation et l'explication de la notion
+  ---
+  duration_ms: 0.232136
+  type: 'test'
+  ...
+# Subtest: les réponses invalides sont refusées sans mutation de la question
+ok 114 - les réponses invalides sont refusées sans mutation de la question
+  ---
+  duration_ms: 1.754152
+  type: 'test'
+  ...
+# Subtest: le contrôle de transfert sépare strictement l'énoncé affichable des données de correction
+ok 115 - le contrôle de transfert sépare strictement l'énoncé affichable des données de correction
+  ---
+  duration_ms: 0.461687
+  type: 'test'
+  ...
+# Subtest: un contrôle de transfert identique ou mal formé est écarté
+ok 116 - un contrôle de transfert identique ou mal formé est écarté
+  ---
+  duration_ms: 0.246644
+  type: 'test'
+  ...
+# Subtest: le contrôle différé sépare aussi le prompt et la correction sans planification implicite
+ok 117 - le contrôle différé sépare aussi le prompt et la correction sans planification implicite
+  ---
+  duration_ms: 0.167372
+  type: 'test'
+  ...
+# Subtest: SHA-256 et URL de média sont calculés sur les octets décodés
+ok 118 - SHA-256 et URL de média sont calculés sur les octets décodés
+  ---
+  duration_ms: 2.030065
+  type: 'test'
+  ...
+# Subtest: un PNG valide est accepté et un contenu SVG déguisé en PNG est refusé
+ok 119 - un PNG valide est accepté et un contenu SVG déguisé en PNG est refusé
+  ---
+  duration_ms: 2.547638
+  type: 'test'
+  ...
+# Subtest: le contrat média/feedback valide préserve les champs et reste jouable
+ok 120 - le contrat média/feedback valide préserve les champs et reste jouable
+  ---
+  duration_ms: 3.233029
+  type: 'test'
+  ...
+# Subtest: les médias absents, altérés, interdits ou liés à une autre version sont refusés
+ok 121 - les médias absents, altérés, interdits ou liés à une autre version sont refusés
+  ---
+  duration_ms: 1.66047
+  type: 'test'
+  ...
+# Subtest: les SVG actifs, les références externes et les dimensions excessives sont refusés
+ok 122 - les SVG actifs, les références externes et les dimensions excessives sont refusés
+  ---
+  duration_ms: 2.621751
+  type: 'test'
+  ...
+# Subtest: le feedback ciblé et le transfert mal formé sont refusés sans affecter les anciens quiz
+ok 123 - le feedback ciblé et le transfert mal formé sont refusés sans affecter les anciens quiz
+  ---
+  duration_ms: 0.677686
+  type: 'test'
+  ...
+# Subtest: politique PIN 4-6 chiffres
+ok 124 - politique PIN 4-6 chiffres
+  ---
+  duration_ms: 1.258967
+  type: 'test'
+  ...
+# Subtest: échelle de verrouillage : 30 s puis progressive plafonnée à 15 min
+ok 125 - échelle de verrouillage : 30 s puis progressive plafonnée à 15 min
+  ---
+  duration_ms: 0.214829
+  type: 'test'
+  ...
+# Subtest: déverrouillage en ligne puis repli hors ligne avec matériel synchronisé
+ok 126 - déverrouillage en ligne puis repli hors ligne avec matériel synchronisé
+  ---
+  duration_ms: 133.693746
+  type: 'test'
+  ...
+# Subtest: unlock PIN obsolète après réponse réseau : aucun vérificateur ni compteur local n'est appliqué
+ok 127 - unlock PIN obsolète après réponse réseau : aucun vérificateur ni compteur local n'est appliqué
+  ---
+  duration_ms: 44.857393
+  type: 'test'
+  ...
+# Subtest: verrouillage local persistant : 5 échecs hors ligne, 30 s puis progressif, résistant au redémarrage
+ok 128 - verrouillage local persistant : 5 échecs hors ligne, 30 s puis progressif, résistant au redémarrage
+  ---
+  duration_ms: 273.680923
+  type: 'test'
+  ...
+# Subtest: verrouillage serveur miroir, jamais réinitialisable par effacement local
+ok 129 - verrouillage serveur miroir, jamais réinitialisable par effacement local
+  ---
+  duration_ms: 0.753212
+  type: 'test'
+  ...
+# Subtest: synchronisation monotone : ancien état ignoré, suppression récente prévalante
+ok 130 - synchronisation monotone : ancien état ignoré, suppression récente prévalante
+  ---
+  duration_ms: 38.777172
+  type: 'test'
+  ...
+# Subtest: un état local obsolète ne peut jamais écraser une version serveur plus récente
+ok 131 - un état local obsolète ne peut jamais écraser une version serveur plus récente
+  ---
+  duration_ms: 39.419554
+  type: 'test'
+  ...
+# Subtest: rotation du matériel après changement de PIN : ancien PIN invalide hors ligne
+ok 132 - rotation du matériel après changement de PIN : ancien PIN invalide hors ligne
+  ---
+  duration_ms: 152.194499
+  type: 'test'
+  ...
+# Subtest: suppression du PIN : plus de matériel local, réouverture sans PIN
+ok 133 - suppression du PIN : plus de matériel local, réouverture sans PIN
+  ---
+  duration_ms: 38.857163
+  type: 'test'
+  ...
+# Subtest: attribution des opérations : le profil d'origine est capturé et stable
+ok 134 - attribution des opérations : le profil d'origine est capturé et stable
+  ---
+  duration_ms: 0.322682
+  type: 'test'
+  ...
+# Subtest: rotation distante : échec setItem ne restaure jamais l'ancien vérificateur après redémarrage
+ok 135 - rotation distante : échec setItem ne restaure jamais l'ancien vérificateur après redémarrage
+  ---
+  duration_ms: 38.378545
+  type: 'test'
+  ...
+# Subtest: stockage PIN navigateur : une révocation est persistée avant toute écriture facultative
+ok 136 - stockage PIN navigateur : une révocation est persistée avant toute écriture facultative
+  ---
+  duration_ms: 0.294216
+  type: 'test'
+  ...
+# Subtest: rotation distante du PIN invalide immédiatement l’ancien vérificateur hors ligne
+ok 137 - rotation distante du PIN invalide immédiatement l’ancien vérificateur hors ligne
+  ---
+  duration_ms: 152.527448
+  type: 'test'
+  ...
+# Subtest: rotation distante : retry de la même révision après échec de removeItem et setItem
+ok 138 - rotation distante : retry de la même révision après échec de removeItem et setItem
+  ---
+  duration_ms: 39.137812
+  type: 'test'
+  ...
+# Subtest: rotation distante : removeItem en échec est compensé par un setItem révoqué
+ok 139 - rotation distante : removeItem en échec est compensé par un setItem révoqué
+  ---
+  duration_ms: 39.835484
+  type: 'test'
+  ...
+# Subtest: stockage navigateur absent : la synchronisation PIN échoue sans faux succès
+ok 140 - stockage navigateur absent : la synchronisation PIN échoue sans faux succès
+  ---
+  duration_ms: 0.278626
+  type: 'test'
+  ...
+# Subtest: M184 L1 local purge removes only confirmed profile keys and databases
+ok 141 - M184 L1 local purge removes only confirmed profile keys and databases
+  ---
+  duration_ms: 2.065321
+  type: 'test'
+  ...
+# Subtest: M184 L1 blocked or unrecognized scoped databases are reported, never silently ignored
+ok 142 - M184 L1 blocked or unrecognized scoped databases are reported, never silently ignored
+  ---
+  duration_ms: 0.46062
+  type: 'test'
+  ...
+# Subtest: M184 L1 reconciliation filters family scope and requires a server tombstone
+ok 143 - M184 L1 reconciliation filters family scope and requires a server tombstone
+  ---
+  duration_ms: 1.396207
+  type: 'test'
+  ...
+# Subtest: M184 L1 runtime sends idempotent deletion and reads family tombstones
+ok 144 - M184 L1 runtime sends idempotent deletion and reads family tombstones
+  ---
+  duration_ms: 20.155715
+  type: 'test'
+  ...
+# Subtest: M184 L1 deleted profile during outbox restore triggers confirmed reconciliation callback
+ok 145 - M184 L1 deleted profile during outbox restore triggers confirmed reconciliation callback
+  ---
+  duration_ms: 1.243648
+  type: 'test'
+  ...
+# Subtest: M190 L1 tombstone is durable before callback and repeated reconciliation preserves sibling, device and auth
+ok 146 - M190 L1 tombstone is durable before callback and repeated reconciliation preserves sibling, device and auth
+  ---
+  duration_ms: 0.979686
+  type: 'test'
+  ...
+# Subtest: M190 L1 malformed or conflicting tombstones fail closed and are never overwritten
+ok 147 - M190 L1 malformed or conflicting tombstones fail closed and are never overwritten
+  ---
+  duration_ms: 0.445567
+  type: 'test'
+  ...
+# Subtest: L1 concurrence : cinq entrelacements clear/resume aboutissent à cleared sans résurrection
+ok 148 - L1 concurrence : cinq entrelacements clear/resume aboutissent à cleared sans résurrection
+  ---
+  duration_ms: 5.576837
+  type: 'test'
+  ...
+# Subtest: L1 concurrence : clear ne remplace pas une session distante active plus récente après conflit
+ok 149 - L1 concurrence : clear ne remplace pas une session distante active plus récente après conflit
+  ---
+  duration_ms: 0.412878
+  type: 'test'
+  ...
+# Subtest: L1 concurrence : un conflit CAS persistant est remonté après des retries bornés
+ok 150 - L1 concurrence : un conflit CAS persistant est remonté après des retries bornés
+  ---
+  duration_ms: 0.777899
+  type: 'test'
+  ...
+# Subtest: L1 concurrence : resume retente la propagation cleared puis purge seulement après succès
+ok 151 - L1 concurrence : resume retente la propagation cleared puis purge seulement après succès
+  ---
+  duration_ms: 0.507506
+  type: 'test'
+  ...
+# Subtest: L1 concurrence : resume actif relit un distant plus récent au lieu d'ignorer le conflit
+ok 152 - L1 concurrence : resume actif relit un distant plus récent au lieu d'ignorer le conflit
+  ---
+  duration_ms: 0.635546
+  type: 'test'
+  ...
+# Subtest: L1 concurrence : une coupure pendant cleared conserve le marqueur pour le retry
+ok 153 - L1 concurrence : une coupure pendant cleared conserve le marqueur pour le retry
+  ---
+  duration_ms: 0.538478
+  type: 'test'
+  ...
+# Subtest: L1 store : pause écrit la copie locale puis le document profil, attributed au profil d'origine
+ok 154 - L1 store : pause écrit la copie locale puis le document profil, attributed au profil d'origine
+  ---
+  duration_ms: 1.803504
+  type: 'test'
+  ...
+# Subtest: L1 store : pause refuse un state d'un autre profil avant toute écriture locale ou distante
+ok 155 - L1 store : pause refuse un state d'un autre profil avant toute écriture locale ou distante
+  ---
+  duration_ms: 0.592546
+  type: 'test'
+  ...
+# Subtest: L1 store : resume choisit la copie la plus récente et resynchronise le local vers le serveur
+ok 156 - L1 store : resume choisit la copie la plus récente et resynchronise le local vers le serveur
+  ---
+  duration_ms: 0.895629
+  type: 'test'
+  ...
+# Subtest: L1 store : une session distante plus récente n'est jamais écrasée par une copie ancienne
+ok 157 - L1 store : une session distante plus récente n'est jamais écrasée par une copie ancienne
+  ---
+  duration_ms: 0.377164
+  type: 'test'
+  ...
+# Subtest: L1 store : une session d'un autre profil est refusée (local et distant)
+ok 158 - L1 store : une session d'un autre profil est refusée (local et distant)
+  ---
+  duration_ms: 1.159814
+  type: 'test'
+  ...
+# Subtest: L1 store : clear préserve dès la première lecture une session distante strictement plus récente
+ok 159 - L1 store : clear préserve dès la première lecture une session distante strictement plus récente
+  ---
+  duration_ms: 0.347362
+  type: 'test'
+  ...
+# Subtest: L1 store : une session supprimée ne ressuscite pas après synchronisation
+ok 160 - L1 store : une session supprimée ne ressuscite pas après synchronisation
+  ---
+  duration_ms: 0.571011
+  type: 'test'
+  ...
+# Subtest: L1 store : hors ligne, la copie locale fait foi et le clear local empêche la résurrection
+ok 161 - L1 store : hors ligne, la copie locale fait foi et le clear local empêche la résurrection
+  ---
+  duration_ms: 0.41933
+  type: 'test'
+  ...
+# Subtest: L1 store : les écritures concurrentes sont sérialisées, la dernière session gagne
+ok 162 - L1 store : les écritures concurrentes sont sérialisées, la dernière session gagne
+  ---
+  duration_ms: 1.170148
+  type: 'test'
+  ...
+# Subtest: L1 store : pause/resume/clear ne déclenchent aucune complétion ni récompense
+ok 163 - L1 store : pause/resume/clear ne déclenchent aucune complétion ni récompense
+  ---
+  duration_ms: 0.768825
+  type: 'test'
+  ...
+# Subtest: M190 L1 store : un tombstone refuse pause, resume et clear avant toute écriture
+ok 164 - M190 L1 store : un tombstone refuse pause, resume et clear avant toute écriture
+  ---
+  duration_ms: 0.643838
+  type: 'test'
+  ...
+# Subtest: M190 L1 store : une réponse distante tardive ne réécrit pas la session après suppression
+ok 165 - M190 L1 store : une réponse distante tardive ne réécrit pas la session après suppression
+  ---
+  duration_ms: 7.719954
+  type: 'test'
+  ...
+# Subtest: M190 L1 store : un succès CAS tardif est refusé et le callback peut purger la copie antérieure
+ok 166 - M190 L1 store : un succès CAS tardif est refusé et le callback peut purger la copie antérieure
+  ---
+  duration_ms: 1.015344
+  type: 'test'
+  ...
+# Subtest: runtime config accepts public Supabase configuration and freezes it
+ok 167 - runtime config accepts public Supabase configuration and freezes it
+  ---
+  duration_ms: 1.574102
+  type: 'test'
+  ...
+# Subtest: runtime config rejects service-role secrets recursively
+ok 168 - runtime config rejects service-role secrets recursively
+  ---
+  duration_ms: 0.488275
+  type: 'test'
+  ...
+# Subtest: runtime config rejects service-role JWTs even when the role is base64 encoded
+ok 169 - runtime config rejects service-role JWTs even when the role is base64 encoded
+  ---
+  duration_ms: 0.351807
+  type: 'test'
+  ...
+# Subtest: runtime config rejects non-HTTPS remote endpoints and embedded credentials
+ok 170 - runtime config rejects non-HTTPS remote endpoints and embedded credentials
+  ---
+  duration_ms: 1.01705
+  type: 'test'
+  ...
+# Subtest: runtime config allows local HTTP endpoints only for local development
+ok 171 - runtime config allows local HTTP endpoints only for local development
+  ---
+  duration_ms: 0.437909
+  type: 'test'
+  ...
+# Subtest: runtime config rejects unsupported AI providers rather than silently selecting one
+ok 172 - runtime config rejects unsupported AI providers rather than silently selecting one
+  ---
+  duration_ms: 0.334824
+  type: 'test'
+  ...
+# Subtest: API client sends bearer and enrolled device headers for protected requests
+ok 173 - API client sends bearer and enrolled device headers for protected requests
+  ---
+  duration_ms: 16.86152
+  type: 'test'
+  ...
+# Subtest: API client omits device header only for the enrollment endpoint
+ok 174 - API client omits device header only for the enrollment endpoint
+  ---
+  duration_ms: 0.575127
+  type: 'test'
+  ...
+# Subtest: API client refuses protected requests before parent sign-in
+ok 175 - API client refuses protected requests before parent sign-in
+  ---
+  duration_ms: 0.485783
+  type: 'test'
+  ...
+# Subtest: API errors are typed and never include bearer credentials
+ok 176 - API errors are typed and never include bearer credentials
+  ---
+  duration_ms: 0.689841
+  type: 'test'
+  ...
+# Subtest: API client converts network failures into retryable typed errors
+ok 177 - API client converts network failures into retryable typed errors
+  ---
+  duration_ms: 0.37303
+  type: 'test'
+  ...
+# Subtest: API client validates relative API paths
+ok 178 - API client validates relative API paths
+  ---
+  duration_ms: 0.18614
+  type: 'test'
+  ...
+# Subtest: Supabase auth wrapper persists sessions and delegates password auth
+ok 179 - Supabase auth wrapper persists sessions and delegates password auth
+  ---
+  duration_ms: 0.425928
+  type: 'test'
+  ...
+# Subtest: Supabase auth wrapper refuses weak passwords before provider calls
+ok 180 - Supabase auth wrapper refuses weak passwords before provider calls
+  ---
+  duration_ms: 0.207519
+  type: 'test'
+  ...
+# Subtest: runtime enrolls device without device header and then requires it for family creation
+ok 181 - runtime enrolls device without device header and then requires it for family creation
+  ---
+  duration_ms: 2.360923
+  type: 'test'
+  ...
+# Subtest: runtime reads the catalogue through the enrolled profile route
+ok 182 - runtime reads the catalogue through the enrolled profile route
+  ---
+  duration_ms: 0.763836
+  type: 'test'
+  ...
+# Subtest: runtime generation preserves duplicate revisions, supports short quizzes and refuses the legacy field
+ok 183 - runtime generation preserves duplicate revisions, supports short quizzes and refuses the legacy field
+  ---
+  duration_ms: 1.505036
+  type: 'test'
+  ...
+# Subtest: M179 runtime revision refuse les images et omet le champ images vide dans la requête
+ok 184 - M179 runtime revision refuse les images et omet le champ images vide dans la requête
+  ---
+  duration_ms: 1.905354
+  type: 'test'
+  ...
+# Subtest: runtime does not call protected API without an authenticated session
+ok 185 - runtime does not call protected API without an authenticated session
+  ---
+  duration_ms: 0.346496
+  type: 'test'
+  ...
+# Subtest: Supabase auth wrapper delegates password recovery and password reset
+ok 186 - Supabase auth wrapper delegates password recovery and password reset
+  ---
+  duration_ms: 0.291071
+  type: 'test'
+  ...
+# Subtest: legacy compatibility adapter scopes documents to one family and profile
+ok 187 - legacy compatibility adapter scopes documents to one family and profile
+  ---
+  duration_ms: 15.831591
+  type: 'test'
+  ...
+# Subtest: legacy compatibility adapter emits snapshots and surfaces remote document conflicts
+ok 188 - legacy compatibility adapter emits snapshots and surfaces remote document conflicts
+  ---
+  duration_ms: 1.307423
+  type: 'test'
+  ...
+# Subtest: legacy compatibility adapter converts browser image blobs and sends active profile scope
+ok 189 - legacy compatibility adapter converts browser image blobs and sends active profile scope
+  ---
+  duration_ms: 2.829265
+  type: 'test'
+  ...
+# Subtest: compatibility completion is durable locally before sync and replays after connectivity returns
+ok 190 - compatibility completion is durable locally before sync and replays after connectivity returns
+  ---
+  duration_ms: 8.686594
+  type: 'test'
+  ...
+# Subtest: runtime annule une mutation PIN/conversion invalidée avant son envoi réseau
+ok 191 - runtime annule une mutation PIN/conversion invalidée avant son envoi réseau
+  ---
+  duration_ms: 1.526378
+  type: 'test'
+  ...
+# Subtest: runtime curateur transmet session, device, filtres et confirmations sur les routes dédiées
+ok 192 - runtime curateur transmet session, device, filtres et confirmations sur les routes dédiées
+  ---
+  duration_ms: 1.959175
+  type: 'test'
+  ...
+# Subtest: L1 protocole : messages versionnés bien formés et types inconnus refusés
+ok 193 - L1 protocole : messages versionnés bien formés et types inconnus refusés
+  ---
+  duration_ms: 1.870721
+  type: 'test'
+  ...
+# Subtest: L1 protocole : états de session invalides refusés (trous, score impossible, quiz incomplet)
+ok 194 - L1 protocole : états de session invalides refusés (trous, score impossible, quiz incomplet)
+  ---
+  duration_ms: 0.56165
+  type: 'test'
+  ...
+# Subtest: L1 protocole : un state dont le profil ne correspond pas au message est refusé
+ok 195 - L1 protocole : un state dont le profil ne correspond pas au message est refusé
+  ---
+  duration_ms: 0.172266
+  type: 'test'
+  ...
+# Subtest: L1 protocole : le parent n'accepte que son iframe, son origine et le profil actif
+ok 196 - L1 protocole : le parent n'accepte que son iframe, son origine et le profil actif
+  ---
+  duration_ms: 0.275435
+  type: 'test'
+  ...
+# Subtest: L1 protocole : l'iframe n'accepte que son parent, son origine et son profil
+ok 197 - L1 protocole : l'iframe n'accepte que son parent, son origine et son profil
+  ---
+  duration_ms: 0.336023
+  type: 'test'
+  ...
+# Subtest: L1 protocole : fin et abandon sont typés, une session cleared est reconnue
+ok 198 - L1 protocole : fin et abandon sont typés, une session cleared est reconnue
+  ---
+  duration_ms: 0.457231
+  type: 'test'
+  ...
+# Subtest: L1 START : longueurs jouables 1, 4 et 8 et identifiants de choix conservés
+ok 199 - L1 START : longueurs jouables 1, 4 et 8 et identifiants de choix conservés
+  ---
+  duration_ms: 2.01269
+  type: 'test'
+  ...
+# Subtest: L1 START : quiz, questions, métadonnées et choix invalides refusés
+ok 200 - L1 START : quiz, questions, métadonnées et choix invalides refusés
+  ---
+  duration_ms: 0.436166
+  type: 'test'
+  ...
+# Subtest: L1 START : origine, source, profil, rejeu et message inattendu refusés
+ok 201 - L1 START : origine, source, profil, rejeu et message inattendu refusés
+  ---
+  duration_ms: 0.554593
+  type: 'test'
+  ...
+# Subtest: L1 protocole natif : disponibilité HELLO et retour HOME strictement typés
+ok 202 - L1 protocole natif : disponibilité HELLO et retour HOME strictement typés
+  ---
+  duration_ms: 0.349707
+  type: 'test'
+  ...
+# Subtest: L1 guard : snapshot initial accepté, plus récent accepté
+ok 203 - L1 guard : snapshot initial accepté, plus récent accepté
+  ---
+  duration_ms: 1.201962
+  type: 'test'
+  ...
+# Subtest: L1 guard : un ancien snapshot ne remplace jamais un plus récent
+ok 204 - L1 guard : un ancien snapshot ne remplace jamais un plus récent
+  ---
+  duration_ms: 0.135226
+  type: 'test'
+  ...
+# Subtest: L1 guard : à révision identique, même hash = identique, hash différent = conflit
+ok 205 - L1 guard : à révision identique, même hash = identique, hash différent = conflit
+  ---
+  duration_ms: 0.237931
+  type: 'test'
+  ...
+# Subtest: L1 guard : entrées invalides refusées sans exception
+ok 206 - L1 guard : entrées invalides refusées sans exception
+  ---
+  duration_ms: 0.195058
+  type: 'test'
+  ...
+# Subtest: L1 guard : snapshot serveur vérifie scope externe, scope interne et digest
+ok 207 - L1 guard : snapshot serveur vérifie scope externe, scope interne et digest
+  ---
+  duration_ms: 8.879902
+  type: 'test'
+  ...
+1..207
+# tests 219
+# suites 0
+# pass 219
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2857.038176

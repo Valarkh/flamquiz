@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: M166 E2E-1 : parcours parental réel, quiz fixture, reprise après rechargement, complétion certifiée
+ok 1 - M166 E2E-1 : parcours parental réel, quiz fixture, reprise après rechargement, complétion certifiée
+  ---
+  duration_ms: 4596.538461
+  type: 'test'
+  ...
+# Subtest: M166 E2E-2 : changement de niveau par UI parentale, révisions profil + famille atomiques (M165.1.1)
+ok 2 - M166 E2E-2 : changement de niveau par UI parentale, révisions profil + famille atomiques (M165.1.1)
+  ---
+  duration_ms: 235.878147
+  type: 'test'
+  ...
+# Subtest: M166 E2E-3 : second appareil (second contexte Chromium réel) synchronisé sans conflit
+ok 3 - M166 E2E-3 : second appareil (second contexte Chromium réel) synchronisé sans conflit
+  ---
+  duration_ms: 582.123838
+  type: 'test'
+  ...
+# Subtest: M166 E2E-4 : hors ligne réel (réseau coupé) puis resynchronisation backend réelle
+ok 4 - M166 E2E-4 : hors ligne réel (réseau coupé) puis resynchronisation backend réelle
+  ---
+  duration_ms: 1525.557113
+  type: 'test'
+  ...
+# Subtest: M166 E2E-5 : idempotence du backend réel — rejeu de la même opération sans doublon
+ok 5 - M166 E2E-5 : idempotence du backend réel — rejeu de la même opération sans doublon
+  ---
+  duration_ms: 75.233053
+  type: 'test'
+  ...
+# Subtest: M166 E2E-6 : isolation inter-familles réelle et anti-falsification côté serveur
+ok 6 - M166 E2E-6 : isolation inter-familles réelle et anti-falsification côté serveur
+  ---
+  duration_ms: 915.682153
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8407.234541

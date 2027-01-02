@@ -42,8 +42,8 @@ async function generate(payload, provider = 'openai', onRequest) {
   return generatorFor(payload, provider, onRequest)({ prompt: 'Analyse la leçon', images: [image] });
 }
 
-test('M171 L1 — 1, 2, 5, 7 et 8 questions valides sont conservées sans remplissage', async t => {
-  for (const count of [1, 2, 5, 7, 8]) {
+test('M171/M198 L1 — 1, 2, 4, 5, 7 et 8 questions valides sont conservées sans remplissage', async t => {
+  for (const count of [1, 2, 4, 5, 7, 8]) {
     await t.test(`${count} question${count > 1 ? 's' : ''}`, async () => {
       const result = await generate(quizWith(count));
       assert.equal(result.questions.length, count);
@@ -87,20 +87,16 @@ test('M171 L1 — choix équivalents et doublons exacts restent refusés', async
   await assert.rejects(generate(duplicated), error => error.code === 'AI_QUIZ_INVALID');
 });
 
-test('M187 L1 — le contrat natif exige exactement 8 questions sans changer le mode adaptatif', async () => {
-  let request;
-  const exact = generatorFor(quizWith(8), 'openai', value => { request = value; });
-  const result = await exact({ prompt: 'Analyse la leçon', images: [image], expectedQuestionCount: 8 });
-  assert.equal(result.questions.length, 8);
-  assert.match(request.body.messages[0].content, /Produis exactement 8 questions/);
-  await assert.rejects(
-    generatorFor(quizWith(2))({ prompt: 'Analyse la leçon', images: [image], expectedQuestionCount: 8 }),
-    error => error.code === 'AI_QUIZ_INVALID' && error.status === 502
-  );
-  await assert.rejects(
-    generatorFor(quizWith(2))({ prompt: 'Analyse la leçon', images: [image], expectedQuestionCount: 2 }),
-    error => error.code === 'AI_QUESTION_COUNT_INVALID' && error.status === 400
-  );
+test('M198 L1 — expectedQuestionCount est refusé sans changer le mode adaptatif', async () => {
+  for (const expectedQuestionCount of [8, 2, null]) {
+    let calls = 0;
+    const generate = generatorFor(quizWith(2), 'openai', () => { calls += 1; });
+    await assert.rejects(
+      generate({ prompt: 'Analyse la leçon', images: [image], expectedQuestionCount }),
+      error => error.code === 'AI_QUESTION_COUNT_INVALID' && error.status === 400
+    );
+    assert.equal(calls, 0);
+  }
   const adaptive = await generate(quizWith(2));
   assert.equal(adaptive.questions.length, 2);
 });

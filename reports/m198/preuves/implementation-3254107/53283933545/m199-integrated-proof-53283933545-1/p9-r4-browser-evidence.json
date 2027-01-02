@@ -1,0 +1,2318 @@
+{
+  "kind": "P9-R4 Chromium investigation baseline; not a target specification",
+  "externalRequestPolicy": "Non-loopback HTTP requests are logged without query and aborted; loopback traffic is not mocked",
+  "phases": {
+    "discovery": {
+      "configRequests": 1,
+      "authRequests": 0,
+      "businessApiRequests": 1,
+      "externalOrigins": []
+    },
+    "guestStart": {
+      "authPaths": [
+        {
+          "method": "POST",
+          "path": "/auth/v1/signup",
+          "status": 200
+        }
+      ],
+      "api": [
+        {
+          "method": "POST",
+          "path": "/devices/enroll",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/family/snapshot",
+          "status": 403
+        }
+      ]
+    },
+    "bootstrap": {
+      "api": [
+        {
+          "method": "POST",
+          "path": "/guest/bootstrap",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/profiles/:uuid/ai/quota",
+          "status": 200
+        }
+      ]
+    },
+    "restore": {
+      "auth": [],
+      "api": [
+        {
+          "method": "GET",
+          "path": "/revision-keyring",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/family/snapshot",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/family/deletions",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/profiles/:uuid/ai/quota",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/family/snapshot",
+          "status": 200
+        }
+      ]
+    },
+    "offline": {
+      "failedLoopbackRequests": [
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/snapshot"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/revision-keyring"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/family/snapshot"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/ai/quota"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/documents"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/snapshot"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/documents"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/ai/quota"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/snapshot"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/documents"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/revision-keyring"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/family/snapshot"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/ai/quota"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/documents"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/snapshot"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/documents"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/ai/quota"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/snapshot"
+        },
+        {
+          "method": "GET",
+          "origin": "http://127.0.0.1:43229",
+          "path": "/profiles/:uuid/documents"
+        }
+      ]
+    },
+    "reconnect": {
+      "api": [
+        {
+          "method": "GET",
+          "path": "/revision-keyring",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/family/snapshot",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/profiles/:uuid/snapshot",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/profiles/:uuid/documents",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/profiles/:uuid/snapshot",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/profiles/:uuid/documents",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/profiles/:uuid/snapshot",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/family/deletions",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/profiles/:uuid/completions",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/profiles/:uuid/completions",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/profiles/:uuid/snapshot",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/family/snapshot",
+          "status": 200
+        }
+      ]
+    }
+  },
+  "storage": {
+    "discovery": {
+      "localStorage": [
+        {
+          "key": "hashed-key",
+          "keySha256": "edb1c818bc9dce1bc1b6908d382a558b2c8bc46b527a47697a87ec4d182f5d31",
+          "valueLength": 453,
+          "valueSha256": "49dc49b82b0458696abf49505ac895d04bbd79a404a9910af44cb60ba23c4754"
+        }
+      ],
+      "hasAuthSession": false,
+      "hasDeviceId": false,
+      "hasConversionIntent": false,
+      "indexedDBCount": 0,
+      "indexedDBNameHashes": [],
+      "nonShellServiceWorkerCount": 0,
+      "shellServiceWorkerCount": 1
+    },
+    "guestStart": {
+      "localStorage": [
+        {
+          "key": "flamquiz.device-id.v1",
+          "keySha256": null,
+          "valueLength": 36,
+          "valueSha256": "0cb412f68ac2ec652e646eb54311ce3e9fc4025c91fd1bb7e991261f35f0cef2"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "edb1c818bc9dce1bc1b6908d382a558b2c8bc46b527a47697a87ec4d182f5d31",
+          "valueLength": 453,
+          "valueSha256": "49dc49b82b0458696abf49505ac895d04bbd79a404a9910af44cb60ba23c4754"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "9c3238f21d539e047f16919f6307f39e5c74b47569ec4ac034a8cf969ee0a9bd",
+          "valueLength": 17,
+          "valueSha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "supabase.auth-storage",
+          "keySha256": null,
+          "valueLength": 1110,
+          "valueSha256": "23648b420bb17bb3aa45a196a027440e0b3d871887bed925d32935c5df50e7f9"
+        }
+      ],
+      "hasAuthSession": true,
+      "hasDeviceId": true,
+      "hasConversionIntent": false,
+      "indexedDBCount": 0,
+      "indexedDBNameHashes": [],
+      "nonShellServiceWorkerCount": 0,
+      "shellServiceWorkerCount": 1
+    },
+    "restore": {
+      "localStorage": [
+        {
+          "key": "flamquiz.device-id.v1",
+          "keySha256": null,
+          "valueLength": 36,
+          "valueSha256": "0cb412f68ac2ec652e646eb54311ce3e9fc4025c91fd1bb7e991261f35f0cef2"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "edb1c818bc9dce1bc1b6908d382a558b2c8bc46b527a47697a87ec4d182f5d31",
+          "valueLength": 453,
+          "valueSha256": "49dc49b82b0458696abf49505ac895d04bbd79a404a9910af44cb60ba23c4754"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "4a7f3a1a76d300f37517b980e812cf20c18eda31595ed815048a73792ce092df",
+          "valueLength": 630,
+          "valueSha256": "55cff55fa707e548375c4ecd61b9eb291b089ca7500b4dc5d1c00e6826e957cb"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "9c3238f21d539e047f16919f6307f39e5c74b47569ec4ac034a8cf969ee0a9bd",
+          "valueLength": 17,
+          "valueSha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "supabase.auth-storage",
+          "keySha256": null,
+          "valueLength": 1110,
+          "valueSha256": "23648b420bb17bb3aa45a196a027440e0b3d871887bed925d32935c5df50e7f9"
+        }
+      ],
+      "hasAuthSession": true,
+      "hasDeviceId": true,
+      "hasConversionIntent": false,
+      "indexedDBCount": 0,
+      "indexedDBNameHashes": [],
+      "nonShellServiceWorkerCount": 0,
+      "shellServiceWorkerCount": 1
+    },
+    "offline": {
+      "localStorage": [
+        {
+          "key": "flamquiz.device-id.v1",
+          "keySha256": null,
+          "valueLength": 36,
+          "valueSha256": "0cb412f68ac2ec652e646eb54311ce3e9fc4025c91fd1bb7e991261f35f0cef2"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "0809724ac66e6d32d620460be14e6ea88fc984efd1d7ff157cccf548048034fe",
+          "valueLength": 9095,
+          "valueSha256": "f148943462d9ea26aea9fc01405665c4722ef1afef02857dd9e3d78533b7d129"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "edb1c818bc9dce1bc1b6908d382a558b2c8bc46b527a47697a87ec4d182f5d31",
+          "valueLength": 453,
+          "valueSha256": "49dc49b82b0458696abf49505ac895d04bbd79a404a9910af44cb60ba23c4754"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "4a7f3a1a76d300f37517b980e812cf20c18eda31595ed815048a73792ce092df",
+          "valueLength": 630,
+          "valueSha256": "55cff55fa707e548375c4ecd61b9eb291b089ca7500b4dc5d1c00e6826e957cb"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "0860fa0ea2af60899d048d0179e97f1ee0227f0642a4cd4cb4c6014f15d8404b",
+          "valueLength": 818,
+          "valueSha256": "fd6280375e57297698bcdc0b2ecc494ef77b094b8d35e615ab0d349addf24f37"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "bc21b6928e5d91f20edb90b3ab4a0e0e97cf6babf7d8da2de606032090bd7214",
+          "valueLength": 169,
+          "valueSha256": "0b797bc085dd379de35842af8470fb4f949dc417260dbfac82d7f55552a98c78"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "9c3238f21d539e047f16919f6307f39e5c74b47569ec4ac034a8cf969ee0a9bd",
+          "valueLength": 17,
+          "valueSha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "supabase.auth-storage",
+          "keySha256": null,
+          "valueLength": 1110,
+          "valueSha256": "23648b420bb17bb3aa45a196a027440e0b3d871887bed925d32935c5df50e7f9"
+        }
+      ],
+      "hasAuthSession": true,
+      "hasDeviceId": true,
+      "hasConversionIntent": false,
+      "indexedDBCount": 2,
+      "indexedDBNameHashes": [
+        "26e95163ff77ea8438359750e692e12eea7c5980176c9fe068ab1d88f14ed309",
+        "ab4d989f6aea3215070a896baa152c0080f401da4e3918017c1dd5bd7d27cd71"
+      ],
+      "nonShellServiceWorkerCount": 1,
+      "shellServiceWorkerCount": 1
+    },
+    "offlineReopen": {
+      "localStorage": [
+        {
+          "key": "flamquiz.device-id.v1",
+          "keySha256": null,
+          "valueLength": 36,
+          "valueSha256": "0cb412f68ac2ec652e646eb54311ce3e9fc4025c91fd1bb7e991261f35f0cef2"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "0809724ac66e6d32d620460be14e6ea88fc984efd1d7ff157cccf548048034fe",
+          "valueLength": 9095,
+          "valueSha256": "f148943462d9ea26aea9fc01405665c4722ef1afef02857dd9e3d78533b7d129"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "edb1c818bc9dce1bc1b6908d382a558b2c8bc46b527a47697a87ec4d182f5d31",
+          "valueLength": 453,
+          "valueSha256": "49dc49b82b0458696abf49505ac895d04bbd79a404a9910af44cb60ba23c4754"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "4a7f3a1a76d300f37517b980e812cf20c18eda31595ed815048a73792ce092df",
+          "valueLength": 630,
+          "valueSha256": "55cff55fa707e548375c4ecd61b9eb291b089ca7500b4dc5d1c00e6826e957cb"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "0860fa0ea2af60899d048d0179e97f1ee0227f0642a4cd4cb4c6014f15d8404b",
+          "valueLength": 818,
+          "valueSha256": "fd6280375e57297698bcdc0b2ecc494ef77b094b8d35e615ab0d349addf24f37"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "bc21b6928e5d91f20edb90b3ab4a0e0e97cf6babf7d8da2de606032090bd7214",
+          "valueLength": 169,
+          "valueSha256": "0b797bc085dd379de35842af8470fb4f949dc417260dbfac82d7f55552a98c78"
+        },
+        {
+          "key": "hashed-key",
+          "keySha256": "9c3238f21d539e047f16919f6307f39e5c74b47569ec4ac034a8cf969ee0a9bd",
+          "valueLength": 17,
+          "valueSha256": "c62dd72e8ca8f73c7f4d999ad2f1cc118263ea2b7cc2001f6d511db3b189738c"
+        },
+        {
+          "key": "supabase.auth-storage",
+          "keySha256": null,
+          "valueLength": 1110,
+          "valueSha256": "23648b420bb17bb3aa45a196a027440e0b3d871887bed925d32935c5df50e7f9"
+        }
+      ],
+      "hasAuthSession": true,
+      "hasDeviceId": true,
+      "hasConversionIntent": false,
+      "indexedDBCount": 2,
+      "indexedDBNameHashes": [
+        "26e95163ff77ea8438359750e692e12eea7c5980176c9fe068ab1d88f14ed309",
+        "ab4d989f6aea3215070a896baa152c0080f401da4e3918017c1dd5bd7d27cd71"
+      ],
+      "nonShellServiceWorkerCount": 1,
+      "shellServiceWorkerCount": 1
+    }
+  },
+  "databaseDeltas": {
+    "discovery": {
+      "auth_users": 0,
+      "families": 0,
+      "profiles": 0,
+      "devices": 0,
+      "guest_profiles": 0,
+      "allocations": 0
+    },
+    "guestStart": {
+      "auth_users": 1,
+      "families": 0,
+      "profiles": 0,
+      "devices": 1,
+      "guest_profiles": 0,
+      "allocations": 0
+    },
+    "bootstrap": {
+      "auth_users": 1,
+      "families": 1,
+      "profiles": 1,
+      "devices": 1,
+      "guest_profiles": 1,
+      "allocations": 1
+    },
+    "restore": {
+      "auth_users": 1,
+      "families": 1,
+      "profiles": 1,
+      "devices": 1,
+      "guest_profiles": 1,
+      "allocations": 1
+    }
+  },
+  "direct": {
+    "restoredSnapshot": {
+      "status": 200,
+      "access": {
+        "kind": "guest",
+        "state": "guest_active"
+      }
+    }
+  },
+  "offline": {
+    "during": {
+      "remoteStatus": "pending",
+      "syncError": "NETWORK_UNAVAILABLE",
+      "localDurable": true,
+      "serverAttempts": 0
+    },
+    "reload": {
+      "status": 200,
+      "fromServiceWorker": true,
+      "navigatorOnLine": false,
+      "serverAttempts": 0
+    },
+    "reopen": {
+      "scope": "page closed then reopened in the same Chromium context",
+      "status": 200,
+      "fromServiceWorker": true,
+      "navigatorOnLine": false,
+      "serverAttempts": 0
+    },
+    "afterReconnect": {
+      "serverAttempts": 1,
+      "directSnapshotStatus": 200,
+      "completionPostStatuses": [
+        200,
+        200
+      ]
+    },
+    "newContextOnline": {
+      "scope": "fresh Chromium context restored from storageState after reconnection",
+      "status": 200,
+      "serverAttempts": 1
+    }
+  },
+  "requests": [
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/",
+      "resourceType": "document",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-DdpkkxS2.js",
+      "resourceType": "script",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-BtGku1Sm.css",
+      "resourceType": "stylesheet",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/runtime-config.json",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/revision-keyring",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "discovery",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "guest-start",
+      "method": "POST",
+      "origin": "http://127.0.0.1:54321",
+      "path": "/auth/v1/signup",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "guest-start",
+      "method": "POST",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/devices/enroll",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 201
+    },
+    {
+      "phase": "guest-start",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "guest-start",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 403
+    },
+    {
+      "phase": "guest-start",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "bootstrap",
+      "method": "POST",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/guest/bootstrap",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 201
+    },
+    {
+      "phase": "bootstrap",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "bootstrap",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/",
+      "resourceType": "document",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-BtGku1Sm.css",
+      "resourceType": "stylesheet",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-DdpkkxS2.js",
+      "resourceType": "script",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/runtime-config.json",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/revision-keyring",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/deletions",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "restore",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "POST",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/quizzes",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 201
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "PUT",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents/p9r4-:uuid",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/index.html",
+      "resourceType": "document",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-peek.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-corps.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-meche_g2.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-meche_g3.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-crete.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-meche_g1.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-meche_d1.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-meche_d2.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-meche_d3.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg1.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg2.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg3.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg4.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg5.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg6.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg7.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg8.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg10.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg9.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg11.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg12.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg13.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-seg14.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/main-posee-droite.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/mascotte-svg-flammeche.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/main-posee-gauche.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/legacy/illustrations/signe-v.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "PUT",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents/session-quiz",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "PUT",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents/session-quiz",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "PUT",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents/session-quiz",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "PUT",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents/session-quiz",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "online-game-setup",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/",
+      "resourceType": "document",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-BtGku1Sm.css",
+      "resourceType": "stylesheet",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-DdpkkxS2.js",
+      "resourceType": "script",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/runtime-config.json",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/revision-keyring",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reload",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/",
+      "resourceType": "document",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-BtGku1Sm.css",
+      "resourceType": "stylesheet",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-DdpkkxS2.js",
+      "resourceType": "script",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/runtime-config.json",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/revision-keyring",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "failed": true
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "offline-reopen",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/revision-keyring",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/deletions",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "POST",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/completions",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "POST",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/completions",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "reconnect",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/",
+      "resourceType": "document",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-DdpkkxS2.js",
+      "resourceType": "script",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/assets/index-BtGku1Sm.css",
+      "resourceType": "stylesheet",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/runtime-config.json",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/revision-keyring",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/family/deletions",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/logo.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/ai/quota",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/snapshot",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:43229",
+      "path": "/profiles/:uuid/documents",
+      "resourceType": "fetch",
+      "external": false,
+      "status": 200
+    },
+    {
+      "phase": "new-context-online",
+      "method": "GET",
+      "origin": "http://127.0.0.1:4173",
+      "path": "/illustrations/mascotte-emotion-joy.webp",
+      "resourceType": "image",
+      "external": false,
+      "status": 200
+    }
+  ],
+  "dom": {
+    "p9-r4-native-revisions-online": {
+      "name": "p9-r4-native-revisions-online",
+      "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+      "runId": "53283933545",
+      "runAttempt": "1",
+      "capturedAt": "2027-01-02T10:22:23.468Z",
+      "facts": {
+        "screen": "child-space",
+        "navigation": [
+          {
+            "view": "home",
+            "label": "Accueil",
+            "current": null
+          },
+          {
+            "view": "quizzes",
+            "label": "Mes quiz / Révisions",
+            "current": "page"
+          },
+          {
+            "view": "progression",
+            "label": "Progression",
+            "current": null
+          },
+          {
+            "view": "catalogue",
+            "label": "Catalogue",
+            "current": null
+          }
+        ],
+        "headings": [
+          "Mes quiz / Révisions",
+          "Maths"
+        ],
+        "quizIds": [
+          "p9r4-1d683794-3c25-4fb4-893a-849ef4035132"
+        ],
+        "pausedQuizIds": [],
+        "gameFrameCount": 0,
+        "compatibilityBridge": true,
+        "offlineShell": "ready",
+        "navigatorOnLine": true,
+        "nativeContentExcerpt": "Mes quiz / RévisionsQuiz à jour depuis le serveur. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue.",
+        "appExcerpt": "Flam’Quiz Investigation R4 76807325-140b-4965-9707-92caa9eb879d · Niveau 6e ← Espace invité Compte adulte Accueil Mes quiz / Révisions Progression Catalogue Crédits de découverte : 3 / 3 générations disponibles 0 génération(s) publiée(s). Lecteur de quizSauvegarder et revenir à l’accueil Mes quiz / RévisionsQuiz à jour depuis le serveur. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue."
+      }
+    },
+    "p9-r4-native-quiz-launched": {
+      "name": "p9-r4-native-quiz-launched",
+      "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+      "runId": "53283933545",
+      "runAttempt": "1",
+      "capturedAt": "2027-01-02T10:22:23.821Z",
+      "facts": {
+        "screen": "child-space",
+        "navigation": [
+          {
+            "view": "home",
+            "label": "Accueil",
+            "current": null
+          },
+          {
+            "view": "quizzes",
+            "label": "Mes quiz / Révisions",
+            "current": null
+          },
+          {
+            "view": "progression",
+            "label": "Progression",
+            "current": null
+          },
+          {
+            "view": "catalogue",
+            "label": "Catalogue",
+            "current": null
+          }
+        ],
+        "headings": [],
+        "quizIds": [],
+        "pausedQuizIds": [],
+        "gameFrameCount": 1,
+        "compatibilityBridge": true,
+        "offlineShell": "ready",
+        "navigatorOnLine": true,
+        "nativeContentExcerpt": "",
+        "appExcerpt": "Flam’Quiz Investigation R4 76807325-140b-4965-9707-92caa9eb879d · Niveau 6e ← Espace invité Compte adulte Accueil Mes quiz / Révisions Progression Catalogue Crédits de découverte : 3 / 3 générations disponibles 0 génération(s) publiée(s). Lecteur de quizSauvegarder et revenir à l’accueil"
+      }
+    },
+    "p9-r4-legacy-revisions-online": {
+      "name": "p9-r4-legacy-revisions-online",
+      "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+      "runId": "53283933545",
+      "runAttempt": "1",
+      "capturedAt": "2027-01-02T10:22:24.053Z",
+      "facts": {
+        "screen": null,
+        "navigation": [],
+        "headings": [
+          "Mes révisions",
+          "Révision libre",
+          "Pour débuter",
+          "Mes quiz"
+        ],
+        "quizIds": [],
+        "pausedQuizIds": [],
+        "gameFrameCount": 0,
+        "compatibilityBridge": false,
+        "offlineShell": null,
+        "navigatorOnLine": true,
+        "nativeContentExcerpt": "",
+        "appExcerpt": "Mes révisionsAccueilMatièresRévisionsProgressionProfilRévision libreRévision libre · 5 questionsPour débuterS’entraîner : Calcul (Maths)S’entraîner : Homophones (Français)Mes quizRécents1 quizTerminés0 quizÀ reprendre1 quizRévisions générales0 quizMathsInvestigation P9-R4Quiz synthétique P9-R4 · à finir · Invalid DateClasser par matièreEntraînement librePlus de défis"
+      }
+    },
+    "p9-r4-native-internal-navigation": {
+      "name": "p9-r4-native-internal-navigation",
+      "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+      "runId": "53283933545",
+      "runAttempt": "1",
+      "capturedAt": "2027-01-02T10:22:24.650Z",
+      "facts": {
+        "screen": "child-space",
+        "navigation": [
+          {
+            "view": "home",
+            "label": "Accueil",
+            "current": null
+          },
+          {
+            "view": "quizzes",
+            "label": "Mes quiz / Révisions",
+            "current": "page"
+          },
+          {
+            "view": "progression",
+            "label": "Progression",
+            "current": null
+          },
+          {
+            "view": "catalogue",
+            "label": "Catalogue",
+            "current": null
+          }
+        ],
+        "headings": [
+          "Mes quiz / Révisions",
+          "Maths"
+        ],
+        "quizIds": [
+          "p9r4-1d683794-3c25-4fb4-893a-849ef4035132"
+        ],
+        "pausedQuizIds": [],
+        "gameFrameCount": 0,
+        "compatibilityBridge": true,
+        "offlineShell": "ready",
+        "navigatorOnLine": true,
+        "nativeContentExcerpt": "Mes quiz / RévisionsQuiz à jour depuis le serveur. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue.",
+        "appExcerpt": "Flam’Quiz Investigation R4 76807325-140b-4965-9707-92caa9eb879d · Niveau 6e ← Espace invité Compte adulte Accueil Mes quiz / Révisions Progression Catalogue Crédits de découverte : 3 / 3 générations disponibles 0 génération(s) publiée(s). Lecteur de quizSauvegarder et revenir à l’accueil Mes quiz / RévisionsQuiz à jour depuis le serveur. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue."
+      }
+    },
+    "p9-r4-native-revisions-offline-reload": {
+      "name": "p9-r4-native-revisions-offline-reload",
+      "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+      "runId": "53283933545",
+      "runAttempt": "1",
+      "capturedAt": "2027-01-02T10:22:25.003Z",
+      "facts": {
+        "screen": "child-space",
+        "navigation": [
+          {
+            "view": "home",
+            "label": "Accueil",
+            "current": null
+          },
+          {
+            "view": "quizzes",
+            "label": "Mes quiz / Révisions",
+            "current": "page"
+          },
+          {
+            "view": "progression",
+            "label": "Progression",
+            "current": null
+          },
+          {
+            "view": "catalogue",
+            "label": "Catalogue",
+            "current": null
+          }
+        ],
+        "headings": [
+          "Mes quiz / Révisions",
+          "Maths"
+        ],
+        "quizIds": [
+          "p9r4-1d683794-3c25-4fb4-893a-849ef4035132"
+        ],
+        "pausedQuizIds": [],
+        "gameFrameCount": 0,
+        "compatibilityBridge": true,
+        "offlineShell": "ready",
+        "navigatorOnLine": false,
+        "nativeContentExcerpt": "Mes quiz / RévisionsHors ligne · derniers quiz synchronisés. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue.",
+        "appExcerpt": "Flam’Quiz Investigation R4 76807325-140b-4965-9707-92caa9eb879d · Niveau 6e ← Espace invité Compte adulte Accueil Mes quiz / Révisions Progression Catalogue Crédits de découverte : Lecteur de quizSauvegarder et revenir à l’accueil Mes quiz / RévisionsHors ligne · derniers quiz synchronisés. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue."
+      }
+    },
+    "p9-r4-native-revisions-offline-reopen": {
+      "name": "p9-r4-native-revisions-offline-reopen",
+      "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+      "runId": "53283933545",
+      "runAttempt": "1",
+      "capturedAt": "2027-01-02T10:22:25.337Z",
+      "facts": {
+        "screen": "child-space",
+        "navigation": [
+          {
+            "view": "home",
+            "label": "Accueil",
+            "current": null
+          },
+          {
+            "view": "quizzes",
+            "label": "Mes quiz / Révisions",
+            "current": "page"
+          },
+          {
+            "view": "progression",
+            "label": "Progression",
+            "current": null
+          },
+          {
+            "view": "catalogue",
+            "label": "Catalogue",
+            "current": null
+          }
+        ],
+        "headings": [
+          "Mes quiz / Révisions",
+          "Maths"
+        ],
+        "quizIds": [
+          "p9r4-1d683794-3c25-4fb4-893a-849ef4035132"
+        ],
+        "pausedQuizIds": [],
+        "gameFrameCount": 0,
+        "compatibilityBridge": true,
+        "offlineShell": "ready",
+        "navigatorOnLine": false,
+        "nativeContentExcerpt": "Mes quiz / RévisionsHors ligne · derniers quiz synchronisés. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue.",
+        "appExcerpt": "Flam’Quiz Investigation R4 76807325-140b-4965-9707-92caa9eb879d · Niveau 6e ← Espace invité Compte adulte Accueil Mes quiz / Révisions Progression Catalogue Crédits de découverte : Lecteur de quizSauvegarder et revenir à l’accueil Mes quiz / RévisionsHors ligne · derniers quiz synchronisés. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue."
+      }
+    },
+    "p9-r4-native-revisions-new-context-online": {
+      "name": "p9-r4-native-revisions-new-context-online",
+      "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+      "runId": "53283933545",
+      "runAttempt": "1",
+      "capturedAt": "2027-01-02T10:22:26.092Z",
+      "facts": {
+        "screen": "child-space",
+        "navigation": [
+          {
+            "view": "home",
+            "label": "Accueil",
+            "current": null
+          },
+          {
+            "view": "quizzes",
+            "label": "Mes quiz / Révisions",
+            "current": "page"
+          },
+          {
+            "view": "progression",
+            "label": "Progression",
+            "current": null
+          },
+          {
+            "view": "catalogue",
+            "label": "Catalogue",
+            "current": null
+          }
+        ],
+        "headings": [
+          "Mes quiz / Révisions",
+          "Maths"
+        ],
+        "quizIds": [
+          "p9r4-1d683794-3c25-4fb4-893a-849ef4035132"
+        ],
+        "pausedQuizIds": [],
+        "gameFrameCount": 0,
+        "compatibilityBridge": true,
+        "offlineShell": "installing",
+        "navigatorOnLine": true,
+        "nativeContentExcerpt": "Mes quiz / RévisionsQuiz à jour depuis le serveur. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue.",
+        "appExcerpt": "Flam’Quiz Investigation R4 76807325-140b-4965-9707-92caa9eb879d · Niveau 6e ← Espace invité Compte adulte Accueil Mes quiz / Révisions Progression Catalogue Crédits de découverte : 3 / 3 générations disponibles 0 génération(s) publiée(s). Lecteur de quizSauvegarder et revenir à l’accueil Mes quiz / RévisionsQuiz à jour depuis le serveur. Maths Quiz synthétique P9-R4 Maths · 2 questions · 6e À reprendre Seuls les quiz enregistrés dans ce profil sont affichés. Le catalogue pédagogique historique n’est pas recopié dans cette vue."
+      }
+    }
+  },
+  "pageErrors": [],
+  "consoleErrorCounts": [
+    20,
+    0
+  ],
+  "consoleErrors": [
+    {
+      "phase": "guest-start",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "phase": "offline",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reload",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reload",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reload",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reload",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reload",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reload",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reload",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reload",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reload",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reopen",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reopen",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reopen",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reopen",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reopen",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reopen",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reopen",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reopen",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "phase": "offline-reopen",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    }
+  ]
+}

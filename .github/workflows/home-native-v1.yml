@@ -2,9 +2,9 @@ name: HOME-NATIVE-V1
 
 on:
   push:
-    branches: [integration/progression-hardening-m171-20261229]
+    branches: [integration/progression-hardening-m171-20261229, vibe/m198-generation-contract-47ef92]
   pull_request:
-    branches: [integration/progression-hardening-m171-20261229]
+    branches: [integration/progression-hardening-m171-20261229, vibe/m201-ai-quota-contract-47ef92]
   workflow_dispatch:
 
 permissions:

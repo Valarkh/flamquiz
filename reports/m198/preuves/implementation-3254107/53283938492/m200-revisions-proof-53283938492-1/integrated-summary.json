@@ -1,0 +1,39 @@
+{
+  "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+  "runId": "53283938492",
+  "runAttempt": "1",
+  "suites": [
+    {
+      "suite": "p9-r4",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      "failures": []
+    },
+    {
+      "suite": "child-path",
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "skipped": 0
+      },
+      "failures": []
+    },
+    {
+      "suite": "m166",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "skipped": 0
+      },
+      "failures": []
+    }
+  ],
+  "diagnosticsFile": "integrated-diagnostics.txt",
+  "rawLogs": "retained in the runner private directory and not uploaded"
+}

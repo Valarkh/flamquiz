@@ -331,7 +331,14 @@ export function createFlamQuizRuntime({
       });
       return { resolution: result.resolution, duplicate: result.duplicate === true };
     },
-    async generateQuiz({ profileId, prompt, images, level, chapterId, generationId, revisionOf, expectedQuestionCount, signal, onProgress }) {
+    async generateQuiz(options) {
+      const { profileId, prompt, images, level, chapterId, generationId, revisionOf, signal, onProgress } = options;
+      if (Object.hasOwn(options, "expectedQuestionCount")) {
+        const error = new Error("expectedQuestionCount is no longer supported");
+        error.code = "AI_QUESTION_COUNT_INVALID";
+        error.status = 400;
+        throw error;
+      }
       await requireSession();
       await ensureDevice();
       assert(typeof profileId === "string" && profileId.length > 0, "profileId is required for quiz generation");
@@ -348,7 +355,7 @@ export function createFlamQuizRuntime({
       // M168 — generationId porte l'idempotence durable de l'intention (registre serveur).
       const result = await api.request("/profiles/" + encodeURIComponent(profileId) + "/ai/quiz", {
         method: "POST",
-        body: { prompt, ...(revisionOf ? { revisionOf } : { images }), level, chapterId, ...(typeof generationId === "string" && generationId ? { generationId } : {}), ...(expectedQuestionCount === undefined ? {} : { expectedQuestionCount }) },
+        body: { prompt, ...(revisionOf ? { revisionOf } : { images }), level, chapterId, ...(typeof generationId === "string" && generationId ? { generationId } : {}) },
         signal
       });
       if (typeof onProgress === "function") onProgress("completed");

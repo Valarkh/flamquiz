@@ -17,6 +17,14 @@ test('M168 hash: stable, versioned and sensitive to prompt, level and image byte
   assert.notEqual(hashGenerationRequest({ prompt: 'Consigne', images: [{ ...images[0], sha256: 'c'.repeat(64) }, images[1]], level: '6e' }), base, 'image bytes change the hash');
   assert.equal(hashGenerationRequest({ prompt: 'Consigne', images, level: '6e', expectedQuestionCount: null }), base);
   assert.notEqual(hashGenerationRequest({ prompt: 'Consigne', images, level: '6e', expectedQuestionCount: 8 }), base);
+  const adaptiveV2 = hashGenerationRequest({ prompt: 'Consigne', images, level: '6e', hashVersion: 2 });
+  assert.match(adaptiveV2, /^[a-f0-9]{64}$/);
+  assert.notEqual(adaptiveV2, base);
+  assert.equal(hashGenerationRequest({ prompt: 'Consigne', images, level: '6e', hashVersion: 2 }), adaptiveV2);
+  assert.throws(
+    () => hashGenerationRequest({ prompt: 'Consigne', images, level: '6e', expectedQuestionCount: 8, hashVersion: 2 }),
+    error => error.code === 'AI_QUESTION_COUNT_INVALID'
+  );
   // L'empreinte ne contient ni prompt ni octets d'image en clair.
   assert.ok(!base.includes('Consigne'));
 });
@@ -66,4 +74,24 @@ test('M168 shuffle: identity random keeps the original order', () => {
   for (const [index, question] of shuffled.entries()) {
     assert.equal(question.choiceIds[question.answer], 'q' + (index + 1) + '-c2');
   }
+});
+
+test('M198 shuffle: transfer metadata is preserved and indexed feedback keeps its positions', () => {
+  const enriched = generated.map((question, index) => ({
+    ...question,
+    questionId: `question-${index + 1}`,
+    questionVersion: '1',
+    sourceRefs: ['https://example.test/lesson'],
+    provenance: 'Fixture synthétique M198',
+    feedbackByChoice: { 0: 'Explication ciblée' },
+    hasTransferCheck: true,
+    transferCheckId: `transfer-${index + 1}`
+  }));
+  const shuffled = shuffleDisplayQuestions(enriched, () => 0.99);
+  assert.deepEqual(shuffled.map(question => question.choices), enriched.map(question => question.choices));
+  assert.deepEqual(shuffled.map(question => question.answer), enriched.map(question => question.answer));
+  assert.deepEqual(shuffled.map(question => question.transferCheckId), enriched.map(question => question.transferCheckId));
+  assert.equal(shuffled.every(question => question.hasTransferCheck === true), true);
+  assert.deepEqual(shuffled.map(question => question.feedbackByChoice), enriched.map(question => question.feedbackByChoice));
+  assert.deepEqual(shuffled.map(question => question.sourceRefs), enriched.map(question => question.sourceRefs));
 });

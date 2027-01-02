@@ -168,7 +168,7 @@ function allDocs(world, profileId) {
 async function openApp(t, world, viewport = { width: 360, height: 640 }, aiProvider = "unconfigured") {
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
-  const context = await browser.newContext({ viewport });
+  const context = await browser.newContext({ viewport, serviceWorkers: "block" });
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));

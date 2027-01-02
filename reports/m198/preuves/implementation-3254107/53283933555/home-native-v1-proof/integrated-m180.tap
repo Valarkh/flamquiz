@@ -1,0 +1,77 @@
+TAP version 13
+# Subtest: M180 — révision préproduite réelle sans IA dans le parcours enfant
+    # Subtest: ignorer la proposition ne résout rien et ne change aucune tentative
+    ok 1 - ignorer la proposition ne résout rien et ne change aucune tentative
+      ---
+      duration_ms: 1547.881339
+      type: 'test'
+      ...
+    # Subtest: une question sans ressource reste unavailable sans fallback ni faux succès
+    ok 2 - une question sans ressource reste unavailable sans fallback ni faux succès
+      ---
+      duration_ms: 1733.421473
+      type: 'test'
+      ...
+    # Subtest: une acceptation en ligne affiche l'explication et une autorisation signée sans exposer le quiz dans Mes quiz
+    ok 3 - une acceptation en ligne affiche l'explication et une autorisation signée sans exposer le quiz dans Mes quiz
+      ---
+      duration_ms: 1657.314379
+      type: 'test'
+      ...
+    # Subtest: une autorisation valide ouvre le legacy hors ligne et préserve feedback, transfert, première erreur et absence de récompense
+    ok 4 - une autorisation valide ouvre le legacy hors ligne et préserve feedback, transfert, première erreur et absence de récompense
+      ---
+      duration_ms: 1652.501837
+      type: 'test'
+      ...
+    # Subtest: un cache sans autorisation est refusé hors ligne
+    ok 5 - un cache sans autorisation est refusé hors ligne
+      ---
+      duration_ms: 1754.564464
+      type: 'test'
+      ...
+    # Subtest: une acceptation interrompue reprend sans AI pending et sans double matérialisation
+    ok 6 - une acceptation interrompue reprend sans AI pending et sans double matérialisation
+      ---
+      duration_ms: 2349.080922
+      type: 'test'
+      ...
+    # Subtest: le catalogue officiel est partagé mais chaque matérialisation et autorisation reste privée au profil
+    ok 7 - le catalogue officiel est partagé mais chaque matérialisation et autorisation reste privée au profil
+      ---
+      duration_ms: 695.242285
+      type: 'test'
+      ...
+    # Subtest: la révocation reçue bloque la ressource et purge sa copie sans effacer l'historique
+    ok 8 - la révocation reçue bloque la ressource et purge sa copie sans effacer l'historique
+      ---
+      duration_ms: 494.764273
+      type: 'test'
+      ...
+    # Subtest: la configuration Chromium est sans génération IA et aucun contenu réel ni appel externe n'a été utilisé
+    ok 9 - la configuration Chromium est sans génération IA et aucun contenu réel ni appel externe n'a été utilisé
+      ---
+      duration_ms: 6.286722
+      type: 'test'
+      ...
+    # Subtest: les sources synthétiques sont révoquées en fin de stack sans effacer les preuves
+    ok 10 - les sources synthétiques sont révoquées en fin de stack sans effacer les preuves
+      ---
+      duration_ms: 25.062164
+      type: 'test'
+      ...
+    1..10
+ok 1 - M180 — révision préproduite réelle sans IA dans le parcours enfant
+  ---
+  duration_ms: 13336.046345
+  type: 'test'
+  ...
+1..1
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13883.746074

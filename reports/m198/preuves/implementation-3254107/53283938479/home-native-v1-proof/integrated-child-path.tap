@@ -1,0 +1,66 @@
+TAP version 13
+# Subtest: CHANTIER 1 LOT 1 — parcours privé réel et autorisations officielles fail-closed
+    # Subtest: quiz privé publié par les routes réelles : reprise, explication, tentatives et progression
+    ok 1 - quiz privé publié par les routes réelles : reprise, explication, tentatives et progression
+      ---
+      duration_ms: 4189.257218
+      type: 'test'
+      ...
+    # Subtest: lancement officiel revalidé, refus après révocation et absence de copie privée
+    not ok 2 - lancement officiel revalidé, refus après révocation et absence de copie privée
+      ---
+      duration_ms: 2064.475307
+      type: 'test'
+      location: '/home/runner/work/flamquiz/flamquiz/runtime-app/test/integrated/child-path.e2e.test.js:370:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        
+        0 !== 1
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 1
+      actual: 0
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/runner/work/flamquiz/flamquiz/runtime-app/test/integrated/child-path.e2e.test.js:399:12)
+        runNextTicks (node:internal/process/task_queues:64:5)
+        process.processImmediate (node:internal/timers:452:9)
+        process.callbackTrampoline (node:internal/async_hooks:130:17)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (file:///home/runner/work/flamquiz/flamquiz/runtime-app/test/integrated/child-path.e2e.test.js:370:3)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: reprise officielle en ligne, refus hors ligne puis fermeture après révocation
+    ok 3 - reprise officielle en ligne, refus hors ligne puis fermeture après révocation
+      ---
+      duration_ms: 3387.654538
+      type: 'test'
+      ...
+    # Subtest: aucune génération IA pendant tout le lot
+    ok 4 - aucune génération IA pendant tout le lot
+      ---
+      duration_ms: 1.210252
+      type: 'test'
+      ...
+    1..4
+not ok 1 - CHANTIER 1 LOT 1 — parcours privé réel et autorisations officielles fail-closed
+  ---
+  duration_ms: 10219.026978
+  type: 'test'
+  location: '/home/runner/work/flamquiz/flamquiz/runtime-app/test/integrated/child-path.e2e.test.js:300:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 5
+# suites 0
+# pass 3
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10718.59604

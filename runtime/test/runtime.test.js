@@ -21,10 +21,10 @@ Object.defineProperty(globalThis, "localStorage", {
 });
 test.beforeEach(() => testLocalStorage.clear());
 
-function makeValidGeneratedQuiz() {
+function makeValidGeneratedQuiz(count = 8) {
   return {
     id: "quiz-1", quizId: "quiz-1", quizVersion: "v1", title: "Quiz",
-    questions: Array.from({ length: 8 }, (_value, index) => ({
+    questions: Array.from({ length: count }, (_value, index) => ({
       q: "Question " + (index + 1) + " ?", choices: ["Réponse A", "Réponse B", "Réponse C"],
       answer: 1, why: "Explication.", tip: "Indice."
     }))
@@ -230,7 +230,7 @@ test("runtime reads the catalogue through the enrolled profile route", async () 
 });
 
 
-test("runtime generation preserves duplicate revisions and adds exact-8 only when requested", async () => {
+test("runtime generation preserves duplicate revisions, supports short quizzes and refuses the legacy field", async () => {
   const session = { access_token: "jwt", user: { id: "parent-id" } };
   const client = { auth: {
     getSession: async () => ({ data: { session }, error: null }),
@@ -245,7 +245,7 @@ test("runtime generation preserves duplicate revisions and adds exact-8 only whe
     fetchImpl: async (_url, init) => {
       bodies.push(JSON.parse(init.body));
       return new Response(JSON.stringify({
-        ok: true, quiz: makeValidGeneratedQuiz(),
+        ok: true, quiz: makeValidGeneratedQuiz(2),
         generation: {
           generationId: "gen-1", status: "completed", quizId: "quiz-1",
           quizVersion: "v1", documentRevision: 3
@@ -255,13 +255,20 @@ test("runtime generation preserves duplicate revisions and adds exact-8 only whe
     }
   });
   const result = await runtime.generateQuiz({
-    profileId: "profile-1", prompt: "Leçon", images: [], generationId: "gen-1", expectedQuestionCount: 8
+    profileId: "profile-1", prompt: "Leçon", images: [], generationId: "gen-1"
   });
   assert.equal(result.documentRevision, 3);
   assert.equal(result.generation.documentRevision, 3);
-  assert.equal(bodies[0].expectedQuestionCount, 8);
+  assert.equal(result.quiz.questions.length, 2);
+  assert.equal(result.duplicate, true);
+  assert.equal(Object.hasOwn(bodies[0], "expectedQuestionCount"), false);
   await runtime.generateQuiz({ profileId: "profile-1", prompt: "Leçon", images: [], generationId: "gen-1" });
   assert.equal(Object.hasOwn(bodies[1], "expectedQuestionCount"), false);
+  await assert.rejects(
+    runtime.generateQuiz({ profileId: "profile-1", prompt: "Leçon", images: [], generationId: "gen-legacy", expectedQuestionCount: 8 }),
+    error => error.code === "AI_QUESTION_COUNT_INVALID" && error.status === 400
+  );
+  assert.equal(bodies.length, 2);
 });
 
 test("M179 runtime revision refuse les images et omet le champ images vide dans la requête", async () => {

@@ -1,0 +1,47 @@
+{
+  "source": "runtime-app/public/legacy/index.html",
+  "sourceSha256": "427d81a9899f853c8c37855d34a6f216f6b05158013eaa7fbee5e497b5820434",
+  "method": "Node vm evaluation of the unmodified inline functions questionsValides/preparer; synthetic data only",
+  "counts": {
+    "0": {
+      "generatedAccepted": false,
+      "generalAccepted": false,
+      "preparedCount": null
+    },
+    "1": {
+      "generatedAccepted": false,
+      "generalAccepted": true,
+      "preparedCount": null
+    },
+    "2": {
+      "generatedAccepted": false,
+      "generalAccepted": true,
+      "preparedCount": null
+    },
+    "4": {
+      "generatedAccepted": false,
+      "generalAccepted": true,
+      "preparedCount": null
+    },
+    "8": {
+      "generatedAccepted": true,
+      "generalAccepted": true,
+      "preparedCount": 8
+    },
+    "9": {
+      "generatedAccepted": false,
+      "generalAccepted": true,
+      "preparedCount": null
+    }
+  },
+  "structuralProbes": {
+    "duplicateQuestionsGeneratedAccepted": true,
+    "equivalentChoicesGeneratedAccepted": false,
+    "twoChoicesGeneratedAccepted": false,
+    "overlongFieldsGeneratedAccepted": true,
+    "enrichedPreparedCount": 8,
+    "classificationPreservedByPreparer": false,
+    "sourceRefsPreservedByPreparer": false,
+    "questionIdsPreservedByPreparer": false
+  }
+}
