@@ -168,7 +168,7 @@ function allDocs(world, profileId) {
 async function openApp(t, world, viewport = { width: 360, height: 640 }, aiProvider = "unconfigured") {
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
-  const context = await browser.newContext({ viewport });
+  const context = await browser.newContext({ viewport, serviceWorkers: "block" });
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
@@ -677,12 +677,7 @@ test("HOME-NATIVE-V1 L2 : rechargement avec API indisponible, copie locale expli
   await page.route("**/profiles/*/snapshot**", route => route.abort("failed"));
   await page.route("**/profiles/*/documents**", route => route.abort("failed"));
   await page.reload();
-  try {
-    await page.locator("#child-picker").waitFor();
-  } catch (error) {
-    const body = await page.locator("body").innerText().catch(() => "<body unavailable>");
-    throw new Error(`Offline reload did not render the family picker: ${body}; page errors: ${pageErrors.join(" | ")}`, { cause: error });
-  }
+  await page.locator("#child-picker").waitFor();
   await openNativeHome(page, PROFILE_A, "cache");
   assert.equal(await page.locator("[data-progression-stars]").textContent(), "7 étoiles historiques");
   assert.match(await page.locator("[data-projection-state]").textContent(), /copie locale.*pas revalidée hors ligne/);
