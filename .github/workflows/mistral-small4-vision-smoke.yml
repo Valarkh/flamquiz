@@ -107,10 +107,13 @@ jobs:
           Cette fiche synthétique contient exactement trois opérations : 3 x 4, 2 x 5 et 4 x 4.
           Crée exactement trois questions, une par opération, sans inventer de contenu.
           Pour chaque question, fournis q (reprends l'opération), choices (exactement quatre réponses numériques distinctes sous forme de chaînes), answer (indice entier de la bonne réponse), why (explication courte en français), tip (astuce courte).
+          Le champ subject doit être exactement l'une de ces valeurs, sans variante : Maths, Français, Histoire, Géographie, Sciences, Anglais, Autres. Pour cette fiche, subject doit être exactement "Maths", jamais "Mathématiques".
           JSON attendu : {"title":"...","subject":"Maths","questions":[{"q":"3 x 4 = ?","choices":["10","12","14","16"],"answer":1,"why":"...","tip":"..."}]}
           """
           positive = call("VISIBLE_LESSON", fixture(False), positive_prompt)
-          if not isinstance(positive, dict) or not isinstance(positive.get("questions"), list) or len(positive["questions"]) != 3:
+          if not isinstance(positive, dict) or positive.get("subject") != "Maths":
+              raise SystemExit("VISIBLE_LESSON: subject must use the exact backend enum value Maths")
+          if not isinstance(positive.get("questions"), list) or len(positive["questions"]) != 3:
               raise SystemExit("VISIBLE_LESSON: expected exactly 3 questions")
           expected = {(3,4): 12, (2,5): 10, (4,4): 16}
           seen = set()
