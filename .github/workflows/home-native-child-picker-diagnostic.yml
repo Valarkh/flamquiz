@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: home-native-child-picker-diagnostic
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   child-picker:
