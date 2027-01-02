@@ -345,7 +345,13 @@ export function createQuizGenerator({ provider, apiKey, model, baseUrl, fetchImp
         });
       } else {
         const content = [{ type: 'text', text: prompt }];
-        for (const image of parsed) content.push({ type: 'image_url', image_url: { url: 'data:' + image.mediaType + ';base64,' + image.data } });
+        for (const image of parsed) {
+          const imageDataUrl = 'data:' + image.mediaType + ';base64,' + image.data;
+          // Mistral's Chat Completions schema takes image_url as a string; OpenAI uses { url }.
+          content.push(provider === 'mistral'
+            ? { type: 'image_url', image_url: imageDataUrl }
+            : { type: 'image_url', image_url: { url: imageDataUrl } });
+        }
         response = await fetchImpl(baseUrl || (provider === 'mistral' ? 'https://api.eu.mistral.ai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions'), {
           ...common,
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiKey },
