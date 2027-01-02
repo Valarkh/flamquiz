@@ -13,6 +13,7 @@
 | `main` | `7c66278daa1d6be77b0b0ef79eaebc4660657147` | Référence historique protégée ; intacte |
 | Branche d'intégration cible | `integration/progression-hardening-m171-20261229` @ `6b1be45a22837bd2140772a947c9cbb13e3f2873` | Base d'intégration à mettre à jour via une seule PR consolidée |
 | Branche de validation CI | `integration/candidate-validation-20270102` @ `476cdc239bbccac23517c5795df11d69653dafa0` | P9 + adaptation CI + correctif test M170-B1 ; 11/11 workflows SUCCESS |
+| Branche de consolidation propre | `integration/consolidation-ready-20270102` @ `c9bb922bb1a50e355f1ffe60ff715522a75253de` | P9 + seul correctif M170-B1 ; 1 fichier modifié depuis P9 ; aucun filtre CI spécifique ajouté |
 | Base P9 consolidée | `fix/p9-r3-r5-schema-modernization-20270102` @ `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52` | Descend de la branche d'intégration, 52 commits en avance, 0 en retard |
 | Dernier code M198 | `vibe/m198-generation-contract-47ef92` @ `bc4fdbfd9220ef413aaaee6e1a1f729b473c556b` | La branche P9 est 7 commits en avance, 0 en retard |
 | PR #87 / M199 isolée | `vibe/m199-offline-shell-47ef92` @ `a61c7a500b8f94267ad109f27fe98741adf24749` | Branche séparée, plus ancienne que la chaîne M197–M198 |
@@ -57,8 +58,11 @@ Les comparaisons GitHub confirment que la branche P9 est un descendant linéaire
 3. [x] Exécuter les workflows applicables sur le SHA candidat exact : 11 runs GitHub Actions terminés en SUCCESS (matrice détaillée ci-dessous et dans le tableau de bord).
 4. [x] Corriger le test E2E M170-B1 obsolète : navigation native M197+ au lieu d'attendre l'iframe legacy avant le lancement d'un quiz. Ce correctif concerne le test, pas le code applicatif.
 5. [x] Produire la matrice `fonctionnalité → commit → SHA testé → workflow → résultat`.
-6. [ ] Préparer une seule PR de consolidation depuis une branche candidate propre vers `integration/progression-hardening-m171-20261229`, en y incluant le correctif M170-B1 et en évitant les filtres CI spécifiques à la branche de validation si non nécessaires.
-7. [ ] Faire vérifier le diff final et les checks de la PR ; garder #87–#91 ouvertes et inchangées jusqu'à la décision d'intégration. Après intégration seulement, décider explicitement de leur clôture documentaire.
+6. [x] Préparer `integration/consolidation-ready-20270102` depuis P9 et y appliquer uniquement le correctif de test M170-B1 (commit `c9bb922…`). Comparaison P9 → branche : 1 commit, 1 fichier, 8 lignes modifiées ; aucun code applicatif ni workflow CI modifié.
+7. [ ] Ouvrir une seule PR de consolidation vers `integration/progression-hardening-m171-20261229` après décision explicite ; faire exécuter les checks sur l'événement PR et examiner le diff complet (53 commits, environ 300 fichiers par rapport à la base d'intégration).
+8. [ ] Garder #87–#91 ouvertes et inchangées jusqu'à la décision d'intégration. Après intégration seulement, décider explicitement de leur clôture documentaire.
+
+**Attention au statut des preuves :** le SHA `c9bb922…` n'a pas encore de runs CI déclenchés sur sa propre branche. Les 11 succès appartiennent au SHA `476cdc2…`. Le contenu du test M170-B1 est identique entre les deux branches ; la branche propre retire les seuls changements de workflow propres à la campagne CI.
 
 **Ordre recommandé :** intégrer P9 en une seule fois ; ne pas merger #88, #89, #90 et #91 séparément ; ne pas merger #87 ; conserver ses preuves propres comme historique.
 
