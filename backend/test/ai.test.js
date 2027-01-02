@@ -213,3 +213,57 @@ test('M168 zero retry: exactly one provider call per generation, even on retryab
   await assert.rejects(generate({ prompt: 'p', images: [tinyJpeg] }), error => error.code === 'AI_PROVIDER_UNAVAILABLE');
   assert.equal(calls, 1);
 });
+
+
+test('Google Gemini adapter sends images and API key only in the server-side header', async () => {
+  let request;
+  const geminiQuiz = {
+    candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(quiz) }] } }],
+    usageMetadata: { promptTokenCount: 19, candidatesTokenCount: 41 }
+  };
+  const generate = createQuizGenerator({
+    provider: 'gemini',
+    apiKey: 'server-side-test-secret',
+    model: 'gemini-test-vision',
+    fetchImpl: async (url, options) => {
+      request = { url, options };
+      return openAiOk(geminiQuiz);
+    }
+  });
+  const result = await generate({ prompt: 'Create a quiz', images: [tinyJpeg] });
+  assert.equal(result.questions.length, 8);
+  assert.equal(request.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-test-vision:generateContent');
+  assert.equal(request.options.headers['x-goog-api-key'], 'server-side-test-secret');
+  assert.equal(request.options.headers.authorization, undefined);
+  assert.equal(request.url.includes('server-side-test-secret'), false);
+  const body = JSON.parse(request.options.body);
+  assert.equal(body.systemInstruction.parts[0].text.includes('assistant pédagogique'), true);
+  assert.equal(body.generationConfig.responseMimeType, 'application/json');
+  assert.equal(body.contents[0].parts[1].inlineData.mimeType, 'image/jpeg');
+  assert.equal(body.contents[0].parts[1].inlineData.data, tinyJpeg.split(',')[1]);
+  assert.deepEqual(result.usage, { inputTokens: 19, outputTokens: 41 });
+});
+
+test('Google Gemini adapter rejects incomplete and safety-blocked responses without exposing provider details', async () => {
+  const blocked = createQuizGenerator({
+    provider: 'gemini', apiKey: 'server-side-test-secret', model: 'gemini-test',
+    fetchImpl: async () => openAiOk({ candidates: [{ finishReason: 'SAFETY', content: { parts: [] } }] })
+  });
+  await assert.rejects(blocked({ prompt: 'p', images: [tinyJpeg] }), error =>
+    error.code === 'AI_RESPONSE_INVALID' && !JSON.stringify(error).includes('SAFETY'));
+});
+
+test('Google Gemini adapter uses the configured base URL without putting the API key in the URL', async () => {
+  let requestUrl;
+  const generate = createQuizGenerator({
+    provider: 'gemini', apiKey: 'server-side-test-secret', model: 'gemini-test',
+    baseUrl: 'https://gemini-proxy.example/v1beta/',
+    fetchImpl: async (url) => {
+      requestUrl = url;
+      return openAiOk({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(quiz) }] } }] });
+    }
+  });
+  await generate({ prompt: 'p', images: [tinyJpeg] });
+  assert.equal(requestUrl, 'https://gemini-proxy.example/v1beta/models/gemini-test:generateContent');
+  assert.equal(requestUrl.includes('server-side-test-secret'), false);
+});
