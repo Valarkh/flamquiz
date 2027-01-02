@@ -1,0 +1,12 @@
+{
+  "name": "legacy-limit-three",
+  "headSha": "5c071804864aca02f9b7d4d6098bbabebb7cf3e6",
+  "runId": "53235122859",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T02:21:47.242Z",
+  "facts": {
+    "previews": 3,
+    "sampleCalls": 0
+  },
+  "screenshot": "legacy-limit-three.png"
+}

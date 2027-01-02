@@ -1,0 +1,13 @@
+{
+  "name": "native-toblob-null",
+  "headSha": "5c071804864aca02f9b7d4d6098bbabebb7cf3e6",
+  "runId": "53235122859",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T02:21:39.155Z",
+  "facts": {
+    "state": "invalid",
+    "aiPosts": 0,
+    "pending": 0
+  },
+  "screenshot": "native-toblob-null.png"
+}

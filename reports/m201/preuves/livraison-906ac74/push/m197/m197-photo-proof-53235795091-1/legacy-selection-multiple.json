@@ -1,0 +1,12 @@
+{
+  "name": "legacy-selection-multiple",
+  "headSha": "906ac7489ada456abcd04c223e982bba31a8a303",
+  "runId": "53235795091",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T02:28:10.249Z",
+  "facts": {
+    "previews": 2,
+    "sampleCalls": 0
+  },
+  "screenshot": "legacy-selection-multiple.png"
+}

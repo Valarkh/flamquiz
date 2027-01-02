@@ -1,0 +1,25 @@
+{
+  "name": "p9-r4-legacy-revisions-online",
+  "headSha": "5c071804864aca02f9b7d4d6098bbabebb7cf3e6",
+  "runId": "53235117159",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T02:22:18.895Z",
+  "facts": {
+    "screen": null,
+    "navigation": [],
+    "headings": [
+      "Mes révisions",
+      "Révision libre",
+      "Pour débuter",
+      "Mes quiz"
+    ],
+    "quizIds": [],
+    "pausedQuizIds": [],
+    "gameFrameCount": 0,
+    "compatibilityBridge": false,
+    "offlineShell": null,
+    "navigatorOnLine": true,
+    "nativeContentExcerpt": "",
+    "appExcerpt": "Mes révisionsAccueilMatièresRévisionsProgressionProfilRévision libreRévision libre · 5 questionsPour débuterS’entraîner : Calcul (Maths)S’entraîner : Homophones (Français)Mes quizRécents1 quizTerminés0 quizÀ reprendre1 quizRévisions générales0 quizMathsInvestigation P9-R4Quiz synthétique P9-R4 · à finir · Invalid DateClasser par matièreEntraînement librePlus de défis"
+  }
+}

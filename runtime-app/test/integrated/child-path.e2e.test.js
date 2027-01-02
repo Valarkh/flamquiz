@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createDatabase } from '../../../backend/src/db.js';
+import { assertNoAiGeneration } from './ai-request-contract.js';
 import {
   createParent, makeRuntime, seedRootRegistrar, authorisedQuizzes, technicalQuestions,
   PASSWORD, LESSON_ID
@@ -69,7 +70,7 @@ async function newContext(label) {
   page.on('request', request => {
     try {
       const url = new URL(request.url());
-      if (/\/ai(?:\/|$)/i.test(url.pathname) || /ai-generation|generate/i.test(url.pathname)) entry.aiRequests.push(request.url());
+      if (/\/ai(?:\/|$)/i.test(url.pathname) || /ai-generation|generate/i.test(url.pathname)) entry.aiRequests.push({ method: request.method(), url: request.url() });
     } catch {}
   });
   await page.route(url => ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(new URL(url).hostname), route => route.abort());
@@ -363,7 +364,7 @@ test('CHANTIER 1 LOT 1 — parcours privé réel et autorisations officielles fa
     }), error => error?.status === 404);
     assert.equal((await attemptsFor(state.familyA.profileId, 'quiz-child-path-not-authorized')).length, 0);
     assert.deepEqual(entry.pageErrors, []);
-    assert.deepEqual(entry.aiRequests, []);
+    assertNoAiGeneration(entry.aiRequests);
   });
 
   await t.test('lancement officiel revalidé, refus après révocation et absence de copie privée', async () => {
@@ -401,7 +402,7 @@ test('CHANTIER 1 LOT 1 — parcours privé réel et autorisations officielles fa
     assert.equal((await authorisedQuizzes(state.familyB.runtime, state.familyB.profileId)).some(quiz => quiz.quizId === quizId), false);
     assert.deepEqual(await localOfficialOperations(page, quizId), []);
     assert.deepEqual(entry.pageErrors, []);
-    assert.deepEqual(entry.aiRequests, []);
+    assertNoAiGeneration(entry.aiRequests);
   });
 
   await t.test('reprise officielle en ligne, refus hors ligne puis fermeture après révocation', async () => {
@@ -476,7 +477,7 @@ test('CHANTIER 1 LOT 1 — parcours privé réel et autorisations officielles fa
     assert.equal((await attemptsFor(state.familyA.profileId, state.officialA.variant.quizId)).length, 1);
     assert.deepEqual(await localOfficialOperations(page, quizId), []);
     assert.deepEqual(entry.pageErrors, []);
-    assert.deepEqual(entry.aiRequests, []);
+    assertNoAiGeneration(entry.aiRequests);
   });
 
   await t.test('aucune génération IA pendant tout le lot', async () => {

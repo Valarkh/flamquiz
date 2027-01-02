@@ -1,0 +1,89 @@
+TAP version 13
+# Subtest: L2 module réel Chromium : JPEG, PNG, dimensions et suppression EXIF/GPS
+    # Subtest: L2 image/jpeg valide est réencodé en JPEG
+    ok 1 - L2 image/jpeg valide est réencodé en JPEG
+      ---
+      duration_ms: 90.078424
+      type: 'test'
+      ...
+    # Subtest: L2 image/png valide est réencodé en JPEG
+    ok 2 - L2 image/png valide est réencodé en JPEG
+      ---
+      duration_ms: 36.532569
+      type: 'test'
+      ...
+    # Subtest: L2 une grande image est limitée à 1600 px
+    ok 3 - L2 une grande image est limitée à 1600 px
+      ---
+      duration_ms: 68.84388
+      type: 'test'
+      ...
+    # Subtest: L2 une petite image n’est pas agrandie
+    ok 4 - L2 une petite image n’est pas agrandie
+      ---
+      duration_ms: 15.516359
+      type: 'test'
+      ...
+    # Subtest: L2 les marqueurs EXIF/GPS injectés sont absents des octets de sortie
+    ok 5 - L2 les marqueurs EXIF/GPS injectés sont absents des octets de sortie
+      ---
+      duration_ms: 25.606996
+      type: 'test'
+      ...
+    1..5
+ok 1 - L2 module réel Chromium : JPEG, PNG, dimensions et suppression EXIF/GPS
+  ---
+  duration_ms: 724.342028
+  type: 'test'
+  ...
+# Subtest: L2 toBlob null : le vrai parcours natif n’émet ni intention ni API
+ok 2 - L2 toBlob null : le vrai parcours natif n’émet ni intention ni API
+  ---
+  duration_ms: 722.161437
+  type: 'test'
+  ...
+# Subtest: L2 échec createImageBitmap : aucun original ni appel de génération
+ok 3 - L2 échec createImageBitmap : aucun original ni appel de génération
+  ---
+  duration_ms: 725.176428
+  type: 'test'
+  ...
+# Subtest: L2 plusieurs photos avec une seule corrompue : aucun envoi partiel
+ok 4 - L2 plusieurs photos avec une seule corrompue : aucun envoi partiel
+  ---
+  duration_ms: 817.238344
+  type: 'test'
+  ...
+# Subtest: L2 parcours natif — sélection multiple, aperçus et retrait sans génération
+ok 5 - L2 parcours natif — sélection multiple, aperçus et retrait sans génération
+  ---
+  duration_ms: 915.496586
+  type: 'test'
+  ...
+# Subtest: L2 parcours natif — maximum trois photos, erreur de sélection et récupération par retrait
+ok 6 - L2 parcours natif — maximum trois photos, erreur de sélection et récupération par retrait
+  ---
+  duration_ms: 895.601417
+  type: 'test'
+  ...
+# Subtest: L2 parcours natif — type MIME invalide refusé sans transmission de l’original
+ok 7 - L2 parcours natif — type MIME invalide refusé sans transmission de l’original
+  ---
+  duration_ms: 528.761661
+  type: 'test'
+  ...
+# Subtest: L2 parcours natif — dimension source excessive refusée sans génération
+ok 8 - L2 parcours natif — dimension source excessive refusée sans génération
+  ---
+  duration_ms: 572.342331
+  type: 'test'
+  ...
+1..8
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6200.840746

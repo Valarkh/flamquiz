@@ -1,0 +1,21 @@
+{
+  "name": "10a-install-failed",
+  "headSha": "906ac7489ada456abcd04c223e982bba31a8a303",
+  "runId": "53235801662",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T02:28:08.640Z",
+  "facts": {
+    "cache": {
+      "url": "http://127.0.0.1:45823/",
+      "navigatorOnLine": true,
+      "status": "error",
+      "error": "INSTALL_FAILED",
+      "controller": null,
+      "shells": {},
+      "configCached": false,
+      "cacheNames": [],
+      "registrations": []
+    }
+  },
+  "screenshot": "10a-install-failed.png"
+}

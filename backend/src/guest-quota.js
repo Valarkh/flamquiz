@@ -29,6 +29,32 @@ export function guestCreditView(row, generationInProgress = false) {
   };
 }
 
+export async function readGuestAllocation(tx, { accountId, familyId, profileId }) {
+  const rows = await tx`
+    select
+      coalesce(a.account_id, gp.account_id) as account_id,
+      coalesce(a.granted_units, greatest(3, usage.debited_units + usage.reserved_units)) as granted_units,
+      coalesce(a.debited_units, usage.debited_units) as debited_units,
+      coalesce(a.reserved_units, usage.reserved_units) as reserved_units,
+      coalesce(a.state, 'active') as state,
+      a.transfer_intent_id,
+      a.transferred_at
+    from flamquiz.guest_profiles gp
+    left join flamquiz.guest_ai_allocations a
+      on a.family_id = gp.family_id and a.profile_id = gp.profile_id
+    cross join lateral (
+      select
+        (count(*) filter (where ag.quota_debited = true))::int as debited_units,
+        (count(*) filter (where ag.status in ('accepted', 'running', 'outcome_unknown')))::int as reserved_units
+      from flamquiz.ai_generations ag
+      where ag.family_id = gp.family_id and ag.profile_id = gp.profile_id
+    ) usage
+    where gp.account_id = ${accountId} and gp.family_id = ${familyId} and gp.profile_id = ${profileId}
+  `;
+  if (rows[0]) assert(rows[0].account_id === accountId, 403, 'PROFILE_FORBIDDEN', 'guest credit belongs to another account');
+  return rows[0] || null;
+}
+
 export async function lockGuestAllocation(tx, { accountId, familyId, profileId }) {
   const existing = await tx`
     select * from flamquiz.guest_ai_allocations
