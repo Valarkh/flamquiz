@@ -207,6 +207,6 @@ Le run M171 déclenché sur le paquet initial avait isolé un faux positif dans 
 - Backend L1 et Runtime L1 : SUCCESS sur les deux nouveaux SHAs.
 - CI dédiée Linux : [53301442548](https://github.com/Valarkh/flamquiz/actions/runs/53301442548), SUCCESS sur le SHA packaging exact.
 - Campagne applicative M171 packaging : [53301442547](https://github.com/Valarkh/flamquiz/actions/runs/53301442547), **SUCCESS** sur le SHA exact `bb5a0366728d06e4c0b72608e958e591e73b20df`, 16/16 étapes principales réussies.
-- Campagne applicative M171 runtime : [53301437839](https://github.com/Valarkh/flamquiz/actions/runs/53301437839), encore en cours au dernier contrôle ; les étapes Backend L1, Runtime L1, Chromium/L2, Supabase native, L3 et intégration backend/application sont réussies, E2E intégrés en cours.
+- Campagne applicative M171 runtime : [53301437839](https://github.com/Valarkh/flamquiz/actions/runs/53301437839), **SUCCESS** sur le SHA exact `e03b4339ba51eec3c1209b6d87d6a51ade8a5b46`, 16/16 étapes principales réussies.
 
 La CI dédiée du paquet ne dépend pas du workflow M171 : elle vérifie la configuration Nginx/systemd et les invariants de déploiement. La validation sur VM jetable demeure nécessaire après les campagnes applicatives.
