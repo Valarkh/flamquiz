@@ -1,126 +1,129 @@
 # Roadmap technique opérationnelle Flam’Quiz
 
-> **État de référence : 2 janvier 2027.** Cette roadmap vise une application réellement exploitable en test familial puis en bêta privée. Elle ne confond pas livraison sur branche, intégration, test automatisé, essai réel et mise en production.
+> Mise à jour : 2 janvier 2027. Objectif prioritaire : obtenir une version candidate cohérente, intégrée et testée, puis la rendre exploitable en préproduction et en bêta familiale. Le chantier pédagogique est maintenu mais hors du périmètre d'exécution immédiat.
 
-## 1. Position actuelle
+## 1. Verdict technique actuel
 
-**Verdict : socle technique avancé, mais application non encore opérationnelle en environnement réel.** Les parcours importants disposent de livraisons et de preuves automatisées ; il reste à consolider les branches, valider les services hébergés, tester les appareils physiques et effectuer une bêta contrôlée.
+**Socle avancé ; candidate de consolidation identifiée ; validation CI intégrée sur son SHA exact encore à effectuer.** Les fonctionnalités majeures ont des preuves ciblées, mais aucune version n'est déclarée prête pour préproduction : la branche candidate doit passer les suites intégrées, puis les services hébergés et les appareils réels doivent être validés.
 
-### Références et séparation des états
+### Références Git vérifiées
 
-- Branche d'intégration observée : `integration/progression-hardening-m171-20261229`, SHA `6b1be45a22837bd2140772a947c9cbb13e3f2873`.
-- Branche de consolidation P9 : `fix/p9-r3-r5-schema-modernization-20270102`, SHA `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52`. Elle contient les corrections P9-R3/R5 et l'archivage final. La dernière exécution intégrale P9 a porté sur le code SHA `9544cdcfb5b6cc4fbf1243ba09bc5cff8f6fab99`; le code testé avant le commit documentaire final est `02047cecca0763b89f243d828576890b1534cd36`.
-- La comparaison GitHub constate 52 commits d'avance de la branche P9 sur la branche d'intégration observée. Cela ne vaut pas fusion ni validation de l'ensemble des modifications.
-- Les PR #87 à #91 sont ouvertes en brouillon et empilées : M199 → M197 → M200 → M201 → M198 (les bases exactes figurent dans GitHub). Les PR #70 à #75 et #82 à #86 sont également des éléments de l'historique de travail à examiner selon dépendances. Aucun merge n'est présumé.
-- `main` reste à `7c66278daa1d6be77b0b0ef79eaebc4660657147` et doit rester intact.
-
-## 2. Socle déjà livré et preuves existantes
-
-| Domaine | Livré / démontré | Limite à ne pas masquer |
+| Référence | SHA | Constat |
 |---|---|---|
-| Runtime et accueil natif | Accueil, navigation, profils, quiz, sessions, progression et raccordements successifs ; tests unitaires et Chromium sur plusieurs lots | La preuve automatisée n'est pas un essai d'usage familial réel |
-| Persistance / progression | Backend Supabase local, Auth GoTrue et PostgreSQL réels utilisés dans des E2E ; isolation et invariants testés sur les périmètres M166/M171 et suivants | Pas de service hébergé de production ni restauration complète testée sur sauvegarde externe |
-| Hors ligne | M169 reprise/synchronisation ; M180 révisions préproduites avec grants signés 24 h ; M181 cycle de vie/rotation ; M199 shell versionné, rechargement et réouverture hors ligne | Ne pas assimiler shell disponible à toutes les données disponibles ; fenêtre de révocation jusqu'à synchronisation ; secrets hébergés et appareils physiques non testés |
-| Génération IA | M168 durcissement ; M198 contrat adaptatif 1–8 ; GET quota read-only et POST génération séparés via M201 | Fournisseur IA externe réel, secrets, coûts et qualité en conditions réelles non validés |
-| Quota | M201 : une unité par génération réussie, indépendamment du nombre de questions ; GET ne consomme pas | Contrôle opérationnel et facturation fournisseur réels à mettre en place |
-| Photo native / legacy | M197 : chemins séparés, validations d'images et protections ; tests ciblés réussis sur les runs dédiés | Appareils physiques, diversité des formats et qualité d'usage à tester |
-| Révisions | M200 : parcours natif et legacy distingués, navigation et reprise hors ligne documentées | À vérifier dans le build final consolidé et sur appareils réels |
-| Suppression profil enfant | M184/M190 : autorisation parentale, transaction, rollback, tombstone et purge multi-contexte testés | Sauvegardes externes, rétention, profil lié au contenu partagé et appareils physiques restent à traiter |
-| P9-R3 / P9-R5 | **Clôturé sur branche dédiée** : L1 2/2, L3 R3 5/5, L3 R5 7/7, E2E R3 1/1, E2E R5 2/2, runtime 201/201 ; 24 artefacts authentifiés, manifeste original 23/23, manifeste global 64/64, scans sans finding | Les preuves sont celles des SHA P9 identifiés ; la branche n'est pas fusionnée dans l'intégration et aucun workflow n'a été déclenché par le commit d'archivage |
-| Catalogue technique | Registre partagé M173, curation M174, production M178, ressources de révision M180, import/compilateur M182 | Le pipeline ne transforme pas un brouillon en contenu officiel ; droits, revue humaine, bindings et publication restent nécessaires |
+| `main` | `7c66278daa1d6be77b0b0ef79eaebc4660657147` | Référence historique protégée ; intacte |
+| Branche d'intégration | `integration/progression-hardening-m171-20261229` @ `6b1be45a22837bd2140772a947c9cbb13e3f2873` | Ancienne base d'intégration |
+| Branche candidate à éprouver | `fix/p9-r3-r5-schema-modernization-20270102` @ `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52` | Descend de la branche d'intégration, 52 commits en avance, 0 en retard |
+| Dernier code M198 | `vibe/m198-generation-contract-47ef92` @ `bc4fdbfd9220ef413aaaee6e1a1f729b473c556b` | La branche P9 est 7 commits en avance, 0 en retard |
+| PR #87 / M199 isolée | `vibe/m199-offline-shell-47ef92` @ `a61c7a500b8f94267ad109f27fe98741adf24749` | Branche séparée, plus ancienne que la chaîne M197–M198 |
+| PR #88 / M197 | `vibe/m197-p9-r2-photo-47ef92` @ `80e34c7ac939911d60c20393ed7d0f700eef4c78` | Étape de la chaîne intégrée |
+| PR #89 / M200 | `vibe/m200-p9-r4-revisions-47ef92` @ `ff563f75e28c71ee67a8c74b1ec18c1c7518aefa` | Étape de la chaîne intégrée |
+| PR #90 / M201 | `vibe/m201-ai-quota-contract-47ef92` @ `33650d4bf8bc5c468004249655f0e5a5e6a1a24e` | Étape de la chaîne intégrée |
+| PR #91 / M198 | `vibe/m198-generation-contract-47ef92` @ `bc4fdbfd9220ef413aaaee6e1a1f729b473c556b` | Tête de la chaîne #88–#91 |
 
-### Réserves transversales
+Les comparaisons GitHub confirment que la branche P9 est un descendant linéaire de la branche d'intégration et de M198. Elle constitue donc la meilleure **candidate à éprouver**, pas encore une version validée pour déploiement.
 
-- CI globale non déclarée verte : les workflows ciblés peuvent réussir tandis que des suites historiques ou des workflows transversaux restent rouges. Les rapports M197–M201 et les rapports P9 doivent être lus par SHA et par workflow.
-- Aucun hébergement de production n'est configuré/validé à ce stade. Cloudflare a été retiré du projet ; ne pas le réintroduire par défaut.
-- OAuth Google réel non validé sur appareil et configuration fournisseur.
-- Pas de fournisseur IA externe réel utilisé dans les validations recensées.
-- Pas de test complet sur appareils physiques représentatifs.
-- Sauvegarde externe, restauration, export et rétention doivent être éprouvés dans un environnement contrôlé.
-- Aucun déploiement, aucune bêta familiale et aucune mise en production ne sont déclarés.
+### Dépendances PR : résultat de la revue
 
-## 3. Plan d'exécution priorisé
+- **#88 → #89 → #90 → #91** forment une chaîne empilée : M197 → M200 → M201 → M198. Les PR sont ouvertes en brouillon, aucune n'est fusionnée.
+- **#87 est indépendante** : elle part directement de la branche d'intégration. Son implémentation M199 a ensuite été reprise et enrichie dans la chaîne M197–M198. La branche P9 contient les composants offline-shell, le service worker et les tests M199, avec des évolutions (notamment prise en charge des ressources legacy). Les fichiers communs ne sont pas tous identiques : ne pas fusionner #87 séparément ni écraser la version plus récente.
+- La tête de #87 a une CI historique partielle : tests shell et unitaires réussis selon son rapport, mais historique L2 à 94/97 et intégration P9-R4 à 0/1 sur un ancien sélecteur. Sur la tête M198, les workflows M197, M199, M200 et M201 ont ensuite réussi.
+- Sur la tête M198, le workflow M171 a échoué sur des assertions P9-R3/R5 devenues obsolètes avant les corrections P9 : inventaire de schéma incomplet, table catalogue partagée non prévue dans l'ancienne attente, comptage de tables différent. Ce résultat n'est pas une preuve d'échec de la branche P9 corrigée.
+- La branche P9 possède ses propres preuves locales sur le SHA final : L1 R3 2/2, L3 R3 5/5, L3 R5 7/7, E2E R3 1/1, E2E R5 2/2, runtime 201/201 et L3 M171 73/73 avec un skip conditionnel documenté. **Ces résultats ne remplacent pas une exécution GitHub Actions sur le SHA candidat.**
+- Le commit final d'archivage P9 est documentaire ; aucun workflow n'a été déclenché sur `1a2d8a8…`.
 
-### T0 — Consolider la chaîne Git et les preuves
+## 2. Socle technique déjà démontré
 
-**Statut : en cours — priorité immédiate.**
+| Domaine | État démontré | Réserve restante |
+|---|---|---|
+| Accueil, runtime, profils, quiz, progression | Parcours successifs automatisés, tests unitaires et Chromium | Acceptation familiale sur appareils réels |
+| Auth et persistance | Supabase local, GoTrue et PostgreSQL réels utilisés dans des tests intégrés ; isolation et suppression contrôlées | Projet hébergé, OAuth Google réel, sauvegarde/restauration externe |
+| Hors ligne | M169 reprise/synchronisation ; M180 révisions préproduites ; M181 cycle de vie ; M199 shell versionné, rechargement et réouverture hors ligne | Démonstration sur build candidate et appareils physiques ; ne pas assimiler shell hors ligne à toutes les données offline |
+| Photo | M197 sépare les parcours natif et legacy ; validations et preuves Chromium | Formats réels, caméras et appareils physiques |
+| Révisions | M200 parcours natif/legacy et reprise hors ligne ; CI réussie sur M198 | Rejouer sur SHA candidat et tester sur appareils |
+| Quota IA | M201 : GET read-only, POST génération, une unité par génération réussie | Fournisseur réel, facturation et coûts |
+| Génération IA | M168 durcissement ; M198 contrat adaptatif 1–8 | Fournisseur réel, secrets, latence, qualité et coûts |
+| Suppression profil enfant | M184/M190 et P9-R3/R5 : autorisations, rollback, purge, tombstone et absence de résidus prouvés dans les environnements de test | Rejouer le parcours sur candidate hébergée et appareils |
+| P9-R3/R5 | **Validation locale confirmée, archivage final complet** sur branche dédiée ; manifestes 23/23 et 64/64, scans sans finding | CI GitHub intégrée sur le SHA candidat non encore exécutée |
 
-1. Faire une revue de dépendances des PR ouvertes, en particulier #87–#91 et leurs bases empilées.
-2. Comparer les têtes et les fichiers entre branche d'intégration, branche P9 et PR ; identifier les changements réellement nouveaux, les recouvrements et les éventuels conflits.
-3. Faire rejouer sur une base candidate unique les workflows pertinents : HOME-NATIVE, progression/runtime, M197 photo, M199 shell, M200 révisions, M201 quota, M198 IA, M171/P9.
-4. Conserver les échecs historiques sans les masquer ; séparer les échecs résolus, les échecs de test obsolètes et les vrais défauts.
-5. Produire une matrice unique `fonctionnalité → commit → SHA testé → workflow → résultat → réserve`.
+## 3. Plan d'exécution technique
 
-**Sortie :** une branche candidate cohérente, tests applicables verts, échecs restants qualifiés. Toute fusion effective reste soumise à l'autorisation du propriétaire.
+### T0 — Verrouiller la candidate et ses preuves
 
-### T1 — Valider l'environnement hébergé et les fournisseurs
+**Priorité immédiate — en cours.**
 
-**Statut : à faire — dépendance externe.**
+1. Prendre `fix/p9-r3-r5-schema-modernization-20270102` @ `1a2d8a8…` comme candidate de travail, sans fusionner les PR.
+2. Faire une revue finale des différences de code entre la candidate et les têtes #87–#91 ; vérifier qu'aucune fonctionnalité M199 utile n'est absente et que les variantes plus anciennes ne sont pas réintroduites.
+3. Déclencher/rejouer sur le SHA candidat exact les workflows applicables : HOME-NATIVE, M169, M171, M197, M199, M200, M201, M198 et suites P9-R3/R5.
+4. Si un workflow échoue, diagnostiquer uniquement les échecs de cette exécution, corriger la cause et rejouer les suites impactées ; ne pas relancer tout le projet sans nécessité.
+5. Produire une matrice `fonctionnalité → commit → SHA testé → workflow → résultat → réserve`.
+6. Une fois la candidate verte, établir un plan d'intégration ordonné des PR empilées et de la branche P9. Toute fusion effective attend une instruction explicite du propriétaire.
 
-1. Choisir l'hébergement applicatif/API et la région ; préférence UE.
-2. Créer les environnements distincts test/préproduction/production.
-3. Configurer Supabase hébergé (Auth, PostgreSQL, Storage si requis), RLS, migrations et secrets via gestionnaire sécurisé.
-4. Configurer et tester Google OAuth sur appareils réels ; vérifier le refus de liaison silencieuse de comptes.
-5. Choisir le fournisseur IA et exécuter un protocole contrôlé : succès, erreurs, timeout, retry, coûts, quota et absence de double débit.
-6. Configurer stockage des médias, sauvegardes, rétention, alertes et journalisation sans secrets.
-7. Tester export, suppression, restauration et reprise après incident avec données synthétiques.
+**Critère de sortie :** une candidate unique, code/tests cohérents, workflows applicables verts ou écarts résiduels explicitement qualifiés et acceptés.
 
-**Sortie :** environnement de préproduction documenté, fournisseurs réellement connectés, procédures de sauvegarde/restauration démontrées et coûts connus.
+### T1 — Préproduction et services réels
 
-### T2 — Vérifier les parcours familiaux de bout en bout
+**À faire après T0.**
 
-**Statut : partiellement livré en automatisation ; essai réel à faire.**
+1. Choisir l'hébergement applicatif/API et la région, avec préférence UE ; Cloudflare n'est pas un choix par défaut.
+2. Créer les environnements test et préproduction séparés.
+3. Déployer/configurer Supabase hébergé : Auth, PostgreSQL, migrations, RLS, Storage si nécessaire et secrets.
+4. Tester e-mail/mot de passe et Google OAuth réel, dont récupération de compte et absence de liaison silencieuse.
+5. Choisir le fournisseur IA ; valider succès, erreur, timeout, retry, quota, coûts et absence de double débit.
+6. Configurer sauvegardes, rétention, alertes et journaux sans données sensibles inutiles.
+7. Démontrer export, suppression et restauration sur données synthétiques.
 
-- Création/connexion parent par e-mail et mot de passe.
-- Connexion Google OAuth et récupération de compte.
-- Création, changement et suppression de profils enfants ; PIN facultatif et blocage progressif.
-- Deux appareils utilisant le même compte parent ; ajout/révocation d'appareil et réconciliation.
-- Création/lecture d'un quiz, photo, génération IA, reprise, correction, résultat, étoiles et progression.
-- Hors ligne : ouverture, quiz publié, fin de quiz, fermeture/réouverture, retour réseau et synchronisation.
-- Suppression d'un profil : confirmation, refus hors ligne/non autorisé, purge et absence de résurrection.
-- Export et restauration selon politique décidée.
+**Critère de sortie :** préproduction accessible, services réels fonctionnels, sauvegarde/restauration démontrée et coûts connus.
 
-**Sortie :** protocole d'acceptation exécuté sur au moins deux appareils physiques représentatifs, avec captures et résultats, sans perte de données ni contournement de sécurité.
+### T2 — Acceptation fonctionnelle sur appareils
 
-### T3 — Finaliser le produit enfant et parent
+**À faire après T1, préparation possible en parallèle.**
 
-**Statut : à faire / à préciser après essais réels.**
+- Parent : inscription, connexion, récupération de compte, sessions sur plusieurs appareils.
+- Enfants : création/changement de profil, PIN facultatif, blocage progressif, suppression parentale.
+- Apprentissage : quiz publié, photo, génération IA, correction, résultats, étoiles et progression.
+- Hors ligne : ouverture, quiz disponible, fin de session, fermeture/réouverture, retour réseau et synchronisation.
+- Sécurité : refus des actions parentales non autorisées, absence de résurrection après suppression, isolation entre familles/profils.
+- Export et restauration selon politique retenue.
 
-- Vérifier que l'espace parent couvre réellement abonnement (lorsqu'il sera activé), gestion des profils, suppression et consultation des résultats/activité autorisée.
-- Vérifier l'absence de fonction parentale non prévue (réinitialisation des résultats, surveillance intrusive).
-- Faire la revue UI/UX sur captures de l'application actuelle : hiérarchie, lisibilité, navigation, retours, animations, états d'erreur, responsive et accessibilité.
-- Corriger uniquement les problèmes observés, sans refaire l'identité visuelle ni lancer des prototypes redondants.
+**Critère de sortie :** protocole passé sur au moins deux appareils physiques représentatifs, sans perte de données ni contournement de sécurité.
 
-**Sortie :** parcours enfant et parent utilisables, responsive, accessibles sur les tailles ciblées et conformes aux décisions produit.
+### T3 — Ergonomie et accessibilité
+
+**Après les essais réels ; pas de refonte à l'aveugle.**
+
+- Revue des écrans réels enfant et parent : hiérarchie, lisibilité, navigation, retours, erreurs, animations, responsive et accessibilité.
+- Corriger les obstacles observés ; préserver les choix qui fonctionnent.
+- Ne pas créer de prototypes redondants ni lancer une refonte générale sans preuve d'un problème.
+
+**Critère de sortie :** parcours enfant/parent utilisables sur tailles ciblées et anomalies bloquantes corrigées.
 
 ### T4 — Bêta familiale contrôlée
 
-**Statut : non démarré.**
+- Définir familles/appareils testeurs, périmètre des données et durée.
+- Préparer information vie privée, support et gestion d'incident.
+- Activer seulement les fonctions validées.
+- Suivre disponibilité et erreurs sans profilage publicitaire.
+- Recueillir retours, corriger les blocages et décider explicitement de l'ouverture.
 
-- Définir les familles/appareils testeurs et le périmètre de données.
-- Préparer consentement, information vie privée, support et procédure incident.
-- Activer uniquement les fonctionnalités réellement validées.
-- Instrumenter erreurs et disponibilité sans profilage publicitaire.
-- Recueillir retours, corriger les blocages, puis décider explicitement de l'ouverture.
+**Critère de sortie :** rapport bêta, anomalies triées et décision de lancement documentée.
 
-**Sortie :** rapport bêta, anomalies triées, décisions de lancement documentées.
+## 4. Définition de clôture du plan technique
 
-## 4. Définition de « plan technique clôturé »
-
-Le plan de construction technique est clôturé quand :
-- la branche candidate consolidée est cohérente et les workflows applicables sont verts ;
+Le plan de construction est clôturé lorsque :
+- une candidate unique est intégrée et ses workflows applicables sont verts ;
 - les parcours parent/enfant/quiz/progression/hors ligne/suppression passent de bout en bout ;
-- l'environnement de préproduction hébergé et les fournisseurs sont opérationnels ;
-- Google OAuth, IA réelle, sauvegarde/restauration et export/suppression ont été testés ;
-- au moins deux appareils physiques représentatifs ont passé le protocole ;
+- l'environnement de préproduction et les fournisseurs réels fonctionnent ;
+- Google OAuth, IA réelle, sauvegarde/restauration et export/suppression sont testés ;
+- au moins deux appareils physiques représentatifs passent le protocole ;
 - les réserves restantes sont mineures, documentées et acceptées.
 
-La clôture du plan technique **ne signifie pas** production publique immédiate : la bêta et la décision de lancement restent des étapes séparées.
+Cela ne vaut pas autorisation de publication publique. La bêta et la décision de lancement restent distinctes.
 
-## 5. Règle anti-emballement
+## 5. Règles anti-emballement
 
-- Ne pas relancer un audit complet d'une fonctionnalité déjà validée sans changement de code, changement d'environnement ou anomalie reproductible.
-- Ne pas créer de nouvelle mission de modernisation pour une amélioration non bloquante.
-- Regrouper les correctifs par parcours et par couche.
-- Toute mission doit produire un résultat testable et un rapport de clôture sur SHA exact.
-- Les validations externes et appareils réels sont des étapes nécessaires, pas des prétextes pour reprendre indéfiniment le code déjà couvert.
+- Ne pas rouvrir une fonctionnalité déjà validée sans changement de code/environnement ou anomalie reproductible.
+- Ne pas fusionner la PR #87 indépendamment : son implémentation M199 est reprise et évoluée dans la chaîne #88–#91.
+- Ne pas considérer les tests de M198 comme tests du SHA P9 final.
+- Ne pas transformer un échec historique pré-P9 en défaut actuel sans reproduction sur la candidate.
+- Regrouper les correctifs par parcours ; chaque mission doit avoir un résultat vérifiable et un SHA exact.
+- Pas de modification de `main` ou `preserved/`, pas de merge, déploiement, suppression ou publication sans demande explicite.
