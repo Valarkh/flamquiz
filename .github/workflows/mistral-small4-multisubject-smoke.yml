@@ -1,0 +1,109 @@
+name: Mistral Small 4 multi-subject qualification
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/mistral-eu-auth-20270102
+    paths:
+      - .github/workflows/mistral-small4-multisubject-smoke.yml
+
+permissions:
+  contents: read
+
+jobs:
+  multi-subject:
+    name: Six synthetic school subjects through the real backend adapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: mistral-test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate six subject fixtures and validate with backend adapter
+        shell: bash
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          set +x
+          if [ -z "${MISTRAL_API_KEY:-}" ]; then
+            echo "::error::MISTRAL_API_KEY is unavailable in environment mistral-test."
+            exit 1
+          fi
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          cases = [
+              ("Maths", "MATHEMATIQUES - CM1", ["Calcule : 7 x 8 = ?", "7 groupes de 8 objets."]),
+              ("Français", "FRANCAIS - CE2", ["Les enfants jouent dans la cour.", "Le verbe indique l'action."]),
+              ("Histoire", "HISTOIRE - CM1", ["En 1789, la Revolution francaise commence.", "La prise de la Bastille a lieu le 14 juillet 1789."]),
+              ("Géographie", "GEOGRAPHIE - CE2", ["La France se trouve en Europe.", "La capitale de la France est Paris."]),
+              ("Sciences", "SCIENCES - CM1", ["L'eau gele a 0 degre Celsius.", "A pression normale, l'eau bout a 100 degres Celsius."]),
+              ("Anglais", "ANGLAIS - CE2", ["CAT signifie CHAT.", "DOG signifie CHIEN. RED signifie ROUGE."])
+          ]
+          try:
+              title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
+              body_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 27)
+          except OSError:
+              title_font = body_font = ImageFont.load_default()
+          for index, (subject, heading, lines) in enumerate(cases):
+              image = Image.new("RGB", (1100, 650), "white")
+              draw = ImageDraw.Draw(image)
+              draw.text((55, 55), heading, fill="black", font=title_font)
+              draw.line((55, 115, 1040, 115), fill="black", width=3)
+              for row, line in enumerate(lines):
+                  draw.text((70, 220 + row * 115), line, fill="black", font=body_font)
+              image.save(f"/tmp/flamquiz-subject-{index}.png", "PNG")
+          PY
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { createQuizGenerator } from './backend/src/ai.js';
+          const generate = createQuizGenerator({
+            provider: 'mistral',
+            apiKey: process.env.MISTRAL_API_KEY,
+            model: 'mistral-small-2603'
+          });
+          const cases = [
+            { subject: 'Maths', prompt: 'À partir de la fiche de mathématiques, crée exactement deux questions simples autour de 7 × 8 = 56 et des groupes de 8. Sujet exact : Maths.' },
+            { subject: 'Français', prompt: 'À partir de la fiche de français, crée exactement deux questions sur la phrase « Les enfants jouent dans la cour », notamment le verbe et son rôle. Sujet exact : Français.' },
+            { subject: 'Histoire', prompt: 'À partir de cette fiche, crée exactement deux questions uniquement sur les faits historiques visibles concernant 1789 et la prise de la Bastille. Sujet exact : Histoire.' },
+            { subject: 'Géographie', prompt: 'À partir de cette fiche, crée exactement deux questions uniquement sur la localisation de la France en Europe et sa capitale Paris. Sujet exact : Géographie.' },
+            { subject: 'Sciences', prompt: 'À partir de cette fiche, crée exactement deux questions sur les températures de changement d’état de l’eau indiquées. Sujet exact : Sciences.' },
+            { subject: 'Anglais', prompt: 'À partir de cette fiche, crée exactement deux questions de vocabulaire anglais-français sur cat, dog et red. Sujet exact : Anglais.' }
+          ];
+          let failures = 0;
+          for (let index = 0; index < cases.length; index++) {
+            const item = cases[index];
+            const image = 'data:image/png;base64,' + readFileSync(`/tmp/flamquiz-subject-${index}.png`).toString('base64');
+            const started = Date.now();
+            try {
+              const quiz = await generate({ prompt: item.prompt, images: [image] });
+              const valid = quiz.subject === item.subject && Array.isArray(quiz.questions)
+                && quiz.questions.length === 2
+                && quiz.questions.every(q => q.q && q.why && q.tip && q.choices.length >= 3);
+              if (!valid) failures++;
+              console.log(JSON.stringify({
+                subjectExpected: item.subject,
+                subjectReturned: quiz.subject,
+                result: valid ? 'PASS' : 'FAIL',
+                questionCount: quiz.questions?.length ?? null,
+                latencyMs: Date.now() - started,
+                usage: quiz.usage,
+                sample: quiz.questions
+              }));
+            } catch (error) {
+              failures++;
+              console.log(JSON.stringify({
+                subjectExpected: item.subject,
+                result: 'ERROR',
+                code: error.code || error.name || 'unknown',
+                reason: error.message || 'no sanitized message',
+                latencyMs: Date.now() - started
+              }));
+            }
+          }
+          if (failures) {
+            console.error(`MULTISUBJECT: ${failures}/${cases.length} subjects failed schema or canonical subject checks`);
+            process.exit(1);
+          }
+          console.log(`MULTISUBJECT: all ${cases.length} subjects passed structural and canonical subject checks`);
+          JS
