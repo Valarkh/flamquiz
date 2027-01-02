@@ -61,7 +61,7 @@ test('OpenAI adapter sends images server-side and accepts eight questions as the
   assert.equal(request.url, 'https://api.openai.com/v1/chat/completions');
   assert.equal(request.options.headers.authorization, 'Bearer server-side-test-secret');
   const body = JSON.parse(request.options.body);
-  assert.equal(body.messages[1].content[1].image_url, tinyJpeg);
+  assert.deepEqual(body.messages[1].content[1].image_url, { url: tinyJpeg });
   assert.deepEqual(result.usage, { inputTokens: 12, outputTokens: 34 });
 });
 
@@ -257,7 +257,7 @@ test('Mistral adapter uses the EU endpoint, bearer auth, image data URLs, JSON m
   assert.equal(body.model, 'mistral-small-2603');
   assert.equal(body.temperature, 0.2);
   assert.deepEqual(body.response_format, { type: 'json_object' });
-  assert.equal(body.messages[1].content[1].image_url.url, tinyJpeg);
+  assert.equal(body.messages[1].content[1].image_url, tinyJpeg);
   assert.equal(body.messages[1].content[2].image_url, png);
   assert.deepEqual(result.usage, { inputTokens: 4025, outputTokens: 2000 });
 });
