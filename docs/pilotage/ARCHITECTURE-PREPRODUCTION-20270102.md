@@ -200,3 +200,21 @@ Cette branche reste séparée de la candidate et de la branche de consolidation 
 - Run précédent `53297364550` sur SHA `7b529a5…` : échec limité à une assertion du nouveau test de port invalide (le validateur lance une exception synchrone). Les tests HTTP réels et d'interface avaient réussi. Correction faite dans `2b7cb49…` en utilisant `assert.throws`; le Backend L1 repasse ensuite.
 
 La branche de fonctionnalité conserve provisoirement le filtre push du workflow M171 afin de permettre cette campagne ciblée. Après la fin du run, retirer ce filtre temporaire dans un commit dédié et ne pas confondre le SHA de campagne avec le HEAD final documentaire.
+
+## 11. Durcissement de l'arrêt — état du 2 janvier 2027
+
+Branche `feat/preprod-runtime-bind-20270102`, HEAD `d020187b9e4f7a92653038844898e1744d088bbe`.
+
+- Ajout de `backend/src/shutdown.js` : fermeture HTTP puis pool PostgreSQL, promesse partagée/idempotente, remontée des erreurs.
+- `backend/src/server.js` branche `SIGTERM` et `SIGINT` sur cet arrêt contrôlé ; le code de sortie est fixé selon le résultat, sans `process.exit(0)` prématuré.
+- `backend/test/shutdown.test.js` couvre fermeture idempotente, erreur de fermeture HTTP et erreur de fermeture PostgreSQL.
+- Le README décrit désormais la séquence d'arrêt et signale que `/health` expose encore des compteurs internes ; il faudra réduire/protéger cette réponse avant une exposition Internet.
+- Le check syntaxe inclut `src/shutdown.js` ; la suite `test/*.test.js` inclut automatiquement les trois tests.
+
+### CI sur les nouveaux commits
+
+- Run `53297470260` sur `2b7cb49…` : **CANCELLED** au niveau du run. Les étapes Backend L1, Runtime L1, L2 Chromium, backend L3, backend/app intégrés et nettoyage sont toutes marquées SUCCESS, mais l'annulation empêche de le compter comme campagne complète validée.
+- Run `53297844455` sur le HEAD `d020187…` : **en cours**. Backend L1 SUCCESS (y compris les nouveaux tests shutdown), Runtime L1 SUCCESS ; installation application/Chromium encore en cours lors du relevé. Aucun résultat final L2/L3 n'est encore revendiqué.
+- Les runs antérieurs ont été annulés par les commits successifs poussés pendant leur exécution. Ne plus pousser de commit sur cette branche tant que le run courant n'est pas terminé, pour ne pas déclencher une nouvelle annulation par concurrence.
+
+Le filtre push temporaire de `m171-adaptive-quiz.yml` est toujours présent sur cette branche et devra être retiré après la campagne finale. Aucun workflow ne doit rester modifié dans le diff fonctionnel final.
