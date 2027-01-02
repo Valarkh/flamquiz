@@ -63,6 +63,9 @@ nginx -t -p "$TMP/" -c "$TMP/nginx.conf"
 if ! id flamquiz >/dev/null 2>&1; then
   sudo useradd --system --no-create-home --shell /usr/sbin/nologin flamquiz
 fi
+if [ ! -x /usr/bin/node ]; then
+  sudo ln -s "$(command -v node)" /usr/bin/node
+fi
 systemd-analyze verify "$UNIT"
 
 echo "Nginx syntax and systemd unit verification: PASS"
