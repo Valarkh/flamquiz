@@ -216,3 +216,8 @@ Les bloqueurs à traiter avant tout déploiement :
 6. tests CORS, routes SPA, service worker, mise à jour offline et requêtes cross-origin.
 
 Aucune modification de code applicatif n'a été effectuée pendant cet audit. Aucun accès au compte Hostinger, aucun site, sous-domaine, connexion GitHub, DNS, secret ou déploiement n'a été créé. Le site marchand reste intact.
+
+
+### Précision sur le générateur existant
+
+Le script `runtime-app/scripts/write-runtime-config.mjs` écrit bien le fichier exclu de Git `runtime-app/public/runtime-config.json`, et il vérifie aussi le type de clé Supabase, les clés publiques Ed25519 et l'absence de secrets dans le schéma. Son verrouillage loopback est volontaire pour l'E2E et doit rester en place. Il ne faut donc pas le modifier en affaiblissant ses validations : créer un mode de génération distant explicitement distinct, avec tests dédiés, ou un script Hostinger séparé partageant les validateurs sûrs.
