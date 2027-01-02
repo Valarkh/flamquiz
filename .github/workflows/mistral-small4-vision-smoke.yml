@@ -154,3 +154,73 @@ jobs:
               raise SystemExit("BLANK_IMAGE: model did not fail closed on a blank image")
           print("PASS: blank image rejected without fabricated questions")
           PY
+      - name: Exercise the real backend Mistral adapter and publication validator
+        shell: bash
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          set +x
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          image = Image.new("RGB", (900, 650), "white")
+          draw = ImageDraw.Draw(image)
+          try:
+              title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 36)
+              body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
+          except OSError:
+              title = body = ImageFont.load_default()
+          draw.text((55, 45), "MATHEMATIQUES - CE2", fill="black", font=title)
+          draw.text((55, 150), "Les multiplications", fill="black", font=title)
+          draw.text((55, 235), "Calcule :", fill="black", font=body)
+          draw.text((100, 310), "3 x 4 = ?", fill="black", font=body)
+          draw.text((100, 390), "2 x 5 = ?", fill="black", font=body)
+          draw.text((100, 470), "4 x 4 = ?", fill="black", font=body)
+          image.save("/tmp/flamquiz-mistral-lesson.png", format="PNG")
+          PY
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { createQuizGenerator } from './backend/src/ai.js';
+          const image = 'data:image/png;base64,' + readFileSync('/tmp/flamquiz-mistral-lesson.png').toString('base64');
+          const generate = createQuizGenerator({
+            provider: 'mistral',
+            apiKey: process.env.MISTRAL_API_KEY,
+            model: 'mistral-small-2603'
+          });
+          const started = Date.now();
+          let quiz;
+          try {
+            quiz = await generate({
+              prompt: 'À partir de cette fiche CE2, crée exactement 3 questions de calcul mental portant sur les trois opérations visibles. Reprends fidèlement les opérations. Utilise le sujet exact Maths.',
+              images: [image]
+            });
+          } catch (error) {
+            console.error('BACKEND_ADAPTER_FAIL:', error.code || error.name || 'unknown');
+            process.exit(1);
+          }
+          if (quiz.subject !== 'Maths') {
+            console.error('BACKEND_ADAPTER_FAIL: subject normalized to a non-Maths value');
+            process.exit(1);
+          }
+          if (!Array.isArray(quiz.questions) || quiz.questions.length !== 3) {
+            console.error('BACKEND_ADAPTER_FAIL: expected exactly three validated questions');
+            process.exit(1);
+          }
+          if (quiz.questions.some(q => q.contentClassification?.level !== 'SIMPLE')) {
+            console.error('BACKEND_ADAPTER_FAIL: question classification contract mismatch');
+            process.exit(1);
+          }
+          console.log(JSON.stringify({
+            result: 'PASS',
+            adapter: 'backend/src/ai.js createQuizGenerator',
+            provider: 'mistral',
+            model: 'mistral-small-2603',
+            subject: quiz.subject,
+            questions: quiz.questions.length,
+            classification: 'SIMPLE',
+            image: quiz.images[0],
+            latencyMs: Date.now() - started,
+            usage: quiz.usage,
+            syntheticQuiz: { title: quiz.title, questions: quiz.questions }
+          }, null, 2));
+          JS
