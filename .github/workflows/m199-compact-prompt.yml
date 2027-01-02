@@ -1,0 +1,26 @@
+name: M199 compact prompt contract
+
+on:
+  push:
+    branches:
+      - feat/m199-prompt-compact-20270102
+
+permissions:
+  contents: read
+
+jobs:
+  backend-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Backend — install
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Backend — syntax and unit tests
+        working-directory: backend
+        run: npm run check && npm run test:unit
