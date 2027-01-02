@@ -1,0 +1,54 @@
+name: M199-B controlled 12-call prompt pilot (EU)
+
+on:
+  push:
+    branches:
+      - test/m199b-pilot-12calls-20270102
+    paths:
+      - .github/workflows/m199b-pilot-12calls.yml
+      - backend/scripts/m199b-pilot-12calls.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m199b-pilot-12calls
+  cancel-in-progress: false
+
+jobs:
+  pilot:
+    name: Six synthetic supports × current and compact prompt
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: mistral-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Build synthetic corpus locally
+        run: |
+          python -m pip install --quiet pillow
+          python backend/scripts/m199b-build-synthetic-corpus.py
+      - name: Run exactly 12 controlled Mistral Small 4 calls
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          set +x
+          test -n "${MISTRAL_API_KEY:-}" || { echo "::error::MISTRAL_API_KEY unavailable in mistral-test"; exit 1; }
+          node backend/scripts/m199b-pilot-12calls.mjs
+      - name: Upload sanitized quiz responses for blind review
+        if: always() && hashFiles('m199b-pilot-results.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: m199b-pilot-12-results
+          path: m199b-pilot-results.json
+          if-no-files-found: warn
+          retention-days: 14
