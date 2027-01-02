@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hashGenerationRequest, shuffleDisplayQuestions, GENERATION_ID_PATTERN } from '../src/ai-generations.js';
+import { hashGenerationRequest, shuffleDisplayQuestions, GENERATION_ID_PATTERN, aggregateTokenUsage } from '../src/ai-generations.js';
 
 const images = [
   { mediaType: 'image/jpeg', bytes: 123, sha256: 'a'.repeat(64) },
@@ -66,4 +66,61 @@ test('M168 shuffle: identity random keeps the original order', () => {
   for (const [index, question] of shuffled.entries()) {
     assert.equal(question.choiceIds[question.answer], 'q' + (index + 1) + '-c2');
   }
+});
+
+
+test('M198 token metrics: sums and averages are exposed when every completed generation has usage', () => {
+  const metrics = aggregateTokenUsage([
+    { input_tokens: 100, output_tokens: 20 },
+    { input_tokens: 300, output_tokens: 80 }
+  ], 2);
+  assert.deepEqual(metrics, {
+    measuredGenerationCount: 2,
+    coverageRate: 1,
+    observedInputTokens: 400,
+    observedOutputTokens: 100,
+    observedTotalTokens: 500,
+    inputTokens: 400,
+    outputTokens: 100,
+    totalTokens: 500,
+    averageTotalTokensPerGeneration: 250
+  });
+});
+
+test('M198 token metrics: missing provider usage stays unknown and is never counted as zero', () => {
+  const metrics = aggregateTokenUsage([
+    { input_tokens: 100, output_tokens: 20 },
+    { input_tokens: null, output_tokens: null }
+  ], 2);
+  assert.equal(metrics.measuredGenerationCount, 1);
+  assert.equal(metrics.coverageRate, 0.5);
+  assert.equal(metrics.observedInputTokens, 100);
+  assert.equal(metrics.observedOutputTokens, 20);
+  assert.equal(metrics.observedTotalTokens, 120);
+  assert.equal(metrics.inputTokens, null);
+  assert.equal(metrics.outputTokens, null);
+  assert.equal(metrics.totalTokens, null);
+  assert.equal(metrics.averageTotalTokensPerGeneration, 120);
+});
+
+test('M198 token metrics: empty history has null totals and zero coverage', () => {
+  const metrics = aggregateTokenUsage([], 0);
+  assert.equal(metrics.measuredGenerationCount, 0);
+  assert.equal(metrics.coverageRate, 0);
+  assert.equal(metrics.inputTokens, null);
+  assert.equal(metrics.outputTokens, null);
+  assert.equal(metrics.totalTokens, null);
+  assert.equal(metrics.averageTotalTokensPerGeneration, null);
+});
+
+test('M198 token metrics: partial input/output counters are not paired into a false total', () => {
+  const metrics = aggregateTokenUsage([
+    { input_tokens: 50, output_tokens: null },
+    { input_tokens: null, output_tokens: 15 }
+  ], 2);
+  assert.equal(metrics.measuredGenerationCount, 0);
+  assert.equal(metrics.observedInputTokens, 50);
+  assert.equal(metrics.observedOutputTokens, 15);
+  assert.equal(metrics.observedTotalTokens, null);
+  assert.equal(metrics.totalTokens, null);
 });
