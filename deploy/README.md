@@ -80,3 +80,10 @@ La clé service-role est strictement serveur. Les clés privées, pepper et clé
 ## Limites / validations restantes
 
 Ce paquet ne provisionne rien et ne valide pas : fournisseur/région, DNS, TLS réel, Supabase hébergé, Google OAuth, fournisseur IA, politiques de sauvegarde/restauration, supervision externe, tests appareils réels, conformité juridique, ni capacité de charge. La préproduction ne doit pas accueillir de données réelles avant validation de ces points.
+
+
+## Validation automatisée du paquet
+
+Le workflow `.github/workflows/linux-preprod-package.yml` exécute `deploy/scripts/validate.sh` sur un runner Linux Ubuntu. Il contrôle les prérequis, les racines de routes API, le proxy loopback, les placeholders de secrets, la syntaxe Nginx avec un certificat auto-signé temporaire et la syntaxe de l'unité avec `systemd-analyze verify`. Le test remappe les ports HTTP(S) vers des ports non privilégiés et crée un alias temporaire vers le Node du runner pour satisfaire la vérification de chemin systemd.
+
+Cette CI valide les fichiers de configuration et quelques invariants statiques ; elle ne démarre pas le service dans systemd, ne teste pas les permissions effectives sur une installation complète et ne remplace pas un essai d'installation sur VM jetable. Les avertissements Nginx concernant la forme historique `listen ... http2` sont conservés pour compatibilité avec des versions Nginx plus anciennes ; ils ne sont pas des erreurs de syntaxe.
