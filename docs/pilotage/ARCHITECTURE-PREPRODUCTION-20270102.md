@@ -218,3 +218,24 @@ Branche `feat/preprod-runtime-bind-20270102`, HEAD `d020187b9e4f7a92653038844898
 - Les runs antérieurs ont été annulés par les commits successifs poussés pendant leur exécution. Ne plus pousser de commit sur cette branche tant que le run courant n'est pas terminé, pour ne pas déclencher une nouvelle annulation par concurrence.
 
 Le filtre push temporaire de `m171-adaptive-quiz.yml` est toujours présent sur cette branche et devra être retiré après la campagne finale. Aucun workflow ne doit rester modifié dans le diff fonctionnel final.
+
+
+## 12. Diagnostic CI Supabase et correction du port — 2 janvier 2027
+
+Le run `53297844455` sur le SHA `d020187b9e4f7a92653038844898e1744d088bbe` est terminé en **FAILURE**. Les logs identifient précisément le blocage :
+
+- Backend L1 : SUCCESS (113 tests, 0 échec).
+- Runtime L1 : SUCCESS.
+- Installation application/Chromium : SUCCESS.
+- Syntaxe/module photo L1 : SUCCESS.
+- Build et suite L2 Chromium : SUCCESS.
+- Le démarrage de la stack Supabase native échoue car le port PostgreSQL `127.0.0.1:54322` ne peut pas être réservé (« Cannot bind TCP listener »).
+- Les étapes alias loopback, L3 backend et E2E intégrés sont donc SKIPPED. Ce run ne valide pas L3.
+
+Ce défaut est un conflit de port de l'environnement CI, pas un échec des tests de bind HTTP ni des tests d'arrêt. Le message CLI indique explicitement que `SUPABASE_DB_PORT` peut remplacer le port par défaut.
+
+**Correction isolée poussée :** commit `bbc930559e98dd448ae01c0e7a1a6eae656bfef4` sur `feat/preprod-runtime-bind-20270102`. Le step « Stack Supabase native jetable » définit désormais `SUPABASE_DB_PORT=55432` pour éviter le port occupé. Aucun code applicatif, test métier, migration ou configuration Supabase locale n'a été modifié par ce correctif.
+
+**État de preuve :** le commit de correction existe, mais aucun run GitHub Actions n'est encore associé à son SHA. L'API Contents utilisée pour pousser ce commit n'a pas déclenché le workflow ; le port alternatif reste donc à confirmer par une exécution réelle. Ne pas déclarer la campagne réparée/verte avant cette preuve.
+
+Le filtre push temporaire M171 est conservé provisoirement sur cette branche jusqu'à obtention d'une exécution sur le commit corrigé. Après validation, le retirer dans un commit dédié et vérifier que le diff final ne contient plus de modification de workflow. Aucun PR, merge, déploiement, ni changement de `main`/`preserved/` n'a été effectué.
