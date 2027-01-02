@@ -158,3 +158,13 @@ Détail et limites : [État runtime et préproduction](./ETAT-RUNTIME-PREPROD-20
 - [ ] VM Linux jetable et essais sur appareils physiques restent à faire.
 
 Les runs intermédiaires [53303348476](https://github.com/Valarkh/flamquiz/actions/runs/53303348476) et [53303509617](https://github.com/Valarkh/flamquiz/actions/runs/53303509617) ont échoué sur des assertions/configurations de test ; leurs causes ont été corrigées dans la branche, sans modifier le backend applicatif.
+
+
+### Résultat CI dédié du paquet Linux — 2 janvier
+
+- [x] CI dédiée du paquet sur SHA exact `c50686a39ca03b8e5f850daf93c02da09ef8d7b2` : run [53303808116](https://github.com/Valarkh/flamquiz/actions/runs/53303808116), **SUCCESS**.
+- [x] Smoke test Nginx live : redirect HTTP→HTTPS, proxy API mock loopback, fallback SPA, asset statique, service worker et manifeste en `no-cache`, en-têtes de sécurité et politique caméra same-origin.
+- [ ] Campagne applicative M171 sur le même SHA : run [53303808108](https://github.com/Valarkh/flamquiz/actions/runs/53303808108), en cours ; Backend L1 et Runtime L1 déjà verts.
+- [ ] Installation effective sur VM Linux jetable et tests appareils physiques.
+
+Le run M171 précédent [53303574192](https://github.com/Valarkh/flamquiz/actions/runs/53303574192) a été annulé par les pushes successifs ; il n'est pas compté comme une validation.
