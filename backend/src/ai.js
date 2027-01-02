@@ -303,6 +303,7 @@ function usageFrom(provider, raw) {
   };
 }
 
+// Supported direct providers: Anthropic, OpenAI (legacy/alternate), and Mistral (primary).
 export function assertProviderConfigured({ provider, apiKey, model } = {}) {
   assert(provider === 'anthropic' || provider === 'openai' || provider === 'mistral', 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider is not configured');
   assert(typeof apiKey === 'string' && apiKey.length >= 10, 503, 'AI_PROVIDER_NOT_CONFIGURED', 'AI provider credentials are not configured');
