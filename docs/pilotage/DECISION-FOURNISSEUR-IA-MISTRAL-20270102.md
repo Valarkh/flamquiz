@@ -18,7 +18,7 @@ L'API allowance est distincte de l'usage Vibe et documentée pour les appels dep
 - Comparateur qualité : `mistral-large-4-0` (Mistral Large 4).
 - Comparateur économique : `ministral-14b-2512` (Ministral 3 14B).
 
-**Réserve technique à lever avant de considérer Small 4 validé pour les images :** la page officielle Vision consultée documente explicitement Large 4, Small 3.2 et Ministral 3 14B, mais ne liste pas Small 4. Le support vision de `mistral-small-2603` doit donc être confirmé par une requête contrôlée sur l'API et/ou une confirmation écrite de Mistral. Si le modèle ne prend pas effectivement en charge l'image sur l'endpoint retenu, utiliser Large 4 ou Ministral 3 14B pour les tests multimodaux sans changer la décision de fournisseur.
+**Statut vision Small 4 :** sa fiche modèle officielle le décrit comme GA avec entrée multimodale et Structured Outputs, mais la page générale Vision ne le cite pas dans sa liste des modèles recommandés. Le modèle est donc un candidat crédible pour le test image, sans que cela prouve son acceptation effective sur l'endpoint UE utilisé par Flam’Quiz. Cette compatibilité doit être confirmée par un appel API contrôlé avec une image synthétique. Si cet appel échoue, utiliser Large 4 ou Ministral 3 14B pour les tests multimodaux sans changer la décision de fournisseur.
 
 ## 3. Configuration backend
 
