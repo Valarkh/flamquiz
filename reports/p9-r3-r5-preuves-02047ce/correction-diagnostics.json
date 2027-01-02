@@ -1,0 +1,27 @@
+{
+  "candidateSha": "608f7b0b529e3a28b0953dae15ad748ff609fc86",
+  "correctionSha": "02047cecca0763b89f243d828576890b1534cd36",
+  "findings": [
+    {
+      "suite": "E2E Chromium P9-R3",
+      "environmentFailure": "Chromium initially lacked libglib-2.0.so.0; Playwright system dependencies were installed without changing tests.",
+      "functionalFailure": "The legacy helper waited for Mes révisions inside iframe.game-frame while the current application opened the native home with iframeCount=0.",
+      "correction": "Use .native-hero, [data-photo-input], [data-photo-generate], [data-photo-result] and [data-photo-start], then retain the existing quiz reader and every purge/isolation assertion.",
+      "finalResult": "1 test, 1 pass, 0 fail, 0 skipped"
+    },
+    {
+      "suite": "E2E Chromium P9-R5 et test runtime ciblé",
+      "functionalFailure": "cleanupGuestBrowser returned local_incomplete with unrecognized_scoped_key.",
+      "observedKey": "flamquiz.family-snapshot.v1.<accountId>",
+      "observedKeyMatches": 1,
+      "observedValueIdentifierMatches": 3,
+      "unitBeforeCorrection": "9 tests, 6 pass, 3 fail, 0 skipped",
+      "correction": "Allow only the exact family snapshot key for scope.accountId; unknown scoped keys still fail closed. Add target and witness unit fixtures.",
+      "unitAfterCorrection": "9 tests, 9 pass, 0 fail, 0 skipped",
+      "fullRuntimeAfterCorrection": "201 tests, 201 pass, 0 fail, 0 skipped",
+      "finalResult": "2 tests, 2 pass, 0 fail, 0 skipped"
+    }
+  ],
+  "securityAssertionsRemoved": false,
+  "assertionsWeakened": false
+}

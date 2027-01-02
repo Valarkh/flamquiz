@@ -1,0 +1,208 @@
+{
+  "headSha": "02047cecca0763b89f243d828576890b1534cd36",
+  "inventory": {
+    "p9r3": {
+      "tables": 59,
+      "bySchema": {
+        "auth": 27,
+        "flamquiz": 32
+      },
+      "foreignKeys": 68,
+      "triggers": 33,
+      "functions": 8
+    },
+    "p9r5": {
+      "tables": 63,
+      "bySchema": {
+        "auth": 27,
+        "flamquiz": 32,
+        "supabase_functions": 2,
+        "supabase_migrations": 1,
+        "vault": 1
+      },
+      "flamquizTables": 32,
+      "foreignKeys": 68,
+      "triggers": 33,
+      "functions": [
+        "catalogue_permission_identity_immutable",
+        "catalogue_registrar_revocation_only",
+        "catalogue_submission_workflow_only",
+        "reject_catalogue_authorization_content_mutation",
+        "reject_catalogue_history_mutation",
+        "reject_immutable_mutation",
+        "touch_updated_at",
+        "validate_attempt_quiz_reference"
+      ],
+      "storageObjects": 0
+    }
+  },
+  "manifest": {
+    "flamquizTables": 32,
+    "directAccountCatalogueTables": [
+      "flamquiz.catalogue_registrars",
+      "flamquiz.catalogue_contributions",
+      "flamquiz.catalogue_audit_events",
+      "flamquiz.catalogue_submissions"
+    ],
+    "profileDeletionsAfter": {
+      "present": true,
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "badgeFixture": {
+    "id": "q1",
+    "before": {
+      "present": true,
+      "count": 1,
+      "sha256": "fbd154fd67f5b02a77c4035c92d0e88895456b65c7c4be30462245318c66826a"
+    },
+    "after": {
+      "present": true,
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "automaticAttributionTested": false
+  },
+  "residueScans": {
+    "p9r3": {
+      "oldTokenStatus": 401,
+      "repeatedIdentical": true,
+      "foreignKeyOrphans": 0,
+      "targetIdentifiers": 0,
+      "remainingScopedRows": {}
+    },
+    "p9r5": {
+      "target": {
+        "tablesExamined": 63,
+        "jsonColumnsExamined": 29,
+        "residuals": []
+      },
+      "foreignKeyOrphans": [],
+      "controlUnchanged": true
+    }
+  },
+  "control": {
+    "p9r3L3ExactEqual": true,
+    "p9r5L3ExactEqual": true,
+    "p9r3BrowserServerExactEqual": true,
+    "p9r3BrowserStorageExactEqual": true,
+    "p9r5BrowserUnchanged": true
+  },
+  "protections": {
+    "rollbackStages": 26,
+    "allRollbacksVerified": true,
+    "refusalScenarios": [
+      "adult",
+      "ambiguous",
+      "converted",
+      "pending",
+      "reservedProfile"
+    ],
+    "concurrency": {
+      "statuses": [
+        "already_absent",
+        "purged"
+      ],
+      "repeated": {
+        "ok": false,
+        "status": "already_absent",
+        "code": "GUEST_IDENTITY_NOT_FOUND"
+      },
+      "freshCollision": false,
+      "freshPurged": "purged"
+    },
+    "activeProvider": {
+      "refused": {
+        "ok": false,
+        "status": "operation_in_progress",
+        "code": "GUEST_OPERATION_IN_PROGRESS"
+      },
+      "finalStatus": "completed",
+      "purged": {
+        "ok": true,
+        "status": "purged"
+      },
+      "providerCalls": 3
+    },
+    "exposure": {
+      "appSourceImport": false,
+      "routeStatuses": {
+        "/guest/erasure": 404,
+        "/admin/guest/erasure": 404,
+        "/account/erasure": 404,
+        "rpc": 404
+      },
+      "sqlFunctionAdded": false
+    }
+  },
+  "browser": {
+    "p9r3": {
+      "deletion": {
+        "alreadyAbsent": false,
+        "deleted": 1
+      },
+      "oldTokenStatus": 401,
+      "pendingOutboxBefore": 1,
+      "remainingAfterDelete": {},
+      "remainingAfterReconnect": {},
+      "remainingAfterReload": {},
+      "providerCalls": 1
+    },
+    "p9r5": {
+      "main": {
+        "target": {
+          "label": "target",
+          "scopeSha256": "23ac87dea2d8bcb5fc35d118a0815c0f64ca37be747300aa91ab2ec4790fd799"
+        },
+        "control": {
+          "label": "control",
+          "scopeSha256": "c844772f2d4eb1e309ed6d33b4aa2e3fb4cbdf1bed047c10077197b4990e0406"
+        },
+        "offlineResult": {
+          "status": "server_not_confirmed",
+          "removed": {
+            "authSessions": 0,
+            "webStorage": 0,
+            "indexedDB": 0,
+            "caches": 0,
+            "serviceWorkers": 0
+          },
+          "failures": []
+        },
+        "cleaned": {
+          "status": "cleaned",
+          "removed": {
+            "authSessions": 1,
+            "webStorage": 8,
+            "indexedDB": 3,
+            "caches": 1,
+            "serviceWorkers": 0
+          },
+          "failures": []
+        },
+        "beforeResidueCount": 14,
+        "afterResidueCount": 0,
+        "replayStatus": 401,
+        "controlUnchanged": true,
+        "freshCollision": false,
+        "adapterCalls": 1,
+        "providerCalls": 0
+      },
+      "blocked": {
+        "status": "local_incomplete",
+        "failures": [
+          {
+            "area": "indexedDB",
+            "reason": "delete_failed_or_blocked"
+          },
+          {
+            "area": "indexedDB",
+            "reason": "residual_database"
+          }
+        ],
+        "serverConfirmed": true
+      }
+    }
+  }
+}

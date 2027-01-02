@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: P9-R5 L1 browser cleanup never starts without exact server confirmation
+ok 1 - P9-R5 L1 browser cleanup never starts without exact server confirmation
+  ---
+  duration_ms: 4.682183
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 confirmation receives the scope and unavailable storage APIs fail closed
+ok 2 - P9-R5 L1 confirmation receives the scope and unavailable storage APIs fail closed
+  ---
+  duration_ms: 2.235426
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 confirmed cleanup removes only the target guest and preserves witnesses
+ok 3 - P9-R5 L1 confirmed cleanup removes only the target guest and preserves witnesses
+  ---
+  duration_ms: 0.683106
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 another Auth session is preserved without blocking target cleanup
+ok 4 - P9-R5 L1 another Auth session is preserved without blocking target cleanup
+  ---
+  duration_ms: 1.186323
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 target token with mismatched issuer or user is preserved and reported
+ok 5 - P9-R5 L1 target token with mismatched issuer or user is preserved and reported
+  ---
+  duration_ms: 1.133377
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 unreadable target Auth data and missing device scope fail closed
+ok 6 - P9-R5 L1 unreadable target Auth data and missing device scope fail closed
+  ---
+  duration_ms: 0.64858
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 blocked IndexedDB deletion reports local_incomplete after other cleanup
+ok 7 - P9-R5 L1 blocked IndexedDB deletion reports local_incomplete after other cleanup
+  ---
+  duration_ms: 10.168027
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 unknown scoped residues and failed allowlisted deletion prevent false success
+ok 8 - P9-R5 L1 unknown scoped residues and failed allowlisted deletion prevent false success
+  ---
+  duration_ms: 0.741615
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 historical IndexedDB names are exact and URI-encoded
+ok 9 - P9-R5 L1 historical IndexedDB names are exact and URI-encoded
+  ---
+  duration_ms: 0.371593
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159.104549

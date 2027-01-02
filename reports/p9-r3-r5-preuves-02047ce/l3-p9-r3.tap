@@ -1,0 +1,44 @@
+TAP version 13
+# Subtest: P9-R3 L3 — effacement Auth synthétique, résidus, cascades et isolation de deux invités
+    # Subtest: inventaire réel des tables, FK, triggers et fonctions
+    ok 1 - inventaire réel des tables, FK, triggers et fonctions
+      ---
+      duration_ms: 68.320053
+      type: 'test'
+      ...
+    # Subtest: deux espaces invités indépendants et peuplés par les routes réelles
+    ok 2 - deux espaces invités indépendants et peuplés par les routes réelles
+      ---
+      duration_ms: 510.883108
+      type: 'test'
+      ...
+    # Subtest: suppression Admin Auth, rollbacks et purge SQL ordonnée de test
+    ok 3 - suppression Admin Auth, rollbacks et purge SQL ordonnée de test
+      ---
+      duration_ms: 128.966384
+      type: 'test'
+      ...
+    # Subtest: résidus, orphelins, isolation exacte et stabilité après rejeu du contrôle
+    ok 4 - résidus, orphelins, isolation exacte et stabilité après rejeu du contrôle
+      ---
+      duration_ms: 308.889367
+      type: 'test'
+      ...
+    1..4
+ok 1 - P9-R3 L3 — effacement Auth synthétique, résidus, cascades et isolation de deux invités
+  ---
+  duration_ms: 1023.544409
+  type: 'test'
+  ...
+# P9_R3_DELETION {"admin":{"ok":false,"error":{"name":"AuthRetryableFetchError","code":null,"message":"Database error deleting user"}},"adminRollbackVerified":true,"direct":{"ok":false,"error":{"name":"PostgresError","code":"23503","message":"update or delete on table \\"operations\\" violates foreign key constraint \\"attempts_family_id_profile_id_operation_id_fkey\\" on table \\"attempts\\""}},"directRollbackVerified":true,"orderedPurge":{"ok":true,"alreadyAbsent":false,"manual":{"reward_events":1,"receipts":1,"conflicts":1,"attempts":1},"deleted":1}}
+# P9_R3_RESIDUALS {"targetIdentifiers":[],"foreignKeyOrphans":[],"oldTokenStatus":401,"repeatedIdentical":true}
+# P9_R3_TARGET_REMAINING {}
+1..1
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1363.467592

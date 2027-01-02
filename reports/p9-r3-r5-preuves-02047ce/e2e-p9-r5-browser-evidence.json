@@ -1,0 +1,59 @@
+{
+  "schema": "p9-r5-browser-evidence-v1",
+  "scenarios": {
+    "main": {
+      "target": {
+        "label": "target",
+        "scopeSha256": "23ac87dea2d8bcb5fc35d118a0815c0f64ca37be747300aa91ab2ec4790fd799"
+      },
+      "control": {
+        "label": "control",
+        "scopeSha256": "c844772f2d4eb1e309ed6d33b4aa2e3fb4cbdf1bed047c10077197b4990e0406"
+      },
+      "offlineResult": {
+        "status": "server_not_confirmed",
+        "removed": {
+          "authSessions": 0,
+          "webStorage": 0,
+          "indexedDB": 0,
+          "caches": 0,
+          "serviceWorkers": 0
+        },
+        "failures": []
+      },
+      "cleaned": {
+        "status": "cleaned",
+        "removed": {
+          "authSessions": 1,
+          "webStorage": 8,
+          "indexedDB": 3,
+          "caches": 1,
+          "serviceWorkers": 0
+        },
+        "failures": []
+      },
+      "beforeResidueCount": 14,
+      "afterResidueCount": 0,
+      "replayStatus": 401,
+      "controlUnchanged": true,
+      "freshCollision": false,
+      "adapterCalls": 1,
+      "providerCalls": 0
+    },
+    "blocked": {
+      "status": "local_incomplete",
+      "failures": [
+        {
+          "area": "indexedDB",
+          "reason": "delete_failed_or_blocked"
+        },
+        {
+          "area": "indexedDB",
+          "reason": "residual_database"
+        }
+      ],
+      "serverConfirmed": true
+    }
+  },
+  "cleanup": []
+}

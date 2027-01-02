@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: P9-R5 L2/L3 Chromium — confirmation hors ligne, purge puis nettoyage scopé et rejeu ancien
+not ok 1 - P9-R5 L2/L3 Chromium — confirmation hors ligne, purge puis nettoyage scopé et rejeu ancien
+  ---
+  duration_ms: 1728.012519
+  type: 'test'
+  location: '/workspace/github__Valarkh__flamquiz/.worktrees/p9-r3-r5-modernization/runtime-app/test/integrated/p9-r5.e2e.test.js:276:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"status":"local_incomplete","removed":{"authSessions":1,"webStorage":7,"indexedDB":3,"caches":1,"serviceWorkers":0},"failures":[{"area":"webStorage","reason":"unrecognized_scoped_key"}]}
+    + actual - expected
+    
+    + 'local_incomplete'
+    - 'cleaned'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'cleaned'
+  actual: 'local_incomplete'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/github__Valarkh__flamquiz/.worktrees/p9-r3-r5-modernization/runtime-app/test/integrated/p9-r5.e2e.test.js:312:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: P9-R5 L2 Chromium — IndexedDB bloquée après confirmation serveur donne local_incomplete
+ok 2 - P9-R5 L2 Chromium — IndexedDB bloquée après confirmation serveur donne local_incomplete
+  ---
+  duration_ms: 685.566551
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2991.921023

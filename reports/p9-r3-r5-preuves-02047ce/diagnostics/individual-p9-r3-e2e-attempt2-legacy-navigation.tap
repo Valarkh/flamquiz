@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: P9-R3 L2/L3 navigateur — résidus locaux après suppression serveur et isolation du témoin
+not ok 1 - P9-R3 L2/L3 navigateur — résidus locaux après suppression serveur et isolation du témoin
+  ---
+  duration_ms: 81646.262941
+  type: 'test'
+  location: '/workspace/github__Valarkh__flamquiz/.worktrees/p9-r3-r5-modernization/runtime-app/test/integrated/p9-r3.e2e.test.js:400:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    locator.waitFor: Timeout 40000ms exceeded.
+    Call log:
+      - waiting for locator('iframe.game-frame').contentFrame().getByText('Mes révisions') to be visible
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    openGame (/workspace/github__Valarkh__flamquiz/.worktrees/p9-r3-r5-modernization/runtime-app/test/integrated/p9-r3.e2e.test.js:131:42)
+    async TestContext.<anonymous> (/workspace/github__Valarkh__flamquiz/.worktrees/p9-r3-r5-modernization/runtime-app/test/integrated/p9-r3.e2e.test.js:410:23)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82268.174474
