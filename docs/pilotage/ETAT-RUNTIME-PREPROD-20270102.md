@@ -60,3 +60,17 @@ Sur un conteneur Debian 13 local (Node v22.16.0, Nginx 1.26.3, systemd-analyze 2
 - Unité systemd vérifiée par `systemd-analyze verify` sur Debian 13.
 
 Résultat : **PASS**. Ce test local n'est pas une VM isolée, ne démarre pas systemd en PID 1 et utilise un mock API ; il ne valide donc ni le vrai backend, ni les permissions complètes de release, ni un déploiement hébergé.
+
+
+## Addendum — durcissement du paquet Linux (2 janvier 2027, en cours)
+
+- HEAD de la branche paquet : `ops/linux-preprod-package-20270102` @ `6a260fed8fb88c1da85135a4ae256aafc4ad16c2`.
+- Nginx autorise la caméra uniquement same-origin (`camera=(self)`), tout en gardant microphone et géolocalisation refusés.
+- `/sw.js` et `/offline-shell-manifest.json` ont une règle explicite `Cache-Control: no-cache`, distincte du cache long des autres assets.
+- Le validateur a été étendu : assertions statiques, fixtures du service worker/manifeste, test des réponses HTTP et vérification de leurs en-têtes au travers de Nginx live.
+- README paquet mis à jour pour décrire le vrai smoke test Nginx + API mock, et ses limites.
+- Échecs intermédiaires documentés : run [53303348476](https://github.com/Valarkh/flamquiz/actions/runs/53303348476) a révélé une assertion de nom de fichier trop stricte ; run [53303509617](https://github.com/Valarkh/flamquiz/actions/runs/53303509617) a révélé que le remappage des sockets IPv6 n'était pas appliqué. Les scripts ont été corrigés.
+- Nouvelle CI dédiée : [53303574201](https://github.com/Valarkh/flamquiz/actions/runs/53303574201), en cours au moment de cette mise à jour, sur le SHA exact `6a260fed8fb88c1da85135a4ae256aafc4ad16c2`.
+- Campagne applicative M171 sur le même SHA : run [53303574192](https://github.com/Valarkh/flamquiz/actions/runs/53303574192), en attente.
+
+Aucune conclusion de succès n'est revendiquée pour ces deux nouveaux runs tant qu'ils ne sont pas terminés. Aucun serveur réel, compte cloud, domaine ou abonnement n'a été créé ; aucune PR, fusion ou mise en production.
