@@ -10,3 +10,21 @@ export function resolveServerBinding(env = process.env) {
   }
   return { host, port };
 }
+
+export function listenServer(server, env = process.env) {
+  const { host, port } = resolveServerBinding(env);
+  return new Promise((resolve, reject) => {
+    const onError = error => {
+      server.off('listening', onListening);
+      reject(error);
+    };
+    const onListening = () => {
+      server.off('error', onError);
+      const address = server.address();
+      resolve({ host, port: address.port });
+    };
+    server.once('error', onError);
+    server.once('listening', onListening);
+    server.listen(port, host);
+  });
+}
