@@ -1,0 +1,177 @@
+# Architecture cible de préproduction — Flam’Quiz
+
+> État : cadrage technique préparatoire, 2 janvier 2027. Aucun fournisseur d'hébergement, projet Supabase hébergé, compte IA, domaine ou service payant n'est sélectionné ou configuré par ce document.
+
+## 1. Décision d'architecture proposée
+
+Séparer les quatre responsabilités suivantes, tout en les gardant dans une même région européenne autant que possible :
+
+1. **Application web** : hébergement statique du build Vite de `runtime-app`, distribution HTTPS, domaine personnalisé et règles de cache compatibles avec le service worker.
+2. **API Flam’Quiz** : processus Node.js 22+ hébergé sur un service applicatif classique, avec port injecté par la plateforme, variables secrètes et contrôle de santé.
+3. **Données et authentification** : Supabase hébergé (PostgreSQL, Auth, RLS et Storage seulement si le besoin produit est confirmé), région UE.
+4. **Génération IA** : fournisseur appelé exclusivement depuis l'API Flam’Quiz ; aucune clé fournisseur ni clé service-role dans le navigateur.
+
+Ce découpage évite de confondre l'hébergement statique du site, le serveur métier et la base de données. Le frontend reste distribuable par CDN, alors que le backend garde ses secrets et son accès PostgreSQL privé.
+
+**Préférence de résidence :** région UE pour l'application, l'API, la base et le traitement IA si l'offre le permet. La localisation d'une région ne suffit pas à elle seule : vérifier DPA, sous-traitants, transferts, rétention, sauvegardes et accès de support.
+
+## 2. État observé dans le dépôt — branche consolidation-ready
+
+Référence inspectée : `integration/consolidation-ready-20270102` @ `c9bb922bb1a50e355f1ffe60ff715522a75253de`.
+
+### Application web
+
+- `runtime-app/package.json` expose `vite build` et `vite preview`.
+- `runtime-app/vite.config.js` produit `dist/`, utilise `public/` et branche le plugin offline-shell.
+- Le build est donc compatible avec un hébergement statique, sous réserve de tester le fallback des routes, les en-têtes HTTP et les règles de cache du service worker.
+- Le déploiement doit publier le contenu de `runtime-app/dist/`, et non les sources ni le dossier de développement.
+
+### API
+
+- `backend/package.json` cible Node `>=22.12.0`.
+- `backend/src/server.js` exige `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` et `DATABASE_URL`.
+- Le processus initialise la réconciliation des générations IA avant d'accepter du trafic.
+- Le port est lu depuis `PORT` (défaut 43229), mais le serveur écoute actuellement explicitement sur `127.0.0.1`.
+
+**Bloquant de déploiement identifié :** l'écoute sur `127.0.0.1` rend le processus inaccessible depuis le proxy réseau standard d'un hébergeur. Avant tout déploiement, prévoir une modification minimale et testée pour écouter sur l'interface attendue par la plateforme (généralement `0.0.0.0` dans un conteneur), tout en conservant une écoute locale restrictive dans les tests si nécessaire. Ne pas modifier ce comportement sans test de non-régression.
+
+### Supabase
+
+- `backend/supabase/config.jsonc` est une configuration de développement local ; elle désactive Google OAuth, Storage, Realtime, Studio, Edge Runtime et Analytics.
+- Le schéma métier `flamquiz` est utilisé directement par le backend Node via PostgreSQL ; il ne faut pas l'exposer automatiquement via PostgREST.
+- Le backend utilise la clé service-role pour les opérations Auth administratives et une connexion PostgreSQL directe. Les deux secrets doivent rester côté serveur.
+- Le fichier local ne constitue pas une configuration de projet hébergé. Les migrations doivent être relues et appliquées explicitement dans le projet de préproduction, après sauvegarde et vérification de la cible.
+
+### Incohérence documentaire à résoudre avant configuration Auth
+
+Le README backend décrit les confirmations email locales comme désactivées, alors que `backend/supabase/config.jsonc` indique `enable_confirmations: true`. Il faut décider de la valeur voulue pour chaque environnement et corriger la documentation/configuration locale ensemble. Ne pas déduire le comportement de préproduction de cette configuration de test.
+
+## 3. Exigences de sélection des fournisseurs
+
+### A. Hébergement du frontend
+
+Critères obligatoires :
+- région de distribution et conditions de traitement compatibles avec la politique UE ;
+- déploiement reproductible depuis le dépôt, build Vite et rollback ;
+- domaine personnalisé, HTTPS automatique et en-têtes HTTP configurables ;
+- fallback SPA pour les routes internes ;
+- contrôle fin des caches : HTML d'entrée, manifeste et service worker revalidables ; assets hashés immuables ;
+- possibilité de désactiver ou protéger les previews publiques ;
+- coût faible au démarrage, sans engagement disproportionné.
+
+À tester avant validation : installation initiale, mise à jour du service worker, mise à jour interrompue, cache ancien, navigation directe sur une route et ouverture hors ligne après une première visite.
+
+### B. Hébergement du backend Node
+
+Critères obligatoires :
+- Node.js 22.12+ pris en charge ;
+- processus HTTP persistant, pas une fonction edge imposant un modèle d'exécution incompatible ;
+- écoute sur port fourni par la plateforme et interface réseau accessible ;
+- variables secrètes, logs sans secrets, redémarrage, arrêt SIGTERM et rollback ;
+- région UE disponible ;
+- health check HTTP et limites mémoire/CPU observables ;
+- connexion sortante TLS vers Supabase et le fournisseur IA ;
+- réseau/egress et pool de connexions PostgreSQL documentés.
+
+À vérifier avec le code actuel : le pool PostgreSQL est configuré à 12 connexions par processus. Dimensionner le nombre d'instances et le pooler Supabase ensemble. Tester le mode de connexion retenu avec la bibliothèque `postgres` et ses options de préparation ; ne pas supposer qu'un pooler transactionnel est interchangeable avec une connexion directe.
+
+### C. Supabase hébergé
+
+Critères obligatoires :
+- région UE sélectionnable et région confirmée avant création ;
+- PostgreSQL/Auth disponibles dans la même région ;
+- sauvegardes automatiques et restauration documentée ; PITR si nécessaire au risque retenu ;
+- politique de rétention, export complet et restauration dans un projet isolé ;
+- RLS et séparation stricte des familles ;
+- clés anon/public et service-role distinguées ; service-role jamais exposée au client ;
+- limites de connexions compatibles avec le pool backend ;
+- DPA, sous-traitants, transferts et support documentés.
+
+À vérifier avant migration : état exact des migrations, extensions et versions PostgreSQL, paramètres Auth, URLs de callback, politiques RLS, schémas exposés et absence de données réelles dans les fixtures.
+
+### D. Google OAuth
+
+- OAuth est une connexion du parent, jamais un compte enfant indépendant.
+- Créer un projet OAuth séparé des essais locaux et limiter les domaines/redirect URI à ceux des environnements autorisés.
+- Configurer le fournisseur Google dans Supabase hébergé et les callbacks exacts fournis par Supabase.
+- Garder le lien manuel/silencieux de comptes désactivé ; tester les cas d'adresse déjà utilisée, annulation, refus, session expirée et récupération.
+- Tester sur navigateur mobile réel et ordinateur.
+- Ne pas déclarer OAuth validé sur la seule base d'un test local ou d'une configuration de console.
+
+### E. Fournisseur IA
+
+- Appel uniquement depuis le backend ; clé API en secret serveur.
+- Choisir un fournisseur/modèle après test comparatif de qualité, coût par génération, latence, disponibilité et capacité image.
+- Vérifier localisation du traitement, DPA, sous-traitants, conservation des prompts/images et engagement de non-entraînement.
+- Minimiser les données envoyées : pas de nom de famille, date de naissance, école, adresse ou autre donnée identifiante d'enfant.
+- Prévoir limites de taille, types MIME, retrait des métadonnées EXIF, timeout, limites de concurrence, erreurs, retries idempotents et plafonds budgétaires.
+- Valider les règles M198/M201 : génération adaptative, GET quota en lecture seule, débit uniquement après génération réussie, pas de double débit en cas de timeout/retry.
+- La génération doit échouer proprement sans consommer le quota si le fournisseur échoue.
+
+## 4. Environnements et secrets
+
+Prévoir au minimum trois environnements logiquement séparés :
+
+| Environnement | Usage | Données |
+|---|---|---|
+| Local | Développement et tests | Fixtures synthétiques |
+| Préproduction | Acceptation de bout en bout | Comptes et données synthétiques dédiés |
+| Production/bêta | Seulement après décision distincte | Données familiales réelles minimisées |
+
+Ne jamais partager base, clés, OAuth clients ou secrets entre préproduction et production.
+
+Variables repérées dans `backend/src/server.js` :
+- obligatoires : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` ;
+- réseau : `PORT`, `CORS_ALLOWED_ORIGINS` ;
+- sécurité : `PIN_PEPPER`, `REVISION_OFFLINE_PRIVATE_KEY`, `REVISION_OFFLINE_KEYRING` ;
+- IA : `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`, `AI_QUOTA_LIMIT`, `AI_QUOTA_PERIOD`, `AI_MAX_CONCURRENT` ;
+- autres : `REWARD_TIME_ZONE`, `REVISION_OFFLINE_TTL_MS`.
+
+La plateforme doit injecter les secrets ; aucun fichier `.env` contenant des valeurs réelles ne doit être committé. Les clés de signature/révision et le pepper PIN nécessitent une procédure de génération, sauvegarde sécurisée et rotation documentée.
+
+## 5. Sauvegarde, restauration et exploitation
+
+Avant acceptation préproduction :
+1. activer la sauvegarde gérée et consigner fréquence/rétention ;
+2. décider si PITR est requis et vérifier le coût ;
+3. exporter un jeu de données synthétiques et documenter la procédure ;
+4. restaurer dans un projet isolé, jamais directement sur la base active ;
+5. appliquer/contrôler les migrations et vérifier les invariants de famille, profils, révisions et suppressions ;
+6. exécuter un sous-ensemble des suites L3/E2E sur la base restaurée ;
+7. consigner durée de restauration et perte maximale de données (RPO/RTO) observées ;
+8. définir les alertes : indisponibilité API, erreurs 5xx, échec génération IA, saturation DB, échec backup et expiration de certificats.
+
+Les logs ne doivent pas contenir tokens, mots de passe, clés, images brutes ou données personnelles inutiles. Le endpoint `/health` actuel expose des compteurs internes ; décider s'il reste interne, ou fournir une sonde publique minimale sans métriques sensibles.
+
+## 6. Ordre de réalisation recommandé
+
+| Étape | Travail | Condition de passage |
+|---|---|---|
+| P0 | Décision hébergement/runtime/API et région UE | Fournisseurs, régions, coûts et DPA documentés |
+| P1 | Adaptation du bind réseau, health check, arrêt et configuration de déploiement | Tests unitaires + intégration + smoke test réseau |
+| P2 | Projet Supabase préproduction et secrets | Région, Auth, DB, RLS et migrations validés |
+| P3 | Déploiement frontend/API préproduction | HTTPS, CORS, routes, cache et service worker validés |
+| P4 | Google OAuth parent | Parcours réels mobile/desktop validés, sans liaison silencieuse |
+| P5 | IA réelle | Qualité, quota, erreurs, coûts, privacy et non-double-débit validés |
+| P6 | Sauvegarde/restauration | Restauration isolée et tests d'invariants réussis |
+| P7 | Acceptation appareils | Protocole T2 passé sur au moins deux appareils physiques |
+
+## 7. Décisions qui nécessitent le propriétaire du projet
+
+Aucun choix commercial n'est arrêté ici. Les décisions à confirmer avant création de ressources :
+- hébergeur frontend et domaine ;
+- hébergeur du processus Node et région ;
+- plan/région Supabase hébergé ;
+- fournisseur et modèle IA ;
+- budget mensuel maximal et seuil d'alerte ;
+- niveau de sauvegarde (rétention/PITR) et objectifs RPO/RTO.
+
+**Recommandation provisoire :** conserver Supabase comme socle Auth/PostgreSQL, héberger le frontend en statique et le backend Node sur un runtime applicatif UE distinct, puis comparer les fournisseurs sur le coût total et les garanties contractuelles. Ne pas engager de service payant tant que les choix ci-dessus ne sont pas confirmés.
+
+## 8. Hors périmètre de ce document
+
+- Aucun compte fournisseur créé ou modifié.
+- Aucune ressource cloud, base hébergée, domaine, secret ou OAuth client créé.
+- Aucune migration appliquée à un service distant.
+- Aucun déploiement, merge ou changement de `main`/ `preserved/`.
+- Aucun test sur données familiales réelles.
