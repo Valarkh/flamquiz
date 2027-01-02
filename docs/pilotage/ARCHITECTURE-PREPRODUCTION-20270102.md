@@ -239,3 +239,14 @@ Ce défaut est un conflit de port de l'environnement CI, pas un échec des tests
 **État de preuve :** le run GitHub Actions `53298268891` a été déclenché sur le SHA exact `bbc930559e98dd448ae01c0e7a1a6eae656bfef4`. Au dernier relevé, Backend L1, Runtime L1, installation Chromium et syntaxe/photo L1 sont SUCCESS ; L2 Chromium est en cours ; les étapes Supabase et L3 sont encore en attente. Le port alternatif reste à confirmer par la réussite du démarrage Supabase dans ce run.
 
 Le filtre push temporaire M171 est conservé provisoirement sur cette branche jusqu'à obtention d'une exécution sur le commit corrigé. Après validation, le retirer dans un commit dédié et vérifier que le diff final ne contient plus de modification de workflow. Aucun PR, merge, déploiement, ni changement de `main`/`preserved/` n'a été effectué.
+
+
+## 13. Clôture de la campagne runtime et retour du déclenchement CI normal — 2 janvier 2027
+
+Le run [53298748869](https://github.com/Valarkh/flamquiz/actions/runs/53298748869) est **SUCCESS** sur le SHA exact `c2a09635ab1765b1347e1d91bb8aaae3f63821cd`. Les 16 étapes du job `validate` sont SUCCESS : Backend L1, Runtime L1, installation Chromium, syntaxe/photo L1, build et suite L2 Chromium, arrêt preview, stack Supabase native jetable, alias loopback, L3 backend M160 à B2 et P9-R3/R4/R5, backend/application intégrés, parcours E2E M166/M168/M169/B1/B2/P9-R3/R4/R5, nettoyage et upload des artefacts.
+
+Le même SHA valide le correctif de confidentialité `/health` : réponse publique limitée à `{ ok: true, service: 'flamquiz-m159-reconstruction' }`, sans compteurs internes ; un test dédié vérifie aussi que les compteurs restent opérationnels côté serveur.
+
+Le filtre push temporaire a été retiré dans le commit distinct `d69bd5becc419dbd674484524045a3073781b38a` sur `feat/preprod-runtime-bind-20270102`. Le workflow a désormais `push:` sans liste de branches. Le filtre `pull_request.branches` est inchangé. Au premier contrôle après push, le nouveau commit était bien HEAD de la branche, mais aucun run n'était encore listé ; la validation CI de `d69bd5b…` reste donc à confirmer séparément. Les résultats du run `53298748869` ne doivent pas être transférés à ce nouveau SHA.
+
+Cette clôture CI ne vaut pas validation préproduction hébergée : aucun compte ou service cloud n'a été créé, aucun OAuth Google ni fournisseur IA réel n'a été testé, aucune sauvegarde/restauration hébergée ni aucun parcours sur appareil physique n'est certifié. Aucun PR, merge ou déploiement n'a été effectué.
