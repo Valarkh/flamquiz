@@ -235,3 +235,10 @@ Le smoke test dédié utilise une API mock et n'est pas un déploiement réel. V
 La campagne applicative M171 [53303808108](https://github.com/Valarkh/flamquiz/actions/runs/53303808108) s'est terminée en **SUCCESS** sur le SHA exact `c50686a39ca03b8e5f850daf93c02da09ef8d7b2`. Les 16 étapes principales ont réussi, y compris les suites L1/L2/L3, la stack Supabase native jetable, l'intégration backend/application, les parcours M166/M168/M169/B1/B2/P9-R3/R4/R5 et le nettoyage/archivage des artefacts. La CI dédiée Nginx [53303808116](https://github.com/Valarkh/flamquiz/actions/runs/53303808116) est également **SUCCESS** sur ce même SHA.
 
 Statut : paquet préparatoire et campagnes CI validés. Prochaine validation distincte : installer le paquet sur une VM Linux jetable, démarrer le vrai backend via systemd, tester les redémarrages et le rollback, puis essayer sur appareils physiques. Les services hébergés, OAuth Google réel et IA externe restent non validés. Aucun déploiement réel ou provisionnement cloud n'a eu lieu ; `main` et `preserved/` restent intacts.
+
+
+## Préparation du test d'installation sur VM — 2 janvier 2027
+
+Un script de smoke test post-installation en lecture seule a été ajouté : `deploy/scripts/smoke-installed.sh`. Il vérifie service systemd, vrai backend local, bind loopback exclusif, santé publique HTTPS, en-têtes de sécurité, revalidation `no-cache` du shell offline et fallback SPA. Le guide de déploiement explique comment l'utiliser sur une VM isolée. La CI dédiée [53304467431](https://github.com/Valarkh/flamquiz/actions/runs/53304467431) est **SUCCESS** sur le SHA `52cece8bbc83b0e489d16d6f8907d28d3fb01dc8`. La campagne M171 [53304467426](https://github.com/Valarkh/flamquiz/actions/runs/53304467426) est en cours sur ce SHA ; ne pas lui attribuer les résultats de la campagne précédente.
+
+Aucune VM n'a été créée ni aucun coût engagé. La prochaine étape est l'approbation du provisionnement d'une VM Linux jetable, puis exécution de ce script et des vérifications fonctionnelles ciblées. `main` et `preserved/` restent intacts.
