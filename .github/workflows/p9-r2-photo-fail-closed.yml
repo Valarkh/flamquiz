@@ -2,7 +2,7 @@ name: P9-R2 photo fail-closed — L1/L2/L3
 
 on:
   push:
-    branches: [vibe/p9-r2-photo-fail-closed-634a74]
+    branches: [vibe/p9-r2-photo-fail-closed-634a74, integration/candidate-validation-20270102]
   workflow_dispatch:
 
 permissions:
