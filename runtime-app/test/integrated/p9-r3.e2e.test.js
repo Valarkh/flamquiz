@@ -119,17 +119,7 @@ async function guestRow(displayName) {
 async function openGame(page) {
   await page.locator('#open-guest-game').click();
   await page.locator('[data-screen=child-space]').waitFor({ timeout: 40000 });
-  const frame = page.frameLocator('iframe.game-frame');
-  await Promise.race([
-    frame.getByText('Mes révisions').waitFor({ timeout: 40000 }).then(() => 'home').catch(() => null),
-    frame.getByText(/astuce du jour/).waitFor({ timeout: 40000 }).then(() => 'tip').catch(() => null)
-  ]);
-  const tipButton = frame.getByText(/compris/);
-  if (await tipButton.count() && await tipButton.first().isVisible().catch(() => false)) {
-    await tipButton.first().dispatchEvent('click');
-  }
-  await frame.getByText('Mes révisions').waitFor({ timeout: 40000 });
-  return frame;
+  await page.locator('.native-hero').waitFor({ timeout: 40000 });
 }
 
 async function inspectionPage(context) {
@@ -155,11 +145,11 @@ async function makeLessonPng(page) {
   return Buffer.from(dataUrl.split(',')[1], 'base64');
 }
 
-async function createQuizViaUi(page, frame) {
+async function createQuizViaUi(page) {
   const png = await makeLessonPng(page);
-  await frame.locator('input[type=file]').setInputFiles({ name: 'lecon-p9-r3.png', mimeType: 'image/png', buffer: png });
-  await frame.getByText('Lancer la création').dispatchEvent('click');
-  await frame.getByText('Quiz prêt').waitFor({ timeout: 90000 });
+  await page.locator('[data-photo-input]').setInputFiles({ name: 'lecon-p9-r3.png', mimeType: 'image/png', buffer: png });
+  await page.locator('[data-photo-generate]').dispatchEvent('click');
+  await page.locator('[data-photo-result]').getByText('Quiz prêt').waitFor({ timeout: 90000 });
 }
 
 async function answerQuestion(frame, index, last = false) {
@@ -407,13 +397,14 @@ test('P9-R3 L2/L3 navigateur — résidus locaux après suppression serveur et i
   const target = await guestRow(targetName);
   const control = await guestRow(controlName);
   state.userIds.push(target.userId, control.userId);
-  const targetFrame = await openGame(targetEntry.page);
+  await openGame(targetEntry.page);
   await openGame(controlEntry.page);
   const targetInspection = await inspectionPage(targetEntry.context);
   const controlInspection = await inspectionPage(controlEntry.context);
   await controlEntry.page.close();
-  await createQuizViaUi(targetEntry.page, targetFrame);
-  await targetFrame.getByText('Faire le quiz ici').dispatchEvent('click');
+  await createQuizViaUi(targetEntry.page);
+  await targetEntry.page.locator('[data-photo-start]').dispatchEvent('click');
+  const targetFrame = targetEntry.page.frameLocator('iframe.game-frame');
   for (let index = 1; index <= 7; index += 1) await answerQuestion(targetFrame, index);
   await targetEntry.context.setOffline(true);
   await answerQuestion(targetFrame, 8, true);
