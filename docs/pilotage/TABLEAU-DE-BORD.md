@@ -82,7 +82,7 @@ Voir [Architecture cible de préproduction](./ARCHITECTURE-PREPRODUCTION-2027010
 - [x] CI de validation Nginx/systemd/statique sur le SHA exact `bb5a0366728d06e4c0b72608e958e591e73b20df` : run `53301442548`, SUCCESS.
 - [x] Corriger le faux positif probabiliste du test PIN dans `backend/test/pin.test.js` ; Backend L1 et Runtime L1 repassent sur les nouveaux SHAs.
 - [x] Campagne applicative M171 packaging : run `53301442547` SUCCESS, 16/16 étapes principales sur le SHA exact `bb5a0366728d06e4c0b72608e958e591e73b20df`.
-- [ ] Campagne applicative M171 runtime : run `53301437839` encore en cours au dernier contrôle ; les étapes jusqu'à l'intégration backend/application sont vertes, E2E intégrés en cours.
+- [x] Campagne applicative M171 runtime : run `53301437839` SUCCESS, 16/16 étapes principales sur le SHA exact `e03b4339ba51eec3c1209b6d87d6a51ade8a5b46`.
 - [ ] Installation effective et vérification opérationnelle sur VM Linux jetable ; aucune PR ni intégration à ce stade.
 
 ## P2 — Essais réels
