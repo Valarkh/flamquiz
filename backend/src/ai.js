@@ -109,8 +109,38 @@ export function parseImages(images) {
 }
 
 function numericChoiceValue(value) {
-  const text = String(value).replace(/−/g, '-').replace(/\s+/g, '').replace(',', '.');
-  if (!text) return null;
+  const raw = String(value).normalize('NFC').replace(/−/g, '-').replace(/,/g, '.').trim();
+  if (!raw) return null;
+
+  const vulgarFractions = {
+    '¼': 0.25, '½': 0.5, '¾': 0.75,
+    '⅐': 1 / 7, '⅑': 1 / 9, '⅒': 0.1,
+    '⅓': 1 / 3, '⅔': 2 / 3,
+    '⅕': 0.2, '⅖': 0.4, '⅗': 0.6, '⅘': 0.8,
+    '⅙': 1 / 6, '⅚': 5 / 6,
+    '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875
+  };
+  if (Object.hasOwn(vulgarFractions, raw)) return vulgarFractions[raw];
+
+  const mixed = raw.match(/^([+-]?\d+)\s+(\d+)\/(\d+)$/);
+  if (mixed) {
+    const whole = Number(mixed[1]);
+    const numerator = Number(mixed[2]);
+    const denominator = Number(mixed[3]);
+    if (!denominator || !Number.isFinite(whole + numerator / denominator)) return null;
+    return whole < 0 ? whole - numerator / denominator : whole + numerator / denominator;
+  }
+
+  const fraction = raw.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);
+  if (fraction) {
+    const numerator = Number(fraction[1]);
+    const denominator = Number(fraction[2]);
+    if (!denominator) return null;
+    const result = numerator / denominator;
+    return Number.isFinite(result) ? result : null;
+  }
+
+  const text = raw.replace(/\s+/g, '');
   if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) {
     const number = Number(text);
     return Number.isFinite(number) ? number : null;
