@@ -579,10 +579,38 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     return { generation: view, quiz: document.payload };
   }
 
-  async function getMetrics(principal) {
+  export function aggregateTokenUsage(rows, completedCount) {
+  const valid = value => value !== null && value !== undefined
+    && Number.isSafeInteger(Number(value)) && Number(value) >= 0;
+  const inputRows = rows.filter(row => valid(row.input_tokens));
+  const outputRows = rows.filter(row => valid(row.output_tokens));
+  const pairedRows = rows.filter(row => valid(row.input_tokens) && valid(row.output_tokens));
+  const sum = (items, key) => items.reduce((total, row) => total + Number(row[key]), 0);
+  const observedInputTokens = inputRows.length ? sum(inputRows, 'input_tokens') : null;
+  const observedOutputTokens = outputRows.length ? sum(outputRows, 'output_tokens') : null;
+  const observedTotalTokens = pairedRows.length
+    ? pairedRows.reduce((total, row) => total + Number(row.input_tokens) + Number(row.output_tokens), 0)
+    : null;
+  const coverageCount = pairedRows.length;
+  const coverageRate = completedCount ? coverageCount / completedCount : 0;
+  const complete = completedCount > 0 && coverageCount === completedCount;
+  return {
+    measuredGenerationCount: coverageCount,
+    coverageRate,
+    observedInputTokens,
+    observedOutputTokens,
+    observedTotalTokens,
+    inputTokens: complete ? observedInputTokens : null,
+    outputTokens: complete ? observedOutputTokens : null,
+    totalTokens: complete ? observedTotalTokens : null,
+    averageTotalTokensPerGeneration: coverageCount ? observedTotalTokens / coverageCount : null
+  };
+}
+
+async function getMetrics(principal) {
     const rows = await sql`
       select status, provider_code, attempt_count, provider_call_count, generated_bytes,
-        question_count, classification_counts, started_at, finished_at
+        question_count, classification_counts, input_tokens, output_tokens, started_at, finished_at
       from flamquiz.ai_generations
       where family_id = ${principal.familyId} and profile_id = ${principal.profileId}
         and metrics_version = 1
@@ -592,6 +620,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     const rejected = rows.filter(row => row.status === 'failed_final' || row.status === 'unusable_source');
     const durations = completed.map(durationMilliseconds).filter(value => value !== null);
     const questionCount = completed.reduce((sum, row) => sum + Number(row.question_count || 0), 0);
+    const tokenUsage = aggregateTokenUsage(completed, completed.length);
     const durationTotal = durations.reduce((sum, value) => sum + value, 0);
     const counts = classificationCounts([]);
     for (const row of completed) {
@@ -617,6 +646,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       averageDurationMsPerQuestion: questionCount && durations.length === completed.length ? durationTotal / questionCount : null,
       generatedBytes: completed.reduce((sum, row) => sum + Number(row.generated_bytes || 0), 0),
       questionCount,
+      tokenUsage,
       classificationCounts: counts,
       classificationProportions: Object.fromEntries(Object.entries(counts).map(([level, count]) =>
         [level, questionCount ? count / questionCount : 0]
