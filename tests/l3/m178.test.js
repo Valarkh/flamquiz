@@ -131,7 +131,7 @@ async function createFamily(label, suffix) {
 
 async function generationRow(current, generationId) {
   const rows = await sql`
-    select status, quiz_id, quiz_version, attempt_count, provider_call_count, generated_bytes,
+    select status, quiz_id, quiz_version, request_hash, hash_version, attempt_count, provider_call_count, generated_bytes,
       question_count, classification_counts, input_tokens, output_tokens, provider_code
     from flamquiz.ai_generations
     where family_id = ${current.familyId} and profile_id = ${current.profileId}
@@ -334,7 +334,7 @@ test("M178 — passe unique, révision réutilisable et mesures réelles de fixt
     assert.equal(provider.calls, 5);
   });
 
-  await t.test("une ligne legacy reprise garde son hash et reste exclue des mesures M178", async () => {
+  await t.test("une ligne legacy est préservée et exclue des mesures M178 après une nouvelle intention v2 explicite", async () => {
     const generationId = `m178-legacy-${suffix}`;
     const prompt = "Fixture legacy avec reprise après déploiement M178.";
     const images = [jpegDataUrl()];
@@ -351,18 +351,41 @@ test("M178 — passe unique, révision réutilisable et mesures réelles de fixt
     `;
     provider.mode = "ok";
     provider.payload = providerPayload(1);
-    const resumed = await familyA.runtime.generateQuiz({ profileId: familyA.profileId, prompt, images, generationId });
-    assert.equal(resumed.generation.status, "completed");
-    assert.equal(resumed.generation.attemptCount, null);
-    assert.equal(resumed.generation.providerCallAttempts, null);
-    assert.equal(resumed.generation.classificationCounts, null);
-    const row = await generationRow(familyA, generationId);
-    assert.equal(row.status, "completed");
-    assert.equal(row.attempt_count, null);
-    assert.equal(row.provider_call_count, null);
+    const callsBefore = provider.calls;
+    await assert.rejects(
+      familyA.runtime.generateQuiz({ profileId: familyA.profileId, prompt, images, generationId }),
+      error => error.code === "AI_GENERATION_KEY_CONFLICT" && error.status === 409
+    );
+    assert.equal(provider.calls, callsBefore);
+    const unchanged = await generationRow(familyA, generationId);
+    assert.equal(unchanged.status, "failed_retryable");
+    assert.equal(unchanged.request_hash, requestHash);
+    assert.equal(unchanged.hash_version, 1);
+    assert.equal(unchanged.attempt_count, null);
+    assert.equal(unchanged.provider_call_count, null);
+    const before = await familyA.runtime.getAiMetrics(familyA.profileId);
+    assert.equal(before.generationCount, 4);
+    assert.equal(before.providerCallAttempts, 5);
+
+    const newGenerationId = `${generationId}-v2`;
+    const created = await familyA.runtime.generateQuiz({ profileId: familyA.profileId, prompt, images, generationId: newGenerationId });
+    assert.equal(created.generation.status, "completed");
+    assert.equal(created.quiz.questions.length, 1);
+    const legacyRow = await generationRow(familyA, generationId);
+    assert.equal(legacyRow.status, "failed_retryable");
+    assert.equal(legacyRow.request_hash, requestHash);
+    assert.equal(legacyRow.hash_version, 1);
+    assert.equal(legacyRow.attempt_count, null);
+    assert.equal(legacyRow.provider_call_count, null);
+    const newRow = await generationRow(familyA, newGenerationId);
+    assert.equal(newRow.status, "completed");
+    assert.equal(newRow.hash_version, 2);
+    assert.equal(newRow.attempt_count, 1);
+    assert.equal(newRow.provider_call_count, 1);
     const metrics = await familyA.runtime.getAiMetrics(familyA.profileId);
-    assert.equal(metrics.generationCount, 4);
-    assert.equal(metrics.providerCallAttempts, 5);
-    assert.equal(provider.calls, 6);
+    assert.equal(metrics.generationCount, 5);
+    assert.equal(metrics.attemptCount, 6);
+    assert.equal(metrics.providerCallAttempts, 6);
+    assert.equal(provider.calls, callsBefore + 1);
   });
 });
