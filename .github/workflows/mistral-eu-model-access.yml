@@ -1,4 +1,5 @@
 name: Mistral EU model access check
+# Re-run after the MISTRAL_API_KEY environment secret was refreshed.
 
 on:
   workflow_dispatch:
