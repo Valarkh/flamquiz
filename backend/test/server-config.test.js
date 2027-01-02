@@ -7,6 +7,10 @@ test('backend keeps a loopback-only default for local development', () => {
   assert.deepEqual(resolveServerBinding({}), { host: '127.0.0.1', port: 43229 });
 });
 
+test('backend binds to all interfaces when the hosting platform injects PORT', () => {
+  assert.deepEqual(resolveServerBinding({ PORT: '8080' }), { host: '0.0.0.0', port: 8080 });
+});
+
 test('backend accepts the platform host and injected port', () => {
   assert.deepEqual(
     resolveServerBinding({ HOST: '0.0.0.0', PORT: '8080' }),
