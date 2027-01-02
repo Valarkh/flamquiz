@@ -276,3 +276,31 @@ La CI dédiée valide le paquet Nginx/systemd et son smoke test avec API mock su
 - [ ] Après validation VM, poursuivre vers les services hébergés UE, OAuth Google réel, fournisseur IA réel et essais sur appareils physiques selon les décisions de configuration.
 
 Aucune VM, ressource cloud, abonnement ou domaine n'a été créé et aucun coût n'a été engagé. Aucun merge, déploiement ou changement de `main`/ `preserved/` n'a été effectué.
+
+
+## Nouvelle cible d'hébergement — Hostinger Business Web Hosting (2 janvier 2027)
+
+L'utilisateur dispose déjà d'un abonnement Hostinger Business Web Hosting, avec un site e-commerce artisanal peu consommateur et les ressources affichées suivantes : 50 Go disque, 3 072 Mo RAM, 2 cœurs CPU, 600 000 inodes, 50 sites web, 120 processus maximum, 60 PHP Workers et bande passante illimitée. Ces valeurs sont rapportées depuis son tableau de bord ; elles ne prouvent pas que toutes les ressources sont dédiées à Flam’Quiz.
+
+**Décision provisoire : évaluer Hostinger Business en premier, avant tout nouvel achat de VPS.** La documentation officielle confirme la prise en charge Node.js sur Business, les déploiements GitHub, Vite et les variables d'environnement. Elle précise aussi 120 processus NPROC / 60 entry processes pour le plan Business/Unlimited, un timeout de requête de 120 secondes, l'absence de WebSockets entrants, de workers permanents et de ports/services personnalisés. Le détail est dans [COMPATIBILITE-HOSTINGER-BUSINESS-20270102.md](./COMPATIBILITE-HOSTINGER-BUSINESS-20270102.md).
+
+### Conséquence d'architecture
+
+- Le paquet `ops/linux-preprod-package-20270102` (Nginx + systemd + port loopback fixe) reste la voie VM/VPS et ne doit pas être copié tel quel sur l'hébergement mutualisé.
+- Créer un profil Hostinger distinct, utilisant le cycle de vie Node géré par Hostinger et le port de plateforme ; garder le profil VPS intact.
+- Étudier une publication Vite statique et une API Node sur un site/sous-domaine distinct, avec CORS explicite, ou une variante mono-site uniquement après audit du client frontend et du shell offline.
+- Rendre le pool PostgreSQL configurable : le code actuel fixe 12 connexions par processus (`backend/src/db.js`), à réévaluer pour Hostinger + Supabase pooler.
+- Valider les timeouts de génération IA (<120 s), les redémarrages et l'absence de dépendance à un worker permanent.
+- La documentation Hostinger permet de désactiver l'auto-déploiement GitHub : le garder désactivé tant que la procédure de release n'est pas approuvée. Ne jamais connecter la boutique existante ni le déploiement Flam’Quiz à `main`.
+
+### Statut et prochaines étapes
+
+- [x] Relever les ressources de l'abonnement communiquées par l'utilisateur.
+- [x] Vérifier les capacités et limites Node.js Hostinger dans la documentation officielle.
+- [x] Auditer le point d'entrée Node, les variables `HOST`/`PORT`, le pool PostgreSQL et les mécanismes de shutdown sur la branche paquet.
+- [x] Documenter les écarts et les garde-fous.
+- [ ] Terminer l'audit du client frontend (URL API, CORS, routes SPA, service worker et configuration build-time).
+- [ ] Préparer une branche technique Hostinger dédiée avec tests de compatibilité et CI sur SHA exact.
+- [ ] N'effectuer aucune création de site, connexion GitHub Hostinger, modification DNS ou déploiement avant accord explicite.
+
+Aucun accès au compte Hostinger n'a été utilisé, aucun site ou sous-domaine n'a été créé, aucun secret n'a été saisi et aucun coût n'a été engagé. Le site e-commerce reste hors périmètre et inchangé. `main` et `preserved/` restent intacts.
