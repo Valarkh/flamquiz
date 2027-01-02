@@ -51,9 +51,9 @@ function flattenedQuiz(count = 8, generationId = "gen-1") {
   return { ...quiz(count, generationId), generationStatus: "completed", documentRevision: 1 };
 }
 
-function completedResult(generationId = "gen-1") {
+function completedResult(generationId = "gen-1", count = 8) {
   return {
-    quiz: quiz(8, generationId),
+    quiz: quiz(count, generationId),
     generation: {
       generationId,
       status: "completed",
@@ -65,9 +65,9 @@ function completedResult(generationId = "gen-1") {
   };
 }
 
-function generationEnvelope(args) {
+function generationEnvelope(args, count = 8) {
   return {
-    quiz: quiz(8, args.generationId),
+    quiz: quiz(count, args.generationId),
     generation: {
       generationId: args.generationId,
       status: "completed",
@@ -98,7 +98,7 @@ function makeHarness(options = {}) {
       return {
         async json(prompt, args) {
           calls.generate.push({ prompt, args });
-          return flattenedQuiz(8, `gen-${calls.generate.length}`);
+          return flattenedQuiz(options.questionCount ?? 8, `gen-${calls.generate.length}`);
         }
       };
     }
@@ -106,7 +106,7 @@ function makeHarness(options = {}) {
   const runtime = options.runtime || {
     async getAiGeneration(profileId, generationId) {
       calls.get.push([profileId, generationId]);
-      return completedResult(generationId);
+      return completedResult(generationId, options.questionCount ?? 8);
     }
   };
   let nextObjectUrl = 0;
@@ -187,7 +187,7 @@ test("M187 sélection mixte invalide : aucun envoi partiel, aucun pending et auc
   assert.doesNotMatch(html, /valide.jpg|corrompue.png|createImageBitmap|toBlob/);
 });
 
-test("M187 génération : contrat exact-8, anti-double-clic, résultat validé avant lancement", async () => {
+test("M198 génération : contrat adaptatif, anti-double-clic, résultat validé avant lancement", async () => {
   let resolveGeneration;
   const calls = [];
   const bridge = {
@@ -205,32 +205,151 @@ test("M187 génération : contrat exact-8, anti-double-clic, résultat validé a
   await waitFor(() => calls.length === 1);
   assert.equal(harness.controller.getState().status, "generating");
   assert.equal(harness.controller.getState().busy, true);
-  assert.equal(calls[0].args.expectedQuestionCount, 8);
+  assert.equal(Object.hasOwn(calls[0].args, "expectedQuestionCount"), false);
   assert.equal(calls[0].args.images.length, 1);
   assert.equal(calls[0].args.images[0].type, "image/jpeg");
-  assert.match(calls[0].prompt, /exactement 8 questions/);
-  resolveGeneration(flattenedQuiz());
+  assert.match(calls[0].prompt, /entre 1 et 8 questions/);
+  resolveGeneration(flattenedQuiz(2));
   assert.equal(await first, true);
   const state = harness.controller.getState();
   assert.equal(state.status, "success");
-  assert.equal(state.quiz.questions.length, 8);
+  assert.equal(state.quiz.questions.length, 2);
   assert.equal(state.quiz.profileId, PROFILE.profileId);
   assert.equal(state.items.length, 0);
   assert.equal(harness.calls.ready.length, 1);
   const html = harness.controller.render();
   assert.ok(html.indexOf("data-photo-result") < html.indexOf("data-photo-start"));
-  assert.match(html, /8 questions/);
+  assert.match(html, /2 questions/);
+  assert.match(state.message, /2 questions validées et enregistrées/);
 });
 
-test("M187 réponse fournisseur invalide : aucun quiz accepté et aucune publication locale", async () => {
-  const bridge = { use: () => ({ json: async () => flattenedQuiz(2, "gen-short") }) };
+test("M198 réponse fournisseur invalide : aucun quiz accepté et aucune publication locale", async () => {
+  const bridge = { use: () => ({ json: async () => flattenedQuiz(9, "gen-invalid") }) };
   const harness = makeHarness({ bridge });
   await harness.controller.selectFiles([photo("lecon.jpg")]);
   assert.equal(await harness.controller.generate(), false);
   assert.equal(harness.controller.getState().status, "error");
   assert.equal(harness.controller.getState().quiz, null);
   assert.equal(harness.calls.ready.length, 0);
-  assert.match(harness.controller.getState().message, /contrat de 8 questions/);
+  assert.match(harness.controller.getState().message, /contrat de 1 à 8 questions/);
+});
+
+test("M198 native generation enforces the 0/1/2/4/8/9 matrix and real-count labels", async t => {
+  for (const count of [0, 1, 2, 4, 8, 9]) {
+    await t.test(`${count} questions`, async () => {
+      const harness = makeHarness({ questionCount: count });
+      await harness.controller.selectFiles([photo("lecon.jpg")]);
+      const created = await harness.controller.generate();
+      const state = harness.controller.getState();
+      assert.equal(harness.calls.generate.length, 1);
+      assert.equal(Object.hasOwn(harness.calls.generate[0].args, "expectedQuestionCount"), false);
+      if (count >= 1 && count <= 8) {
+        assert.equal(created, true);
+        assert.equal(state.quiz.questions.length, count);
+        assert.equal(harness.calls.ready.length, 1);
+        const label = `${count} question${count > 1 ? "s" : ""}`;
+        assert.match(state.message, new RegExp(label));
+        assert.match(harness.controller.render(), new RegExp(label));
+        if (count === 1) assert.match(state.message, /1 question validée et enregistrée/);
+      } else {
+        assert.equal(created, false);
+        assert.equal(state.quiz, null);
+        assert.equal(harness.calls.ready.length, 0);
+        assert.match(state.message, /contrat de 1 à 8 questions/);
+      }
+    });
+  }
+});
+
+test("M198 native recovery enforces the 0/1/2/4/8/9 matrix", async t => {
+  for (const count of [0, 1, 2, 4, 8, 9]) {
+    await t.test(`${count} questions`, async () => {
+      const storage = memoryStorage();
+      storage.setItem(PENDING_KEY, JSON.stringify({ generationId: `gen-${count}`, fingerprint: "a".repeat(64), contractVersion: 2 }));
+      const harness = makeHarness({ storage, questionCount: count });
+      const recovered = await harness.controller.recover();
+      const state = harness.controller.getState();
+      if (count >= 1 && count <= 8) {
+        assert.equal(recovered, true);
+        assert.equal(state.quiz.questions.length, count);
+        assert.equal(storage.getItem(PENDING_KEY), null);
+        assert.match(state.message, new RegExp(`${count} question${count > 1 ? "s" : ""}`));
+      } else {
+        assert.equal(recovered, false);
+        assert.equal(state.quiz, null);
+        assert.ok(storage.getItem(PENDING_KEY));
+        assert.equal(harness.calls.ready.length, 0);
+      }
+      assert.equal(harness.calls.generate.length, 0);
+    });
+  }
+});
+
+test("M198 legacy completed intent is explicitly recovered without a new POST", async () => {
+  const storage = memoryStorage();
+  storage.setItem(PENDING_KEY, JSON.stringify({ generationId: "gen-legacy", fingerprint: "a".repeat(64) }));
+  await withGlobalStorage(storage, async () => {
+    const generateCalls = [];
+    const getCalls = [];
+    const runtime = {
+      async generateQuiz(args) {
+        generateCalls.push(args);
+        return generationEnvelope(args, 8);
+      },
+      async getAiGeneration(profileId, generationId) {
+        getCalls.push([profileId, generationId]);
+        return completedResult(generationId, 2);
+      }
+    };
+    const compat = createClaudeCompatibility({ runtime, familyId: "family-a", profileId: PROFILE.profileId, hashPort: createHashPort() });
+    const harness = makeHarness({ storage, runtime, bridge: compat });
+    await harness.controller.selectFiles([photo("lecon.jpg")]);
+    assert.equal(await harness.controller.generate(), false);
+    assert.equal(generateCalls.length, 0);
+    assert.equal(getCalls.length, 1);
+    assert.ok(storage.getItem(PENDING_KEY));
+    assert.equal(await harness.controller.recover(), true);
+    assert.equal(generateCalls.length, 0);
+    assert.equal(getCalls.length, 2);
+    assert.equal(harness.controller.getState().quiz.questions.length, 2);
+    assert.match(harness.controller.getState().message, /2 questions/);
+    assert.equal(storage.getItem(PENDING_KEY), null);
+    compat.dispose();
+  });
+});
+
+test("M198 legacy retryable failure is followed by an explicit new intent", async () => {
+  const storage = memoryStorage();
+  storage.setItem(PENDING_KEY, JSON.stringify({ generationId: "gen-legacy-failed", fingerprint: "a".repeat(64) }));
+  await withGlobalStorage(storage, async () => {
+    const generateCalls = [];
+    const getCalls = [];
+    const runtime = {
+      async generateQuiz(args) {
+        generateCalls.push(args);
+        return generationEnvelope(args, 4);
+      },
+      async getAiGeneration(profileId, generationId) {
+        getCalls.push([profileId, generationId]);
+        return { generation: { generationId, status: "failed_retryable" }, quiz: null };
+      }
+    };
+    const compat = createClaudeCompatibility({ runtime, familyId: "family-a", profileId: PROFILE.profileId, hashPort: createHashPort() });
+    const harness = makeHarness({ storage, runtime, bridge: compat });
+    await harness.controller.selectFiles([photo("lecon.jpg")]);
+    assert.equal(await harness.controller.generate(), false);
+    assert.equal(generateCalls.length, 0);
+    assert.equal(await harness.controller.recover(), false);
+    assert.equal(generateCalls.length, 0);
+    assert.equal(getCalls.length, 2);
+    assert.equal(storage.getItem(PENDING_KEY), null);
+    assert.match(harness.controller.getState().message, /nouvelle intention/);
+    assert.equal(await harness.controller.generate(), true);
+    assert.equal(generateCalls.length, 1);
+    assert.notEqual(generateCalls[0].generationId, "gen-legacy-failed");
+    assert.equal(harness.controller.getState().quiz.questions.length, 4);
+    compat.dispose();
+  });
 });
 
 test("M187 hors ligne : refus propre sans intention, puis reprise explicite sans double génération", async () => {
@@ -277,13 +396,15 @@ test("M187 retry avec le runtime réel : même generationId après échec retrya
     await harness.controller.selectFiles([photo("lecon.jpg")]);
     assert.equal(await harness.controller.generate(), false);
     const pending = JSON.parse(storage.getItem(PENDING_KEY));
+    assert.equal(pending.contractVersion, 2);
     assert.equal(harness.controller.getState().retryable, true);
     fail = false;
     assert.equal(await harness.controller.generate(), true);
     assert.equal(generateCalls.length, 2);
     assert.equal(generateCalls[0].generationId, pending.generationId);
     assert.equal(generateCalls[1].generationId, pending.generationId);
-    assert.equal(generateCalls[1].expectedQuestionCount, 8);
+    assert.equal(Object.hasOwn(generateCalls[0], "expectedQuestionCount"), false);
+    assert.equal(Object.hasOwn(generateCalls[1], "expectedQuestionCount"), false);
     assert.equal(storage.getItem(PENDING_KEY), null);
     compat.dispose();
   });
@@ -333,10 +454,10 @@ test("M187 changement de profil pendant une génération : réponse tardive igno
   assert.equal(recovered.controller.getState().quiz.profileId, PROFILE.profileId);
 });
 
-test("M187 récupération incertaine ou échouée : pending conservé et aucun POST automatique", async () => {
+test("M198 récupération incertaine ou échouée v2 : pending conservé et aucun POST automatique", async () => {
   for (const status of ["running", "outcome_unknown", "failed_retryable"]) {
     const storage = memoryStorage();
-    storage.setItem(PENDING_KEY, JSON.stringify({ generationId: `gen-${status}`, fingerprint: "c".repeat(64) }));
+    storage.setItem(PENDING_KEY, JSON.stringify({ generationId: `gen-${status}`, fingerprint: "c".repeat(64), contractVersion: 2 }));
     const runtime = {
       async getAiGeneration(profileId, generationId) {
         return { generation: { generationId, status }, quiz: null };

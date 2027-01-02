@@ -20,6 +20,7 @@ import { createRevisionKeyringController } from "./revision-keyring-controller.j
 import { PROFILE_DELETION_CONFIRMATION, reconcileFamilyDeletions, listLocalProfileDeletions, isProfileDeletedLocally, hasMalformedLocalProfileDeletions } from "../../runtime/src/profile-deletion.js";
 import { writeFamilyCache, removeFamilyCache, resolveFamilyRefresh, createFamilyRefreshScheduler, applyFamilyDeletionsToSnapshot, purgeFamilyCacheDeletions, familyDeletionRevision } from "./family-cache.js";
 import { createNativePhotoController } from "./native-photo.js";
+import { AI_GENERATION_CONTRACT_VERSION } from "../../runtime/src/ai-generation-contract.js";
 import { registerOfflineShell } from "./offline-shell.js";
 import "./styles.css";
 
@@ -985,11 +986,17 @@ async function reconcilePendingAiGeneration(profileId) {
       banner.hidden = false;
       banner.textContent = "La dernière création de quiz n’a pas abouti. Tu peux réessayer avec une nouvelle photo, ou demander à un adulte.";
     }
+  } else if (matchesGeneration && generationStatus === "failed_retryable" && pending.contractVersion !== AI_GENERATION_CONTRACT_VERSION) {
+    try { localStorage.removeItem(key); } catch {}
+    if (banner) {
+      banner.hidden = false;
+      banner.textContent = "La création précédente a échoué. Tu peux réessayer : une nouvelle intention sera créée sans réutiliser l’ancien identifiant.";
+    }
   } else if (matchesGeneration && generationStatus === "outcome_unknown" && banner) {
     banner.hidden = false;
     banner.textContent = "La création précédente est encore en cours de vérification. Garde cette intention : ne relance pas une nouvelle génération pour le moment.";
   }
-  // failed_retryable, accepted, running et outcome_unknown conservent le pending.
+  // failed_retryable v2, accepted, running et outcome_unknown conservent le pending.
 }
 
 function nativeSourceText(source, subject) {

@@ -10,6 +10,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { canonicalize } from '../../prototype-local/m153-quiz-completion/src/canonical.js';
 import { createRequire } from 'node:module';
 import { createApp } from '../../backend/src/app.js';
+import { hashGenerationRequest } from '../../backend/src/ai-generations.js';
+import { parseImages } from '../../backend/src/ai.js';
 import { createClaudeCompatibility } from '../../runtime/src/claude-compat.js';
 import { createHashPort } from '../../prototype-local/m153-quiz-completion/src/simulated-adapters.js';
 import { createDatabase } from '../../backend/src/db.js';
@@ -66,7 +68,7 @@ function jpegDataUrl(width = 32, height = 16) {
   return 'data:image/jpeg;base64,' + bytes.toString('base64');
 }
 
-const PROMPT = 'Les images montrent une leçon. Crée 8 questions.';
+const PROMPT = 'Les images montrent une leçon. Crée de 1 à 8 questions selon le contenu exploitable.';
 
 function providerQuiz(overrides = {}, count = 8) {
   return {
@@ -190,7 +192,8 @@ async function makeFamily(label) {
 async function generationRow(familyId, profileId, generationId) {
   const rows = await sql`
     select status, quiz_id, quiz_version, document_id, quota_debited, provider_code, retryable,
-      retry_after_seconds, input_tokens, output_tokens, request_hash, image_count
+      retry_after_seconds, input_tokens, output_tokens, request_hash, hash_version, question_count,
+      document_content_hash, image_count
     from flamquiz.ai_generations
     where family_id = ${familyId} and profile_id = ${profileId} and generation_id = ${generationId}
   `;
@@ -628,8 +631,8 @@ test('L3 M168 — publication, idempotence, concurrence, reprise, récupération
 
 test('L3 M171 — questions adaptatives conservées dans toute la chaîne réelle', async t => {
   try {
-    await t.test('1, 2, 5, 7 et 8 questions : publication, document, reprise et idempotence', async () => {
-      for (const count of [1, 2, 5, 7, 8]) {
+    await t.test('1, 2, 4, 5, 7 et 8 questions : publication, document, reprise et idempotence', async () => {
+      for (const count of [1, 2, 4, 5, 7, 8]) {
         provider.state.behavior = 'ok';
         provider.state.questionCount = count;
         const { runtime, familyId, profileId } = await makeFamily(`m171-${count}`);
@@ -735,6 +738,127 @@ test('L3 M171 — questions adaptatives conservées dans toute la chaîne réell
       const usage = await usageRow(familyId, profileId);
       assert.equal(usage.debited_units, 1);
       assert.equal(usage.reserved_units, 0);
+    });
+  } finally {
+    provider.state.behavior = 'ok';
+    provider.state.questionCount = 8;
+  }
+});
+
+test('L3 M198 — champ hérité refusé et anciennes intentions v1 préservées', async t => {
+  try {
+    await t.test('expectedQuestionCount est refusé avant registre, réservation et fournisseur', async () => {
+      const { runtime, familyId, profileId } = await makeFamily('m198-field');
+      const session = await runtime.getSession();
+      const deviceId = await runtime.getDeviceId();
+      for (const [index, expectedQuestionCount] of [8, null].entries()) {
+        const generationId = `gen-m198-field-${index}`;
+        const callsBefore = provider.state.calls;
+        const response = await fetch(`${baseUrl}/profiles/${profileId}/ai/quiz`, {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${session.access_token}`,
+            'content-type': 'application/json',
+            'x-device-id': deviceId
+          },
+          body: JSON.stringify({ prompt: PROMPT, images: [jpegDataUrl()], generationId, expectedQuestionCount })
+        });
+        const payload = await response.json();
+        assert.equal(response.status, 400);
+        assert.equal(payload.code, 'AI_QUESTION_COUNT_INVALID');
+        assert.equal(provider.state.calls, callsBefore);
+        assert.equal(await generationRow(familyId, profileId, generationId), null);
+        const usage = await usageRow(familyId, profileId);
+        assert.equal(!usage || usage.debited_units === 0 && usage.reserved_units === 0, true);
+      }
+    });
+
+    await t.test('ancien completed v1 restitué à l’identique sans nouvel appel ni débit', async () => {
+      const { runtime, familyId, profileId } = await makeFamily('m198-old-completed');
+      provider.state.behavior = 'ok';
+      provider.state.questionCount = 8;
+      const generationId = 'gen-m198-old-completed';
+      const request = { profileId, prompt: PROMPT, images: [jpegDataUrl()], generationId };
+      const created = await runtime.generateQuiz(request);
+      assert.equal(created.quiz.questions.length, 8);
+      const current = await generationRow(familyId, profileId, generationId);
+      assert.equal(current.hash_version, 2);
+      assert.equal(current.question_count, 8);
+      const profile = await sql`select level from flamquiz.profiles where family_id = ${familyId} and profile_id = ${profileId}`;
+      const legacyHash = hashGenerationRequest({
+        prompt: PROMPT,
+        images: parseImages(request.images),
+        level: profile[0].level,
+        expectedQuestionCount: 8,
+        hashVersion: 1
+      });
+      await sql`update flamquiz.ai_generations set request_hash = ${legacyHash}, hash_version = 1
+        where family_id = ${familyId} and profile_id = ${profileId} and generation_id = ${generationId}`;
+      const legacyRow = await generationRow(familyId, profileId, generationId);
+      const callsBefore = provider.state.calls;
+      const recovered = await runtime.getAiGeneration(profileId, generationId);
+      assert.equal(canonicalize(recovered.quiz), canonicalize(created.quiz));
+      assert.equal(provider.state.calls, callsBefore);
+      assert.equal((await usageRow(familyId, profileId)).debited_units, 1);
+      await assert.rejects(
+        runtime.generateQuiz(request),
+        error => error.code === 'AI_GENERATION_KEY_CONFLICT' && error.status === 409
+      );
+      assert.equal(provider.state.calls, callsBefore);
+      const unchanged = await generationRow(familyId, profileId, generationId);
+      assert.equal(unchanged.request_hash, legacyHash);
+      assert.equal(unchanged.hash_version, 1);
+      assert.equal(unchanged.document_content_hash, legacyRow.document_content_hash);
+      assert.equal((await usageRow(familyId, profileId)).debited_units, 1);
+      const recoveredAgain = await runtime.getAiGeneration(profileId, generationId);
+      assert.equal(canonicalize(recoveredAgain.quiz), canonicalize(created.quiz));
+      assert.equal(provider.state.calls, callsBefore);
+    });
+
+    await t.test('ancien échec v1 exige une nouvelle intention v2 explicitée et idempotente', async () => {
+      const { runtime, familyId, profileId } = await makeFamily('m198-old-failed');
+      const generationId = 'gen-m198-old-failed';
+      const request = { profileId, prompt: PROMPT, images: [jpegDataUrl()], generationId };
+      provider.state.behavior = '500';
+      await assert.rejects(runtime.generateQuiz(request), error => error.code === 'AI_PROVIDER_UNAVAILABLE');
+      const profile = await sql`select level from flamquiz.profiles where family_id = ${familyId} and profile_id = ${profileId}`;
+      const level = profile[0].level;
+      const legacyHash = hashGenerationRequest({
+        prompt: PROMPT,
+        images: parseImages(request.images),
+        level,
+        expectedQuestionCount: 8,
+        hashVersion: 1
+      });
+      await sql`update flamquiz.ai_generations set request_hash = ${legacyHash}, hash_version = 1
+        where family_id = ${familyId} and profile_id = ${profileId} and generation_id = ${generationId}`;
+      provider.state.behavior = 'ok';
+      provider.state.questionCount = 4;
+      const callsBefore = provider.state.calls;
+      await assert.rejects(
+        runtime.generateQuiz(request),
+        error => error.code === 'AI_GENERATION_KEY_CONFLICT' && error.status === 409
+      );
+      assert.equal(provider.state.calls, callsBefore);
+      assert.equal((await generationRow(familyId, profileId, generationId)).status, 'failed_retryable');
+      assert.equal((await usageRow(familyId, profileId)).debited_units, 0);
+      const newGenerationId = 'gen-m198-new-explicit';
+      const created = await runtime.generateQuiz({ ...request, generationId: newGenerationId });
+      assert.equal(created.quiz.questions.length, 4);
+      assert.equal(provider.state.calls, callsBefore + 1);
+      const newRow = await generationRow(familyId, profileId, newGenerationId);
+      assert.equal(newRow.hash_version, 2);
+      assert.equal(newRow.question_count, 4);
+      assert.equal(newRow.status, 'completed');
+      assert.equal((await usageRow(familyId, profileId)).debited_units, 1);
+      const oldRow = await generationRow(familyId, profileId, generationId);
+      assert.equal(oldRow.hash_version, 1);
+      assert.equal(oldRow.status, 'failed_retryable');
+      assert.equal(oldRow.quota_debited, false);
+      const duplicate = await runtime.generateQuiz({ ...request, generationId: newGenerationId });
+      assert.equal(duplicate.duplicate, true);
+      assert.equal(provider.state.calls, callsBefore + 1);
+      assert.equal((await usageRow(familyId, profileId)).debited_units, 1);
     });
   } finally {
     provider.state.behavior = 'ok';
@@ -880,8 +1004,7 @@ test('L3 M190 — génération, retry et suppression parentale partagent les mê
     images: [jpegDataUrl()],
     level: '6e',
     chapterId: 'm190',
-    generationId,
-    expectedQuestionCount: 8
+    generationId
   };
   let releaseProvider;
   provider.state.handler = () => new Promise(resolve => {

@@ -28,21 +28,31 @@ import {
   classificationCounts,
   mediaDigestForQuestion
 } from '../../runtime/src/content-classification.js';
+import {
+  AI_GENERATION_CONTRACT_ID,
+  AI_GENERATION_CONTRACT_VERSION
+} from '../../runtime/src/ai-generation-contract.js';
 
 export const GENERATION_ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
-const HASH_VERSION = 1;
+const HASH_VERSION = AI_GENERATION_CONTRACT_VERSION;
+const LEGACY_HASH_VERSION = 1;
 const MAX_DISPLAY_DOCUMENT_BYTES = 48 * 1024;
 const ACTIVE_STATUSES = ['accepted', 'running'];
 
-export function hashGenerationRequest({ prompt, images, level, revisionOf = null, expectedQuestionCount = null }) {
+export function hashGenerationRequest({ prompt, images, level, revisionOf = null, expectedQuestionCount = null, hashVersion = LEGACY_HASH_VERSION }) {
+  assert(hashVersion === LEGACY_HASH_VERSION || hashVersion === HASH_VERSION,
+    400, 'AI_QUESTION_COUNT_INVALID', 'generation hash version is not supported');
+  assert(hashVersion === LEGACY_HASH_VERSION || expectedQuestionCount === null,
+    400, 'AI_QUESTION_COUNT_INVALID', 'expectedQuestionCount is no longer supported');
   // Empreinte versionnée : prompt utile + niveau autoritaire serveur + octets d'image
   // (SHA-256 par image, dans l'ordre de la requête). Les octets eux-mêmes ne sont pas stockés.
   const payload = {
-    hashVersion: HASH_VERSION,
+    hashVersion,
     prompt: String(prompt),
     level: typeof level === 'string' ? level : null,
     images: images.map(image => ({ mediaType: image.mediaType, bytes: image.bytes, sha256: image.sha256 })),
     ...(revisionOf ? { revisionOf: { quizId: revisionOf.quizId, quizVersion: revisionOf.quizVersion } } : {}),
+    ...(hashVersion === LEGACY_HASH_VERSION ? {} : { questionContract: AI_GENERATION_CONTRACT_ID }),
     ...(expectedQuestionCount === null ? {} : { expectedQuestionCount })
   };
   return createHash('sha256').update(canonicalize(payload), 'utf8').digest('hex');
@@ -120,7 +130,8 @@ export function shuffleDisplayQuestions(questions, random) {
     const questionId = 'q' + (index + 1);
     const choiceIds = question.choices.map((_choice, choiceIndex) => questionId + '-c' + (choiceIndex + 1));
     const fixed = POSITION_REFERENCE.test([question.why, question.tip, ...question.choices].join(' '))
-      || question.feedbackByChoice !== undefined || question.transferCheck !== undefined;
+      || question.feedbackByChoice !== undefined || question.transferCheck !== undefined
+      || question.hasTransferCheck !== undefined || question.transferCheckId !== undefined;
     const order = [...question.choices.keys()];
     if (!fixed) {
       for (let left = order.length - 1; left > 0; left--) {
@@ -142,6 +153,8 @@ export function shuffleDisplayQuestions(questions, random) {
       ...(question.media !== undefined ? { media: question.media } : {}),
       ...(question.feedbackByChoice !== undefined ? { feedbackByChoice: question.feedbackByChoice } : {}),
       ...(question.transferCheck !== undefined ? { transferCheck: question.transferCheck } : {}),
+      ...(question.hasTransferCheck !== undefined ? { hasTransferCheck: question.hasTransferCheck } : {}),
+      ...(question.transferCheckId !== undefined ? { transferCheckId: question.transferCheckId } : {}),
       ...(question.sourceRefs !== undefined ? { sourceRefs: question.sourceRefs } : {}),
       ...(question.provenance !== undefined ? { provenance: question.provenance } : {}),
       ...(question.interaction !== undefined ? { interaction: question.interaction } : {})
@@ -303,11 +316,12 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
   }
 
   // Étape 1 — enregistrement atomique de l'intention (ou restitution de l'existant).
-  async function beginGeneration(principal, { generationId, prompt, images, revisionOf = null, expectedQuestionCount = null }) {
-    assert(expectedQuestionCount === null || expectedQuestionCount === 8, 400, 'AI_QUESTION_COUNT_INVALID', 'expectedQuestionCount must be 8 when provided');
+  async function beginGeneration(principal, options) {
+    const { generationId, prompt, images, revisionOf = null } = options;
+    assert(!Object.hasOwn(options, 'expectedQuestionCount'), 400, 'AI_QUESTION_COUNT_INVALID', 'expectedQuestionCount is no longer supported');
     return await sql.begin(async tx => {
       const level = await lockProfile(tx, principal);
-      const requestHash = hashGenerationRequest({ prompt, images, level, revisionOf, expectedQuestionCount });
+      const requestHash = hashGenerationRequest({ prompt, images, level, revisionOf, hashVersion: HASH_VERSION });
       const id = generationId === undefined || generationId === null ? 'gen-' + randomUUID() : String(generationId);
       assert(GENERATION_ID_PATTERN.test(id), 400, 'AI_GENERATION_ID_INVALID', 'generation id is invalid');
       const existing = await tx`
@@ -413,7 +427,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
       const displayQuestions = shuffleDisplayQuestions(generated.questions, random);
       const pedagogical = displayQuestions.some(question => [
         'questionId', 'questionVersion', 'mediaRequired', 'media', 'feedbackByChoice',
-        'transferCheck', 'sourceRefs', 'provenance'
+        'transferCheck', 'hasTransferCheck', 'transferCheckId', 'sourceRefs', 'provenance'
       ].some(field => question[field] !== undefined));
       // M168 — `chapitre` reprend la valeur de chapterId : le pont et le jeu dérivent les
       // métadonnées de republication depuis `chapitre` (pas depuis `chapterId`). Sans ce champ,
@@ -730,13 +744,12 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     // Validation complète AVANT toute écriture au registre : une requête invalide n'est pas
     // une génération et ne laisse aucune trace.
     const revisionOf = body.revisionOf === undefined || body.revisionOf === null ? null : body.revisionOf;
-    const expectedQuestionCount = body.expectedQuestionCount === undefined ? null : body.expectedQuestionCount;
-    assert(expectedQuestionCount === null || expectedQuestionCount === 8, 400, 'AI_QUESTION_COUNT_INVALID', 'expectedQuestionCount must be 8 when provided');
+    assert(!Object.hasOwn(body, 'expectedQuestionCount'), 400, 'AI_QUESTION_COUNT_INVALID', 'expectedQuestionCount is no longer supported');
     if (revisionOf) assert(body.images === undefined, 400, 'AI_REVISION_SOURCE_INVALID', 'revision reuse does not accept new images');
     const images = revisionOf ? [] : parseImages(body.images);
     assertProviderConfigured(providerConfig);
     const begun = await beginGeneration(principal, {
-      generationId: body.generationId, prompt, images, revisionOf, expectedQuestionCount
+      generationId: body.generationId, prompt, images, revisionOf
     });
     const generationId = begun.generationId;
     const row = begun.generation;
@@ -785,7 +798,7 @@ export function createAiGenerationService({ sql, generateQuiz, providerConfig = 
     }
     try {
       if (!begun.resumed) await markRunning(principal, generationId, begun.requestHash);
-      const generated = await generateQuiz({ prompt: providerPrompt, parsedImages: images, expectedQuestionCount, signal });
+      const generated = await generateQuiz({ prompt: providerPrompt, parsedImages: images, signal });
       if (!Array.isArray(generated.questions) || generated.questions.length === 0) {
         const unusable = await markUnusableSource(principal, { generationId, requestHash: begun.requestHash });
         return {

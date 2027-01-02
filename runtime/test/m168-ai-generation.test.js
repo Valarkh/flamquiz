@@ -54,6 +54,26 @@ function makeCompat(runtime) {
   });
 }
 
+function quizWithCount(count, generationId = 'gen-test') {
+  return {
+    id: 'quiz-test', quizId: 'quiz-test', quizVersion: 'v1', generationId,
+    title: 'Quiz adaptatif',
+    questions: Array.from({ length: count }, (_, index) => ({
+      q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'],
+      answer: 1, why: 'Explication courte', tip: 'Indice utile'
+    }))
+  };
+}
+
+function envelopeWithCount(count, generationId) {
+  return {
+    quiz: quizWithCount(count, generationId),
+    generation: { generationId, status: 'completed', quizId: 'quiz-test', quizVersion: 'v1', documentRevision: 1 },
+    documentRevision: 1,
+    duplicate: false
+  };
+}
+
 test('M168 sample.json: same intent keeps one generationId and clears the pending entry on success', async () => {
   const storage = memoryStorage();
   await withStorage(storage, async () => {
@@ -175,11 +195,19 @@ test('M168 sample.json: historical bare quizzes from 1, 2, 5, 7 and 8 questions 
   }
 });
 
-test('M187 sample.json: exact-8 is additive, validated and included in the intent fingerprint', async () => {
+test('M198 sample.json: adaptive intent is versioned and the legacy field is refused without network', async () => {
   const storage = memoryStorage();
   await withStorage(storage, async () => {
-    const runtime = makeRuntime();
     const fingerprints = [];
+    const runtime = makeRuntime({
+      async generateQuiz(args) {
+        this.calls.generate.push(args);
+        const error = new Error('timeout');
+        error.code = 'AI_PROVIDER_TIMEOUT';
+        error.retryable = true;
+        throw error;
+      }
+    });
     const compat = createClaudeCompatibility({
       runtime,
       familyId: 'family-1',
@@ -187,34 +215,114 @@ test('M187 sample.json: exact-8 is additive, validated and included in the inten
       hashPort: { async sha256(value) { fingerprints.push(value); return 'a'.repeat(64); } }
     });
     const sample = compat.use('sample');
-    const exact = await sample.json('Une leçon', { images: [], expectedQuestionCount: 8 });
-    assert.equal(exact.questions.length, 8);
-    assert.equal(runtime.calls.generate[0].expectedQuestionCount, 8);
-    await sample.json('Une leçon', { images: [] });
-    assert.equal(Object.hasOwn(runtime.calls.generate[1], 'expectedQuestionCount'), false);
-    assert.match(fingerprints[0], /\nquestionCount:8$/);
-    assert.doesNotMatch(fingerprints[1], /questionCount/);
+    await assert.rejects(sample.json('Une leçon', { images: [] }), error => error.code === 'AI_PROVIDER_TIMEOUT');
+    const pending = JSON.parse(storage.getItem('flamquiz.ai-pending.profile-1'));
+    assert.equal(pending.contractVersion, 2);
+    assert.match(fingerprints[0], /\ncontractVersion:2\ncontract:adaptive-1-8-v1$/);
+    assert.doesNotMatch(fingerprints[0], /questionCount/);
+    assert.equal(Object.hasOwn(runtime.calls.generate[0], 'expectedQuestionCount'), false);
+    await assert.rejects(
+      sample.json('Une leçon', { images: [], expectedQuestionCount: 8 }),
+      error => error.code === 'AI_QUESTION_COUNT_INVALID' && error.status === 400
+    );
+    assert.equal(runtime.calls.generate.length, 1);
+    assert.ok(storage.getItem('flamquiz.ai-pending.profile-1'));
     compat.dispose();
   });
 });
 
-test('M187 sample.json: a response with the wrong question count is rejected and remains recoverable', async () => {
+test('M198 sample.json: bare and published responses enforce the 0/1/2/4/8/9 matrix', async t => {
+  for (const envelope of [false, true]) {
+    for (const count of [0, 1, 2, 4, 8, 9]) {
+      await t.test(`${envelope ? 'enveloppe' : 'bare'} — ${count} questions`, async () => {
+        const storage = memoryStorage();
+        await withStorage(storage, async () => {
+          const runtime = makeRuntime({
+            async generateQuiz(args) {
+              this.calls.generate.push(args);
+              return envelope ? envelopeWithCount(count, args.generationId) : quizWithCount(count, args.generationId);
+            }
+          });
+          const compat = makeCompat(runtime);
+          const sample = compat.use('sample');
+          if (count >= 1 && count <= 8) {
+            const quiz = await sample.json('Une leçon', { images: [] });
+            assert.equal(quiz.questions.length, count);
+            assert.equal(storage.getItem('flamquiz.ai-pending.profile-1'), null);
+          } else {
+            await assert.rejects(
+              sample.json('Une leçon', { images: [] }),
+              error => error.code === 'SERVER_RESPONSE_INVALID'
+            );
+            assert.ok(storage.getItem('flamquiz.ai-pending.profile-1'));
+          }
+          assert.equal(runtime.calls.generate.length, 1);
+          assert.equal(Object.hasOwn(runtime.calls.generate[0], 'expectedQuestionCount'), false);
+          compat.dispose();
+        });
+      });
+    }
+  }
+});
+
+test('M198 sample.json: a legacy completed intent is recovered by GET without a silent new POST', async () => {
   const storage = memoryStorage();
   await withStorage(storage, async () => {
+    storage.setItem('flamquiz.ai-pending.profile-1', JSON.stringify({ generationId: 'gen-legacy', fingerprint: 'a'.repeat(64) }));
     const runtime = makeRuntime({
       async generateQuiz(args) {
         this.calls.generate.push(args);
-        return { id: 'quiz-short', quizId: 'quiz-short', quizVersion: 'v1', generationId: args.generationId, title: 'Trop court', questions: Array.from({ length: 2 }, (_, index) => ({
-          q: `Question ${index + 1} ?`, choices: ['Réponse A', 'Réponse B', 'Réponse C'], answer: 1, why: 'Explication courte', tip: 'Indice utile'
-        })) };
+        return envelopeWithCount(8, args.generationId);
+      },
+      async getAiGeneration(profileId, generationId) {
+        this.calls.get.push([profileId, generationId]);
+        return envelopeWithCount(2, generationId);
       }
     });
     const compat = makeCompat(runtime);
+    const sample = compat.use('sample');
     await assert.rejects(
-      compat.use('sample').json('Une leçon', { images: [], expectedQuestionCount: 8 }),
-      error => error.code === 'SERVER_RESPONSE_INVALID'
+      sample.json('Nouvelle consigne', { images: [] }),
+      error => error.code === 'AI_RECOVERY_PENDING'
     );
+    assert.equal(runtime.calls.generate.length, 0);
+    assert.equal(runtime.calls.get.length, 1);
     assert.ok(storage.getItem('flamquiz.ai-pending.profile-1'));
+    const recovered = await sample.getGeneration('gen-legacy');
+    assert.equal(recovered.quiz.questions.length, 2);
+    assert.equal(recovered.quiz.generationId, 'gen-legacy');
+    assert.equal(runtime.calls.generate.length, 0);
+    compat.dispose();
+  });
+});
+
+test('M198 sample.json: a legacy failure needs an explicit new intent', async () => {
+  const storage = memoryStorage();
+  await withStorage(storage, async () => {
+    storage.setItem('flamquiz.ai-pending.profile-1', JSON.stringify({ generationId: 'gen-legacy-failed', fingerprint: 'a'.repeat(64) }));
+    const runtime = makeRuntime({
+      async generateQuiz(args) {
+        this.calls.generate.push(args);
+        return envelopeWithCount(4, args.generationId);
+      },
+      async getAiGeneration(profileId, generationId) {
+        this.calls.get.push([profileId, generationId]);
+        return { generation: { generationId, status: 'failed_retryable' }, quiz: null };
+      }
+    });
+    const compat = makeCompat(runtime);
+    const sample = compat.use('sample');
+    await assert.rejects(
+      sample.json('Nouvelle consigne', { images: [] }),
+      error => error.code === 'AI_RECOVERY_PENDING'
+    );
+    assert.equal(runtime.calls.generate.length, 0);
+    assert.ok(storage.getItem('flamquiz.ai-pending.profile-1'));
+    storage.removeItem('flamquiz.ai-pending.profile-1');
+    const created = await sample.json('Nouvelle consigne', { images: [], generationId: 'gen-new-explicit' });
+    assert.equal(created.generationId, 'gen-new-explicit');
+    assert.equal(runtime.calls.generate.length, 1);
+    assert.equal(runtime.calls.generate[0].generationId, 'gen-new-explicit');
     compat.dispose();
   });
 });

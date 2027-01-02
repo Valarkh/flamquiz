@@ -9,8 +9,13 @@ import {
 import { isValidQuizForStart } from "../../runtime/src/session-protocol.js";
 import { isValidCompletedGeneration } from "../../runtime/src/claude-compat.js";
 import { isProfileDeletedLocally } from "../../runtime/src/profile-deletion.js";
+import {
+  AI_GENERATION_CONTRACT_VERSION,
+  aiQuestionCountLabel,
+  hasValidAiQuestionCount
+} from "../../runtime/src/ai-generation-contract.js";
 
-export const NATIVE_PHOTO_PROMPT = "Les images montrent une leçon scolaire. Crée exactement 8 questions à choix multiples simples, en français, fidèles uniquement à cette leçon. Chaque question doit avoir 3 ou 4 choix distincts, une seule bonne réponse, une explication courte et une astuce. N’invente aucun fait absent de la leçon. Réponds seulement en JSON avec title, subject et questions.";
+export const NATIVE_PHOTO_PROMPT = "Les images montrent une leçon scolaire. Crée entre 1 et 8 questions à choix multiples simples, en français, fidèles uniquement à cette leçon, en adaptant leur nombre au contenu exploitable sans compléter artificiellement pour atteindre 8. Chaque question doit avoir 3 ou 4 choix distincts, une seule bonne réponse, une explication courte et une astuce. N’invente aucun fait absent de la leçon. Réponds seulement en JSON avec title, subject et questions.";
 export const PHOTO_PENDING_PREFIX = "flamquiz.ai-pending.";
 
 const DEFAULT_NOTICE = `JPEG, PNG ou WebP · ${MAX_IMAGE_BYTES / (1024 * 1024)} Mo maximum par image · ${MAX_SOURCE_DIMENSION} px par côté et ${MAX_SOURCE_PIXELS / 1000000} Mpx à la source · 1 à 3 photos · sortie JPEG limitée à ${MAX_IMAGE_DIMENSION} px.`;
@@ -33,7 +38,7 @@ export function photoErrorMessage(error) {
   if (code === "AI_QUOTA_EXCEEDED") return "Tu as utilisé toutes les générations disponibles pour ce profil. Demande à un adulte pour la suite.";
   if (code === "AI_SOURCE_UNUSABLE") return "Je n’ai pas pu lire la leçon. Reprends une photo nette et bien éclairée. Aucun quota n’a été consommé.";
   if (["AI_RESPONSE_INVALID", "AI_QUIZ_INVALID", "SERVER_RESPONSE_INVALID", "AI_QUESTION_COUNT_INVALID"].includes(code)) {
-    return "La réponse du service n’est pas valide pour le contrat de 8 questions. Aucun quiz n’a été accepté ; modifie les photos ou réessaie.";
+    return "La réponse du service n’est pas valide pour le contrat de 1 à 8 questions. Aucun quiz n’a été accepté ; modifie les photos ou réessaie.";
   }
   if (["AI_GENERATION_IN_PROGRESS", "AI_GENERATION_OUTCOME_UNKNOWN", "AI_RECOVERY_PENDING"].includes(code)) {
     return "La création précédente est encore en vérification. Ne lance pas de double génération ; utilise « Vérifier la création » au retour réseau.";
@@ -56,7 +61,8 @@ function isRetryable(error) {
 function validPending(value) {
   return value && typeof value === "object" && !Array.isArray(value)
     && typeof value.generationId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(value.generationId)
-    && typeof value.fingerprint === "string" && /^[a-f0-9]{64}$/i.test(value.fingerprint);
+    && typeof value.fingerprint === "string" && /^[a-f0-9]{64}$/i.test(value.fingerprint)
+    && (value.contractVersion === undefined || value.contractVersion === AI_GENERATION_CONTRACT_VERSION);
 }
 
 export function createNativePhotoController({
@@ -276,14 +282,13 @@ export function createNativePhotoController({
       const generated = await sample.json(prompt, {
         images: state.items.map(item => item.sanitized),
         level: profile.level,
-        expectedQuestionCount: 8,
         signal: abortController.signal
       });
       if (deletedLocally()) return handleDeleted(version);
       if (!operationCurrent(version)) return false;
       if (!generated || generated.generationStatus !== "completed"
         || typeof generated.generationId !== "string" || !isValidQuizForStart(generated)
-        || generated.questions.length !== 8) {
+        || !hasValidAiQuestionCount(generated)) {
         const error = new Error("invalid native generation result");
         error.code = "SERVER_RESPONSE_INVALID";
         throw error;
@@ -292,7 +297,8 @@ export function createNativePhotoController({
       clearItems();
       state.quiz = quiz;
       state.status = "success";
-      state.message = "Quiz prêt : 8 questions validées et enregistrées pour ce profil.";
+      const count = quiz.questions.length;
+      state.message = `Quiz prêt : ${aiQuestionCountLabel(count)} validée${count > 1 ? "s" : ""} et enregistrée${count > 1 ? "s" : ""} pour ce profil.`;
       state.generationId = generated.generationId;
       state.retryable = false;
       finishOperation(version);
@@ -332,14 +338,14 @@ export function createNativePhotoController({
       if (!operationCurrent(version)) return false;
       const generation = result?.generation;
       const matches = generation?.generationId === pending.generationId;
-      if (matches && generation.status === "completed" && result.quiz?.questions?.length === 8
+      if (matches && generation.status === "completed" && hasValidAiQuestionCount(result.quiz)
         && isValidCompletedGeneration(result, pending.generationId, profile.profileId)) {
         clearPending();
         const quiz = { ...result.quiz, profileId: profile.profileId };
         clearItems();
         state.quiz = quiz;
         state.status = "success";
-        state.message = "Ton quiz de 8 questions a été récupéré et vérifié pour ce profil.";
+        state.message = `Ton quiz de ${aiQuestionCountLabel(quiz.questions.length)} a été récupéré et vérifié pour ce profil.`;
         state.retryable = false;
         finishOperation(version);
         emit();
@@ -352,8 +358,15 @@ export function createNativePhotoController({
         return setError({ code: generation.status === "unusable_source" ? "AI_SOURCE_UNUSABLE" : generation.providerCode || "AI_QUIZ_INVALID" }, version);
       }
       if (matches && generation.status === "failed_retryable") {
+        const legacyIntent = pending.contractVersion !== AI_GENERATION_CONTRACT_VERSION;
+        if (legacyIntent) {
+          clearPending();
+          state.generationId = null;
+        }
         state.status = "error";
-        state.message = "La création précédente peut être réessayée. Sélectionne à nouveau les mêmes photos pour conserver le même identifiant et éviter un doublon.";
+        state.message = legacyIntent
+          ? "La création précédente a échoué. Réessaie pour créer une nouvelle intention sans double génération."
+          : "La création précédente peut être réessayée. Sélectionne à nouveau les mêmes photos pour conserver le même identifiant et éviter un doublon.";
         state.retryable = true;
         finishOperation(version);
         emit();
@@ -372,6 +385,11 @@ export function createNativePhotoController({
       return setError(error, version);
     } catch (error) {
       if (error?.code === "PROFILE_DELETED" || deletedLocally()) return handleDeleted(version);
+      if (pending.contractVersion !== AI_GENERATION_CONTRACT_VERSION && error?.code === "AI_GENERATION_NOT_FOUND") {
+        clearPending();
+        state.generationId = null;
+        return setError({ code: "AI_GENERATION_NOT_FOUND", retryable: true }, version);
+      }
       return setError(error, version);
     }
   }
@@ -390,7 +408,7 @@ export function createNativePhotoController({
     const result = state.quiz ? `<section class="native-photo-result" data-photo-result data-quiz-id="${escapeHtml(state.quiz.quizId || state.quiz.id)}">
       <h3>Quiz prêt</h3>
       <p><strong>${escapeHtml(state.quiz.title)}</strong></p>
-      <p>8 questions · ${escapeHtml(state.quiz.subject || "Autres")} · résultat vérifié avant lancement.</p>
+      <p>${aiQuestionCountLabel(state.quiz.questions.length)} · ${escapeHtml(state.quiz.subject || "Autres")} · résultat vérifié avant lancement.</p>
       <button class="primary" type="button" data-photo-start>Faire le quiz</button>
     </section>` : "";
     const recovery = state.generationId && !state.quiz ? `<button class="secondary" type="button" data-photo-recover ${state.busy ? "disabled" : ""}>Vérifier la création</button>` : "";

@@ -486,7 +486,7 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
     assertCleanBrowser(appB);
   });
 
-  await t.test('7. exact-8 natif refusé si invalide, puis quiz court M171 adaptatif jouable et récupéré', async () => {
+  await t.test('7. quiz natif de 2 questions publié, débité une fois, joué et récupéré sans nouvel appel', async () => {
     providerState.behavior = 'ok';
     providerState.questionCount = 2;
     try {
@@ -495,42 +495,31 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
       const usageBefore = await state.sql`select debited_units from flamquiz.profile_ai_usage where profile_id = ${state.aliceId}`;
       const completedBefore = await state.sql`select count(*)::int as n from flamquiz.ai_generations where profile_id = ${state.aliceId} and status = 'completed'`;
       await createQuizViaUi(page, png);
-      await page.getByText(/contrat de 8 questions/).waitFor({ timeout: 90000 });
+      await page.locator('[data-photo-result]').waitFor({ timeout: 90000 });
+      await page.getByText(/2 questions · résultat vérifié/).waitFor({ timeout: 30000 });
       assert.equal(providerState.calls - callsBefore, 1);
-      const rejected = await state.sql`select status, provider_code, quota_debited, quiz_id from flamquiz.ai_generations where profile_id = ${state.aliceId} order by created_at desc limit 1`;
-      assert.equal(rejected[0].status, 'failed_final');
-      assert.equal(rejected[0].provider_code, 'AI_QUIZ_INVALID');
-      assert.equal(rejected[0].quota_debited, false);
-      assert.match(rejected[0].quiz_id, /^ai-/);
-      const rejectedDocs = await state.sql`select document_id from flamquiz.profile_documents where profile_id = ${state.aliceId} and document_id = ${rejected[0].quiz_id}`;
-      assert.equal(rejectedDocs.length, 0, 'aucun document affichable pour la réponse invalide');
-      const rejectedVersions = await state.sql`select quiz_id from flamquiz.quiz_versions where profile_id = ${state.aliceId} and quiz_id = ${rejected[0].quiz_id}`;
-      assert.equal(rejectedVersions.length, 0, 'aucune version immuable pour la réponse invalide');
+      const created = await state.sql`select status, quota_debited, quiz_id, generation_id, question_count from flamquiz.ai_generations where profile_id = ${state.aliceId} order by created_at desc limit 1`;
+      assert.equal(created[0].status, 'completed');
+      assert.equal(created[0].quota_debited, true);
+      assert.equal(created[0].question_count, 2);
+      assert.match(created[0].quiz_id, /^ai-/);
+      state.quizId = created[0].quiz_id;
+      const generationId = created[0].generation_id;
+      const docs = await state.sql`select payload from flamquiz.profile_documents where profile_id = ${state.aliceId} and document_id = ${state.quizId}`;
+      assert.equal(docs.length, 1);
+      assert.equal(docs[0].payload.questions.length, 2, 'document court natif persisté');
+      const versions = await state.sql`select questions from flamquiz.quiz_versions where profile_id = ${state.aliceId} and quiz_id = ${state.quizId}`;
+      assert.equal(versions.length, 1);
+      assert.equal(versions[0].questions.length, 2, 'version courte native persistée');
       const usageAfter = await state.sql`select debited_units from flamquiz.profile_ai_usage where profile_id = ${state.aliceId}`;
-      assert.equal(usageAfter[0].debited_units, usageBefore[0].debited_units, 'réponse invalide sans débit');
+      assert.equal(usageAfter[0].debited_units, usageBefore[0].debited_units + 1, 'une génération courte débite une unité');
       const completedAfter = await state.sql`select count(*)::int as n from flamquiz.ai_generations where profile_id = ${state.aliceId} and status = 'completed'`;
-      assert.equal(completedAfter[0].n, completedBefore[0].n, 'aucune publication pour la réponse native invalide');
+      assert.equal(completedAfter[0].n, completedBefore[0].n + 1);
 
       const nodeA = makeNodeRuntime();
       await nodeA.signIn(state.emailA, PARENT_PASSWORD);
-      await nodeA.enrollDevice('m171-adaptive-recovery');
-      const generationId = `gen-m171-adaptive-${state.suffix}`;
-      const adaptive = await nodeA.generateQuiz({
-        profileId: state.aliceId,
-        prompt: 'Analyse cette leçon et adapte le nombre de questions au contenu.',
-        images: ['data:image/png;base64,' + png.toString('base64')],
-        level: '6e',
-        generationId
-      });
-      assert.equal(adaptive.quiz.questions.length, 2);
-      assert.equal(adaptive.generation.status, 'completed');
-      state.quizId = adaptive.quiz.quizId;
-      const docs = await state.sql`select payload from flamquiz.profile_documents where profile_id = ${state.aliceId} and document_id = ${state.quizId}`;
-      assert.equal(docs[0].payload.questions.length, 2, 'document court M171 persisté');
-      const versions = await state.sql`select questions from flamquiz.quiz_versions where profile_id = ${state.aliceId} and quiz_id = ${state.quizId}`;
-      assert.equal(versions[0].questions.length, 2, 'version courte M171 persistée');
-      assert.equal(providerState.calls - callsBefore, 2);
-
+      await nodeA.enrollDevice('m198-adaptive-recovery');
+      const callsAfterCreation = providerState.calls;
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.locator('#child-picker').waitFor({ timeout: 40000 });
       await openChildSpace(page, state.aliceId);
@@ -542,7 +531,7 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
         await answerQuestion(aliceFrame, `Question M168 ${index}`, 'choix A', { last: index === 2 });
       }
       await aliceFrame.getByText('2 / 2').waitFor({ timeout: 30000 });
-      await waitForSql('tentative M171 certifiée', async () => await state.sql`select outcome from flamquiz.attempts where profile_id = ${state.aliceId} and quiz_id = ${state.quizId}`, rows => rows.length === 1);
+      await waitForSql('tentative M198 certifiée', async () => await state.sql`select outcome from flamquiz.attempts where profile_id = ${state.aliceId} and quiz_id = ${state.quizId}`, rows => rows.length === 1);
       const attempts = await state.sql`select outcome from flamquiz.attempts where profile_id = ${state.aliceId} and quiz_id = ${state.quizId}`;
       assert.equal(attempts.length, 1);
       assert.equal(attempts[0].outcome.earnedPoints, 2);
@@ -550,7 +539,7 @@ test('M168 E2E intégré — génération IA réelle de bout en bout, récupéra
       assert.equal(attempts[0].outcome.percent, 100);
       const recovered = await nodeA.getAiGeneration(state.aliceId, generationId);
       assert.equal(recovered.quiz.questions.length, 2, 'nombre conservé à la reprise runtime');
-      assert.equal(providerState.calls - callsBefore, 2, 'rechargement et récupération sans nouvel appel fournisseur');
+      assert.equal(providerState.calls, callsAfterCreation, 'rechargement et récupération sans nouvel appel fournisseur');
       assertCleanBrowser(app1);
     } finally {
       providerState.questionCount = 8;

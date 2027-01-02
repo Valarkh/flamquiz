@@ -23,7 +23,7 @@ async function makeCanvasImage(page, type = 'image/png', width = 640, height = 4
   return Buffer.from(dataUrl.split(',')[1], 'base64');
 }
 
-async function openLegacyFlow(t, initScript = null) {
+async function openLegacyFlow(t, initScript = null, initArg = undefined) {
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -49,7 +49,7 @@ async function openLegacyFlow(t, initScript = null) {
     };
     window.__FLAMQUIZ_COMPAT__ = { use: name => name === 'sample' ? sample : null };
   });
-  if (initScript) await page.addInitScript(initScript);
+  if (initScript) await page.addInitScript(initScript, initArg);
   await page.goto(`${ORIGIN}/legacy/index.html`, { waitUntil: 'domcontentloaded' });
   const input = page.locator('label.creerq input[type=file]');
   await input.waitFor({ timeout: 30000 });
@@ -66,6 +66,83 @@ async function submitPhotos(flow, files) {
   assert.equal(await generate.isDisabled(), false);
   await generate.click();
   await flow.page.getByText(/Une photo n’a pas pu être lue/).waitFor({ timeout: 30000 });
+}
+
+function syntheticQuiz(count, enriched = false) {
+  return {
+    title: 'Leçon E2E M198',
+    subject: 'Maths',
+    lessonId: 'lesson-e2e',
+    questions: Array.from({ length: count }, (_, index) => ({
+      q: `Question ${index + 1} ?`,
+      choices: [`Choix ${index + 1} A`, `Choix ${index + 1} B`, `Choix ${index + 1} C`],
+      answer: 0,
+      why: `Explication ${index + 1}`,
+      tip: `Astuce ${index + 1}`,
+      choiceIds: [`q${index + 1}-a`, `q${index + 1}-b`, `q${index + 1}-c`],
+      ...(enriched ? {
+        questionId: `question-${index + 1}`,
+        questionVersion: '1',
+        sourceRefs: ['https://example.test/lesson'],
+        provenance: 'Fixture E2E synthétique M198',
+        contentClassification: { level: 'SIMPLE', justification: 'Question textuelle E2E.' },
+        feedbackByChoice: { 1: 'Feedback ciblé E2E' },
+        transferCheck: {
+          id: `transfer-${index + 1}`,
+          q: `Transfert distinct ${index + 1} ?`,
+          choices: [`Transfert ${index + 1} A`, `Transfert ${index + 1} B`, `Transfert ${index + 1} C`],
+          answer: 1,
+          why: 'Explication du transfert E2E'
+        }
+      } : {})
+    }))
+  };
+}
+
+function installSample({ quiz, envelope }) {
+  window.__p9r2Stored = [];
+  const sample = {
+    json(...args) {
+      window.__p9r2SampleCalls += 1;
+      window.__p9r2SamplePayloadCount += args.length;
+      window.__p9r2Prompt = args[0];
+      const value = JSON.parse(JSON.stringify(quiz));
+      if (envelope) Object.assign(value, {
+        documentRevision: 1,
+        quizId: 'quiz-e2e',
+        quizVersion: 'v1',
+        generationId: 'gen-e2e',
+        generationStatus: 'completed'
+      });
+      return Promise.resolve(value);
+    }
+  };
+  const collection = {
+    doc() {
+      return {
+        async set(data) {
+          window.__p9r2Stored.push(JSON.parse(JSON.stringify(data)));
+          return { document: { revision: 1 } };
+        }
+      };
+    },
+    onSnapshot(callback) {
+      callback({ docs: [], metadata: { fromCache: false } });
+    }
+  };
+  const db = { collection: () => collection };
+  const user = { id: async () => 'family-e2e' };
+  window.__FLAMQUIZ_COMPAT__ = {
+    use: name => name === 'sample' ? sample : name === 'db' ? db : name === 'user' ? user : null
+  };
+}
+
+async function generateLegacy(flow) {
+  await flow.input.setInputFiles({ name: 'lesson-e2e.png', mimeType: 'image/png', buffer: flow.validPng });
+  const generate = flow.page.getByRole('button', { name: 'Lancer la création', exact: true });
+  await generate.waitFor({ state: 'visible', timeout: 30000 });
+  assert.equal(await generate.isDisabled(), false);
+  await generate.click();
 }
 
 async function assertNoGeneration(flow, forbiddenText = null) {
@@ -170,4 +247,70 @@ test('L2 legacy standalone — type MIME invalide refusé sans transmission', as
   const flow = await openLegacyFlow(t);
   await submitPhotos(flow, [{ name: 'legacy-lecon.txt', mimeType: 'text/plain', buffer: flow.validPng }]);
   await assertNoGeneration(flow, 'legacy-lecon.txt');
+});
+
+test('M198 L2 legacy bare quiz — 2 questions, métadonnées conservées et vrai fallback exécuté', async t => {
+  const flow = await openLegacyFlow(t, installSample, { quiz: syntheticQuiz(2, true), envelope: false });
+  await generateLegacy(flow);
+  await flow.page.getByText('Quiz prêt', { exact: true }).first().waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.evaluate(() => window.__p9r2SampleCalls), 1);
+  assert.match(await flow.page.evaluate(() => window.__p9r2Prompt), /Crée de 1 à 8 questions/);
+  const stored = await flow.page.evaluate(() => window.__p9r2Stored);
+  assert.equal(stored.length, 1);
+  const document = stored[0];
+  assert.equal(document.questions.length, 2);
+  assert.equal(document.contentProductionVersion, 1);
+  assert.equal(document.pedagogicalContractVersion, 1);
+  assert.equal(document.lessonId, 'lesson-e2e');
+  for (const [index, question] of document.questions.entries()) {
+    assert.equal(question.questionId, `question-${index + 1}`);
+    assert.equal(question.questionVersion, '1');
+    assert.deepEqual(question.sourceRefs, ['https://example.test/lesson']);
+    assert.equal(question.provenance, 'Fixture E2E synthétique M198');
+    assert.deepEqual(question.feedbackByChoice, { 1: 'Feedback ciblé E2E' });
+    assert.equal(question.transferCheck.id, `transfer-${index + 1}`);
+    assert.equal(question.choices[question.answer], `Choix ${index + 1} A`);
+    assert.equal(question.choiceIds[question.answer], `q${index + 1}-a`);
+  }
+  await flow.page.getByRole('button', { name: 'Faire le quiz ici', exact: true }).click();
+  await flow.page.locator('canvas[aria-label*="Question 1"]').first().waitFor({ timeout: 30000 });
+  await flow.page.getByText('1 / 2', { exact: true }).waitFor({ timeout: 30000 });
+  const afterPlay = await flow.page.evaluate(() => window.__p9r2Stored);
+  assert.equal(afterPlay[0].questions[0].transferCheck.id, 'transfer-1');
+  assert.deepEqual(flow.pageErrors, []);
+});
+
+test('M198 L2 legacy published envelope — quiz court joué sans republication', async t => {
+  const flow = await openLegacyFlow(t, installSample, { quiz: syntheticQuiz(2, true), envelope: true });
+  await generateLegacy(flow);
+  await flow.page.getByText('Quiz prêt', { exact: true }).first().waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.evaluate(() => window.__p9r2SampleCalls), 1);
+  assert.equal(await flow.page.evaluate(() => window.__p9r2Stored.length), 0);
+  await flow.page.getByRole('button', { name: 'Faire le quiz ici', exact: true }).click();
+  await flow.page.locator('canvas[aria-label*="Question 1"]').first().waitFor({ timeout: 30000 });
+  await flow.page.getByText('1 / 2', { exact: true }).waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.evaluate(() => window.__p9r2Stored.length), 0);
+  assert.deepEqual(flow.pageErrors, []);
+});
+
+test('M198 L2 legacy bare quiz — questions dupliquées refusées sans stockage', async t => {
+  const quiz = syntheticQuiz(2, true);
+  quiz.questions[1].q = quiz.questions[0].q;
+  const flow = await openLegacyFlow(t, installSample, { quiz, envelope: false });
+  await generateLegacy(flow);
+  await flow.page.getByText(/incomplètes ou mal formées/).waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.evaluate(() => window.__p9r2SampleCalls), 1);
+  assert.equal(await flow.page.evaluate(() => window.__p9r2Stored.length), 0);
+  assert.equal(await flow.page.getByText('Quiz prêt', { exact: true }).count(), 0);
+  assert.deepEqual(flow.pageErrors, []);
+});
+
+test('M198 L2 legacy published envelope — 9 questions refusées sans stockage', async t => {
+  const flow = await openLegacyFlow(t, installSample, { quiz: syntheticQuiz(9, true), envelope: true });
+  await generateLegacy(flow);
+  await flow.page.getByText(/incomplètes ou mal formées/).waitFor({ timeout: 30000 });
+  assert.equal(await flow.page.evaluate(() => window.__p9r2SampleCalls), 1);
+  assert.equal(await flow.page.evaluate(() => window.__p9r2Stored.length), 0);
+  assert.equal(await flow.page.getByText('Quiz prêt', { exact: true }).count(), 0);
+  assert.deepEqual(flow.pageErrors, []);
 });

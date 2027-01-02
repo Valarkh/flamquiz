@@ -3,6 +3,11 @@ import { M153Error } from "../../prototype-local/m153-quiz-completion/src/errors
 import { IndexedDBLocalStore } from "../../prototype-local/m153-l2/src/indexeddb-store.js";
 import { isValidQuizForStart } from "./session-protocol.js";
 import { isProfileDeletedLocally, readLocalProfileDeletion, purgeLocalProfile } from "./profile-deletion.js";
+import {
+  AI_GENERATION_CONTRACT_ID,
+  AI_GENERATION_CONTRACT_VERSION,
+  hasValidAiQuestionCount
+} from "./ai-generation-contract.js";
 
 export function isValidCompletedGeneration(result, expectedGenerationId, expectedProfileId) {
   const quiz = result?.quiz;
@@ -11,6 +16,7 @@ export function isValidCompletedGeneration(result, expectedGenerationId, expecte
   return Boolean(
     quiz && typeof quiz === "object" && !Array.isArray(quiz)
     && isValidQuizForStart(quiz)
+    && hasValidAiQuestionCount(quiz)
     && generation && generation.status === "completed"
     && generation.generationId === expectedGenerationId
     && typeof quiz.id === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(quiz.id)
@@ -446,7 +452,8 @@ export function createClaudeCompatibility({
     }
     if (!value || typeof value !== "object" || Array.isArray(value)
       || typeof value.generationId !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(value.generationId)
-      || typeof value.fingerprint !== "string" || !/^[a-f0-9]{64}$/i.test(value.fingerprint)) {
+      || typeof value.fingerprint !== "string" || !/^[a-f0-9]{64}$/i.test(value.fingerprint)
+      || (value.contractVersion !== undefined && value.contractVersion !== AI_GENERATION_CONTRACT_VERSION)) {
       throw new M153Error("AI_RECOVERY_STATE_INVALID", "The saved generation intent is invalid; it was preserved for recovery");
     }
     return value;
@@ -484,11 +491,12 @@ export function createClaudeCompatibility({
       const images = await Promise.all(sourceImages.map(imageBlobToDataUrl));
       assertProfileNotDeleted();
       const revisionFingerprint = revisionOf ? "\n" + JSON.stringify(revisionOf) : "";
-      const expectedQuestionCount = options.expectedQuestionCount;
-      if (expectedQuestionCount !== undefined && expectedQuestionCount !== 8) {
-        throw new TypeError("expectedQuestionCount must be 8 for the native photo contract");
+      if (Object.hasOwn(options, "expectedQuestionCount")) {
+        const error = new M153Error("AI_QUESTION_COUNT_INVALID", "expectedQuestionCount is no longer supported");
+        error.status = 400;
+        throw error;
       }
-      const questionContractFingerprint = expectedQuestionCount === undefined ? "" : `\nquestionCount:${expectedQuestionCount}`;
+      const questionContractFingerprint = `\ncontractVersion:${AI_GENERATION_CONTRACT_VERSION}\ncontract:${AI_GENERATION_CONTRACT_ID}`;
       const fingerprint = await hashPort.sha256(prompt + "\n" + images.join("\n") + revisionFingerprint + questionContractFingerprint);
       let pending = readPendingGeneration();
       if (pending && pending.fingerprint !== fingerprint) {
@@ -507,6 +515,9 @@ export function createClaudeCompatibility({
         }
         const previousStatus = previous?.generation?.status;
         const previousMatches = previous?.generation?.generationId === pending.generationId;
+        if (pending.contractVersion !== AI_GENERATION_CONTRACT_VERSION && previousStatus !== "not_found") {
+          throw new M153Error("AI_RECOVERY_PENDING", "A legacy generation intent requires explicit recovery before a new intent");
+        }
         const previousResolved = previousMatches && (previousStatus === "not_found"
           || previousStatus === "unusable_source" || previousStatus === "failed_final"
           || previousStatus === "failed_retryable"
@@ -525,6 +536,7 @@ export function createClaudeCompatibility({
           generationId: typeof options.generationId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(options.generationId)
             ? options.generationId : createOperationId("gen"),
           fingerprint,
+          contractVersion: AI_GENERATION_CONTRACT_VERSION,
           createdAt: new Date().toISOString(),
           ...(revisionOf ? { request: {
             prompt,
@@ -544,7 +556,6 @@ export function createClaudeCompatibility({
           level: options.level,
           chapterId: options.chapterId,
           ...(revisionOf ? { revisionOf } : {}),
-          ...(expectedQuestionCount === undefined ? {} : { expectedQuestionCount }),
           generationId: pending.generationId,
           signal: options.signal,
           onProgress: options.onText
@@ -587,13 +598,9 @@ export function createClaudeCompatibility({
             "Completed generation response is invalid or contradictory; recovery intent was preserved");
         }
       } else if (!quiz || typeof quiz !== "object" || Array.isArray(quiz)
-        || !isValidQuizForStart(quiz)
+        || !isValidQuizForStart(quiz) || !hasValidAiQuestionCount(quiz)
         || (quiz.profileId && quiz.profileId !== profileId)) {
         throw new M153Error("SERVER_RESPONSE_INVALID", "Generated quiz response is invalid; recovery intent was preserved");
-      }
-      if (expectedQuestionCount !== undefined && quiz?.questions?.length !== expectedQuestionCount) {
-        throw new M153Error("SERVER_RESPONSE_INVALID",
-          "Generated quiz does not satisfy the expected question count; recovery intent was preserved");
       }
       if (revisionOf && !isValidRevisionQuiz(quiz, revisionOf)) {
         throw new M153Error("SERVER_RESPONSE_INVALID", "Generated revision does not match its source or SIMPLE contract; recovery intent was preserved");
