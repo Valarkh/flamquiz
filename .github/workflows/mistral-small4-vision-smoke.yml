@@ -19,6 +19,7 @@ jobs:
     environment:
       name: mistral-test
     steps:
+      - uses: actions/checkout@v4
       - name: Generate synthetic fixtures and call EU Mistral Vision
         shell: bash
         env:
