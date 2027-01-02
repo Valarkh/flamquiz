@@ -127,6 +127,17 @@ Adapter les modèles du paquet sans élargir les routes API ni exposer 43229 :
 - `deploy/nginx/flamquiz.conf` : domaine de test, certificats TLS, racine frontend ;
 - `deploy/systemd/flamquiz-api.service` : chemins réels de la release et Node.
 
+Installer les configurations seulement après adaptation et relecture :
+
+```sh
+sudo install -o root -g root -m 0644 deploy/systemd/flamquiz-api.service /etc/systemd/system/flamquiz-api.service
+sudo install -d -o root -g root -m 0755 /etc/nginx/sites-available /etc/nginx/sites-enabled
+sudo install -o root -g root -m 0644 deploy/nginx/flamquiz.conf /etc/nginx/sites-available/flamquiz
+sudo ln -sfn /etc/nginx/sites-available/flamquiz /etc/nginx/sites-enabled/flamquiz
+```
+
+Vérifier qu'aucun autre virtual host par défaut ne prend le domaine de test et que les chemins des certificats existent avant activation.
+
 Contrôler avant activation :
 
 ```sh
