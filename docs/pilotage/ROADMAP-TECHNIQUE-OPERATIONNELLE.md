@@ -8,12 +8,11 @@
 
 ### Références Git vérifiées
 
-| Branche de validation CI | `integration/candidate-validation-20270102` @ `476cdc239bbccac23517c5795df11d69653dafa0` | Candidate P9 éprouvée ; 11/11 workflows SUCCESS sur ce SHA exact |
-
 | Référence | SHA | Constat |
 |---|---|---|
 | `main` | `7c66278daa1d6be77b0b0ef79eaebc4660657147` | Référence historique protégée ; intacte |
-| Branche d'intégration | `integration/progression-hardening-m171-20261229` @ `6b1be45a22837bd2140772a947c9cbb13e3f2873` | Ancienne base d'intégration |
+| Branche d'intégration cible | `integration/progression-hardening-m171-20261229` @ `6b1be45a22837bd2140772a947c9cbb13e3f2873` | Base d'intégration à mettre à jour via une seule PR consolidée |
+| Branche de validation CI | `integration/candidate-validation-20270102` @ `476cdc239bbccac23517c5795df11d69653dafa0` | P9 + adaptation CI + correctif test M170-B1 ; 11/11 workflows SUCCESS |
 | Branche candidate à éprouver | `fix/p9-r3-r5-schema-modernization-20270102` @ `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52` | Descend de la branche d'intégration, 52 commits en avance, 0 en retard |
 | Dernier code M198 | `vibe/m198-generation-contract-47ef92` @ `bc4fdbfd9220ef413aaaee6e1a1f729b473c556b` | La branche P9 est 7 commits en avance, 0 en retard |
 | PR #87 / M199 isolée | `vibe/m199-offline-shell-47ef92` @ `a61c7a500b8f94267ad109f27fe98741adf24749` | Branche séparée, plus ancienne que la chaîne M197–M198 |
@@ -26,12 +25,12 @@ Les comparaisons GitHub confirment que la branche P9 est un descendant linéaire
 
 ### Dépendances PR : résultat de la revue
 
-- **#88 → #89 → #90 → #91** forment une chaîne empilée : M197 → M200 → M201 → M198. Les PR sont ouvertes en brouillon, aucune n'est fusionnée.
-- **#87 est indépendante** : elle part directement de la branche d'intégration. Son implémentation M199 a ensuite été reprise et enrichie dans la chaîne M197–M198. La branche P9 contient les composants offline-shell, le service worker et les tests M199, avec des évolutions (notamment prise en charge des ressources legacy). Les fichiers communs ne sont pas tous identiques : ne pas fusionner #87 séparément ni écraser la version plus récente.
+- **#88 → #89 → #90 → #91** forment une chaîne empilée : M197 → M200 → M201 → M198. La comparaison Git confirme que P9 contient leurs têtes dans son ascendance : P9 est en avance de 29, 20, 15 et 7 commits respectivement, sans retard. Elles ne doivent pas être fusionnées séparément si P9 est intégré en bloc.
+- **#87 est indépendante et divergente** : la comparaison avec P9 révèle quatre commits propres à cette branche. Le module `runtime-app/src/offline-shell.js`, les tests M199 et `vite.config.js` sont identiques entre #87 et P9 ; `offline-shell-plugin.js` et `public/sw.js` ont évolué dans P9. Les quatre commits spécifiques #87 ajoutent surtout le workflow autonome et le rapport/les preuves M199. Ne pas fusionner #87 séparément ni écraser les versions plus récentes ; conserver ses artefacts historiques.
 - La tête de #87 a une CI historique partielle : tests shell et unitaires réussis selon son rapport, mais historique L2 à 94/97 et intégration P9-R4 à 0/1 sur un ancien sélecteur. Sur la tête M198, les workflows M197, M199, M200 et M201 ont ensuite réussi.
 - Sur la tête M198, le workflow M171 a échoué sur des assertions P9-R3/R5 devenues obsolètes avant les corrections P9 : inventaire de schéma incomplet, table catalogue partagée non prévue dans l'ancienne attente, comptage de tables différent. Ce résultat n'est pas une preuve d'échec de la branche P9 corrigée.
-- La branche P9 possède ses propres preuves locales sur le SHA final : L1 R3 2/2, L3 R3 5/5, L3 R5 7/7, E2E R3 1/1, E2E R5 2/2, runtime 201/201 et L3 M171 73/73 avec un skip conditionnel documenté. **Ces résultats ne remplacent pas une exécution GitHub Actions sur le SHA candidat.**
-- Le commit final d'archivage P9 est documentaire ; aucun workflow n'a été déclenché sur `1a2d8a8…`.
+- La branche P9 possède ses preuves locales sur le SHA final : L1 R3 2/2, L3 R3 5/5, L3 R5 7/7, E2E R3 1/1, E2E R5 2/2, runtime 201/201 et L3 M171 73/73 avec un skip conditionnel documenté. La branche de validation dérivée de P9 a ensuite obtenu 11/11 workflows GitHub Actions SUCCESS sur son SHA exact.
+- Le commit final d'archivage P9 est documentaire ; les workflows CI ont été déclenchés sur la branche dérivée `integration/candidate-validation-20270102` après ajout des filtres de branche et correction du test M170-B1.
 
 ## 2. Socle technique déjà démontré
 
@@ -39,13 +38,13 @@ Les comparaisons GitHub confirment que la branche P9 est un descendant linéaire
 |---|---|---|
 | Accueil, runtime, profils, quiz, progression | Parcours successifs automatisés, tests unitaires et Chromium | Acceptation familiale sur appareils réels |
 | Auth et persistance | Supabase local, GoTrue et PostgreSQL réels utilisés dans des tests intégrés ; isolation et suppression contrôlées | Projet hébergé, OAuth Google réel, sauvegarde/restauration externe |
-| Hors ligne | M169 reprise/synchronisation ; M180 révisions préproduites ; M181 cycle de vie ; M199 shell versionné, rechargement et réouverture hors ligne | Démonstration sur build candidate et appareils physiques ; ne pas assimiler shell hors ligne à toutes les données offline |
+| Hors ligne | M169 reprise/synchronisation ; M180 révisions préproduites ; M181 cycle de vie ; M199 shell versionné, rechargement et réouverture hors ligne ; CI M199 verte sur candidate | Acceptation sur appareils physiques ; ne pas assimiler shell hors ligne à toutes les données offline |
 | Photo | M197 sépare les parcours natif et legacy ; validations et preuves Chromium | Formats réels, caméras et appareils physiques |
-| Révisions | M200 parcours natif/legacy et reprise hors ligne ; CI réussie sur M198 | Rejouer sur SHA candidat et tester sur appareils |
+| Révisions | M200 parcours natif/legacy et reprise hors ligne ; CI candidate verte | Essais sur appareils physiques |
 | Quota IA | M201 : GET read-only, POST génération, une unité par génération réussie | Fournisseur réel, facturation et coûts |
 | Génération IA | M168 durcissement ; M198 contrat adaptatif 1–8 | Fournisseur réel, secrets, latence, qualité et coûts |
 | Suppression profil enfant | M184/M190 et P9-R3/R5 : autorisations, rollback, purge, tombstone et absence de résidus prouvés dans les environnements de test | Rejouer le parcours sur candidate hébergée et appareils |
-| P9-R3/R5 | **Validation locale confirmée, archivage final complet** sur branche dédiée ; manifestes 23/23 et 64/64, scans sans finding | CI GitHub intégrée sur le SHA candidat non encore exécutée |
+| P9-R3/R5 | **Validation locale confirmée, archivage final complet** ; manifestes 23/23 et 64/64, scans sans finding ; suites CI candidate vertes | Rejouer les parcours sur préproduction hébergée et appareils |
 
 ## 3. Plan d'exécution technique
 
@@ -53,12 +52,15 @@ Les comparaisons GitHub confirment que la branche P9 est un descendant linéaire
 
 **CI candidate clôturée — intégration toujours en attente de décision.**
 
-1. Prendre `fix/p9-r3-r5-schema-modernization-20270102` @ `1a2d8a8…` comme candidate de travail, sans fusionner les PR.
-2. Faire une revue finale des différences de code entre la candidate et les têtes #87–#91 ; vérifier qu'aucune fonctionnalité M199 utile n'est absente et que les variantes plus anciennes ne sont pas réintroduites.
+1. [x] Prendre `fix/p9-r3-r5-schema-modernization-20270102` @ `1a2d8a8…` comme base P9, puis valider la branche dérivée `integration/candidate-validation-20270102` @ `476cdc2…`.
+2. [x] Comparer les têtes #87–#91 à P9 : #88–#91 sont déjà dans son ascendance ; #87 est divergente et ses fichiers utiles sont présents, avec plugin/service worker plus récents dans P9.
 3. [x] Exécuter les workflows applicables sur le SHA candidat exact : 11 runs GitHub Actions terminés en SUCCESS (matrice détaillée ci-dessous et dans le tableau de bord).
 4. [x] Corriger le test E2E M170-B1 obsolète : navigation native M197+ au lieu d'attendre l'iframe legacy avant le lancement d'un quiz. Ce correctif concerne le test, pas le code applicatif.
 5. [x] Produire la matrice `fonctionnalité → commit → SHA testé → workflow → résultat`.
-6. [ ] Établir un plan d'intégration ordonné des PR empilées et de la branche P9. Toute fusion effective attend une instruction explicite du propriétaire.
+6. [ ] Préparer une seule PR de consolidation depuis une branche candidate propre vers `integration/progression-hardening-m171-20261229`, en y incluant le correctif M170-B1 et en évitant les filtres CI spécifiques à la branche de validation si non nécessaires.
+7. [ ] Faire vérifier le diff final et les checks de la PR ; garder #87–#91 ouvertes et inchangées jusqu'à la décision d'intégration. Après intégration seulement, décider explicitement de leur clôture documentaire.
+
+**Ordre recommandé :** intégrer P9 en une seule fois ; ne pas merger #88, #89, #90 et #91 séparément ; ne pas merger #87 ; conserver ses preuves propres comme historique.
 
 **Critère de sortie atteint pour la validation CI :** une candidate unique, 11/11 workflows applicables verts sur le SHA exact `476cdc2…`. Cela ne vaut ni intégration par merge ni acceptation préproduction.
 
