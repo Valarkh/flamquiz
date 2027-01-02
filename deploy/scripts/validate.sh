@@ -50,6 +50,7 @@ pid $TMP/nginx.pid;
 error_log stderr;
 events {}
 http {
+  access_log off;
   include $TMP/site.conf;
 }
 EOF
