@@ -44,3 +44,18 @@ test('deterministic maths: rejects vague or unsupported prompts rather than gues
   assert.equal(generateDeterministicMultiplicationQuiz({ prompt: 'Fais des maths' }), null);
   assert.equal(generateDeterministicMultiplicationQuiz({ prompt: 'Explique les divisions par 7' }), null);
 });
+
+
+test('deterministic maths: exhaustive arithmetic and choice uniqueness across tables 2 to 10', () => {
+  for (let table = 2; table <= 10; table++) {
+    const quiz = generateDeterministicMultiplicationQuiz({ prompt: `table de ${table}` });
+    assert.equal(quiz.questions.length, 8);
+    for (const [index, question] of quiz.questions.entries()) {
+      const expected = table * (index + 1);
+      assert.equal(question.choices[question.answer], String(expected));
+      assert.equal(new Set(question.choices).size, 4);
+      assert.ok(question.choices.every(choice => /^\\d+$/.test(choice)));
+      assert.ok(question.choices.every(choice => Number(choice) >= 0));
+    }
+  }
+});
