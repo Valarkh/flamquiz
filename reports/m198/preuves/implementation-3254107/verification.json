@@ -1,0 +1,521 @@
+{
+  "schema": "m198-implementation-verification-v1",
+  "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+  "baseSha": "33650d4bf8bc5c468004249655f0e5a5e6a1a24e",
+  "investigationSha": "65e2b52a93157533ada73ca3daa0282546328979",
+  "candidateDiffSha256": "6878847492c078a1d1ed6c97fa2f1cbf4e11630f7e5cc24245cd537be91f00ef",
+  "runs": {
+    "total": 12,
+    "success": 9,
+    "failure": 3,
+    "allAttempt": 1
+  },
+  "localUnit": {
+    "app-contract.tap": {
+      "tests": 53,
+      "pass": 53,
+      "fail": 0,
+      "skipped": 0
+    },
+    "backend-contract.tap": {
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "skipped": 0
+    },
+    "runtime-contract.tap": {
+      "tests": 50,
+      "pass": 50,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "integratedIdentity": {
+    "summariesVerified": 8,
+    "runIdentityFilesVerified": 2,
+    "allExactSha": true,
+    "suites": [
+      {
+        "artifact": "53283933538/m197-integrated-proof-53283933538-1/integrated-summary.json",
+        "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+        "runId": "53283933538",
+        "runAttempt": "1",
+        "suites": [
+          {
+            "suite": "l3-m168",
+            "counts": {
+              "tests": 34,
+              "pass": 34,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "m168",
+            "counts": {
+              "tests": 8,
+              "pass": 8,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "m170b2",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          }
+        ]
+      },
+      {
+        "artifact": "53283933545/m199-integrated-proof-53283933545-1/integrated-summary.json",
+        "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+        "runId": "53283933545",
+        "runAttempt": "1",
+        "suites": [
+          {
+            "suite": "m169",
+            "counts": {
+              "tests": 8,
+              "pass": 8,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "m180",
+            "counts": {
+              "tests": 11,
+              "pass": 11,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "p9-r4",
+            "counts": {
+              "tests": 1,
+              "pass": 1,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          }
+        ]
+      },
+      {
+        "artifact": "53283933595/m201-quota-proof-53283933595-1/integrated-summary.json",
+        "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+        "runId": "53283933595",
+        "runAttempt": "1",
+        "suites": [
+          {
+            "suite": "l3-m170b2",
+            "counts": {
+              "tests": 7,
+              "pass": 7,
+              "fail": 0,
+              "skipped": 0
+            },
+            "countsComplete": true,
+            "failures": []
+          },
+          {
+            "suite": "m180",
+            "counts": {
+              "tests": 11,
+              "pass": 11,
+              "fail": 0,
+              "skipped": 0
+            },
+            "countsComplete": true,
+            "failures": []
+          },
+          {
+            "suite": "child-path",
+            "counts": {
+              "tests": 5,
+              "pass": 5,
+              "fail": 0,
+              "skipped": 0
+            },
+            "countsComplete": true,
+            "failures": []
+          },
+          {
+            "suite": "m175",
+            "counts": {
+              "tests": 6,
+              "pass": 6,
+              "fail": 0,
+              "skipped": 0
+            },
+            "countsComplete": true,
+            "failures": []
+          }
+        ]
+      },
+      {
+        "artifact": "53283933610/m200-revisions-proof-53283933610-1/integrated-summary.json",
+        "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+        "runId": "53283933610",
+        "runAttempt": "1",
+        "suites": [
+          {
+            "suite": "p9-r4",
+            "counts": {
+              "tests": 1,
+              "pass": 1,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "child-path",
+            "counts": {
+              "tests": 5,
+              "pass": 5,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "m166",
+            "counts": {
+              "tests": 6,
+              "pass": 6,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          }
+        ]
+      },
+      {
+        "artifact": "53283938450/m197-integrated-proof-53283938450-1/integrated-summary.json",
+        "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+        "runId": "53283938450",
+        "runAttempt": "1",
+        "suites": [
+          {
+            "suite": "l3-m168",
+            "counts": {
+              "tests": 34,
+              "pass": 34,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "m168",
+            "counts": {
+              "tests": 8,
+              "pass": 8,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "m170b2",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          }
+        ]
+      },
+      {
+        "artifact": "53283938456/m199-integrated-proof-53283938456-1/integrated-summary.json",
+        "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+        "runId": "53283938456",
+        "runAttempt": "1",
+        "suites": [
+          {
+            "suite": "m169",
+            "counts": {
+              "tests": 8,
+              "pass": 8,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "m180",
+            "counts": {
+              "tests": 11,
+              "pass": 11,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "p9-r4",
+            "counts": {
+              "tests": 1,
+              "pass": 1,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          }
+        ]
+      },
+      {
+        "artifact": "53283938492/m200-revisions-proof-53283938492-1/integrated-summary.json",
+        "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+        "runId": "53283938492",
+        "runAttempt": "1",
+        "suites": [
+          {
+            "suite": "p9-r4",
+            "counts": {
+              "tests": 1,
+              "pass": 1,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "child-path",
+            "counts": {
+              "tests": 5,
+              "pass": 5,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          },
+          {
+            "suite": "m166",
+            "counts": {
+              "tests": 6,
+              "pass": 6,
+              "fail": 0,
+              "skipped": 0
+            },
+            "failures": []
+          }
+        ]
+      },
+      {
+        "artifact": "53283938500/m201-quota-proof-53283938500-1/integrated-summary.json",
+        "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+        "runId": "53283938500",
+        "runAttempt": "1",
+        "suites": [
+          {
+            "suite": "l3-m170b2",
+            "counts": {
+              "tests": 7,
+              "pass": 7,
+              "fail": 0,
+              "skipped": 0
+            },
+            "countsComplete": true,
+            "failures": []
+          },
+          {
+            "suite": "m180",
+            "counts": {
+              "tests": 11,
+              "pass": 11,
+              "fail": 0,
+              "skipped": 0
+            },
+            "countsComplete": true,
+            "failures": []
+          },
+          {
+            "suite": "child-path",
+            "counts": {
+              "tests": 5,
+              "pass": 5,
+              "fail": 0,
+              "skipped": 0
+            },
+            "countsComplete": true,
+            "failures": []
+          },
+          {
+            "suite": "m175",
+            "counts": {
+              "tests": 6,
+              "pass": 6,
+              "fail": 0,
+              "skipped": 0
+            },
+            "countsComplete": true,
+            "failures": []
+          }
+        ]
+      }
+    ]
+  },
+  "originalArtifactManifests": {
+    "manifests": 16,
+    "entries": 198,
+    "valid": 16,
+    "results": [
+      {
+        "manifest": "53283933538/m197-integrated-proof-53283933538-1/SHA256SUMS",
+        "entries": 2,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283933538/m197-photo-proof-53283933538-1/SHA256SUMS",
+        "entries": 25,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283933545/m199-historical-l2-proof-53283933545-1/SHA256SUMS",
+        "entries": 2,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283933545/m199-integrated-proof-53283933545-1/SHA256SUMS",
+        "entries": 17,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283933545/m199-shell-proof-53283933545-1/SHA256SUMS",
+        "entries": 32,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283933545/m199-unit-proof-53283933545-1/SHA256SUMS",
+        "entries": 2,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283933595/m201-quota-proof-53283933595-1/SHA256SUMS",
+        "entries": 2,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283933610/m200-revisions-proof-53283933610-1/SHA256SUMS",
+        "entries": 17,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283938450/m197-integrated-proof-53283938450-1/SHA256SUMS",
+        "entries": 2,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283938450/m197-photo-proof-53283938450-1/SHA256SUMS",
+        "entries": 25,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283938456/m199-historical-l2-proof-53283938456-1/SHA256SUMS",
+        "entries": 2,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283938456/m199-integrated-proof-53283938456-1/SHA256SUMS",
+        "entries": 17,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283938456/m199-shell-proof-53283938456-1/SHA256SUMS",
+        "entries": 32,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283938456/m199-unit-proof-53283938456-1/SHA256SUMS",
+        "entries": 2,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283938492/m200-revisions-proof-53283938492-1/SHA256SUMS",
+        "entries": 17,
+        "returncode": 0,
+        "failures": []
+      },
+      {
+        "manifest": "53283938500/m201-quota-proof-53283938500-1/SHA256SUMS",
+        "entries": 2,
+        "returncode": 0,
+        "failures": []
+      }
+    ]
+  },
+  "secretScans": {
+    "candidateArtifacts": {
+      "files": 179,
+      "findingGroups": 0
+    },
+    "copiedProofBeforeVerification": {
+      "files": 185,
+      "findingGroups": 0
+    },
+    "scanner": "reports/m197/preuves/outils/scanner-secrets.py",
+    "valuesDisplayed": false
+  },
+  "knownNonGreen": [
+    {
+      "runs": [
+        53283933525,
+        53283938445
+      ],
+      "scope": "historical P9-R3/P9-R5, outside M198",
+      "evidence": "P9-R3 stale table/badge expectations; P9-R5 expects 54 tables while current schema has 63; M198 L1/L2 and applicable L3 are green elsewhere"
+    },
+    {
+      "runs": [
+        53283938479
+      ],
+      "scope": "HOME pull_request Child Path timing",
+      "evidence": "official B quiz count 0 instead of 1 immediately after revocation refresh; Child Path is 5/5 in M201 both events, M200 both events and HOME push"
+    },
+    {
+      "scope": "Cloudflare Workers Builds",
+      "buildId": "ed6425e5-28b3-4a60-b913-0d502fec2a66",
+      "conclusion": "failure",
+      "scopeNote": "out of M198 scope; global CI is not green"
+    }
+  ],
+  "limits": [
+    "Loopback AI provider simulator only; no real external provider",
+    "No physical device validation",
+    "No production validation or deployment",
+    "No merge"
+  ],
+  "copiedProofManifest": {
+    "entries": 186,
+    "valid": 186,
+    "command": "sha256sum -c SHA256SUMS"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "kind": "P9-R4 investigation baseline; not a target specification",
+  "registry": {
+    "before": {
+      "tables": [],
+      "columns": []
+    },
+    "after": {
+      "tables": [],
+      "columns": []
+    }
+  },
+  "direct": {
+    "unauthenticatedEnroll": {
+      "status": 401,
+      "code": "SESSION_INVALID",
+      "duplicate": false
+    },
+    "anonymousIdentityCreated": true,
+    "enroll": {
+      "status": 201
+    },
+    "bootstrap": {
+      "status": 201,
+      "code": null,
+      "duplicate": false
+    },
+    "bootstrapReplay": {
+      "status": 200,
+      "code": null,
+      "duplicate": true
+    },
+    "mutations": {
+      "families": 1,
+      "profiles": 1,
+      "devices": 1,
+      "allocations": 1
+    },
+    "providerCallsAfterBootstrap": 0
+  },
+  "authorization": {
+    "noDevice": {
+      "status": 401,
+      "code": "DEVICE_REQUIRED",
+      "duplicate": false
+    },
+    "wrongDevice": {
+      "status": 401,
+      "code": "SESSION_INVALID",
+      "duplicate": false
+    },
+    "crossProfile": {
+      "status": 403,
+      "code": "PROFILE_FORBIDDEN",
+      "duplicate": false
+    },
+    "guestParentManagement": {
+      "status": 403,
+      "code": "ADULT_REQUIRED",
+      "duplicate": false
+    }
+  },
+  "restored": {
+    "snapshot": {
+      "status": 200,
+      "code": null,
+      "duplicate": false
+    },
+    "access": {
+      "kind": "guest",
+      "state": "guest_active"
+    }
+  },
+  "provider": {
+    "callsForDirectGeneration": 1,
+    "generationStatus": "completed",
+    "debitedUnits": 1,
+    "reservedUnits": 0,
+    "requestContainedPurposeOrNoticeProof": false
+  }
+}

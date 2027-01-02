@@ -1,0 +1,141 @@
+{
+  "name": "09-network-restored",
+  "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+  "runId": "53283938456",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T10:21:46.326Z",
+  "facts": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/quizzes/m199"
+      },
+      {
+        "method": "GET",
+        "path": "/assets/index-DdpkkxS2.js"
+      },
+      {
+        "method": "GET",
+        "path": "/assets/index-BtGku1Sm.css"
+      },
+      {
+        "method": "GET",
+        "path": "/illustrations/logo.webp"
+      },
+      {
+        "method": "GET",
+        "path": "/runtime-config.json"
+      },
+      {
+        "method": "GET",
+        "path": "/revision-keyring"
+      }
+    ],
+    "configRequests": 2,
+    "cache": {
+      "url": "http://127.0.0.1:40821/quizzes/m199",
+      "navigatorOnLine": true,
+      "status": "ready",
+      "error": null,
+      "controller": "http://127.0.0.1:40821/sw.js",
+      "shells": {
+        "flamquiz-shell-833168b8231425dbfb480a4e": [
+          "http://127.0.0.1:40821/",
+          "http://127.0.0.1:40821/assets/index-BtGku1Sm.css",
+          "http://127.0.0.1:40821/assets/index-DdpkkxS2.js",
+          "http://127.0.0.1:40821/illustrations/accueil-hero.webp",
+          "http://127.0.0.1:40821/illustrations/chapeau-etude.webp",
+          "http://127.0.0.1:40821/illustrations/crayon.webp",
+          "http://127.0.0.1:40821/illustrations/feuille-ecriture.webp",
+          "http://127.0.0.1:40821/illustrations/fusee.webp",
+          "http://127.0.0.1:40821/illustrations/icone-creer.webp",
+          "http://127.0.0.1:40821/illustrations/icone-progression.webp",
+          "http://127.0.0.1:40821/illustrations/icone-reglage.webp",
+          "http://127.0.0.1:40821/illustrations/icone-reviser.webp",
+          "http://127.0.0.1:40821/illustrations/logo.webp",
+          "http://127.0.0.1:40821/illustrations/main-posee-droite.webp",
+          "http://127.0.0.1:40821/illustrations/main-posee-gauche.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-emotion-idea.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-emotion-joy.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-emotion-read.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-emotion-win.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-peek.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-e3.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-ea.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-ef.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-em.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-ex.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-j30.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-j5.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-p1.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-p10.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-q1.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-q10.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-q50.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-r1.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-r10.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-r30.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-s100.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-s25.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-u1.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-piece-u10.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-corps.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-crete.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-flammeche.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-meche_d1.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-meche_d2.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-meche_d3.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-meche_g1.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-meche_g2.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-meche_g3.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg1.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg10.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg11.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg12.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg13.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg14.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg2.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg3.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg4.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg5.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg6.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg7.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg8.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-svg-seg9.webp",
+          "http://127.0.0.1:40821/illustrations/mascotte-victory.webp",
+          "http://127.0.0.1:40821/illustrations/matiere-anglais.webp",
+          "http://127.0.0.1:40821/illustrations/matiere-francais-icon.webp",
+          "http://127.0.0.1:40821/illustrations/matiere-fran%C3%A7ais.webp",
+          "http://127.0.0.1:40821/illustrations/matiere-g%C3%A9ographie.webp",
+          "http://127.0.0.1:40821/illustrations/matiere-histoire-icon.webp",
+          "http://127.0.0.1:40821/illustrations/matiere-histoire.webp",
+          "http://127.0.0.1:40821/illustrations/matiere-maths-icon.webp",
+          "http://127.0.0.1:40821/illustrations/matiere-maths.webp",
+          "http://127.0.0.1:40821/illustrations/matiere-sciences-icon.webp",
+          "http://127.0.0.1:40821/illustrations/matiere-sciences.webp",
+          "http://127.0.0.1:40821/illustrations/nav-accueil.webp",
+          "http://127.0.0.1:40821/illustrations/nav-coupe.webp",
+          "http://127.0.0.1:40821/illustrations/post-it.webp",
+          "http://127.0.0.1:40821/illustrations/signe-v.webp",
+          "http://127.0.0.1:40821/index.html",
+          "http://127.0.0.1:40821/offline-shell-manifest.json"
+        ]
+      },
+      "configCached": true,
+      "cacheNames": [
+        "flamquiz-shell-833168b8231425dbfb480a4e",
+        "flamquiz-app-shell-833168b8231425dbfb480a4e",
+        "flamquiz-public-config-v1"
+      ],
+      "registrations": [
+        {
+          "scope": "http://127.0.0.1:40821/",
+          "active": "activated",
+          "waiting": null,
+          "installing": null
+        }
+      ]
+    }
+  },
+  "screenshot": "09-network-restored.png"
+}

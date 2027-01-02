@@ -1,0 +1,13 @@
+{
+  "name": "legacy-create-image-bitmap-rejected",
+  "headSha": "3254107b175357367ad7696d4ba9458fca7f6d2e",
+  "runId": "53283933538",
+  "runAttempt": "1",
+  "capturedAt": "2027-01-02T10:21:53.204Z",
+  "facts": {
+    "sampleCalls": 0,
+    "aiPosts": 0,
+    "pending": 0
+  },
+  "screenshot": "legacy-create-image-bitmap-rejected.png"
+}

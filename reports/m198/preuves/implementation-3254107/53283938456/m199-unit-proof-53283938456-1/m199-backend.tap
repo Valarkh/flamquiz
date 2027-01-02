@@ -1,0 +1,1347 @@
+
+> flamquiz-backend-reconstruction@0.1.0 test:unit
+> node --test --test-concurrency=1 test/*.test.js
+
+TAP version 13
+# Subtest: M168 hash: stable, versioned and sensitive to prompt, level and image bytes
+ok 1 - M168 hash: stable, versioned and sensitive to prompt, level and image bytes
+  ---
+  duration_ms: 1.534787
+  type: 'test'
+  ...
+# Subtest: M168 generation id pattern matches the registry constraint
+ok 2 - M168 generation id pattern matches the registry constraint
+  ---
+  duration_ms: 0.163786
+  type: 'test'
+  ...
+# Subtest: M168 shuffle: choiceIds stay consistent with the published correctChoiceId
+ok 3 - M168 shuffle: choiceIds stay consistent with the published correctChoiceId
+  ---
+  duration_ms: 0.788906
+  type: 'test'
+  ...
+# Subtest: M168 shuffle: position references (« réponse A », « ci-dessus ») disable shuffling
+ok 4 - M168 shuffle: position references (« réponse A », « ci-dessus ») disable shuffling
+  ---
+  duration_ms: 0.553773
+  type: 'test'
+  ...
+# Subtest: M168 shuffle: identity random keeps the original order
+ok 5 - M168 shuffle: identity random keeps the original order
+  ---
+  duration_ms: 0.101623
+  type: 'test'
+  ...
+# Subtest: M198 shuffle: transfer metadata is preserved and indexed feedback keeps its positions
+ok 6 - M198 shuffle: transfer metadata is preserved and indexed feedback keeps its positions
+  ---
+  duration_ms: 0.2595
+  type: 'test'
+  ...
+# Subtest: AI images: non-canonical base64 padding and trailing bits are rejected
+ok 7 - AI images: non-canonical base64 padding and trailing bits are rejected
+  ---
+  duration_ms: 1.69583
+  type: 'test'
+  ...
+# Subtest: AI images: oversized encoded input is rejected before base64 decoding
+ok 8 - AI images: oversized encoded input is rejected before base64 decoding
+  ---
+  duration_ms: 0.163276
+  type: 'test'
+  ...
+# Subtest: AI images: a canonical image at the exact binary limit remains accepted
+ok 9 - AI images: a canonical image at the exact binary limit remains accepted
+  ---
+  duration_ms: 16.008559
+  type: 'test'
+  ...
+# Subtest: AI quiz validation rejects overlong fields instead of silently truncating meaning
+    # Subtest: title
+    ok 1 - title
+      ---
+      duration_ms: 1.07075
+      type: 'test'
+      ...
+    # Subtest: question
+    ok 2 - question
+      ---
+      duration_ms: 0.340633
+      type: 'test'
+      ...
+    # Subtest: choice
+    ok 3 - choice
+      ---
+      duration_ms: 0.188303
+      type: 'test'
+      ...
+    # Subtest: explanation
+    ok 4 - explanation
+      ---
+      duration_ms: 0.205428
+      type: 'test'
+      ...
+    # Subtest: tip
+    ok 5 - tip
+      ---
+      duration_ms: 0.254843
+      type: 'test'
+      ...
+    1..5
+ok 10 - AI quiz validation rejects overlong fields instead of silently truncating meaning
+  ---
+  duration_ms: 2.647931
+  type: 'test'
+  ...
+# Subtest: AI quiz validation preserves values exactly at every documented text limit
+ok 11 - AI quiz validation preserves values exactly at every documented text limit
+  ---
+  duration_ms: 1.688999
+  type: 'test'
+  ...
+# Subtest: AI provider termination metadata rejects truncated and filtered output even when JSON parses
+    # Subtest: OpenAI length
+    ok 1 - OpenAI length
+      ---
+      duration_ms: 0.260622
+      type: 'test'
+      ...
+    # Subtest: OpenAI content filter
+    ok 2 - OpenAI content filter
+      ---
+      duration_ms: 0.288574
+      type: 'test'
+      ...
+    # Subtest: Anthropic max tokens
+    ok 3 - Anthropic max tokens
+      ---
+      duration_ms: 0.26655
+      type: 'test'
+      ...
+    # Subtest: Anthropic refusal
+    ok 4 - Anthropic refusal
+      ---
+      duration_ms: 0.19949
+      type: 'test'
+      ...
+    1..4
+ok 12 - AI provider termination metadata rejects truncated and filtered output even when JSON parses
+  ---
+  duration_ms: 1.365753
+  type: 'test'
+  ...
+# Subtest: AI hardening combines fragmented UTF-8, termination metadata and an adaptive three-question quiz
+ok 13 - AI hardening combines fragmented UTF-8, termination metadata and an adaptive three-question quiz
+  ---
+  duration_ms: 8.428342
+  type: 'test'
+  ...
+# Subtest: AI provider response rejects an oversized declared Content-Length before reading
+ok 14 - AI provider response rejects an oversized declared Content-Length before reading
+  ---
+  duration_ms: 0.351599
+  type: 'test'
+  ...
+# Subtest: AI provider response cancels a stream that exceeds the byte limit without a length header
+ok 15 - AI provider response cancels a stream that exceeds the byte limit without a length header
+  ---
+  duration_ms: 4.270911
+  type: 'test'
+  ...
+# Subtest: AI provider response keeps a sanitized size refusal when stream cancellation fails
+ok 16 - AI provider response keeps a sanitized size refusal when stream cancellation fails
+  ---
+  duration_ms: 3.360792
+  type: 'test'
+  ...
+# Subtest: AI provider response rejects malformed UTF-8 instead of silently replacing bytes
+ok 17 - AI provider response rejects malformed UTF-8 instead of silently replacing bytes
+  ---
+  duration_ms: 0.604689
+  type: 'test'
+  ...
+# Subtest: AI hardening rejects a streamed truncated envelope before quiz validation
+ok 18 - AI hardening rejects a streamed truncated envelope before quiz validation
+  ---
+  duration_ms: 0.925501
+  type: 'test'
+  ...
+# Subtest: AI hardening classifies a streamed null envelope as invalid rather than retryable
+ok 19 - AI hardening classifies a streamed null envelope as invalid rather than retryable
+  ---
+  duration_ms: 0.38578
+  type: 'test'
+  ...
+# Subtest: AI hardening never exposes provider bodies in JSON or quiz validation errors
+    # Subtest: envelope JSON
+    ok 1 - envelope JSON
+      ---
+      duration_ms: 0.730258
+      type: 'test'
+      ...
+    # Subtest: quiz JSON
+    ok 2 - quiz JSON
+      ---
+      duration_ms: 0.493872
+      type: 'test'
+      ...
+    # Subtest: quiz field
+    ok 3 - quiz field
+      ---
+      duration_ms: 0.274473
+      type: 'test'
+      ...
+    1..3
+ok 20 - AI hardening never exposes provider bodies in JSON or quiz validation errors
+  ---
+  duration_ms: 2.121129
+  type: 'test'
+  ...
+# Subtest: AI provider HTTP 400: permanent rejection is non-retryable and sanitized
+ok 21 - AI provider HTTP 400: permanent rejection is non-retryable and sanitized
+  ---
+  duration_ms: 2.532458
+  type: 'test'
+  ...
+# Subtest: AI provider HTTP 401: permanent rejection is non-retryable and sanitized
+ok 22 - AI provider HTTP 401: permanent rejection is non-retryable and sanitized
+  ---
+  duration_ms: 0.319911
+  type: 'test'
+  ...
+# Subtest: AI provider HTTP 403: permanent rejection is non-retryable and sanitized
+ok 23 - AI provider HTTP 403: permanent rejection is non-retryable and sanitized
+  ---
+  duration_ms: 0.151417
+  type: 'test'
+  ...
+# Subtest: AI provider HTTP 404: permanent rejection is non-retryable and sanitized
+ok 24 - AI provider HTTP 404: permanent rejection is non-retryable and sanitized
+  ---
+  duration_ms: 0.115914
+  type: 'test'
+  ...
+# Subtest: Anthropic HTTP 429: rate limit and numeric Retry-After are normalized identically
+ok 25 - Anthropic HTTP 429: rate limit and numeric Retry-After are normalized identically
+  ---
+  duration_ms: 0.281503
+  type: 'test'
+  ...
+# Subtest: Retry-After malformed, negative, zero and date values never become unsafe delays
+    # Subtest: not-a-number
+    ok 1 - not-a-number
+      ---
+      duration_ms: 0.217868
+      type: 'test'
+      ...
+    # Subtest: -5
+    ok 2 - -5
+      ---
+      duration_ms: 0.1265
+      type: 'test'
+      ...
+    # Subtest: 0
+    ok 3 - 0
+      ---
+      duration_ms: 0.259891
+      type: 'test'
+      ...
+    # Subtest: Wed, 21 Oct 2015 07:28:00 GMT
+    ok 4 - Wed, 21 Oct 2015 07:28:00 GMT
+      ---
+      duration_ms: 0.462556
+      type: 'test'
+      ...
+    1..4
+ok 26 - Retry-After malformed, negative, zero and date values never become unsafe delays
+  ---
+  duration_ms: 1.50358
+  type: 'test'
+  ...
+# Subtest: network exceptions are converted to a retryable sanitized provider error
+ok 27 - network exceptions are converted to a retryable sanitized provider error
+  ---
+  duration_ms: 0.334562
+  type: 'test'
+  ...
+# Subtest: Anthropic permanent HTTP rejection does not expose provider response bodies
+ok 28 - Anthropic permanent HTTP rejection does not expose provider response bodies
+  ---
+  duration_ms: 0.187371
+  type: 'test'
+  ...
+# Subtest: AI provider HTTP 500: server failures are retryable and sanitized
+ok 29 - AI provider HTTP 500: server failures are retryable and sanitized
+  ---
+  duration_ms: 0.203936
+  type: 'test'
+  ...
+# Subtest: AI provider HTTP 502: server failures are retryable and sanitized
+ok 30 - AI provider HTTP 502: server failures are retryable and sanitized
+  ---
+  duration_ms: 0.15984
+  type: 'test'
+  ...
+# Subtest: AI provider HTTP 503: server failures are retryable and sanitized
+ok 31 - AI provider HTTP 503: server failures are retryable and sanitized
+  ---
+  duration_ms: 0.145939
+  type: 'test'
+  ...
+# Subtest: AI provider HTTP 599: server failures are retryable and sanitized
+ok 32 - AI provider HTTP 599: server failures are retryable and sanitized
+  ---
+  duration_ms: 0.081072
+  type: 'test'
+  ...
+# Subtest: Retry-After decimal values are floored and large delays are capped at five minutes
+    # Subtest: 17.9
+    ok 1 - 17.9
+      ---
+      duration_ms: 0.148713
+      type: 'test'
+      ...
+    # Subtest: 301
+    ok 2 - 301
+      ---
+      duration_ms: 0.134753
+      type: 'test'
+      ...
+    # Subtest: 86400
+    ok 3 - 86400
+      ---
+      duration_ms: 0.090436
+      type: 'test'
+      ...
+    1..3
+ok 33 - Retry-After decimal values are floored and large delays are capped at five minutes
+  ---
+  duration_ms: 1.057841
+  type: 'test'
+  ...
+# Subtest: OpenAI malformed envelope null is classified as invalid response
+ok 34 - OpenAI malformed envelope null is classified as invalid response
+  ---
+  duration_ms: 1.79574
+  type: 'test'
+  ...
+# Subtest: OpenAI malformed envelope [] is classified as invalid response
+ok 35 - OpenAI malformed envelope [] is classified as invalid response
+  ---
+  duration_ms: 0.846372
+  type: 'test'
+  ...
+# Subtest: OpenAI malformed envelope "not-an-object" is classified as invalid response
+ok 36 - OpenAI malformed envelope "not-an-object" is classified as invalid response
+  ---
+  duration_ms: 0.143406
+  type: 'test'
+  ...
+# Subtest: OpenAI malformed envelope {"choices":null} is classified as invalid response
+ok 37 - OpenAI malformed envelope {"choices":null} is classified as invalid response
+  ---
+  duration_ms: 0.10627
+  type: 'test'
+  ...
+# Subtest: Anthropic malformed envelope null is classified as invalid response
+ok 38 - Anthropic malformed envelope null is classified as invalid response
+  ---
+  duration_ms: 0.218719
+  type: 'test'
+  ...
+# Subtest: Anthropic malformed envelope [] is classified as invalid response
+ok 39 - Anthropic malformed envelope [] is classified as invalid response
+  ---
+  duration_ms: 0.137737
+  type: 'test'
+  ...
+# Subtest: Anthropic malformed envelope "not-an-object" is classified as invalid response
+ok 40 - Anthropic malformed envelope "not-an-object" is classified as invalid response
+  ---
+  duration_ms: 0.096385
+  type: 'test'
+  ...
+# Subtest: Anthropic malformed envelope {"content":"not-an-array"} is classified as invalid response
+ok 41 - Anthropic malformed envelope {"content":"not-an-array"} is classified as invalid response
+  ---
+  duration_ms: 0.213271
+  type: 'test'
+  ...
+# Subtest: Anthropic malformed envelope {"content":[{"type":"text","text":42}]} is classified as invalid response
+ok 42 - Anthropic malformed envelope {"content":[{"type":"text","text":42}]} is classified as invalid response
+  ---
+  duration_ms: 0.514444
+  type: 'test'
+  ...
+# Subtest: OpenAI adapter sends images server-side and accepts eight questions as the upper bound
+ok 43 - OpenAI adapter sends images server-side and accepts eight questions as the upper bound
+  ---
+  duration_ms: 3.925092
+  type: 'test'
+  ...
+# Subtest: Anthropic adapter validates provider JSON and keeps credentials in server headers
+ok 44 - Anthropic adapter validates provider JSON and keeps credentials in server headers
+  ---
+  duration_ms: 0.470978
+  type: 'test'
+  ...
+# Subtest: AI adapter rejects an unconfigured provider without making a network request
+ok 45 - AI adapter rejects an unconfigured provider without making a network request
+  ---
+  duration_ms: 0.433382
+  type: 'test'
+  ...
+# Subtest: AI adapter keeps the agreed empty-questions output for an unusable source
+ok 46 - AI adapter keeps the agreed empty-questions output for an unusable source
+  ---
+  duration_ms: 0.185108
+  type: 'test'
+  ...
+# Subtest: M168 images: magic bytes are checked against the declared MIME type
+ok 47 - M168 images: magic bytes are checked against the declared MIME type
+  ---
+  duration_ms: 0.347272
+  type: 'test'
+  ...
+# Subtest: M168 images: oversized pixel count and dimensions are refused
+ok 48 - M168 images: oversized pixel count and dimensions are refused
+  ---
+  duration_ms: 0.210607
+  type: 'test'
+  ...
+# Subtest: M168 provider errors: 429 is rate limited with a bounded Retry-After
+ok 49 - M168 provider errors: 429 is rate limited with a bounded Retry-After
+  ---
+  duration_ms: 0.260702
+  type: 'test'
+  ...
+# Subtest: M168 provider errors: 5xx is retryable and never leaks the provider body
+ok 50 - M168 provider errors: 5xx is retryable and never leaks the provider body
+  ---
+  duration_ms: 0.197427
+  type: 'test'
+  ...
+# Subtest: M168 provider errors: unreadable JSON is AI_RESPONSE_INVALID, invalid quiz is AI_QUIZ_INVALID
+ok 51 - M168 provider errors: unreadable JSON is AI_RESPONSE_INVALID, invalid quiz is AI_QUIZ_INVALID
+  ---
+  duration_ms: 0.701775
+  type: 'test'
+  ...
+# Subtest: M168 quiz validation: numerically equivalent choices and duplicated questions are refused
+ok 52 - M168 quiz validation: numerically equivalent choices and duplicated questions are refused
+  ---
+  duration_ms: 0.636216
+  type: 'test'
+  ...
+# Subtest: M168 timeout: a silent provider ends in AI_PROVIDER_TIMEOUT (504, retryable)
+ok 53 - M168 timeout: a silent provider ends in AI_PROVIDER_TIMEOUT (504, retryable)
+  ---
+  duration_ms: 1001.631613
+  type: 'test'
+  ...
+# Subtest: M168 cancellation: a client abort is distinguished from a provider timeout
+ok 54 - M168 cancellation: a client abort is distinguished from a provider timeout
+  ---
+  duration_ms: 0.61843
+  type: 'test'
+  ...
+# Subtest: M168 zero retry: exactly one provider call per generation, even on retryable errors
+ok 55 - M168 zero retry: exactly one provider call per generation, even on retryable errors
+  ---
+  duration_ms: 0.177557
+  type: 'test'
+  ...
+# Subtest: automated catalogue validation accepts two concordant independent domain sources
+ok 56 - automated catalogue validation accepts two concordant independent domain sources
+  ---
+  duration_ms: 0.87137
+  type: 'test'
+  ...
+# Subtest: human catalogue validation records sensitive contradictory review and resolution
+ok 57 - human catalogue validation records sensitive contradictory review and resolution
+  ---
+  duration_ms: 0.105759
+  type: 'test'
+  ...
+# Subtest: automated catalogue validation rejects insufficient, dependent and Wikipedia-only provenance
+ok 58 - automated catalogue validation rejects insufficient, dependent and Wikipedia-only provenance
+  ---
+  duration_ms: 0.457167
+  type: 'test'
+  ...
+# Subtest: automated catalogue validation rejects contradiction, sensitive context and uncorroborated explanations
+ok 59 - automated catalogue validation rejects contradiction, sensitive context and uncorroborated explanations
+  ---
+  duration_ms: 0.144647
+  type: 'test'
+  ...
+# Subtest: catalogue evidence rejects future consultation and approval dates
+ok 60 - catalogue evidence rejects future consultation and approval dates
+  ---
+  duration_ms: 0.177607
+  type: 'test'
+  ...
+# Subtest: documents : conserve uniquement les tentatives locales pending bien formées et les normalise
+ok 61 - documents : conserve uniquement les tentatives locales pending bien formées et les normalise
+  ---
+  duration_ms: 1.050309
+  type: 'test'
+  ...
+# Subtest: documents : la ligne serveur remplace entièrement les champs locaux pour un attemptId confirmé
+ok 62 - documents : la ligne serveur remplace entièrement les champs locaux pour un attemptId confirmé
+  ---
+  duration_ms: 0.123476
+  type: 'test'
+  ...
+# Subtest: documents : rejette les entrées malformées, confirmées localement ou d’un autre profil
+ok 63 - documents : rejette les entrées malformées, confirmées localement ou d’un autre profil
+  ---
+  duration_ms: 0.217226
+  type: 'test'
+  ...
+# Subtest: documents : déduplique les attemptId locaux et trie les entrées par date
+ok 64 - documents : déduplique les attemptId locaux et trie les entrées par date
+  ---
+  duration_ms: 0.173441
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 target validation happens before any database transaction
+ok 65 - P9-R5 L1 target validation happens before any database transaction
+  ---
+  duration_ms: 1.235557
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 successful purge uses the documented dependency order
+ok 66 - P9-R5 L1 successful purge uses the documented dependency order
+  ---
+  duration_ms: 1.954408
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 adult, converted, shared and active-operation targets are refused before deletion
+ok 67 - P9-R5 L1 adult, converted, shared and active-operation targets are refused before deletion
+  ---
+  duration_ms: 0.754745
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 absence is stable and does not fabricate a purge receipt
+ok 68 - P9-R5 L1 absence is stable and does not fabricate a purge receipt
+  ---
+  duration_ms: 0.192209
+  type: 'test'
+  ...
+# Subtest: P9-R5 L1 injected failure after Auth deletion rolls back and sanitizes details
+ok 69 - P9-R5 L1 injected failure after Auth deletion rolls back and sanitizes details
+  ---
+  duration_ms: 1.344061
+  type: 'test'
+  ...
+# Subtest: B1 L1 session claims distinguish anonymous, password and email OTP proofs
+ok 70 - B1 L1 session claims distinguish anonymous, password and email OTP proofs
+  ---
+  duration_ms: 1.260936
+  type: 'test'
+  ...
+# Subtest: B1 L1 email normalization is strict and stable
+ok 71 - B1 L1 email normalization is strict and stable
+  ---
+  duration_ms: 0.23937
+  type: 'test'
+  ...
+# Subtest: B1 L1 real conversion proof requires confirmed identity, OTP and a new session
+ok 72 - B1 L1 real conversion proof requires confirmed identity, OTP and a new session
+  ---
+  duration_ms: 0.128163
+  type: 'test'
+  ...
+# Subtest: B1 L1 guest and adult guards are not interchangeable
+ok 73 - B1 L1 guest and adult guards are not interchangeable
+  ---
+  duration_ms: 0.236886
+  type: 'test'
+  ...
+# Subtest: B2 L1 guest credit is total, server-computed and reserves without debiting
+ok 74 - B2 L1 guest credit is total, server-computed and reserves without debiting
+  ---
+  duration_ms: 0.839713
+  type: 'test'
+  ...
+# Subtest: B2 L1 transfer view preserves the exact balance and legacy overage never creates credit
+ok 75 - B2 L1 transfer view preserves the exact balance and legacy overage never creates credit
+  ---
+  duration_ms: 0.380973
+  type: 'test'
+  ...
+# Subtest: historical catalogue preserves 56 legacy entries alongside thirty-eight editorial additions
+ok 76 - historical catalogue preserves 56 legacy entries alongside thirty-eight editorial additions
+  ---
+  duration_ms: 0.572631
+  type: 'test'
+  ...
+# Subtest: lesson identifiers are unique and lookup map covers every entry
+ok 77 - lesson identifiers are unique and lookup map covers every entry
+  ---
+  duration_ms: 0.754525
+  type: 'test'
+  ...
+# Subtest: every catalogue entry has complete non-empty pedagogical metadata
+ok 78 - every catalogue entry has complete non-empty pedagogical metadata
+  ---
+  duration_ms: 0.32634
+  type: 'test'
+  ...
+# Subtest: unknown, malformed and non-string identifiers are rejected
+ok 79 - unknown, malformed and non-string identifiers are rejected
+  ---
+  duration_ms: 0.07991
+  type: 'test'
+  ...
+# Subtest: catalogue and entries are immutable
+ok 80 - catalogue and entries are immutable
+  ---
+  duration_ms: 0.122044
+  type: 'test'
+  ...
+# Subtest: Corpus cas 5/6/7 (plusieurs pages, répétitions) : questions dupliquées refusées avant publication
+ok 81 - Corpus cas 5/6/7 (plusieurs pages, répétitions) : questions dupliquées refusées avant publication
+  ---
+  duration_ms: 2.920682
+  type: 'test'
+  ...
+# Subtest: Corpus cas 15/22 (formules, ambiguïté) : choix numériquement équivalents refusés
+ok 82 - Corpus cas 15/22 (formules, ambiguïté) : choix numériquement équivalents refusés
+  ---
+  duration_ms: 0.42532
+  type: 'test'
+  ...
+# Subtest: Corpus cas 19/20/21 (hors sujet) : questions vides = source inutilisable, pas un quiz publiable
+ok 83 - Corpus cas 19/20/21 (hors sujet) : questions vides = source inutilisable, pas un quiz publiable
+  ---
+  duration_ms: 0.515786
+  type: 'test'
+  ...
+# Subtest: Corpus structure : 1 à 8 questions publiables, 9 refusé
+ok 84 - Corpus structure : 1 à 8 questions publiables, 9 refusé
+  ---
+  duration_ms: 1.066583
+  type: 'test'
+  ...
+# Subtest: Corpus structure : index de bonne réponse invalide, explication ou astuce absente = refus
+ok 85 - Corpus structure : index de bonne réponse invalide, explication ou astuce absente = refus
+  ---
+  duration_ms: 0.732932
+  type: 'test'
+  ...
+# Subtest: Corpus structure : JSON illisible distingué du schéma métier invalide
+ok 86 - Corpus structure : JSON illisible distingué du schéma métier invalide
+  ---
+  duration_ms: 0.468194
+  type: 'test'
+  ...
+# Subtest: Corpus structure : un quiz valide passe la validation (témoin négatif du refus)
+ok 87 - Corpus structure : un quiz valide passe la validation (témoin négatif du refus)
+  ---
+  duration_ms: 0.397899
+  type: 'test'
+  ...
+# Subtest: M171/M198 L1 — 1, 2, 4, 5, 7 et 8 questions valides sont conservées sans remplissage
+    # Subtest: 1 question
+    ok 1 - 1 question
+      ---
+      duration_ms: 3.432671
+      type: 'test'
+      ...
+    # Subtest: 2 questions
+    ok 2 - 2 questions
+      ---
+      duration_ms: 0.453542
+      type: 'test'
+      ...
+    # Subtest: 4 questions
+    ok 3 - 4 questions
+      ---
+      duration_ms: 0.408724
+      type: 'test'
+      ...
+    # Subtest: 5 questions
+    ok 4 - 5 questions
+      ---
+      duration_ms: 0.2927
+      type: 'test'
+      ...
+    # Subtest: 7 questions
+    ok 5 - 7 questions
+      ---
+      duration_ms: 0.285209
+      type: 'test'
+      ...
+    # Subtest: 8 questions
+    ok 6 - 8 questions
+      ---
+      duration_ms: 0.268604
+      type: 'test'
+      ...
+    1..6
+ok 88 - M171/M198 L1 — 1, 2, 4, 5, 7 et 8 questions valides sont conservées sans remplissage
+  ---
+  duration_ms: 5.915644
+  type: 'test'
+  ...
+# Subtest: M171 L1 — une source pauvre peut produire un quiz court
+ok 89 - M171 L1 — une source pauvre peut produire un quiz court
+  ---
+  duration_ms: 0.185468
+  type: 'test'
+  ...
+# Subtest: M171 L1 — zéro question reste la sortie source inexploitable et neuf est refusé
+ok 90 - M171 L1 — zéro question reste la sortie source inexploitable et neuf est refusé
+  ---
+  duration_ms: 1.42329
+  type: 'test'
+  ...
+# Subtest: M171 L1 — question incomplète et réponse invalide sont refusées
+ok 91 - M171 L1 — question incomplète et réponse invalide sont refusées
+  ---
+  duration_ms: 0.712001
+  type: 'test'
+  ...
+# Subtest: M171 L1 — choix équivalents et doublons exacts restent refusés
+ok 92 - M171 L1 — choix équivalents et doublons exacts restent refusés
+  ---
+  duration_ms: 0.341393
+  type: 'test'
+  ...
+# Subtest: M198 L1 — expectedQuestionCount est refusé sans changer le mode adaptatif
+ok 93 - M198 L1 — expectedQuestionCount est refusé sans changer le mode adaptatif
+  ---
+  duration_ms: 0.417938
+  type: 'test'
+  ...
+# Subtest: M171 L1 — les instructions OpenAI et Anthropic demandent des questions justifiées sans objectif de huit
+ok 94 - M171 L1 — les instructions OpenAI et Anthropic demandent des questions justifiées sans objectif de huit
+  ---
+  duration_ms: 0.529396
+  type: 'test'
+  ...
+# Subtest: M171 normalization: question duplicates differing only by case are rejected
+ok 95 - M171 normalization: question duplicates differing only by case are rejected
+  ---
+  duration_ms: 2.210794
+  type: 'test'
+  ...
+# Subtest: M171 normalization: repeated whitespace and surrounding whitespace do not bypass duplicate detection
+ok 96 - M171 normalization: repeated whitespace and surrounding whitespace do not bypass duplicate detection
+  ---
+  duration_ms: 0.42573
+  type: 'test'
+  ...
+# Subtest: M171 normalization: canonically equivalent Unicode accents are treated as duplicates
+ok 97 - M171 normalization: canonically equivalent Unicode accents are treated as duplicates
+  ---
+  duration_ms: 0.431419
+  type: 'test'
+  ...
+# Subtest: M171 normalization: choices differing only by case or whitespace are rejected
+ok 98 - M171 normalization: choices differing only by case or whitespace are rejected
+  ---
+  duration_ms: 0.187272
+  type: 'test'
+  ...
+# Subtest: M171 normalization: one to eight question counts remain valid at the untested middle boundaries
+    # Subtest: 3 questions
+    ok 1 - 3 questions
+      ---
+      duration_ms: 0.944089
+      type: 'test'
+      ...
+    # Subtest: 4 questions
+    ok 2 - 4 questions
+      ---
+      duration_ms: 0.310227
+      type: 'test'
+      ...
+    # Subtest: 6 questions
+    ok 3 - 6 questions
+      ---
+      duration_ms: 0.315484
+      type: 'test'
+      ...
+    1..3
+ok 99 - M171 normalization: one to eight question counts remain valid at the untested middle boundaries
+  ---
+  duration_ms: 1.918815
+  type: 'test'
+  ...
+# Subtest: M176 — volume, jours, records, étoiles et révisions ne débloquent aucun nouveau badge
+ok 100 - M176 — volume, jours, records, étoiles et révisions ne débloquent aucun nouveau badge
+  ---
+  duration_ms: 29.412431
+  type: 'test'
+  ...
+# Subtest: M176 — tous les badges historiques acquis restent présents sans nouvelle éligibilité
+ok 101 - M176 — tous les badges historiques acquis restent présents sans nouvelle éligibilité
+  ---
+  duration_ms: 0.449987
+  type: 'test'
+  ...
+# Subtest: M176 — les cinq récompenses pédagogiques et leurs seuils existants sont conservés
+ok 102 - M176 — les cinq récompenses pédagogiques et leurs seuils existants sont conservés
+  ---
+  duration_ms: 1.740727
+  type: 'test'
+  ...
+# Subtest: M176 — les tentatives répétées ne gonflent ni la maîtrise ni les badges de leçon
+ok 103 - M176 — les tentatives répétées ne gonflent ni la maîtrise ni les badges de leçon
+  ---
+  duration_ms: 5.220669
+  type: 'test'
+  ...
+# Subtest: M176 — interruption et inactivité ne retirent aucun acquis et ne créent aucune perte
+ok 104 - M176 — interruption et inactivité ne retirent aucun acquis et ne créent aucune perte
+  ---
+  duration_ms: 0.467533
+  type: 'test'
+  ...
+# Subtest: M176 — aucune nouvelle étoile automatique pour présence, score, record ou répétition
+ok 105 - M176 — aucune nouvelle étoile automatique pour présence, score, record ou répétition
+  ---
+  duration_ms: 0.265008
+  type: 'test'
+  ...
+# Subtest: M177 la normalisation M174 conserve médias, sources, feedback et transfert
+ok 106 - M177 la normalisation M174 conserve médias, sources, feedback et transfert
+  ---
+  duration_ms: 5.246828
+  type: 'test'
+  ...
+# Subtest: M177 les dossiers incomplets et médias invalides sont refusés à la soumission
+ok 107 - M177 les dossiers incomplets et médias invalides sont refusés à la soumission
+  ---
+  duration_ms: 5.002311
+  type: 'test'
+  ...
+# Subtest: M177 un ancien payload reste normalisé sans nouveau champ
+ok 108 - M177 un ancien payload reste normalisé sans nouveau champ
+  ---
+  duration_ms: 0.609817
+  type: 'test'
+  ...
+# Subtest: M177 le candidat réel est distinct, complet et jamais validé ou publié
+ok 109 - M177 le candidat réel est distinct, complet et jamais validé ou publié
+  ---
+  duration_ms: 3.344528
+  type: 'test'
+  ...
+# Subtest: M177 les sources primaires et la nuance de calendrier sont traçables
+ok 110 - M177 les sources primaires et la nuance de calendrier sont traçables
+  ---
+  duration_ms: 2.200479
+  type: 'test'
+  ...
+# Subtest: M177 la géométrie, les réponses et les schémas correspondent exactement
+ok 111 - M177 la géométrie, les réponses et les schémas correspondent exactement
+  ---
+  duration_ms: 21.332624
+  type: 'test'
+  ...
+# Subtest: M177 le mapping M174 est cohérent, valide et reste sous la limite HTTP
+ok 112 - M177 le mapping M174 est cohérent, valide et reste sous la limite HTTP
+  ---
+  duration_ms: 15.242477
+  type: 'test'
+  ...
+# Subtest: M178 la passe unique produit majoritairement du SIMPLE et default les anciennes réponses
+ok 113 - M178 la passe unique produit majoritairement du SIMPLE et default les anciennes réponses
+  ---
+  duration_ms: 3.169676
+  type: 'test'
+  ...
+# Subtest: M178 une interaction physique justifiée est conservée sans appel média
+ok 114 - M178 une interaction physique justifiée est conservée sans appel média
+  ---
+  duration_ms: 0.49182
+  type: 'test'
+  ...
+# Subtest: M178 une question visuelle valide traverse la même passe avec média, sources et provenance
+ok 115 - M178 une question visuelle valide traverse la même passe avec média, sources et provenance
+  ---
+  duration_ms: 3.079039
+  type: 'test'
+  ...
+# Subtest: M178 VISUEL sans média et INTERACTIF décoratif sont refusés sans retry
+ok 116 - M178 VISUEL sans média et INTERACTIF décoratif sont refusés sans retry
+  ---
+  duration_ms: 1.028807
+  type: 'test'
+  ...
+# Subtest: M178 le mélange conserve la classification et fige les choix à feedback ciblé
+ok 117 - M178 le mélange conserve la classification et fige les choix à feedback ciblé
+  ---
+  duration_ms: 0.986123
+  type: 'test'
+  ...
+# Subtest: M178 le catalogue conserve classification, interaction et empreinte média dans la version
+ok 118 - M178 le catalogue conserve classification, interaction et empreinte média dans la version
+  ---
+  duration_ms: 2.951458
+  type: 'test'
+  ...
+# Subtest: M178 une contribution de production sans classification est refusée
+ok 119 - M178 une contribution de production sans classification est refusée
+  ---
+  duration_ms: 1.095306
+  type: 'test'
+  ...
+# Subtest: M178 une révision refuse la recopie normalisée et accepte une question distincte
+ok 120 - M178 une révision refuse la recopie normalisée et accepte une question distincte
+  ---
+  duration_ms: 0.208393
+  type: 'test'
+  ...
+# Subtest: M178 le hash des générations photo legacy reste strictement inchangé
+ok 121 - M178 le hash des générations photo legacy reste strictement inchangé
+  ---
+  duration_ms: 0.384579
+  type: 'test'
+  ...
+# Subtest: M182 backend — la normalisation M174 conserve le cours, les champs question et les liens M180
+ok 122 - M182 backend — la normalisation M174 conserve le cours, les champs question et les liens M180
+  ---
+  duration_ms: 10.896533
+  type: 'test'
+  ...
+# Subtest: M182 backend — le contenu éditorial participe à la version immuable
+ok 123 - M182 backend — le contenu éditorial participe à la version immuable
+  ---
+  duration_ms: 3.974215
+  type: 'test'
+  ...
+# Subtest: M182 backend — les additions mal formées ou privées sont refusées fail-closed
+ok 124 - M182 backend — les additions mal formées ou privées sont refusées fail-closed
+  ---
+  duration_ms: 3.466411
+  type: 'test'
+  ...
+# Subtest: M182 backend — un ancien payload sans additions reste accepte et inchange dans son contrat
+ok 125 - M182 backend — un ancien payload sans additions reste accepte et inchange dans son contrat
+  ---
+  duration_ms: 0.344969
+  type: 'test'
+  ...
+# Subtest: M182 CLI — le rapport local expose les candidats sans soumettre ni publier
+ok 126 - M182 CLI — le rapport local expose les candidats sans soumettre ni publier
+  ---
+  duration_ms: 38.72335
+  type: 'test'
+  ...
+# Subtest: M182 CLI — les bindings rendent la source prête sans aucune commande de publication
+ok 127 - M182 CLI — les bindings rendent la source prête sans aucune commande de publication
+  ---
+  duration_ms: 73.220837
+  type: 'test'
+  ...
+# Subtest: M182 CLI — un lot mal formé produit des erreurs stables et aucun candidat
+ok 128 - M182 CLI — un lot mal formé produit des erreurs stables et aucun candidat
+  ---
+  duration_ms: 32.578422
+  type: 'test'
+  ...
+# Subtest: M182 CLI — le précédent lot et les nouvelles versions sont traçables
+ok 129 - M182 CLI — le précédent lot et les nouvelles versions sont traçables
+  ---
+  duration_ms: 38.521327
+  type: 'test'
+  ...
+# Subtest: M182 CLI — les arguments dangereusement ambigus sont refusés sans écraser les entrées
+ok 130 - M182 CLI — les arguments dangereusement ambigus sont refusés sans écraser les entrées
+  ---
+  duration_ms: 86.732301
+  type: 'test'
+  ...
+# Subtest: M182 — le lot fractions/calcul littéral 5e compile avec 16 leçons et reste non soumis/non publié
+ok 131 - M182 — le lot fractions/calcul littéral 5e compile avec 16 leçons et reste non soumis/non publié
+  ---
+  duration_ms: 50.517693
+  type: 'test'
+  ...
+# Subtest: M182 — le lot opérations 5e compile sans soumission ni publication
+ok 132 - M182 — le lot opérations 5e compile sans soumission ni publication
+  ---
+  duration_ms: 17.189755
+  type: 'test'
+  ...
+# Subtest: M182 — les calculs des questions opérations 5e sont cohérents
+ok 133 - M182 — les calculs des questions opérations 5e sont cohérents
+  ---
+  duration_ms: 0.260532
+  type: 'test'
+  ...
+# Subtest: M182 — le deuxième lot de relatifs 5e compile sans soumission ni publication
+ok 134 - M182 — le deuxième lot de relatifs 5e compile sans soumission ni publication
+  ---
+  duration_ms: 15.666194
+  type: 'test'
+  ...
+# Subtest: M182 — le premier lot de relatifs 5e compile sans soumission ni publication
+ok 135 - M182 — le premier lot de relatifs 5e compile sans soumission ni publication
+  ---
+  duration_ms: 11.973703
+  type: 'test'
+  ...
+# Subtest: M182 — le lot 02 de mathématiques 6e compile sans soumission ni publication
+ok 136 - M182 — le lot 02 de mathématiques 6e compile sans soumission ni publication
+  ---
+  duration_ms: 14.036414
+  type: 'test'
+  ...
+# Subtest: politique PIN : 4 à 6 chiffres uniquement
+ok 137 - politique PIN : 4 à 6 chiffres uniquement
+  ---
+  duration_ms: 0.934635
+  type: 'test'
+  ...
+# Subtest: verrouillage serveur : 30 s après 5 échecs puis progressif plafonné à 15 min
+ok 138 - verrouillage serveur : 30 s après 5 échecs puis progressif plafonné à 15 min
+  ---
+  duration_ms: 0.181523
+  type: 'test'
+  ...
+# Subtest: scrypt : dérivation et vérification correctes, sel unique
+ok 139 - scrypt : dérivation et vérification correctes, sel unique
+  ---
+  duration_ms: 152.767514
+  type: 'test'
+  ...
+# Subtest: scrypt : le pepper serveur change le vérificateur (matériel local distinct)
+ok 140 - scrypt : le pepper serveur change le vérificateur (matériel local distinct)
+  ---
+  duration_ms: 96.757294
+  type: 'test'
+  ...
+# Subtest: vérification robuste : sel ou hash invalides ne provoquent pas de fuite
+ok 141 - vérification robuste : sel ou hash invalides ne provoquent pas de fuite
+  ---
+  duration_ms: 48.124885
+  type: 'test'
+  ...
+# Subtest: aucun PIN brut dans les artefacts dérivés
+ok 142 - aucun PIN brut dans les artefacts dérivés
+  ---
+  duration_ms: 24.088877
+  type: 'test'
+  ...
+# Subtest: M184 L1 suppression uses the dependency order and increments family revision once
+ok 143 - M184 L1 suppression uses the dependency order and increments family revision once
+  ---
+  duration_ms: 2.553159
+  type: 'test'
+  ...
+# Subtest: M184 L1 same deletionId is idempotent without another deletion or revision
+ok 144 - M184 L1 same deletionId is idempotent without another deletion or revision
+  ---
+  duration_ms: 0.256515
+  type: 'test'
+  ...
+# Subtest: M184 L1 invalid confirmation does not reauthenticate or open a transaction
+ok 145 - M184 L1 invalid confirmation does not reauthenticate or open a transaction
+  ---
+  duration_ms: 0.385329
+  type: 'test'
+  ...
+# Subtest: M184 L1 foreign, missing and stale targets are refused before deletion
+ok 146 - M184 L1 foreign, missing and stale targets are refused before deletion
+  ---
+  duration_ms: 1.09087
+  type: 'test'
+  ...
+# Subtest: M184 L1 active generation and shared editorial content block deletion
+ok 147 - M184 L1 active generation and shared editorial content block deletion
+  ---
+  duration_ms: 0.402805
+  type: 'test'
+  ...
+# Subtest: M184 L1 injected server failure rolls back and returns a sanitized retryable error
+ok 148 - M184 L1 injected server failure rolls back and returns a sanitized retryable error
+  ---
+  duration_ms: 0.455185
+  type: 'test'
+  ...
+# Subtest: L1 acquired : un badge acquis reste projeté même sans activité éligible
+ok 149 - L1 acquired : un badge acquis reste projeté même sans activité éligible
+  ---
+  duration_ms: 10.885236
+  type: 'test'
+  ...
+# Subtest: L1 acquired : reset 30 jours sans perte du badge acquis (arbitrage 1)
+ok 150 - L1 acquired : reset 30 jours sans perte du badge acquis (arbitrage 1)
+  ---
+  duration_ms: 1.56974
+  type: 'test'
+  ...
+# Subtest: L1 acquired : aucune attribution rétroactive sur la seule base everBest
+ok 151 - L1 acquired : aucune attribution rétroactive sur la seule base everBest
+  ---
+  duration_ms: 0.694044
+  type: 'test'
+  ...
+# Subtest: L1 acquired : les badges inconnus ou dupliqués sont ignorés, ordre catalogue stable
+ok 152 - L1 acquired : les badges inconnus ou dupliqués sont ignorés, ordre catalogue stable
+  ---
+  duration_ms: 0.44538
+  type: 'test'
+  ...
+# Subtest: Paris spring DST transition follows local calendar days, not 24-hour durations
+ok 153 - Paris spring DST transition follows local calendar days, not 24-hour durations
+  ---
+  duration_ms: 10.73482
+  type: 'test'
+  ...
+# Subtest: Paris autumn DST transition follows local calendar days, not 24-hour durations
+ok 154 - Paris autumn DST transition follows local calendar days, not 24-hour durations
+  ---
+  duration_ms: 1.019392
+  type: 'test'
+  ...
+# Subtest: configured timezone, not host timezone, defines pedagogical days
+ok 155 - configured timezone, not host timezone, defines pedagogical days
+  ---
+  duration_ms: 0.612351
+  type: 'test'
+  ...
+# Subtest: invalid IANA timezones fail explicitly
+ok 156 - invalid IANA timezones fail explicitly
+  ---
+  duration_ms: 0.400752
+  type: 'test'
+  ...
+# Subtest: the repeated autumn hour remains one pedagogical day
+ok 157 - the repeated autumn hour remains one pedagogical day
+  ---
+  duration_ms: 0.443627
+  type: 'test'
+  ...
+# Subtest: multiple attempts on one local day do not create a series
+ok 158 - multiple attempts on one local day do not create a series
+  ---
+  duration_ms: 0.377398
+  type: 'test'
+  ...
+# Subtest: lesson current best keeps its score at 29 local days and resets at exactly 30
+ok 159 - lesson current best keeps its score at 29 local days and resets at exactly 30
+  ---
+  duration_ms: 0.861405
+  type: 'test'
+  ...
+# Subtest: permanently acquired badges survive projections with no currently eligible badges
+ok 160 - permanently acquired badges survive projections with no currently eligible badges
+  ---
+  duration_ms: 10.990384
+  type: 'test'
+  ...
+# Subtest: revision days remain historical without unlocking personalization tiers
+ok 161 - revision days remain historical without unlocking personalization tiers
+  ---
+  duration_ms: 10.159404
+  type: 'test'
+  ...
+# Subtest: multiple revision attempts on one pedagogical day retain a single historical day
+ok 162 - multiple revision attempts on one pedagogical day retain a single historical day
+  ---
+  duration_ms: 0.368564
+  type: 'test'
+  ...
+# Subtest: acquired badges are deduplicated and returned in canonical order
+ok 163 - acquired badges are deduplicated and returned in canonical order
+  ---
+  duration_ms: 0.290576
+  type: 'test'
+  ...
+# Subtest: multiple completions on one Paris day do not create a daily series
+ok 164 - multiple completions on one Paris day do not create a daily series
+  ---
+  duration_ms: 11.005617
+  type: 'test'
+  ...
+# Subtest: same-day input order cannot change activity projection
+ok 165 - same-day input order cannot change activity projection
+  ---
+  duration_ms: 4.143439
+  type: 'test'
+  ...
+# Subtest: a missed full Paris day causes no reward loss
+ok 166 - a missed full Paris day causes no reward loss
+  ---
+  duration_ms: 0.463427
+  type: 'test'
+  ...
+# Subtest: empty profile produces a zero projection and no unlocked badges
+ok 167 - empty profile produces a zero projection and no unlocked badges
+  ---
+  duration_ms: 11.784017
+  type: 'test'
+  ...
+# Subtest: photo counters exclude training, revision and bonus attempts
+ok 168 - photo counters exclude training, revision and bonus attempts
+  ---
+  duration_ms: 0.823839
+  type: 'test'
+  ...
+# Subtest: Paris day boundaries are used consistently for daily revisions and photo days
+ok 169 - Paris day boundaries are used consistently for daily revisions and photo days
+  ---
+  duration_ms: 0.398059
+  type: 'test'
+  ...
+# Subtest: lesson progress requires a stable lessonId and never matches by title
+ok 170 - lesson progress requires a stable lessonId and never matches by title
+  ---
+  duration_ms: 0.43201
+  type: 'test'
+  ...
+# Subtest: current lesson best resets after 30 days; badge basis is explicit (M165 arbitration)
+ok 171 - current lesson best resets after 30 days; badge basis is explicit (M165 arbitration)
+  ---
+  duration_ms: 0.714774
+  type: 'test'
+  ...
+# Subtest: lesson badges follow the selected basis: e3 after resets (current vs ever)
+ok 172 - lesson badges follow the selected basis: e3 after resets (current vs ever)
+  ---
+  duration_ms: 1.105572
+  type: 'test'
+  ...
+# Subtest: a bonus neither restores a series nor counts as a photo quiz
+ok 173 - a bonus neither restores a series nor counts as a photo quiz
+  ---
+  duration_ms: 0.436706
+  type: 'test'
+  ...
+# Subtest: duplicate lesson identifiers and invalid timestamps are rejected
+ok 174 - duplicate lesson identifiers and invalid timestamps are rejected
+  ---
+  duration_ms: 0.290968
+  type: 'test'
+  ...
+# Subtest: DEC-035 client revisions accept only non-negative safe integer numbers
+ok 175 - DEC-035 client revisions accept only non-negative safe integer numbers
+  ---
+  duration_ms: 0.887193
+  type: 'test'
+  ...
+# Subtest: database BIGINT conversion is explicit and bounded
+ok 176 - database BIGINT conversion is explicit and bounded
+  ---
+  duration_ms: 0.281453
+  type: 'test'
+  ...
+# Subtest: 75 percent and record boundaries grant no automatic reward
+ok 177 - 75 percent and record boundaries grant no automatic reward
+  ---
+  duration_ms: 0.869788
+  type: 'test'
+  ...
+# Subtest: first attempt never receives record bonus without previous best
+ok 178 - first attempt never receives record bonus without previous best
+  ---
+  duration_ms: 0.126129
+  type: 'test'
+  ...
+# Subtest: matching previous best is not a new record
+ok 179 - matching previous best is not a new record
+  ---
+  duration_ms: 0.057366
+  type: 'test'
+  ...
+# Subtest: lower score grants no star and no record
+ok 180 - lower score grants no star and no record
+  ---
+  duration_ms: 0.07318
+  type: 'test'
+  ...
+# Subtest: bonus quiz never grants stars or a record
+ok 181 - bonus quiz never grants stars or a record
+  ---
+  duration_ms: 0.10672
+  type: 'test'
+  ...
+# Subtest: previously granted daily reward preserves historical record detection without stars
+ok 182 - previously granted daily reward preserves historical record detection without stars
+  ---
+  duration_ms: 0.056185
+  type: 'test'
+  ...
+# Subtest: invalid percentages, fractional scores and negative previous bests are rejected
+ok 183 - invalid percentages, fractional scores and negative previous bests are rejected
+  ---
+  duration_ms: 0.437458
+  type: 'test'
+  ...
+# Subtest: a first perfect attempt grants no automatic star and is not a record
+ok 184 - a first perfect attempt grants no automatic star and is not a record
+  ---
+  duration_ms: 0.907414
+  type: 'test'
+  ...
+# Subtest: a repeated attempt grants no star but preserves historical record detection
+ok 185 - a repeated attempt grants no star but preserves historical record detection
+  ---
+  duration_ms: 0.094402
+  type: 'test'
+  ...
+# Subtest: a new record grants no record reward
+ok 186 - a new record grants no record reward
+  ---
+  duration_ms: 0.090616
+  type: 'test'
+  ...
+# Subtest: a non-record score grants no star
+ok 187 - a non-record score grants no star
+  ---
+  duration_ms: 0.057837
+  type: 'test'
+  ...
+# Subtest: a new record below 75 percent grants no star
+ok 188 - a new record below 75 percent grants no star
+  ---
+  duration_ms: 0.088603
+  type: 'test'
+  ...
+# Subtest: bonus quizzes grant no star and preserve bonus record exclusion
+ok 189 - bonus quizzes grant no star and preserve bonus record exclusion
+  ---
+  duration_ms: 0.055433
+  type: 'test'
+  ...
+# Subtest: L1 snapshots : la progression certifiée est additive, les 4 champs de projection sont intacts
+ok 190 - L1 snapshots : la progression certifiée est additive, les 4 champs de projection sont intacts
+  ---
+  duration_ms: 1.970392
+  type: 'test'
+  ...
+# Subtest: L1 snapshots : sans progression, le format historique est strictement préservé
+ok 191 - L1 snapshots : sans progression, le format historique est strictement préservé
+  ---
+  duration_ms: 0.356456
+  type: 'test'
+  ...
+# Subtest: L1 snapshots : historicalState porte la progression des rows
+ok 192 - L1 snapshots : historicalState porte la progression des rows
+  ---
+  duration_ms: 0.097557
+  type: 'test'
+  ...
+# Subtest: L1 snapshots : scope interne DEC-035 vérifié même si le digest étranger est recalculé
+ok 193 - L1 snapshots : scope interne DEC-035 vérifié même si le digest étranger est recalculé
+  ---
+  duration_ms: 0.783368
+  type: 'test'
+  ...
+1..193
+# tests 221
+# suites 0
+# pass 221
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3872.160224

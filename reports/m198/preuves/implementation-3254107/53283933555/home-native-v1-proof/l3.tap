@@ -1,0 +1,913 @@
+TAP version 13
+# Subtest: L3 cycle PIN complet : set, verrouillage persistant, isolation inter-familles, CAS, suppression parentale réauthentifiée, propagation
+ok 1 - L3 cycle PIN complet : set, verrouillage persistant, isolation inter-familles, CAS, suppression parentale réauthentifiée, propagation
+  ---
+  duration_ms: 1500.066214
+  type: 'test'
+  ...
+# Subtest: L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, reprise hors ligne, refus inter-familles
+ok 2 - L3 pont M136/M138 : complétion serveur réelle, étoiles, idempotence, reprise hors ligne, refus inter-familles
+  ---
+  duration_ms: 667.338739
+  type: 'test'
+  ...
+# Subtest: L3 session de quiz : persistance réelle, sync inter-appareils, attribution, fraîcheur, CAS, clear, isolation
+ok 3 - L3 session de quiz : persistance réelle, sync inter-appareils, attribution, fraîcheur, CAS, clear, isolation
+  ---
+  duration_ms: 665.96323
+  type: 'test'
+  ...
+# Subtest: L3 progression certifiée : lessonId immuable, moteur alimenté serveur, projection historique intacte, forgés refusés
+ok 4 - L3 progression certifiée : lessonId immuable, moteur alimenté serveur, projection historique intacte, forgés refusés
+  ---
+  duration_ms: 660.654882
+  type: 'test'
+  ...
+# Subtest: L3 A01 : même operation_id dans deux profils d’une famille reste strictement isolé
+ok 5 - L3 A01 : même operation_id dans deux profils d’une famille reste strictement isolé
+  ---
+  duration_ms: 321.438374
+  type: 'test'
+  ...
+# Subtest: L3 catalogue natif : niveau serveur, leçons canoniques et autorisation inter-familles
+ok 6 - L3 catalogue natif : niveau serveur, leçons canoniques et autorisation inter-familles
+  ---
+  duration_ms: 425.317843
+  type: 'test'
+  ...
+# Subtest: L3 A05 : un quiz conserve son chapitre à travers toutes ses versions
+ok 7 - L3 A05 : un quiz conserve son chapitre à travers toutes ses versions
+  ---
+  duration_ms: 306.651681
+  type: 'test'
+  ...
+# Subtest: L3 A02 : le snapshot PostgreSQL réel passe la validation de scope, digest et progression native
+ok 8 - L3 A02 : le snapshot PostgreSQL réel passe la validation de scope, digest et progression native
+  ---
+  duration_ms: 193.353047
+  type: 'test'
+  ...
+# Subtest: L3 A04 : un journal hors ligne conserve seulement les entrées pending valides et le serveur reste autoritaire
+ok 9 - L3 A04 : un journal hors ligne conserve seulement les entrées pending valides et le serveur reste autoritaire
+  ---
+  duration_ms: 206.890809
+  type: 'test'
+  ...
+# Subtest: L3 M165.1 : badges acquis permanents, niveau serveur, anti-falsification, idempotence, intégrité
+ok 10 - L3 M165.1 : badges acquis permanents, niveau serveur, anti-falsification, idempotence, intégrité
+  ---
+  duration_ms: 855.41562
+  type: 'test'
+  ...
+# Subtest: L3 M165.1 : aucune attribution rétroactive sur everBest (profil sans acquisition serveur)
+ok 11 - L3 M165.1 : aucune attribution rétroactive sur everBest (profil sans acquisition serveur)
+  ---
+  duration_ms: 228.899729
+  type: 'test'
+  ...
+# Subtest: L3 M165.1.1 : révisions profil et famille atomiques, rollback, no-op, second appareil, DEC-035
+ok 12 - L3 M165.1.1 : révisions profil et famille atomiques, rollback, no-op, second appareil, DEC-035
+  ---
+  duration_ms: 474.838785
+  type: 'test'
+  ...
+# Subtest: L3 M168 — publication, idempotence, concurrence, reprise, récupération, quotas, isolation, confidentialité
+    # Subtest: 1. photo valide : publication atomique + document affichable + débit quota unique
+    ok 1 - 1. photo valide : publication atomique + document affichable + débit quota unique
+      ---
+      duration_ms: 334.114142
+      type: 'test'
+      ...
+    # Subtest: 2. même clé + même contenu : résultat restitué, zéro nouvel appel, zéro double débit
+    ok 2 - 2. même clé + même contenu : résultat restitué, zéro nouvel appel, zéro double débit
+      ---
+      duration_ms: 238.953926
+      type: 'test'
+      ...
+    # Subtest: 3. même clé + contenu différent : conflit, zéro appel fournisseur
+    ok 3 - 3. même clé + contenu différent : conflit, zéro appel fournisseur
+      ---
+      duration_ms: 212.646638
+      type: 'test'
+      ...
+    # Subtest: 4. concurrence : deux requêtes simultanées même clé → un seul appel, une seule publication
+    ok 4 - 4. concurrence : deux requêtes simultanées même clé → un seul appel, une seule publication
+      ---
+      duration_ms: 207.645713
+      type: 'test'
+      ...
+    # Subtest: 5. source inutilisable : 422 explicite, aucun débit, aucun quiz publié
+    ok 5 - 5. source inutilisable : 422 explicite, aucun débit, aucun quiz publié
+      ---
+      duration_ms: 205.158782
+      type: 'test'
+      ...
+    # Subtest: 6. 429 fournisseur : failed_retryable + Retry-After borné, puis reprise explicite même clé
+    ok 6 - 6. 429 fournisseur : failed_retryable + Retry-After borné, puis reprise explicite même clé
+      ---
+      duration_ms: 219.648497
+      type: 'test'
+      ...
+    # Subtest: 7. 5xx et timeout : classés failed_retryable, non débités, zéro retry automatique
+    ok 7 - 7. 5xx et timeout : classés failed_retryable, non débités, zéro retry automatique
+      ---
+      duration_ms: 1707.48508
+      type: 'test'
+      ...
+    # Subtest: 8. perte de réponse : récupération GET scopée + re-POST restitué sans nouvel appel
+    ok 8 - 8. perte de réponse : récupération GET scopée + re-POST restitué sans nouvel appel
+      ---
+      duration_ms: 232.543667
+      type: 'test'
+      ...
+    # Subtest: 8a. sauvegarde best legacy conserve la version IA et sa récupération
+    ok 9 - 8a. sauvegarde best legacy conserve la version IA et sa récupération
+      ---
+      duration_ms: 240.571084
+      type: 'test'
+      ...
+    # Subtest: 8a.1. le serveur refuse une sauvegarde IA legacy incomplète ou altérée avant écriture
+    ok 10 - 8a.1. le serveur refuse une sauvegarde IA legacy incomplète ou altérée avant écriture
+      ---
+      duration_ms: 297.135126
+      type: 'test'
+      ...
+    # Subtest: 8b. hash recalculé après altération du contenu à révision constante reste refusé
+    ok 11 - 8b. hash recalculé après altération du contenu à révision constante reste refusé
+      ---
+      duration_ms: 210.534915
+      type: 'test'
+      ...
+    # Subtest: 9. réconciliation après crash : orphelins running → failed_retryable, reprise sûre
+    ok 12 - 9. réconciliation après crash : orphelins running → failed_retryable, reprise sûre
+      ---
+      duration_ms: 181.081737
+      type: 'test'
+      ...
+    # Subtest: 10. isolation inter-familles : aucune récupération croisée
+    ok 13 - 10. isolation inter-familles : aucune récupération croisée
+      ---
+      duration_ms: 388.562027
+      type: 'test'
+      ...
+    # Subtest: 11. quota configuré : blocage à la limite, zéro appel fournisseur, quiz existants jouables
+    ok 14 - 11. quota configuré : blocage à la limite, zéro appel fournisseur, quiz existants jouables
+      ---
+      duration_ms: 214.079312
+      type: 'test'
+      ...
+    # Subtest: 12. validation des entrées : images falsifiées refusées AVANT toute écriture registre
+    ok 15 - 12. validation des entrées : images falsifiées refusées AVANT toute écriture registre
+      ---
+      duration_ms: 190.810715
+      type: 'test'
+      ...
+    # Subtest: 13. confidentialité : ni prompt, ni image, ni empreinte dans les réponses API
+    ok 16 - 13. confidentialité : ni prompt, ni image, ni empreinte dans les réponses API
+      ---
+      duration_ms: 207.321227
+      type: 'test'
+      ...
+    1..16
+ok 13 - L3 M168 — publication, idempotence, concurrence, reprise, récupération, quotas, isolation, confidentialité
+  ---
+  duration_ms: 5298.158614
+  type: 'test'
+  ...
+# Subtest: L3 M171 — questions adaptatives conservées dans toute la chaîne réelle
+    # Subtest: 1, 2, 4, 5, 7 et 8 questions : publication, document, reprise et idempotence
+    ok 1 - 1, 2, 4, 5, 7 et 8 questions : publication, document, reprise et idempotence
+      ---
+      duration_ms: 1303.090878
+      type: 'test'
+      ...
+    # Subtest: 0 question et 9 questions : aucun quiz publié et aucun débit indu
+    ok 2 - 0 question et 9 questions : aucun quiz publié et aucun débit indu
+      ---
+      duration_ms: 389.367115
+      type: 'test'
+      ...
+    # Subtest: 5xx, timeout et réponse perdue : reprise du nombre réel sans double débit
+    ok 3 - 5xx, timeout et réponse perdue : reprise du nombre réel sans double débit
+      ---
+      duration_ms: 1745.452791
+      type: 'test'
+      ...
+    1..3
+ok 14 - L3 M171 — questions adaptatives conservées dans toute la chaîne réelle
+  ---
+  duration_ms: 3438.608265
+  type: 'test'
+  ...
+# Subtest: L3 M198 — champ hérité refusé et anciennes intentions v1 préservées
+    # Subtest: expectedQuestionCount est refusé avant registre, réservation et fournisseur
+    ok 1 - expectedQuestionCount est refusé avant registre, réservation et fournisseur
+      ---
+      duration_ms: 193.081517
+      type: 'test'
+      ...
+    # Subtest: ancien completed v1 restitué à l’identique sans nouvel appel ni débit
+    ok 2 - ancien completed v1 restitué à l’identique sans nouvel appel ni débit
+      ---
+      duration_ms: 223.00012
+      type: 'test'
+      ...
+    # Subtest: ancien échec v1 exige une nouvelle intention v2 explicitée et idempotente
+    ok 3 - ancien échec v1 exige une nouvelle intention v2 explicitée et idempotente
+      ---
+      duration_ms: 228.274618
+      type: 'test'
+      ...
+    1..3
+ok 15 - L3 M198 — champ hérité refusé et anciennes intentions v1 préservées
+  ---
+  duration_ms: 645.051513
+  type: 'test'
+  ...
+# Subtest: L3 AI hardening — refus combinés sans fuite ni débit, puis quiz adaptatif idempotent
+    # Subtest: base64 non canonique refusé avant registre et avant provider
+    ok 1 - base64 non canonique refusé avant registre et avant provider
+      ---
+      duration_ms: 6.073993
+      type: 'test'
+      ...
+    # Subtest: champ trop long refusé sans publication ni débit
+    ok 2 - champ trop long refusé sans publication ni débit
+      ---
+      duration_ms: 14.428119
+      type: 'test'
+      ...
+    # Subtest: sortie tronquée refusée malgré un JSON valide
+    ok 3 - sortie tronquée refusée malgré un JSON valide
+      ---
+      duration_ms: 12.744271
+      type: 'test'
+      ...
+    # Subtest: enveloppe null refusée comme réponse invalide non réessayable
+    ok 4 - enveloppe null refusée comme réponse invalide non réessayable
+      ---
+      duration_ms: 14.928423
+      type: 'test'
+      ...
+    # Subtest: réponse provider au-delà de 1 Mio refusée sans débit
+    ok 5 - réponse provider au-delà de 1 Mio refusée sans débit
+      ---
+      duration_ms: 18.135009
+      type: 'test'
+      ...
+    # Subtest: erreur HTTP provider assainie, réessayable et non débitée
+    ok 6 - erreur HTTP provider assainie, réessayable et non débitée
+      ---
+      duration_ms: 17.45702
+      type: 'test'
+      ...
+    # Subtest: quiz de trois questions publié puis restitué avec un seul débit
+    ok 7 - quiz de trois questions publié puis restitué avec un seul débit
+      ---
+      duration_ms: 23.1807
+      type: 'test'
+      ...
+    1..7
+ok 16 - L3 AI hardening — refus combinés sans fuite ni débit, puis quiz adaptatif idempotent
+  ---
+  duration_ms: 282.609481
+  type: 'test'
+  ...
+# Subtest: L3 M190 — génération, retry et suppression parentale partagent les mêmes verrous et quotas
+ok 17 - L3 M190 — génération, retry et suppression parentale partagent les mêmes verrous et quotas
+  ---
+  duration_ms: 623.925218
+  type: 'test'
+  ...
+# Subtest: M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversion and revocation
+ok 18 - M170-B1 L3: guest separation, atomic bootstrap, permissions, real conversion and revocation
+  ---
+  duration_ms: 1450.902521
+  type: 'test'
+  ...
+# Subtest: M170-B1 L3: un invité peut révoquer ses propres sessions et appareils sans portée cross-compte
+ok 19 - M170-B1 L3: un invité peut révoquer ses propres sessions et appareils sans portée cross-compte
+  ---
+  duration_ms: 141.477021
+  type: 'test'
+  ...
+# Subtest: M170-B1 L3: autoconfirmation never grants adult rights without OTP proof
+ok 20 - M170-B1 L3: autoconfirmation never grants adult rights without OTP proof # SKIP
+  ---
+  duration_ms: 0.258699
+  type: 'test'
+  ...
+# Subtest: M170-B1 L3: conversionStatus refuse un appareil révoqué pendant une lecture concurrente
+ok 21 - M170-B1 L3: conversionStatus refuse un appareil révoqué pendant une lecture concurrente
+  ---
+  duration_ms: 126.21504
+  type: 'test'
+  ...
+# Subtest: M172 — validation graduée, variantes, révocation et intégrité dans le registre officiel
+    # Subtest: quiz personnel et publication technique ne créent aucune autorisation
+    ok 1 - quiz personnel et publication technique ne créent aucune autorisation
+      ---
+      duration_ms: 149.782652
+      type: 'test'
+      ...
+    # Subtest: validation humaine traçable et variante technique globale distincte
+    ok 2 - validation humaine traçable et variante technique globale distincte
+      ---
+      duration_ms: 109.857357
+      type: 'test'
+      ...
+    # Subtest: validation automatisée partielle avec provenance et scoring réel
+    ok 3 - validation automatisée partielle avec provenance et scoring réel
+      ---
+      duration_ms: 69.098701
+      type: 'test'
+      ...
+    # Subtest: sources automatisées insuffisantes refusées sans variante
+    ok 4 - sources automatisées insuffisantes refusées sans variante
+      ---
+      duration_ms: 38.880762
+      type: 'test'
+      ...
+    # Subtest: révocation globale et révocation par question sont fail-closed pour tous les profils
+    ok 5 - révocation globale et révocation par question sont fail-closed pour tous les profils
+      ---
+      duration_ms: 32.19087
+      type: 'test'
+      ...
+    # Subtest: validation périmée exclue sans modifier la version immuable
+    ok 6 - validation périmée exclue sans modifier la version immuable
+      ---
+      duration_ms: 41.68162
+      type: 'test'
+      ...
+    # Subtest: sources privées isolées, identités validées et registre infalsifiable
+    ok 7 - sources privées isolées, identités validées et registre infalsifiable
+      ---
+      duration_ms: 175.588834
+      type: 'test'
+      ...
+    1..7
+ok 22 - M172 — validation graduée, variantes, révocation et intégrité dans le registre officiel
+  ---
+  duration_ms: 926.642508
+  type: 'test'
+  ...
+# Subtest: M173 — catalogue officiel partagé, contributions privées et registrateurs habilités
+    # Subtest: deux familles réelles et un registrateur limité sont créées
+    ok 1 - deux familles réelles et un registrateur limité sont créées
+      ---
+      duration_ms: 490.726332
+      type: 'test'
+      ...
+    # Subtest: les deux familles lisent le même contenu officiel sans copie privée
+    ok 2 - les deux familles lisent le même contenu officiel sans copie privée
+      ---
+      duration_ms: 70.460932
+      type: 'test'
+      ...
+    # Subtest: une seconde contribution identique déduplique et les documents restent privés
+    ok 3 - une seconde contribution identique déduplique et les documents restent privés
+      ---
+      duration_ms: 70.342844
+      type: 'test'
+      ...
+    # Subtest: identité éditoriale stable et nouvelle version sans altération de l’ancienne
+    ok 4 - identité éditoriale stable et nouvelle version sans altération de l’ancienne
+      ---
+      duration_ms: 63.981138
+      type: 'test'
+      ...
+    # Subtest: mutation personnelle sans effet et complétions strictement isolées
+    ok 5 - mutation personnelle sans effet et complétions strictement isolées
+      ---
+      duration_ms: 146.151535
+      type: 'test'
+      ...
+    # Subtest: falsification client et excès de permissions sont refusés
+    ok 6 - falsification client et excès de permissions sont refusés
+      ---
+      duration_ms: 30.561211
+      type: 'test'
+      ...
+    # Subtest: validation partielle, révocation de question et expiration sont globales
+    ok 7 - validation partielle, révocation de question et expiration sont globales
+      ---
+      duration_ms: 103.411614
+      type: 'test'
+      ...
+    # Subtest: révocation globale visible après refresh sans effacer les données personnelles
+    ok 8 - révocation globale visible après refresh sans effacer les données personnelles
+      ---
+      duration_ms: 60.518019
+      type: 'test'
+      ...
+    # Subtest: révocation des permissions et du registrateur ferme les lectures et écritures
+    ok 9 - révocation des permissions et du registrateur ferme les lectures et écritures
+      ---
+      duration_ms: 110.896894
+      type: 'test'
+      ...
+    # Subtest: RLS et privileges publics restent fermés
+    ok 10 - RLS et privileges publics restent fermés
+      ---
+      duration_ms: 0.91195
+      type: 'test'
+      ...
+    1..10
+ok 23 - M173 — catalogue officiel partagé, contributions privées et registrateurs habilités
+  ---
+  duration_ms: 1156.376291
+  type: 'test'
+  ...
+# Subtest: M174 — processus curateur opérationnel sur Auth et PostgreSQL réels
+    # Subtest: identité dérivée du compte, permissions et refus des utilisateurs ordinaires
+    ok 1 - identité dérivée du compte, permissions et refus des utilisateurs ordinaires
+      ---
+      duration_ms: 924.441551
+      type: 'test'
+      ...
+    # Subtest: soumission privée sans publication automatique ni identifiants privés dans la réponse
+    ok 2 - soumission privée sans publication automatique ni identifiants privés dans la réponse
+      ---
+      duration_ms: 43.765395
+      type: 'test'
+      ...
+    # Subtest: filtres, états vides et isolation des contributions entre familles
+    ok 3 - filtres, états vides et isolation des contributions entre familles
+      ---
+      duration_ms: 93.041639
+      type: 'test'
+      ...
+    # Subtest: conflit contributeur, validateur falsifié et preuves automatisées insuffisantes
+    ok 4 - conflit contributeur, validateur falsifié et preuves automatisées insuffisantes
+      ---
+      duration_ms: 64.95244
+      type: 'test'
+      ...
+    # Subtest: publication explicite partielle, partage entre familles et rejeu idempotent
+    ok 5 - publication explicite partielle, partage entre familles et rejeu idempotent
+      ---
+      duration_ms: 57.032441
+      type: 'test'
+      ...
+    # Subtest: modification éditoriale dans une nouvelle version immuable
+    ok 6 - modification éditoriale dans une nouvelle version immuable
+      ---
+      duration_ms: 77.968542
+      type: 'test'
+      ...
+    # Subtest: révocation globale, historique des tentatives et révocation de question en variante entière
+    ok 7 - révocation globale, historique des tentatives et révocation de question en variante entière
+      ---
+      duration_ms: 170.365271
+      type: 'test'
+      ...
+    # Subtest: double publication concurrente sans double autorisation
+    ok 8 - double publication concurrente sans double autorisation
+      ---
+      duration_ms: 72.181691
+      type: 'test'
+      ...
+    # Subtest: validation automatisée corroborée, sources dépendantes, contradictions et expiration
+    ok 9 - validation automatisée corroborée, sources dépendantes, contradictions et expiration
+      ---
+      duration_ms: 2432.474447
+      type: 'test'
+      ...
+    # Subtest: les décisions concurrentes ne permettent pas une validation obsolète à la publication
+    ok 10 - les décisions concurrentes ne permettent pas une validation obsolète à la publication
+      ---
+      duration_ms: 138.368218
+      type: 'test'
+      ...
+    # Subtest: désactivation, réactivation sans permissions automatiques et audit assaini
+    ok 11 - désactivation, réactivation sans permissions automatiques et audit assaini
+      ---
+      duration_ms: 340.212441
+      type: 'test'
+      ...
+    # Subtest: RLS, privilèges publics et immutabilité des preuves
+    ok 12 - RLS, privilèges publics et immutabilité des preuves
+      ---
+      duration_ms: 3.91642
+      type: 'test'
+      ...
+    1..12
+ok 24 - M174 — processus curateur opérationnel sur Auth et PostgreSQL réels
+  ---
+  duration_ms: 4427.512834
+  type: 'test'
+  ...
+# Subtest: M175 — leçon synthétique jouable, deux familles isolées et révocation globale
+    # Subtest: le dossier réel reste pendant et la fixture synthétique est seule soumise
+    ok 1 - le dossier réel reste pendant et la fixture synthétique est seule soumise
+      ---
+      duration_ms: 552.148921
+      type: 'test'
+      ...
+    # Subtest: la famille B relit et publie la même version technique pour les deux familles
+    ok 2 - la famille B relit et publie la même version technique pour les deux familles
+      ---
+      duration_ms: 98.577004
+      type: 'test'
+      ...
+    # Subtest: les tentatives, résultats, snapshots et progressions restent privés dans les deux sens
+    ok 3 - les tentatives, résultats, snapshots et progressions restent privés dans les deux sens
+      ---
+      duration_ms: 162.294178
+      type: 'test'
+      ...
+    # Subtest: révoquer une question masque toute la variante pour les deux familles sans effacer l’historique
+    ok 4 - révoquer une question masque toute la variante pour les deux familles sans effacer l’historique
+      ---
+      duration_ms: 94.408308
+      type: 'test'
+      ...
+    1..4
+ok 25 - M175 — leçon synthétique jouable, deux familles isolées et révocation globale
+  ---
+  duration_ms: 914.313249
+  type: 'test'
+  ...
+# Subtest: L3 M176 — volume, jours, records et révisions ne créent ni badge ni étoile, sans effacer les tentatives
+ok 26 - L3 M176 — volume, jours, records et révisions ne créent ni badge ni étoile, sans effacer les tentatives
+  ---
+  duration_ms: 791.227454
+  type: 'test'
+  ...
+# Subtest: L3 M176 — acquis et étoiles historiques survivent à l’inactivité et à un nouveau record sans récompense
+ok 27 - L3 M176 — acquis et étoiles historiques survivent à l’inactivité et à un nouveau record sans récompense
+  ---
+  duration_ms: 231.08266
+  type: 'test'
+  ...
+# Subtest: L3 M176 — le badge e3 est acquis au troisième nouveau franchissement puis les répétitions ne contournent pas les seuils
+ok 28 - L3 M176 — le badge e3 est acquis au troisième nouveau franchissement puis les répétitions ne contournent pas les seuils
+  ---
+  duration_ms: 630.745815
+  type: 'test'
+  ...
+# Subtest: L3 M176 — répétitions sans maîtrise et ancienne éligibilité ne produisent aucune attribution rétroactive
+ok 29 - L3 M176 — répétitions sans maîtrise et ancienne éligibilité ne produisent aucune attribution rétroactive
+  ---
+  duration_ms: 1031.079498
+  type: 'test'
+  ...
+# Subtest: M177 — contrat réel, fixture synthétique isolée, deux familles et révocation
+    # Subtest: le candidat réel reste pendant et seule la fixture synthétique est soumise
+    ok 1 - le candidat réel reste pendant et seule la fixture synthétique est soumise
+      ---
+      duration_ms: 527.098782
+      type: 'test'
+      ...
+    # Subtest: la revue indépendante préserve le contrat dans une version officielle synthétique partagée
+    ok 2 - la revue indépendante préserve le contrat dans une version officielle synthétique partagée
+      ---
+      duration_ms: 87.184831
+      type: 'test'
+      ...
+    # Subtest: une altération du média en base est refusée par l’immuabilité et la version reste intacte
+    ok 3 - une altération du média en base est refusée par l’immuabilité et la version reste intacte
+      ---
+      duration_ms: 28.524071
+      type: 'test'
+      ...
+    # Subtest: les tentatives notées excluent le transfert et restent privées entre familles
+    ok 4 - les tentatives notées excluent le transfert et restent privées entre familles
+      ---
+      duration_ms: 98.160006
+      type: 'test'
+      ...
+    # Subtest: la révocation d’une question masque média et quiz pour les deux familles sans effacer l’historique
+    ok 5 - la révocation d’une question masque média et quiz pour les deux familles sans effacer l’historique
+      ---
+      duration_ms: 58.141024
+      type: 'test'
+      ...
+    1..5
+ok 30 - M177 — contrat réel, fixture synthétique isolée, deux familles et révocation
+  ---
+  duration_ms: 806.2314
+  type: 'test'
+  ...
+# Subtest: M178 — correction curateur versionnée, revue indépendante et immuabilité
+    # Subtest: le candidat réel M177 n’est pas soumis et la fixture commence sans publication
+    ok 1 - le candidat réel M177 n’est pas soumis et la fixture commence sans publication
+      ---
+      duration_ms: 30.498314
+      type: 'test'
+      ...
+    # Subtest: la revue M178 exige le contrôle explicite de la classification
+    ok 2 - la revue M178 exige le contrôle explicite de la classification
+      ---
+      duration_ms: 66.100349
+      type: 'test'
+      ...
+    # Subtest: la première publication conserve les trois classifications et les empreintes média
+    ok 3 - la première publication conserve les trois classifications et les empreintes média
+      ---
+      duration_ms: 61.011599
+      type: 'test'
+      ...
+    # Subtest: le curateur corrige par une nouvelle contribution sans pouvoir la valider lui-même
+    ok 4 - le curateur corrige par une nouvelle contribution sans pouvoir la valider lui-même
+      ---
+      duration_ms: 77.747862
+      type: 'test'
+      ...
+    # Subtest: les deux versions restent traçables et la première est inchangée
+    ok 5 - les deux versions restent traçables et la première est inchangée
+      ---
+      duration_ms: 15.531228
+      type: 'test'
+      ...
+    # Subtest: la complétion et la révocation de la version corrigée préservent historique et ancienne version
+    ok 6 - la complétion et la révocation de la version corrigée préservent historique et ancienne version
+      ---
+      duration_ms: 161.248101
+      type: 'test'
+      ...
+    # Subtest: le nettoyage révoque la fixture initiale après les preuves d’immuabilité
+    ok 7 - le nettoyage révoque la fixture initiale après les preuves d’immuabilité
+      ---
+      duration_ms: 36.810707
+      type: 'test'
+      ...
+    1..7
+ok 31 - M178 — correction curateur versionnée, revue indépendante et immuabilité
+  ---
+  duration_ms: 955.905438
+  type: 'test'
+  ...
+# Subtest: M178 — passe unique, révision réutilisable et mesures réelles de fixture
+    # Subtest: une leçon majoritairement SIMPLE utilise un appel et conserve la classification dans la version
+    ok 1 - une leçon majoritairement SIMPLE utilise un appel et conserve la classification dans la version
+      ---
+      duration_ms: 73.901432
+      type: 'test'
+      ...
+    # Subtest: une révision réutilise le document source vérifié sans image et reste SIMPLE
+    ok 2 - une révision réutilise le document source vérifié sans image et reste SIMPLE
+      ---
+      duration_ms: 83.238811
+      type: 'test'
+      ...
+    # Subtest: seule une reprise explicite incrémente les tentatives et les appels mesurés
+    ok 3 - seule une reprise explicite incrémente les tentatives et les appels mesurés
+      ---
+      duration_ms: 48.191433
+      type: 'test'
+      ...
+    # Subtest: un rejet définitif conserve son motif sans coût inventé
+    ok 4 - un rejet définitif conserve son motif sans coût inventé
+      ---
+      duration_ms: 24.287377
+      type: 'test'
+      ...
+    # Subtest: les agrégats sont mesurés, dérivés explicitement et isolés par profil
+    ok 5 - les agrégats sont mesurés, dérivés explicitement et isolés par profil
+      ---
+      duration_ms: 21.467854
+      type: 'test'
+      ...
+    # Subtest: une ligne legacy est préservée et exclue des mesures M178 après une nouvelle intention v2 explicite
+    ok 6 - une ligne legacy est préservée et exclue des mesures M178 après une nouvelle intention v2 explicite
+      ---
+      duration_ms: 52.906975
+      type: 'test'
+      ...
+    1..6
+ok 32 - M178 — passe unique, révision réutilisable et mesures réelles de fixture
+  ---
+  duration_ms: 772.975117
+  type: 'test'
+  ...
+# Subtest: M179 — sources, parcours de génération et séparation pédagogique réels
+    # Subtest: la source officielle synthétique traverse M174 sans publier le candidat réel
+    ok 1 - la source officielle synthétique traverse M174 sans publier le candidat réel
+      ---
+      duration_ms: 137.260199
+      type: 'test'
+      ...
+    # Subtest: une source personnelle étrangère à la famille ou au profil est refusée avant tout appel
+    ok 2 - une source personnelle étrangère à la famille ou au profil est refusée avant tout appel
+      ---
+      duration_ms: 46.222073
+      type: 'test'
+      ...
+    # Subtest: la révision personnelle reste SIMPLE, traçable, privée et récupérable après suppression
+    ok 3 - la révision personnelle reste SIMPLE, traçable, privée et récupérable après suppression
+      ---
+      duration_ms: 72.693728
+      type: 'test'
+      ...
+    # Subtest: l’altération d’une source personnelle et les doublons exacts sont refusés
+    ok 4 - l’altération d’une source personnelle et les doublons exacts sont refusés
+      ---
+      duration_ms: 48.821203
+      type: 'test'
+      ...
+    # Subtest: une sortie interactive est refusée et une source officielle produit une révision privée traçable
+    ok 5 - une sortie interactive est refusée et une source officielle produit une révision privée traçable
+      ---
+      duration_ms: 47.729032
+      type: 'test'
+      ...
+    # Subtest: les tentatives de révision ne changent ni l’historique source, ni la maîtrise, ni les récompenses
+    ok 6 - les tentatives de révision ne changent ni l’historique source, ni la maîtrise, ni les récompenses
+      ---
+      duration_ms: 140.20017
+      type: 'test'
+      ...
+    # Subtest: la révocation interdit une nouvelle génération mais pas la restitution idempotente ni l’historique
+    ok 7 - la révocation interdit une nouvelle génération mais pas la restitution idempotente ni l’historique
+      ---
+      duration_ms: 73.783506
+      type: 'test'
+      ...
+    # Subtest: une interruption est réconciliée puis reprise avec la même clé, sans double appel à la restitution
+    ok 8 - une interruption est réconciliée puis reprise avec la même clé, sans double appel à la restitution
+      ---
+      duration_ms: 134.112379
+      type: 'test'
+      ...
+    1..8
+ok 33 - M179 — sources, parcours de génération et séparation pédagogique réels
+  ---
+  duration_ms: 1186.507975
+  type: 'test'
+  ...
+# Subtest: M180 — ressources préproduites réelles, signées et sans IA
+    # Subtest: la ressource puis la source traversent M174 avec leurs liens et versions immuables
+    ok 1 - la ressource puis la source traversent M174 avec leurs liens et versions immuables
+      ---
+      duration_ms: 136.274077
+      type: 'test'
+      ...
+    # Subtest: la résolution officielle est signée, complète, idempotente et sans appel IA ni quota
+    ok 2 - la résolution officielle est signée, complète, idempotente et sans appel IA ni quota
+      ---
+      duration_ms: 49.059693
+      type: 'test'
+      ...
+    # Subtest: une question sans ressource retourne unavailable sans écriture pédagogique ni faux succès
+    ok 3 - une question sans ressource retourne unavailable sans écriture pédagogique ni faux succès
+      ---
+      duration_ms: 15.49435
+      type: 'test'
+      ...
+    # Subtest: la révision terminée conserve le source, la première erreur et aucune récompense
+    ok 4 - la révision terminée conserve le source, la première erreur et aucune récompense
+      ---
+      duration_ms: 105.954798
+      type: 'test'
+      ...
+    # Subtest: les autorisations signées refusent cache seul, expiration, altération et autre profil
+    ok 5 - les autorisations signées refusent cache seul, expiration, altération et autre profil
+      ---
+      duration_ms: 4.974501
+      type: 'test'
+      ...
+    # Subtest: les sources et ressources personnelles restent dans leur profil et leurs documents sont immuables
+    ok 6 - les sources et ressources personnelles restent dans leur profil et leurs documents sont immuables
+      ---
+      duration_ms: 116.0955
+      type: 'test'
+      ...
+    # Subtest: la révocation ressource bloque toute nouvelle résolution sans effacer l'historique
+    ok 7 - la révocation ressource bloque toute nouvelle résolution sans effacer l'historique
+      ---
+      duration_ms: 26.625095
+      type: 'test'
+      ...
+    # Subtest: la source synthétique est révoquée à la fin pour laisser le catalogue jetable propre
+    ok 8 - la source synthétique est révoquée à la fin pour laisser le catalogue jetable propre
+      ---
+      duration_ms: 21.74279
+      type: 'test'
+      ...
+    1..8
+ok 34 - M180 — ressources préproduites réelles, signées et sans IA
+  ---
+  duration_ms: 964.711796
+  type: 'test'
+  ...
+# Subtest: M181 — rotation, grâce, retrait et révocation sur le vrai service M180
+    # Subtest: le endpoint public et la résolution personnelle réelle sont signés sans fuite ni accès croisé
+    ok 1 - le endpoint public et la résolution personnelle réelle sont signés sans fuite ni accès croisé
+      ---
+      duration_ms: 150.960839
+      type: 'test'
+      ...
+    # Subtest: une rotation normale conserve l’ancien grant pendant la grâce et signe avec la nouvelle clé
+    ok 2 - une rotation normale conserve l’ancien grant pendant la grâce et signe avec la nouvelle clé
+      ---
+      duration_ms: 62.308522
+      type: 'test'
+      ...
+    # Subtest: la fin de grâce puis le retrait refusent l’ancienne clé sans modifier le nouvel grant
+    ok 3 - la fin de grâce puis le retrait refusent l’ancienne clé sans modifier le nouvel grant
+      ---
+      duration_ms: 35.184864
+      type: 'test'
+      ...
+    # Subtest: une compromission révoque immédiatement le grant après synchronisation et préserve l’historique
+    ok 4 - une compromission révoque immédiatement le grant après synchronisation et préserve l’historique
+      ---
+      duration_ms: 47.672692
+      type: 'test'
+      ...
+    # Subtest: le mode legacy reste compatible et n’expose pas de faux trousseau
+    ok 5 - le mode legacy reste compatible et n’expose pas de faux trousseau
+      ---
+      duration_ms: 36.269237
+      type: 'test'
+      ...
+    1..5
+ok 35 - M181 — rotation, grâce, retrait et révocation sur le vrai service M180
+  ---
+  duration_ms: 818.958071
+  type: 'test'
+  ...
+# Subtest: M182 — import éditorial, curation M174 et révisions M180/M181 réelles sans IA
+    # Subtest: le compilateur ne publie rien et refuse les portées privées avant curation
+    ok 1 - le compilateur ne publie rien et refuse les portées privées avant curation
+      ---
+      duration_ms: 53.8692
+      type: 'test'
+      ...
+    # Subtest: la ressource puis la source traversent manuellement M174 avec les champs éditoriaux intègres
+    ok 2 - la ressource puis la source traversent manuellement M174 avec les champs éditoriaux intègres
+      ---
+      duration_ms: 129.252867
+      type: 'test'
+      ...
+    # Subtest: la source et la révision sont jouables, signées, privées et sans mutation croisée
+    ok 3 - la source et la révision sont jouables, signées, privées et sans mutation croisée
+      ---
+      duration_ms: 277.753645
+      type: 'test'
+      ...
+    # Subtest: une nouvelle version conserve le même quizId et ne réécrit aucun résultat ancien
+    ok 4 - une nouvelle version conserve le même quizId et ne réécrit aucun résultat ancien
+      ---
+      duration_ms: 145.248236
+      type: 'test'
+      ...
+    # Subtest: la révocation bloque les nouvelles résolutions sans effacer les historiques ni les grants déjà signés
+    ok 5 - la révocation bloque les nouvelles résolutions sans effacer les historiques ni les grants déjà signés
+      ---
+      duration_ms: 109.856749
+      type: 'test'
+      ...
+    1..5
+ok 36 - M182 — import éditorial, curation M174 et révisions M180/M181 réelles sans IA
+  ---
+  duration_ms: 1205.424045
+  type: 'test'
+  ...
+# Subtest: M184 L3 parent deletion purges real profile data, preserves sibling, is idempotent and blocks stale devices
+ok 37 - M184 L3 parent deletion purges real profile data, preserves sibling, is idempotent and blocks stale devices
+  ---
+  duration_ms: 880.057463
+  type: 'test'
+  ...
+# Subtest: M184 L3 child and wrong parental reauthentication are refused without deletion
+ok 38 - M184 L3 child and wrong parental reauthentication are refused without deletion
+  ---
+  duration_ms: 315.893953
+  type: 'test'
+  ...
+# Subtest: M184 L3 parent from another family cannot delete the target
+ok 39 - M184 L3 parent from another family cannot delete the target
+  ---
+  duration_ms: 456.452796
+  type: 'test'
+  ...
+# Subtest: M184 L3 nonexistent profile and wrong displayName are refused
+ok 40 - M184 L3 nonexistent profile and wrong displayName are refused
+  ---
+  duration_ms: 363.671089
+  type: 'test'
+  ...
+# Subtest: M184 L3 injected server error rolls back every deletion and same request can retry
+ok 41 - M184 L3 injected server error rolls back every deletion and same request can retry
+  ---
+  duration_ms: 542.533609
+  type: 'test'
+  ...
+# Subtest: M184 L3 active generation blocks deletion until it is resolved
+ok 42 - M184 L3 active generation blocks deletion until it is resolved
+  ---
+  duration_ms: 376.262689
+  type: 'test'
+  ...
+1..42
+# tests 148
+# suites 0
+# pass 147
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 41528.224743

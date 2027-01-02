@@ -1,0 +1,167 @@
+TAP version 13
+# Subtest: M168 hash: stable, versioned and sensitive to prompt, level and image bytes
+ok 1 - M168 hash: stable, versioned and sensitive to prompt, level and image bytes
+  ---
+  duration_ms: 2.337953
+  type: 'test'
+  ...
+# Subtest: M168 generation id pattern matches the registry constraint
+ok 2 - M168 generation id pattern matches the registry constraint
+  ---
+  duration_ms: 0.188246
+  type: 'test'
+  ...
+# Subtest: M168 shuffle: choiceIds stay consistent with the published correctChoiceId
+ok 3 - M168 shuffle: choiceIds stay consistent with the published correctChoiceId
+  ---
+  duration_ms: 0.90273
+  type: 'test'
+  ...
+# Subtest: M168 shuffle: position references (« réponse A », « ci-dessus ») disable shuffling
+ok 4 - M168 shuffle: position references (« réponse A », « ci-dessus ») disable shuffling
+  ---
+  duration_ms: 1.144697
+  type: 'test'
+  ...
+# Subtest: M168 shuffle: identity random keeps the original order
+ok 5 - M168 shuffle: identity random keeps the original order
+  ---
+  duration_ms: 0.133264
+  type: 'test'
+  ...
+# Subtest: M198 shuffle: transfer metadata is preserved and indexed feedback keeps its positions
+ok 6 - M198 shuffle: transfer metadata is preserved and indexed feedback keeps its positions
+  ---
+  duration_ms: 0.308857
+  type: 'test'
+  ...
+# Subtest: Corpus cas 5/6/7 (plusieurs pages, répétitions) : questions dupliquées refusées avant publication
+ok 7 - Corpus cas 5/6/7 (plusieurs pages, répétitions) : questions dupliquées refusées avant publication
+  ---
+  duration_ms: 4.778822
+  type: 'test'
+  ...
+# Subtest: Corpus cas 15/22 (formules, ambiguïté) : choix numériquement équivalents refusés
+ok 8 - Corpus cas 15/22 (formules, ambiguïté) : choix numériquement équivalents refusés
+  ---
+  duration_ms: 0.473582
+  type: 'test'
+  ...
+# Subtest: Corpus cas 19/20/21 (hors sujet) : questions vides = source inutilisable, pas un quiz publiable
+ok 9 - Corpus cas 19/20/21 (hors sujet) : questions vides = source inutilisable, pas un quiz publiable
+  ---
+  duration_ms: 1.147267
+  type: 'test'
+  ...
+# Subtest: Corpus structure : 1 à 8 questions publiables, 9 refusé
+ok 10 - Corpus structure : 1 à 8 questions publiables, 9 refusé
+  ---
+  duration_ms: 1.297836
+  type: 'test'
+  ...
+# Subtest: Corpus structure : index de bonne réponse invalide, explication ou astuce absente = refus
+ok 11 - Corpus structure : index de bonne réponse invalide, explication ou astuce absente = refus
+  ---
+  duration_ms: 0.873544
+  type: 'test'
+  ...
+# Subtest: Corpus structure : JSON illisible distingué du schéma métier invalide
+ok 12 - Corpus structure : JSON illisible distingué du schéma métier invalide
+  ---
+  duration_ms: 0.498999
+  type: 'test'
+  ...
+# Subtest: Corpus structure : un quiz valide passe la validation (témoin négatif du refus)
+ok 13 - Corpus structure : un quiz valide passe la validation (témoin négatif du refus)
+  ---
+  duration_ms: 0.517406
+  type: 'test'
+  ...
+# Subtest: M171/M198 L1 — 1, 2, 4, 5, 7 et 8 questions valides sont conservées sans remplissage
+    # Subtest: 1 question
+    ok 1 - 1 question
+      ---
+      duration_ms: 6.504977
+      type: 'test'
+      ...
+    # Subtest: 2 questions
+    ok 2 - 2 questions
+      ---
+      duration_ms: 0.513588
+      type: 'test'
+      ...
+    # Subtest: 4 questions
+    ok 3 - 4 questions
+      ---
+      duration_ms: 0.467128
+      type: 'test'
+      ...
+    # Subtest: 5 questions
+    ok 4 - 5 questions
+      ---
+      duration_ms: 0.320252
+      type: 'test'
+      ...
+    # Subtest: 7 questions
+    ok 5 - 7 questions
+      ---
+      duration_ms: 0.430623
+      type: 'test'
+      ...
+    # Subtest: 8 questions
+    ok 6 - 8 questions
+      ---
+      duration_ms: 0.351894
+      type: 'test'
+      ...
+    1..6
+ok 14 - M171/M198 L1 — 1, 2, 4, 5, 7 et 8 questions valides sont conservées sans remplissage
+  ---
+  duration_ms: 9.512172
+  type: 'test'
+  ...
+# Subtest: M171 L1 — une source pauvre peut produire un quiz court
+ok 15 - M171 L1 — une source pauvre peut produire un quiz court
+  ---
+  duration_ms: 0.256634
+  type: 'test'
+  ...
+# Subtest: M171 L1 — zéro question reste la sortie source inexploitable et neuf est refusé
+ok 16 - M171 L1 — zéro question reste la sortie source inexploitable et neuf est refusé
+  ---
+  duration_ms: 1.741959
+  type: 'test'
+  ...
+# Subtest: M171 L1 — question incomplète et réponse invalide sont refusées
+ok 17 - M171 L1 — question incomplète et réponse invalide sont refusées
+  ---
+  duration_ms: 1.033917
+  type: 'test'
+  ...
+# Subtest: M171 L1 — choix équivalents et doublons exacts restent refusés
+ok 18 - M171 L1 — choix équivalents et doublons exacts restent refusés
+  ---
+  duration_ms: 0.521822
+  type: 'test'
+  ...
+# Subtest: M198 L1 — expectedQuestionCount est refusé sans changer le mode adaptatif
+ok 19 - M198 L1 — expectedQuestionCount est refusé sans changer le mode adaptatif
+  ---
+  duration_ms: 0.574701
+  type: 'test'
+  ...
+# Subtest: M171 L1 — les instructions OpenAI et Anthropic demandent des questions justifiées sans objectif de huit
+ok 20 - M171 L1 — les instructions OpenAI et Anthropic demandent des questions justifiées sans objectif de huit
+  ---
+  duration_ms: 0.877373
+  type: 'test'
+  ...
+1..20
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 563.810823

@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: M184/M190 E2E parent deletion, offline outbox, idempotence, restart and second-device reconciliation
+ok 1 - M184/M190 E2E parent deletion, offline outbox, idempotence, restart and second-device reconciliation
+  ---
+  duration_ms: 3547.275335
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4075.098666

@@ -1,0 +1,333 @@
+TAP version 13
+# Subtest: M198 legacy inline enforces the 0/1/2/4/8/9 matrix for fallback and published envelopes
+    # Subtest: 0 questions
+    ok 1 - 0 questions
+      ---
+      duration_ms: 11.301602
+      type: 'test'
+      ...
+    # Subtest: 1 questions
+    ok 2 - 1 questions
+      ---
+      duration_ms: 4.424799
+      type: 'test'
+      ...
+    # Subtest: 2 questions
+    ok 3 - 2 questions
+      ---
+      duration_ms: 0.893726
+      type: 'test'
+      ...
+    # Subtest: 4 questions
+    ok 4 - 4 questions
+      ---
+      duration_ms: 1.200268
+      type: 'test'
+      ...
+    # Subtest: 8 questions
+    ok 5 - 8 questions
+      ---
+      duration_ms: 1.888246
+      type: 'test'
+      ...
+    # Subtest: 9 questions
+    ok 6 - 9 questions
+      ---
+      duration_ms: 0.420587
+      type: 'test'
+      ...
+    1..6
+ok 1 - M198 legacy inline enforces the 0/1/2/4/8/9 matrix for fallback and published envelopes
+  ---
+  duration_ms: 21.349001
+  type: 'test'
+  ...
+# Subtest: M198 legacy inline refuses duplicates, equivalent choices and malformed structures
+    # Subtest: duplicate questions
+    ok 1 - duplicate questions
+      ---
+      duration_ms: 0.719895
+      type: 'test'
+      ...
+    # Subtest: equivalent choices
+    ok 2 - equivalent choices
+      ---
+      duration_ms: 0.521261
+      type: 'test'
+      ...
+    # Subtest: two choices
+    ok 3 - two choices
+      ---
+      duration_ms: 0.546572
+      type: 'test'
+      ...
+    # Subtest: missing why
+    ok 4 - missing why
+      ---
+      duration_ms: 0.518145
+      type: 'test'
+      ...
+    # Subtest: missing tip
+    ok 5 - missing tip
+      ---
+      duration_ms: 0.495772
+      type: 'test'
+      ...
+    # Subtest: invalid answer
+    ok 6 - invalid answer
+      ---
+      duration_ms: 0.381524
+      type: 'test'
+      ...
+    # Subtest: numeric question
+    ok 7 - numeric question
+      ---
+      duration_ms: 0.264829
+      type: 'test'
+      ...
+    # Subtest: numeric choice
+    ok 8 - numeric choice
+      ---
+      duration_ms: 0.301654
+      type: 'test'
+      ...
+    1..8
+ok 2 - M198 legacy inline refuses duplicates, equivalent choices and malformed structures
+  ---
+  duration_ms: 4.686489
+  type: 'test'
+  ...
+# Subtest: M198 legacy inline applies backend length limits without truncation
+    # Subtest: title
+    ok 1 - title
+      ---
+      duration_ms: 0.234518
+      type: 'test'
+      ...
+    # Subtest: question
+    ok 2 - question
+      ---
+      duration_ms: 0.248026
+      type: 'test'
+      ...
+    # Subtest: why
+    ok 3 - why
+      ---
+      duration_ms: 0.173339
+      type: 'test'
+      ...
+    # Subtest: tip
+    ok 4 - tip
+      ---
+      duration_ms: 0.168241
+      type: 'test'
+      ...
+    # Subtest: choice
+    ok 5 - choice
+      ---
+      duration_ms: 0.254707
+      type: 'test'
+      ...
+    1..5
+ok 3 - M198 legacy inline applies backend length limits without truncation
+  ---
+  duration_ms: 1.547763
+  type: 'test'
+  ...
+# Subtest: M198 legacy fallback preserves pedagogical metadata and choice correspondences
+ok 4 - M198 legacy fallback preserves pedagogical metadata and choice correspondences
+  ---
+  duration_ms: 1.294815
+  type: 'test'
+  ...
+# Subtest: M187 selection native : aperçu, retrait, limite de trois photos et aucune persistance image
+ok 5 - M187 selection native : aperçu, retrait, limite de trois photos et aucune persistance image
+  ---
+  duration_ms: 2.771447
+  type: 'test'
+  ...
+# Subtest: M187 sélection mixte invalide : aucun envoi partiel, aucun pending et aucun nom de fichier affiché
+ok 6 - M187 sélection mixte invalide : aucun envoi partiel, aucun pending et aucun nom de fichier affiché
+  ---
+  duration_ms: 0.635271
+  type: 'test'
+  ...
+# Subtest: M198 génération : contrat adaptatif, anti-double-clic, résultat validé avant lancement
+ok 7 - M198 génération : contrat adaptatif, anti-double-clic, résultat validé avant lancement
+  ---
+  duration_ms: 4.961912
+  type: 'test'
+  ...
+# Subtest: M198 réponse fournisseur invalide : aucun quiz accepté et aucune publication locale
+ok 8 - M198 réponse fournisseur invalide : aucun quiz accepté et aucune publication locale
+  ---
+  duration_ms: 0.55149
+  type: 'test'
+  ...
+# Subtest: M198 native generation enforces the 0/1/2/4/8/9 matrix and real-count labels
+    # Subtest: 0 questions
+    ok 1 - 0 questions
+      ---
+      duration_ms: 0.394555
+      type: 'test'
+      ...
+    # Subtest: 1 questions
+    ok 2 - 1 questions
+      ---
+      duration_ms: 0.232948
+      type: 'test'
+      ...
+    # Subtest: 2 questions
+    ok 3 - 2 questions
+      ---
+      duration_ms: 0.206958
+      type: 'test'
+      ...
+    # Subtest: 4 questions
+    ok 4 - 4 questions
+      ---
+      duration_ms: 0.239637
+      type: 'test'
+      ...
+    # Subtest: 8 questions
+    ok 5 - 8 questions
+      ---
+      duration_ms: 0.318435
+      type: 'test'
+      ...
+    # Subtest: 9 questions
+    ok 6 - 9 questions
+      ---
+      duration_ms: 0.368657
+      type: 'test'
+      ...
+    1..6
+ok 9 - M198 native generation enforces the 0/1/2/4/8/9 matrix and real-count labels
+  ---
+  duration_ms: 2.423912
+  type: 'test'
+  ...
+# Subtest: M198 native recovery enforces the 0/1/2/4/8/9 matrix
+    # Subtest: 0 questions
+    ok 1 - 0 questions
+      ---
+      duration_ms: 0.635384
+      type: 'test'
+      ...
+    # Subtest: 1 questions
+    ok 2 - 1 questions
+      ---
+      duration_ms: 0.325531
+      type: 'test'
+      ...
+    # Subtest: 2 questions
+    ok 3 - 2 questions
+      ---
+      duration_ms: 0.188674
+      type: 'test'
+      ...
+    # Subtest: 4 questions
+    ok 4 - 4 questions
+      ---
+      duration_ms: 0.168989
+      type: 'test'
+      ...
+    # Subtest: 8 questions
+    ok 5 - 8 questions
+      ---
+      duration_ms: 0.136594
+      type: 'test'
+      ...
+    # Subtest: 9 questions
+    ok 6 - 9 questions
+      ---
+      duration_ms: 0.064109
+      type: 'test'
+      ...
+    1..6
+ok 10 - M198 native recovery enforces the 0/1/2/4/8/9 matrix
+  ---
+  duration_ms: 1.896477
+  type: 'test'
+  ...
+# Subtest: M198 legacy completed intent is explicitly recovered without a new POST
+ok 11 - M198 legacy completed intent is explicitly recovered without a new POST
+  ---
+  duration_ms: 2.205722
+  type: 'test'
+  ...
+# Subtest: M198 legacy retryable failure is followed by an explicit new intent
+ok 12 - M198 legacy retryable failure is followed by an explicit new intent
+  ---
+  duration_ms: 4.000095
+  type: 'test'
+  ...
+# Subtest: M187 hors ligne : refus propre sans intention, puis reprise explicite sans double génération
+ok 13 - M187 hors ligne : refus propre sans intention, puis reprise explicite sans double génération
+  ---
+  duration_ms: 0.329403
+  type: 'test'
+  ...
+# Subtest: M187 retry avec le runtime réel : même generationId après échec retryable
+ok 14 - M187 retry avec le runtime réel : même generationId après échec retryable
+  ---
+  duration_ms: 0.817131
+  type: 'test'
+  ...
+# Subtest: M187 récupération après rechargement : GET scopé uniquement, quiz restauré et pending nettoyé
+ok 15 - M187 récupération après rechargement : GET scopé uniquement, quiz restauré et pending nettoyé
+  ---
+  duration_ms: 0.412781
+  type: 'test'
+  ...
+# Subtest: M187 changement de profil pendant une génération : réponse tardive ignorée et URLs révoquées
+ok 16 - M187 changement de profil pendant une génération : réponse tardive ignorée et URLs révoquées
+  ---
+  duration_ms: 5.003874
+  type: 'test'
+  ...
+# Subtest: M198 récupération incertaine ou échouée v2 : pending conservé et aucun POST automatique
+ok 17 - M198 récupération incertaine ou échouée v2 : pending conservé et aucun POST automatique
+  ---
+  duration_ms: 0.347105
+  type: 'test'
+  ...
+# Subtest: M187 isolation native : le pending et le résultat restent dans le profil courant
+ok 18 - M187 isolation native : le pending et le résultat restent dans le profil courant
+  ---
+  duration_ms: 0.444714
+  type: 'test'
+  ...
+# Subtest: M187 récupération défensive : identité étrangère ou pending illisible jamais écrasé
+ok 19 - M187 récupération défensive : identité étrangère ou pending illisible jamais écrasé
+  ---
+  duration_ms: 0.296078
+  type: 'test'
+  ...
+# Subtest: M190 photo native : une génération tardive est purgée après suppression et ne repart pas au redémarrage
+ok 20 - M190 photo native : une génération tardive est purgée après suppression et ne repart pas au redémarrage
+  ---
+  duration_ms: 1.207616
+  type: 'test'
+  ...
+# Subtest: M190 photo native : une récupération GET tardive ne restaure ni quiz ni pending après suppression
+ok 21 - M190 photo native : une récupération GET tardive ne restaure ni quiz ni pending après suppression
+  ---
+  duration_ms: 0.416744
+  type: 'test'
+  ...
+# Subtest: M190 photo native : une validation d’image tardive ne réarmé pas la sélection supprimée
+ok 22 - M190 photo native : une validation d’image tardive ne réarmé pas la sélection supprimée
+  ---
+  duration_ms: 0.260861
+  type: 'test'
+  ...
+1..22
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 353.191834
