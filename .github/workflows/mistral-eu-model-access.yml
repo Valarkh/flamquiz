@@ -1,0 +1,77 @@
+name: Mistral EU model access check
+
+on:
+  push:
+    branches:
+      - test/mistral-eu-auth-20270102
+    paths:
+      - .github/workflows/mistral-eu-model-access.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check-eu-model-access:
+    name: GET EU /v1/models only
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    environment:
+      name: mistral-test
+    steps:
+      - name: Check Mistral EU models without generation
+        shell: bash
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          set +x
+          if [ -z "${MISTRAL_API_KEY:-}" ]; then
+            echo "MISTRAL_API_KEY is unavailable in environment mistral-test."
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.request
+
+          url = "https://api.eu.mistral.ai/v1/models"
+          request = urllib.request.Request(
+              url,
+              headers={
+                  "Authorization": "Bearer " + os.environ["MISTRAL_API_KEY"],
+                  "Accept": "application/json",
+              },
+              method="GET",
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  status = response.status
+                  request_id = response.headers.get("x-request-id", "unavailable")
+                  payload = json.loads(response.read().decode("utf-8"))
+          except urllib.error.HTTPError as error:
+              print(f"HTTP status: {error.code}")
+              print("Response body intentionally suppressed.")
+              sys.exit(1)
+          except Exception as error:
+              print(f"Request failed: {type(error).__name__}")
+              sys.exit(1)
+
+          print(f"HTTP status: {status}")
+          print(f"Request ID: {request_id}")
+          available = {
+              item.get("id")
+              for item in payload.get("data", [])
+              if isinstance(item, dict)
+          }
+          required = (
+              "mistral-small-2603",
+              "mistral-large-4-0",
+              "ministral-14b-2512",
+          )
+          for model in required:
+              print(f"{model}: {'AVAILABLE' if model in available else 'NOT LISTED'}")
+
+          if status != 200 or required[0] not in available:
+              sys.exit(1)
+          PY
