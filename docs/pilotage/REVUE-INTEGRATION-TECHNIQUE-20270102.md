@@ -67,14 +67,20 @@ Le premier passage échouait parce que le test cherchait « Mes révisions » da
 
 Cette campagne valide les workflows CI déclenchés sur le SHA exact de la branche candidate. Elle ne constitue pas un merge : aucune PR n'a été fusionnée, aucune branche historique supprimée, aucun déploiement effectué. Elle ne valide pas non plus les services hébergés, OAuth Google réel, fournisseur IA externe, sauvegardes/restaurations hébergées, appareils physiques ou production.
 
+## Branche de consolidation propre préparée
+
+Une branche `integration/consolidation-ready-20270102` a été créée depuis P9 final `1a2d8a8eab214ecf768aebae71f610ba9d4eaf52`. Commit : `c9bb922bb1a50e355f1ffe60ff715522a75253de`. Son unique différence avec P9 est `runtime-app/test/integrated/m170b1.e2e.test.js`, dont le blob est identique au test de la candidate CI `476cdc2…`. Elle ne reprend pas les 11 modifications de filtres de workflows de la branche de validation.
+
+Comparaisons vérifiées : P9 → branche propre = 1 commit / 1 fichier ; ancienne intégration → branche propre = 53 commits en avance, 0 en retard. Le diff de consolidation est donc important (environ 300 fichiers), car il porte l'ensemble P9, pas seulement les derniers correctifs. Aucun run CI n'a encore été déclenché sur `c9bb922…` ; les 11 succès demeurent rattachés au SHA `476cdc2…`. La branche est préparée, mais aucune PR n'a été créée.
+
 ## Décision de travail recommandée
 
 1. Utiliser P9 @ `1a2d8a8…` comme base de consolidation ; la branche CI dérivée `integration/candidate-validation-20270102` @ `476cdc2…` prouve les tests sur le code/test final.
 2. [x] Rejouer les workflows applicables sur le SHA exact `476cdc2…` : 11/11 SUCCESS.
 3. [x] Corriger le sélecteur M170-B1 obsolète et vérifier la suite intégrée M171.
 4. [x] Produire la matrice de preuves dans le tableau de bord et la roadmap technique.
-5. [ ] Préparer une seule PR de consolidation P9 vers `integration/progression-hardening-m171-20261229`, avec le correctif M170-B1 ; ne pas merger les PR #88–#91 séparément et ne pas merger #87.
-6. [ ] Faire une dernière revue du diff de cette PR et des checks déclenchés sur l'événement `pull_request`.
+5. [x] Préparer la branche propre `integration/consolidation-ready-20270102` @ `c9bb922…`, P9 + le seul correctif M170-B1.
+6. [ ] Créer une seule PR depuis cette branche vers `integration/progression-hardening-m171-20261229`, après décision explicite ; vérifier les checks déclenchés par `pull_request` et examiner les 300 fichiers environ.
 7. [ ] Après décision explicite d'intégration, mettre à jour la documentation des PR historiques ; ne pas les fermer automatiquement.
 
 ## Limites
